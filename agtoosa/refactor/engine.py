@@ -314,10 +314,19 @@ class RefactorEngine:
         db_path = self.workspace_root / ".agtoosa" / "graph.db"
         if db_path.exists():
             python_bin = sys.executable
+            # Make the running agtoosa package importable in the child even when
+            # it is not pip-installed (e.g. a source checkout or CI sandbox).
+            import os
+            pkg_root = str(Path(__file__).resolve().parents[2])
+            env = dict(os.environ)
+            env["PYTHONPATH"] = os.pathsep.join(
+                [p for p in (pkg_root, env.get("PYTHONPATH")) if p]
+            )
             try:
                 res = subprocess.run(
                     [python_bin, "-m", "agtoosa.cli.main", "graph", "status"],
                     cwd=str(self.workspace_root),
+                    env=env,
                     capture_output=True,
                     text=True,
                     timeout=15
