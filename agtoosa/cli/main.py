@@ -410,6 +410,15 @@ def main(argv=None) -> int:
     agent_init_p.add_argument("--no-git-hooks", action="store_true", help="Skip installing git pre-push and pre-commit review hooks")
     agent_init_p.add_argument("--json", action="store_true", help="Output status report as JSON")
 
+    # agtoosa hook ... (DEV-200)
+    hook_p = subparsers.add_parser("hook", help="Agent-host hook guard: block unsafe tool calls before they run")
+    hook_sub = hook_p.add_subparsers(dest="hook_action")
+    hook_sub.add_parser("pre-tool-use", help="Hook entrypoint: read a PreToolUse event on stdin, exit 2 to block")
+    hook_sub.add_parser("install", help="Install the Claude Code PreToolUse hook into .claude/settings.json")
+    hook_sub.add_parser("uninstall", help="Remove only the AgToosa hook entries")
+    hook_status_p = hook_sub.add_parser("status", help="Report whether the hook is installed")
+    hook_status_p.add_argument("--json", action="store_true", help="Output as JSON")
+
     # agtoosa autopilot (alias for agent-init)
     autopilot_p = subparsers.add_parser("autopilot", help="Turn on zero-friction architecture autopilot for AI agents and git hooks (alias for 'agent-init')")
     autopilot_p.add_argument("-t", "--target", type=str, default="all", choices=["all", "agents", "claude", "cursor", "windsurf", "copilot"], help="Target AI agent environment (default: all)")
@@ -818,6 +827,9 @@ def main(argv=None) -> int:
         elif args.refactor_action == "backups":
             from agtoosa.cli.refactor_cmd import cmd_refactor_backups
             return cmd_refactor_backups(args, workspace_root)
+    elif args.command == "hook":
+        from agtoosa.cli.hook_cmd import cmd_hook
+        return cmd_hook(args, workspace_root)
     elif args.command == "guard":
         from agtoosa.cli.guard_cmd import cmd_guard
         return cmd_guard(args, workspace_root)
