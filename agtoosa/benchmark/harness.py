@@ -83,11 +83,16 @@ class BenchmarkHarness:
         except Exception:
             pass
 
-        # Filter nodes by changed files
+        # Filter nodes by changed files. Only library code is benchmarked: calling a
+        # CLI entry point (main, cmd_*) with no arguments re-parses sys.argv and
+        # re-enters this benchmark, and docs/scripts/tests files run arbitrary code
+        # on import.
         if changed_files:
             matched_nodes = [
                 n for n in all_nodes
-                if n.get("node_type") in callable_types and n.get("path") in changed_files
+                if n.get("node_type") in callable_types
+                and n.get("path") in changed_files
+                and self._is_safe_target(n)
             ]
             if matched_nodes:
                 return matched_nodes
@@ -95,8 +100,19 @@ class BenchmarkHarness:
         # Fallback: if no git changes or initial repository setup, return top callable symbols
         return [
             n for n in all_nodes
-            if n.get("node_type") in callable_types and not n.get("path", "").startswith("tests/")
+            if n.get("node_type") in callable_types and self._is_safe_target(n)
         ][:15]
+
+    @staticmethod
+    def _is_safe_target(node: Dict[str, Any]) -> bool:
+        """True for library callables that are safe to invoke with no arguments."""
+        path = node.get("path", "") or ""
+        name = node.get("name", "") or ""
+        if not path.startswith("agtoosa/") or path.startswith("agtoosa/cli/"):
+            return False
+        if path.endswith("__main__.py"):
+            return False
+        return name != "main" and not name.startswith("cmd_")
 
     def run_benchmark(
         self,
