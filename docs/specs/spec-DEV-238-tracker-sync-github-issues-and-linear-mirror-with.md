@@ -1,0 +1,40 @@
+# DEV-238: Tracker sync — GitHub Issues and Linear mirror with proposal-only import
+
+> **Cycle:** DEV-238  
+> **Wave:** 3 (see Master-Plan queue)  
+> **Status:** Planned  
+> **Priority:** medium  
+> **Tracker:** [sky2464/Agtoosa#102](https://github.com/sky2464/Agtoosa/issues/102) — Epic #82 — port the legacy workflow pack  
+> **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
+
+---
+
+## 1. Problem Statement
+
+Teams live in a tracker. AgToosa keeps `docs/Master-Plan.md` authoritative, mirrors stories out, and only proposes changes coming in.
+
+**Source:** AgToosa-legacy Tracker Sync and GitHub issue discovery/sync scripts.
+
+**Already in AgToosa (not to be duplicated):** No tracker integration. The open issues on this repo already use the mirror format, so the format is proven by hand.
+
+---
+
+## 2. Scope
+
+- `agtoosa tracker export` writes a neutral JSON envelope and syncs to GitHub Issues (labels, story id marker, AC checklist) and Linear.
+- `tracker import` turns tracker edits into pending proposals; accepted only through `spec amend` or `task`.
+- Discovery of existing issues by story-id marker; no duplicates.
+
+---
+
+## 3. Acceptance Criteria
+
+- **AC-1**: Re-running export is idempotent.
+- **AC-2**: Import never edits the plan directly.
+- **AC-3**: Works offline for the neutral export.
+
+---
+
+## 4. Dependencies
+
+DEV-227.
