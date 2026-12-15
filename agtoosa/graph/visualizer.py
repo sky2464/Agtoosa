@@ -455,6 +455,33 @@ class VisualizerEngine:
                 "action_command": "agtoosa refactor dead-code"
             })
 
+        # Feature Slices (DEV-071)
+        feature_slices = {}
+        try:
+            from agtoosa.graph.slice_engine import FeatureSliceExtractor
+            slice_extractor = FeatureSliceExtractor(self.store, workspace_root=workspace_root)
+            for s in stories:
+                s_meta_id = s.get("metadata", {}).get("story_id") or s["id"].replace("story:", "")
+                sl = slice_extractor.extract_slice(s_meta_id)
+                if sl:
+                    feature_slices[s_meta_id] = {
+                        "story_id": sl["story_id"],
+                        "title": sl["title"],
+                        "path": sl["story"].get("path", ""),
+                        "node_ids": [n["id"] for n in sl["nodes"]],
+                        "edge_ids": [e.get("id") or f"{e['source_id']}->{e['target_id']}" for e in sl["edges"]],
+                        "shared_kernel_ids": [n["id"] for n in sl["shared_kernel_nodes"]],
+                        "verification_status": sl["verification_status"],
+                        "summary": sl["summary"],
+                        "context_pack": slice_extractor.generate_context_pack(sl)
+                    }
+        except Exception:
+            feature_slices = {}
+
+        last_review_at = self.store.get_metadata("last_review_at")
+        last_review_verdict = self.store.get_metadata("last_review_verdict")
+        last_indexed_at = self.store.get_metadata("last_indexed_at")
+
         return {
             "graphData": elements_data,
             "graphStats": stats,
@@ -464,6 +491,7 @@ class VisualizerEngine:
             "cycleData": cycles,
             "conduitData": conduits,
             "storyData": story_cards,
+            "featureSlices": feature_slices,
             "topHubsData": hubs_list,
             "subsystemsData": subsystems_data,
             "telemetryData": telemetry_data,
@@ -479,6 +507,10 @@ class VisualizerEngine:
                 "totalNodeCount": len(nodes),
                 "totalEdgeCount": len(edges),
                 "agentRulesInstalled": agent_rules_installed,
+                "lastReviewAt": last_review_at,
+                "lastReviewVerdict": last_review_verdict,
+                "lastIndexedAt": last_indexed_at,
+                "cyclesCount": len(cycles),
                 "storyCount": len(story_cards),
                 "subsystemCount": len(subsystems_data),
                 "traceabilityStatus": "AST Verified" if (len(story_cards) > 0 and all(s.get("criteria_count", 0) > 0 for s in story_cards)) else ("Awaiting Specs" if len(story_cards) == 0 else "Partial Proof"),
@@ -521,7 +553,7 @@ class VisualizerEngine:
 
         # Bundle JavaScript
         js_files = [
-            "state.js", "c4_view.js", "network_view.js", "blast_view.js",
+            "state.js", "playbooks.js", "swimlane_layout.js", "lod_engine.js", "feature_lens.js", "c4_view.js", "network_view.js", "blast_view.js",
             "radar_view.js", "delivery_view.js", "drawer.js", "app.js"
         ]
         injected_data_script = f"    window.GRAPH_DATA = {_safe_json(data)};"

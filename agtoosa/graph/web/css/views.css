@@ -1126,6 +1126,85 @@
       flex-direction: column;
       gap: 1.25rem;
       box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+      transition: all 0.2s ease;
+    }
+    .genesis-workflow-section.all-complete {
+      border-color: rgba(16, 185, 129, 0.3);
+      background: linear-gradient(180deg, rgba(6, 78, 59, 0.12) 0%, rgba(15, 23, 42, 0.7) 100%);
+    }
+    .workflow-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .workflow-title-text {
+      flex: 1;
+      min-width: 260px;
+    }
+    .workflow-title-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-playbook-toggle {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #94a3b8;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-playbook-toggle:hover {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+    }
+    .playbook-collapsed-banner {
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.25) 0%, rgba(15, 23, 42, 0.95) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 8px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .collapsed-banner-content {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .collapsed-banner-icon {
+      font-size: 1.25rem;
+    }
+    .collapsed-banner-text {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+    .collapsed-banner-text strong {
+      color: #34d399;
+    }
+    .btn-playbook-restore {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #38bdf8;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn-playbook-restore:hover {
+      background: rgba(56, 189, 248, 0.25);
+      color: #ffffff;
     }
     .workflow-title-row h2 {
       font-size: 1.22rem;
@@ -1242,6 +1321,37 @@
     }
     .step-explanation strong {
       color: #94a3b8;
+    }
+    .workflow-step-card.step-completed {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, rgba(30, 41, 59, 0.7) 100%);
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.08);
+    }
+    .workflow-step-card.step-completed:hover {
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+    .step-badge.completed {
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .step-command-box.completed {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(6, 78, 59, 0.25);
+    }
+    .step-command-box.completed code {
+      color: #34d399;
+      font-weight: 600;
+    }
+    .btn-copy-cmd.completed {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+    .btn-copy-cmd.completed:hover {
+      background: rgba(16, 185, 129, 0.28);
+      color: #ffffff;
+      border-color: rgba(16, 185, 129, 0.5);
     }
 
     /* Conversational Copilot Advice Box */
@@ -1423,5 +1533,455 @@
     .secondary-action-btn:hover {
       border-color: #38bdf8;
       background: rgba(56, 189, 248, 0.1);
+    }
+
+    /* ==========================================
+       Interactive Scenario Playbooks (DEV-062)
+       ========================================== */
+    .playbook-top-ribbon {
+      background: rgba(11, 17, 32, 0.92);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+      display: flex;
+      align-items: center;
+      padding: 8px 16px;
+      gap: 16px;
+      flex-wrap: wrap;
+      backdrop-filter: blur(14px);
+      z-index: 15;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .playbook-mode-toggle-group {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--surface-border);
+    }
+
+    .pb-mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+
+    .pb-mode-btn:hover {
+      color: #f1f5f9;
+    }
+
+    .pb-mode-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(2, 132, 199, 0.3));
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      box-shadow: 0 2px 8px rgba(56, 189, 248, 0.15);
+    }
+
+    .playbook-scenario-selector {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .playbook-stepper-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: 4px;
+    }
+
+    .pb-step-btn {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--surface-border);
+      color: #f1f5f9;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pb-step-btn:hover:not(:disabled) {
+      background: rgba(51, 65, 85, 0.9);
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+
+    .pb-step-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .pb-step-btn.primary {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #0b1120;
+      border: none;
+      font-weight: 700;
+      box-shadow: 0 2px 10px rgba(56, 189, 248, 0.3);
+    }
+
+    .pb-step-btn.primary:hover:not(:disabled) {
+      filter: brightness(1.1);
+      box-shadow: 0 3px 14px rgba(56, 189, 248, 0.5);
+    }
+
+    .pb-step-counter {
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      font-weight: 700;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      white-space: nowrap;
+    }
+
+    .playbook-step-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+      overflow-x: auto;
+      max-width: 420px;
+      padding-bottom: 2px;
+    }
+
+    .pb-step-pill {
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-dim, #94a3b8);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .pb-step-pill:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f1f5f9;
+    }
+
+    .pb-step-pill.active {
+      background: rgba(56, 189, 248, 0.2);
+      color: #38bdf8;
+      border-color: #38bdf8;
+      font-weight: 700;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+    }
+
+    .pb-step-pill.completed {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    /* Floating Step Narrative Story Card */
+    .playbook-story-card {
+      position: absolute;
+      bottom: 24px;
+      left: 24px;
+      width: 380px;
+      max-width: calc(100vw - 48px);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6), 0 0 20px rgba(56, 189, 248, 0.15);
+      backdrop-filter: blur(16px);
+      z-index: 20;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .playbook-story-card.minimized {
+      width: 240px;
+      padding: 10px 14px;
+    }
+
+    .playbook-story-card.minimized .story-card-body {
+      display: none;
+    }
+
+    .story-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .story-card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .story-card-icon {
+      font-size: 1.4rem;
+      background: rgba(56, 189, 248, 0.15);
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .story-card-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #38bdf8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .story-card-header h4 {
+      margin: 2px 0 0 0;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .story-card-toggle-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-dim, #94a3b8);
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      transition: all 0.15s;
+    }
+
+    .story-card-toggle-btn:hover {
+      color: #f1f5f9;
+      border-color: var(--primary);
+    }
+
+    .story-card-body {
+      margin-top: 10px;
+    }
+
+    .story-card-body p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .story-card-details {
+      margin-top: 10px;
+      padding: 8px 10px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .story-detail-row {
+      display: flex;
+      font-size: 0.72rem;
+      gap: 6px;
+    }
+
+    .story-detail-lbl {
+      color: var(--text-muted);
+      font-weight: 600;
+      min-width: 90px;
+      flex-shrink: 0;
+    }
+
+    .story-detail-val {
+      color: #f1f5f9;
+      word-break: break-all;
+    }
+
+    .story-detail-val.code {
+      font-family: monospace;
+      color: #38bdf8;
+    }
+
+    .story-card-footer {
+      margin-top: 12px;
+    }
+
+    .btn-inspect-step {
+      width: 100%;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #38bdf8;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-inspect-step:hover {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+    }
+
+    /* ==========================================
+       Hierarchical Breadcrumb Bar & LOD (DEV-070)
+       ========================================== */
+    .lod-breadcrumb-bar {
+      height: 36px;
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid var(--surface-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 0.76rem;
+      backdrop-filter: blur(10px);
+      z-index: 12;
+      flex-shrink: 0;
+    }
+
+    .breadcrumb-trail {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .breadcrumb-item {
+      color: var(--text-dim, #94a3b8);
+      cursor: pointer;
+      font-weight: 600;
+      transition: color 0.15s ease;
+      white-space: nowrap;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .breadcrumb-item:hover {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .breadcrumb-item.active {
+      color: #f1f5f9;
+      font-weight: 700;
+      cursor: default;
+    }
+
+    .breadcrumb-sep {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.9rem;
+      user-select: none;
+    }
+
+    .lod-status-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lod-level-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      white-space: nowrap;
+    }
+
+    .lod-zoom-indicator {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-family: monospace;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* DEV-071: Feature & User Story Slice Lens Styles */
+    .feature-lens-selector {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #slice-info-bar {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .slice-stat-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .slice-stat-pill.criteria {
+      background: rgba(192, 132, 252, 0.15);
+      color: #c084fc;
+      border: 1px solid rgba(192, 132, 252, 0.3);
+    }
+
+    .slice-stat-pill.impl {
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .slice-stat-pill.tests {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .slice-stat-pill.verified {
+      background: rgba(16, 185, 129, 0.25);
+      color: #6ee7b7;
+      border: 1px solid #10b981;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.3);
+    }
+
+    .slice-stat-pill.gap {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border: 1px dashed #f59e0b;
     }
 

@@ -38,6 +38,10 @@
       totalNodeCount: graphData.nodes.length,
       totalEdgeCount: graphData.edges.length,
       agentRulesInstalled: false,
+      lastReviewAt: null,
+      lastReviewVerdict: null,
+      lastIndexedAt: null,
+      cyclesCount: cycleData.length,
       storyCount: storyData.length,
       subsystemCount: Object.keys(subsystemsData).length
     };

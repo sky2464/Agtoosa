@@ -1,11 +1,13 @@
 # Epic EPIC-001: Trusted Knowledge Intelligence
 
-**Status:** ✅ Cleared & Verified (100% precision gate passed; DEV-040–DEV-049 delivered).  
+**Status:** DEV-040–049 implementation recorded; full acceptance revalidation pending [EPIC-002](epic-002-measured-parity-and-knowledge-coverage.md). The historical smoke evaluation does not establish all-language 100% relationship precision.
 **Decision record:** User approved the direction and selected accuracy before breadth, all current languages, and local-first/optional-cloud AI. On 2026-09-13 the user requested that this be recorded in the latest Master Plan as a future epic before implementation.  
 **Planning baseline:** `8fd913a009db1209b84498aef72bc3fea75b4b76`.  
 **Research:** [Graphify parity and graph trust](../research/2026-09-13-graphify-parity-and-trust.md).  
 **Parent roadmap:** [Master Plan](../Master-Plan.md).  
 **New child stories:** DEV-040–049. Existing DEV-033–039 retain their identifiers. Numeric IDs are identifiers, not execution order.
+
+**Revalidation 2026-09-30:** [Research R-15–19](../research/2026-09-30-parity-revalidation.md) reproduces incomplete precision accounting and failed-extraction publication, and observes limited grammar/content coverage. Existing completion checkboxes below are historical implementation records. DEV-064–069 close the remaining acceptance gaps without recreating or renumbering the original stories.
 
 **Amendment 2026-09-14:** DEV-047–049 were added from a second parity audit against the same Graphify reference, recording findings R-12–14. That audit independently reproduced R-01 and raised no correction to R-01–11. Two candidate cycles it proposed were dropped as duplicates before filing: a tree-sitter parser backend (already DEV-040) and a retrieval-quality benchmark harness (already DEV-045/046). A third proposal — a numeric `confidence` column on every edge — was rejected as contradicting DEV-043's contract semantics, which require classified evidence and separately classified resolution status rather than an unexplained scalar.
 

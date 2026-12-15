@@ -7,7 +7,8 @@
 > **Milestone 17:** Stages 50–51 Delivered: Actionable Architecture Hints & Guided Workflows (DEV-050) and Human-Centric Dead-Code CLI with Emergency Rollback (DEV-051).  
 > **Milestone 18:** Stages 52–55 Delivered: Algebraic & Spectral Graph Theory, Submodular Context Optimization, Discrete Differential Geometry, and Causal Architecture Inference.  
 > **Milestone 19:** Stages 56–58: Executive Studio Progressive Disclosure (DEV-056), Precision Scanning (DEV-057), and Adaptive Onboarding & AI Agent Workflow Enforcement (DEV-058).  
-> **Foundation Gate:** [EPIC-001 — Trusted Knowledge Intelligence](specs/epic-001-trusted-knowledge-intelligence.md) (DEV-040–049) ✅ CLEARED with 100% held-out precision benchmark.
+> **Foundation Gate:** [EPIC-001](specs/epic-001-trusted-knowledge-intelligence.md) implementation is recorded; the [2026-09-30 revalidation](research/2026-09-30-parity-revalidation.md) reopens all-language acceptance. The current three-family smoke evaluator does not establish measured 100% relationship precision.
+> **Next Epic:** [EPIC-002 — Measured Parity and Complete Knowledge Coverage](specs/epic-002-measured-parity-and-knowledge-coverage.md), DEV-064–069, planned future development.
 
 ---
 
@@ -96,4 +97,17 @@ These stories establish that indexed relationships are accurate before the matri
 |---|---|
 | Package version vs. roadmap label | ✅ Reconciled: `pyproject.toml`, `agtoosa.__version__`, and VS Code extension aligned to `0.9.5`. |
 | "Semantic" vector search | ✅ Accurately labelled as token/character n-gram feature hashing in `HashedFeatureEmbeddingEngine` with explicit algorithm metadata (R-08 / DEV-043). |
-| Foundation Gate Invariants | ✅ Cleared: 311 automated tests passing; evaluation runner achieves 100% precision with 0 false concrete guesses. Milestones 14, 15, 17, and 18 unlocked. |
+| Foundation Gate Invariants | Historical smoke-suite result; full acceptance pending DEV-064–066/069. Precision accounting and atomic publication have reproduced gaps; legacy test counts do not prove current all-language accuracy. |
+
+## Future Acceptance Closure — EPIC-002 (DEV-064–069)
+
+Historical checked rows above describe implementation records; the table below identifies revalidated coverage and evidence gaps. Proposed tests and reports are not yet verification evidence.
+
+| Capability | Current research finding | Future owner | Acceptance status |
+|---|---|---|---|
+| Measured multilingual node/relationship quality | R-15/19: assigned precision constant; three fixture families | DEV-064 | Pending gold corpus, raw counts and metric tests |
+| All-current-language syntax coverage | R-16: most backends remain regex fallbacks | DEV-065 | Limited; pending optional grammar-backed adapters |
+| Atomic publication of an index run | R-17: old symbol lost after injected parse failure | DEV-066 | Pending failure/retention/equivalence evidence |
+| Content-bearing documents and media | R-18: diagram/Markdown/URL routes; other formats unsupported | DEV-067 | Limited; pending content and page/region/time citations |
+| Cited answers and continuously current knowledge | Depends on validated snapshots and content | DEV-068 | Pending grounded-answer and shared-surface evidence |
+| Graphify parity/superiority claims | R-19: no paired comparison performed in this review | DEV-069 | Pending pinned runs with identical inputs and budgets |

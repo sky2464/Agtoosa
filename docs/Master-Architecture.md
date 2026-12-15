@@ -112,4 +112,10 @@ The core storage model in `.agtoosa/graph.db` consists of:
 
 1. **Non-destructive Storage**: All generated graph data is strictly stored in `.agtoosa/graph.db` and can be reconstructed cleanly via `agtoosa graph build --clean`.
 2. **Graceful Fallback**: If Python dependencies or the graph database are temporarily unavailable, core project files and documentation remain standard human-readable Markdown and code.
-3. **Atomic Writes**: Database updates run inside SQLite transactions; interrupted runs leave the previous valid graph snapshot intact.
+3. **Atomic Writes**: Individual database operations use SQLite transactions. Whole-index publication is a future acceptance requirement: the [2026-09-30 fault probe](research/2026-09-30-parity-revalidation.md) shows that extraction failure can remove previously indexed symbols. DEV-066 must stage extraction and publish graph state, references, fingerprints and metadata together.
+
+## 6. Future Architecture: EPIC-002 Acceptance Closure
+
+[EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) extends the existing engine with measured evaluation (DEV-064), optional language adapters (DEV-065), atomic publication (DEV-066), content adapters (DEV-067), cited investigation (DEV-068), and a paired comparison/evidence ledger (DEV-069). These components are planned; current syntax extraction uses Python AST and mostly limited non-Python backends. The Tree-sitter component in the conceptual diagram is a target capability, not the installed default.
+
+The publication boundary must own a complete snapshot. Failed extraction retains the previous valid snapshot with accurate freshness; derived indexing cannot erase manual lifecycle/evidence records. Content adapters emit source-bound body/page/region/time citations and feed semantic enrichment through explicit provider configuration. Query/wiki/context results share snapshot, coverage and uncertainty semantics across CLI, MCP, Studio and the extension. Measured claim artifacts identify their versions, scored universe and budgets; they do not promote inferred knowledge into lifecycle approval or test-pass evidence.
