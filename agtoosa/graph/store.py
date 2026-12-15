@@ -16,7 +16,7 @@ if str(repo_root) not in sys.path:
 
 # Python version guard
 if sys.version_info < (3, 11):
-    sys.exit(f"Error: Agtoosa2 requires Python 3.11 or newer (currently running on Python {sys.version.split()[0]}).")
+    sys.exit(f"Error: AgToosa requires Python 3.11 or newer (currently running on Python {sys.version.split()[0]}).")
 
 from agtoosa.core.model import Node, Edge, NodeType, EdgeType, GraphStats
 from agtoosa.core.security import redact_secrets
@@ -783,7 +783,7 @@ class GraphStore:
 
 if __name__ == "__main__":
     db_file = repo_root / ".agtoosa" / "graph.db"
-    print(f"📊 Agtoosa2 GraphStore Diagnostics")
+    print(f"📊 AgToosa GraphStore Diagnostics")
     print(f"   • Database path: {db_file}")
     if not db_file.exists():
         print("   • Status: Database does not exist yet. Run `agtoosa graph build` to index.")

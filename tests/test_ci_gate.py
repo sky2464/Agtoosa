@@ -134,7 +134,7 @@ class TestCIEnvironmentAndPosting(unittest.TestCase):
 
         success = post_or_update_pr_comment(
             comment_md=f"## Review\n{STICKY_COMMENT_MARKER}",
-            repo="sky2464/Agtoosa2",
+            repo="sky2464/Agtoosa",
             pr_number=10,
             token="ghp_fake_token"
         )
@@ -160,7 +160,7 @@ class TestCIEnvironmentAndPosting(unittest.TestCase):
 
         success = post_or_update_pr_comment(
             comment_md=f"## Updated Review\n{STICKY_COMMENT_MARKER}",
-            repo="sky2464/Agtoosa2",
+            repo="sky2464/Agtoosa",
             pr_number=10,
             token="ghp_fake_token"
         )

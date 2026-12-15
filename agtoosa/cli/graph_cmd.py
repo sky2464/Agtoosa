@@ -28,7 +28,7 @@ def cmd_graph_build(args: Any, workspace_root: Path) -> int:
         is_agtoosa_project = True
     
     if is_agtoosa_project:
-        print("ℹ️  Self-indexing Agtoosa2 workspace (to index another project: cd /path/to/project && agtoosa graph build)\n")
+        print("ℹ️  Self-indexing AgToosa workspace (to index another project: cd /path/to/project && agtoosa graph build)\n")
     
     db_path = get_default_db_path(workspace_root)
     store = GraphStore(db_path)
@@ -36,7 +36,7 @@ def cmd_graph_build(args: Any, workspace_root: Path) -> int:
 
     clean = getattr(args, "clean", False)
     action_str = "Rebuilding" if clean else "Building"
-    print(f"🧠 {action_str} Agtoosa2 Knowledge Graph at {db_path}...")
+    print(f"🧠 {action_str} AgToosa Knowledge Graph at {db_path}...")
 
     stats = engine.index_workspace(workspace_root, store, clean=clean)
 
@@ -73,7 +73,7 @@ def cmd_graph_status(args: Any, workspace_root: Path) -> int:
     store = GraphStore(db_path)
     stats = store.get_stats()
 
-    print("📊 Agtoosa2 Knowledge Graph Status")
+    print("📊 AgToosa Knowledge Graph Status")
     print(f"   • Database: {db_path} ({db_path.stat().st_size / 1024:.1f} KB)")
     print(f"   • Total Nodes: {stats.total_nodes}")
     print(f"   • Total Edges: {stats.total_edges}")
@@ -569,7 +569,7 @@ def cmd_graph_embeddings_status(args: Any, workspace_root: Path) -> int:
     total_nodes = len(store.get_all_nodes())
     embedding_count = store.get_embedding_count()
 
-    print("📊 Agtoosa2 Vector Embeddings Status")
+    print("📊 AgToosa Vector Embeddings Status")
     print(f"   • Indexed Embeddings: {embedding_count} / {total_nodes} nodes")
     coverage = (embedding_count / total_nodes * 100.0) if total_nodes > 0 else 0.0
     print(f"   • Index Coverage: {coverage:.1f}%")
@@ -896,7 +896,7 @@ def cmd_graph_capabilities(args: Any, workspace_root: Path) -> int:
         print(json.dumps(payload, indent=2))
         return 0
 
-    print("🛠️  Agtoosa2 Language & Parser Capabilities (EPIC-001 / DEV-040 / DEV-043)")
+    print("🛠️  AgToosa Language & Parser Capabilities (EPIC-001 / DEV-040 / DEV-043)")
     print("=" * 76)
     for cap in caps:
         tier = cap.coverage_tier.value
@@ -1007,7 +1007,7 @@ def cmd_graph_verify(args: Any, workspace_root: Path) -> int:
         print(json.dumps(envelope.to_dict(), indent=2))
         return 0 if is_fresh else 1
 
-    print("🛡️  Agtoosa2 Graph Integrity Verification (DEV-043)")
+    print("🛡️  AgToosa Graph Integrity Verification (DEV-043)")
     print(f"   • Database: {db_path}")
     print(f"   • Active Snapshot: {snapshot_id or 'None'}")
     print(f"   • Verified Matching Files: {verified_files}")
@@ -1314,7 +1314,7 @@ def cmd_skill_install(args: Any, workspace_root: Path) -> int:
     if as_json:
         print(json.dumps(res, indent=2))
     else:
-        print(f"\n📦 Agtoosa2 Universal Agent Skills Installed ({res['target']})")
+        print(f"\n📦 AgToosa Universal Agent Skills Installed ({res['target']})")
         print("=" * 75)
         for f in res["installed_files"]:
             print(f"   • {f}")
@@ -1423,7 +1423,7 @@ def cmd_graph_spectral(args: Any, workspace_root: Path) -> int:
     if as_json:
         print(json.dumps(full_res, indent=2))
     else:
-        print("\n📐 Agtoosa2 Algebraic & Spectral Graph Analysis (DEV-052)")
+        print("\n📐 AgToosa Algebraic & Spectral Graph Analysis (DEV-052)")
         print("=" * 75)
         print(f"Algebraic Connectivity (λ₂): {full_res['algebraic_connectivity']} ({'Connected' if full_res['is_connected'] else 'Disconnected/Fragile'})")
         print(f"Cheeger Conductance h(G):    {full_res['cheeger_conductance']} (Bounds: [{fiedler['cheeger_lower_bound']}, {fiedler['cheeger_upper_bound']}])")

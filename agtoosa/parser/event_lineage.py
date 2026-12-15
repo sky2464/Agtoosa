@@ -1,4 +1,4 @@
-"""Event Lineage and Message Queue extractors for Agtoosa2.
+"""Event Lineage and Message Queue extractors for AgToosa.
 
 Extracts Topics, Publishers, and Subscribers for:
 - Kafka (Python & TS/JS)

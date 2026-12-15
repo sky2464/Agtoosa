@@ -1,4 +1,4 @@
-# Agtoosa2 project artifacts & graph storage
+# AgToosa project artifacts & graph storage
 .agtoosa/
 *.db
 *.db-journal

@@ -374,7 +374,7 @@ class MetricsEngine:
         """Format metrics into terminal-friendly text."""
         lines: List[str] = []
         lines.append("=" * 60)
-        lines.append("📊 Agtoosa2 Architecture Health & Graph Intelligence Report")
+        lines.append("📊 AgToosa Architecture Health & Graph Intelligence Report")
         lines.append("=" * 60)
 
         stats = report["stats"]
@@ -448,7 +448,7 @@ class MetricsEngine:
         health = report["health_scorecard"]
 
         md: List[str] = [
-            "# Agtoosa2 Architecture Health & Graph Intelligence Report",
+            "# AgToosa Architecture Health & Graph Intelligence Report",
             "",
             "## 1. Executive Scorecard",
             "",

@@ -1,12 +1,12 @@
-# Agtoosa2 - Graph Native Knowledge Engine
+# AgToosa - Graph Native Knowledge Engine
 
 ## Outcome and agreed direction
 
-Build an Agtoosa2-owned knowledge engine that maps code, documents, and project decisions into a persistent, queryable graph. Integrate it automatically into existing workflows and expose direct `/agtoosa-graph` commands.
+Build an AgToosa-owned knowledge engine that maps code, documents, and project decisions into a persistent, queryable graph. Integrate it automatically into existing workflows and expose direct `/agtoosa-graph` commands.
 
 Confirmed decisions:
 
-- Agtoosa2 owns the implementation; no Graphify dependency or copied engine.
+- AgToosa owns the implementation; no Graphify dependency or copied engine.
 - Established parsing and graph libraries are acceptable.
 - Existing workflows consult the graph automatically.
 - The active coding assistant performs semantic analysis.
@@ -20,11 +20,11 @@ Use Graphify’s current open-source capabilities as the reference: extraction, 
 
 The first implementation step is to establish the complete documentation set before building the engine.
 
-- Add a **Native Knowledge Engine** portfolio to [Master-Plan.md](/Users/chicademy/Documents/Code/Agtoosa2/docs/Master-Plan.md), spanning the existing generator, workflow, and testing epics. Preserve the current active cycle.
+- Add a **Native Knowledge Engine** portfolio to [Master-Plan.md](/Users/chicademy/Documents/Code/AgToosa/docs/Master-Plan.md), spanning the existing generator, workflow, and testing epics. Preserve the current active cycle.
 - Create one canonical story specification and test plan for each delivery stage below. Allocate product-story IDs from the current Master Plan when writing the artifacts.
-- Follow Agtoosa2’s specification format: interview findings, Goal Contract, user stories, EARS acceptance criteria, architecture, STRIDE analysis, scope boundary, task tree, and dependency waves.
+- Follow AgToosa’s specification format: interview findings, Goal Contract, user stories, EARS acceptance criteria, architecture, STRIDE analysis, scope boundary, task tree, and dependency waves.
 - Map every task to acceptance criteria and every acceptance criterion to verification evidence. Keep approval markers pending until approval is actually given.
-- Update [Master-Architecture.md](/Users/chicademy/Documents/Code/Agtoosa2/docs/Master-Architecture.md) with the proposed engine boundary, component diagrams, data flows, storage ownership, dependencies, failure behavior, and deployment model. Clearly distinguish planned components from implemented ones.
+- Update [Master-Architecture.md](/Users/chicademy/Documents/Code/AgToosa/docs/Master-Architecture.md) with the proposed engine boundary, component diagrams, data flows, storage ownership, dependencies, failure behavior, and deployment model. Clearly distinguish planned components from implemented ones.
 - Add an architecture decision covering the first-party Python runtime and its relationship to the Bash/PowerShell generator.
 - Update maintainer guidance and product/technology context to describe the generator plus its project-local knowledge runtime.
 - Create a dated capability matrix mapping each reference capability to its AgToosa command, delivery stage, supported inputs, and acceptance tests. This becomes the definition of parity.

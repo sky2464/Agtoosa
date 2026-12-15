@@ -9,7 +9,7 @@
 | Field | Value |
 |---|---|
 | Product | `Agtoosa2` |
-| Repository | `https://github.com/sky2464/Agtoosa2` |
+| Repository | `https://github.com/sky2464/Agtoosa` |
 | Version | `0.9.11` (Active Frontier) |
 | Core Engine | Python 3.11+ (SQLite FTS5, Zero-Dependency Standard Library) |
 | Active Milestone | `v0.9.5` — **Milestone 18 (DEV-052–DEV-055) Delivered & Shipped (100% Complete)** |
@@ -155,3 +155,5 @@ flowchart LR
 | 🥈 | **DEV-063** | Strict 4-Tier Directional Pipeline Swimlane Layout | **96 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Horizontal Pipeline DAG**: Strict left-to-right 4-tier layout with cubic Bézier routing and overhead crimson layer inversion bypass curves. |
 | 🥉 | **DEV-070** | Hierarchical Semantic Zoom & Subsystem Drilldown Engine | **95 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Progressive Disclosure**: 3 Levels of Detail (LOD 1, 2, 3), logarithmic conduit super-pipes, double-click subsystem framing, and breadcrumbs. |
 | 🎖️ | **DEV-071** | Feature & User Story Slice Lens | **95 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Vertical Architecture Slicing**: Isolates Story ➔ Criteria ➔ Impl ➔ Tests ➔ Shared Kernel, reducing noise by >95% with 1-click Bounded Context Pack export. |
+
+> **Numbering note (2026-12-15):** this repo took over the AgToosa name. New stories start at **DEV-225** so they never collide with the legacy Bash series (DEV-001..224). DEV-001..071 in this file are the former Agtoosa2 series.

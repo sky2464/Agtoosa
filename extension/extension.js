@@ -1,5 +1,5 @@
 /**
- * Agtoosa2 VS Code & Cursor IDE Extension (v0.5.0)
+ * AgToosa VS Code & Cursor IDE Extension (v0.5.0)
  * Native architecture navigator, blast radius inspector, gutter telemetry lens,
  * 1-click QuickFix refactoring, and pre-push guard daemon engine.
  */

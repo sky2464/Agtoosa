@@ -75,9 +75,9 @@ class TestHomebrewFormula(unittest.TestCase):
         content = formula_path.read_text(encoding="utf-8")
 
         self.assertIn("class Agtoosa < Formula", content)
-        self.assertIn("homepage \"https://github.com/sky2464/Agtoosa2\"", content)
+        self.assertIn("homepage \"https://github.com/sky2464/Agtoosa\"", content)
         self.assertIn("bin.install \"agtoosa\"", content)
-        self.assertIn("assert_match \"Agtoosa2\", shell_output(\"#{bin}/agtoosa version\")", content)
+        self.assertIn("assert_match \"AgToosa\", shell_output(\"#{bin}/agtoosa version\")", content)
         self.assertIn("darwin-arm64", content)
         self.assertIn("darwin-x86_64", content)
         self.assertIn("linux-x86_64", content)
@@ -165,7 +165,7 @@ class TestCLIVersionDiagnostics(unittest.TestCase):
 
         output = f.getvalue()
         self.assertEqual(ret, 0)
-        self.assertIn(f"Agtoosa2 v{__version__}", output)
+        self.assertIn(f"AgToosa v{__version__}", output)
         self.assertIn("Execution Mode:", output)
         self.assertIn("Platform:", output)
         self.assertIn("SQLite Engine:", output)

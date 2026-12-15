@@ -1,4 +1,4 @@
-"""Main command-line entrypoint for Agtoosa2."""
+"""Main command-line entrypoint for AgToosa."""
 
 import argparse
 from pathlib import Path
@@ -7,7 +7,7 @@ from typing import Any
 
 # Python version guard
 if sys.version_info < (3, 11):
-    sys.exit(f"Error: Agtoosa2 requires Python 3.11 or newer (currently running on Python {sys.version.split()[0]}).")
+    sys.exit(f"Error: AgToosa requires Python 3.11 or newer (currently running on Python {sys.version.split()[0]}).")
 
 # Ensure repository root is on sys.path if run directly as a script
 repo_root = Path(__file__).resolve().parent.parent.parent
@@ -71,7 +71,7 @@ def cmd_version(args, workspace_root: Path) -> int:
         print(json.dumps(diag_data, indent=2))
         return 0
 
-    print(f"🏛️  Agtoosa2 v{__version__} — Unified Graph-Native Engineering Operating System")
+    print(f"🏛️  AgToosa v{__version__} — Unified Graph-Native Engineering Operating System")
     print("System & Runtime Diagnostics:")
     print(f"   • Execution Mode:    {mode}")
     print(f"   • Platform:          {diag_data['platform']}")
@@ -89,13 +89,13 @@ def cmd_version(args, workspace_root: Path) -> int:
 
 
 def cmd_update(args: Any, workspace_root: Path) -> int:
-    """Update Agtoosa2 to the latest release or main branch."""
+    """Update AgToosa to the latest release or main branch."""
     import shutil
     import subprocess
     import sys
 
-    print("🚀 Checking for Agtoosa2 updates...")
-    repo_url = "git+https://github.com/sky2464/Agtoosa2.git"
+    print("🚀 Checking for AgToosa updates...")
+    repo_url = "git+https://github.com/sky2464/Agtoosa.git"
 
     exe_norm = sys.executable.replace("\\", "/").lower()
     prefix_norm = sys.prefix.replace("\\", "/").lower()
@@ -105,7 +105,7 @@ def cmd_update(args: Any, workspace_root: Path) -> int:
         print("   • Detected uv tool environment. Updating via uv tool...")
         res = subprocess.run(["uv", "tool", "install", "--force", repo_url])
         if res.returncode == 0:
-            print("✅ Agtoosa2 updated successfully to latest version via uv!")
+            print("✅ AgToosa updated successfully to latest version via uv!")
             return 0
 
     # 2. Check if running as a pipx tool
@@ -113,7 +113,7 @@ def cmd_update(args: Any, workspace_root: Path) -> int:
         print("   • Detected pipx environment. Updating via pipx...")
         res = subprocess.run(["pipx", "install", "--force", repo_url])
         if res.returncode == 0:
-            print("✅ Agtoosa2 updated successfully to latest version via pipx!")
+            print("✅ AgToosa updated successfully to latest version via pipx!")
             return 0
 
     # 3. Check if running inside local cloned Agtoosa git repo
@@ -126,7 +126,7 @@ def cmd_update(args: Any, workspace_root: Path) -> int:
                 subprocess.run(["uv", "pip", "install", "-e", ".[full]"], cwd=workspace_root)
             else:
                 subprocess.run([sys.executable, "-m", "pip", "install", "-e", ".[full]"], cwd=workspace_root)
-            print("✅ Agtoosa2 updated successfully from local git repository!")
+            print("✅ AgToosa updated successfully from local git repository!")
             return 0
 
     # 4. Check if installed via uv tool
@@ -134,7 +134,7 @@ def cmd_update(args: Any, workspace_root: Path) -> int:
         print("   • Updating via uv tool...")
         res = subprocess.run(["uv", "tool", "install", "--force", repo_url])
         if res.returncode == 0:
-            print("✅ Agtoosa2 updated successfully to latest version via uv!")
+            print("✅ AgToosa updated successfully to latest version via uv!")
             return 0
 
     # 5. Check if installed via pipx
@@ -142,22 +142,22 @@ def cmd_update(args: Any, workspace_root: Path) -> int:
         print("   • Updating via pipx...")
         res = subprocess.run(["pipx", "install", "--force", repo_url])
         if res.returncode == 0:
-            print("✅ Agtoosa2 updated successfully to latest version via pipx!")
+            print("✅ AgToosa updated successfully to latest version via pipx!")
             return 0
 
     # 6. Fallback to pip
     print("   • Updating via pip...")
     res = subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", repo_url])
     if res.returncode == 0:
-        print("✅ Agtoosa2 updated successfully to latest version via pip!")
+        print("✅ AgToosa updated successfully to latest version via pip!")
         return 0
 
     # 7. Last resort: run universal installer (cross-platform)
     print("   • Running universal installer...")
     if sys.platform == "win32":
-        install_cmd = 'powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/sky2464/Agtoosa2/main/install.ps1 | iex"'
+        install_cmd = 'powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.ps1 | iex"'
     else:
-        install_cmd = "curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa2/main/install.sh | bash"
+        install_cmd = "curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh | bash"
     res = subprocess.run(install_cmd, shell=True)
     return res.returncode
 
@@ -188,7 +188,7 @@ def main(argv=None) -> int:
 
     parser = argparse.ArgumentParser(
         prog="agtoosa",
-        description="Agtoosa2: Unified Graph-Native Engineering Operating System"
+        description="AgToosa: Unified Graph-Native Engineering Operating System"
     )
     parser.add_argument(
         "-v", "--version", action="version", version=f"agtoosa {__version__}"
@@ -405,7 +405,7 @@ def main(argv=None) -> int:
 
 
     # agtoosa agent-init ... (DEV-058)
-    agent_init_p = subparsers.add_parser("agent-init", help="Enforce Agtoosa2 architectural guardrails in AGENTS.md and CLAUDE.md")
+    agent_init_p = subparsers.add_parser("agent-init", help="Enforce AgToosa architectural guardrails in AGENTS.md and CLAUDE.md")
     agent_init_p.add_argument("-t", "--target", type=str, default="all", choices=["all", "agents", "claude", "cursor", "windsurf", "copilot"], help="Target AI agent environment (default: all)")
     agent_init_p.add_argument("--no-git-hooks", action="store_true", help="Skip installing git pre-push and pre-commit review hooks")
     agent_init_p.add_argument("--json", action="store_true", help="Output status report as JSON")
@@ -635,7 +635,7 @@ def main(argv=None) -> int:
     subparsers.add_parser("mcp", help="Launch native Model Context Protocol (MCP) server on stdio")
 
     # agtoosa update / upgrade
-    subparsers.add_parser("update", help="Update Agtoosa2 to the latest version from GitHub")
+    subparsers.add_parser("update", help="Update AgToosa to the latest version from GitHub")
     subparsers.add_parser("upgrade", help="Alias for update")
 
     args = parser.parse_args(argv)

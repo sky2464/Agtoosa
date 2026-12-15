@@ -75,7 +75,7 @@ def cmd_lifecycle_review(args: Any, workspace_root: Path) -> int:
         return 0 if report.verdict == "APPROVED" else 1
 
     verdict_icons = {"APPROVED": "✅", "WARNING": "⚠️", "BLOCKED": "🚫"}
-    print(f"🔍 Agtoosa2 Architecture Review Verdict: {verdict_icons.get(report.verdict, '❓')} [{report.verdict}]")
+    print(f"🔍 AgToosa Architecture Review Verdict: {verdict_icons.get(report.verdict, '❓')} [{report.verdict}]")
     print(f"   • Modified Files Checked: {len(report.modified_files)}")
 
     if report.affected_stories:
@@ -860,7 +860,7 @@ def cmd_lifecycle_spec(args: Any, workspace_root: Path) -> int:
 
 
 def cmd_agent_init(args: Any, workspace_root: Path) -> int:
-    """Enforce Agtoosa2 architectural guardrails in AGENTS.md, CLAUDE.md, and agent rules (DEV-058)."""
+    """Enforce AgToosa architectural guardrails in AGENTS.md, CLAUDE.md, and agent rules (DEV-058)."""
     import json
     from agtoosa.core.agent_rules import AgentWorkflowEnforcer
 
@@ -875,7 +875,7 @@ def cmd_agent_init(args: Any, workspace_root: Path) -> int:
         print(json.dumps(res, indent=2))
         return 0
 
-    print(f"\n🚀 Agtoosa2 Architecture Autopilot ({workspace_root.name})")
+    print(f"\n🚀 AgToosa Architecture Autopilot ({workspace_root.name})")
     print("═" * 75)
     print("   Installed & Updated Instructions:")
     for f in res["installed_files"]:

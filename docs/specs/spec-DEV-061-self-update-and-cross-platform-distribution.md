@@ -4,7 +4,7 @@
 > **Milestone:** Milestone 19 (v0.9.11)
 > **Status:** Completed (shipped in `65ad66b`/`530209e`/`0eb86bc`; this spec backfills spec-driven governance)
 > **Type:** CLI / Distribution / Installers
-> **Issue:** [#8](https://github.com/sky2464/Agtoosa2/issues/8) — spec drift for shipped self-update CLI and Windows installer
+> **Issue:** [#8](https://github.com/sky2464/Agtoosa/issues/8) — spec drift for shipped self-update CLI and Windows installer
 
 ---
 
@@ -23,21 +23,21 @@ This spec retroactively defines both contracts as implemented, so the update pat
 
 - **AC-1 (Command surface)**: The CLI SHALL expose both `agtoosa update` and `agtoosa upgrade` as aliases dispatching to `cmd_update`. `update --help` and `upgrade --help` MUST both succeed (exit 0). Verified: `tests/test_cli.py::test_cli_update_command_dispatch`.
 - **AC-2 (Environment resolution order)**: `cmd_update` SHALL attempt update strategies in this fixed priority order, proceeding to the next step when the current one does not apply or returns non-zero:
-  1. **uv tool environment** — if `sys.executable`/`sys.prefix` contains `uv/tools` and `uv` is on PATH → `uv tool install --force git+https://github.com/sky2464/Agtoosa2.git`;
+  1. **uv tool environment** — if `sys.executable`/`sys.prefix` contains `uv/tools` and `uv` is on PATH → `uv tool install --force git+https://github.com/sky2464/Agtoosa.git`;
   2. **pipx environment** — if the paths contain `pipx` and `pipx` is on PATH → `pipx install --force <repo_url>`;
   3. **local git repository** — if `<workspace>/pyproject.toml` exists and declares `name = "agtoosa"` → `git pull` in the workspace, then editable reinstall (`uv pip install -e .[full]` if `uv` exists, else `pip install -e .[full]`);
   4. **uv available** → `uv tool install --force <repo_url>`;
   5. **pipx available** → `pipx install --force <repo_url>`;
   6. **pip fallback** → `sys.executable -m pip install --upgrade <repo_url>`;
   7. **universal installer** — `powershell … irm <install.ps1> | iex` on `win32`, otherwise `curl -fsSL <install.sh> | bash`; return its exit code.
-- **AC-3 (Source of truth)**: All remote steps SHALL target `git+https://github.com/sky2464/Agtoosa2.git` (latest main) and the raw installers on the `main` branch. There is no release-tag pinning and no network timeout: subprocess failures propagate as non-zero exit codes.
+- **AC-3 (Source of truth)**: All remote steps SHALL target `git+https://github.com/sky2464/Agtoosa.git` (latest main) and the raw installers on the `main` branch. There is no release-tag pinning and no network timeout: subprocess failures propagate as non-zero exit codes.
 - **AC-4 (Boundary)**: `cmd_update` MUST NOT modify any file outside the Python environment/installer it drives; it performs no version comparison and no rollback — a failed update simply reports the failing step's exit code.
 
 ### 2.2 Cross-platform installers (`install.sh`, `install.ps1`)
 
 - **AC-5 (Parity contract)**: `install.sh` (POSIX) and `install.ps1` (Windows) SHALL implement the same three-phase contract:
   1. **Runtime detection** — locate a compatible Python (`>= 3.11`; `install.sh` tries `python3 python python3.13 python3.12 python3.11`, `install.ps1` tries `py python python3`) and exit non-zero with install guidance when absent;
-  2. **Tool-ordered install** — `uv` → `pipx` → isolated user venv (`~/.agtoosa/venv` via `python -m venv`), installing from the local repo when `pyproject.toml` declares `name = "agtoosa"`, else from `git+https://github.com/sky2464/Agtoosa2.git`. `install.ps1` additionally writes a `~/.local/bin/agtoosa.cmd` wrapper for the venv path;
+  2. **Tool-ordered install** — `uv` → `pipx` → isolated user venv (`~/.agtoosa/venv` via `python -m venv`), installing from the local repo when `pyproject.toml` declares `name = "agtoosa"`, else from `git+https://github.com/sky2464/Agtoosa.git`. `install.ps1` additionally writes a `~/.local/bin/agtoosa.cmd` wrapper for the venv path;
   3. **PATH verification** — warn (not fail) with platform-specific remediation when `~/.local/bin` is not on `PATH`.
 - **AC-6 (Zero dependency conflicts)**: Both installers MUST prefer isolated installation targets (`uv tool` / `pipx` / dedicated venv) and MUST NOT install into the system Python.
 

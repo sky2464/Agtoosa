@@ -1,4 +1,4 @@
-"""Core domain models for Agtoosa2 Knowledge Graph."""
+"""Core domain models for AgToosa Knowledge Graph."""
 
 from __future__ import annotations
 from dataclasses import dataclass, field, asdict
