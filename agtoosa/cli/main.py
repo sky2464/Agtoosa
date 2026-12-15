@@ -521,6 +521,7 @@ def main(argv=None) -> int:
     ship_parser.add_argument("story", nargs="?", default="all", help="Target Story ID to verify and ship or 'all' (default: all)")
     ship_parser.add_argument("--json", action="store_true", help="Output ship verification as JSON")
     ship_parser.add_argument("--strict", action="store_true", help="Enforce strict zero-warning policy on shipping")
+    ship_parser.add_argument("--require-evidence", action="store_true", help="Also require a test or evidence link ('verifies' or 'evidenced_by') on each story's criteria or tasks")
 
     # agtoosa telemetry ...
     telem_parser = subparsers.add_parser("telemetry", help="Runtime observability, OpenTelemetry ingestion, and heatmaps")

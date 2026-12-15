@@ -137,12 +137,19 @@ class BenchmarkHarness:
         tracemalloc.start()
         start_mem = tracemalloc.get_traced_memory()[0]
 
-        # Warmup passes
-        for _ in range(max(1, warmup)):
+        failures = 0
+        first_error: Optional[str] = None
+
+        # Warmup passes (failures are counted, never silently discarded)
+        warmup_runs = max(1, warmup)
+        warmup_failures = 0
+        for _ in range(warmup_runs):
             try:
                 func()
-            except Exception:
-                pass
+            except Exception as exc:
+                warmup_failures += 1
+                if first_error is None:
+                    first_error = f"{type(exc).__name__}: {exc}"
 
         # Measurement passes
         t_total_start = time.perf_counter_ns()
@@ -150,8 +157,10 @@ class BenchmarkHarness:
             t0 = time.perf_counter_ns()
             try:
                 func()
-            except Exception:
-                pass
+            except Exception as exc:
+                failures += 1
+                if first_error is None:
+                    first_error = f"{type(exc).__name__}: {exc}"
             t1 = time.perf_counter_ns()
             durations_ns.append(max(1, t1 - t0))
         t_total_end = time.perf_counter_ns()
@@ -177,6 +186,21 @@ class BenchmarkHarness:
         total_sec = max(0.000001, (t_total_end - t_total_start) / 1_000_000_000.0)
         throughput = float(iterations / total_sec)
 
+        # A measurement where every timed invocation raised is not a measurement.
+        all_failed = iterations > 0 and failures >= iterations
+        status = "failed" if all_failed else "completed"
+        skip_reason = (
+            f"Every timed invocation raised ({failures}/{iterations}); first error: {first_error}"
+            if all_failed else None
+        )
+        result_metadata = {
+            "node_type": node.get("node_type", "function"),
+            "failed_invocations": failures,
+            "warmup_failures": warmup_failures,
+        }
+        if first_error and not all_failed:
+            result_metadata["first_error"] = first_error
+
         return BenchmarkResult(
             node_id=node_id,
             name=name,
@@ -190,9 +214,9 @@ class BenchmarkHarness:
             max_ms=max_ms,
             throughput_ops_sec=throughput,
             peak_memory_bytes=max(0, peak_mem),
-            status="completed",
-            skip_reason=None,
-            metadata={"node_type": node.get("node_type", "function")}
+            status=status,
+            skip_reason=skip_reason,
+            metadata=result_metadata
         )
 
     def _resolve_callable(self, node: Dict[str, Any]) -> Optional[Callable[[], Any]]:

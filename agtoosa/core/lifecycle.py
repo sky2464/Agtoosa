@@ -6,6 +6,7 @@ from typing import Any, Dict, List, Tuple
 
 from agtoosa.graph.store import GraphStore
 from agtoosa.graph.query import resolve_node
+from agtoosa.parser.resolver import resolve_node_candidates, ResolutionStatus
 
 
 class LifecycleEngine:
@@ -71,9 +72,24 @@ class LifecycleEngine:
             "findings": findings
         }
 
-    def verify_ship_proof(self, story_id_or_name: str) -> Tuple[bool, List[str]]:
-        """Verify the mathematical proof subgraph: Story -> Tasks Complete && Criteria Satisfied."""
-        story_node = resolve_node(self.store, story_id_or_name)
+    def verify_ship_proof(self, story_id_or_name: str, require_evidence: bool = False) -> Tuple[bool, List[str]]:
+        """Verify the proof subgraph: Story -> criteria defined, every task complete.
+
+        A story must have tasks, or a spec status that records it as done; a planned story with no
+        tasks cannot ship (Ag2sa finding 1).
+
+        Shipping is an action, so the story must resolve to exactly one node: an ambiguous name
+        is reported with its candidates instead of silently picking the first (Ag2sa finding 4).
+        With ``require_evidence`` the story must also reach a test or evidence edge
+        (``verifies`` or ``evidenced_by``) through its criteria or tasks (Ag2sa finding 1).
+        """
+        resolution = resolve_node_candidates(self.store, story_id_or_name)
+        if resolution.status != ResolutionStatus.RESOLVED or not resolution.selected_id:
+            if resolution.candidates:
+                names = ", ".join(c.node_id for c in resolution.candidates[:5])
+                return False, [f"Story '{story_id_or_name}' is ambiguous; use an exact id. Candidates: {names}"]
+            return False, [f"Story '{story_id_or_name}' not found in knowledge graph."]
+        story_node = self.store.get_node(resolution.selected_id)
         if not story_node:
             return False, [f"Story '{story_id_or_name}' not found in knowledge graph."]
 
@@ -86,10 +102,37 @@ class LifecycleEngine:
         if not criteria:
             reasons.append(f"Story '{story_node['name']}' has no defined Acceptance Criteria.")
 
+        if not tasks and not self._recorded_done(story_node):
+            reasons.append(
+                f"Story '{story_node['name']}' has no tasks and its recorded status is not done, "
+                "so nothing was built or tracked."
+            )
+
         incomplete_tasks = [t for t in tasks if not t.get("metadata", {}).get("completed", False)]
         if incomplete_tasks:
             task_names = ", ".join(t["name"] for t in incomplete_tasks[:3])
             reasons.append(f"{len(incomplete_tasks)} incomplete task(s): {task_names}")
 
+        if require_evidence and not self._has_evidence(criteria + tasks):
+            reasons.append(
+                f"Story '{story_node['name']}' has no test or evidence linked "
+                "(no 'verifies' or 'evidenced_by' edge on its criteria or tasks)."
+            )
+
         can_ship = len(reasons) == 0
         return can_ship, reasons
+
+    @staticmethod
+    def _recorded_done(story_node: Dict[str, Any]) -> bool:
+        """A story with no task list may ship only when its spec records an explicit done status."""
+        status = str(story_node.get("metadata", {}).get("status", "")).strip().lower()
+        status = status.lstrip("✅✔ ").strip()
+        return status.startswith(("done", "completed", "complete", "implemented", "shipped", "delivered"))
+
+    def _has_evidence(self, nodes: List[Dict[str, Any]]) -> bool:
+        """True when any node has an incoming or outgoing verifies/evidenced_by edge."""
+        for node in nodes:
+            for n in self.store.get_neighbors(node["id"], direction="both"):
+                if n.get("edge_type") in ("verifies", "evidenced_by"):
+                    return True
+        return False

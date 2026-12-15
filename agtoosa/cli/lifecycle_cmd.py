@@ -174,7 +174,7 @@ def cmd_lifecycle_ship(args: Any, workspace_root: Path) -> int:
 
     # 1. Single story verification mode
     if target.lower() != "all":
-        can_ship, reasons = lifecycle.verify_ship_proof(target)
+        can_ship, reasons = lifecycle.verify_ship_proof(target, require_evidence=getattr(args, "require_evidence", False))
         if getattr(args, "json", False):
             print(json.dumps({
                 "story": target,
@@ -210,7 +210,7 @@ def cmd_lifecycle_ship(args: Any, workspace_root: Path) -> int:
     for s in stories:
         sid = s.get("metadata", {}).get("story_id", s["name"])
         title = s.get("metadata", {}).get("title", s["name"])
-        can_ship, reasons = lifecycle.verify_ship_proof(sid)
+        can_ship, reasons = lifecycle.verify_ship_proof(sid, require_evidence=getattr(args, "require_evidence", False))
         if can_ship:
             approved_count += 1
         else:

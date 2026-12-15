@@ -40,7 +40,8 @@ class ParserEngine:
         files = scan_workspace(workspace_root)
         current_rel_paths = set()
 
-        files_to_parse = []
+        scanned = {}
+        changed = set()
         for file_path in files:
             rel_path = str(file_path.relative_to(workspace_root))
             current_rel_paths.add(rel_path)
@@ -52,18 +53,32 @@ class ParserEngine:
             except (OSError, PermissionError):
                 continue
 
+            scanned[rel_path] = (file_path, content_hash, mtime)
             if rel_path in existing_fingerprints and existing_fingerprints[rel_path] == content_hash:
                 # Unchanged - skip parsing
                 continue
+            changed.add(rel_path)
 
-            # Modified or new file - remove old nodes before reparsing
+        deleted = [p for p in existing_fingerprints if p not in current_rel_paths]
+
+        # Removing a file also removes edges that other files point into it. Callers that did
+        # not change would lose those edges, so re-parse every file that depended on a
+        # changed or deleted file. This keeps incremental equal to a clean rebuild.
+        to_reparse = set(changed)
+        for rel_path in list(changed) + deleted:
+            for dependent in store.get_dependent_files(rel_path):
+                if dependent in scanned:
+                    to_reparse.add(dependent)
+
+        files_to_parse = []
+        for rel_path in sorted(to_reparse):
+            file_path, content_hash, mtime = scanned[rel_path]
             store.remove_file(rel_path)
             files_to_parse.append((file_path, rel_path, content_hash, mtime))
 
         # Handle deleted files
-        for old_rel_path in list(existing_fingerprints.keys()):
-            if old_rel_path not in current_rel_paths:
-                store.remove_file(old_rel_path)
+        for old_rel_path in deleted:
+            store.remove_file(old_rel_path)
 
         all_nodes: List[Node] = []
         all_edges: List[Edge] = []
