@@ -1,5 +1,7 @@
 """Unit and integration tests for DEV-071: Feature & User Story Slice Lens."""
 
+import contextlib
+import io
 from pathlib import Path
 import unittest
 
@@ -11,6 +13,16 @@ from agtoosa.core.model import NodeType
 
 
 class TestFeatureSliceLens(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Other tests can leave a stub .agtoosa/graph.db in the repo root, so
+        # always index the real repository before checking slices.
+        from agtoosa.cli.main import main
+
+        repo_root = Path(__file__).resolve().parent.parent
+        with contextlib.redirect_stdout(io.StringIO()):
+            main(["build", str(repo_root)])
+
     def setUp(self):
         self.repo_root = Path(__file__).resolve().parent.parent
         self.db_path = self.repo_root / ".agtoosa" / "graph.db"
