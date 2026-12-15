@@ -1,0 +1,57 @@
+{
+  "ship_without_tasks_tests_or_evidence": {
+    "can_ship": true,
+    "reasons": [],
+    "nodes_present": [
+      "story",
+      "criterion"
+    ]
+  },
+  "callee_only_edit": {
+    "initial_calls": [
+      [
+        "func:caller.py:caller",
+        "func:callee.py:target"
+      ]
+    ],
+    "incremental_calls": [],
+    "clean_rebuild_calls": [
+      [
+        "func:caller.py:caller",
+        "func:callee.py:target"
+      ]
+    ],
+    "incremental_equals_clean": false,
+    "published_snapshot_after_normal_index": null
+  },
+  "ambiguous_name": {
+    "candidate_api": {
+      "status": "ambiguous",
+      "selected_id": null,
+      "candidates": [
+        {
+          "node_id": "func:a:shared",
+          "name": "shared",
+          "node_type": "function",
+          "path": "a.py",
+          "score": 1.0
+        },
+        {
+          "node_id": "func:b:shared",
+          "name": "shared",
+          "node_type": "function",
+          "path": "b.py",
+          "score": 1.0
+        }
+      ],
+      "reason": "Ambiguous query 'shared' matches 2 symbols across different scopes"
+    },
+    "convenience_api_selected_id": "func:a:shared",
+    "convenience_api_resolution_label": "ambiguous"
+  },
+  "benchmark_with_every_invocation_failing": {
+    "status": "completed",
+    "iterations": 3,
+    "skip_reason": null
+  }
+}

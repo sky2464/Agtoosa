@@ -1,0 +1,723 @@
+{
+  "scope": "All reviews/*.md; only local pinned-source file and line references plus relative/local link existence; no network or tests",
+  "checked_at": "2026-09-14T11:27:54.942227+00:00",
+  "review_count": 4,
+  "link_count": 140,
+  "pinned_source_count": 106,
+  "local_count": 30,
+  "problems": [],
+  "links": [
+    {
+      "review": "agtoosa.md",
+      "target": "https://github.com/sky2464/AgToosa/blob/04e5ebc09ef1ca2e730cdb586fcfa0a8c53ae197/LICENSE#L1-L21",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "../evidence/agtoosa-inventory.json",
+      "type": "local"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "../evidence/agtoosa-test-fast.log",
+      "type": "local"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "../evidence/agtoosa-product-truth-current.log",
+      "type": "local"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "../evidence/agtoosa-install-update.json",
+      "type": "local"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "../evidence/agtoosa-boundary-reproduction.json",
+      "type": "local"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "../evidence/agtoosa-boundary-reproduction.json",
+      "type": "local"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "../evidence/agtoosa-metadata.json",
+      "type": "local"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "../evidence/agtoosa-releases.json",
+      "type": "local"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "../evidence/agtoosa-open-issues-and-prs.json",
+      "type": "local"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "../evidence/agtoosa-recent-actions.json",
+      "type": "local"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "https://github.com/sky2464/AgToosa/blob/04e5ebc09ef1ca2e730cdb586fcfa0a8c53ae197/lib/apply.sh#L404-L455",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "https://github.com/sky2464/AgToosa/blob/04e5ebc09ef1ca2e730cdb586fcfa0a8c53ae197/lib/transaction.sh#L66-L137",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "https://github.com/sky2464/AgToosa/blob/04e5ebc09ef1ca2e730cdb586fcfa0a8c53ae197/docs/AgToosa_Behavioral_Conformance.md#L11-L19",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "https://github.com/sky2464/AgToosa/blob/04e5ebc09ef1ca2e730cdb586fcfa0a8c53ae197/template/Docs/agtoosa-proof-verify.sh#L26-L29",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "https://github.com/sky2464/AgToosa/blob/04e5ebc09ef1ca2e730cdb586fcfa0a8c53ae197/docs/agtoosa-verify.sh#L315-L383",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "https://github.com/sky2464/AgToosa/blob/04e5ebc09ef1ca2e730cdb586fcfa0a8c53ae197/lib/proof-providers/local-hash.sh#L101-L127",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "https://github.com/sky2464/AgToosa/blob/04e5ebc09ef1ca2e730cdb586fcfa0a8c53ae197/template/Docs/Master-Plan.md#L28-L85",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "https://github.com/sky2464/AgToosa/blob/04e5ebc09ef1ca2e730cdb586fcfa0a8c53ae197/docs/agtoosa-verify.sh#L281-L306",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "https://github.com/sky2464/AgToosa/issues/166",
+      "type": "unvalidated-external-or-anchor"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "https://github.com/sky2464/AgToosa/blob/04e5ebc09ef1ca2e730cdb586fcfa0a8c53ae197/packaging/npm/bin/agtoosa.js#L43-L76",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "https://github.com/sky2464/AgToosa/blob/04e5ebc09ef1ca2e730cdb586fcfa0a8c53ae197/README.md#L15-L29",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "https://github.com/sky2464/AgToosa/blob/04e5ebc09ef1ca2e730cdb586fcfa0a8c53ae197/lib/config.sh#L224-L263",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "https://github.com/sky2464/AgToosa/blob/04e5ebc09ef1ca2e730cdb586fcfa0a8c53ae197/lib/install.sh#L395-L449",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "https://github.com/sky2464/AgToosa/issues/168",
+      "type": "unvalidated-external-or-anchor"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "https://github.com/sky2464/AgToosa/blob/04e5ebc09ef1ca2e730cdb586fcfa0a8c53ae197/.github/workflows/ci.yml#L107-L120",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "https://github.com/sky2464/AgToosa/blob/04e5ebc09ef1ca2e730cdb586fcfa0a8c53ae197/docs/agtoosa-scenario-run.sh#L67-L85",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "https://github.com/sky2464/AgToosa/blob/04e5ebc09ef1ca2e730cdb586fcfa0a8c53ae197/tests/agtoosa.bats#L14916-L14930",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "https://github.com/sky2464/AgToosa/blob/04e5ebc09ef1ca2e730cdb586fcfa0a8c53ae197/template/Docs/AgToosa_Spec.md#L61-L91",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "https://github.com/sky2464/AgToosa/blob/04e5ebc09ef1ca2e730cdb586fcfa0a8c53ae197/docs/AgToosa_MetricsKit.md#L1-L19",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "https://github.com/sky2464/AgToosa/blob/04e5ebc09ef1ca2e730cdb586fcfa0a8c53ae197/docs/agtoosa-verify.sh#L186-L215",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa.md",
+      "target": "https://github.com/sky2464/AgToosa/blob/04e5ebc09ef1ca2e730cdb586fcfa0a8c53ae197/data/contracts/proof-graph-v1.schema.json#L23-L28",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "https://github.com/sky2464/Agtoosa2",
+      "type": "unvalidated-external-or-anchor"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "../source-manifest.json",
+      "type": "local"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "../evidence/agtoosa2-metadata.json",
+      "type": "local"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "../evidence/agtoosa2-releases.json",
+      "type": "local"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/pyproject.toml",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/agtoosa/parser/__init__.py#L18-L29",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/agtoosa/parser/capabilities.py",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/docs/research/2026-09-13-graphify-parity-and-trust.md",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/agtoosa/core/lifecycle.py#L74-L95",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/tests/test_lifecycle.py",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "../evidence/agtoosa2-probes.json",
+      "type": "local"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/agtoosa/parser/__init__.py#L32-L101",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/agtoosa/graph/store.py#L297-L309",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "../evidence/agtoosa2-probes.json",
+      "type": "local"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/agtoosa/graph/store.py#L183-L265",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/tests/test_snapshot_integrity.py",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/agtoosa/parser/__init__.py#L32-L101",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/agtoosa/graph/query.py#L14-L29",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "../evidence/agtoosa2-probes.json",
+      "type": "local"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/agtoosa/benchmark/harness.py#L140-L195",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/agtoosa/benchmark/harness.py#L198-L220",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "../evidence/agtoosa2-probes.json",
+      "type": "local"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/docs/Capability-Matrix.md#L3-L24",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/tests/test_evaluation_fixtures.py",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/README.md",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/Formula/agtoosa.rb",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/action.yml#L43-L60",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/scripts/agtoosa.spec",
+      "type": "pinned-source"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "../evidence/agtoosa2-pytest.txt",
+      "type": "local"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "../evidence/agtoosa2-probes.py",
+      "type": "local"
+    },
+    {
+      "review": "agtoosa2.md",
+      "target": "../evidence/agtoosa2-probes.json",
+      "type": "local"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify",
+      "type": "unvalidated-external-or-anchor"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/extract.py#L6336-L6408",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/extract.py#L7385-L7486",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/extract.py#L7515-L7557",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/skills/codex/references/extraction-spec.md#L20-L28",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/serve.py#L510-L680",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/serve.py#L979-L1007",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/serve.py#L1242-L1344",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/cluster.py#L105-L180",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/cluster.py#L232-L279",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/analyze.py#L109-L145",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/reflect.py#L1-L52",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "../evidence/graphify-probes.py",
+      "type": "local"
+    },
+    {
+      "review": "graphify.md",
+      "target": "../evidence/graphify-probes.log",
+      "type": "local"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/watch.py#L162-L218",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/watch.py#L22-L74",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/extractors/dart.py#L10-L37",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/extractors/dart.py#L75-L83",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/extractors/dart.py#L152-L163",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/cache.py#L965-L1068",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/cache.py#L1122-L1140",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/scip_ingest.py#L1-L30",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/BENCHMARKS.md#L35-L139",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/BENCHMARKS.md#L141-L187",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/benchmark.py#L33-L133",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/README.md#L162-L217",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/pyproject.toml#L13-L122",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/pyproject.toml#L5-L13",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/NOTICE#L1-L8",
+      "type": "pinned-source"
+    },
+    {
+      "review": "graphify.md",
+      "target": "../evidence/graphify-tests.log",
+      "type": "local"
+    },
+    {
+      "review": "graphify.md",
+      "target": "../evidence/graphify-tests-corrected.log",
+      "type": "local"
+    },
+    {
+      "review": "graphify.md",
+      "target": "../evidence/graphify-install.log",
+      "type": "local"
+    },
+    {
+      "review": "graphify.md",
+      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/.github/workflows/ci.yml#L48-L106",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/LICENSE#L1-L21",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/templates/commands/plan.md#L64-L75",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/templates/commands/plan.md#L119-L159",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/workflows/speckit/workflow.yml#L35-L72",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/src/specify_cli/integrations/codex/__init__.py#L15-L65",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/src/specify_cli/artifacts/models.py#L9-L50",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/scripts/python/check_prerequisites.py#L223-L253",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/templates/commands/analyze.md#L106-L144",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/templates/commands/implement.md#L56-L84",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/src/specify_cli/extensions/__init__.py#L5365-L5390",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/src/specify_cli/events.py#L616-L720",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/src/specify_cli/workflows/steps/gate/__init__.py#L115-L191",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/src/specify_cli/workflows/steps/shell/__init__.py#L45-L100",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/src/specify_cli/workflows/engine.py#L740-L781",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/pyproject.toml#L1-L60",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/docs/installation.md#L14-L68",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/docs/upgrade.md#L97-L177",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/src/specify_cli/integrations/_migrate_commands.py#L622-L654",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/src/specify_cli/integrations/manifest.py#L150-L175",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/docs/reference/extensions.md#L131-L155",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/presets/README.md#L74-L104",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/docs/reference/workflows.md#L134-L204",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/docs/reference/bundles.md#L1-L5",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/AGENTS.md#L218-L245",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/templates/commands/implement.md#L19-L49",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/src/specify_cli/extensions/__init__.py#L5365-L5390",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/src/specify_cli/workflows/engine.py#L74-L87",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/src/specify_cli/workflows/steps/shell/__init__.py#L45-L63",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/src/specify_cli/workflows/steps/command/__init__.py#L169-L183",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/src/specify_cli/integrations/base.py#L434-L466",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/templates/commands/tasks.md#L143-L175",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/templates/commands/taskstoissues.md#L64-L73",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/src/specify_cli/bundler/services/installer.py#L80-L88",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/src/specify_cli/bundler/services/installer.py#L130-L183",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/src/specify_cli/bundler/services/installer.py#L267-L276",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/AGENTS.md#L394-L412",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/templates/commands/tasks.md#L143-L160",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/src/specify_cli/integrations/base.py#L393-L420",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "../evidence/spec-kit-tests.log",
+      "type": "local"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "../evidence/spec-kit-env.log",
+      "type": "local"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "../evidence/spec-kit-smoke.log",
+      "type": "local"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "https://github.com/github/spec-kit/blob/d848fb4e18f44640ad6b42e60a280551ee90cdce/.github/workflows/test.yml#L12-L55",
+      "type": "pinned-source"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "../evidence/spec-kit-source-excerpts.log",
+      "type": "local"
+    },
+    {
+      "review": "spec-kit.md",
+      "target": "../evidence/spec-kit-runtime-location.json",
+      "type": "local"
+    }
+  ],
+  "consistency_check": {
+    "scope": "Brief comparison of review validation/license statements and test log summaries; not a semantic rereview of every source citation",
+    "glaring_contradictions": [],
+    "test_claims_match_logs": {
+      "agtoosa": "Fast checks and 40 selected generator tests, explicitly not full suite",
+      "agtoosa2": "258 passed in 7.45s",
+      "graphify": "Corrected run 157 passed, 2 skipped in 10.85s; initial failures explicitly disclosed",
+      "spec-kit": "Scoped 1343 passed in 14.89s"
+    },
+    "fixes_applied": [],
+    "source_clones_modified": false
+  }
+}
