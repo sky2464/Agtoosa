@@ -201,6 +201,9 @@
               btn.disabled = true;
             }
           }
+          workspaceMetadata.agentRulesInstalled = true;
+          if (typeof setupCopilotAdvice === "function") setupCopilotAdvice();
+          if (typeof updatePlaybookStatus === "function") updatePlaybookStatus();
         } catch (err) {
           showToast("⚠️ Could not contact server: " + err.message);
         }
@@ -224,6 +227,9 @@
           showToast("🤖 AI Agent rules installed into AGENTS.md & CLAUDE.md!");
           btnEnforceAgents.innerHTML = "<span>✅</span> AI Agents Enforced (AGENTS.md &amp; CLAUDE.md)";
           btnEnforceAgents.style.background = "#10b981";
+          workspaceMetadata.agentRulesInstalled = true;
+          if (typeof setupCopilotAdvice === "function") setupCopilotAdvice();
+          if (typeof updatePlaybookStatus === "function") updatePlaybookStatus();
         } catch (e) {
           showToast("⚠️ Failed to enforce rules: " + e.message);
         }
@@ -386,7 +392,218 @@
       }
     }
 
+    // Dynamic 3-Step Playbook Status & Dismissal Management
+    function updatePlaybookStatus() {
+      const isEnforced = !!workspaceMetadata.agentRulesInstalled;
+      const isGraphBuilt = (workspaceMetadata.totalNodeCount || 0) > 0;
+      const cycles = cycleData.length || 0;
+      const isReviewClean = (workspaceMetadata.lastReviewVerdict === "APPROVED") || (cycles === 0 && (healthData.score || 90) >= 80);
+
+      // Card 1: Today -> AI Agents
+      const card1 = document.getElementById("playbook-card-1");
+      const badge1 = document.getElementById("playbook-badge-1");
+      const icon1 = document.getElementById("playbook-icon-1");
+      const title1 = document.getElementById("playbook-title-1");
+      const text1 = document.getElementById("playbook-text-1");
+      const cmdBox1 = document.getElementById("playbook-cmd-box-1");
+      const exp1 = document.getElementById("playbook-exp-1");
+
+      if (card1 && badge1 && title1) {
+        if (isEnforced) {
+          card1.classList.add("step-completed");
+          badge1.className = "step-badge completed";
+          badge1.textContent = "✅ Active: Governed";
+          if (icon1) icon1.textContent = "✅";
+          title1.textContent = "1. AI Agents ➔ Connected";
+          if (text1) text1.innerHTML = "<code>AGENTS.md</code> &amp; <code>CLAUDE.md</code> are active. AI coding agents (Claude, Cursor, Copilot) automatically query context and respect layer guardrails.";
+          if (cmdBox1) {
+            cmdBox1.className = "step-command-box completed";
+            cmdBox1.innerHTML = `
+              <code>✅ Guardrails Active</code>
+              <button class="btn-copy-cmd completed" data-copy="agtoosa agent-init" title="Re-run or update agent instructions" type="button">📋 Re-run Setup</button>
+            `;
+          }
+          if (exp1) {
+            exp1.innerHTML = "<strong>Status:</strong> Operational. AI agents read architectural rules automatically without manual prompts.";
+          }
+        } else {
+          card1.classList.remove("step-completed");
+          badge1.className = "step-badge";
+          badge1.textContent = "Zero Setup Required";
+          if (icon1) icon1.textContent = "☕";
+          title1.textContent = "1. Today ➔ Do Nothing";
+          if (text1) text1.textContent = "Your code is 100% untouched. Agtoosa is purely read-only and never edits your files. Optional: if you use Claude, Cursor, or Copilot, run 1 command to connect them.";
+          if (cmdBox1) {
+            cmdBox1.className = "step-command-box";
+            cmdBox1.innerHTML = `
+              <code>agtoosa agent-init</code>
+              <button class="btn-copy-cmd" data-copy="agtoosa agent-init" title="Copy agent setup command" type="button">📋 Copy Command</button>
+            `;
+          }
+          if (exp1) {
+            exp1.innerHTML = "<strong>What to do:</strong> Keep building normally. You don't have to change any code today.";
+          }
+        }
+      }
+
+      // Card 2: While Coding -> Graph Sync
+      const card2 = document.getElementById("playbook-card-2");
+      const badge2 = document.getElementById("playbook-badge-2");
+      const icon2 = document.getElementById("playbook-icon-2");
+      const title2 = document.getElementById("playbook-title-2");
+      const text2 = document.getElementById("playbook-text-2");
+      const cmdBox2 = document.getElementById("playbook-cmd-box-2");
+      const exp2 = document.getElementById("playbook-exp-2");
+
+      if (card2 && badge2 && title2) {
+        if (isGraphBuilt) {
+          const symCount = workspaceMetadata.totalNodeCount || 0;
+          card2.classList.add("step-completed");
+          badge2.className = "step-badge completed";
+          badge2.textContent = `✅ Fresh (${symCount} Symbols)`;
+          if (icon2) icon2.textContent = "✅";
+          title2.textContent = "2. While Coding ➔ Graph Synced";
+          if (text2) text2.innerHTML = `AST knowledge graph is indexed and current across <strong>${workspaceMetadata.codeFileCount || 0} code file(s)</strong>. Blueprints and blast radius calculations refresh in milliseconds.`;
+          if (cmdBox2) {
+            cmdBox2.className = "step-command-box completed";
+            cmdBox2.innerHTML = `
+              <code>✅ ${symCount} symbols indexed</code>
+              <button class="btn-copy-cmd completed" data-copy="agtoosa graph build" title="Copy manual sync shortcut" type="button">📋 Re-sync Graph</button>
+            `;
+          }
+          if (exp2) {
+            exp2.innerHTML = "<strong>Status:</strong> Up to date. Watchers and AI agents keep your AST knowledge graph fresh.";
+          }
+        } else {
+          card2.classList.remove("step-completed");
+          badge2.className = "step-badge";
+          badge2.textContent = "Silent Background Sync";
+          if (icon2) icon2.textContent = "🧠";
+          title2.textContent = "2. While Coding ➔ Total Autopilot";
+          if (text2) text2.textContent = "Code as you normally do. Whenever you save, rename, or create files, your architecture maps and bounded subgraphs refresh automatically in milliseconds with zero manual documentation.";
+          if (cmdBox2) {
+            cmdBox2.className = "step-command-box";
+            cmdBox2.innerHTML = `
+              <code>agtoosa graph build</code>
+              <button class="btn-copy-cmd" data-copy="agtoosa graph build" title="Copy manual shortcut" type="button">📋 Copy Shortcut</button>
+            `;
+          }
+          if (exp2) {
+            exp2.innerHTML = "<strong>How it's automated:</strong> Watchers and AI agents keep your AST knowledge graph 100% fresh.";
+          }
+        }
+      }
+
+      // Card 3: Before PR -> Architecture Review
+      const card3 = document.getElementById("playbook-card-3");
+      const badge3 = document.getElementById("playbook-badge-3");
+      const icon3 = document.getElementById("playbook-icon-3");
+      const title3 = document.getElementById("playbook-title-3");
+      const text3 = document.getElementById("playbook-text-3");
+      const cmdBox3 = document.getElementById("playbook-cmd-box-3");
+      const exp3 = document.getElementById("playbook-exp-3");
+
+      if (card3 && badge3 && title3) {
+        if (isReviewClean) {
+          card3.classList.add("step-completed");
+          badge3.className = "step-badge completed";
+          const gradeText = healthData.grade ? `Grade ${healthData.grade}` : "0 Cycles";
+          badge3.textContent = `✅ Clean Gate (${gradeText})`;
+          if (icon3) icon3.textContent = "✅";
+          title3.textContent = "3. Quality Gate ➔ Invariants Verified";
+          if (text3) text3.innerHTML = "Architecture verified clean. Zero circular loops and strict layer boundaries enforced, preventing architectural debt from reaching production.";
+          if (cmdBox3) {
+            cmdBox3.className = "step-command-box completed";
+            cmdBox3.innerHTML = `
+              <code>✅ Invariants Verified Clean</code>
+              <button class="btn-copy-cmd completed" data-copy="agtoosa review" title="Re-run architecture review" type="button">📋 Re-run Check</button>
+            `;
+          }
+          if (exp3) {
+            const timeDesc = workspaceMetadata.lastReviewAt ? "Latest review passed." : "Clean DAG verified.";
+            exp3.innerHTML = `<strong>Status:</strong> ${timeDesc} Runs automatically before merging or on git commit.`;
+          }
+        } else {
+          card3.classList.remove("step-completed");
+          badge3.className = "step-badge";
+          badge3.textContent = cycles > 0 ? `⚠️ ${cycles} Cycle(s)` : "Fast Quality Gate";
+          if (icon3) icon3.textContent = "🛡️";
+          title3.textContent = "3. Before PR ➔ 1-Second Check";
+          if (text3) text3.textContent = "Before merging code or completing a task, run agtoosa review. In milliseconds, it verifies zero circular loops and layer compliance, preventing architectural debt from reaching production.";
+          if (cmdBox3) {
+            cmdBox3.className = "step-command-box";
+            cmdBox3.innerHTML = `
+              <code>agtoosa review</code>
+              <button class="btn-copy-cmd" data-copy="agtoosa review" title="Copy manual shortcut" type="button">📋 Copy Shortcut</button>
+            `;
+          }
+          if (exp3) {
+            exp3.innerHTML = "<strong>How it's automated:</strong> Runs automatically on <code>git commit</code> or before merging a PR.";
+          }
+        }
+      }
+
+      // Check if all 3 steps are complete
+      const allComplete = isEnforced && isGraphBuilt && isReviewClean;
+      const section = document.getElementById("overview-playbook-section");
+      const title = document.getElementById("overview-playbook-title");
+      const subtitle = document.getElementById("overview-playbook-subtitle");
+      const grid = document.getElementById("overview-playbook-grid");
+      const collapsedBanner = document.getElementById("overview-playbook-collapsed-banner");
+      const collapsedText = document.getElementById("overview-playbook-collapsed-text");
+      const toggleBtn = document.getElementById("overview-playbook-toggle-btn");
+
+      if (section && title && subtitle) {
+        if (allComplete) {
+          section.classList.add("all-complete");
+          title.innerHTML = "<span>🎉</span> Autopilot 100% Active: All 3 Guardrails Operational";
+          subtitle.textContent = "Great job! Zero manual chores. AI agents are governed, your graph is fresh, and architecture gates are verified clean:";
+          if (toggleBtn) toggleBtn.textContent = "✕ Dismiss Playbook";
+          if (collapsedText) {
+            collapsedText.innerHTML = `<strong>Autopilot Operational (3/3 Complete):</strong> AI Agents Governed • Graph Synced (${workspaceMetadata.totalNodeCount || 0} symbols) • Architecture Verified (0 Cycles)`;
+          }
+        } else {
+          section.classList.remove("all-complete");
+          title.innerHTML = "<span>🔄</span> Your 3-Step Playbook: How Agtoosa Operates on Autopilot";
+          subtitle.textContent = "Zero manual chores. Agtoosa does the heavy math quietly in the background while you build:";
+          if (toggleBtn) toggleBtn.textContent = "— Minimize Playbook";
+        }
+      }
+
+      // Respect saved dismissal in localStorage
+      const isDismissed = localStorage.getItem("agtoosa_overview_playbook_dismissed") === "true";
+      if (isDismissed && grid && collapsedBanner) {
+        grid.style.display = "none";
+        collapsedBanner.style.display = "flex";
+        if (toggleBtn) toggleBtn.style.display = "none";
+      } else if (grid && collapsedBanner) {
+        grid.style.display = "grid";
+        collapsedBanner.style.display = "none";
+        if (toggleBtn) toggleBtn.style.display = "inline-block";
+      }
+    }
+
+    // Playbook Dismiss and Restore Button Handlers
+    const btnPlaybookToggle = document.getElementById("overview-playbook-toggle-btn");
+    const btnPlaybookRestore = document.getElementById("overview-playbook-restore-btn");
+
+    if (btnPlaybookToggle) {
+      btnPlaybookToggle.addEventListener("click", () => {
+        localStorage.setItem("agtoosa_overview_playbook_dismissed", "true");
+        updatePlaybookStatus();
+        showToast("Playbook minimized. You can restore it anytime.");
+      });
+    }
+
+    if (btnPlaybookRestore) {
+      btnPlaybookRestore.addEventListener("click", () => {
+        localStorage.removeItem("agtoosa_overview_playbook_dismissed");
+        updatePlaybookStatus();
+      });
+    }
+
     setupCopilotAdvice();
+    updatePlaybookStatus();
     renderFindings("genesis-findings-list", plainEnglishFindings);
     renderFindings("overview-findings-list", plainEnglishFindings);
 

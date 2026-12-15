@@ -774,6 +774,12 @@ class GraphStore:
         with self._get_connection() as conn:
             conn.execute("INSERT OR REPLACE INTO metadata (key, value) VALUES (?, ?);", (key, str(value)))
 
+    def extract_feature_slice(self, story_id: str, workspace_root: Optional[Path] = None) -> Optional[Dict[str, Any]]:
+        """Extract vertical feature slice (Story -> Criteria -> Impl -> Tests -> Shared Kernel) for DEV-063."""
+        from agtoosa.graph.slice_engine import FeatureSliceExtractor
+        extractor = FeatureSliceExtractor(self, workspace_root=workspace_root)
+        return extractor.extract_slice(story_id)
+
 
 if __name__ == "__main__":
     db_file = repo_root / ".agtoosa" / "graph.db"

@@ -62,6 +62,14 @@ def cmd_lifecycle_review(args: Any, workspace_root: Path) -> int:
     diff_base = getattr(args, "diff", None)
     report = engine.review(diff_base=diff_base)
 
+    try:
+        import datetime
+        store.set_metadata("last_review_at", datetime.datetime.now().isoformat())
+        store.set_metadata("last_review_verdict", report.verdict)
+        store.set_metadata("last_review_findings_count", str(len(report.findings)))
+    except Exception:
+        pass
+
     if getattr(args, "json", False):
         print(json.dumps(report.to_dict(), indent=2))
         return 0 if report.verdict == "APPROVED" else 1

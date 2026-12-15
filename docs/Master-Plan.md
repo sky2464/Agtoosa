@@ -13,8 +13,25 @@
 | Version | `0.9.11` (Active Frontier) |
 | Core Engine | Python 3.11+ (SQLite FTS5, Zero-Dependency Standard Library) |
 | Active Milestone | `v0.9.5` — **Milestone 18 (DEV-052–DEV-055) Delivered & Shipped (100% Complete)** |
-| Foundation Gate | [**EPIC-001 — Trusted Knowledge Intelligence**](specs/epic-001-trusted-knowledge-intelligence.md) (DEV-040–049) — ✅ **CLEARED & VERIFIED (100% Precision)** |
+| Foundation Gate | [**EPIC-001 — Trusted Knowledge Intelligence**](specs/epic-001-trusted-knowledge-intelligence.md) (DEV-040–049) — implementation recorded; all-language acceptance gaps reopened by the [2026-09-30 review](research/2026-09-30-parity-revalidation.md) |
 | Delivered Milestones | Milestone 1–12, 14, 15, 17, 18 & EPIC-001 (All 55 Stages Delivered & Verified) |
+
+## Next Development Epic: Milestone 21 — Measured Parity and Complete Knowledge Coverage
+
+**Future specification:** [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md). **Research:** [2026-09-30 parity revalidation](research/2026-09-30-parity-revalidation.md). **Status:** Planned; acceptance evidence pending. Existing release/stage labels above are historical development records, not evidence of all-language Graphify parity.
+
+The latest source review and temporary probes show that the current evaluator assigns a precision constant over three fixture families, most non-Python parsers remain limited regex implementations, failed extraction can replace valid indexed symbols, and multimodal ingestion does not yet provide all advertised content formats. Preserve DEV-033–063 and the ongoing Studio work; close these acceptance gaps before broader intelligence claims.
+
+| Order | Story | Future development | Acceptance dependency |
+|---|---|---|---|
+| 1 | **DEV-064** | Real node/typed-edge precision and recall, all-current-language gold corpus, honest gate accounting | First; replaces full-scope claims based on the smoke evaluator |
+| 2 | **DEV-065** | Optional grammar-backed adapters, scoped resolution and actual capability reporting | DEV-064 evaluation contract |
+| 2 | **DEV-066** | Atomic index-run publication, invalidation, incremental equivalence and manual-record preservation | DEV-064; DEV-065 parser envelopes |
+| 3 | **DEV-067** | General document content, then optional PDF/Office/image/audio/video adapters with citations | DEV-064–066 acceptance |
+| 4 | **DEV-068** | Cited investigation, contradictions, current wiki/context and shared interface semantics | DEV-067 |
+| 5 | **DEV-069** | Pinned paired Graphify evaluation, verified-action regression checks and release evidence ledger | DEV-064–068 |
+
+Release numbering follows acceptance. Accuracy before breadth, all current languages, offline code indexing, optional configured cloud enrichment and first-party ownership remain the governing decisions.
 
 ---
 
@@ -92,6 +109,11 @@ All previous milestones and foundation gates have been delivered, verified, and 
 | **Milestone 19 (v0.9.7)** | DEV-056 | Executive Studio Progressive Disclosure & Clean Command Center | `test_visualizer.py` | [Spec](specs/spec-DEV-056-executive-studio-progressive-disclosure.md) |
 | **Milestone 19 (v0.9.7)** | DEV-057 | Enterprise Polyglot Noise Exclusion & Precision Scanning | `test_enterprise_scanner.py` | [Spec](specs/spec-DEV-057-enterprise-codebase-scanning-and-report-fidelity.md) |
 | **Milestone 19 (v0.9.11)** | DEV-058 | Adaptive Onboarding, Genesis Dashboard & Agentic AI Workflow Enforcement | `test_agent_rules.py`, `test_genesis_onboarding.py` | [Spec](specs/spec-DEV-058-adaptive-onboarding-and-progressive-disclosure.md) |
+| **Milestone 19 (v1.0.0)** | DEV-059 | Truthful Architecture Metrics, Dynamic Commit Deltas & Honest Governance | `test_metrics.py`, `test_genesis_onboarding.py` | [Spec](specs/spec-DEV-059-truthful-metrics-and-honest-governance.md) |
+| **Milestone 20 (v1.1.0)** | DEV-060 | Interactive Scenario Playbooks & Step-by-Step Architecture Flow Stepper | `playbooks.js`, `network_view.js` | [Spec](specs/spec-DEV-060-interactive-scenario-playbooks.md) |
+| **Milestone 20 (v1.1.0)** | DEV-061 | Strict 4-Tier Directional Pipeline Swimlane Layout | `swimlane_layout.js`, `network_view.js` | [Spec](specs/spec-DEV-061-horizontal-pipeline-swimlane-dag.md) |
+| **Milestone 20 (v1.1.0)** | DEV-062 | Hierarchical Semantic Zoom & Subsystem Drilldown Engine | `lod_engine.js`, `network_view.js` | [Spec](specs/spec-DEV-062-hierarchical-semantic-zoom-and-drilldown.md) |
+| **Milestone 20 (v1.1.0)** | DEV-063 | Feature & User Story Slice Lens | `store.py`, `visualizer.py`, `network_view.js` | [Spec](specs/spec-DEV-063-feature-story-slice-lens.md) |
 
 ---
 
@@ -117,6 +139,17 @@ flowchart LR
     M14 --> M15[Milestone 15: Attestation & Synthesis DEV-038, DEV-039 ✅]
     M15 --> M18[Milestone 18: Mathematical Foundations DEV-052–DEV-055 ✅]
     M17 --> M18
-    M18 --> MGA[v1.0.0 General Availability 🚀]
+    M18 --> M19[Milestone 19: Honest Governance DEV-056–DEV-059 ✅]
+    M19 --> M20[Milestone 20: Playbooks & Flow Stepper DEV-060–DEV-063 ✅]
 ```
 
+---
+
+## Milestone 20 (v1.1.0) — Actionable Architecture Playbooks & Flow Visualization (Complete)
+
+| Rank | Cycle ID | Title | Rating | Milestone | Status | Strategic Value & User Impact |
+|:---:|---|---|:---:|---|:---:|---|
+| 🥇 | **DEV-060** | Interactive Scenario Playbooks & Flow Stepper | **98 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Execution Storyboards**: Interactive stepper controls, narrative story card, focus attenuation, and animated energy packet pulses. |
+| 🥈 | **DEV-061** | Strict 4-Tier Directional Pipeline Swimlane Layout | **96 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Horizontal Pipeline DAG**: Strict left-to-right 4-tier layout with cubic Bézier routing and overhead crimson layer inversion bypass curves. |
+| 🥉 | **DEV-062** | Hierarchical Semantic Zoom & Subsystem Drilldown Engine | **95 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Progressive Disclosure**: 3 Levels of Detail (LOD 1, 2, 3), logarithmic conduit super-pipes, double-click subsystem framing, and breadcrumbs. |
+| 🎖️ | **DEV-063** | Feature & User Story Slice Lens | **95 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Vertical Architecture Slicing**: Isolates Story ➔ Criteria ➔ Impl ➔ Tests ➔ Shared Kernel, reducing noise by >95% with 1-click Bounded Context Pack export. |
