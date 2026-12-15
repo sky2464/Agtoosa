@@ -455,7 +455,7 @@ class VisualizerEngine:
                 "action_command": "agtoosa refactor dead-code"
             })
 
-        # Feature Slices (DEV-063)
+        # Feature Slices (DEV-071)
         feature_slices = {}
         try:
             from agtoosa.graph.slice_engine import FeatureSliceExtractor

@@ -1,4 +1,4 @@
-"""Feature & User Story Vertical Slice Extractor (DEV-063).
+"""Feature & User Story Vertical Slice Extractor (DEV-071).
 
 Extracts and isolates the vertical architectural slice powering any target story:
 Story -> Acceptance Criteria -> Implementation Units -> Automated Tests -> Shared Kernel.
@@ -277,7 +277,7 @@ class FeatureSliceExtractor:
 
         lines = [
             f"# Feature Context Pack: {story_id} — {title}",
-            f"> **Architecture Slice:** Bounded context extracted by Agtoosa Feature Lens (DEV-063)",
+            f"> **Architecture Slice:** Bounded context extracted by Agtoosa Feature Lens (DEV-071)",
             f"> **Specification:** `{story.get('path', '')}`",
             f"> **Verification Health:** {summary['verified_count']} verified / {summary['gap_count']} gaps\n",
             "## 1. Acceptance Criteria (EARS Specifications)"

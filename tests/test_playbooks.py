@@ -1,4 +1,4 @@
-"""Unit and integration tests for DEV-060: Interactive Scenario Playbooks & Architecture Flow Stepper."""
+"""Unit and integration tests for DEV-062: Interactive Scenario Playbooks & Architecture Flow Stepper."""
 
 import json
 from pathlib import Path
@@ -77,16 +77,16 @@ class TestPlaybookEngine(unittest.TestCase):
         self.assertIn('id="pb-btn-inspect-step"', html)
 
     def test_spec_DEV_060_parses_cleanly(self):
-        """Verify docs/specs/spec-DEV-060-interactive-scenario-playbooks.md parses as a valid story."""
-        spec_path = self.repo_root / "docs" / "specs" / "spec-DEV-060-interactive-scenario-playbooks.md"
-        self.assertTrue(spec_path.exists(), "spec-DEV-060 file must exist")
+        """Verify docs/specs/spec-DEV-062-interactive-scenario-playbooks.md parses as a valid story."""
+        spec_path = self.repo_root / "docs" / "specs" / "spec-DEV-062-interactive-scenario-playbooks.md"
+        self.assertTrue(spec_path.exists(), "spec-DEV-062 file must exist")
 
         parser = MarkdownDocParser()
         nodes, edges = parser.parse(spec_path, self.repo_root)
 
         stories = [n for n in nodes if n.node_type == NodeType.STORY]
         self.assertEqual(len(stories), 1, "Must parse exactly 1 story node")
-        self.assertEqual(stories[0].metadata["story_id"], "DEV-060")
+        self.assertEqual(stories[0].metadata["story_id"], "DEV-062")
 
         criteria = [n for n in nodes if n.node_type == NodeType.CRITERION]
         self.assertGreaterEqual(len(criteria), 4, "Must extract AC-1 through AC-6")

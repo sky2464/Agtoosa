@@ -1,11 +1,11 @@
     // ==========================================
-    // Interactive Network Graph Engine & Layout Orchestrator (DEV-060, DEV-061, DEV-062)
+    // Interactive Network Graph Engine & Layout Orchestrator (DEV-062, DEV-063, DEV-070)
     // Supports 3 Unified Layouts:
     // 1. Playbook Mode (Step-by-step execution flows & energy pulses)
     // 2. Pipeline Swimlane Mode (Strict 4-tier left-to-right DAG & inversion detector)
     // 3. Free Canvas Mode (Sunflower radial packing for broad exploration)
     //
-    // Features Semantic Zoom & Progressive Disclosure (DEV-062):
+    // Features Semantic Zoom & Progressive Disclosure (DEV-070):
     // - LOD 1: Macro Architecture (Subsystem cards, conduit super-pipes, suppressed leaf clutter)
     // - LOD 2: Module & File Hierarchy (Containers, primary files, inter-module edges)
     // - LOD 3: Micro Symbol DAG (Full class/method/function inspection with docstrings)
@@ -81,7 +81,7 @@
       }));
 
     // ==========================================
-    // Swimlane Layout Engine Initialization (DEV-061)
+    // Swimlane Layout Engine Initialization (DEV-063)
     // ==========================================
     const swimlaneEngine = (typeof SwimlaneLayoutEngine !== "undefined")
       ? new SwimlaneLayoutEngine()
@@ -116,14 +116,14 @@
     }
 
     // ==========================================
-    // Hierarchical Semantic Zoom & LOD Engine (DEV-062)
+    // Hierarchical Semantic Zoom & LOD Engine (DEV-070)
     // ==========================================
     const lodEngine = (typeof LODEngine !== "undefined")
       ? new LODEngine()
       : null;
 
     // ==========================================
-    // Feature & User Story Slice Lens (DEV-063)
+    // Feature & User Story Slice Lens (DEV-071)
     // ==========================================
     const featureLensEngine = (typeof FeatureLensEngine !== "undefined")
       ? new FeatureLensEngine()
@@ -696,7 +696,7 @@
           netCtx.restore();
         });
       } else if (isSwimlane) {
-        // Draw 4 Directional Swimlane Columns (DEV-061)
+        // Draw 4 Directional Swimlane Columns (DEV-063)
         swimlaneTiersData.forEach(tier => {
           const colW = tier.width || 280;
           const leftX = tier.centerX - colW / 2;
@@ -770,7 +770,7 @@
           netCtx.restore();
         });
 
-        // LOD 1: Macro Conduit Super-Pipes (DEV-062)
+        // LOD 1: Macro Conduit Super-Pipes (DEV-070)
         if (activeLOD === 1 && !isPlaybook) {
           const pipes = lodEngine ? lodEngine.computeConduitPipes(domainConfig, conduitData) : [];
           pipes.forEach(p => {
@@ -921,7 +921,7 @@
         });
       }
 
-      // 3. Nodes Rendering (with LOD Filtering DEV-062)
+      // 3. Nodes Rendering (with LOD Filtering DEV-070)
       const activeStep = (isPlaybook && scenarios[currentScenarioIdx])
         ? scenarios[currentScenarioIdx].steps[currentStepIdx]
         : null;
@@ -1110,7 +1110,7 @@
       }
     });
 
-    // Double-click Drilldown (DEV-062)
+    // Double-click Drilldown (DEV-070)
     netCanvas.addEventListener("dblclick", e => {
       const rect = netCanvas.getBoundingClientRect();
       const mouseX = (e.clientX - rect.left - netPanX) / netZoom;
@@ -1164,7 +1164,7 @@
     // Initialize on load
     initPlaybook();
 
-    // Initialize Feature & Story Slice Lens (DEV-063)
+    // Initialize Feature & Story Slice Lens (DEV-071)
     if (featureLensEngine) {
       featureLensEngine.init({
         nodes: simNodes,

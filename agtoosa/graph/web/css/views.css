@@ -1536,7 +1536,7 @@
     }
 
     /* ==========================================
-       Interactive Scenario Playbooks (DEV-060)
+       Interactive Scenario Playbooks (DEV-062)
        ========================================== */
     .playbook-top-ribbon {
       background: rgba(11, 17, 32, 0.92);
@@ -1852,7 +1852,7 @@
     }
 
     /* ==========================================
-       Hierarchical Breadcrumb Bar & LOD (DEV-062)
+       Hierarchical Breadcrumb Bar & LOD (DEV-070)
        ========================================== */
     .lod-breadcrumb-bar {
       height: 36px;
@@ -1930,7 +1930,7 @@
       border: 1px solid rgba(255, 255, 255, 0.06);
     }
 
-    /* DEV-063: Feature & User Story Slice Lens Styles */
+    /* DEV-071: Feature & User Story Slice Lens Styles */
     .feature-lens-selector {
       display: flex;
       align-items: center;

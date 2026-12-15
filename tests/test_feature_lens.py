@@ -1,4 +1,4 @@
-"""Unit and integration tests for DEV-063: Feature & User Story Slice Lens."""
+"""Unit and integration tests for DEV-071: Feature & User Story Slice Lens."""
 
 from pathlib import Path
 import unittest
@@ -44,15 +44,15 @@ class TestFeatureSliceLens(unittest.TestCase):
         self.assertLess(len(sl["nodes"]), total_graph_nodes * 0.1, "Slice must isolate < 10% of total nodes")
 
     def test_feature_slice_extraction_dev_061(self):
-        """Verify vertical slice extraction for DEV-061 includes swimlane assets and tests."""
+        """Verify vertical slice extraction for DEV-063 includes swimlane assets and tests."""
         if not self.db_path.exists():
             self.skipTest(".agtoosa/graph.db not found for slice test")
 
         store = GraphStore(self.db_path)
-        sl = store.extract_feature_slice("DEV-061", workspace_root=self.repo_root)
+        sl = store.extract_feature_slice("DEV-063", workspace_root=self.repo_root)
 
-        self.assertIsNotNone(sl, "Slice for DEV-061 must exist")
-        self.assertEqual(sl["story_id"], "DEV-061")
+        self.assertIsNotNone(sl, "Slice for DEV-063 must exist")
+        self.assertEqual(sl["story_id"], "DEV-063")
 
         # Check for swimlane implementation or test file in slice
         slice_paths = {n.get("path") for n in sl["nodes"] if n.get("path")}
@@ -88,11 +88,11 @@ class TestFeatureSliceLens(unittest.TestCase):
 
         store = GraphStore(self.db_path)
         extractor = FeatureSliceExtractor(store, workspace_root=self.repo_root)
-        shared = extractor.detect_shared_kernels(["DEV-001", "DEV-061"])
+        shared = extractor.detect_shared_kernels(["DEV-001", "DEV-063"])
 
         self.assertIn("shared_nodes", shared)
         self.assertIn("stories_analyzed", shared)
-        self.assertEqual(shared["stories_analyzed"], ["DEV-001", "DEV-061"])
+        self.assertEqual(shared["stories_analyzed"], ["DEV-001", "DEV-063"])
 
     def test_visualizer_bundles_feature_lens(self):
         """Ensure VisualizerEngine bundles feature_lens.js, dropdown, and serialized slices."""
@@ -110,16 +110,16 @@ class TestFeatureSliceLens(unittest.TestCase):
         self.assertIn('"featureSlices":', html)
 
     def test_spec_DEV_063_parses_cleanly(self):
-        """Verify docs/specs/spec-DEV-063-feature-story-slice-lens.md parses as a valid story."""
-        spec_path = self.repo_root / "docs" / "specs" / "spec-DEV-063-feature-story-slice-lens.md"
-        self.assertTrue(spec_path.exists(), "spec-DEV-063 file must exist")
+        """Verify docs/specs/spec-DEV-071-feature-story-slice-lens.md parses as a valid story."""
+        spec_path = self.repo_root / "docs" / "specs" / "spec-DEV-071-feature-story-slice-lens.md"
+        self.assertTrue(spec_path.exists(), "spec-DEV-071 file must exist")
 
         parser = MarkdownDocParser()
         nodes, edges = parser.parse(spec_path, self.repo_root)
 
         stories = [n for n in nodes if n.node_type == NodeType.STORY]
         self.assertEqual(len(stories), 1, "Must parse exactly 1 story node")
-        self.assertEqual(stories[0].metadata["story_id"], "DEV-063")
+        self.assertEqual(stories[0].metadata["story_id"], "DEV-071")
 
         criteria = [n for n in nodes if n.node_type == NodeType.CRITERION]
         self.assertGreaterEqual(len(criteria), 4, "Must extract AC-1 through AC-5")

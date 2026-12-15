@@ -1,4 +1,4 @@
-"""Unit and integration tests for DEV-061: Strict 4-Tier Directional Pipeline Swimlane Layout."""
+"""Unit and integration tests for DEV-063: Strict 4-Tier Directional Pipeline Swimlane Layout."""
 
 import json
 from pathlib import Path
@@ -96,16 +96,16 @@ class TestSwimlaneLayoutEngine(unittest.TestCase):
         self.assertIn('id="swimlane-inversion-badge"', html)
 
     def test_spec_DEV_061_parses_cleanly(self):
-        """Verify docs/specs/spec-DEV-061-horizontal-pipeline-swimlane-dag.md parses as a valid story."""
-        spec_path = self.repo_root / "docs" / "specs" / "spec-DEV-061-horizontal-pipeline-swimlane-dag.md"
-        self.assertTrue(spec_path.exists(), "spec-DEV-061 file must exist")
+        """Verify docs/specs/spec-DEV-063-horizontal-pipeline-swimlane-dag.md parses as a valid story."""
+        spec_path = self.repo_root / "docs" / "specs" / "spec-DEV-063-horizontal-pipeline-swimlane-dag.md"
+        self.assertTrue(spec_path.exists(), "spec-DEV-063 file must exist")
 
         parser = MarkdownDocParser()
         nodes, edges = parser.parse(spec_path, self.repo_root)
 
         stories = [n for n in nodes if n.node_type == NodeType.STORY]
         self.assertEqual(len(stories), 1, "Must parse exactly 1 story node")
-        self.assertEqual(stories[0].metadata["story_id"], "DEV-061")
+        self.assertEqual(stories[0].metadata["story_id"], "DEV-063")
 
         criteria = [n for n in nodes if n.node_type == NodeType.CRITERION]
         self.assertGreaterEqual(len(criteria), 4, "Must extract AC-1 through AC-6")

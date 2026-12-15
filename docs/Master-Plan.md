@@ -110,10 +110,12 @@ All previous milestones and foundation gates have been delivered, verified, and 
 | **Milestone 19 (v0.9.7)** | DEV-057 | Enterprise Polyglot Noise Exclusion & Precision Scanning | `test_enterprise_scanner.py` | [Spec](specs/spec-DEV-057-enterprise-codebase-scanning-and-report-fidelity.md) |
 | **Milestone 19 (v0.9.11)** | DEV-058 | Adaptive Onboarding, Genesis Dashboard & Agentic AI Workflow Enforcement | `test_agent_rules.py`, `test_genesis_onboarding.py` | [Spec](specs/spec-DEV-058-adaptive-onboarding-and-progressive-disclosure.md) |
 | **Milestone 19 (v1.0.0)** | DEV-059 | Truthful Architecture Metrics, Dynamic Commit Deltas & Honest Governance | `test_metrics.py`, `test_genesis_onboarding.py` | [Spec](specs/spec-DEV-059-truthful-metrics-and-honest-governance.md) |
-| **Milestone 20 (v1.1.0)** | DEV-060 | Interactive Scenario Playbooks & Step-by-Step Architecture Flow Stepper | `playbooks.js`, `network_view.js` | [Spec](specs/spec-DEV-060-interactive-scenario-playbooks.md) |
-| **Milestone 20 (v1.1.0)** | DEV-061 | Strict 4-Tier Directional Pipeline Swimlane Layout | `swimlane_layout.js`, `network_view.js` | [Spec](specs/spec-DEV-061-horizontal-pipeline-swimlane-dag.md) |
-| **Milestone 20 (v1.1.0)** | DEV-062 | Hierarchical Semantic Zoom & Subsystem Drilldown Engine | `lod_engine.js`, `network_view.js` | [Spec](specs/spec-DEV-062-hierarchical-semantic-zoom-and-drilldown.md) |
-| **Milestone 20 (v1.1.0)** | DEV-063 | Feature & User Story Slice Lens | `store.py`, `visualizer.py`, `network_view.js` | [Spec](specs/spec-DEV-063-feature-story-slice-lens.md) |
+| **Milestone 19 (v0.9.10)** | DEV-060 | Zero-Friction Autopilot Governance (`autopilot` alias for `agent-init`) | `test_agent_rules.py`, `test_cli.py` | [Spec](specs/spec-DEV-060-zero-friction-autopilot-governance.md) |
+| **Milestone 19 (v0.9.11)** | DEV-061 | Self-Update CLI & Cross-Platform Distribution (`update`/`upgrade`, `install.ps1` parity) | `test_cli.py`, `test_distribution.py` | [Spec](specs/spec-DEV-061-self-update-and-cross-platform-distribution.md) |
+| **Milestone 20 (v1.1.0)** | DEV-062 | Interactive Scenario Playbooks & Step-by-Step Architecture Flow Stepper | `playbooks.js`, `network_view.js` | [Spec](specs/spec-DEV-062-interactive-scenario-playbooks.md) |
+| **Milestone 20 (v1.1.0)** | DEV-063 | Strict 4-Tier Directional Pipeline Swimlane Layout | `swimlane_layout.js`, `network_view.js` | [Spec](specs/spec-DEV-063-horizontal-pipeline-swimlane-dag.md) |
+| **Milestone 20 (v1.1.0)** | DEV-070 | Hierarchical Semantic Zoom & Subsystem Drilldown Engine | `lod_engine.js`, `network_view.js` | [Spec](specs/spec-DEV-070-hierarchical-semantic-zoom-and-drilldown.md) |
+| **Milestone 20 (v1.1.0)** | DEV-071 | Feature & User Story Slice Lens | `store.py`, `visualizer.py`, `network_view.js` | [Spec](specs/spec-DEV-071-feature-story-slice-lens.md) |
 
 ---
 
@@ -140,7 +142,7 @@ flowchart LR
     M15 --> M18[Milestone 18: Mathematical Foundations DEV-052–DEV-055 ✅]
     M17 --> M18
     M18 --> M19[Milestone 19: Honest Governance DEV-056–DEV-059 ✅]
-    M19 --> M20[Milestone 20: Playbooks & Flow Stepper DEV-060–DEV-063 ✅]
+    M19 --> M20[Milestone 20: Playbooks & Flow Stepper DEV-062, DEV-063, DEV-070, DEV-071 ✅]
 ```
 
 ---
@@ -149,7 +151,7 @@ flowchart LR
 
 | Rank | Cycle ID | Title | Rating | Milestone | Status | Strategic Value & User Impact |
 |:---:|---|---|:---:|---|:---:|---|
-| 🥇 | **DEV-060** | Interactive Scenario Playbooks & Flow Stepper | **98 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Execution Storyboards**: Interactive stepper controls, narrative story card, focus attenuation, and animated energy packet pulses. |
-| 🥈 | **DEV-061** | Strict 4-Tier Directional Pipeline Swimlane Layout | **96 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Horizontal Pipeline DAG**: Strict left-to-right 4-tier layout with cubic Bézier routing and overhead crimson layer inversion bypass curves. |
-| 🥉 | **DEV-062** | Hierarchical Semantic Zoom & Subsystem Drilldown Engine | **95 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Progressive Disclosure**: 3 Levels of Detail (LOD 1, 2, 3), logarithmic conduit super-pipes, double-click subsystem framing, and breadcrumbs. |
-| 🎖️ | **DEV-063** | Feature & User Story Slice Lens | **95 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Vertical Architecture Slicing**: Isolates Story ➔ Criteria ➔ Impl ➔ Tests ➔ Shared Kernel, reducing noise by >95% with 1-click Bounded Context Pack export. |
+| 🥇 | **DEV-062** | Interactive Scenario Playbooks & Flow Stepper | **98 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Execution Storyboards**: Interactive stepper controls, narrative story card, focus attenuation, and animated energy packet pulses. |
+| 🥈 | **DEV-063** | Strict 4-Tier Directional Pipeline Swimlane Layout | **96 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Horizontal Pipeline DAG**: Strict left-to-right 4-tier layout with cubic Bézier routing and overhead crimson layer inversion bypass curves. |
+| 🥉 | **DEV-070** | Hierarchical Semantic Zoom & Subsystem Drilldown Engine | **95 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Progressive Disclosure**: 3 Levels of Detail (LOD 1, 2, 3), logarithmic conduit super-pipes, double-click subsystem framing, and breadcrumbs. |
+| 🎖️ | **DEV-071** | Feature & User Story Slice Lens | **95 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Vertical Architecture Slicing**: Isolates Story ➔ Criteria ➔ Impl ➔ Tests ➔ Shared Kernel, reducing noise by >95% with 1-click Bounded Context Pack export. |

@@ -1,4 +1,4 @@
-"""Unit and integration tests for DEV-062: Hierarchical Semantic Zoom & Subsystem Drilldown Engine."""
+"""Unit and integration tests for DEV-070: Hierarchical Semantic Zoom & Subsystem Drilldown Engine."""
 
 import math
 from pathlib import Path
@@ -84,16 +84,16 @@ class TestSemanticZoomEngine(unittest.TestCase):
         self.assertIn('id="crumb-root"', html)
 
     def test_spec_DEV_062_parses_cleanly(self):
-        """Verify docs/specs/spec-DEV-062-hierarchical-semantic-zoom-and-drilldown.md parses as a valid story."""
-        spec_path = self.repo_root / "docs" / "specs" / "spec-DEV-062-hierarchical-semantic-zoom-and-drilldown.md"
-        self.assertTrue(spec_path.exists(), "spec-DEV-062 file must exist")
+        """Verify docs/specs/spec-DEV-070-hierarchical-semantic-zoom-and-drilldown.md parses as a valid story."""
+        spec_path = self.repo_root / "docs" / "specs" / "spec-DEV-070-hierarchical-semantic-zoom-and-drilldown.md"
+        self.assertTrue(spec_path.exists(), "spec-DEV-070 file must exist")
 
         parser = MarkdownDocParser()
         nodes, edges = parser.parse(spec_path, self.repo_root)
 
         stories = [n for n in nodes if n.node_type == NodeType.STORY]
         self.assertEqual(len(stories), 1, "Must parse exactly 1 story node")
-        self.assertEqual(stories[0].metadata["story_id"], "DEV-062")
+        self.assertEqual(stories[0].metadata["story_id"], "DEV-070")
 
         criteria = [n for n in nodes if n.node_type == NodeType.CRITERION]
         self.assertGreaterEqual(len(criteria), 4, "Must extract AC-1 through AC-6")
