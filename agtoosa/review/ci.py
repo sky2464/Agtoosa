@@ -147,7 +147,7 @@ class PRCommentFormatter:
         # 7. Sticky Anchor & Footer
         lines.append(STICKY_COMMENT_MARKER)
         lines.append("---")
-        lines.append("*Automated by [Agtoosa2 Architecture Gatekeeper](https://github.com/sky2464/Agtoosa2) v0.2.1-dev • Zero-dependency Graph Intelligence*")
+        lines.append("*Automated by [AgToosa Architecture Gatekeeper](https://github.com/sky2464/Agtoosa) v0.2.1-dev • Zero-dependency Graph Intelligence*")
 
         return "\n".join(lines)
 

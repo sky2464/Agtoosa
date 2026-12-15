@@ -1,0 +1,76 @@
+[0;36m==> 1. Checking version parity...[0m
+[0;32m✅ Version parity passed (v0.3.63)[0m
+[0;36m==> 2. Validating template completeness...[0m
+[0;32m✅ Template files verified[0m
+[0;36m==> 3. Running Product Truth contract validation...[0m
+PASS: inventory reconciled 20 commands x 6 targets (120 cells)
+PASS: managed blocks match contract (check-only)
+PASS: managed blocks match contract (check-only)
+PASS: portable adapter invariants and five lifecycle goldens
+PASS: generated local references resolve with exact Docs/ casing
+PASS: Bash/PowerShell preserve copilot and vscode identities
+PASS: operation backends and dependencies are classified before mutation
+PASS: Windows bootstrap exact-ref contract
+PASS: managed blocks match contract (check-only)
+PASS: governed claims are fresh, bounded, and non-contradictory
+PASS: conclusions limited to static conformance and freshness
+PASS: CI maps all Must ACs and retains adjacent regression owners
+PASS: managed blocks match contract (check-only)
+1..12
+ok 1 DEV-118 @smoke PTC-001: closed inert contract rejects tampering
+ok 2 DEV-118 @smoke PTC-002: dynamic inventory covers 20 commands on six targets
+ok 3 DEV-118 @smoke PTC-003: renderer is bounded and check modes do not write
+ok 4 DEV-118 @smoke PTC-004: every adapter preserves portable semantics and lifecycle goldens
+ok 5 DEV-118 @smoke PTC-005: generated local references use exact Docs casing
+ok 6 DEV-118 @smoke PTC-006: platform identities stay distinct across Bash and PowerShell
+ok 7 DEV-118 @smoke PTC-007: operation dependencies fail before mutation
+ok 8 DEV-118 @smoke PTC-008: Windows bootstrap binds and validates exact refs
+ok 9 DEV-118 @smoke PTC-009: claims expire and owner fingerprints invalidate freshness
+ok 10 DEV-118 @smoke PTC-010: governed surfaces reject stale or overbroad public claims
+ok 11 DEV-118 @smoke PTC-011: static checks cannot claim behavior provenance or universal support
+ok 12 DEV-118 @smoke PTC-012: CI discovers every Must AC and retains adjacent owners
+[0;32m✅ Product Truth passed[0m
+[0;36m==> 4. Running Generator Smoke Tests...[0m
+1..40
+ok 1 WP2: each native surface has exactly 20 agtoosa workflow adapters
+ok 2 PN1: maintainer guide documents Generated Docs vs Maintainer docs path conventions
+ok 3 PN2: maintainer core workflow mirrors use docs/ not Docs/ for Master-Plan
+ok 4 PN3: maintainer AgToosa_Status uses docs/ paths throughout
+ok 5 PN4: maintainer AgToosa_Skills cites template/Docs for generated Codex workflows
+ok 6 PN5: template pack still uses Docs/ canonical paths (regression)
+ok 7 DEV-105 @smoke PSP-006: agtoosa.ps1 declares maintain switches
+ok 8 DEV-105 PSP-007: Show-Usage documents maintain switches
+ok 9 DEV-105 @smoke PSP-008: -Update delegates to bash run_update
+ok 10 DEV-105 @smoke PSP-004: PS1 update dispatches bash and bumps version marker
+ok 11 DEV-105 PSP-005: maintain switches require -UpdatePath
+ok 12 DEV-094 @smoke ACC-001: Tier definitions are present and distinct
+ok 13 DEV-094 @smoke ACC-002: Every config platform has a compatibility row
+ok 14 DEV-094 @smoke ACC-003: No Scenario label without Scenario evidence
+ok 15 DEV-094 ACC-004: AgentCapability cross-links without duplicating table
+ok 16 DEV-094 ACC-005: Contract states DEV-055 routing authority
+ok 17 DEV-094 @smoke ACC-006: Compatibility doc in template inventory
+ok 18 DEV-094 ACC-007: DEV-055 AM tests still pass unchanged
+ok 19 DEV-094 ACC-008: DEV-094 filter and evidence boundary
+ok 20 DEV-099 @smoke CORE-001: Core Lifecycle Command Inventory
+ok 21 DEV-099 @smoke CORE-002: Docs Files Array Parity
+ok 22 DEV-099 CORE-003: Optional Template Array Parity
+ok 23 DEV-099 CORE-004: Context Files Array Parity
+ok 24 DEV-099 @smoke CORE-005: Array Drift Fails Until Doc Update
+ok 25 DEV-099 CORE-006: Enforcement Class Honesty
+ok 26 DEV-099 CORE-007: README Discovery Link
+ok 27 DEV-102 @smoke NET-001: Canonical Matrix Document Present
+ok 28 DEV-102 @smoke NET-002: Dependency Class Per Command
+ok 29 DEV-102 NET-003: Offline Fallback Documented
+ok 30 DEV-102 NET-004: Required Command Coverage
+ok 31 DEV-102 NET-005: Agent and Registry Cross-Links
+ok 32 DEV-102 NET-006: Matrix Drift Detection
+ok 33 DEV-121 @smoke BCL-001: Behavioral conformance contract defines runner and claim boundaries
+ok 34 DEV-121 @smoke BCL-002: Scenario corpus schema and index validate
+ok 35 DEV-121 @smoke BCL-004: Scenario runner writes scenario-run JSON on fixture
+ok 36 DEV-121 @smoke BCL-005: Scenario verifier passes valid platform fixture
+ok 37 DEV-121 @smoke BCL-006: Scenario verifier fails on marker mismatch
+ok 38 DEV-121 @smoke BCL-007: Universal scenario lists six platform fixture trees
+ok 39 DEV-121 BCL-013: ACC regression requires scenario corpus pointer language
+ok 40 DEV-130 @smoke BCL-015: all six platform fixtures have valid scenario-run.json
+
+[0;32m🎉 All fast checks and smoke tests passed![0m

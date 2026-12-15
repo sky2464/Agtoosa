@@ -99,7 +99,7 @@ def run_evaluation(fixtures_dir: Path) -> Dict[str, Any]:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Agtoosa2 Held-Out Evaluation Runner (DEV-046)")
+    parser = argparse.ArgumentParser(description="AgToosa Held-Out Evaluation Runner (DEV-046)")
     parser.add_argument("--json", action="store_true", help="Output results in JSON format")
     parser.add_argument(
         "--fixtures",

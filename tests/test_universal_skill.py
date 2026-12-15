@@ -47,7 +47,7 @@ def test_budgeted_context_compiler(skill_store):
     assert pack.tokens_used <= 300
     assert pack.nodes_included >= 1
     assert "class PaymentService" in pack.content
-    assert "Agtoosa2 Topology Context Pack" in pack.content
+    assert "AgToosa Topology Context Pack" in pack.content
 
 
 def test_skill_installer(skill_store):

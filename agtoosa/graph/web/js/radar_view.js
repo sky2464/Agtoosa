@@ -33,7 +33,7 @@
           <span style="font-size: 1.2rem;">✅</span>
           <div>
             <strong>Zero Circular Dependencies Detected.</strong><br>
-            <span style="color: var(--text-muted); font-size: 0.78rem;">The entire Agtoosa2 dependency graph is strictly acyclic across all modules and functions.</span>
+            <span style="color: var(--text-muted); font-size: 0.78rem;">The entire AgToosa dependency graph is strictly acyclic across all modules and functions.</span>
           </div>
         </div>
       `;

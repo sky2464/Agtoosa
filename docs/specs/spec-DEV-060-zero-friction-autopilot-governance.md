@@ -4,7 +4,7 @@
 > **Milestone:** Milestone 19 (v0.9.10)
 > **Status:** Completed (shipped in `85e8d93`; this spec backfills spec-driven governance)
 > **Type:** CLI / Agent Governance / Git Hooks
-> **Issue:** [#8](https://github.com/sky2464/Agtoosa2/issues/8) — spec drift for shipped `autopilot` command
+> **Issue:** [#8](https://github.com/sky2464/Agtoosa/issues/8) — spec drift for shipped `autopilot` command
 
 ---
 

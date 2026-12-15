@@ -56,11 +56,11 @@ def build_vsix(repo_root: Path, output_dir: Path | None = None) -> Path:
 \t\t\t<Property Id="Microsoft.VisualStudio.Code.ExtensionPack" Value="" />
 \t\t\t<Property Id="Microsoft.VisualStudio.Code.ExtensionKind" Value="workspace" />
 \t\t\t<Property Id="Microsoft.VisualStudio.Code.ExecutesCode" Value="true" />
-\t\t\t<Property Id="Microsoft.VisualStudio.Services.Links.Source" Value="https://github.com/sky2464/Agtoosa2.git" />
-\t\t\t<Property Id="Microsoft.VisualStudio.Services.Links.Getstarted" Value="https://github.com/sky2464/Agtoosa2.git" />
-\t\t\t<Property Id="Microsoft.VisualStudio.Services.Links.GitHub" Value="https://github.com/sky2464/Agtoosa2.git" />
-\t\t\t<Property Id="Microsoft.VisualStudio.Services.Links.Support" Value="https://github.com/sky2464/Agtoosa2/issues" />
-\t\t\t<Property Id="Microsoft.VisualStudio.Services.Links.Learn" Value="https://github.com/sky2464/Agtoosa2#readme" />
+\t\t\t<Property Id="Microsoft.VisualStudio.Services.Links.Source" Value="https://github.com/sky2464/Agtoosa.git" />
+\t\t\t<Property Id="Microsoft.VisualStudio.Services.Links.Getstarted" Value="https://github.com/sky2464/Agtoosa.git" />
+\t\t\t<Property Id="Microsoft.VisualStudio.Services.Links.GitHub" Value="https://github.com/sky2464/Agtoosa.git" />
+\t\t\t<Property Id="Microsoft.VisualStudio.Services.Links.Support" Value="https://github.com/sky2464/Agtoosa/issues" />
+\t\t\t<Property Id="Microsoft.VisualStudio.Services.Links.Learn" Value="https://github.com/sky2464/Agtoosa#readme" />
 \t\t\t<Property Id="Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown" Value="true" />
 \t\t\t<Property Id="Microsoft.VisualStudio.Services.Content.Pricing" Value="Free"/>
 \t\t</Properties>

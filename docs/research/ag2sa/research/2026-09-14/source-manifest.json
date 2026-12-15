@@ -1,0 +1,126 @@
+{
+  "retrieved_at_utc": "2026-09-14T06:33:28.085412+00:00",
+  "method": "git clone --depth 1; default branch snapshot; no upstream modifications",
+  "repositories": [
+    {
+      "name": "agtoosa2",
+      "url": "https://github.com/sky2464/Agtoosa2",
+      "local_path": "/Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/repositories/agtoosa2",
+      "head": "a358dd965747acd0b1aee0a85e3ca6cdab143d14",
+      "branch": "main",
+      "commit_date": "2026-09-13T21:14:37-05:00",
+      "commit_subject": "feat: add actionable architecture hints and guided workflows for graph metrics and CLI commands",
+      "tracked_files": 208,
+      "license_files": [],
+      "github": {
+        "default_branch": "main",
+        "pushed_at": "2026-09-14T06:34:13Z",
+        "archived": false,
+        "license": null,
+        "stargazers_count": 0,
+        "forks_count": 0,
+        "open_issues_count": 0
+      },
+      "source_status_after_review": "clean"
+    },
+    {
+      "name": "agtoosa",
+      "url": "https://github.com/sky2464/AgToosa",
+      "local_path": "/Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/repositories/agtoosa",
+      "head": "04e5ebc09ef1ca2e730cdb586fcfa0a8c53ae197",
+      "branch": "main",
+      "commit_date": "2026-09-09T02:43:27-05:00",
+      "commit_subject": "fix: make CI validate job fast and green by scoping smoke tests (closes #146)",
+      "tracked_files": 1456,
+      "license_files": [
+        "LICENSE",
+        "docs/media/agtoosa-hero/LICENSED-AUDIO.md"
+      ],
+      "github": {
+        "default_branch": "main",
+        "pushed_at": "2026-09-10T02:22:19Z",
+        "archived": false,
+        "license": {
+          "key": "mit",
+          "name": "MIT License",
+          "spdx_id": "MIT",
+          "url": "https://api.github.com/licenses/mit",
+          "node_id": "MDc6TGljZW5zZTEz"
+        },
+        "stargazers_count": 0,
+        "forks_count": 0,
+        "open_issues_count": 3
+      },
+      "source_status_after_review": "clean"
+    },
+    {
+      "name": "spec-kit",
+      "url": "https://github.com/github/spec-kit",
+      "local_path": "/Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/repositories/spec-kit",
+      "head": "d848fb4e18f44640ad6b42e60a280551ee90cdce",
+      "branch": "main",
+      "commit_date": "2026-09-11T21:40:58-05:00",
+      "commit_subject": "feat: add artifact-owned contribution lookup (#4550)",
+      "tracked_files": 576,
+      "license_files": [
+        "LICENSE",
+        "extensions/template/LICENSE"
+      ],
+      "github": {
+        "default_branch": "main",
+        "pushed_at": "2026-09-12T02:40:58Z",
+        "archived": false,
+        "license": {
+          "key": "mit",
+          "name": "MIT License",
+          "spdx_id": "MIT",
+          "url": "https://api.github.com/licenses/mit",
+          "node_id": "MDc6TGljZW5zZTEz"
+        },
+        "stargazers_count": 136520,
+        "forks_count": 12256,
+        "open_issues_count": 323
+      },
+      "source_status_after_review": "clean"
+    },
+    {
+      "name": "graphify",
+      "url": "https://github.com/Graphify-Labs/graphify",
+      "local_path": "/Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/repositories/graphify",
+      "head": "fe66389083369c3159aa391117185c8f58b4d07c",
+      "branch": "v8",
+      "commit_date": "2026-09-12T22:23:00+01:00",
+      "commit_subject": "release: 0.9.61 \u2014 fix Python 3.12/3.13 breakage from 0.9.60",
+      "tracked_files": 890,
+      "license_files": [
+        "LICENSE",
+        "LICENSE-MIT",
+        "NOTICE"
+      ],
+      "github": {
+        "default_branch": "v8",
+        "pushed_at": "2026-09-12T21:24:20Z",
+        "archived": false,
+        "license": {
+          "key": "apache-2.0",
+          "name": "Apache License 2.0",
+          "spdx_id": "Apache-2.0",
+          "url": "https://api.github.com/licenses/apache-2.0",
+          "node_id": "MDc6TGljZW5zZTI="
+        },
+        "stargazers_count": 116520,
+        "forks_count": 11388,
+        "open_issues_count": 1331
+      },
+      "source_status_after_review": "clean"
+    }
+  ],
+  "metadata_retrieved_at_utc": "2026-09-14T06:35:03.705949+00:00",
+  "metadata_note": "Initial Python urllib access failed local certificate verification; retried with gh api using normal TLS verification.",
+  "review_completed_at_utc": "2026-09-14T11:31:49.228175+00:00",
+  "host": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "architecture": "arm64",
+    "probe_python": "3.14.5"
+  }
+}

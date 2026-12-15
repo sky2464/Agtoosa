@@ -1,0 +1,54 @@
+.......................F................................................ [ 45%]
+..........................FFF..F................ss...................... [ 90%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+__________ test_warm_cache_from_another_root_does_not_leak_that_root ___________
+tests/test_cache.py:452: in test_warm_cache_from_another_root_does_not_leak_that_root
+    assert misses == [], f"run B must be served entirely from the cache, re-extracted: {misses}"
+E   AssertionError: run B must be served entirely from the cache, re-extracted: ['/private/var/folders/hv/l25nr97d2q1c8npd9d7wmvjr0000gn/T/pytest-of-chicademy/pytest-139/test_warm_cache_from_another_r0/bbb_root_marker/corpus/lib/common.sh', '/private/var/folders/hv/l25nr97d2q1c8npd9d7wmvjr0000gn/T/pytest-of-chicademy/pytest-139/test_warm_cache_from_another_r0/bbb_root_marker/corpus/lib/util.h', '/private/var/folders/hv/l25nr97d2q1c8npd9d7wmvjr0000gn/T/pytest-of-chicademy/pytest-139/test_warm_cache_from_another_r0/bbb_root_marker/corpus/main.c', '/private/var/folders/hv/l25nr97d2q1c8npd9d7wmvjr0000gn/T/pytest-of-chicademy/pytest-139/test_warm_cache_from_another_r0/bbb_root_marker/corpus/run.sh']
+E   assert ['/private/va...orpus/run.sh'] == []
+E     
+E     Left contains 4 more items, first extra item: '/private/var/folders/hv/l25nr97d2q1c8npd9d7wmvjr0000gn/T/pytest-of-chicademy/pytest-139/test_warm_cache_from_another_r0/bbb_root_marker/corpus/lib/common.sh'
+E     Use -v to get more diff
+----------------------------- Captured stderr call -----------------------------
+  warning: 2 .sh file(s) contributed nothing to the graph because a dependency is missing: tree-sitter-bash not installed. (#1745)
+  warning: 1 .c file(s) contributed nothing to the graph because a dependency is missing: tree_sitter_c not installed. (#1745)
+  warning: 1 .h file(s) contributed nothing to the graph because a dependency is missing: tree_sitter_c not installed. (#1745)
+  warning: 2 .sh file(s) contributed nothing to the graph because a dependency is missing: tree-sitter-bash not installed. (#1745)
+  warning: 1 .c file(s) contributed nothing to the graph because a dependency is missing: tree_sitter_c not installed. (#1745)
+  warning: 1 .h file(s) contributed nothing to the graph because a dependency is missing: tree_sitter_c not installed. (#1745)
+______ test_extract_no_cluster_incremental_noop_preserves_existing_graph _______
+tests/test_incremental.py:86: in test_extract_no_cluster_incremental_noop_preserves_existing_graph
+    assert first.returncode == 0, first.stderr
+E   AssertionError: /Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python: No module named graphify
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python', ...sers/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python: No module named graphify\n').returncode
+__ test_extract_no_cluster_incremental_changed_file_preserves_unchanged_files __
+tests/test_incremental.py:126: in test_extract_no_cluster_incremental_changed_file_preserves_unchanged_files
+    assert first.returncode == 0, first.stderr
+E   AssertionError: /Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python: No module named graphify
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python', ...sers/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python: No module named graphify\n').returncode
+______ test_extract_no_cluster_incremental_code_only_preserves_doc_nodes _______
+tests/test_incremental.py:180: in test_extract_no_cluster_incremental_code_only_preserves_doc_nodes
+    assert first.returncode == 0, first.stderr
+E   AssertionError: /Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python: No module named graphify
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python', ...sers/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python: No module named graphify\n').returncode
+__________________ test_update_prunes_a_removed_imports_edge ___________________
+tests/test_incremental.py:323: in test_update_prunes_a_removed_imports_edge
+    assert r1.returncode == 0, r1.stderr
+E   AssertionError: /Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python: No module named graphify
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python', ...sers/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python: No module named graphify\n').returncode
+=========================== short test summary info ============================
+FAILED tests/test_cache.py::test_warm_cache_from_another_root_does_not_leak_that_root
+FAILED tests/test_incremental.py::test_extract_no_cluster_incremental_noop_preserves_existing_graph
+FAILED tests/test_incremental.py::test_extract_no_cluster_incremental_changed_file_preserves_unchanged_files
+FAILED tests/test_incremental.py::test_extract_no_cluster_incremental_code_only_preserves_doc_nodes
+FAILED tests/test_incremental.py::test_update_prunes_a_removed_imports_edge
+5 failed, 152 passed, 2 skipped in 5.46s

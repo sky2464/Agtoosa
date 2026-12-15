@@ -1,0 +1,38 @@
+COMMAND: ['/var/folders/hv/l25nr97d2q1c8npd9d7wmvjr0000gn/T/spec-kit-review-flxuci09/checkout/.venv/bin/python', '-m', 'pytest', '-q', 'tests/integrations/test_integration_codex.py', 'tests/integrations/test_manifest.py', 'tests/test_init_dir_cli.py', 'tests/test_workflow_run_without_project.py', 'tests/workflows/test_bundled_speckit_workflow.py', 'tests/test_download_security.py', 'tests/integration/test_bundler_install_flow.py', 'tests/integration/test_bundler_offline.py', 'tests/test_workflows.py']
+============================= test session starts ==============================
+platform darwin -- Python 3.11.15, pytest-9.1.1, pluggy-1.6.0
+rootdir: /private/var/folders/hv/l25nr97d2q1c8npd9d7wmvjr0000gn/T/spec-kit-review-flxuci09/checkout
+configfile: pyproject.toml
+plugins: cov-7.1.0
+collected 1343 items
+
+tests/integrations/test_integration_codex.py ........................... [  2%]
+.............                                                            [  2%]
+tests/integrations/test_manifest.py .................................... [  5%]
+...................                                                      [  7%]
+tests/test_init_dir_cli.py ................                              [  8%]
+tests/test_workflow_run_without_project.py ...........                   [  9%]
+tests/workflows/test_bundled_speckit_workflow.py ..                      [  9%]
+tests/test_download_security.py ........................................ [ 12%]
+........................................................................ [ 17%]
+........................................................................ [ 22%]
+.........                                                                [ 23%]
+tests/integration/test_bundler_install_flow.py ......................... [ 25%]
+.........                                                                [ 26%]
+tests/integration/test_bundler_offline.py ........                       [ 26%]
+tests/test_workflows.py ................................................ [ 30%]
+........................................................................ [ 35%]
+........................................................................ [ 41%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 57%]
+........................................................................ [ 62%]
+........................................................................ [ 67%]
+........................................................................ [ 73%]
+........................................................................ [ 78%]
+........................................................................ [ 83%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+........................................................................ [100%]
+
+============================ 1343 passed in 14.89s =============================

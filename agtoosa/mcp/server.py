@@ -1,4 +1,4 @@
-"""Native Model Context Protocol (MCP) Server for Agtoosa2."""
+"""Native Model Context Protocol (MCP) Server for AgToosa."""
 
 import json
 import sys

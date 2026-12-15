@@ -66,7 +66,7 @@ def test_cmd_graph_capabilities(capsys):
     exit_code = cmd_graph_capabilities(args_text, Path("."))
     assert exit_code == 0
     captured = capsys.readouterr()
-    assert "Agtoosa2 Language & Parser Capabilities" in captured.out
+    assert "AgToosa Language & Parser Capabilities" in captured.out
     assert "Python" in captured.out
     assert "JavaScript / TypeScript" in captured.out
 

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agtoosa"
-version = "0.9.11"
-description = "Agtoosa2: Unified Graph-Native Engineering Operating System"
+version = "1.0.0"
+description = "AgToosa: Unified Graph-Native Engineering Operating System"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
