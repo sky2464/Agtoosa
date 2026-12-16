@@ -104,6 +104,12 @@ def cmd_guard(args: Any, workspace_root: Path) -> int:
     base_ref = getattr(args, "base_ref", None)
     report = guard.audit(base_ref=base_ref, max_blast_radius=max_blast, strict=is_strict)
 
+    from agtoosa.cli import output as out
+    if out.wants_machine_output(args):
+        from agtoosa.core import findings as fd
+        return out.run_with_receipt(args, workspace_root, store, fd.from_guard(report, strict=is_strict),
+                                    scope=report.modified_files or None)
+
     if getattr(args, "json", False):
         print(json.dumps(report.to_dict(), indent=2))
         return 0 if report.verdict != "BLOCKED" else 1

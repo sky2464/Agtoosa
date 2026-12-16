@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-244  
 > **Wave:** 2 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** medium  
 > **Tracker:** [sky2464/Agtoosa#108](https://github.com/sky2464/Agtoosa/issues/108) — Epic #84 — trust and safety  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ Findings should land in GitHub code scanning and other tools, and CI needs unamb
 ## 4. Dependencies
 
 DEV-245.
+
+---
+
+## 5. Delivered
+
+Docs: docs/exit-codes.md. Tests: tests/test_findings_and_verify.py.

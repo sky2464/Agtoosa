@@ -1,5 +1,6 @@
 """Parser subsystem orchestrating AST extractors and file scanning."""
 
+import json
 from pathlib import Path
 from typing import List, Optional, Tuple
 
@@ -83,8 +84,11 @@ class ParserEngine:
         all_nodes: List[Node] = []
         all_edges: List[Edge] = []
 
+        failures = self._load_failures(store)
+        failures -= set(deleted)
         for file_path, rel_path, content_hash, mtime in files_to_parse:
             parsed = False
+            failures.discard(rel_path)
             for parser in self.parsers:
                 if parser.can_parse(file_path):
                     try:
@@ -93,7 +97,7 @@ class ParserEngine:
                         all_edges.extend(edges)
                         parsed = True
                     except Exception:
-                        pass
+                        failures.add(rel_path)  # recorded so reviews can report it as not examined (DEV-245)
                     break
 
             if not parsed:
@@ -109,11 +113,20 @@ class ParserEngine:
 
             store.set_fingerprint(rel_path, content_hash, mtime)
 
+        store.set_metadata("parse_failures", json.dumps(sorted(failures)))
+
         if all_nodes or all_edges:
             store.insert_batch(all_nodes, all_edges)
             self._resolve_cross_file_symbols(store, workspace_root)
 
         return store.get_stats()
+
+    @staticmethod
+    def _load_failures(store: GraphStore) -> set:
+        try:
+            return set(json.loads(store.get_metadata("parse_failures") or "[]"))
+        except ValueError:
+            return set()
 
     def _resolve_cross_file_symbols(self, store: GraphStore, workspace_root: Optional[Path] = None) -> None:
         """Link import nodes and function calls to matching defined symbols across files (DEV-041/DEV-057)."""

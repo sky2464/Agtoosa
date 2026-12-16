@@ -1,5 +1,6 @@
 """Main command-line entrypoint for AgToosa."""
 
+from agtoosa.cli.output import add_format_args
 import re
 import argparse
 from pathlib import Path
@@ -456,6 +457,12 @@ def main(argv=None) -> int:
     policy_check_p.add_argument("value")
     policy_check_p.add_argument("--json", action="store_true", help="Output as JSON")
 
+    # agtoosa verify ... (DEV-232)
+    verify_p = subparsers.add_parser("verify", help="Run the numbered verifier gates: 1 plan, 2 drift, 3 evidence, 4 fingerprints, 5 release")
+    verify_p.add_argument("gates", nargs="*", help="Gate names or numbers (default: all)")
+    verify_p.add_argument("--strict", action="store_true", help="Treat warnings as blockers")
+    add_format_args(verify_p)
+
     # agtoosa evidence ... (DEV-217)
     evidence_p = subparsers.add_parser("evidence", help="Four-state evidence per acceptance criterion: status, run, claim, check")
     evidence_sub = evidence_p.add_subparsers(dest="evidence_action")
@@ -468,6 +475,7 @@ def main(argv=None) -> int:
     ev_run.add_argument("story")
     ev_run.add_argument("criterion", help="e.g. AC-1")
     ev_run.add_argument("test_command", help="Quoted command, e.g. 'python -m pytest tests/test_x.py -q'")
+    ev_run.add_argument("--cite", action="append", default=[], metavar="FILE", help="Evidence file whose hash is recorded (repeatable)")
     ev_run.add_argument("--json", action="store_true", help="Output as JSON")
     ev_claim = evidence_sub.add_parser("claim", help="Record an assertion with no run; never counts as proof")
     ev_claim.add_argument("story")
@@ -520,6 +528,7 @@ def main(argv=None) -> int:
     review_parser.add_argument("--diff", type=str, help="Diff against Git base ref (e.g. main, HEAD~1)")
     review_parser.add_argument("--strict", action="store_true", help="Fail with non-zero exit code on any drift warning")
     review_parser.add_argument("--json", action="store_true", help="Output review report as JSON")
+    add_format_args(review_parser)
     review_sub = review_parser.add_subparsers(dest="review_action")
 
     remember_p = review_sub.add_parser("remember", help="Record architectural decision into project memory")
@@ -668,6 +677,7 @@ def main(argv=None) -> int:
     dead_code_p.add_argument("--apply", action="store_true", help="Apply safe dead-code pruning to workspace")
     dead_code_p.add_argument("--dry-run", action="store_true", help="Preview unified diff without modifying files")
     dead_code_p.add_argument("--diff", action="store_true", help="When combined with --dry-run, output full unified diff blocks")
+    add_format_args(dead_code_p)
     dead_code_p.add_argument("-v", "--verbose", action="store_true", help="Display per-symbol rationales and step-by-step deletion guides")
 
     rollback_p = refactor_sub.add_parser("rollback", help="Roll back an applied refactoring using backup snapshot ID")
@@ -687,6 +697,7 @@ def main(argv=None) -> int:
     guard_parser.add_argument("--status", action="store_true", help="Query existing cached guard status (.agtoosa/guard_status.json)")
     guard_parser.add_argument("-C", "--workspace", type=str, default=".", help="Target workspace root")
     guard_parser.add_argument("--json", action="store_true", help="Output guard report as JSON")
+    add_format_args(guard_parser)
 
     # agtoosa c4 ...
     c4_parser = subparsers.add_parser("c4", help="C4 Architecture-as-Code export, live diagram sync, and CI drift linting")
@@ -948,6 +959,9 @@ def main(argv=None) -> int:
         elif args.refactor_action == "backups":
             from agtoosa.cli.refactor_cmd import cmd_refactor_backups
             return cmd_refactor_backups(args, workspace_root)
+    elif args.command == "verify":
+        from agtoosa.cli.verify_cmd import cmd_verify
+        return cmd_verify(args, workspace_root)
     elif args.command == "evidence":
         from agtoosa.cli.evidence_cmd import cmd_evidence
         return cmd_evidence(args, workspace_root)

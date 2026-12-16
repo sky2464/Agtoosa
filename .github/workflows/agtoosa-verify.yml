@@ -1,0 +1,35 @@
+# AgToosa verify gate (DEV-232), the same file as docs/examples/agtoosa-verify.yml.example.
+name: AgToosa Verify
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  security-events: write   # needed only for the code scanning upload
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e .
+      - run: agtoosa graph build
+      - name: Run gates and write SARIF
+        id: gates
+        run: |
+          set +e
+          agtoosa verify --format sarif -o agtoosa.sarif
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: Upload to code scanning
+        uses: github/codeql-action/upload-sarif@v3
+        continue-on-error: true   # needs code scanning enabled on the repository
+        with:
+          sarif_file: agtoosa.sarif
+      - name: Fail on blockers, incomplete analysis or tool errors
+        if: steps.gates.outputs.code != '0'
+        run: |
+          echo "agtoosa verify exited ${{ steps.gates.outputs.code }}"
+          exit ${{ steps.gates.outputs.code }}

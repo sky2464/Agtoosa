@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-232  
 > **Wave:** 2 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** high  
 > **Tracker:** [sky2464/Agtoosa#96](https://github.com/sky2464/Agtoosa/issues/96) — Epic #82 — port the legacy workflow pack  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -39,3 +39,9 @@ A deterministic verifier turns claims into checks: docs match plan, evidence fil
 ## 4. Dependencies
 
 #73 evidence decision core (this story supplies gates and CI around it), #46 plan integrity.
+
+---
+
+## 5. Delivered
+
+Docs: docs/verify-gates.md. Tests: tests/test_findings_and_verify.py.

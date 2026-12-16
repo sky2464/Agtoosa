@@ -73,7 +73,10 @@ def cmd_refactor_dead_code(args: Any, workspace_root: Path) -> int:
     from agtoosa.refactor.dead_code import DeadCodePruner
 
     db_path = get_default_db_path(workspace_root)
+    from agtoosa.cli import output as out
     if not db_path.exists():
+        if out.wants_machine_output(args):
+            return out.tool_error(args, "dead-code", "knowledge graph not found; run 'agtoosa graph build'")
         print("⚠️  Knowledge graph not found. Run 'agtoosa graph build' first.")
         return 1
 
@@ -84,6 +87,10 @@ def cmd_refactor_dead_code(args: Any, workspace_root: Path) -> int:
     pruner = DeadCodePruner(store, workspace_root)
 
     report = pruner.analyze(min_confidence=min_confidence)
+
+    if out.wants_machine_output(args):
+        from agtoosa.core import findings as fd
+        return out.run_with_receipt(args, workspace_root, store, fd.from_dead_code(report))
 
     if getattr(args, "json", False):
         print(json.dumps(report.to_dict(), indent=2))
