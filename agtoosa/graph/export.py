@@ -11,7 +11,7 @@ from agtoosa.graph.store import GraphStore
 
 
 class MultiFormatExporter:
-    """Exports Agtoosa2 knowledge graph to various external ecosystem formats."""
+    """Exports AgToosa knowledge graph to various external ecosystem formats."""
 
     SUPPORTED_FORMATS = ("json", "obsidian", "graphml", "cypher", "dot")
 
@@ -58,7 +58,7 @@ class MultiFormatExporter:
         return ""
 
     def to_json(self) -> str:
-        """Export to Agtoosa2 JSON representation."""
+        """Export to AgToosa JSON representation."""
         data = self.store.export_json()
         return json.dumps(data, indent=2)
 
@@ -144,7 +144,7 @@ class MultiFormatExporter:
         # Write Index.md
         index_path = target_dir / "Index.md"
         idx_lines = [
-            "# Agtoosa2 Knowledge Graph Vault Index",
+            "# AgToosa Knowledge Graph Vault Index",
             "",
             f"Total Entities: {len(nodes)} | Total Relationships: {len(edges)}",
             "",
@@ -219,7 +219,7 @@ class MultiFormatExporter:
         edges = self.store.get_all_edges()
 
         lines = [
-            "// Agtoosa2 Knowledge Graph Cypher Export",
+            "// AgToosa Knowledge Graph Cypher Export",
             "CREATE CONSTRAINT IF NOT EXISTS FOR (n:Node) REQUIRE n.id IS UNIQUE;",
             ""
         ]
@@ -278,7 +278,7 @@ class MultiFormatExporter:
         }
 
         lines = [
-            "digraph Agtoosa2Graph {",
+            "digraph AgToosaGraph {",
             '  graph [rankdir=LR, bgcolor="#0f172a", fontcolor="#f8fafc", fontname="Helvetica"];',
             '  node [shape=box, style="filled,rounded", fontcolor="#ffffff", fontname="Helvetica", fontsize=10];',
             '  edge [color="#64748b", fontcolor="#94a3b8", fontname="Helvetica", fontsize=8];',

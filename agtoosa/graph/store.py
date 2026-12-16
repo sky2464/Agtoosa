@@ -16,7 +16,7 @@ if str(repo_root) not in sys.path:
 
 # Python version guard
 if sys.version_info < (3, 11):
-    sys.exit(f"Error: Agtoosa2 requires Python 3.11 or newer (currently running on Python {sys.version.split()[0]}).")
+    sys.exit(f"Error: AgToosa requires Python 3.11 or newer (currently running on Python {sys.version.split()[0]}).")
 
 from agtoosa.core.model import Node, Edge, NodeType, EdgeType, GraphStats
 from agtoosa.core.security import redact_secrets
@@ -293,6 +293,21 @@ class GraphStore:
                 "INSERT OR REPLACE INTO file_fingerprints (path, content_hash, mtime) VALUES (?, ?, ?);",
                 (path, content_hash, mtime)
             )
+
+    def get_dependent_files(self, rel_path: str) -> List[str]:
+        """Return other files whose nodes have outgoing edges into nodes of ``rel_path``."""
+        with self._get_connection() as conn:
+            rows = conn.execute(
+                """
+                SELECT DISTINCT src.path
+                FROM edges e
+                JOIN nodes tgt ON tgt.id = e.target_id
+                JOIN nodes src ON src.id = e.source_id
+                WHERE tgt.path = ? AND src.path IS NOT NULL AND src.path != ?;
+                """,
+                (rel_path, rel_path),
+            ).fetchall()
+            return [r[0] for r in rows]
 
     def remove_file(self, rel_path: str) -> None:
         """Remove all nodes and edges belonging to a file path."""
@@ -774,10 +789,16 @@ class GraphStore:
         with self._get_connection() as conn:
             conn.execute("INSERT OR REPLACE INTO metadata (key, value) VALUES (?, ?);", (key, str(value)))
 
+    def extract_feature_slice(self, story_id: str, workspace_root: Optional[Path] = None) -> Optional[Dict[str, Any]]:
+        """Extract vertical feature slice (Story -> Criteria -> Impl -> Tests -> Shared Kernel) for DEV-071."""
+        from agtoosa.graph.slice_engine import FeatureSliceExtractor
+        extractor = FeatureSliceExtractor(self, workspace_root=workspace_root)
+        return extractor.extract_slice(story_id)
+
 
 if __name__ == "__main__":
     db_file = repo_root / ".agtoosa" / "graph.db"
-    print(f"📊 Agtoosa2 GraphStore Diagnostics")
+    print(f"📊 AgToosa GraphStore Diagnostics")
     print(f"   • Database path: {db_file}")
     if not db_file.exists():
         print("   • Status: Database does not exist yet. Run `agtoosa graph build` to index.")

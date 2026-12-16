@@ -1,4 +1,4 @@
-# Agtoosa2 🚀
+# AgToosa 🚀
 
 ![Agtoosa — graph-native engineering intelligence](docs/assets/agtoosa-hero.gif)
 
@@ -50,7 +50,7 @@ py -m pip install --upgrade git+https://github.com/sky2464/Agtoosa.git
 **Or From Source (for contributors & developers):**
 ```bash
 git clone https://github.com/sky2464/Agtoosa.git
-cd Agtoosa2
+cd Agtoosa
 
 # macOS & Linux:
 ./install.sh
@@ -173,7 +173,7 @@ agtoosa ship DEV-001
 agtoosa review
 ```
 ```text
-🔍 Agtoosa2 Architecture Review Verdict: ✅ [APPROVED]
+🔍 AgToosa Architecture Review Verdict: ✅ [APPROVED]
    • Modified Files Checked: 2
    ✨ Zero architectural drift detected! Layer boundaries and cycles clean.
 ```
@@ -288,6 +288,17 @@ flowchart TD
 
 ---
 
+## 🧬 History
+
+AgToosa is the merge point of several earlier projects:
+
+- **This repository** started as *Agtoosa2*, the graph-native knowledge engine. In December 2026 it took over the AgToosa name and became the main product.
+- **[AgToosa-legacy](https://github.com/sky2464/AgToosa-legacy)** is the original Bash/PowerShell AgToosa generator (last release v0.3.64). Its spec-driven workflow pack (spec, TDD build, review, ship, verifier, platform adapters) is being ported here. Install it with `brew install sky2464/agtoosa/agtoosa-legacy`.
+- **[AFC (Flight Control)](https://github.com/sky2464/AFC)** is being folded in.
+- The old `bash <(curl …/AgToosa/main/bootstrap.sh)` one-liner still works and installs this version.
+
+New stories are numbered from **DEV-225** on, so they don't collide with either earlier series.
+
 ## 📄 License
 
-Agtoosa2 is open-source software licensed under the **[MIT License](LICENSE)**.
+AgToosa is open-source software licensed under the **[MIT License](LICENSE)**.

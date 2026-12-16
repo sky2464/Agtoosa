@@ -103,11 +103,11 @@ class TestMetrics(unittest.TestCase):
         report = engine.compute_all()
 
         text_out = engine.format_text(report)
-        self.assertIn("Agtoosa2 Architecture Health", text_out)
+        self.assertIn("AgToosa Architecture Health", text_out)
         self.assertIn("Total Nodes: 1", text_out)
 
         md_out = engine.format_markdown(report)
-        self.assertIn("# Agtoosa2 Architecture Health", md_out)
+        self.assertIn("# AgToosa Architecture Health", md_out)
         self.assertIn("| **Total Entities** | 1 |", md_out)
 
     def test_health_scorecard_grade_a_plus_and_test_verification(self):

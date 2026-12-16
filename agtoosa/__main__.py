@@ -5,7 +5,7 @@ from pathlib import Path
 
 # Python version guard
 if sys.version_info < (3, 11):
-    sys.exit(f"Error: Agtoosa2 requires Python 3.11 or newer (currently running on Python {sys.version.split()[0]}).")
+    sys.exit(f"Error: AgToosa requires Python 3.11 or newer (currently running on Python {sys.version.split()[0]}).")
 
 # Ensure repository root is on sys.path if run directly as a script
 repo_root = Path(__file__).resolve().parent.parent

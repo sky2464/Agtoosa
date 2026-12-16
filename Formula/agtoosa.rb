@@ -4,7 +4,7 @@
 class Agtoosa < Formula
   desc "Unified Graph-Native Engineering Operating System"
   homepage "https://github.com/sky2464/Agtoosa"
-  version "0.9.11"
+  version "1.0.0"
   license "MIT"
 
   on_macos do
@@ -29,6 +29,6 @@ class Agtoosa < Formula
   end
 
   test do
-    assert_match "Agtoosa2", shell_output("#{bin}/agtoosa version")
+    assert_match "AgToosa", shell_output("#{bin}/agtoosa version")
   end
 end

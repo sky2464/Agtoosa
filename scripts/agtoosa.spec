@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller specification for building standalone Agtoosa2 binary."""
+"""PyInstaller specification for building standalone AgToosa binary."""
 
 import os
 from pathlib import Path

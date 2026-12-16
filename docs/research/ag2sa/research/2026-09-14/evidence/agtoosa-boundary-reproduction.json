@@ -1,0 +1,21 @@
+[
+  {
+    "label": "install",
+    "exit": 0
+  },
+  {
+    "label": "maintainer proof",
+    "exit": 0,
+    "output": "provider=local-hash story_id=DEV-001 nodes=1 edges=0 snapshot_ok=1\n"
+  },
+  {
+    "label": "installed proof",
+    "exit": 127,
+    "output": "/var/folders/hv/l25nr97d2q1c8npd9d7wmvjr0000gn/T/agtoosa-review-proof-kv95zoee/project/Docs/agtoosa-proof-verify.sh: line 29: /var/folders/hv/l25nr97d2q1c8npd9d7wmvjr0000gn/T/agtoosa-review-proof-kv95zoee/project/lib/proof-providers/local-hash.sh: No such file or directory\n/var/folders/hv/l25nr97d2q1c8npd9d7wmvjr0000gn/T/agtoosa-review-proof-kv95zoee/project/Docs/agtoosa-proof-verify.sh: line 73: proof_provider_local_hash_verify: command not found\n"
+  },
+  {
+    "label": "maintainer scenario runner",
+    "exit": 0,
+    "output": "=== AgToosa Scenario Run: lifecycle-compass-proof (cursor) ===\n\nMaintainer steps (shared):\n\nPlatform-specific (cursor):\n\nAfter collecting artifacts under: /var/folders/hv/l25nr97d2q1c8npd9d7wmvjr0000gn/T/agtoosa-review-proof-kv95zoee/scenario\nRunning static verifier...\n\nPASS \u2014 scenario-run.json written to /var/folders/hv/l25nr97d2q1c8npd9d7wmvjr0000gn/T/agtoosa-review-proof-kv95zoee/scenario/scenario-run.json\nTraceback (most recent call last):\n  File \"<stdin>\", line 3, in <module>\nFileNotFoundError: [Errno 2] No such file or directory: '/Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/repositories/agtoosa/scenarios/lifecycle-compass-proof.json'\nTraceback (most recent call last):\n  File \"<stdin>\", line 3, in <module>\nFileNotFoundError: [Errno 2] No such file or directory: '/Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/repositories/agtoosa/scenarios/lifecycle-compass-proof.json'\n"
+  }
+]

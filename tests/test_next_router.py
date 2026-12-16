@@ -1,0 +1,149 @@
+"""agtoosa next: one-phase lifecycle router (DEV-225)."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from agtoosa.cli.main import main
+from agtoosa.core import next_router
+from agtoosa.graph.store import GraphStore
+
+
+def spec(root: Path, sid: str, title: str, status="Planned", criteria=1, tasks=()):
+    d = root / "docs" / "specs"
+    d.mkdir(parents=True, exist_ok=True)
+    lines = [f"# {sid}: {title}", "", f"> **Status:** {status}", "", "## Acceptance Criteria"]
+    lines += [f"- **AC-{i}**: criterion {i}" for i in range(1, criteria + 1)]
+    lines += ["", "## Tasks"]
+    for i, done in enumerate(tasks, 1):
+        lines.append(f"- [{'x' if done else ' '}] **Task {i}.1**: step {i}")
+    (d / f"spec-{sid}-{title.lower().replace(' ', '-')}.md").write_text("\n".join(lines) + "\n")
+
+
+def plan(root: Path, rows):
+    out = ["# Master Plan", "", "## Next Development Queue", "", "### Wave 1", "",
+           "| # | Story | Title | Issue | Spec |", "|---|---|---|---|---|"]
+    out += [f"| {i} | {sid} | {title} | #1 | x |" for i, (sid, title) in enumerate(rows, 1)]
+    (root / "docs").mkdir(exist_ok=True)
+    (root / "docs" / "Master-Plan.md").write_text("\n".join(out) + "\n")
+
+
+def graph(root: Path, verdict=None, findings=0) -> GraphStore:
+    store = GraphStore(root / ".agtoosa" / "graph.db")
+    if verdict:
+        store.set_metadata("last_review_verdict", verdict)
+        store.set_metadata("last_review_findings_count", str(findings))
+    return store
+
+
+def snapshot(root: Path):
+    return sorted((str(p.relative_to(root)), p.stat().st_mtime_ns, p.stat().st_size)
+                  for p in root.rglob("*") if p.is_file())
+
+
+def test_picks_the_right_story_and_phase_with_three_stories(tmp_path):
+    spec(tmp_path, "DEV-901", "Finished work", status="Completed", tasks=[True])
+    spec(tmp_path, "DEV-902", "Half built", tasks=[True, False, False])
+    spec(tmp_path, "DEV-903", "Not started", tasks=[False])
+    plan(tmp_path, [("DEV-903", "Not started"), ("DEV-902", "Half built")])
+    d = next_router.decide(tmp_path)
+    assert (d.story.id, d.phase) == ("DEV-902", "build")  # in-progress beats queue order
+    assert "2 task(s) open" in d.reason
+    assert "BUILD" in d.banner() and "DEV-902" in d.banner()
+
+
+def test_queue_order_then_number_when_nothing_is_in_progress(tmp_path):
+    spec(tmp_path, "DEV-910", "Older", tasks=[False])
+    spec(tmp_path, "DEV-911", "Queued second", tasks=[False])
+    spec(tmp_path, "DEV-912", "Queued first", tasks=[False])
+    plan(tmp_path, [("DEV-912", "Queued first"), ("DEV-911", "Queued second")])
+    assert next_router.decide(tmp_path).story.id == "DEV-912"
+
+
+def test_tracker_only_queue_row_routes_to_spec(tmp_path):
+    plan(tmp_path, [("DEV-920", "Not written yet")])
+    d = next_router.decide(tmp_path)
+    assert (d.phase, d.story.id, d.story.has_spec) == ("spec", "DEV-920", False)
+
+
+def test_spec_without_criteria_or_tasks_routes_to_spec(tmp_path):
+    spec(tmp_path, "DEV-930", "No criteria", criteria=0, tasks=[False])
+    assert next_router.decide(tmp_path, story_id="DEV-930").phase == "spec"
+    spec(tmp_path, "DEV-931", "No tasks", criteria=1, tasks=[])
+    assert next_router.decide(tmp_path, story_id="DEV-931").phase == "spec"
+
+
+def test_all_tasks_done_routes_review_then_ship_only_when_approved(tmp_path):
+    spec(tmp_path, "DEV-940", "Built", tasks=[True, True])
+    assert next_router.decide(tmp_path, None).phase == "graph"
+    store = graph(tmp_path)
+    d = next_router.decide(tmp_path, store)
+    assert (d.phase, d.command) == ("review", ["review"])
+    d = next_router.decide(tmp_path, graph(tmp_path, "APPROVED"))
+    assert (d.phase, d.command) == ("ship", ["ship", "DEV-940"])
+
+
+def test_blocked_review_never_routes_to_ship(tmp_path):
+    spec(tmp_path, "DEV-950", "Built", tasks=[True])
+    for verdict in ("CHANGES REQUESTED", "BLOCKED", "REJECTED"):
+        d = next_router.decide(tmp_path, graph(tmp_path, verdict, 3))
+        assert d.phase == "fix", verdict
+        assert d.command is None
+        assert "3 finding(s)" in d.reason
+
+
+def test_idle_when_everything_is_done(tmp_path):
+    spec(tmp_path, "DEV-960", "Done", status="✅ Done", tasks=[True])
+    d = next_router.decide(tmp_path)
+    assert d.phase == "idle" and d.story is None
+
+
+def test_works_from_files_alone_without_graph_or_network(tmp_path):
+    spec(tmp_path, "DEV-970", "Offline", tasks=[False])
+    plan(tmp_path, [("DEV-970", "Offline")])
+    assert next_router.decide(tmp_path, None).phase == "build"
+
+
+def test_dry_run_changes_nothing_on_disk(tmp_path, capsys):
+    spec(tmp_path, "DEV-980", "Built", tasks=[True])
+    plan(tmp_path, [("DEV-980", "Built")])
+    graph(tmp_path, "APPROVED")
+    before = snapshot(tmp_path)
+    assert main(["-C", str(tmp_path), "next", "dry"]) == 0
+    assert "dry run" in capsys.readouterr().out
+    assert snapshot(tmp_path) == before
+
+
+def test_json_output_and_pick(tmp_path, capsys):
+    spec(tmp_path, "DEV-990", "Pick me", tasks=[False])
+    assert main(["-C", str(tmp_path), "next", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["phase"] == "build" and data["story"] == "DEV-990" and data["command"] is None
+    assert main(["-C", str(tmp_path), "next", "pick", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["candidates"][0]["story"] == "DEV-990"
+
+
+def test_run_executes_exactly_one_phase(tmp_path, capsys, monkeypatch):
+    spec(tmp_path, "DEV-995", "Built", tasks=[True])
+    graph(tmp_path, "APPROVED")
+    calls = []
+    import agtoosa.cli.main as cli_main
+    real = cli_main.main
+
+    def spy(argv=None):
+        calls.append(argv)
+        return 0 if argv and argv[-2:] == ["ship", "DEV-995"] else real(argv)
+
+    monkeypatch.setattr(cli_main, "main", spy)
+    from agtoosa.cli.next_cmd import cmd_next
+    from types import SimpleNamespace
+    assert cmd_next(SimpleNamespace(mode=None, story=None, json=False, limit=10), tmp_path) == 0
+    assert calls == [["-C", str(tmp_path), "ship", "DEV-995"]]
+
+
+def test_epics_are_not_routable(tmp_path):
+    d = tmp_path / "docs" / "specs"
+    d.mkdir(parents=True)
+    (d / "epic-001-x.md").write_text("# EPIC-001: Big thing\n\n> **Status:** Planned\n\n- **AC-1**: x\n")
+    assert next_router.decide(tmp_path).phase == "idle"

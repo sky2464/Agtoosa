@@ -1,0 +1,4 @@
+POSIX_LOCK {"waiting_writer_acquired": true, "third_writer_acquired_while_waiter_holds_lock": true}
+PENDING_QUEUE {"drained": ["first.py"], "next_drain": []}
+DART_MULTILINE_STRING {"labels": ["strings.dart", "Phantom", "Real", "example"], "phantom_edges": [{"source": "var_folders_hv_l25nr97d2q1c8npd9d7wmvjr0000gn_t_graphify_review_1tc373k2_strings_dart", "target": "var_folders_hv_l25nr97d2q1c8npd9d7wmvjr0000gn_t_graphify_review_1tc373k2_strings_phantom", "relation": "defines", "confidence": "EXTRACTED", "confidence_score": 1.0, "source_file": "/var/folders/hv/l25nr97d2q1c8npd9d7wmvjr0000gn/T/graphify-review-1tc373k2/strings.dart", "source_location": "L2", "weight": 1.0}]}
+PYTHON_SHADOWED_PARAMETER {"calls": []}

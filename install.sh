@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Agtoosa2 Universal Installer
-# Installs Agtoosa2 cleanly on macOS and Linux with zero dependency conflicts.
+# AgToosa Universal Installer
+# Installs AgToosa cleanly on macOS and Linux with zero dependency conflicts.
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh | bash
 #   OR inside repo: ./install.sh
@@ -21,7 +21,7 @@ CYAN="\033[36m"
 RED="\033[31m"
 RESET="\033[0m"
 
-echo -e "${BOLD}${BLUE}🚀 Agtoosa2 Universal Installer${RESET}"
+echo -e "${BOLD}${BLUE}🚀 AgToosa Universal Installer${RESET}"
 echo -e "   Checking environment...\n"
 
 # 1. Check Python runtime (>= 3.11 required)
@@ -106,7 +106,7 @@ if [ "$IN_PATH" = true ] && command -v agtoosa >/dev/null 2>&1; then
     AGTOOSA_CMD="agtoosa"
 fi
 
-echo -e "${BOLD}${GREEN}✅ Agtoosa2 installed successfully!${RESET}"
+echo -e "${BOLD}${GREEN}✅ AgToosa installed successfully!${RESET}"
 "$AGTOOSA_CMD" version 2>/dev/null || true
 
 ACTIVE_DIR="$(pwd)"

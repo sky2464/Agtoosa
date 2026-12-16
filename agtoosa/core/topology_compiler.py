@@ -131,7 +131,7 @@ class TopologyContextCompiler:
         candidates.sort(key=score_node, reverse=True)
 
         # 3. Assemble skeletons under token budget
-        header = f"# 🧭 Agtoosa2 Topology Context Pack for Query: '{query}'\n# Strategy: {strategy} | Token Budget: {budget_tokens}\n\n"
+        header = f"# 🧭 AgToosa Topology Context Pack for Query: '{query}'\n# Strategy: {strategy} | Token Budget: {budget_tokens}\n\n"
         accumulated_text = header
         tokens_used = self._estimate_tokens(accumulated_text)
         nodes_included = 0
@@ -165,7 +165,7 @@ name: agtoosa
 description: Unified Graph-Native Engineering Operating System for codebase navigation, semantic search, and architecture verification.
 ---
 
-# Agtoosa2 Universal Agent Skill
+# AgToosa Universal Agent Skill
 
 Use this skill whenever you need to explore code symbols, trace dependencies, verify architecture drift, or generate living C4 architecture wikis.
 
@@ -180,11 +180,11 @@ Use this skill whenever you need to explore code symbols, trace dependencies, ve
 """
 
     CURSOR_RULE_TEMPLATE = """---
-description: Agtoosa2 Graph-Native Codebase Rule
+description: AgToosa Graph-Native Codebase Rule
 globs: *
 ---
 
-Always use Agtoosa2 to query symbol topology and verify architectural invariants before modifying critical classes or core subsystems.
+Always use AgToosa to query symbol topology and verify architectural invariants before modifying critical classes or core subsystems.
 - Run `agtoosa query "<symbol>" --budget 1000` to inspect interface skeletons.
 - Run `agtoosa audit` to review God nodes and dependency cycles.
 """

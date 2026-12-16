@@ -1,0 +1,581 @@
+d848fb4e18f44640ad6b42e60a280551ee90cdce
+2026-09-11T21:40:58-05:00
+feat: add artifact-owned contribution lookup (#4550)
+
+FILE pyproject.toml
+1: [project]
+2: name = "specify-cli"
+3: version = "1.0.7.dev0"
+4: description = "Specify CLI, part of GitHub Spec Kit. A tool to bootstrap your projects for Spec-Driven Development (SDD)."
+5: readme = "README.md"
+6: requires-python = ">=3.11"
+7: dependencies = [
+8:     "typer>=0.24.0",
+9:     "click>=8.2.1",
+10:     "rich",
+11:     "platformdirs",
+12:     "readchar",
+13:     "pyyaml>=6.0",
+14:     "packaging>=23.0",
+15:     "pathspec>=0.12.0",
+16:     "json5>=0.13.0",
+17: ]
+18: 
+19: [project.scripts]
+20: specify = "specify_cli:main"
+21: 
+22: [build-system]
+23: requires = ["hatchling"]
+24: build-backend = "hatchling.build"
+25: 
+26: [tool.hatch.build.targets.wheel]
+27: packages = ["src/specify_cli"]
+28: 
+29: [tool.hatch.build.targets.wheel.force-include]
+30: # Bundle core assets so `specify init` works without network access (air-gapped / enterprise)
+31: # Page templates (exclude commands/ — bundled separately below to avoid duplication)
+32: "templates/checklist-template.md" = "specify_cli/core_pack/templates/checklist-template.md"
+33: "templates/constitution-template.md" = "specify_cli/core_pack/templates/constitution-template.md"
+34: "templates/plan-template.md" = "specify_cli/core_pack/templates/plan-template.md"
+35: "templates/spec-template.md" = "specify_cli/core_pack/templates/spec-template.md"
+36: "templates/tasks-template.md" = "specify_cli/core_pack/templates/tasks-template.md"
+37: "templates/vscode-settings.json" = "specify_cli/core_pack/templates/vscode-settings.json"
+38: # Command templates
+39: "templates/commands" = "specify_cli/core_pack/commands"
+40: "scripts/bash" = "specify_cli/core_pack/scripts/bash"
+41: "scripts/powershell" = "specify_cli/core_pack/scripts/powershell"
+42: "scripts/python" = "specify_cli/core_pack/scripts/python"
+43: # Bundled extensions (installable via `specify extension add <name>`)
+44: "extensions/git" = "specify_cli/core_pack/extensions/git"
+45: "extensions/agent-context" = "specify_cli/core_pack/extensions/agent-context"
+46: "extensions/assess" = "specify_cli/core_pack/extensions/assess"
+47: "extensions/bug" = "specify_cli/core_pack/extensions/bug"
+48: # Bundled workflows (auto-installed during `specify init`)
+49: "workflows/speckit" = "specify_cli/core_pack/workflows/speckit"
+50: # Bundled presets (installable via `specify preset add <name>` or `specify init --preset <name>`)
+51: "presets/lean" = "specify_cli/core_pack/presets/lean"
+52: "presets/constitution-sync" = "specify_cli/core_pack/presets/constitution-sync"
+53: # Community bundle catalog snapshot (used for offline discovery)
+54: "bundles/catalog.community.json" = "specify_cli/core_pack/bundles/catalog.community.json"
+55: 
+56: [project.optional-dependencies]
+57: test = [
+58:     "pytest>=7.0",
+59:     "pytest-cov>=4.0",
+
+FILE workflows/speckit/workflow.yml
+1: schema_version: "1.0"
+2: workflow:
+3:   id: "speckit"
+4:   name: "Full SDD Cycle"
+5:   version: "1.0.1"
+6:   author: "GitHub"
+7:   description: "Runs specify → plan → tasks → implement with review gates"
+8: 
+9: requires:
+10:   # 0.8.5 is the first release with engine-side resolution of the
+11:   # ``integration: "auto"`` default. Older versions would treat "auto"
+12:   # as a literal integration key and fail at dispatch.
+13:   speckit_version: ">=0.8.5"
+14:   integrations:
+15:     # The four commands below (specify, plan, tasks, implement) are core
+16:     # spec-kit commands provided by every integration. The list here is an
+17:     # advisory, non-exhaustive compatibility hint following the documented
+18:     # ``any: [...]`` schema -- it is NOT a closed set. The workflow runs
+19:     # against any integration the project was initialized with, including
+20:     # ones not listed below, as long as that integration provides the four
+21:     # core commands referenced in ``steps``.
+22:     any:
+23:       - "alquimia"
+24:       - "claude"
+25:       - "copilot"
+26:       - "gemini"
+27:       - "opencode"
+28: 
+29: inputs:
+30:   spec:
+31:     type: string
+32:     required: true
+33:     prompt: "Describe what you want to build"
+34:   integration:
+35:     type: string
+36:     default: "auto"
+37:     prompt: "Integration to use (e.g. claude, copilot, gemini; 'auto' uses the project's initialized integration)"
+38: 
+39: steps:
+40:   - id: specify
+41:     command: speckit.specify
+42:     integration: "{{ inputs.integration }}"
+43:     input:
+44:       args: "{{ inputs.spec }}"
+45: 
+46:   - id: review-spec
+47:     type: gate
+48:     message: "Review the generated spec before planning."
+49:     options: [approve, reject]
+50:     on_reject: abort
+51: 
+52:   - id: plan
+53:     command: speckit.plan
+54:     integration: "{{ inputs.integration }}"
+55:     input:
+56:       args: "{{ inputs.spec }}"
+57: 
+58:   - id: review-plan
+59:     type: gate
+60:     message: "Review the plan before generating tasks."
+61:     options: [approve, reject]
+62:     on_reject: abort
+63: 
+64:   - id: tasks
+65:     command: speckit.tasks
+66:     integration: "{{ inputs.integration }}"
+67:     input:
+68:       args: "{{ inputs.spec }}"
+69: 
+70:   - id: implement
+71:     command: speckit.implement
+72:     integration: "{{ inputs.integration }}"
+73:     input:
+74:       args: "{{ inputs.spec }}"
+
+FILE src/specify_cli/workflows/engine.py
+74:         # Advisory pre-conditions (spec-kit version / integrations a workflow
+75:         # expects). Validated by ``validate_workflow`` (recognized keys only;
+76:         # see ``_RECOGNIZED_REQUIRES_KEYS``) but NOT enforced at run time — they
+77:         # are not a security boundary. In particular there is no
+78:         # ``requires.permissions`` capability gate: shell steps always run with
+79:         # the user's privileges.
+80:         #
+81:         # Holds the raw parsed value, so before ``validate_workflow`` runs it may
+82:         # be a non-mapping (``None`` for a bare ``requires:``, a list for
+83:         # ``requires: []``, etc.); typed ``Any`` rather than ``dict[str, Any]``
+84:         # to avoid implying it is always a mapping at this point.
+85:         self.requires: Any = data.get("requires", {})
+86: 
+87:         # Inputs
+740:     def save(self) -> None:
+741:         """Persist current state to disk.
+742: 
+743:         Held under the run lock and written atomically (temp file + ``os.replace``)
+744:         so a concurrent fan-out can neither mutate ``step_results`` mid-serialization
+745:         nor leave a reader observing a half-written file. Racing writers only
+746:         contend to be last; they never corrupt.
+747:         """
+748:         runs_dir = self.runs_dir
+749:         runs_dir.mkdir(parents=True, exist_ok=True)
+750: 
+751:         with self._lock:
+752:             # Stamp updated_at inside the lock so the timestamp matches the
+753:             # snapshot this thread serializes (concurrent savers don't race it).
+754:             self.updated_at = datetime.now(timezone.utc).isoformat()
+755:             state_data = {
+756:                 "run_id": self.run_id,
+757:                 "workflow_id": self.workflow_id,
+758:                 "installed_workflow_id": self.installed_workflow_id,
+759:                 "installed_registry_root": self.installed_registry_root,
+760:                 "status": self.status.value,
+761:                 "current_step_index": self.current_step_index,
+762:                 "current_step_id": self.current_step_id,
+763:                 "step_results": self.step_results,
+764:                 "workflow_dir": self.workflow_dir,
+765:                 "created_at": self.created_at,
+766:                 "updated_at": self.updated_at,
+767:                 "error": self.error,
+768:             }
+769:             self._atomic_write_json(runs_dir / "state.json", state_data)
+770:             self._atomic_write_json(runs_dir / "inputs.json", {"inputs": self.inputs})
+771: 
+772:     @staticmethod
+773:     def _atomic_write_json(path: Path, data: dict[str, Any]) -> None:
+774:         """Write *data* as indented JSON to *path* atomically (temp + ``os.replace``)."""
+775:         fd, tmp = tempfile.mkstemp(
+776:             dir=str(path.parent), prefix=f".{path.name}.", suffix=".tmp"
+777:         )
+778:         try:
+779:             with os.fdopen(fd, "w", encoding="utf-8") as f:
+780:                 json.dump(data, f, indent=2)
+781:             os.replace(tmp, path)
+
+FILE src/specify_cli/workflows/steps/command/__init__.py
+169:         if dispatch_result is not None:
+170:             output["exit_code"] = dispatch_result["exit_code"]
+171:             output["stdout"] = dispatch_result["stdout"]
+172:             output["stderr"] = dispatch_result["stderr"]
+173:             output["dispatched"] = True
+174:             if dispatch_result["exit_code"] != 0:
+175:                 return StepResult(
+176:                     status=StepStatus.FAILED,
+177:                     output=output,
+178:                     error=dispatch_result["stderr"] or f"Command exited with code {dispatch_result['exit_code']}",
+179:                 )
+180:             return StepResult(
+181:                 status=StepStatus.COMPLETED,
+182:                 output=output,
+183:             )
+184:         else:
+185:             output["exit_code"] = 1
+247:         fallback_cli_path = shutil.which(exec_args[0]) if exec_args else None
+248:         if cli_path is None and fallback_cli_path is None:
+249:             return None
+250: 
+251:         project_root = Path(context.project_root) if context.project_root else None
+252: 
+253:         try:
+254:             return impl.dispatch_command(
+255:                 command,
+256:                 args=args,
+257:                 project_root=project_root,
+258:                 model=model,
+259:                 integration_args=integration_args,
+260:                 integration_options=integration_options,
+261:             )
+262:         except (NotImplementedError, OSError):
+263:             return None
+264: 
+265:     @staticmethod
+266:     def _resolve_runtime_config(
+267:         config: dict[str, Any], context: StepContext
+268:     ) -> tuple[list[str], dict[str, Any]] | str:
+269:         """Resolve and validate this step's per-integration runtime config."""
+270:         step_id = config.get("id", "?")
+
+FILE src/specify_cli/integrations/base.py
+434:         if stream:
+435:             # No timeout when streaming — the user sees live output and
+436:             # can Ctrl+C at any time.  The timeout parameter is only
+437:             # applied in the captured (non-streaming) branch below.
+438:             try:
+439:                 result = subprocess.run(
+440:                     exec_args,
+441:                     text=True,
+442:                     cwd=cwd,
+443:                 )
+444:             except KeyboardInterrupt:
+445:                 return {
+446:                     "exit_code": 130,
+447:                     "stdout": "",
+448:                     "stderr": "Interrupted by user",
+449:                 }
+450:             return {
+451:                 "exit_code": result.returncode,
+452:                 "stdout": "",
+453:                 "stderr": "",
+454:             }
+455: 
+456:         result = subprocess.run(
+457:             exec_args,
+458:             capture_output=True,
+459:             text=True,
+460:             cwd=cwd,
+461:             timeout=timeout,
+462:         )
+463:         return {
+464:             "exit_code": result.returncode,
+465:             "stdout": result.stdout,
+466:             "stderr": result.stderr,
+
+FILE src/specify_cli/extensions/__init__.py
+5365:     def execute_hook(self, hook: Dict[str, Any]) -> Dict[str, Any]:
+5366:         """Execute a single hook command.
+5367: 
+5368:         Note: This returns information about how to execute the hook.
+5369:         The actual execution is delegated to the AI agent.
+5370: 
+5371:         Args:
+5372:             hook: Hook configuration
+5373: 
+5374:         Returns:
+5375:             Dictionary with execution information:
+5376:             - command: str - Command to execute
+5377:             - extension: str - Extension ID
+5378:             - optional: bool - Whether hook is optional
+5379:             - description: str - Hook description
+5380:         """
+5381:         return {
+5382:             "command": hook.get("command"),
+5383:             "invocation": self._render_hook_invocation(hook.get("command")),
+5384:             "extension": hook.get("extension"),
+5385:             "optional": hook.get("optional", True),
+5386:             "description": hook.get("description", ""),
+5387:             "prompt": hook.get("prompt", ""),
+5388:         }
+5389: 
+5390:     def enable_hooks(self, extension_id: str):
+
+FILE templates/commands/implement.md
+19: **Check for extension hooks (before implementation)**:
+20: - Check if `.specify/extensions.yml` exists in the project root.
+21: - If it exists, read it and look for entries under the `hooks.before_implement` key
+22: - If the YAML cannot be parsed or is invalid, do not skip silently: tell the user that `.specify/extensions.yml` could not be read (include the parser error) and that no hooks were checked, including any mandatory (`optional: false`) hooks registered there, then continue normally
+23: - Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
+24: - For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
+25:   - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
+26:   - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
+27: - For each executable hook, output the following based on its `optional` flag:
+28:   - **Optional hook** (`optional: true`):
+29:     ```
+30:     ## Extension Hooks
+31: 
+32:     **Optional Pre-Hook**: {extension}
+33:     Command: `/{command}`
+34:     Description: {description}
+35: 
+36:     Prompt: {prompt}
+37:     To execute: `/{command}`
+38:     ```
+39:   - **Mandatory hook** (`optional: false`):
+40:     ```
+41:     ## Extension Hooks
+42: 
+43:     **Automatic Pre-Hook**: {extension}
+44:     Executing: `/{command}`
+45:     EXECUTE_COMMAND: {command}
+46: 
+47:     Wait for the result of the hook command before proceeding to the Outline.
+48:     ```
+49:     After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook.
+56: 2. **Check checklists status** (if FEATURE_DIR/checklists/ exists):
+57:    - Treat checklist markers as a read-only gate: scan checkbox state, report status, and ask before proceeding when needed; do NOT modify checklist files or markers
+58:    - `checklists/requirements.md` is the built-in spec-quality checklist maintained by `__SPECKIT_COMMAND_SPECIFY__` and `__SPECKIT_COMMAND_CLARIFY__`; custom checklists generated by `__SPECKIT_COMMAND_CHECKLIST__` are reviewer-owned requirements-quality review artifacts
+59:    - For custom checklists, `[x]` means the reviewer determined the requirements-quality criterion is satisfied; it does NOT mean implementation work is complete
+60:    - Scan all checklist files in the checklists/ directory
+61:    - For each checklist, count:
+62:      - Total items: All lines matching `- [ ]` or `- [X]` or `- [x]`
+63:      - Checked items: Lines matching `- [X]` or `- [x]`
+64:      - Unchecked items: Lines matching `- [ ]`
+65:    - Create a status table:
+66: 
+67:      ```text
+68:      | Checklist | Total | Checked | Unchecked | Status |
+69:      |-----------|-------|---------|-----------|--------|
+70:      | ux.md     | 12    | 12      | 0         | ✓ PASS |
+71:      | test.md   | 8     | 5       | 3         | ✗ FAIL |
+72:      | security.md | 6   | 6       | 0         | ✓ PASS |
+73:      ```
+74: 
+75:    - Calculate overall status:
+76:      - **PASS**: All checklists have 0 unchecked items
+77:      - **FAIL**: One or more checklists have unchecked items
+78: 
+79:    - **If any checklist has unchecked items**:
+80:      - Display the table with unchecked item counts
+81:      - **STOP** and ask: "Some checklists have unchecked items. Do you want to proceed with implementation anyway? (yes/no)"
+82:      - Wait for user response before continuing
+83:      - If user says "no" or "wait" or "stop", halt execution
+84:      - If user says "yes" or "proceed" or "continue", proceed to step 3
+
+FILE templates/commands/analyze.md
+106: ### 3. Build Semantic Models
+107: 
+108: Create internal representations (do not include raw artifacts in output):
+109: 
+110: - **Requirements inventory**: For each Functional Requirement (FR-###) and Success Criterion (SC-###), record a stable key. Use the explicit FR-/SC- identifier as the primary key when present, and optionally also derive an imperative-phrase slug for readability (e.g., "User can upload file" → `user-can-upload-file`). Include only Success Criteria items that require buildable work (e.g., load-testing infrastructure, security audit tooling), and exclude post-launch outcome metrics and business KPIs (e.g., "Reduce support tickets by 50%").
+111: - **User story/action inventory**: Discrete user actions with acceptance criteria
+112: - **Task coverage mapping**: Map each task to one or more requirements or stories (inference by keyword / explicit reference patterns like IDs or key phrases)
+113: - **Constitution rule set**: Extract principle names and MUST/SHOULD normative statements
+114: 
+115: ### 4. Detection Passes (Token-Efficient Analysis)
+116: 
+117: Focus on high-signal findings. Limit to 50 findings total; aggregate remainder in overflow summary.
+118: 
+119: #### A. Duplication Detection
+120: 
+121: - Identify near-duplicate requirements
+122: - Mark lower-quality phrasing for consolidation
+123: 
+124: #### B. Ambiguity Detection
+125: 
+126: - Flag vague adjectives (fast, scalable, secure, intuitive, robust) lacking measurable criteria
+127: - Flag unresolved placeholders (TODO, TKTK, ???, `<placeholder>`, etc.)
+128: 
+129: #### C. Underspecification
+130: 
+131: - Requirements with verbs but missing object or measurable outcome
+132: - User stories missing acceptance criteria alignment
+133: - Tasks referencing files or components not defined in spec/plan
+134: 
+135: #### D. Constitution Alignment
+136: 
+137: - Any requirement or plan element conflicting with a MUST principle
+138: - Missing mandated sections or quality gates from constitution
+139: 
+140: #### E. Coverage Gaps
+141: 
+142: - Requirements with zero associated tasks
+143: - Tasks with no mapped requirement/story
+144: - Success Criteria requiring buildable work (performance, security, availability) not reflected in tasks
+
+FILE templates/commands/tasks.md
+143: ## Task Generation Rules
+144: 
+145: **CRITICAL**: Tasks MUST be organized by user story to enable independent implementation and testing.
+146: 
+147: **Tests are OPTIONAL**: Only generate test tasks if explicitly requested in the feature specification or if user requests TDD approach.
+148: 
+149: ### Checklist Format (REQUIRED)
+150: 
+151: Every task MUST strictly follow this format:
+152: 
+153: ```text
+154: - [ ] [TaskID] [P?] [Story?] Description with file path
+155: ```
+156: 
+157: **Format Components**:
+158: 
+159: 1. **Checkbox**: ALWAYS start with `- [ ]` (markdown checkbox)
+160: 2. **Task ID**: Sequential number (T001, T002, T003...) in execution order
+161: 3. **[P] marker**: Include ONLY if task is parallelizable (different files, no dependencies on incomplete tasks)
+162: 4. **[Story] label**: REQUIRED for user story phase tasks only
+163:    - Format: [US1], [US2], [US3], etc. (maps to user stories from spec.md)
+164:    - Setup phase: NO story label
+165:    - Foundational phase: NO story label
+166:    - User Story phases: MUST have story label
+167:    - Polish phase: NO story label
+168: 5. **Description**: Clear action with exact file path
+169: 
+170: **Examples**:
+171: 
+172: - ✅ CORRECT: `- [ ] T001 Create project structure per implementation plan`
+173: - ✅ CORRECT: `- [ ] T005 [P] Implement authentication middleware in src/middleware/auth.py`
+174: - ✅ CORRECT: `- [ ] T012 [P] [US1] Create User model in src/models/user.py`
+175: - ✅ CORRECT: `- [ ] T014 [US1] Implement UserService in src/services/user_service.py`
+
+FILE templates/commands/taskstoissues.md
+64: > [!CAUTION]
+65: > ONLY PROCEED TO NEXT STEPS IF THE REMOTE IS A GITHUB URL
+66: 
+67: 1. **Fetch existing issues for deduplication**: Before creating anything, build the set of task IDs you are about to process from `tasks.md` (each is a `T` followed by **at least** three digits, e.g. `T001` — `__SPECKIT_COMMAND_CONVERGE__` assigns new IDs with `T{M+1:03d}`, which is a floor rather than a cap, so once a file has more than 999 tasks the IDs are four digits or longer). Then use the GitHub MCP server's `list_issues` tool to look for issues that already cover those IDs. Do not pass a `state` value, since omitting it makes the tool return both open and closed issues. Request `perPage: 100` to keep the number of calls down, and since the tool uses cursor-based pagination, request pages with the `after` parameter (using the `endCursor` from the previous response). For each issue title, match it against the task ID pattern `\bT\d{3,}\b` (the `{3,}` accepts four-digit and longer IDs — with `\d{3}` a title containing `T1000` would not match at all, because the trailing `\b` cannot fall between two digits, so that task would be silently neither deduplicated nor created; word boundaries still stop a token like `ST001` from matching, and force the whole digit run to be consumed so `T100` can never match inside `T1000`; this also recognises titles written as `T001 ...`, `T001: ...` or `[T001] ...`) and, when it matches one of your task IDs, mark that ID as already having an issue. Stop paginating as soon as every task ID has been matched, or when there are no more pages, so you do not keep fetching the whole repository's issue history once all task IDs are accounted for. This bounds the number of calls on repos with large issue histories and still prevents duplicates when the command is re-run after `tasks.md` is regenerated or the skill is re-invoked.
+68: 1. For each task in the list, use the GitHub MCP server to create a new issue in the repository that is representative of the Git remote. Task lines in `tasks.md` start with a markdown checkbox, so first strip the leading `- [ ]` (and any `[P]` / `[US#]` markers) to recover the task ID and its description. Create the issue with a single canonical title of the form `T001: <description>`, with the ID written once followed by the task description (for example, the line `- [ ] T001 Create project structure` becomes the title `T001: Create project structure`).
+69:    - **Skip** any task whose ID is already present in the set of existing issues from the previous step, and report it (for example, `T001 already has an issue, skipping`).
+70:    - Only create issues for tasks that do not yet have a matching issue.
+71: 
+72: > [!CAUTION]
+73: > UNDER NO CIRCUMSTANCES EVER CREATE ISSUES IN REPOSITORIES THAT DO NOT MATCH THE REMOTE URL
+
+FILE src/specify_cli/bundler/services/installer.py
+80:     Version-pin enforcement is install-time only. The primitive ``is_installed``
+81:     checks are id-based (they do not compare versions), so when a component is
+82:     already present and *refresh* is False it is skipped without verifying that
+83:     the on-disk version matches the manifest pin. Changes to a recorded bundle's
+84:     version or owned component metadata, including removals, are rejected unless
+85:     *refresh* is True, preventing stale or orphaned components. Pins are only
+86:     guaranteed to be applied when the bundler actually performs an install or a
+87:     refresh; running ``specify bundle update`` re-applies every owned component
+88:     at its pinned version.
+130: 
+131:     contributed: list[ComponentRef] = []
+132:     done: list[ComponentRef] = []
+133:     try:
+134:         for component in plan.components:
+135:             key = (component.kind, component.id)
+136:             if installer.is_installed(project_root, component):
+137:                 # A component is "ours" only when this bundle (or a sibling
+138:                 # bundle) already owns it. Independently-installed components
+139:                 # are never attributed and — crucially — never refreshed, so
+140:                 # ``bundle update`` cannot make collateral changes to things it
+141:                 # does not own (FR-022).
+142:                 owned = key in prior_ours or key in other_tracked
+143:                 if refresh and owned:
+144:                     _refresh_component(project_root, installer, component)
+145:                     result.refreshed.append(component)
+146:                 else:
+147:                     result.skipped.append(component)
+148:                 if owned:
+149:                     contributed.append(component)
+150:                 continue
+151:             installer.install(project_root, component)
+152:             done.append(component)
+153:             result.installed.append(component)
+154:             contributed.append(component)
+155: 
+156:         # On update (refresh), uninstall components this bundle used to own
+157:         # that the new version no longer ships. Otherwise they are dropped
+158:         # from the record below (contributed only holds plan.components) yet
+159:         # left on disk — permanently orphaned, since no bundle record can
+160:         # ever remove them. A stale component still owned by another bundle
+161:         # is kept installed and simply de-attributed here (it stays in that
+162:         # bundle's record). Mirrors remove_bundle's refcount logic.
+163:         if refresh and existing is not None:
+164:             planned = {(c.kind, c.id) for c in plan.components}
+165:             still_needed = components_still_needed(
+166:                 records, exclude_bundle_id=plan.bundle_id
+167:             )
+168:             for component in existing.contributed_components:
+169:                 key = (component.kind, component.id)
+170:                 if key in planned:
+171:                     continue
+172:                 if key in still_needed:
+173:                     continue
+174:                 if installer.is_installed(project_root, component):
+175:                     installer.remove(project_root, component)
+176:                     result.uninstalled.append(component)
+177:     except BundlerError:
+178:         _rollback(project_root, installer, done)
+179:         raise
+180:     except Exception as exc:  # noqa: BLE001
+181:         _rollback(project_root, installer, done)
+182:         raise BundlerError(
+183:             f"Failed to install bundle '{plan.bundle_id}': {exc}. "
+267: def _rollback(
+268:     project_root: Path,
+269:     installer: PrimitiveInstaller,
+270:     done: list[ComponentRef],
+271: ) -> None:
+272:     for component in reversed(done):
+273:         try:
+274:             installer.remove(project_root, component)
+275:         except Exception:  # noqa: BLE001 - best-effort rollback
+276:             continue
+
+FILE AGENTS.md
+394: ## Script Types and Migration
+395: 
+396: Spec Kit ships every core workflow script in three interchangeable variants — POSIX shell (`sh`), PowerShell (`ps`), and Python (`py`) — selected per project with `specify init --script sh|ps|py`. Each core command template that invokes a helper script carries all three in its `scripts:` frontmatter (templates that don't call a script, e.g. `constitution`/`specify`, have no `scripts:` block); see [Script References](#script-references-scripts-frontmatter).
+397: 
+398: ### Why Python is recommended
+399: 
+400: - **No extra runtime.** The `specify` CLI is already Python, so the interpreter is guaranteed present — `py` adds no new dependency.
+401: - **Path toward a single source of truth.** The shell variants require paired `.sh` + `.ps1` maintenance and diverge on JSON handling (`jq` vs manual parsing). The Python variant avoids `jq` and is intended to eventually replace that dual-maintenance — but that consolidation has not happened yet: all three variants are still maintained in parallel (see the parity rule below).
+402: - **Parity-tested.** The Python ports are covered by tests — output-parity tests against the shell scripts where the contract is stdout-based, and direct unit tests elsewhere — so the stdout contract agents rely on stays stable.
+403: 
+404: ### Defaults and availability
+405: 
+406: - `py` is available today for the core command templates (via their `scripts:` frontmatter). The bundled extensions (`agent-context`, `git`) ship Python script variants on disk, but their command templates still hard-code the Bash/PowerShell invocations, so `--script py` does not yet route those extension commands to Python — wiring `py` into the extension command templates is tracked separately.
+407: - Selection is per project: interactive `specify init` prompts for the script type, while non-interactive runs default to a shell variant by OS (`sh` on Linux/macOS, `ps` on Windows). `py` is chosen at the prompt or via `--script py`.
+408: - `sh` and `ps` remain fully supported. Nothing is removed, and `py` is not yet the default.
+409: 
+410: ### Parity rule for contributors
+411: 
+412: All three script types are first-class: any change to a workflow script must update `sh`, `ps`, and `py` together and keep their tests (parity and unit) green. Making `py` the default and eventually retiring `sh`/`ps` is future work gated on adoption, tracked under the script-unification epic ([#3277](https://github.com/github/spec-kit/issues/3277)) — not something to act on from this doc.
+
+FILE .github/workflows/test.yml
+29:   pytest:
+30:     runs-on: ${{ matrix.os }}
+31:     strategy:
+32:       matrix:
+33:         os: [ubuntu-latest, windows-latest, macos-latest]
+34:         python-version: ["3.13", "3.14"]
+35:     steps:
+36:       - name: Checkout
+37:         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+38: 
+39:       - name: Install uv
+40:         uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+41: 
+42:       - name: Set up Python ${{ matrix.python-version }}
+43:         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+44:         with:
+45:           python-version: ${{ matrix.python-version }}
+46: 
+47:       - name: Install dependencies
+48:         run: uv sync --extra test
+49: 
+50:       # On windows-latest, bash tests auto-skip unless Git-for-Windows
+51:       # bash (MSYS2/MINGW) is detected. The WSL launcher is rejected
+52:       # because it cannot handle native Windows paths in test fixtures.
+53:       # See tests/conftest.py::_has_working_bash() for details.
+54:       - name: Run tests
+55:         run: uv run pytest
+
+ORIGINAL_CLONE_GIT_STATUS: ''

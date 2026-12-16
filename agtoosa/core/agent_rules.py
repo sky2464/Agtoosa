@@ -1,7 +1,7 @@
 """Universal AI Agent Workflow Enforcement & Instruction Injector (DEV-058).
 
 Ensures all future AI development across Claude Code, Cursor, Antigravity, Copilot,
-and Windsurf adheres to Agtoosa2 graph synchronization, boundary reviews, and quality gates.
+and Windsurf adheres to AgToosa graph synchronization, boundary reviews, and quality gates.
 """
 
 from pathlib import Path
@@ -12,9 +12,9 @@ RULES_START_TAG = "<!-- AGTOOSA_AGENT_RULES_START -->"
 RULES_END_TAG = "<!-- AGTOOSA_AGENT_RULES_END -->"
 
 AGENT_INSTRUCTIONS_BODY = f"""{RULES_START_TAG}
-## Architectural Guardrails & Graph-Native Workflow (Agtoosa2)
+## Architectural Guardrails & Graph-Native Workflow (AgToosa)
 
-This repository is governed by Agtoosa2 architectural knowledge graph and quality gates.
+This repository is governed by AgToosa architectural knowledge graph and quality gates.
 All AI agents working in this workspace must adhere to the following workflow:
 
 1. **Pre-Flight Architecture Discovery**:
@@ -44,7 +44,7 @@ All AI agents working in this workspace must adhere to the following workflow:
 {RULES_END_TAG}"""
 
 CURSOR_MDC_CONTENT = f"""---
-description: Agtoosa2 Graph-Native Architectural Guardrails
+description: AgToosa Graph-Native Architectural Guardrails
 globs: *
 ---
 {AGENT_INSTRUCTIONS_BODY}
@@ -167,8 +167,16 @@ class AgentWorkflowEnforcer:
             self.inject_or_update(p, AGENT_INSTRUCTIONS_BODY, default_header=header)
             installed_files.append(".github/copilot-instructions.md")
 
+        hooks_installed = False
+        if all_targets or "claude" in target_list:
+            from agtoosa.core.hook_guard import install_claude_hooks
+            hooks_installed = install_claude_hooks(self.workspace_root)
+            if hooks_installed:
+                installed_files.append(".claude/settings.json (PreToolUse guard hook)")
+
         return {
             "workspace": str(self.workspace_root),
             "installed_files": installed_files,
+            "claude_hook_installed": hooks_installed,
             "is_enforced": True
         }

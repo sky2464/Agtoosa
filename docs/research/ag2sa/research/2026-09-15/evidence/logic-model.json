@@ -1,0 +1,75 @@
+{
+  "scope": "finite illustrative model; not production verification or empirical product benefit",
+  "four_states": [
+    "unknown",
+    "supported",
+    "refuted",
+    "conflicting"
+  ],
+  "algebra_law_checks": 256,
+  "two_claim_guard_combinations": 1024,
+  "ready_combinations": 1,
+  "guard_names": [
+    "valid_policy",
+    "complete_required_check_set",
+    "approved_scope",
+    "current_subject",
+    "current_policy",
+    "current_authority_epoch"
+  ],
+  "input_changes_requiring_reevaluation": [
+    "source",
+    "requirements",
+    "policy",
+    "evidence",
+    "authority"
+  ],
+  "counterexamples": {
+    "positive_only_rule": {
+      "input": "conflicting evidence (1,1)",
+      "naive_has_pass": true,
+      "strict_ready": false
+    },
+    "vacuous_all_rule": {
+      "input": "empty required set",
+      "python_all_empty": true,
+      "strict_ready": false
+    },
+    "append_only_means_permanent_readiness": {
+      "before": "supported",
+      "append": "applicable refutation",
+      "after": "conflicting; not ready"
+    },
+    "source_hash_only_decision_key": {
+      "source_unchanged": true,
+      "policy_changed": true,
+      "requires_reevaluation": true
+    }
+  },
+  "illustrative_cover": {
+    "obligations": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "minimum_cost": 4,
+    "optimal_plans": [
+      {
+        "checks": [
+          "z",
+          "w"
+        ],
+        "cost": 4
+      },
+      {
+        "checks": [
+          "x",
+          "z"
+        ],
+        "cost": 4
+      }
+    ],
+    "meaning": "coverage of declared mappings only; does not predict passing results"
+  }
+}

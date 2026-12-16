@@ -38,7 +38,7 @@ class Agtoosa < Formula
   end
 
   test do
-    assert_match "Agtoosa2", shell_output("#{{bin}}/agtoosa version")
+    assert_match "AgToosa", shell_output("#{{bin}}/agtoosa version")
   end
 end
 """

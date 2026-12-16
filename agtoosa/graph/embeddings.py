@@ -1,4 +1,4 @@
-"""Zero-dependency hashed feature embedding engine and vector search for Agtoosa2.
+"""Zero-dependency hashed feature embedding engine and vector search for AgToosa.
 
 NOTE (R-08): This engine uses character n-gram and token feature hashing into fixed-dimension
 buckets with L2 normalization (feature hashing / hashing trick). It does NOT use a learned

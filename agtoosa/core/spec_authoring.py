@@ -1,0 +1,191 @@
+"""Spec authoring: new, quick, approve, amend (DEV-227).
+
+Specs are written in the format ``MarkdownDocParser`` already reads, so a new spec is a story
+node with criteria and tasks as soon as it is indexed. Approval is refused while the spec has
+must-fix gaps, and any amendment after approval is logged and sends the story back for approval.
+"""
+
+import datetime
+import hashlib
+import re
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from agtoosa.core.model import NodeType
+from agtoosa.parser.doc_parser import MarkdownDocParser
+
+STORY_ID = re.compile(r"^DEV-\d+$")
+ANY_DEV_ID = re.compile(r"\bDEV-(\d+)\b")
+PLACEHOLDER = re.compile(r"\[TODO[^\]]*\]|\{\{[^}\n]*\}\}|\bTBD\b")
+STATUS_LINE = re.compile(r"^(>?\s*\*\*Status:\*\*)[^\n]*$", re.MULTILINE)
+
+
+class SpecError(ValueError):
+    pass
+
+
+def _line(text: str) -> str:
+    """Collapse user input to one line so it cannot inject headings or list items."""
+    return " ".join(str(text or "").split())
+
+
+def _specs_dir(root: Path) -> Path:
+    return root / "docs" / "specs"
+
+
+def next_id(root: Path) -> str:
+    """One past the highest DEV number mentioned in any spec or the Master-Plan."""
+    highest = 0
+    sources = list(_specs_dir(root).glob("*.md")) + [root / "docs" / "Master-Plan.md"]
+    for path in sources:
+        if not path.is_file():
+            continue
+        text = path.name + "\n" + path.read_text(encoding="utf-8", errors="replace")
+        for match in ANY_DEV_ID.finditer(text):
+            highest = max(highest, int(match.group(1)))
+    return f"DEV-{highest + 1:03d}"
+
+
+def find_spec(root: Path, story_id: str) -> Path:
+    if not STORY_ID.match(story_id or ""):
+        raise SpecError("expected a story id like DEV-012")
+    matches = sorted(_specs_dir(root).glob(f"spec-{story_id}-*.md")) + sorted(_specs_dir(root).glob(f"spec-{story_id}.md"))
+    if not matches:
+        raise SpecError(f"no spec found for {story_id} in docs/specs")
+    return matches[0]
+
+
+def _slug(title: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:60] or "story"
+
+
+def create(
+    root: Path,
+    title: str,
+    goal: str = "",
+    proof: str = "",
+    criteria: Optional[List[str]] = None,
+    tasks: Optional[List[str]] = None,
+    quick: bool = False,
+) -> Dict[str, Any]:
+    title = _line(title)
+    if not title:
+        raise SpecError("a title is required")
+    criteria = [_line(c) for c in criteria or [] if _line(c)]
+    tasks = [_line(t) for t in tasks or [] if _line(t)]
+    if quick:
+        goal = _line(goal) or title
+        proof = _line(proof) or "the change is visible and tests pass"
+        criteria = criteria or [f"{title} works and tests pass"]
+        tasks = tasks or [title]
+    story_id = next_id(root)
+    path = _specs_dir(root) / f"spec-{story_id}-{_slug(title)}.md"
+    ac = "\n".join(f"- **AC-{i}**: {c}" for i, c in enumerate(criteria, 1)) or "- **AC-1**: [TODO: observable criterion]"
+    todo = "\n".join(f"- [ ] **Task 1.{i}**: {t}" for i, t in enumerate(tasks, 1)) or "- [ ] **Task 1.1**: [TODO: first slice]"
+    body = (
+        f"# {story_id}: {title}\n\n"
+        f"> **Cycle:** {story_id}  \n"
+        f"> **Status:** Planned  \n"
+        f"> **Type:** {'quick' if quick else 'story'}\n\n---\n\n"
+        f"## 1. Goal Contract\n\n- Outcome: {_line(goal) or '[TODO: what will be true when done]'}\n"
+        f"- Success proof: {_line(proof) or '[TODO: how it will be shown]'}\n\n"
+        f"## 2. Acceptance Criteria\n\n{ac}\n\n"
+        f"## 3. Tasks\n\n{todo}\n"
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x", encoding="utf-8") as fh:  # never overwrite
+        fh.write(body)
+    _add_plan_row(root, story_id, title, path.name)
+    return {"story": story_id, "path": str(path.relative_to(root))}
+
+
+def _add_plan_row(root: Path, story_id: str, title: str, filename: str) -> None:
+    plan = root / "docs" / "Master-Plan.md"
+    row = f"| {story_id} | {title.replace('|', '/')} | Planned | [spec](specs/{filename}) |"
+    header = "## Stories\n\n| Story | Title | Status | Spec |\n|---|---|---|---|"
+    text = plan.read_text(encoding="utf-8") if plan.is_file() else "# Master Plan\n"
+    marker = "## Stories\n"
+    if marker in text:
+        start = text.index(marker)
+        end = text.find("\n## ", start + len(marker))
+        end = len(text) if end == -1 else end
+        section = text[start:end].rstrip("\n") + "\n" + row + "\n"
+        text = text[:start] + section + text[end:]
+    else:
+        text = text.rstrip("\n") + f"\n\n{header}\n{row}\n"
+    plan.parent.mkdir(parents=True, exist_ok=True)
+    plan.write_text(text, encoding="utf-8")
+
+
+def quality_problems(root: Path, story_id: str) -> List[str]:
+    """Must-fix gaps that block approval."""
+    path = find_spec(root, story_id)
+    text = path.read_text(encoding="utf-8")
+    nodes, _ = MarkdownDocParser().parse(path, root)
+    problems = []
+    if not any(n.node_type == NodeType.STORY for n in nodes):
+        problems.append("the header does not parse as a story (`# DEV-n: title`)")
+    if not any(n.node_type == NodeType.CRITERION for n in nodes):
+        problems.append("no acceptance criteria (`- **AC-1**: ...`)")
+    if not any(n.node_type == NodeType.TASK for n in nodes):
+        problems.append("no tasks (`- [ ] **Task 1.1**: ...`)")
+    found = PLACEHOLDER.findall(text)
+    if found:
+        problems.append(f"{len(found)} unfilled placeholder(s), first: {found[0]}")
+    return problems
+
+
+def _set_status(text: str, status: str) -> str:
+    if STATUS_LINE.search(text):
+        return STATUS_LINE.sub(lambda m: f"{m.group(1)} {status}  ", text, count=1)
+    return text.replace("\n", f"\n\n> **Status:** {status}\n", 1)
+
+
+def _append(text: str, heading: str, line: str) -> str:
+    if f"\n## {heading}\n" not in text:
+        text = text.rstrip("\n") + f"\n\n## {heading}\n\n"
+        return text + line + "\n"
+    start = text.index(f"\n## {heading}\n") + len(heading) + 5
+    end = text.find("\n## ", start)
+    end = len(text) if end == -1 else end
+    return text[:end].rstrip("\n") + "\n" + line + "\n" + text[end:]
+
+
+def is_approved(text: str) -> bool:
+    status = STATUS_LINE.search(text)
+    return bool(status and "build-ready" in status.group(0).lower())
+
+
+def approve(root: Path, story_id: str, approver: str) -> Dict[str, Any]:
+    approver = _line(approver)
+    if not approver:
+        raise SpecError("an approver name is required")
+    path = find_spec(root, story_id)
+    text = path.read_text(encoding="utf-8")
+    if is_approved(text):
+        raise SpecError(f"{story_id} is already approved; use 'spec amend' to change it")
+    problems = quality_problems(root, story_id)
+    if problems:
+        raise SpecError("approval refused, fix first: " + "; ".join(problems))
+    digest = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+    day = datetime.date.today().isoformat()
+    text = _set_status(text, "Build-ready")
+    text = _append(text, "Approval", f"- {day}: approved by {approver} (spec {digest})")
+    path.write_text(text, encoding="utf-8")
+    return {"story": story_id, "path": str(path.relative_to(root)), "approved_by": approver, "digest": digest}
+
+
+def amend(root: Path, story_id: str, note: str) -> Dict[str, Any]:
+    note = _line(note)
+    if not note:
+        raise SpecError("an amendment note is required")
+    path = find_spec(root, story_id)
+    text = path.read_text(encoding="utf-8")
+    reapprove = is_approved(text)
+    day = datetime.date.today().isoformat()
+    suffix = " (after approval; needs re-approval)" if reapprove else ""
+    text = _append(text, "Amendments", f"- {day}: {note}{suffix}")
+    if reapprove:
+        text = _set_status(text, "Amended, needs re-approval")
+    path.write_text(text, encoding="utf-8")
+    return {"story": story_id, "path": str(path.relative_to(root)), "needs_reapproval": reapprove}

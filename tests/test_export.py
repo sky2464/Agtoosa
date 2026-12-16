@@ -76,7 +76,7 @@ class TestExport(unittest.TestCase):
 
     def test_dot_export(self):
         dot_str = self.exporter.to_dot()
-        self.assertIn("digraph Agtoosa2Graph", dot_str)
+        self.assertIn("digraph AgToosaGraph", dot_str)
         self.assertIn('"func:auth:login"', dot_str)
         self.assertIn("->", dot_str)
 

@@ -1,0 +1,12 @@
+PASS: inventory reconciled 20 commands x 6 targets (120 cells)
+PASS: managed blocks match contract (check-only)
+PASS: managed blocks match contract (check-only)
+PASS: portable adapter invariants and five lifecycle goldens
+PASS: generated local references resolve with exact Docs/ casing
+PASS: Bash/PowerShell preserve copilot and vscode identities
+PASS: operation backends and dependencies are classified before mutation
+PASS: Windows bootstrap exact-ref contract
+PASS: managed blocks match contract (check-only)
+PASS: governed claims are fresh, bounded, and non-contradictory
+PASS: conclusions limited to static conformance and freshness
+PASS: CI maps all Must ACs and retains adjacent regression owners

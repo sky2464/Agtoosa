@@ -1,4 +1,4 @@
-"""Spectral and algebraic graph theory engine for Agtoosa2.
+"""Spectral and algebraic graph theory engine for AgToosa.
 
 Provides mathematically rigorous graph analysis:
 - Graph Laplacian (L = D - A) & Normalized Laplacian (L_sym = D^{-1/2} L D^{-1/2})

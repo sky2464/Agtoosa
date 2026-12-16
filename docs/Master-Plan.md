@@ -13,8 +13,129 @@
 | Version | `0.9.11` (Active Frontier) |
 | Core Engine | Python 3.11+ (SQLite FTS5, Zero-Dependency Standard Library) |
 | Active Milestone | `v0.9.5` — **Milestone 18 (DEV-052–DEV-055) Delivered & Shipped (100% Complete)** |
-| Foundation Gate | [**EPIC-001 — Trusted Knowledge Intelligence**](specs/epic-001-trusted-knowledge-intelligence.md) (DEV-040–049) — ✅ **CLEARED & VERIFIED (100% Precision)** |
+| Foundation Gate | [**EPIC-001 — Trusted Knowledge Intelligence**](specs/epic-001-trusted-knowledge-intelligence.md) (DEV-040–049) — implementation recorded; all-language acceptance gaps reopened by the [2026-09-30 review](research/2026-09-30-parity-revalidation.md) |
 | Delivered Milestones | Milestone 1–12, 14, 15, 17, 18 & EPIC-001 (All 55 Stages Delivered & Verified) |
+
+## Next Development Epic: Milestone 21 — Measured Parity and Complete Knowledge Coverage
+
+**Future specification:** [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md). **Research:** [2026-09-30 parity revalidation](research/2026-09-30-parity-revalidation.md). **Status:** Planned; acceptance evidence pending. Existing release/stage labels above are historical development records, not evidence of all-language Graphify parity.
+
+The latest source review and temporary probes show that the current evaluator assigns a precision constant over three fixture families, most non-Python parsers remain limited regex implementations, failed extraction can replace valid indexed symbols, and multimodal ingestion does not yet provide all advertised content formats. Preserve DEV-033–063 and the ongoing Studio work; close these acceptance gaps before broader intelligence claims.
+
+| Order | Story | Future development | Acceptance dependency |
+|---|---|---|---|
+| 1 | **DEV-064** | Real node/typed-edge precision and recall, all-current-language gold corpus, honest gate accounting | First; replaces full-scope claims based on the smoke evaluator |
+| 2 | **DEV-065** | Optional grammar-backed adapters, scoped resolution and actual capability reporting | DEV-064 evaluation contract |
+| 2 | **DEV-066** | Atomic index-run publication, invalidation, incremental equivalence and manual-record preservation | DEV-064; DEV-065 parser envelopes |
+| 3 | **DEV-067** | General document content, then optional PDF/Office/image/audio/video adapters with citations | DEV-064–066 acceptance |
+| 4 | **DEV-068** | Cited investigation, contradictions, current wiki/context and shared interface semantics | DEV-067 |
+| 5 | **DEV-069** | Pinned paired Graphify evaluation, verified-action regression checks and release evidence ledger | DEV-064–068 |
+
+Release numbering follows acceptance. Accuracy before breadth, all current languages, offline code indexing, optional configured cloud enrichment and first-party ownership remain the governing decisions.
+
+---
+
+## Next Development Queue (reconciled 2026-12-15)
+
+Source of truth for **what to build next**. `agtoosa next` (DEV-225) reads this table. The same queue lives in tracker epic [#88](https://github.com/sky2464/Agtoosa/issues/88). New stories start at DEV-225; legacy ids DEV-159 to DEV-224 come from issues transferred from AgToosa-legacy and keep their tracker ids. Nothing is archived or pre-retired until the stories that carry its ideas ship.
+
+**Track B (parallel, engine accuracy):** DEV-064 to DEV-069 from [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md), tracker [#87](https://github.com/sky2464/Agtoosa/issues/87). Umbrellas [#20](https://github.com/sky2464/Agtoosa/issues/20), [#23](https://github.com/sky2464/Agtoosa/issues/23), [#32](https://github.com/sky2464/Agtoosa/issues/32).
+
+### Wave 1 — make AgToosa a complete workflow tool
+
+| # | Story | Title | Issue | Spec |
+|---|---|---|---|---|
+| 1 | DEV-220 | Resolve defects Ag2sa reproduced in AgToosa and Agtoosa2 | [#76](https://github.com/sky2464/Agtoosa/issues/76) | tracker only (spec authored when picked) |
+| 2 | DEV-200 | Rules enforced by hooks, not prose — one guard layer for Claude, Cursor and Codex | [#55](https://github.com/sky2464/Agtoosa/issues/55) | tracker only (spec authored when picked) |
+| 3 | DEV-201 | Workflows as on-demand skills — shrink what loads up front | [#56](https://github.com/sky2464/Agtoosa/issues/56) | tracker only (spec authored when picked) |
+| 4 | DEV-225 | `agtoosa next` — one-phase lifecycle router over Master-Plan and specs | [#89](https://github.com/sky2464/Agtoosa/issues/89) | [spec](specs/spec-DEV-225-agtoosa-next-one-phase-lifecycle-router-over-master.md) |
+| 5 | DEV-226 | `agtoosa init` and `goal` — project intake, context files and readiness gates | [#90](https://github.com/sky2464/Agtoosa/issues/90) | [spec](specs/spec-DEV-226-agtoosa-init-and-goal-project-intake-context-files.md) |
+| 6 | DEV-227 | spec authoring flow — interview, goal contract, acceptance criteria, work packages and approval gate | [#91](https://github.com/sky2464/Agtoosa/issues/91) | [spec](specs/spec-DEV-227-spec-authoring-flow-interview-goal-contract-acceptance-criteria.md) |
+| 7 | DEV-228 | `agtoosa build` and `task` — TDD slices, per-task commits and lightweight task capture | [#92](https://github.com/sky2464/Agtoosa/issues/92) | [spec](specs/spec-DEV-228-agtoosa-build-and-task-tdd-slices-per-task.md) |
+
+### Wave 2 — finish the lifecycle, trust gates and core guards
+
+| # | Story | Title | Issue | Spec |
+|---|---|---|---|---|
+| 1 | DEV-243 | tamper-resistant approval gates — agents cannot approve themselves | [#107](https://github.com/sky2464/Agtoosa/issues/107) | [spec](specs/spec-DEV-243-tamper-resistant-approval-gates-agents-cannot-approve-themselves.md) |
+| 2 | DEV-237 | policy-as-code — one repo-local boundary contract for paths, tools, network, secrets and approvals | [#101](https://github.com/sky2464/Agtoosa/issues/101) | [spec](specs/spec-DEV-237-policy-as-code-one-repo-local-boundary-contract.md) |
+| 3 | DEV-255 | cited context packets — `context explain`, freshness and coverage diagnostics | [#119](https://github.com/sky2464/Agtoosa/issues/119) | [spec](specs/spec-DEV-255-cited-context-packets-context-explain-freshness-and-coverage.md) |
+| 4 | DEV-217 | Evidence decision core — four-state evidence, obligations and guarded completion | [#73](https://github.com/sky2464/Agtoosa/issues/73) | tracker only (spec authored when picked) |
+| 5 | DEV-232 | deterministic verifier gates, CI gate example and delivery evidence profiles | [#96](https://github.com/sky2464/Agtoosa/issues/96) | [spec](specs/spec-DEV-232-deterministic-verifier-gates-ci-gate-example-and-delivery.md) |
+| 6 | DEV-230 | ship phase — release readiness, changelog, archive and retrospective | [#94](https://github.com/sky2464/Agtoosa/issues/94) | [spec](specs/spec-DEV-230-ship-phase-release-readiness-changelog-archive-and-retrospective.md) |
+| 7 | DEV-233 | platform adapters with compatibility tiers and behavioural conformance scenarios | [#97](https://github.com/sky2464/Agtoosa/issues/97) | [spec](specs/spec-DEV-233-platform-adapters-with-compatibility-tiers-and-behavioural-conformance.md) |
+| 8 | DEV-242 | legacy upgrade path — move projects scaffolded by AgToosa-legacy onto AgToosa | [#106](https://github.com/sky2464/Agtoosa/issues/106) | [spec](specs/spec-DEV-242-legacy-upgrade-path-move-projects-scaffolded-by-agtoosa.md) |
+| 9 | DEV-229 | `agtoosa debug` and `qa` — six-phase diagnosis loop and AC-mapped QA runs | [#93](https://github.com/sky2464/Agtoosa/issues/93) | [spec](specs/spec-DEV-229-agtoosa-debug-and-qa-six-phase-diagnosis-loop.md) |
+| 10 | DEV-231 | logical-unit revert — undo a story, phase or task, not a commit hash | [#95](https://github.com/sky2464/Agtoosa/issues/95) | [spec](specs/spec-DEV-231-logical-unit-revert-undo-a-story-phase-or.md) |
+| 11 | DEV-241 | plan health, readiness and local dashboard | [#105](https://github.com/sky2464/Agtoosa/issues/105) | [spec](specs/spec-DEV-241-plan-health-readiness-and-local-dashboard.md) |
+| 12 | DEV-253 | `agtoosa doctor` — one health check for install, hooks, graph, adapters and state | [#117](https://github.com/sky2464/Agtoosa/issues/117) | [spec](specs/spec-DEV-253-agtoosa-doctor-one-health-check-for-install-hooks.md) |
+| 13 | DEV-244 | SARIF 2.1.0 output and a stable exit-code contract | [#108](https://github.com/sky2464/Agtoosa/issues/108) | [spec](specs/spec-DEV-244-sarif-2-1-0-output-and-a-stable.md) |
+| 14 | DEV-245 | honest coverage receipts — say what was not examined; incomplete is not a pass | [#109](https://github.com/sky2464/Agtoosa/issues/109) | [spec](specs/spec-DEV-245-honest-coverage-receipts-say-what-was-not-examined.md) |
+| 15 | DEV-206 | Enforced dependency freshness and vulnerability check across registries | [#62](https://github.com/sky2464/Agtoosa/issues/62) | tracker only (spec authored when picked) |
+| 16 | DEV-208 | Security validation at every stage with a compliance report | [#64](https://github.com/sky2464/Agtoosa/issues/64) | tracker only (spec authored when picked) |
+| 17 | DEV-207 | Configurable code-structure guardrails with enforcement levels | [#63](https://github.com/sky2464/Agtoosa/issues/63) | tracker only (spec authored when picked) |
+| 18 | DEV-213 | Project constitution checked by every spec and plan | [#69](https://github.com/sky2464/Agtoosa/issues/69) | tracker only (spec authored when picked) |
+| 19 | DEV-215 | Spec quality gates — clarify, requirements checklist and cross-artifact analysis | [#71](https://github.com/sky2464/Agtoosa/issues/71) | tracker only (spec authored when picked) |
+| 20 | DEV-214 | Deterministic skill routing with priorities, fallback and catalog governance | [#70](https://github.com/sky2464/Agtoosa/issues/70) | tracker only (spec authored when picked) |
+| 21 | DEV-184 | Right-Sized Testing — Tests Only When Needed or Asked | [#41](https://github.com/sky2464/Agtoosa/issues/41) | tracker only (spec authored when picked) |
+| 22 | DEV-185 | Protect Framework Files — Maintenance Mode | [#42](https://github.com/sky2464/Agtoosa/issues/42) | tracker only (spec authored when picked) |
+| 23 | DEV-190 | Safe Tool Use, Secrets Scan & Undo for File-Writing Commands | [#47](https://github.com/sky2464/Agtoosa/issues/47) | tracker only (spec authored when picked) |
+
+### Wave 3 — operate and extend
+
+| # | Story | Title | Issue | Spec |
+|---|---|---|---|---|
+| 1 | DEV-180 | Calm Conversational Start — Say Hi, Pick a Project, Then Work | [#37](https://github.com/sky2464/Agtoosa/issues/37) | tracker only (spec authored when picked) |
+| 2 | DEV-181 | Lean Token Budget — Light First Start & Lean Context per Slice | [#38](https://github.com/sky2464/Agtoosa/issues/38) | tracker only (spec authored when picked) |
+| 3 | DEV-182 | Role Agents & Per-Job Model Routing | [#39](https://github.com/sky2464/Agtoosa/issues/39) | tracker only (spec authored when picked) |
+| 4 | DEV-183 | Token & Cost Usage Reporting by Model | [#40](https://github.com/sky2464/Agtoosa/issues/40) | tracker only (spec authored when picked) |
+| 5 | DEV-186 | Isolated Test Home for Dogfood Copies | [#43](https://github.com/sky2464/Agtoosa/issues/43) | tracker only (spec authored when picked) |
+| 6 | DEV-187 | One-Click Updates with Migrations & Post-Update Health Check | [#44](https://github.com/sky2464/Agtoosa/issues/44) | tracker only (spec authored when picked) |
+| 7 | DEV-188 | Multi-Project Workspace — Adopt Apps & Propagate Updates | [#45](https://github.com/sky2464/Agtoosa/issues/45) | tracker only (spec authored when picked) |
+| 8 | DEV-189 | Plan Integrity Checks — One Truth, Nothing Drops, Can't Drift | [#46](https://github.com/sky2464/Agtoosa/issues/46) | tracker only (spec authored when picked) |
+| 9 | DEV-191 | Connectors & Add-Ons Load Only When Needed | [#48](https://github.com/sky2464/Agtoosa/issues/48) | tracker only (spec authored when picked) |
+| 10 | DEV-192 | Same Behaviour Across AI Tools (Codex, Cursor, Gemini) | [#49](https://github.com/sky2464/Agtoosa/issues/49) | tracker only (spec authored when picked) |
+| 11 | DEV-193 | Stack-Aware Package Checks & Workspace Notes Placement | [#50](https://github.com/sky2464/Agtoosa/issues/50) | tracker only (spec authored when picked) |
+| 12 | DEV-209 | Stack detection that generates matching skills | [#65](https://github.com/sky2464/Agtoosa/issues/65) | tracker only (spec authored when picked) |
+| 13 | DEV-210 | Architecture-first scaffolding and pattern validation | [#66](https://github.com/sky2464/Agtoosa/issues/66) | tracker only (spec authored when picked) |
+| 14 | DEV-211 | Engineering skill library from AiToosa and DevToosa | [#67](https://github.com/sky2464/Agtoosa/issues/67) | tracker only (spec authored when picked) |
+| 15 | DEV-216 | User-global install — AgToosa available in every repo without per-repo files | [#72](https://github.com/sky2464/Agtoosa/issues/72) | tracker only (spec authored when picked) |
+| 16 | DEV-218 | Stale-evidence tracking — reevaluate when inputs change | [#74](https://github.com/sky2464/Agtoosa/issues/74) | tracker only (spec authored when picked) |
+| 17 | DEV-219 | Decision-focused next step | [#75](https://github.com/sky2464/Agtoosa/issues/75) | tracker only (spec authored when picked) |
+| 18 | DEV-221 | Adaptive experience level | [#77](https://github.com/sky2464/Agtoosa/issues/77) | tracker only (spec authored when picked) |
+| 19 | DEV-222 | Out-of-repo mode — keep AgToosa state outside the code folder | [#78](https://github.com/sky2464/Agtoosa/issues/78) | tracker only (spec authored when picked) |
+| 20 | DEV-223 | Proposes, you approve — logged overrides of security and architecture concerns | [#79](https://github.com/sky2464/Agtoosa/issues/79) | tracker only (spec authored when picked) |
+| 21 | DEV-224 | Detect installed AI CLIs and install only their adapters | [#80](https://github.com/sky2464/Agtoosa/issues/80) | tracker only (spec authored when picked) |
+| 22 | DEV-170 | Distribution — PyPI, standalone binaries and extension marketplaces | [#27](https://github.com/sky2464/Agtoosa/issues/27) | tracker only (spec authored when picked) |
+| 23 | DEV-234 | registry, catalog and official packs with verified install | [#98](https://github.com/sky2464/Agtoosa/issues/98) | [spec](specs/spec-DEV-234-registry-catalog-and-official-packs-with-verified-install.md) |
+| 24 | DEV-235 | handoff capsules and result import gate | [#99](https://github.com/sky2464/Agtoosa/issues/99) | [spec](specs/spec-DEV-235-handoff-capsules-and-result-import-gate.md) |
+| 25 | DEV-236 | parallel work packages, worktree lanes and project specialists | [#100](https://github.com/sky2464/Agtoosa/issues/100) | [spec](specs/spec-DEV-236-parallel-work-packages-worktree-lanes-and-project-specialists.md) |
+| 26 | DEV-238 | tracker sync — GitHub Issues and Linear mirror with proposal-only import | [#102](https://github.com/sky2464/Agtoosa/issues/102) | [spec](specs/spec-DEV-238-tracker-sync-github-issues-and-linear-mirror-with.md) |
+| 27 | DEV-239 | change-aware delivery — frozen baseline, drift impact and adaptive rigor | [#103](https://github.com/sky2464/Agtoosa/issues/103) | [spec](specs/spec-DEV-239-change-aware-delivery-frozen-baseline-drift-impact-and.md) |
+| 28 | DEV-246 | untrusted-input safety for PR bot and repair — injection-safe rendering and fork isolation | [#110](https://github.com/sky2464/Agtoosa/issues/110) | [spec](specs/spec-DEV-246-untrusted-input-safety-for-pr-bot-and-repair.md) |
+| 29 | DEV-247 | threat modeling, SBOM and PII redaction in the lifecycle | [#111](https://github.com/sky2464/Agtoosa/issues/111) | [spec](specs/spec-DEV-247-threat-modeling-sbom-and-pii-redaction-in-the.md) |
+| 30 | DEV-248 | cache-aware session economics — measure cache reads vs writes and avoid chatter turns | [#112](https://github.com/sky2464/Agtoosa/issues/112) | [spec](specs/spec-DEV-248-cache-aware-session-economics-measure-cache-reads-vs.md) |
+| 31 | DEV-252 | agent memory and identity layers with curation | [#116](https://github.com/sky2464/Agtoosa/issues/116) | [spec](specs/spec-DEV-252-agent-memory-and-identity-layers-with-curation.md) |
+
+### Wave 4 — planning views and long tail
+
+| # | Story | Title | Issue | Spec |
+|---|---|---|---|---|
+| 1 | DEV-194 | Architecture Map Check for the Framework Itself | [#51](https://github.com/sky2464/Agtoosa/issues/51) | tracker only (spec authored when picked) |
+| 2 | DEV-195 | Optional External Type-Safety Hook (JEV), Off by Default | [#52](https://github.com/sky2464/Agtoosa/issues/52) | tracker only (spec authored when picked) |
+| 3 | DEV-196 | Keep-Awake Helper for Long Agent Runs | [#53](https://github.com/sky2464/Agtoosa/issues/53) | tracker only (spec authored when picked) |
+| 4 | DEV-202 | Interactive plan views — board, list, timeline and portfolio over the Master-Plan | [#58](https://github.com/sky2464/Agtoosa/issues/58) | tracker only (spec authored when picked) |
+| 5 | DEV-203 | Story dependencies with auto-scheduling and critical path | [#59](https://github.com/sky2464/Agtoosa/issues/59) | tracker only (spec authored when picked) |
+| 6 | DEV-204 | Capacity planning — people, working days and load vs estimates | [#60](https://github.com/sky2464/Agtoosa/issues/60) | tracker only (spec authored when picked) |
+| 7 | DEV-205 | AI plan copilot — risk, optimization and insight suggestions with accept/ignore | [#61](https://github.com/sky2464/Agtoosa/issues/61) | tracker only (spec authored when picked) |
+| 8 | DEV-212 | Kiro platform adapter | [#68](https://github.com/sky2464/Agtoosa/issues/68) | tracker only (spec authored when picked) |
+| 9 | DEV-240 | cross-framework interchange with Spec Kit, OpenSpec, BMAD and Kiro formats | [#104](https://github.com/sky2464/Agtoosa/issues/104) | [spec](specs/spec-DEV-240-cross-framework-interchange-with-spec-kit-openspec-bmad.md) |
+| 10 | DEV-249 | usage-limit-aware run queue for unattended agent work | [#113](https://github.com/sky2464/Agtoosa/issues/113) | [spec](specs/spec-DEV-249-usage-limit-aware-run-queue-for-unattended-agent.md) |
+| 11 | DEV-250 | zero-token live status for agent runs | [#114](https://github.com/sky2464/Agtoosa/issues/114) | [spec](specs/spec-DEV-250-zero-token-live-status-for-agent-runs.md) |
+| 12 | DEV-251 | scheduled maintainer routine — multi-repo review with circuit breaker and cross-run memory | [#115](https://github.com/sky2464/Agtoosa/issues/115) | [spec](specs/spec-DEV-251-scheduled-maintainer-routine-multi-repo-review-with-circuit.md) |
+| 13 | DEV-254 | log and failure evidence ingestion linked to the graph | [#118](https://github.com/sky2464/Agtoosa/issues/118) | [spec](specs/spec-DEV-254-log-and-failure-evidence-ingestion-linked-to-the.md) |
+
+Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
 ---
 
@@ -95,6 +216,10 @@ All previous milestones and foundation gates have been delivered, verified, and 
 | **Milestone 19 (v1.0.0)** | DEV-059 | Truthful Architecture Metrics, Dynamic Commit Deltas & Honest Governance | `test_metrics.py`, `test_genesis_onboarding.py` | [Spec](specs/spec-DEV-059-truthful-metrics-and-honest-governance.md) |
 | **Milestone 19 (v0.9.10)** | DEV-060 | Zero-Friction Autopilot Governance (`autopilot` alias for `agent-init`) | `test_agent_rules.py`, `test_cli.py` | [Spec](specs/spec-DEV-060-zero-friction-autopilot-governance.md) |
 | **Milestone 19 (v0.9.11)** | DEV-061 | Self-Update CLI & Cross-Platform Distribution (`update`/`upgrade`, `install.ps1` parity) | `test_cli.py`, `test_distribution.py` | [Spec](specs/spec-DEV-061-self-update-and-cross-platform-distribution.md) |
+| **Milestone 20 (v1.1.0)** | DEV-062 | Interactive Scenario Playbooks & Step-by-Step Architecture Flow Stepper | `playbooks.js`, `network_view.js` | [Spec](specs/spec-DEV-062-interactive-scenario-playbooks.md) |
+| **Milestone 20 (v1.1.0)** | DEV-063 | Strict 4-Tier Directional Pipeline Swimlane Layout | `swimlane_layout.js`, `network_view.js` | [Spec](specs/spec-DEV-063-horizontal-pipeline-swimlane-dag.md) |
+| **Milestone 20 (v1.1.0)** | DEV-070 | Hierarchical Semantic Zoom & Subsystem Drilldown Engine | `lod_engine.js`, `network_view.js` | [Spec](specs/spec-DEV-070-hierarchical-semantic-zoom-and-drilldown.md) |
+| **Milestone 20 (v1.1.0)** | DEV-071 | Feature & User Story Slice Lens | `store.py`, `visualizer.py`, `network_view.js` | [Spec](specs/spec-DEV-071-feature-story-slice-lens.md) |
 
 ---
 
@@ -120,6 +245,19 @@ flowchart LR
     M14 --> M15[Milestone 15: Attestation & Synthesis DEV-038, DEV-039 ✅]
     M15 --> M18[Milestone 18: Mathematical Foundations DEV-052–DEV-055 ✅]
     M17 --> M18
-    M18 --> MGA[v1.0.0 General Availability 🚀]
+    M18 --> M19[Milestone 19: Honest Governance DEV-056–DEV-059 ✅]
+    M19 --> M20[Milestone 20: Playbooks & Flow Stepper DEV-062, DEV-063, DEV-070, DEV-071 ✅]
 ```
 
+---
+
+## Milestone 20 (v1.1.0) — Actionable Architecture Playbooks & Flow Visualization (Complete)
+
+| Rank | Cycle ID | Title | Rating | Milestone | Status | Strategic Value & User Impact |
+|:---:|---|---|:---:|---|:---:|---|
+| 🥇 | **DEV-062** | Interactive Scenario Playbooks & Flow Stepper | **98 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Execution Storyboards**: Interactive stepper controls, narrative story card, focus attenuation, and animated energy packet pulses. |
+| 🥈 | **DEV-063** | Strict 4-Tier Directional Pipeline Swimlane Layout | **96 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Horizontal Pipeline DAG**: Strict left-to-right 4-tier layout with cubic Bézier routing and overhead crimson layer inversion bypass curves. |
+| 🥉 | **DEV-070** | Hierarchical Semantic Zoom & Subsystem Drilldown Engine | **95 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Progressive Disclosure**: 3 Levels of Detail (LOD 1, 2, 3), logarithmic conduit super-pipes, double-click subsystem framing, and breadcrumbs. |
+| 🎖️ | **DEV-071** | Feature & User Story Slice Lens | **95 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Vertical Architecture Slicing**: Isolates Story ➔ Criteria ➔ Impl ➔ Tests ➔ Shared Kernel, reducing noise by >95% with 1-click Bounded Context Pack export. |
+
+> **Numbering note (2026-12-15):** this repo took over the AgToosa name. New stories start at **DEV-225** so they never collide with the legacy Bash series (DEV-001..224). DEV-001..071 in this file are the former Agtoosa2 series.

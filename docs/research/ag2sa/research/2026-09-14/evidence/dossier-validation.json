@@ -1,0 +1,21 @@
+{
+  "checked_at_utc": "2026-09-14T11:33:11.577820+00:00",
+  "documents": [
+    "RECOMMENDATION.md",
+    "SCIENTIFIC-METHOD.md",
+    "README.md",
+    "reviews/agtoosa2.md",
+    "reviews/agtoosa.md",
+    "reviews/graphify.md",
+    "reviews/spec-kit.md"
+  ],
+  "local_links": 64,
+  "pinned_source_links": 106,
+  "source_checkouts": {
+    "agtoosa2": "clean",
+    "agtoosa": "clean",
+    "spec-kit": "clean",
+    "graphify": "clean"
+  },
+  "errors": []
+}

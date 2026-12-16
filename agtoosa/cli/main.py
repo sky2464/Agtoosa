@@ -1,5 +1,6 @@
-"""Main command-line entrypoint for Agtoosa2."""
+"""Main command-line entrypoint for AgToosa."""
 
+import re
 import argparse
 from pathlib import Path
 import sys
@@ -7,7 +8,7 @@ from typing import Any
 
 # Python version guard
 if sys.version_info < (3, 11):
-    sys.exit(f"Error: Agtoosa2 requires Python 3.11 or newer (currently running on Python {sys.version.split()[0]}).")
+    sys.exit(f"Error: AgToosa requires Python 3.11 or newer (currently running on Python {sys.version.split()[0]}).")
 
 # Ensure repository root is on sys.path if run directly as a script
 repo_root = Path(__file__).resolve().parent.parent.parent
@@ -71,7 +72,7 @@ def cmd_version(args, workspace_root: Path) -> int:
         print(json.dumps(diag_data, indent=2))
         return 0
 
-    print(f"🏛️  Agtoosa2 v{__version__} — Unified Graph-Native Engineering Operating System")
+    print(f"🏛️  AgToosa v{__version__} — Unified Graph-Native Engineering Operating System")
     print("System & Runtime Diagnostics:")
     print(f"   • Execution Mode:    {mode}")
     print(f"   • Platform:          {diag_data['platform']}")
@@ -89,12 +90,12 @@ def cmd_version(args, workspace_root: Path) -> int:
 
 
 def cmd_update(args: Any, workspace_root: Path) -> int:
-    """Update Agtoosa2 to the latest release or main branch."""
+    """Update AgToosa to the latest release or main branch."""
     import shutil
     import subprocess
     import sys
 
-    print("🚀 Checking for Agtoosa2 updates...")
+    print("🚀 Checking for AgToosa updates...")
     repo_url = "git+https://github.com/sky2464/Agtoosa.git"
 
     exe_norm = sys.executable.replace("\\", "/").lower()
@@ -105,7 +106,7 @@ def cmd_update(args: Any, workspace_root: Path) -> int:
         print("   • Detected uv tool environment. Updating via uv tool...")
         res = subprocess.run(["uv", "tool", "install", "--force", repo_url])
         if res.returncode == 0:
-            print("✅ Agtoosa2 updated successfully to latest version via uv!")
+            print("✅ AgToosa updated successfully to latest version via uv!")
             return 0
 
     # 2. Check if running as a pipx tool
@@ -113,7 +114,7 @@ def cmd_update(args: Any, workspace_root: Path) -> int:
         print("   • Detected pipx environment. Updating via pipx...")
         res = subprocess.run(["pipx", "install", "--force", repo_url])
         if res.returncode == 0:
-            print("✅ Agtoosa2 updated successfully to latest version via pipx!")
+            print("✅ AgToosa updated successfully to latest version via pipx!")
             return 0
 
     # 3. Check if running inside local cloned Agtoosa git repo
@@ -126,7 +127,7 @@ def cmd_update(args: Any, workspace_root: Path) -> int:
                 subprocess.run(["uv", "pip", "install", "-e", ".[full]"], cwd=workspace_root)
             else:
                 subprocess.run([sys.executable, "-m", "pip", "install", "-e", ".[full]"], cwd=workspace_root)
-            print("✅ Agtoosa2 updated successfully from local git repository!")
+            print("✅ AgToosa updated successfully from local git repository!")
             return 0
 
     # 4. Check if installed via uv tool
@@ -134,7 +135,7 @@ def cmd_update(args: Any, workspace_root: Path) -> int:
         print("   • Updating via uv tool...")
         res = subprocess.run(["uv", "tool", "install", "--force", repo_url])
         if res.returncode == 0:
-            print("✅ Agtoosa2 updated successfully to latest version via uv!")
+            print("✅ AgToosa updated successfully to latest version via uv!")
             return 0
 
     # 5. Check if installed via pipx
@@ -142,14 +143,14 @@ def cmd_update(args: Any, workspace_root: Path) -> int:
         print("   • Updating via pipx...")
         res = subprocess.run(["pipx", "install", "--force", repo_url])
         if res.returncode == 0:
-            print("✅ Agtoosa2 updated successfully to latest version via pipx!")
+            print("✅ AgToosa updated successfully to latest version via pipx!")
             return 0
 
     # 6. Fallback to pip
     print("   • Updating via pip...")
     res = subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", repo_url])
     if res.returncode == 0:
-        print("✅ Agtoosa2 updated successfully to latest version via pip!")
+        print("✅ AgToosa updated successfully to latest version via pip!")
         return 0
 
     # 7. No remote-script fallback: piping an unverified script into a shell is unsafe.
@@ -184,7 +185,7 @@ def main(argv=None) -> int:
 
     parser = argparse.ArgumentParser(
         prog="agtoosa",
-        description="Agtoosa2: Unified Graph-Native Engineering Operating System"
+        description="AgToosa: Unified Graph-Native Engineering Operating System"
     )
     parser.add_argument(
         "-v", "--version", action="version", version=f"agtoosa {__version__}"
@@ -340,12 +341,46 @@ def main(argv=None) -> int:
     curv_p.add_argument("--json", action="store_true", help="Output curvature analysis as JSON")
 
     # agtoosa build (DEV-003 alias for agtoosa graph build)
-    top_build_p = subparsers.add_parser("build", help="Build and index local knowledge graph (alias for 'agtoosa graph build')")
+    top_build_p = subparsers.add_parser("build", help="Build and index the knowledge graph, or 'build DEV-n' to work through a story's tasks")
     top_build_p.add_argument("--clean", action="store_true", help="Clean rebuild of all graph tables")
-    top_build_p.add_argument("target", nargs="?", default="all", help="Build target (default: all)")
+    top_build_p.add_argument("target", nargs="?", default="all", help="Story ID (DEV-n) for the task loop, otherwise the build target (default: all)")
+    top_build_p.add_argument("--done", action="store_true", help="Story loop: run --test and, if green, tick the next task and commit the staged slice")
+    top_build_p.add_argument("--test", type=str, help="Story loop: test command that proves the slice")
+    top_build_p.add_argument("--expedite", action="store_true", help="Story loop: skip the build-ready requirement for a small fix")
+    top_build_p.add_argument("--json", action="store_true", help="Output as JSON")
+
+    # agtoosa task add (DEV-228)
+    task_p = subparsers.add_parser("task", help="Capture a bug or chore without writing a spec")
+    task_sub = task_p.add_subparsers(dest="task_action", required=True)
+    task_add_p = task_sub.add_parser("add", help="Add one task row to docs/Master-Plan.md")
+    task_add_p.add_argument("title", nargs="*", help="What needs doing")
+    task_add_p.add_argument("--type", choices=["bug", "chore", "follow-up"], default="chore", help="Task type (default: chore)")
+    task_add_p.add_argument("--now", action="store_true", help="Mark it to be done now instead of queued")
+    task_add_p.add_argument("--json", action="store_true", help="Output as JSON")
 
     # agtoosa status (alias for agtoosa graph status)
-    subparsers.add_parser("status", help="Display knowledge graph status and health metrics (alias for 'agtoosa graph status')")
+    top_status_p = subparsers.add_parser("status", help="Display knowledge graph status and health metrics (alias for 'agtoosa graph status'); 'status readiness' audits project gates")
+    top_status_p.add_argument("section", nargs="?", choices=["readiness"], help="readiness: audit context files, epic, specs, guardrails and graph")
+    top_status_p.add_argument("--json", action="store_true", help="Output as JSON")
+
+    # agtoosa init / goal (DEV-226)
+    init_p = subparsers.add_parser("init", help="Create project context files and a Master-Plan charter (never overwrites)")
+    init_p.add_argument("--name", type=str, help="Project name (default: folder name)")
+    init_p.add_argument("--goal", type=str, help="One-sentence project goal")
+    init_p.add_argument("--users", type=str, help="Who the project is for")
+    init_p.add_argument("--proof", type=str, help="How you will know it worked")
+    init_p.add_argument("--workflow", type=str, help="How work is tested, reviewed and shipped")
+    init_p.add_argument("--stack", type=str, help="Languages and runtime (greenfield; brownfield is detected)")
+    init_p.add_argument("--epic", action="append", help="Epic title; repeat for more than one")
+    init_p.add_argument("--no-input", action="store_true", help="Never prompt; unknown answers become [TODO] placeholders")
+    init_p.add_argument("--json", action="store_true", help="Output as JSON")
+
+    goal_p = subparsers.add_parser("goal", help="Write a Goal Contract (outcome and success proof)")
+    goal_p.add_argument("kind", choices=["project", "story"])
+    goal_p.add_argument("story", nargs="?", help="Story id, required for 'goal story' (e.g. DEV-012)")
+    goal_p.add_argument("--outcome", type=str, help="What will be true when done")
+    goal_p.add_argument("--proof", type=str, help="The observable check that shows it")
+    goal_p.add_argument("--json", action="store_true", help="Output as JSON")
 
     # agtoosa ingest <target> (DEV-033)
     ingest_p = subparsers.add_parser("ingest", help="Ingest multimodal diagram, markdown, or URL")
@@ -397,14 +432,26 @@ def main(argv=None) -> int:
     skill_inst_p = skill_sub.add_parser("install", help="Install skill files for Claude, Antigravity, or Cursor")
     skill_inst_p.add_argument("-t", "--target", type=str, default="all", choices=["all", "claude", "cursor", "gemini", "antigravity"], help="Agent host target (default: all)")
     skill_inst_p.add_argument("-p", "--path", type=str, help="Custom output directory or file path")
+    skill_inst_p.add_argument("--workflows", action="store_true", help="Install the on-demand workflow skills (agtoosa-explore, -review, -spec, -refactor, -architecture) instead of the single bundle")
     skill_inst_p.add_argument("--json", action="store_true", help="Output installation summary as JSON")
+    skill_list_p = skill_sub.add_parser("list", help="List workflow skills and their up-front context cost")
+    skill_list_p.add_argument("--json", action="store_true", help="Output as JSON")
 
 
     # agtoosa agent-init ... (DEV-058)
-    agent_init_p = subparsers.add_parser("agent-init", help="Enforce Agtoosa2 architectural guardrails in AGENTS.md and CLAUDE.md")
+    agent_init_p = subparsers.add_parser("agent-init", help="Enforce AgToosa architectural guardrails in AGENTS.md and CLAUDE.md")
     agent_init_p.add_argument("-t", "--target", type=str, default="all", choices=["all", "agents", "claude", "cursor", "windsurf", "copilot"], help="Target AI agent environment (default: all)")
     agent_init_p.add_argument("--no-git-hooks", action="store_true", help="Skip installing git pre-push and pre-commit review hooks")
     agent_init_p.add_argument("--json", action="store_true", help="Output status report as JSON")
+
+    # agtoosa hook ... (DEV-200)
+    hook_p = subparsers.add_parser("hook", help="Agent-host hook guard: block unsafe tool calls before they run")
+    hook_sub = hook_p.add_subparsers(dest="hook_action")
+    hook_sub.add_parser("pre-tool-use", help="Hook entrypoint: read a PreToolUse event on stdin, exit 2 to block")
+    hook_sub.add_parser("install", help="Install the Claude Code PreToolUse hook into .claude/settings.json")
+    hook_sub.add_parser("uninstall", help="Remove only the AgToosa hook entries")
+    hook_status_p = hook_sub.add_parser("status", help="Report whether the hook is installed")
+    hook_status_p.add_argument("--json", action="store_true", help="Output as JSON")
 
     # agtoosa autopilot (alias for agent-init)
     autopilot_p = subparsers.add_parser("autopilot", help="Turn on zero-friction architecture autopilot for AI agents and git hooks (alias for 'agent-init')")
@@ -508,15 +555,30 @@ def main(argv=None) -> int:
     version_parser.add_argument("--json", action="store_true", help="Output diagnostic information as JSON")
 
     # agtoosa spec [target]
-    spec_parser = subparsers.add_parser("spec", help="Inspect and query engineering specifications and lifecycle criteria")
-    spec_parser.add_argument("target", nargs="?", default="all", help="Target story ID (e.g. DEV-001) or 'all' (default: all)")
-    spec_parser.add_argument("--json", action="store_true", help="Output specifications as JSON")
+    spec_parser = subparsers.add_parser("spec", help="Query specs, or author them: spec new|quick|approve|amend")
+    spec_parser.add_argument("target", nargs="?", default="all", help="Story ID (e.g. DEV-001), 'all' (default), or an action: new, quick, approve, amend")
+    spec_parser.add_argument("subject", nargs="*", help="Title for new/quick; story ID for approve/amend")
+    spec_parser.add_argument("--goal", type=str, help="new/quick: what will be true when done")
+    spec_parser.add_argument("--proof", type=str, help="new/quick: how success is shown")
+    spec_parser.add_argument("--criterion", action="append", help="new/quick: acceptance criterion; repeat")
+    spec_parser.add_argument("--task", action="append", help="new/quick: task slice; repeat")
+    spec_parser.add_argument("--by", type=str, help="approve: who is approving")
+    spec_parser.add_argument("--note", type=str, help="amend: what changed and why")
+    spec_parser.add_argument("--json", action="store_true", help="Output as JSON")
 
     # agtoosa ship [story]
     ship_parser = subparsers.add_parser("ship", help="Verify proof graph and ship story or full repository release gate")
     ship_parser.add_argument("story", nargs="?", default="all", help="Target Story ID to verify and ship or 'all' (default: all)")
     ship_parser.add_argument("--json", action="store_true", help="Output ship verification as JSON")
     ship_parser.add_argument("--strict", action="store_true", help="Enforce strict zero-warning policy on shipping")
+    ship_parser.add_argument("--require-evidence", action="store_true", help="Also require a test or evidence link ('verifies' or 'evidenced_by') on each story's criteria or tasks")
+
+    # agtoosa next ... (DEV-225)
+    next_p = subparsers.add_parser("next", help="Pick the active story and run exactly one lifecycle phase (spec, build, review, fix, ship)")
+    next_p.add_argument("mode", nargs="?", choices=["dry", "pick"], help="dry: show the decision without running it; pick: list backlog candidates")
+    next_p.add_argument("--story", type=str, help="Route a specific story instead of the highest-priority one")
+    next_p.add_argument("--limit", type=int, default=10, help="Candidates to list with 'pick' (default: 10)")
+    next_p.add_argument("--json", action="store_true", help="Output the decision as JSON")
 
     # agtoosa telemetry ...
     telem_parser = subparsers.add_parser("telemetry", help="Runtime observability, OpenTelemetry ingestion, and heatmaps")
@@ -631,7 +693,7 @@ def main(argv=None) -> int:
     subparsers.add_parser("mcp", help="Launch native Model Context Protocol (MCP) server on stdio")
 
     # agtoosa update / upgrade
-    subparsers.add_parser("update", help="Update Agtoosa2 to the latest version from GitHub")
+    subparsers.add_parser("update", help="Update AgToosa to the latest version from GitHub")
     subparsers.add_parser("upgrade", help="Alias for update")
 
     args = parser.parse_args(argv)
@@ -716,10 +778,26 @@ def main(argv=None) -> int:
         elif args.graph_action == "curvature":
             from agtoosa.cli.graph_cmd import cmd_graph_curvature
             return cmd_graph_curvature(args, workspace_root)
+    elif args.command == "task":
+        from agtoosa.cli.build_cmd import cmd_task
+        return cmd_task(args, workspace_root)
     elif args.command == "build":
+        if re.fullmatch(r"DEV-\d+", getattr(args, "target", "") or ""):
+            from agtoosa.cli.build_cmd import cmd_build_story
+            args.story = args.target
+            return cmd_build_story(args, workspace_root)
         from agtoosa.cli.graph_cmd import cmd_graph_build
         return cmd_graph_build(args, workspace_root)
+    elif args.command == "init":
+        from agtoosa.cli.intake_cmd import cmd_init
+        return cmd_init(args, workspace_root)
+    elif args.command == "goal":
+        from agtoosa.cli.intake_cmd import cmd_goal
+        return cmd_goal(args, workspace_root)
     elif args.command == "status":
+        if getattr(args, "section", None) == "readiness":
+            from agtoosa.cli.intake_cmd import cmd_readiness
+            return cmd_readiness(args, workspace_root)
         from agtoosa.cli.graph_cmd import cmd_graph_status
         return cmd_graph_status(args, workspace_root)
     elif args.command == "ingest":
@@ -749,6 +827,9 @@ def main(argv=None) -> int:
         if args.skill_action == "install":
             from agtoosa.cli.graph_cmd import cmd_skill_install
             return cmd_skill_install(args, workspace_root)
+        if args.skill_action == "list":
+            from agtoosa.cli.graph_cmd import cmd_skill_list
+            return cmd_skill_list(args, workspace_root)
     elif args.command in ("agent-init", "autopilot", "setup"):
         from agtoosa.cli.lifecycle_cmd import cmd_agent_init
         return cmd_agent_init(args, workspace_root)
@@ -793,11 +874,20 @@ def main(argv=None) -> int:
             from agtoosa.cli.lifecycle_cmd import cmd_benchmark_snapshot
             return cmd_benchmark_snapshot(args, workspace_root)
     elif args.command == "spec":
+        from agtoosa.cli.spec_cmd import ACTIONS, cmd_spec_authoring
+        if args.target in ACTIONS:
+            return cmd_spec_authoring(args, workspace_root)
+        if args.subject:
+            print(f"❌ Unexpected argument(s): {' '.join(args.subject)}")
+            return 2
         from agtoosa.cli.lifecycle_cmd import cmd_lifecycle_spec
         return cmd_lifecycle_spec(args, workspace_root)
     elif args.command == "ship":
         from agtoosa.cli.lifecycle_cmd import cmd_lifecycle_ship
         return cmd_lifecycle_ship(args, workspace_root)
+    elif args.command == "next":
+        from agtoosa.cli.next_cmd import cmd_next
+        return cmd_next(args, workspace_root)
     elif args.command == "telemetry":
         from agtoosa.cli.observability_cmd import cmd_telemetry
         return cmd_telemetry(args, workspace_root)
@@ -814,6 +904,9 @@ def main(argv=None) -> int:
         elif args.refactor_action == "backups":
             from agtoosa.cli.refactor_cmd import cmd_refactor_backups
             return cmd_refactor_backups(args, workspace_root)
+    elif args.command == "hook":
+        from agtoosa.cli.hook_cmd import cmd_hook
+        return cmd_hook(args, workspace_root)
     elif args.command == "guard":
         from agtoosa.cli.guard_cmd import cmd_guard
         return cmd_guard(args, workspace_root)

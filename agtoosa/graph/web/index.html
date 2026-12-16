@@ -18,7 +18,7 @@
       <div class="brand-logo">
         <span>Agtoosa</span>
       </div>
-      <span class="brand-badge">v0.9.11</span>
+      <span class="brand-badge">v1.0.0</span>
     </div>
 
     <!-- Perspective Switcher Tabs -->
@@ -239,7 +239,7 @@
         </div>
         <div class="overview-banner-badge">
           <span class="status-indicator-dot"></span>
-          <span>Production Ready • v0.9.11</span>
+          <span>Production Ready • v1.0.0</span>
         </div>
       </div>
 
@@ -293,60 +293,80 @@
       </div>
 
       <!-- How Agtoosa Operates on Autopilot in the Background -->
-      <div class="genesis-workflow-section" style="margin-top: 0;">
-        <div class="workflow-title-row">
-          <h2><span>🔄</span> Your 3-Step Playbook: How Agtoosa Operates on Autopilot</h2>
-          <p>Zero manual chores. Agtoosa does the heavy math quietly in the background while you build:</p>
+      <div class="genesis-workflow-section" id="overview-playbook-section" style="margin-top: 0;">
+        <div class="workflow-title-row" id="overview-playbook-title-row">
+          <div class="workflow-title-text">
+            <h2 id="overview-playbook-title"><span>🔄</span> Your 3-Step Playbook: How Agtoosa Operates on Autopilot</h2>
+            <p id="overview-playbook-subtitle">Zero manual chores. Agtoosa does the heavy math quietly in the background while you build:</p>
+          </div>
+          <div class="workflow-title-actions">
+            <button class="btn-playbook-toggle" id="overview-playbook-toggle-btn" type="button" title="Collapse or dismiss playbook">
+              ✕ Dismiss Playbook
+            </button>
+          </div>
         </div>
 
-        <div class="workflow-steps-grid">
+        <!-- Collapsed Sleek Banner (Shown when dismissed or collapsed) -->
+        <div class="playbook-collapsed-banner" id="overview-playbook-collapsed-banner" style="display: none;">
+          <div class="collapsed-banner-content">
+            <span class="collapsed-banner-icon">🎉</span>
+            <span class="collapsed-banner-text" id="overview-playbook-collapsed-text">
+              <strong>Autopilot Operational (3/3 Guardrails Active):</strong> AI Agents Governed • Graph Fresh • Review Verified
+            </span>
+          </div>
+          <button class="btn-playbook-restore" id="overview-playbook-restore-btn" type="button">
+            Show Playbook ▾
+          </button>
+        </div>
+
+        <div class="workflow-steps-grid" id="overview-playbook-grid">
           <!-- Step 1: Today -->
-          <div class="workflow-step-card">
-            <div class="step-badge">Zero Setup Required</div>
+          <div class="workflow-step-card" id="playbook-card-1">
+            <div class="step-badge" id="playbook-badge-1">Zero Setup Required</div>
             <div class="step-header">
-              <span style="font-size: 1.4rem;">☕</span>
-              <h3>1. Today ➔ Do Nothing</h3>
+              <span id="playbook-icon-1" style="font-size: 1.4rem;">☕</span>
+              <h3 id="playbook-title-1">1. Today ➔ Do Nothing</h3>
             </div>
-            <p>Your code is 100% untouched. Agtoosa is purely read-only and never edits your files. Optional: if you use Claude, Cursor, or Copilot, run 1 command to connect them.</p>
-            <div class="step-command-box">
-              <code>agtoosa agent-init</code>
-              <button class="btn-copy-cmd" data-copy="agtoosa agent-init" title="Copy agent setup command" type="button">📋 Copy Command</button>
+            <p id="playbook-text-1">Your code is 100% untouched. Agtoosa is purely read-only and never edits your files. Optional: if you use Claude, Cursor, or Copilot, run 1 command to connect them.</p>
+            <div class="step-command-box" id="playbook-cmd-box-1">
+              <code id="playbook-code-1">agtoosa agent-init</code>
+              <button class="btn-copy-cmd" id="playbook-btn-1" data-copy="agtoosa agent-init" title="Copy agent setup command" type="button">📋 Copy Command</button>
             </div>
-            <div class="step-explanation">
+            <div class="step-explanation" id="playbook-exp-1">
               <strong>What to do:</strong> Keep building normally. You don't have to change any code today.
             </div>
           </div>
 
           <!-- Step 2: While Coding -->
-          <div class="workflow-step-card">
-            <div class="step-badge">Silent Background Sync</div>
+          <div class="workflow-step-card" id="playbook-card-2">
+            <div class="step-badge" id="playbook-badge-2">Silent Background Sync</div>
             <div class="step-header">
-              <span style="font-size: 1.4rem;">🧠</span>
-              <h3>2. While Coding ➔ Total Autopilot</h3>
+              <span id="playbook-icon-2" style="font-size: 1.4rem;">🧠</span>
+              <h3 id="playbook-title-2">2. While Coding ➔ Total Autopilot</h3>
             </div>
-            <p>Code as you normally do. Whenever you save, rename, or create files, your architecture maps and bounded subgraphs refresh automatically in milliseconds with zero manual documentation.</p>
-            <div class="step-command-box">
-              <code>agtoosa graph build</code>
-              <button class="btn-copy-cmd" data-copy="agtoosa graph build" title="Copy manual shortcut" type="button">📋 Copy Shortcut</button>
+            <p id="playbook-text-2">Code as you normally do. Whenever you save, rename, or create files, your architecture maps and bounded subgraphs refresh automatically in milliseconds with zero manual documentation.</p>
+            <div class="step-command-box" id="playbook-cmd-box-2">
+              <code id="playbook-code-2">agtoosa graph build</code>
+              <button class="btn-copy-cmd" id="playbook-btn-2" data-copy="agtoosa graph build" title="Copy manual shortcut" type="button">📋 Copy Shortcut</button>
             </div>
-            <div class="step-explanation">
+            <div class="step-explanation" id="playbook-exp-2">
               <strong>How it's automated:</strong> Watchers and AI agents keep your AST knowledge graph 100% fresh.
             </div>
           </div>
 
           <!-- Step 3: Before PR -->
-          <div class="workflow-step-card">
-            <div class="step-badge">Fast Quality Gate</div>
+          <div class="workflow-step-card" id="playbook-card-3">
+            <div class="step-badge" id="playbook-badge-3">Fast Quality Gate</div>
             <div class="step-header">
-              <span style="font-size: 1.4rem;">🛡️</span>
-              <h3>3. Before PR ➔ 1-Second Check</h3>
+              <span id="playbook-icon-3" style="font-size: 1.4rem;">🛡️</span>
+              <h3 id="playbook-title-3">3. Before PR ➔ 1-Second Check</h3>
             </div>
-            <p>Before merging code or completing a task, run <code>agtoosa review</code>. In milliseconds, it verifies zero circular loops and layer compliance, preventing architectural debt from reaching production.</p>
-            <div class="step-command-box">
-              <code>agtoosa review</code>
-              <button class="btn-copy-cmd" data-copy="agtoosa review" title="Copy manual shortcut" type="button">📋 Copy Shortcut</button>
+            <p id="playbook-text-3">Before merging code or completing a task, run <code>agtoosa review</code>. In milliseconds, it verifies zero circular loops and layer compliance, preventing architectural debt from reaching production.</p>
+            <div class="step-command-box" id="playbook-cmd-box-3">
+              <code id="playbook-code-3">agtoosa review</code>
+              <button class="btn-copy-cmd" id="playbook-btn-3" data-copy="agtoosa review" title="Copy manual shortcut" type="button">📋 Copy Shortcut</button>
             </div>
-            <div class="step-explanation">
+            <div class="step-explanation" id="playbook-exp-3">
               <strong>How it's automated:</strong> Runs automatically on <code>git commit</code> or before merging a PR.
             </div>
           </div>
@@ -433,9 +453,64 @@
       </div>
     </div>
 
-    <!-- 1B. Interactive Network Graph View (Sunflower 2D Canvas) -->
+    <!-- 1B. Interactive Network Graph View (Sunflower 2D Canvas + Playbook Stepper DEV-062) -->
     <div class="view-panel" id="view-network">
-      <div class="graph-toolbar">
+      <!-- Playbook Top Ribbon (DEV-062 Architecture in Action) -->
+      <div class="playbook-top-ribbon" id="playbook-ribbon">
+        <div class="playbook-mode-toggle-group">
+          <button id="btn-mode-playbook" class="pb-mode-btn active" type="button" title="Step-by-step Execution Flows">
+            <span>📖</span> Playbook Mode
+          </button>
+          <button id="btn-mode-swimlane" class="pb-mode-btn" type="button" title="Strict 4-Tier Directional DAG">
+            <span>🌊</span> Pipeline Swimlane
+          </button>
+          <button id="btn-mode-free" class="pb-mode-btn" type="button" title="Free Multi-Domain Canvas">
+            <span>🪐</span> Free Canvas
+          </button>
+        </div>
+
+        <div id="swimlane-info-bar" style="display: none; align-items: center; gap: 12px; font-size: 0.78rem;">
+          <span style="color: #38bdf8; font-weight: 700;">🌊 4-Tier Directional Flow</span>
+          <span style="color: var(--text-muted);">Strict Left-to-Right Pipeline</span>
+          <span id="swimlane-inversion-badge" class="badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399; font-size: 0.72rem;">0 Inversions (Clean)</span>
+        </div>
+
+        <!-- Feature & User Story Slice Lens Controls (DEV-071) -->
+        <div class="feature-lens-selector" id="feature-lens-wrapper" style="display: flex; align-items: center; gap: 8px;">
+          <label for="feature-lens-select"><strong>Story Lens:</strong></label>
+          <select id="feature-lens-select" class="graph-select" style="min-width: 220px; max-width: 320px;"></select>
+          <button id="btn-export-slice-pack" class="graph-btn primary" type="button" style="display: none;" title="Export Bounded Context Pack for AI Prompt">
+            📦 Export Slice Pack
+          </button>
+        </div>
+
+        <div id="slice-info-bar" style="display: none; align-items: center; gap: 10px; font-size: 0.78rem;">
+          <span id="slice-title-text" style="color: #38bdf8; font-weight: 700;"></span>
+          <div id="slice-stats-badges" style="display: flex; gap: 6px;"></div>
+          <button id="btn-clear-slice" class="graph-btn" type="button" title="Clear Slice Filter" style="padding: 2px 7px; font-size: 0.72rem;">
+            ✕ Clear Lens
+          </button>
+        </div>
+
+        <div class="playbook-scenario-selector" id="pb-scenario-wrapper">
+          <label for="playbook-scenario-select"><strong>Workflow:</strong></label>
+          <select id="playbook-scenario-select" class="graph-select" style="min-width: 250px;"></select>
+        </div>
+
+        <div class="playbook-stepper-controls" id="pb-stepper-controls">
+          <button id="pb-btn-prev" class="pb-step-btn" type="button" title="Previous Execution Step">◀ Prev</button>
+          <button id="pb-btn-play" class="pb-step-btn primary" type="button" title="Auto-Play Scenario">▶ Play</button>
+          <button id="pb-btn-next" class="pb-step-btn" type="button" title="Next Execution Step">Next ▶</button>
+          <span class="pb-step-counter" id="pb-step-counter">Step 1 of 5</span>
+        </div>
+
+        <div class="playbook-step-pills" id="pb-step-pills">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Free Canvas Toolbar (Active when Free Canvas Mode is selected) -->
+      <div class="graph-toolbar" id="free-canvas-toolbar" style="display: none;">
         <div class="graph-filter-group">
           <label for="graph-domain-select">Domain:</label>
           <select id="graph-domain-select" class="graph-select">
@@ -463,10 +538,63 @@
           <button id="graph-btn-zoom-out" class="graph-btn" title="Zoom Out">➖</button>
         </div>
       </div>
+
+      <!-- Hierarchical Breadcrumb Bar & Semantic LOD Badge (DEV-070) -->
+      <div id="lod-breadcrumb-bar" class="lod-breadcrumb-bar">
+        <div class="breadcrumb-trail">
+          <span class="breadcrumb-item" id="crumb-root" title="Zoom out to complete system architecture">🏛️ Architecture Overview</span>
+          <span class="breadcrumb-sep" id="crumb-sep-sub" style="display: none;">&rsaquo;</span>
+          <span class="breadcrumb-item" id="crumb-subsystem" style="display: none;"></span>
+          <span class="breadcrumb-sep" id="crumb-sep-node" style="display: none;">&rsaquo;</span>
+          <span class="breadcrumb-item active" id="crumb-node" style="display: none;"></span>
+        </div>
+        <div class="lod-status-group">
+          <span class="lod-level-badge" id="lod-level-badge">LOD 1: Macro Architecture</span>
+          <span class="lod-zoom-indicator" id="lod-zoom-val">82%</span>
+        </div>
+      </div>
+
       <div class="network-canvas-container" id="network-container">
         <canvas id="network-canvas"></canvas>
         <div id="network-tooltip" class="graph-tooltip"></div>
-        <div class="canvas-help-hint">💡 Drag to Pan • Scroll to Zoom • Click Node to Inspect • Hover for Details</div>
+
+        <!-- Step Narrative Story Card (DEV-062) -->
+        <div id="playbook-story-card" class="playbook-story-card">
+          <div class="story-card-header">
+            <div class="story-card-title-group">
+              <span class="story-card-icon" id="pb-card-icon">⚡</span>
+              <div>
+                <div class="story-card-badge" id="pb-card-badge">Step 1: CLI Dispatch</div>
+                <h4 id="pb-card-title">CLI Command Ingress</h4>
+              </div>
+            </div>
+            <button class="story-card-toggle-btn" id="pb-card-toggle" title="Minimize / Expand Story Card" type="button">&minus;</button>
+          </div>
+          <div class="story-card-body" id="pb-card-body">
+            <p id="pb-card-desc">CLI receives 'graph build', parses flags, sets up the workspace directory, and invokes the indexing orchestrator.</p>
+            <div class="story-card-details">
+              <div class="story-detail-row">
+                <span class="story-detail-lbl">Subsystem:</span>
+                <span class="story-detail-val" id="pb-card-subsystem">CLI Layer</span>
+              </div>
+              <div class="story-detail-row">
+                <span class="story-detail-lbl">Executing Code:</span>
+                <span class="story-detail-val code" id="pb-card-code">agtoosa/cli/main.py:main</span>
+              </div>
+              <div class="story-detail-row">
+                <span class="story-detail-lbl">Data Passed:</span>
+                <span class="story-detail-val" id="pb-card-data">Workspace path &amp; configuration flags</span>
+              </div>
+            </div>
+            <div class="story-card-footer">
+              <button class="btn-inspect-step" id="pb-btn-inspect-step" type="button">
+                🔍 Inspect Executing Component ➔
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="canvas-help-hint" id="canvas-help-hint">💡 Step through Playbook to see Architecture in Action • Drag to Pan • Scroll to Zoom</div>
       </div>
     </div>
 
@@ -494,7 +622,7 @@
           <div style="font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
             <span>⚡</span> Top Architectural Bottleneck Hubs (PageRank Centrality)
           </div>
-          <p style="font-size: 0.8rem; color: var(--text-muted);">These core components have the highest blast radius in Agtoosa2. Refactoring here propagates across subsystems.</p>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">These core components have the highest blast radius in AgToosa. Refactoring here propagates across subsystems.</p>
           <table>
             <thead>
               <tr>
@@ -735,6 +863,10 @@
   </div>
 
   <script src="js/state.js"></script>
+  <script src="js/playbooks.js"></script>
+  <script src="js/swimlane_layout.js"></script>
+  <script src="js/lod_engine.js"></script>
+  <script src="js/feature_lens.js"></script>
   <script src="js/c4_view.js"></script>
   <script src="js/network_view.js"></script>
   <script src="js/blast_view.js"></script>

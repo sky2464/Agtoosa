@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Agtoosa2 executable CLI launcher."""
+"""AgToosa executable CLI launcher."""
 import sys
 from pathlib import Path
 
 # Python version guard
 if sys.version_info < (3, 11):
-    sys.exit(f"Error: Agtoosa2 requires Python 3.11 or newer (currently running on Python {sys.version.split()[0]}).")
+    sys.exit(f"Error: AgToosa requires Python 3.11 or newer (currently running on Python {sys.version.split()[0]}).")
 
 # Add project root to sys.path so agtoosa can run in development mode
 repo_root = Path(__file__).resolve().parent.parent
