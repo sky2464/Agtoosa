@@ -4,7 +4,7 @@ import json
 import sys
 import time
 from pathlib import Path
-from typing import Any, List
+from typing import Any, Dict, List
 
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser import ParserEngine

@@ -29,7 +29,7 @@ This spec retroactively defines both contracts as implemented, so the update pat
   4. **uv available** → `uv tool install --force <repo_url>`;
   5. **pipx available** → `pipx install --force <repo_url>`;
   6. **pip fallback** → `sys.executable -m pip install --upgrade <repo_url>`;
-  7. **universal installer** — `powershell … irm <install.ps1> | iex` on `win32`, otherwise `curl -fsSL <install.sh> | bash`; return its exit code.
+  7. **manual fallback** — no remote script is piped into a shell; print the installer URLs and return a non-zero exit code.
 - **AC-3 (Source of truth)**: All remote steps SHALL target `git+https://github.com/sky2464/Agtoosa.git` (latest main) and the raw installers on the `main` branch. There is no release-tag pinning and no network timeout: subprocess failures propagate as non-zero exit codes.
 - **AC-4 (Boundary)**: `cmd_update` MUST NOT modify any file outside the Python environment/installer it drives; it performs no version comparison and no rollback — a failed update simply reports the failing step's exit code.
 

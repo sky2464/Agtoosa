@@ -4,7 +4,7 @@
 class Agtoosa < Formula
   desc "Unified Graph-Native Engineering Operating System"
   homepage "https://github.com/sky2464/Agtoosa"
-  version "0.9.7"
+  version "1.0.0"
   license "MIT"
 
   on_macos do
