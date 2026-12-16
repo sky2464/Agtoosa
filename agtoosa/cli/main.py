@@ -349,7 +349,28 @@ def main(argv=None) -> int:
     top_build_p.add_argument("target", nargs="?", default="all", help="Build target (default: all)")
 
     # agtoosa status (alias for agtoosa graph status)
-    subparsers.add_parser("status", help="Display knowledge graph status and health metrics (alias for 'agtoosa graph status')")
+    top_status_p = subparsers.add_parser("status", help="Display knowledge graph status and health metrics (alias for 'agtoosa graph status'); 'status readiness' audits project gates")
+    top_status_p.add_argument("section", nargs="?", choices=["readiness"], help="readiness: audit context files, epic, specs, guardrails and graph")
+    top_status_p.add_argument("--json", action="store_true", help="Output as JSON")
+
+    # agtoosa init / goal (DEV-226)
+    init_p = subparsers.add_parser("init", help="Create project context files and a Master-Plan charter (never overwrites)")
+    init_p.add_argument("--name", type=str, help="Project name (default: folder name)")
+    init_p.add_argument("--goal", type=str, help="One-sentence project goal")
+    init_p.add_argument("--users", type=str, help="Who the project is for")
+    init_p.add_argument("--proof", type=str, help="How you will know it worked")
+    init_p.add_argument("--workflow", type=str, help="How work is tested, reviewed and shipped")
+    init_p.add_argument("--stack", type=str, help="Languages and runtime (greenfield; brownfield is detected)")
+    init_p.add_argument("--epic", action="append", help="Epic title; repeat for more than one")
+    init_p.add_argument("--no-input", action="store_true", help="Never prompt; unknown answers become [TODO] placeholders")
+    init_p.add_argument("--json", action="store_true", help="Output as JSON")
+
+    goal_p = subparsers.add_parser("goal", help="Write a Goal Contract (outcome and success proof)")
+    goal_p.add_argument("kind", choices=["project", "story"])
+    goal_p.add_argument("story", nargs="?", help="Story id, required for 'goal story' (e.g. DEV-012)")
+    goal_p.add_argument("--outcome", type=str, help="What will be true when done")
+    goal_p.add_argument("--proof", type=str, help="The observable check that shows it")
+    goal_p.add_argument("--json", action="store_true", help="Output as JSON")
 
     # agtoosa ingest <target> (DEV-033)
     ingest_p = subparsers.add_parser("ingest", help="Ingest multimodal diagram, markdown, or URL")
@@ -723,7 +744,16 @@ def main(argv=None) -> int:
     elif args.command == "build":
         from agtoosa.cli.graph_cmd import cmd_graph_build
         return cmd_graph_build(args, workspace_root)
+    elif args.command == "init":
+        from agtoosa.cli.intake_cmd import cmd_init
+        return cmd_init(args, workspace_root)
+    elif args.command == "goal":
+        from agtoosa.cli.intake_cmd import cmd_goal
+        return cmd_goal(args, workspace_root)
     elif args.command == "status":
+        if getattr(args, "section", None) == "readiness":
+            from agtoosa.cli.intake_cmd import cmd_readiness
+            return cmd_readiness(args, workspace_root)
         from agtoosa.cli.graph_cmd import cmd_graph_status
         return cmd_graph_status(args, workspace_root)
     elif args.command == "ingest":
