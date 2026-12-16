@@ -43,15 +43,7 @@ Source of truth for **what to build next**. `agtoosa next` (DEV-225) reads this 
 
 ### Wave 1 — make AgToosa a complete workflow tool
 
-| # | Story | Title | Issue | Spec |
-|---|---|---|---|---|
-| 1 | DEV-220 | Resolve defects Ag2sa reproduced in AgToosa and Agtoosa2 | [#76](https://github.com/sky2464/Agtoosa/issues/76) | tracker only (spec authored when picked) |
-| 2 | DEV-200 | Rules enforced by hooks, not prose — one guard layer for Claude, Cursor and Codex | [#55](https://github.com/sky2464/Agtoosa/issues/55) | tracker only (spec authored when picked) |
-| 3 | DEV-201 | Workflows as on-demand skills — shrink what loads up front | [#56](https://github.com/sky2464/Agtoosa/issues/56) | tracker only (spec authored when picked) |
-| 4 | DEV-225 | `agtoosa next` — one-phase lifecycle router over Master-Plan and specs | [#89](https://github.com/sky2464/Agtoosa/issues/89) | [spec](specs/spec-DEV-225-agtoosa-next-one-phase-lifecycle-router-over-master.md) |
-| 5 | DEV-226 | `agtoosa init` and `goal` — project intake, context files and readiness gates | [#90](https://github.com/sky2464/Agtoosa/issues/90) | [spec](specs/spec-DEV-226-agtoosa-init-and-goal-project-intake-context-files.md) |
-| 6 | DEV-227 | spec authoring flow — interview, goal contract, acceptance criteria, work packages and approval gate | [#91](https://github.com/sky2464/Agtoosa/issues/91) | [spec](specs/spec-DEV-227-spec-authoring-flow-interview-goal-contract-acceptance-criteria.md) |
-| 7 | DEV-228 | `agtoosa build` and `task` — TDD slices, per-task commits and lightweight task capture | [#92](https://github.com/sky2464/Agtoosa/issues/92) | [spec](specs/spec-DEV-228-agtoosa-build-and-task-tdd-slices-per-task.md) |
+Delivered and closed on 2026-12-16: DEV-220 (#76), DEV-200 (#55), DEV-201 (#56), DEV-225 (#89), DEV-226 (#90), DEV-227 (#91), DEV-228 (#92). Merged in PRs #121 to #127.
 
 ### Wave 2 — finish the lifecycle, trust gates and core guards
 
