@@ -535,6 +535,13 @@ def main(argv=None) -> int:
     ship_parser.add_argument("--strict", action="store_true", help="Enforce strict zero-warning policy on shipping")
     ship_parser.add_argument("--require-evidence", action="store_true", help="Also require a test or evidence link ('verifies' or 'evidenced_by') on each story's criteria or tasks")
 
+    # agtoosa next ... (DEV-225)
+    next_p = subparsers.add_parser("next", help="Pick the active story and run exactly one lifecycle phase (spec, build, review, fix, ship)")
+    next_p.add_argument("mode", nargs="?", choices=["dry", "pick"], help="dry: show the decision without running it; pick: list backlog candidates")
+    next_p.add_argument("--story", type=str, help="Route a specific story instead of the highest-priority one")
+    next_p.add_argument("--limit", type=int, default=10, help="Candidates to list with 'pick' (default: 10)")
+    next_p.add_argument("--json", action="store_true", help="Output the decision as JSON")
+
     # agtoosa telemetry ...
     telem_parser = subparsers.add_parser("telemetry", help="Runtime observability, OpenTelemetry ingestion, and heatmaps")
     telem_sub = telem_parser.add_subparsers(dest="telem_action", required=True)
@@ -818,6 +825,9 @@ def main(argv=None) -> int:
     elif args.command == "ship":
         from agtoosa.cli.lifecycle_cmd import cmd_lifecycle_ship
         return cmd_lifecycle_ship(args, workspace_root)
+    elif args.command == "next":
+        from agtoosa.cli.next_cmd import cmd_next
+        return cmd_next(args, workspace_root)
     elif args.command == "telemetry":
         from agtoosa.cli.observability_cmd import cmd_telemetry
         return cmd_telemetry(args, workspace_root)
