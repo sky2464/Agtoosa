@@ -1,0 +1,97 @@
+"""Spec quality gates: clarify, requirements checklist and cross-artifact analysis (DEV-215).
+
+``clarify`` finds ambiguity a reader would have to guess at. ``checklist`` is the pass/fail requirements
+checklist. ``analyze`` cross-checks a spec against the Master-Plan and the other specs. Every item is
+either *must-fix* (blocks approval) or *should-fix* (advice); nothing here calls a model.
+"""
+
+import re
+from pathlib import Path
+from typing import Any, Dict, List
+
+from agtoosa.workflow import spec_authoring as sa
+
+VAGUE = ["fast", "quickly", "easy", "easily", "user-friendly", "robust", "scalable", "flexible", "appropriate", "as needed",
+         "etc", "and so on", "simple", "intuitive", "seamless", "reasonable", "efficient", "good", "better", "properly"]
+MARKER = re.compile(r"\[NEEDS CLARIFICATION[^\]]*\]", re.IGNORECASE)
+AC = re.compile(r"^- \*\*(AC-\d+)\*\*:\s*(.+)$", re.MULTILINE)
+TASK = re.compile(r"^- \[([ xX])\] \*\*Task ([\d.]+)\*\*:?\s*(.*)$", re.MULTILINE)
+VERIFIABLE = re.compile(r"\b(is|are|returns?|exits?|refuses?|rejects?|shows?|lists?|writes?|reads?|records?|fails?|passes|reports?|"
+                        r"creates?|contains?|equals?|does not|never|only|must|can|cannot|parses?|blocks?|produces?|"
+                        r"restores?|prints?|marks?|runs?|reverts?|resolves?|renders?)\b", re.IGNORECASE)
+
+
+def _text(root: Path, story: str) -> str:
+    return sa.find_spec(root, story).read_text(encoding="utf-8")
+
+
+def clarify(root: Path, story: str) -> List[Dict[str, str]]:
+    text = _text(root, story)
+    items: List[Dict[str, str]] = []
+    for m in MARKER.finditer(text):
+        items.append({"severity": "must-fix", "where": "spec", "issue": f"open question: {m.group(0)}",
+                      "ask": "Answer it in the spec and delete the marker"})
+    for ac_id, body in AC.findall(text):
+        hits = [w for w in VAGUE if re.search(rf"\b{re.escape(w)}\b", body, re.IGNORECASE)]
+        if hits:
+            items.append({"severity": "should-fix", "where": ac_id, "issue": f"vague wording: {', '.join(hits)}",
+                          "ask": f"What number, state or output makes '{hits[0]}' true or false?"})
+        if not VERIFIABLE.search(body):
+            items.append({"severity": "should-fix", "where": ac_id, "issue": "no observable behaviour in the criterion",
+                          "ask": "What would a tester see or measure?"})
+    return items
+
+
+def checklist(root: Path, story: str) -> List[Dict[str, Any]]:
+    text = _text(root, story)
+    acs, tasks = AC.findall(text), TASK.findall(text)
+    goal = re.search(r"- Outcome:\s*(\S.*)", text)
+    proof = re.search(r"- Success proof:\s*(\S.*)", text)
+    checks = [
+        ("Goal contract states an outcome", bool(goal), "must-fix"),
+        ("Goal contract states how success is proven", bool(proof), "must-fix"),
+        ("At least one acceptance criterion", bool(acs), "must-fix"),
+        ("Acceptance criteria are numbered without duplicates", len({a for a, _ in acs}) == len(acs), "must-fix"),
+        ("At least one task", bool(tasks), "must-fix"),
+        ("No unfilled placeholders", not sa.PLACEHOLDER.search(text), "must-fix"),
+        ("No open clarification markers", not MARKER.search(text), "must-fix"),
+        ("Each criterion is observable", all(VERIFIABLE.search(b) for _, b in acs) if acs else False, "should-fix"),
+        ("No vague wording in criteria", not any(re.search(rf"\b{re.escape(w)}\b", b, re.I) for _, b in acs for w in VAGUE), "should-fix"),
+        ("Tasks are thin (12 or fewer)", len(tasks) <= 12, "should-fix"),
+    ]
+    return [{"item": name, "pass": ok, "severity": sev} for name, ok, sev in checks]
+
+
+def analyze(root: Path, story: str) -> List[Dict[str, str]]:
+    text = _text(root, story)
+    path = sa.find_spec(root, story)
+    out: List[Dict[str, str]] = []
+    plan = root / "docs" / "Master-Plan.md"
+    plan_text = plan.read_text(encoding="utf-8") if plan.is_file() else ""
+    row = next((ln for ln in plan_text.split("\n") if ln.startswith("|") and re.search(rf"\b{re.escape(story)}\b", ln)), "")
+    delivered = bool(re.search(r"\*\*Status:\*\*\s*(?:✅|Done|Shipped)", text))
+    if plan_text and not row and not delivered:
+        out.append({"severity": "should-fix", "issue": f"{story} has no row in docs/Master-Plan.md", "fix": "Add the row or mark it delivered"})
+    elif row and path.name not in row and "tracker only" not in row:
+        out.append({"severity": "should-fix", "issue": f"the Master-Plan row for {story} does not link {path.name}", "fix": "Fix the Spec cell"})
+    acs = [a for a, _ in AC.findall(text)]
+    for dup in sorted({a for a in acs if acs.count(a) > 1}):
+        out.append({"severity": "must-fix", "issue": f"{dup} is defined more than once", "fix": "Renumber the criteria"})
+    for ref in sorted(set(re.findall(r"\bAC-\d+\b", "\n".join(t[2] for t in TASK.findall(text)))) - set(acs)):
+        out.append({"severity": "must-fix", "issue": f"a task references {ref}, which does not exist", "fix": "Fix the reference"})
+    others = {m.group(1) for p in (root / "docs" / "specs").glob("spec-DEV-*.md") if (m := re.search(r"(DEV-\d+)", p.name))}
+    plan_ids = set(re.findall(r"DEV-\d+", plan_text))
+    for dep in sorted(set(re.findall(r"\bDEV-\d+\b", text)) - {story} - others - plan_ids):
+        out.append({"severity": "should-fix", "issue": f"mentions {dep}, which is in no spec or plan", "fix": "Check the id"})
+    status = re.search(r"\*\*Status:\*\*\s*([^\n]*)", text)
+    if status and "done" in status.group(1).lower() and any(t[0] == " " for t in TASK.findall(text)):
+        out.append({"severity": "must-fix", "issue": "status is Done but tasks are still unticked", "fix": "Tick the tasks or reopen the story"})
+    return out
+
+
+def must_fix(root: Path, story: str) -> List[str]:
+    """Gaps that block approval: failed must-fix checklist items, open clarifications, duplicate ids."""
+    found = [f"checklist: {c['item']}" for c in checklist(root, story) if not c["pass"] and c["severity"] == "must-fix"]
+    found += [f"clarify: {i['issue']}" for i in clarify(root, story) if i["severity"] == "must-fix"]
+    found += [f"analyze: {i['issue']}" for i in analyze(root, story) if i["severity"] == "must-fix"]
+    return list(dict.fromkeys(found))

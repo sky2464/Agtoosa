@@ -133,6 +133,11 @@ def quality_problems(root: Path, story_id: str) -> List[str]:
     found = PLACEHOLDER.findall(text)
     if found:
         problems.append(f"{len(found)} unfilled placeholder(s), first: {found[0]}")
+    from agtoosa.workflow import constitution, spec_quality
+    for gap in spec_quality.must_fix(root, story_id):
+        if gap not in problems and not gap.startswith("checklist: No unfilled"):
+            problems.append(gap)
+    problems += [f"constitution: {m}" for m in constitution.blocking_for(root, story_id)]
     return problems
 
 
