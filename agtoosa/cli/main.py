@@ -401,7 +401,10 @@ def main(argv=None) -> int:
     skill_inst_p = skill_sub.add_parser("install", help="Install skill files for Claude, Antigravity, or Cursor")
     skill_inst_p.add_argument("-t", "--target", type=str, default="all", choices=["all", "claude", "cursor", "gemini", "antigravity"], help="Agent host target (default: all)")
     skill_inst_p.add_argument("-p", "--path", type=str, help="Custom output directory or file path")
+    skill_inst_p.add_argument("--workflows", action="store_true", help="Install the on-demand workflow skills (agtoosa-explore, -review, -spec, -refactor, -architecture) instead of the single bundle")
     skill_inst_p.add_argument("--json", action="store_true", help="Output installation summary as JSON")
+    skill_list_p = skill_sub.add_parser("list", help="List workflow skills and their up-front context cost")
+    skill_list_p.add_argument("--json", action="store_true", help="Output as JSON")
 
 
     # agtoosa agent-init ... (DEV-058)
@@ -763,6 +766,9 @@ def main(argv=None) -> int:
         if args.skill_action == "install":
             from agtoosa.cli.graph_cmd import cmd_skill_install
             return cmd_skill_install(args, workspace_root)
+        if args.skill_action == "list":
+            from agtoosa.cli.graph_cmd import cmd_skill_list
+            return cmd_skill_list(args, workspace_root)
     elif args.command in ("agent-init", "autopilot", "setup"):
         from agtoosa.cli.lifecycle_cmd import cmd_agent_init
         return cmd_agent_init(args, workspace_root)

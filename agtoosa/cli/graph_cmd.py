@@ -1303,6 +1303,20 @@ def cmd_skill_install(args: Any, workspace_root: Path) -> int:
     """Install universal agent skill bundles (DEV-037)."""
     from agtoosa.core.topology_compiler import SkillInstaller
 
+    if getattr(args, "workflows", False):
+        from agtoosa.core.workflow_skills import install_workflows
+        res = install_workflows(workspace_root, target=getattr(args, "target", "all"))
+        if getattr(args, "json", False):
+            print(json.dumps(res, indent=2))
+        else:
+            print(f"\n📦 AgToosa workflow skills installed ({len(res['installed_files'])} files, "
+                  f"{res['upfront_chars']} chars loaded up front)")
+            for f in res["installed_files"]:
+                print(f"   • {f}")
+            for f in res["skipped_user_files"]:
+                print(f"   • skipped (your own file): {f}")
+        return 0
+
     target = getattr(args, "target", "all")
     custom_path_str = getattr(args, "path", None)
     custom_path = Path(custom_path_str) if custom_path_str else None
@@ -1320,6 +1334,22 @@ def cmd_skill_install(args: Any, workspace_root: Path) -> int:
             print(f"   • {f}")
         print("=" * 75 + "\n")
 
+    return 0
+
+
+def cmd_skill_list(args: Any, workspace_root: Path) -> int:
+    """List workflow skills with their always-loaded cost (DEV-201)."""
+    from agtoosa.core import workflow_skills as ws
+
+    items = ws.catalog()
+    cost = ws.upfront_cost()
+    if getattr(args, "json", False):
+        print(json.dumps({"skills": items, "upfront_chars": cost, "budget_chars": ws.UPFRONT_BUDGET_CHARS}, indent=2))
+        return 0
+    print("\n📚 AgToosa workflow skills (description loads up front, body on demand)")
+    for it in items:
+        print(f"   • {it['name']}: {it['description']}")
+    print(f"\n   Up-front cost: {cost} chars (budget {ws.UPFRONT_BUDGET_CHARS})\n")
     return 0
 
 
