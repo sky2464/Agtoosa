@@ -410,13 +410,6 @@ def main(argv=None) -> int:
     agent_init_p.add_argument("--no-git-hooks", action="store_true", help="Skip installing git pre-push and pre-commit review hooks")
     agent_init_p.add_argument("--json", action="store_true", help="Output status report as JSON")
 
-    # agtoosa next ... (DEV-225)
-    next_p = subparsers.add_parser("next", help="Pick the active story and run exactly one lifecycle phase (spec, build, review, fix, ship)")
-    next_p.add_argument("mode", nargs="?", choices=["dry", "pick"], help="dry: show the decision without running it; pick: list backlog candidates")
-    next_p.add_argument("--story", type=str, help="Route a specific story instead of the highest-priority one")
-    next_p.add_argument("--limit", type=int, default=10, help="Candidates to list with 'pick' (default: 10)")
-    next_p.add_argument("--json", action="store_true", help="Output the decision as JSON")
-
     # agtoosa autopilot (alias for agent-init)
     autopilot_p = subparsers.add_parser("autopilot", help="Turn on zero-friction architecture autopilot for AI agents and git hooks (alias for 'agent-init')")
     autopilot_p.add_argument("-t", "--target", type=str, default="all", choices=["all", "agents", "claude", "cursor", "windsurf", "copilot"], help="Target AI agent environment (default: all)")
@@ -528,6 +521,13 @@ def main(argv=None) -> int:
     ship_parser.add_argument("story", nargs="?", default="all", help="Target Story ID to verify and ship or 'all' (default: all)")
     ship_parser.add_argument("--json", action="store_true", help="Output ship verification as JSON")
     ship_parser.add_argument("--strict", action="store_true", help="Enforce strict zero-warning policy on shipping")
+
+    # agtoosa next ... (DEV-225)
+    next_p = subparsers.add_parser("next", help="Pick the active story and run exactly one lifecycle phase (spec, build, review, fix, ship)")
+    next_p.add_argument("mode", nargs="?", choices=["dry", "pick"], help="dry: show the decision without running it; pick: list backlog candidates")
+    next_p.add_argument("--story", type=str, help="Route a specific story instead of the highest-priority one")
+    next_p.add_argument("--limit", type=int, default=10, help="Candidates to list with 'pick' (default: 10)")
+    next_p.add_argument("--json", action="store_true", help="Output the decision as JSON")
 
     # agtoosa telemetry ...
     telem_parser = subparsers.add_parser("telemetry", help="Runtime observability, OpenTelemetry ingestion, and heatmaps")
@@ -809,6 +809,9 @@ def main(argv=None) -> int:
     elif args.command == "ship":
         from agtoosa.cli.lifecycle_cmd import cmd_lifecycle_ship
         return cmd_lifecycle_ship(args, workspace_root)
+    elif args.command == "next":
+        from agtoosa.cli.next_cmd import cmd_next
+        return cmd_next(args, workspace_root)
     elif args.command == "telemetry":
         from agtoosa.cli.observability_cmd import cmd_telemetry
         return cmd_telemetry(args, workspace_root)
@@ -825,9 +828,6 @@ def main(argv=None) -> int:
         elif args.refactor_action == "backups":
             from agtoosa.cli.refactor_cmd import cmd_refactor_backups
             return cmd_refactor_backups(args, workspace_root)
-    elif args.command == "next":
-        from agtoosa.cli.next_cmd import cmd_next
-        return cmd_next(args, workspace_root)
     elif args.command == "guard":
         from agtoosa.cli.guard_cmd import cmd_guard
         return cmd_guard(args, workspace_root)
