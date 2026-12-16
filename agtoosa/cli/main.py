@@ -365,6 +365,24 @@ def main(argv=None) -> int:
     top_status_p.add_argument("--json", action="store_true", help="Output as JSON")
     top_status_p.add_argument("--html", type=str, help="With 'plan': write an offline HTML dashboard to this file")
 
+    deps_p = subparsers.add_parser("deps", help="Check dependency freshness and known vulnerabilities (cached, registry-aware)")
+    deps_p.add_argument("action", nargs="?", choices=["check"], default="check")
+    deps_p.add_argument("--offline", action="store_true", help="Use only the local cache; uncached packages are reported as unexamined")
+    deps_p.add_argument("--max-major-behind", type=int, default=1, help="Warn when this many major versions behind (default 1)")
+    deps_p.add_argument("--strict", action="store_true", help="Treat warnings as blockers")
+    add_format_args(deps_p)
+
+    structure_p = subparsers.add_parser("structure", help="Code-structure guardrails with enforcement levels (.agtoosa/structure.yml)")
+    structure_p.add_argument("structure_action", choices=["init", "check"])
+    structure_p.add_argument("--strict", action="store_true", help="Treat warnings as blockers")
+    add_format_args(structure_p)
+
+    compliance_p = subparsers.add_parser("compliance", help="Security validation at spec, build, review and ship with a report")
+    compliance_p.add_argument("--stage", action="append", choices=["spec", "build", "review", "ship"], help="Limit to a stage (repeatable)")
+    compliance_p.add_argument("--online", action="store_true", help="Allow registry lookups (default: cache only)")
+    compliance_p.add_argument("--strict", action="store_true", help="Treat warnings as blockers")
+    add_format_args(compliance_p)
+
     adapters_p = subparsers.add_parser("adapters", help="Platform adapters and their earned compatibility tiers")
     ad_sub = adapters_p.add_subparsers(dest="adapters_action", required=True)
     ad_sub.add_parser("list", help="List supported platforms")
@@ -925,6 +943,9 @@ def main(argv=None) -> int:
     elif args.command == "goal":
         from agtoosa.cli.intake_cmd import cmd_goal
         return cmd_goal(args, workspace_root)
+    elif args.command in ("deps", "structure", "compliance"):
+        from agtoosa.cli import hygiene_cmds
+        return getattr(hygiene_cmds, "cmd_" + args.command)(args, workspace_root)
     elif args.command == "adapters":
         from agtoosa.cli.platform_cmds import cmd_adapters
         return cmd_adapters(args, workspace_root)
