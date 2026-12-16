@@ -1,5 +1,6 @@
 """Main command-line entrypoint for AgToosa."""
 
+import re
 import argparse
 from pathlib import Path
 import sys
@@ -344,9 +345,22 @@ def main(argv=None) -> int:
     curv_p.add_argument("--json", action="store_true", help="Output curvature analysis as JSON")
 
     # agtoosa build (DEV-003 alias for agtoosa graph build)
-    top_build_p = subparsers.add_parser("build", help="Build and index local knowledge graph (alias for 'agtoosa graph build')")
+    top_build_p = subparsers.add_parser("build", help="Build and index the knowledge graph, or 'build DEV-n' to work through a story's tasks")
     top_build_p.add_argument("--clean", action="store_true", help="Clean rebuild of all graph tables")
-    top_build_p.add_argument("target", nargs="?", default="all", help="Build target (default: all)")
+    top_build_p.add_argument("target", nargs="?", default="all", help="Story ID (DEV-n) for the task loop, otherwise the build target (default: all)")
+    top_build_p.add_argument("--done", action="store_true", help="Story loop: run --test and, if green, tick the next task and commit the staged slice")
+    top_build_p.add_argument("--test", type=str, help="Story loop: test command that proves the slice")
+    top_build_p.add_argument("--expedite", action="store_true", help="Story loop: skip the build-ready requirement for a small fix")
+    top_build_p.add_argument("--json", action="store_true", help="Output as JSON")
+
+    # agtoosa task add (DEV-228)
+    task_p = subparsers.add_parser("task", help="Capture a bug or chore without writing a spec")
+    task_sub = task_p.add_subparsers(dest="task_action", required=True)
+    task_add_p = task_sub.add_parser("add", help="Add one task row to docs/Master-Plan.md")
+    task_add_p.add_argument("title", nargs="*", help="What needs doing")
+    task_add_p.add_argument("--type", choices=["bug", "chore", "follow-up"], default="chore", help="Task type (default: chore)")
+    task_add_p.add_argument("--now", action="store_true", help="Mark it to be done now instead of queued")
+    task_add_p.add_argument("--json", action="store_true", help="Output as JSON")
 
     # agtoosa status (alias for agtoosa graph status)
     top_status_p = subparsers.add_parser("status", help="Display knowledge graph status and health metrics (alias for 'agtoosa graph status'); 'status readiness' audits project gates")
@@ -768,7 +782,14 @@ def main(argv=None) -> int:
         elif args.graph_action == "curvature":
             from agtoosa.cli.graph_cmd import cmd_graph_curvature
             return cmd_graph_curvature(args, workspace_root)
+    elif args.command == "task":
+        from agtoosa.cli.build_cmd import cmd_task
+        return cmd_task(args, workspace_root)
     elif args.command == "build":
+        if re.fullmatch(r"DEV-\d+", getattr(args, "target", "") or ""):
+            from agtoosa.cli.build_cmd import cmd_build_story
+            args.story = args.target
+            return cmd_build_story(args, workspace_root)
         from agtoosa.cli.graph_cmd import cmd_graph_build
         return cmd_graph_build(args, workspace_root)
     elif args.command == "init":

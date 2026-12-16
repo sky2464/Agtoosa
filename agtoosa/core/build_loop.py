@@ -1,0 +1,158 @@
+"""Build one thin slice at a time, and capture small tasks without a spec (DEV-228).
+
+A task is ticked only after its test command passes, and the tick, the evidence line and the
+slice the caller staged go into one story-tagged commit. All state lives in the spec file, so an
+aborted build resumes at the first unticked task.
+"""
+
+import datetime
+import re
+import shlex
+import subprocess
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from agtoosa.core.security import is_sensitive_filename, redact_secrets
+
+STORY_ID = re.compile(r"^DEV-\d+$")
+OPEN_TASK = re.compile(r"^- \[ \] +(?:\*\*(Task +[\d.]+)\*\*: *)?(.+)$", re.MULTILINE)
+ANY_TASK = re.compile(r"^- \[[ xX]\] ", re.MULTILINE)
+STATUS_LINE = re.compile(r"^>?\s*\*\*Status:\*\*\s*([^\n]*)$", re.MULTILINE)
+TASK_ID = re.compile(r"\bTASK-(\d+)\b")
+TASK_TYPES = ("bug", "chore", "follow-up")
+READY = ("build-ready", "in progress", "approved")
+
+
+class BuildError(ValueError):
+    pass
+
+
+def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+
+
+def _line(text: str) -> str:
+    return " ".join(str(text or "").split())
+
+
+def find_spec(root: Path, story_id: str) -> Path:
+    if not STORY_ID.match(story_id or ""):
+        raise BuildError("expected a story id like DEV-012")
+    specs = root / "docs" / "specs"
+    matches = sorted(specs.glob(f"spec-{story_id}-*.md")) + sorted(specs.glob(f"spec-{story_id}.md"))
+    if not matches:
+        raise BuildError(f"no spec found for {story_id} in docs/specs")
+    return matches[0]
+
+
+def status_of(text: str) -> str:
+    m = STATUS_LINE.search(text)
+    return m.group(1).strip() if m else ""
+
+
+def next_task(root: Path, story_id: str) -> Dict[str, Any]:
+    text = find_spec(root, story_id).read_text(encoding="utf-8")
+    total = len(ANY_TASK.findall(text))
+    if not total:
+        raise BuildError(f"{story_id} has no tasks; add `- [ ] **Task 1.1**: ...` lines first")
+    remaining = OPEN_TASK.findall(text)
+    if not remaining:
+        return {"story": story_id, "task": None, "open": 0, "total": total, "status": status_of(text)}
+    label, desc = remaining[0]
+    return {"story": story_id, "task": label or desc.strip(), "description": desc.strip(),
+            "open": len(remaining), "total": total, "status": status_of(text)}
+
+
+def complete_task(root: Path, story_id: str, test_command: str, expedite: bool = False,
+                  timeout: int = 900) -> Dict[str, Any]:
+    """Run the test; only on success tick the next task and commit it with the staged slice."""
+    path = find_spec(root, story_id)
+    info = next_task(root, story_id)
+    if info["task"] is None:
+        raise BuildError(f"{story_id} has no open tasks")
+    if not expedite and not info["status"].lower().startswith(READY):
+        raise BuildError(f"{story_id} is '{info['status'] or 'unmarked'}', not build-ready; approve it or pass --expedite")
+    argv = shlex.split(test_command or "")
+    if not argv:
+        raise BuildError("a test command is required: a task is never done without a recorded result")
+    if _git(root, "rev-parse", "--is-inside-work-tree").returncode != 0:
+        raise BuildError("not a git repository")
+    staged = [f for f in _git(root, "diff", "--cached", "--name-only").stdout.splitlines() if f]
+    if not staged:
+        raise BuildError("stage the files for this slice first (git add <files>)")
+    sensitive = [f for f in staged if is_sensitive_filename(Path(f))]
+    if sensitive:
+        raise BuildError(f"refusing to commit sensitive file(s): {', '.join(sensitive)}")
+
+    try:
+        run = subprocess.run(argv, cwd=root, capture_output=True, text=True, timeout=timeout)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise BuildError(f"test command did not run: {type(exc).__name__}") from exc
+    if run.returncode != 0:
+        tail = redact_secrets("\n".join((run.stdout + run.stderr).strip().splitlines()[-15:]))
+        raise BuildError(f"tests are red (exit {run.returncode}); nothing was ticked or committed\n{tail}")
+
+    original = path.read_text(encoding="utf-8")
+    match = OPEN_TASK.search(original)
+    text = original[: match.start()] + match.group(0).replace("- [ ]", "- [x]", 1) + original[match.end():]
+    command = redact_secrets(_line(test_command)).replace("`", "'")
+    evidence = f"- {datetime.date.today().isoformat()} {info['task']}: `{command}` passed (exit 0)"
+    if "\n## Evidence\n" in text:
+        start = text.index("\n## Evidence\n") + len("\n## Evidence\n")
+        end = text.find("\n## ", start)
+        end = len(text) if end == -1 else end
+        text = text[:end].rstrip("\n") + "\n" + evidence + "\n" + text[end:]
+    else:
+        text = text.rstrip("\n") + f"\n\n## Evidence\n\n{evidence}\n"
+
+    done = info["total"] - info["open"] + 1
+    plan = root / "docs" / "Master-Plan.md"
+    plan_original = plan.read_text(encoding="utf-8") if plan.is_file() else None
+    path.write_text(text, encoding="utf-8")
+    touched = [path]
+    if plan_original is not None:
+        progress = "Tasks complete" if done == info["total"] else f"In progress ({done}/{info['total']})"
+        updated = re.sub(
+            rf"^(\| *{story_id} *\|[^|\n]*\|)[^|\n]*(\|)", lambda m: f"{m.group(1)} {progress} {m.group(2)}",
+            plan_original, count=1, flags=re.MULTILINE,
+        )
+        if updated != plan_original:
+            plan.write_text(updated, encoding="utf-8")
+            touched.append(plan)
+
+    subject = f"{story_id}: {_line(info.get('description') or info['task'])}"[:72]
+    added = _git(root, "add", "--", *[str(p.relative_to(root)) for p in touched])
+    commit = _git(root, "commit", "-m", subject) if added.returncode == 0 else added
+    if commit.returncode != 0:
+        path.write_text(original, encoding="utf-8")
+        if plan_original is not None:
+            plan.write_text(plan_original, encoding="utf-8")
+        _git(root, "add", "--", *[str(p.relative_to(root)) for p in touched])
+        raise BuildError("git commit failed; the task was not ticked\n" + (commit.stderr or commit.stdout).strip()[-600:])
+    sha = _git(root, "rev-parse", "--short", "HEAD").stdout.strip()
+    return {"story": story_id, "task": info["task"], "commit": sha, "done": done, "total": info["total"]}
+
+
+def add_task(root: Path, title: str, kind: str = "chore", now: bool = False) -> Dict[str, Any]:
+    """Capture a bug or chore found mid-build as one Master-Plan row, with no spec."""
+    title = _line(title).replace("|", "/")
+    if not title:
+        raise BuildError("a task title is required")
+    if kind not in TASK_TYPES:
+        raise BuildError(f"type must be one of: {', '.join(TASK_TYPES)}")
+    plan = root / "docs" / "Master-Plan.md"
+    text = plan.read_text(encoding="utf-8") if plan.is_file() else "# Master Plan\n"
+    number = max([int(n) for n in TASK_ID.findall(text)] or [0]) + 1
+    task_id = f"TASK-{number:03d}"
+    row = f"| {task_id} | {kind} | {title} | {'Now' if now else 'Queued'} | {datetime.date.today().isoformat()} |"
+    marker = "## Tasks\n"
+    if marker in text:
+        start = text.index(marker)
+        end = text.find("\n## ", start + len(marker))
+        end = len(text) if end == -1 else end
+        text = text[:start] + text[start:end].rstrip("\n") + "\n" + row + "\n" + text[end:]
+    else:
+        text = text.rstrip("\n") + f"\n\n## Tasks\n\n| Task | Type | Title | State | Captured |\n|---|---|---|---|---|\n{row}\n"
+    plan.parent.mkdir(parents=True, exist_ok=True)
+    plan.write_text(text, encoding="utf-8")
+    return {"task": task_id, "type": kind, "title": title, "state": "Now" if now else "Queued"}
