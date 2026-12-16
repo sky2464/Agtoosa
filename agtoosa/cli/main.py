@@ -456,6 +456,25 @@ def main(argv=None) -> int:
     policy_check_p.add_argument("value")
     policy_check_p.add_argument("--json", action="store_true", help="Output as JSON")
 
+    # agtoosa evidence ... (DEV-217)
+    evidence_p = subparsers.add_parser("evidence", help="Four-state evidence per acceptance criterion: status, run, claim, check")
+    evidence_sub = evidence_p.add_subparsers(dest="evidence_action")
+    for name, text in (("status", "Show proven, contradicted, claimed and missing criteria"),
+                       ("check", "Like status, but exit 1 unless every criterion is proven")):
+        p_ = evidence_sub.add_parser(name, help=text)
+        p_.add_argument("story")
+        p_.add_argument("--json", action="store_true", help="Output as JSON")
+    ev_run = evidence_sub.add_parser("run", help="Run a command (no shell) and record its exit code against a criterion")
+    ev_run.add_argument("story")
+    ev_run.add_argument("criterion", help="e.g. AC-1")
+    ev_run.add_argument("test_command", help="Quoted command, e.g. 'python -m pytest tests/test_x.py -q'")
+    ev_run.add_argument("--json", action="store_true", help="Output as JSON")
+    ev_claim = evidence_sub.add_parser("claim", help="Record an assertion with no run; never counts as proof")
+    ev_claim.add_argument("story")
+    ev_claim.add_argument("criterion")
+    ev_claim.add_argument("note")
+    ev_claim.add_argument("--json", action="store_true", help="Output as JSON")
+
     # agtoosa hook ... (DEV-200)
     hook_p = subparsers.add_parser("hook", help="Agent-host hook guard: block unsafe tool calls before they run")
     hook_sub = hook_p.add_subparsers(dest="hook_action")
@@ -929,6 +948,9 @@ def main(argv=None) -> int:
         elif args.refactor_action == "backups":
             from agtoosa.cli.refactor_cmd import cmd_refactor_backups
             return cmd_refactor_backups(args, workspace_root)
+    elif args.command == "evidence":
+        from agtoosa.cli.evidence_cmd import cmd_evidence
+        return cmd_evidence(args, workspace_root)
     elif args.command == "policy":
         from agtoosa.cli.policy_cmd import cmd_policy
         return cmd_policy(args, workspace_root)

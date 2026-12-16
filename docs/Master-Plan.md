@@ -45,13 +45,12 @@ Source of truth for **what to build next**. `agtoosa next` (DEV-225) reads this 
 
 Delivered and closed on 2026-12-16: DEV-220 (#76), DEV-200 (#55), DEV-201 (#56), DEV-225 (#89), DEV-226 (#90), DEV-227 (#91), DEV-228 (#92). Merged in PRs #121 to #127.
 
-Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DEV-255 (#119). Remaining rows keep their original numbers.
+Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DEV-255 (#119), DEV-217 (#73). Remaining rows keep their original numbers.
 
 ### Wave 2 — finish the lifecycle, trust gates and core guards
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
-| 4 | DEV-217 | Evidence decision core — four-state evidence, obligations and guarded completion | [#73](https://github.com/sky2464/Agtoosa/issues/73) | tracker only (spec authored when picked) |
 | 5 | DEV-232 | deterministic verifier gates, CI gate example and delivery evidence profiles | [#96](https://github.com/sky2464/Agtoosa/issues/96) | [spec](specs/spec-DEV-232-deterministic-verifier-gates-ci-gate-example-and-delivery.md) |
 | 6 | DEV-230 | ship phase — release readiness, changelog, archive and retrospective | [#94](https://github.com/sky2464/Agtoosa/issues/94) | [spec](specs/spec-DEV-230-ship-phase-release-readiness-changelog-archive-and-retrospective.md) |
 | 7 | DEV-233 | platform adapters with compatibility tiers and behavioural conformance scenarios | [#97](https://github.com/sky2464/Agtoosa/issues/97) | [spec](specs/spec-DEV-233-platform-adapters-with-compatibility-tiers-and-behavioural-conformance.md) |
