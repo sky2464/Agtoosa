@@ -130,7 +130,7 @@ def complete_task(root: Path, story_id: str, test_command: str, expedite: bool =
 
     subject = f"{story_id}: {_line(info.get('description') or info['task'])}"[:72]
     added = _git(root, "add", "--", *[str(p.relative_to(root)) for p in touched])
-    commit = _git(root, "commit", "-m", subject) if added.returncode == 0 else added
+    commit = _git(root, "commit", "-m", subject, "-m", f"Task: {info['task']}") if added.returncode == 0 else added
     if commit.returncode != 0:
         path.write_text(original, encoding="utf-8")
         if plan_original is not None:
