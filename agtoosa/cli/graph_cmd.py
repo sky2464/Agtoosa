@@ -1304,7 +1304,7 @@ def cmd_skill_install(args: Any, workspace_root: Path) -> int:
     from agtoosa.core.topology_compiler import SkillInstaller
 
     if getattr(args, "workflows", False):
-        from agtoosa.core.workflow_skills import install_workflows
+        from agtoosa.workflow.workflow_skills import install_workflows
         res = install_workflows(workspace_root, target=getattr(args, "target", "all"))
         if getattr(args, "json", False):
             print(json.dumps(res, indent=2))
@@ -1339,7 +1339,7 @@ def cmd_skill_install(args: Any, workspace_root: Path) -> int:
 
 def cmd_skill_list(args: Any, workspace_root: Path) -> int:
     """List workflow skills with their always-loaded cost (DEV-201)."""
-    from agtoosa.core import workflow_skills as ws
+    from agtoosa.workflow import workflow_skills as ws
 
     items = ws.catalog()
     cost = ws.upfront_cost()

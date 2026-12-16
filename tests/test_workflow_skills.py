@@ -5,7 +5,7 @@ import re
 import tempfile
 from pathlib import Path
 
-from agtoosa.core import workflow_skills as ws
+from agtoosa.workflow import workflow_skills as ws
 
 
 def test_catalog_is_valid_and_within_budget():

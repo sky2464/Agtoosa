@@ -63,6 +63,7 @@ class ReviewIntelligenceEngine:
         "benchmark": 2,
         "semantic": 2,
         "security": 2,
+        "workflow": 2,
         "core": 3,
     }
 

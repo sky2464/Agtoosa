@@ -5,7 +5,7 @@ import json
 import pytest
 
 from agtoosa.cli.main import main
-from agtoosa.core import spec_authoring as sa
+from agtoosa.workflow import spec_authoring as sa
 from agtoosa.core.model import NodeType
 from agtoosa.parser.doc_parser import MarkdownDocParser
 

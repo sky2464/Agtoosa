@@ -7,7 +7,7 @@ import sys
 import pytest
 
 from agtoosa.cli.main import main
-from agtoosa.core import build_loop as bl
+from agtoosa.workflow import build_loop as bl
 
 GREEN = f'{sys.executable} -c "raise SystemExit(0)"'
 RED = f'{sys.executable} -c "print(\'boom\'); raise SystemExit(1)"'

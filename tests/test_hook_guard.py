@@ -4,14 +4,13 @@ import io
 import json
 import tempfile
 import unittest
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
 from agtoosa.cli.hook_cmd import cmd_hook
-from agtoosa.core import hook_guard
-from agtoosa.core.agent_rules import AgentWorkflowEnforcer
+from agtoosa.workflow import hook_guard
 
 
 def bash(cmd):
@@ -124,14 +123,14 @@ class TestInstall(unittest.TestCase):
             self.assertEqual(p.read_text(), "{ not json")
 
     def test_agent_init_installs_hook_for_claude_target(self):
+        from agtoosa.cli.main import main
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
-            res = AgentWorkflowEnforcer(root).install_all(targets=["claude"])
-            self.assertTrue(res["claude_hook_installed"])
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(main(["-C", d, "agent-init", "-t", "cursor", "--no-git-hooks"]), 0)
+                self.assertFalse(hook_guard.claude_hooks_installed(root))
+                self.assertEqual(main(["-C", d, "agent-init", "-t", "claude", "--no-git-hooks"]), 0)
             self.assertTrue(hook_guard.claude_hooks_installed(root))
-            res = AgentWorkflowEnforcer(root).install_all(targets=["cursor"])
-            self.assertFalse(res["claude_hook_installed"])
-
 
 if __name__ == "__main__":
     unittest.main()

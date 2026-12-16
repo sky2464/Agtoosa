@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from agtoosa.core import hook_guard
+from agtoosa.workflow import hook_guard
 
 
 def cmd_hook(args: Any, workspace_root: Path) -> int:

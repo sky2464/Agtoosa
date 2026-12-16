@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from typing import Any, Optional
 
-from agtoosa.core import intake
+from agtoosa.workflow import intake
 
 
 def _ask(current: Optional[str], question: str, interactive: bool) -> str:
