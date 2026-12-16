@@ -7,7 +7,7 @@ from typing import Any, List
 
 from agtoosa.workflow import spec_authoring as sa
 
-ACTIONS = ("new", "quick", "approve", "amend")
+ACTIONS = ("new", "quick", "approve", "amend", "verify")
 
 
 def _ask_many(question: str) -> List[str]:
@@ -43,6 +43,14 @@ def cmd_spec_authoring(args: Any, workspace_root: Path) -> int:
         elif action == "approve":
             result = sa.approve(workspace_root, subject, args.by or "")
             message = f"✅ {result['story']} approved and build-ready"
+        elif action == "verify":
+            from agtoosa.security import approvals
+            check = approvals.verify(workspace_root, subject, "spec", sa.find_spec(workspace_root, subject))
+            result = {"story": subject, **check.to_dict()}
+            message = (f"✅ {subject} approval valid (by {result['approver']})" if check.valid
+                       else f"🚫 {subject} approval not valid: {check.reason}")
+            print(json.dumps(result, indent=2) if args.json else message)
+            return 0 if check.valid else 1
         else:
             result = sa.amend(workspace_root, subject, args.note or "")
             message = f"✅ {result['story']} amended" + (" (needs re-approval)" if result["needs_reapproval"] else "")

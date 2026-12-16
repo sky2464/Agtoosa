@@ -444,6 +444,18 @@ def main(argv=None) -> int:
     agent_init_p.add_argument("--no-git-hooks", action="store_true", help="Skip installing git pre-push and pre-commit review hooks")
     agent_init_p.add_argument("--json", action="store_true", help="Output status report as JSON")
 
+    # agtoosa policy ... (DEV-237)
+    policy_p = subparsers.add_parser("policy", help="Repo-local boundary contract (.agtoosa/policy.yml): init, show, check, migrate")
+    policy_sub = policy_p.add_subparsers(dest="policy_action")
+    policy_sub.add_parser("init", help="Write a starter .agtoosa/policy.yml (never overwrites)")
+    policy_sub.add_parser("migrate", help="Upgrade an older policy file to the current schema (keeps a .bak)")
+    policy_show_p = policy_sub.add_parser("show", help="Show what the policy enforces and what is advisory")
+    policy_show_p.add_argument("--json", action="store_true", help="Output as JSON")
+    policy_check_p = policy_sub.add_parser("check", help="Evaluate one planned action; exit 2 when denied")
+    policy_check_p.add_argument("kind", choices=["path", "command", "tool", "network"])
+    policy_check_p.add_argument("value")
+    policy_check_p.add_argument("--json", action="store_true", help="Output as JSON")
+
     # agtoosa hook ... (DEV-200)
     hook_p = subparsers.add_parser("hook", help="Agent-host hook guard: block unsafe tool calls before they run")
     hook_sub = hook_p.add_subparsers(dest="hook_action")
@@ -473,6 +485,16 @@ def main(argv=None) -> int:
     compile_p.add_argument("-r", "--radius", type=int, default=2, help="Context extraction radius (default: 2)")
     compile_p.add_argument("-o", "--output", type=str, help="Write context pack to file")
     compile_p.add_argument("--hybrid", action="store_true", help="Enable Hybrid GraphRAG v2 combining lexical FTS5, vector similarity, and structural graph traversal")
+
+    explain_p = context_sub.add_parser("explain", help="Show what a context pack included, excluded and why, with freshness and coverage")
+    explain_p.add_argument("target", type=str, help="Target Story, Task, or Symbol name")
+    explain_p.add_argument("-r", "--radius", type=int, default=2, help="Context extraction radius (default: 2)")
+    explain_p.add_argument("--hybrid", action="store_true", help="Use Hybrid GraphRAG v2 selection")
+    explain_p.add_argument("--json", action="store_true", help="Output as JSON")
+    eval_p = context_sub.add_parser("eval", help="Compare pack tokens and recall with a plain-search baseline over a task rubric")
+    eval_p.add_argument("--rubric", type=str, default="docs/context-rubric.json", help="Rubric JSON (default: docs/context-rubric.json)")
+    eval_p.add_argument("--hybrid", action="store_true", help="Use Hybrid GraphRAG v2 selection")
+    eval_p.add_argument("--json", action="store_true", help="Output as JSON")
 
     # agtoosa review ...
     review_parser = subparsers.add_parser("review", help="Review working tree changes against graph invariants")
@@ -555,8 +577,8 @@ def main(argv=None) -> int:
     version_parser.add_argument("--json", action="store_true", help="Output diagnostic information as JSON")
 
     # agtoosa spec [target]
-    spec_parser = subparsers.add_parser("spec", help="Query specs, or author them: spec new|quick|approve|amend")
-    spec_parser.add_argument("target", nargs="?", default="all", help="Story ID (e.g. DEV-001), 'all' (default), or an action: new, quick, approve, amend")
+    spec_parser = subparsers.add_parser("spec", help="Query specs, or author them: spec new|quick|approve|amend|verify")
+    spec_parser.add_argument("target", nargs="?", default="all", help="Story ID (e.g. DEV-001), 'all' (default), or an action: new, quick, approve, amend, verify")
     spec_parser.add_argument("subject", nargs="*", help="Title for new/quick; story ID for approve/amend")
     spec_parser.add_argument("--goal", type=str, help="new/quick: what will be true when done")
     spec_parser.add_argument("--proof", type=str, help="new/quick: how success is shown")
@@ -834,9 +856,12 @@ def main(argv=None) -> int:
         from agtoosa.cli.lifecycle_cmd import cmd_agent_init
         return cmd_agent_init(args, workspace_root)
     elif args.command == "context":
-
-        from agtoosa.cli.lifecycle_cmd import cmd_context_compile
-        return cmd_context_compile(args, workspace_root)
+        from agtoosa.cli import lifecycle_cmd
+        if args.context_action == "explain":
+            return lifecycle_cmd.cmd_context_explain(args, workspace_root)
+        if args.context_action == "eval":
+            return lifecycle_cmd.cmd_context_eval(args, workspace_root)
+        return lifecycle_cmd.cmd_context_compile(args, workspace_root)
     elif args.command == "review":
         if getattr(args, "review_action", None) == "remember":
             from agtoosa.cli.lifecycle_cmd import cmd_review_remember
@@ -904,6 +929,9 @@ def main(argv=None) -> int:
         elif args.refactor_action == "backups":
             from agtoosa.cli.refactor_cmd import cmd_refactor_backups
             return cmd_refactor_backups(args, workspace_root)
+    elif args.command == "policy":
+        from agtoosa.cli.policy_cmd import cmd_policy
+        return cmd_policy(args, workspace_root)
     elif args.command == "hook":
         from agtoosa.cli.hook_cmd import cmd_hook
         return cmd_hook(args, workspace_root)

@@ -12,6 +12,7 @@ import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from agtoosa.security import approvals
 from agtoosa.core.security import is_sensitive_filename, redact_secrets
 
 STORY_ID = re.compile(r"^DEV-\d+$")
@@ -72,6 +73,13 @@ def complete_task(root: Path, story_id: str, test_command: str, expedite: bool =
         raise BuildError(f"{story_id} has no open tasks")
     if not expedite and not info["status"].lower().startswith(READY):
         raise BuildError(f"{story_id} is '{info['status'] or 'unmarked'}', not build-ready; approve it or pass --expedite")
+    if not expedite:
+        check = approvals.verify(root, story_id, "spec", path)
+        if not check.valid:
+            raise BuildError(
+                f"{story_id} has no valid signed approval ({check.reason}); a person must run "
+                f"'agtoosa spec approve {story_id} --by <you>' or pass --expedite"
+            )
     argv = shlex.split(test_command or "")
     if not argv:
         raise BuildError("a test command is required: a task is never done without a recorded result")

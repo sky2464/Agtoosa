@@ -1,0 +1,7 @@
+{
+  "tasks": [
+    {"target": "DEV-243", "query": "approval gates approve signed record identity", "expect": ["agtoosa/security/approvals.py"]},
+    {"target": "DEV-237", "query": "policy boundary contract paths tools network secrets", "expect": ["agtoosa/security/policy.py"]},
+    {"target": "DEV-228", "query": "build loop task test commit evidence", "expect": ["agtoosa/workflow/build_loop.py"]}
+  ]
+}

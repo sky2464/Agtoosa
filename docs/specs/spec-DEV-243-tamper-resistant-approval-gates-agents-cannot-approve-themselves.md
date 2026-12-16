@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-243  
 > **Wave:** 2 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done    
 > **Priority:** high  
 > **Tracker:** [sky2464/Agtoosa#107](https://github.com/sky2464/Agtoosa/issues/107) — Epic #84 — trust and safety  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ AtoBots found its owner-only rules rested on an environment variable and databas
 ## 4. Dependencies
 
 #55, #79, DEV-237.
+
+---
+
+## 5. Delivered
+
+See [threat-model-approvals.md](../threat-model-approvals.md). Tests: `tests/test_approvals.py`.

@@ -1,6 +1,8 @@
 """Context Compiler v2: High-signal, token-efficient graph prompt packs for AI coding agents."""
 
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
+from agtoosa.core import citations as cit
 from agtoosa.graph.store import GraphStore
 from agtoosa.graph.query import resolve_node, compute_impact
 
@@ -8,11 +10,24 @@ from agtoosa.graph.query import resolve_node, compute_impact
 class ContextCompiler:
     """Extracts bounded subgraphs and renders clean Markdown context packs for LLMs."""
 
-    def __init__(self, store: GraphStore):
+    def __init__(self, store: GraphStore, workspace_root: Optional[Path] = None):
         self.store = store
+        self.root = workspace_root or cit.workspace_root_for(store.db_path)
+        self._fingerprints: Dict[str, str] = {}
+        # Structured record of the last compile, read by `context explain` (DEV-255).
+        self.last_items: List[Dict[str, Any]] = []
+        self.last_excluded: List[Dict[str, Any]] = []
+
+    def _cite(self, node: Dict[str, Any], reason: str, score: Optional[float] = None) -> cit.Citation:
+        c = cit.cite(self.root, node, reason, self._fingerprints, score)
+        self.last_items.append({"id": node.get("id"), "name": node.get("name"), "node_type": node.get("node_type"),
+                                "citation": c.to_dict()})
+        return c
 
     def compile_context(self, target_id: str, radius: int = 2, hybrid: bool = False) -> Optional[str]:
         """Compile a bounded prompt pack for a target task, story, or symbol."""
+        self.last_items, self.last_excluded = [], []
+        self._fingerprints = self.store.get_fingerprints()
         target_node = resolve_node(self.store, target_id)
         if not target_node:
             return None
@@ -116,6 +131,7 @@ class ContextCompiler:
                                 return opt_res["selected"]
                         except Exception:
                             pass
+                    self._note_excluded(symbols[10:], "ranked below the top 10 hybrid matches")
                     return symbols[:10]
             except Exception:
                 pass
@@ -132,6 +148,9 @@ class ContextCompiler:
         try:
             matches = self.store.query_fts(query_terms, limit=20)
             symbols = [m for m in matches if m["node_type"] in ("function", "class")]
+            self._note_excluded([m for m in matches if m["node_type"] not in ("function", "class")],
+                                "not a function or class symbol")
+            self._note_excluded(symbols[10:], "ranked below the top 10 lexical matches")
             return symbols[:10]
         except Exception:
             # Fallback to batched individual queries if compound query syntax fails
@@ -143,6 +162,10 @@ class ContextCompiler:
                         seen_ids.add(m["id"])
                         symbols.append(m)
             return symbols[:10]
+
+    def _note_excluded(self, nodes: List[Dict[str, Any]], why: str) -> None:
+        for n in nodes:
+            self.last_excluded.append({"id": n.get("id"), "name": n.get("name"), "path": n.get("path"), "reason": why})
 
     def _render_lifecycle_pack(
         self,
@@ -156,13 +179,13 @@ class ContextCompiler:
         engine_label = " (Hybrid GraphRAG v2)" if hybrid else ""
         lines.append(f"# Agtoosa Context Pack{engine_label}: {root_node['name']}")
         lines.append(f"> **Target ID:** `{root_node['id']}`")
-        lines.append(f"> **Source Spec:** `{root_node['path']}`\n")
+        lines.append(f"> **Source Spec:** `{root_node['path']}` {self._cite(root_node, 'requested target').render()}\n")
 
         if criteria:
             lines.append("## Acceptance Criteria (EARS Requirements)")
             for c in criteria:
                 doc = f" — {c['docstring']}" if c.get("docstring") else ""
-                lines.append(f"- **{c['name']}**{doc}")
+                lines.append(f"- **{c['name']}**{doc} {self._cite(c, 'acceptance criterion of the target story').render()}")
             lines.append("")
 
         if tasks:
@@ -171,7 +194,7 @@ class ContextCompiler:
                 meta = t.get("metadata", {})
                 status = "✅ Completed" if meta.get("completed") else "🟨 Todo"
                 doc = f": {t['docstring']}" if t.get("docstring") else ""
-                lines.append(f"- [{status}] **{t['name']}**{doc}")
+                lines.append(f"- [{status}] **{t['name']}**{doc} {self._cite(t, 'task of the target story').render()}")
             lines.append("")
 
         if symbols:
@@ -183,7 +206,15 @@ class ContextCompiler:
                 score_badge = ""
                 if s.get("vector_score") is not None:
                     score_badge = f" [Cosine: {s['vector_score']:.3f}, Source: {s.get('match_source', 'hybrid')}]"
-                lines.append(f"- `{s['node_type'].upper()}` **{s['name']}** ({s['path']}{line_info}){score_badge}{doc}")
+                if s.get("rrf_score") is not None:
+                    reason = f"hybrid match via {s.get('match_source', 'hybrid')}, rrf={s['rrf_score']:.4f}"
+                    score = s["rrf_score"]
+                else:
+                    reason = "lexical match against story, criteria and task text"
+                    score = None
+                ref = self._cite(s, reason, score).render()
+                ref = self._cite(imp, "blast radius, hop %s via %s" % (imp["depth"], imp["relationship"])).render()
+                lines.append(f"- `{s['node_type'].upper()}` **{s['name']}** ({s['path']}{line_info}){score_badge} {ref}{doc}")
             lines.append("")
 
         # Architectural memory injection
@@ -214,7 +245,7 @@ class ContextCompiler:
     ) -> str:
         lines = []
         lines.append(f"# Symbol Context Pack: {target['name']}")
-        lines.append(f"> **Type:** `{target['node_type'].upper()}` | **Location:** `{target['path']}`")
+        lines.append(f"> **Type:** `{target['node_type'].upper()}` | **Location:** `{target['path']}` {self._cite(target, 'requested target').render()}")
         if target.get("docstring"):
             lines.append(f"> **Docstring:** {target['docstring']}\n")
 
@@ -224,14 +255,14 @@ class ContextCompiler:
                 node = item["node"]
                 score = item.get("vector_score", 0.0)
                 source = item.get("match_source", "hybrid")
-                lines.append(f"- `{node['node_type'].upper()}` **{node['name']}** ({node['path']}) [Similarity: {score:.3f} | {source}]")
+                lines.append(f"- `{node['node_type'].upper()}` **{node['name']}** ({node['path']}) [Similarity: {score:.3f} | {source}] {self._cite(node, f'semantically related, similarity {score:.3f}', score).render()}")
             lines.append("")
 
         if impact and impact.get("impacted"):
             lines.append(f"## Blast Radius ({impact['impacted_count']} upstream callers/dependents)")
             lines.append("Be careful not to break the following dependents when refactoring:")
             for imp in impact["impacted"][:10]:
-                lines.append(f"- [Hop {imp['depth']}] `{imp['node_type'].upper()}` **{imp['name']}** ({imp['path']}) via {imp['relationship']}")
+                lines.append(f"- [Hop {imp['depth']}] `{imp['node_type'].upper()}` **{imp['name']}** ({imp['path']}) via {imp['relationship']} {ref}")
             lines.append("")
 
         return "\n".join(lines)

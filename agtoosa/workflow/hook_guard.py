@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from agtoosa.core.security import SECRET_PATTERNS, is_safe_path, is_sensitive_filename
+from agtoosa.security import policy as policy_mod
 
 HOOK_COMMAND_PREFIX = "agtoosa hook"
 PRE_TOOL_COMMAND = f"{HOOK_COMMAND_PREFIX} pre-tool-use"
@@ -26,6 +27,11 @@ DANGEROUS_GIT = [
     (re.compile(r"\bgit\s+(checkout|restore)\s+(--\s+)?\.(\s|$)"), "dangerous_git_discard_all"),
     (re.compile(r"\bgit\s+(commit|push|merge|rebase)\b.*--no-verify\b"), "bypass_git_hooks"),
 ]
+# State an agent must never write: signed approvals, the signing key and the policy contract.
+PROTECTED_PARTS = ((".agtoosa", "approvals"), (".agtoosa", "policy.yml"), (".agtoosa", "policy.yaml"))
+PROTECTED_MENTION = re.compile(r"\.agtoosa/(approvals|policy\.ya?ml)|approval\.key")
+WRITE_VERB = re.compile(r"(>|\btee\b|\bcp\b|\bmv\b|\brm\b|\bsed\s+-\S*i|\bdd\b|\bpython\d*\b|\bperl\b|\bnode\b|\bruby\b|\bchmod\b|\btouch\b|\bln\b)")
+HUMAN_ONLY_CMD = re.compile(r"\bagtoosa\s+spec\s+approve\b")
 DANGEROUS_RM = re.compile(r"\brm\s+(-[a-zA-Z]*r[a-zA-Z]*f[a-zA-Z]*|-[a-zA-Z]*f[a-zA-Z]*r[a-zA-Z]*)\s+(/|~|\$HOME|\.)(\s|$|/\*)")
 
 
@@ -56,14 +62,46 @@ def evaluate(event: Dict[str, Any], workspace_root: Path) -> Decision:
     if not isinstance(tool_input, dict):
         return ALLOW
 
+    try:
+        pol = policy_mod.load(workspace_root)
+    except (policy_mod.PolicyError, OSError):
+        # A broken contract must not silently turn enforcement off for the risky tools.
+        return _deny("policy_invalid") if tool == "Bash" or tool in WRITE_TOOLS else ALLOW
+
     if tool == "Bash":
-        return _check_bash(str(tool_input.get("command", "")))
-    if tool in WRITE_TOOLS:
-        return _check_write(tool_input, workspace_root)
+        base = _check_bash(str(tool_input.get("command", "")))
+    elif tool in WRITE_TOOLS:
+        base = _check_write(tool_input, workspace_root, block_secrets=pol.block_secrets if pol else True)
+    else:
+        base = ALLOW
+    if not base.allow or pol is None:
+        return base
+    return _check_policy(pol, tool, tool_input, workspace_root)
+
+
+def _check_policy(pol: "policy_mod.Policy", tool: str, tool_input: Dict[str, Any], root: Path) -> Decision:
+    checks = [("tool", tool)]
+    if tool == "Bash":
+        checks.append(("command", str(tool_input.get("command", ""))))
+    elif tool in WRITE_TOOLS:
+        raw = tool_input.get("file_path") or tool_input.get("notebook_path")
+        if raw:
+            path = Path(str(raw))
+            checks.append(("path", str(path if path.is_absolute() else root / path)))
+    elif isinstance(tool_input.get("url"), str):
+        checks.append(("network", tool_input["url"]))
+    for kind, value in checks:
+        verdict = policy_mod.check(pol, kind, value, root)
+        if not verdict.allow:
+            return _deny(f"{verdict.reason}[{verdict.rule}]")
     return ALLOW
 
 
 def _check_bash(command: str) -> Decision:
+    if HUMAN_ONLY_CMD.search(command):
+        return _deny("approval_is_human_only")
+    if PROTECTED_MENTION.search(command) and WRITE_VERB.search(command):
+        return _deny("protected_state")
     for pattern, code in DANGEROUS_GIT:
         if pattern.search(command):
             return _deny(code)
@@ -72,7 +110,7 @@ def _check_bash(command: str) -> Decision:
     return ALLOW
 
 
-def _check_write(tool_input: Dict[str, Any], workspace_root: Path) -> Decision:
+def _check_write(tool_input: Dict[str, Any], workspace_root: Path, block_secrets: bool = True) -> Decision:
     raw_path = tool_input.get("file_path") or tool_input.get("notebook_path") or ""
     if raw_path:
         path = Path(str(raw_path))
@@ -86,6 +124,8 @@ def _check_write(tool_input: Dict[str, Any], workspace_root: Path) -> Decision:
             rel = path.resolve(strict=False).relative_to(workspace_root.resolve())
             if rel.parts and rel.parts[0] == ".git":
                 return _deny("git_internals")
+            if any(rel.parts[: len(p)] == p for p in PROTECTED_PARTS):
+                return _deny("protected_state")
         except ValueError:
             return _deny("path_outside_workspace")
 
@@ -97,7 +137,7 @@ def _check_write(tool_input: Dict[str, Any], workspace_root: Path) -> Decision:
     for edit in tool_input.get("edits") or []:
         if isinstance(edit, dict) and isinstance(edit.get("new_string"), str):
             chunks.append(edit["new_string"])
-    if any(_has_secret(c) for c in chunks):
+    if block_secrets and any(_has_secret(c) for c in chunks):
         return _deny("secret_in_content")
     return ALLOW
 
@@ -127,7 +167,7 @@ def install_claude_hooks(workspace_root: Path) -> bool:
     entries = hooks.setdefault("PreToolUse", [])
     entries[:] = [e for e in entries if not (isinstance(e, dict) and _is_ours(e))]
     entries.append({
-        "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit",
+        "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit|WebFetch|WebSearch",
         "hooks": [{"type": "command", "command": PRE_TOOL_COMMAND}],
     })
     path.parent.mkdir(parents=True, exist_ok=True)

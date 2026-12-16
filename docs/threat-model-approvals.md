@@ -1,0 +1,32 @@
+# Threat model: approval gates (DEV-243)
+
+An approval is a signed record in `.agtoosa/approvals/<story>.<phase>.json`. It binds the story, the
+phase, the SHA-256 of the approvable spec text, the approver and a timestamp, and is signed with an
+HMAC key kept in `~/.config/agtoosa/approval.key` (mode 0600, outside the workspace).
+
+## What is enforced
+
+| Attack | Result |
+|---|---|
+| Agent runs `agtoosa spec approve` | Refused: caller must be a person on an interactive TTY with no agent-host marker in the environment. The Claude Code hook also blocks the command with `approval_is_human_only`. |
+| Agent sets or unsets an environment variable | No effect for promotion. Variables can only mark a caller as an agent, never as a human. |
+| Agent writes an approval file by hand | Rejected on read (`bad_signature`); the hook blocks writes to `.agtoosa/approvals/` with `protected_state`. |
+| Agent edits `**Status:**` to `Build-ready` | `build` still demands a valid signed record (`no_approval`). |
+| Approval for spec v1 reused for v2 | Rejected (`content_changed`). Goal, criteria, task wording and amendments are covered by the hash; status, the approval log, evidence and task ticks are not. |
+| Record copied to another story or phase | Rejected (`bad_signature`, the story and phase are signed). |
+| Agent edits `.agtoosa/policy.yml` | Blocked by the hook (`protected_state`). |
+
+## Remaining bypasses (not claimed as covered)
+
+1. **Same OS user.** A process running as the user can read `approval.key` and sign its own record,
+   or run the CLI under a pseudo-terminal (`script`, `pty`) and clear agent markers. The hook blocks
+   the obvious shell routes, but a hook is only a guard on one host (see `docs/policy.md`).
+2. **Hosts without hooks.** Only Claude Code `PreToolUse` is wired today. Elsewhere the identity
+   check on the CLI is the only barrier.
+3. **Key is per user.** Records are verifiable only on the machine that holds the key. CI and teammates
+   cannot verify them; shared verification needs asymmetric signatures (follow-up).
+4. **`--expedite`.** A deliberate, visible override of the approval check on `build`. It is not an
+   approval and is not recorded as one.
+5. **Compromised terminal or human.** Out of scope.
+6. **The identity check runs inside the process it protects.** Someone who patches the installed package
+   can skip it.
