@@ -45,13 +45,12 @@ Source of truth for **what to build next**. `agtoosa next` (DEV-225) reads this 
 
 Delivered and closed on 2026-12-16: DEV-220 (#76), DEV-200 (#55), DEV-201 (#56), DEV-225 (#89), DEV-226 (#90), DEV-227 (#91), DEV-228 (#92). Merged in PRs #121 to #127.
 
-Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DEV-255 (#119), DEV-217 (#73), DEV-232, DEV-244, DEV-245, DEV-230, DEV-231, DEV-229, DEV-233, DEV-242, DEV-241, DEV-253, DEV-206, DEV-207, DEV-208, DEV-213, DEV-215. Remaining rows keep their original numbers.
+Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DEV-255 (#119), DEV-217 (#73), DEV-232, DEV-244, DEV-245, DEV-230, DEV-231, DEV-229, DEV-233, DEV-242, DEV-241, DEV-253, DEV-206, DEV-207, DEV-208, DEV-213, DEV-215, DEV-214. Remaining rows keep their original numbers.
 
 ### Wave 2 — finish the lifecycle, trust gates and core guards
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
-| 20 | DEV-214 | Deterministic skill routing with priorities, fallback and catalog governance | [#70](https://github.com/sky2464/Agtoosa/issues/70) | tracker only (spec authored when picked) |
 | 21 | DEV-184 | Right-Sized Testing — Tests Only When Needed or Asked | [#41](https://github.com/sky2464/Agtoosa/issues/41) | tracker only (spec authored when picked) |
 | 22 | DEV-185 | Protect Framework Files — Maintenance Mode | [#42](https://github.com/sky2464/Agtoosa/issues/42) | tracker only (spec authored when picked) |
 | 23 | DEV-190 | Safe Tool Use, Secrets Scan & Undo for File-Writing Commands | [#47](https://github.com/sky2464/Agtoosa/issues/47) | tracker only (spec authored when picked) |

@@ -1,0 +1,73 @@
+import json
+
+import pytest
+
+from agtoosa.cli.main import main
+from agtoosa.workflow import skill_router as sk
+
+
+def cfg(tmp_path, text):
+    (tmp_path / ".agtoosa").mkdir(exist_ok=True)
+    (tmp_path / ".agtoosa/skills.yml").write_text(text)
+
+
+def test_same_input_always_routes_the_same(tmp_path):
+    text = "please refactor and rename this, then review it"
+    results = {json.dumps(sk.route(tmp_path, text), sort_keys=True) for _ in range(5)}
+    assert len(results) == 1
+    assert sk.route(tmp_path, text)["skill"] == "agtoosa-refactor"  # two triggers beat one at equal priority
+
+
+def test_priority_beats_trigger_count(tmp_path):
+    cfg(tmp_path, "skills:\n  agtoosa-explore:\n    priority: 99\n    triggers: [review]\n")
+    assert sk.route(tmp_path, "review refactor rename")["skill"] == "agtoosa-explore"
+
+
+def test_no_match_uses_fallback_and_says_so(tmp_path):
+    res = sk.route(tmp_path, "hello there")
+    assert res["via"] == "fallback" and res["skill"] == "agtoosa-explore" and res["candidates"] == []
+
+
+def test_custom_default_fallback(tmp_path):
+    cfg(tmp_path, "default_fallback: agtoosa-review\n")
+    assert sk.route(tmp_path, "zzz")["skill"] == "agtoosa-review"
+
+
+def test_whole_word_match_only(tmp_path):
+    assert sk.route(tmp_path, "the specification")["via"] == "fallback"  # 'spec' is not inside 'specification' as a word
+
+
+def test_deprecated_skill_redirects(tmp_path):
+    cfg(tmp_path, "skills:\n  agtoosa-review:\n    status: deprecated\n    replaced_by: agtoosa-spec\n")
+    res = sk.route(tmp_path, "review this")
+    assert res["skill"] == "agtoosa-spec" and res["via"] == "replacement" and "deprecated" in res["note"]
+
+
+def test_deprecated_without_replacement_falls_back(tmp_path):
+    cfg(tmp_path, "skills:\n  agtoosa-review:\n    status: deprecated\n")
+    assert sk.route(tmp_path, "review this")["via"] == "fallback"
+    assert any("deprecated without" in p["message"] for p in sk.check(tmp_path))
+
+
+def test_builtin_catalog_is_consistent():
+    assert not [p for p in sk.check(None) if p["level"] == "error"]
+
+
+def test_governance_catches_bad_fallback_cycle_and_ties(tmp_path):
+    cfg(tmp_path, "skills:\n  a1:\n    priority: 5\n    triggers: [x]\n    fallback: a2\n  a2:\n    priority: 5\n    triggers: [x]\n    fallback: a1\n"
+                  "  a3:\n    priority: 1\n    triggers: [y]\n    fallback: nope\n")
+    msgs = " | ".join(p["message"] for p in sk.check(tmp_path))
+    assert "fallback cycle" in msgs and "'nope' is not in the catalog" in msgs and "share trigger" in msgs
+
+
+def test_unknown_keys_rejected(tmp_path):
+    cfg(tmp_path, "skills:\n  foo:\n    bogus: 1\n")
+    with pytest.raises(sk.RouterError):
+        sk.load_catalog(tmp_path)
+
+
+def test_cli_route_and_check(tmp_path, capsys):
+    assert main(["--workspace", str(tmp_path), "skill", "route", "draw", "an", "architecture", "diagram", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["skill"] == "agtoosa-architecture"
+    cfg(tmp_path, "skills:\n  a3:\n    priority: 1\n    triggers: [y]\n    fallback: nope\n")
+    assert main(["--workspace", str(tmp_path), "skill", "check"]) == 1
