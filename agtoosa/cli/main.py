@@ -361,8 +361,40 @@ def main(argv=None) -> int:
 
     # agtoosa status (alias for agtoosa graph status)
     top_status_p = subparsers.add_parser("status", help="Display knowledge graph status and health metrics (alias for 'agtoosa graph status'); 'status readiness' audits project gates")
-    top_status_p.add_argument("section", nargs="?", choices=["readiness"], help="readiness: audit context files, epic, specs, guardrails and graph")
+    top_status_p.add_argument("section", nargs="?", choices=["readiness", "plan", "git"], help="readiness: audit gates; plan: plan health score; git: story activity from git")
     top_status_p.add_argument("--json", action="store_true", help="Output as JSON")
+    top_status_p.add_argument("--html", type=str, help="With 'plan': write an offline HTML dashboard to this file")
+
+    adapters_p = subparsers.add_parser("adapters", help="Platform adapters and their earned compatibility tiers")
+    ad_sub = adapters_p.add_subparsers(dest="adapters_action", required=True)
+    ad_sub.add_parser("list", help="List supported platforms")
+    ad_i = ad_sub.add_parser("install", help="Install the rules into platform files")
+    ad_i.add_argument("platform", nargs="*")
+    ad_v = ad_sub.add_parser("verify", help="Run install/render/scenario checks")
+    ad_v.add_argument("platform", nargs="*")
+    ad_m = ad_sub.add_parser("matrix", help="Show the compatibility matrix")
+    ad_m.add_argument("--write", action="store_true", help="Write docs/adapter-matrix.json and docs/adapters.md")
+    ad_r = ad_sub.add_parser("record", help="Record a live scenario result with evidence")
+    ad_r.add_argument("platform_id")
+    ad_r.add_argument("scenario")
+    ad_r.add_argument("result", choices=["pass", "fail"])
+    ad_r.add_argument("--evidence", required=True)
+    adapters_p.add_argument("--json", action="store_true", help="Output as JSON")
+
+    migrate_p = subparsers.add_parser("migrate", help="Migrate legacy AgToosa layouts (reversible)")
+    mg_sub = migrate_p.add_subparsers(dest="migrate_action", required=True)
+    mg_l = mg_sub.add_parser("legacy", help="Plan (default) or apply a legacy migration")
+    mg_l.add_argument("--apply", action="store_true")
+    mg_r = mg_sub.add_parser("revert", help="Undo a migration")
+    mg_r.add_argument("id")
+    mg_r.add_argument("--force", action="store_true", help="Restore even if migrated files were edited")
+    mg_sub.add_parser("list", help="List recorded migrations")
+    migrate_p.add_argument("--json", action="store_true", help="Output as JSON")
+
+    doctor_p = subparsers.add_parser("doctor", help="Diagnose the install and project state with fixes")
+    doctor_p.add_argument("--json", action="store_true", help="Output as JSON (schema in docs/doctor.md)")
+    doctor_p.add_argument("--strict", action="store_true", help="Exit 1 on warnings too")
+    doctor_p.add_argument("--migrate", action="store_true", help="Upgrade old state in place first")
 
     # agtoosa init / goal (DEV-226)
     init_p = subparsers.add_parser("init", help="Create project context files and a Master-Plan charter (never overwrites)")
@@ -893,7 +925,19 @@ def main(argv=None) -> int:
     elif args.command == "goal":
         from agtoosa.cli.intake_cmd import cmd_goal
         return cmd_goal(args, workspace_root)
+    elif args.command == "adapters":
+        from agtoosa.cli.platform_cmds import cmd_adapters
+        return cmd_adapters(args, workspace_root)
+    elif args.command == "migrate":
+        from agtoosa.cli.platform_cmds import cmd_migrate
+        return cmd_migrate(args, workspace_root)
+    elif args.command == "doctor":
+        from agtoosa.cli.platform_cmds import cmd_doctor
+        return cmd_doctor(args, workspace_root)
     elif args.command == "status":
+        if getattr(args, "section", None) in ("plan", "git"):
+            from agtoosa.cli.platform_cmds import cmd_status_plan
+            return cmd_status_plan(args, workspace_root)
         if getattr(args, "section", None) == "readiness":
             from agtoosa.cli.intake_cmd import cmd_readiness
             return cmd_readiness(args, workspace_root)

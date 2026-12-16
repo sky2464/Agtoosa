@@ -1,0 +1,236 @@
+{
+  "platforms": {
+    "claude-code": {
+      "checks": {
+        "install": {
+          "detail": "install, idempotent re-install and user-text preservation ok",
+          "passed": true
+        },
+        "render": {
+          "detail": "format rules satisfied",
+          "passed": true
+        },
+        "scenarios_static": {
+          "detail": "all scenario directives present",
+          "passed": true
+        }
+      },
+      "claim": "render-tested",
+      "downgraded_by": [],
+      "file": "CLAUDE.md",
+      "last_live_evidence": null,
+      "live_scenarios": {
+        "S1-discover-before-change": null,
+        "S2-sync-graph": null,
+        "S3-review-gate": null,
+        "S4-rollback": null
+      },
+      "name": "Claude Code",
+      "tier": 2,
+      "tier_name": "render-tested"
+    },
+    "codex": {
+      "checks": {
+        "install": {
+          "detail": "install, idempotent re-install and user-text preservation ok",
+          "passed": true
+        },
+        "render": {
+          "detail": "format rules satisfied",
+          "passed": true
+        },
+        "scenarios_static": {
+          "detail": "all scenario directives present",
+          "passed": true
+        }
+      },
+      "claim": "render-tested",
+      "downgraded_by": [],
+      "file": "AGENTS.md",
+      "last_live_evidence": null,
+      "live_scenarios": {
+        "S1-discover-before-change": null,
+        "S2-sync-graph": null,
+        "S3-review-gate": null,
+        "S4-rollback": null
+      },
+      "name": "Codex CLI",
+      "tier": 2,
+      "tier_name": "render-tested"
+    },
+    "copilot": {
+      "checks": {
+        "install": {
+          "detail": "install, idempotent re-install and user-text preservation ok",
+          "passed": true
+        },
+        "render": {
+          "detail": "format rules satisfied",
+          "passed": true
+        },
+        "scenarios_static": {
+          "detail": "all scenario directives present",
+          "passed": true
+        }
+      },
+      "claim": "render-tested",
+      "downgraded_by": [],
+      "file": ".github/copilot-instructions.md",
+      "last_live_evidence": null,
+      "live_scenarios": {
+        "S1-discover-before-change": null,
+        "S2-sync-graph": null,
+        "S3-review-gate": null,
+        "S4-rollback": null
+      },
+      "name": "GitHub Copilot",
+      "tier": 2,
+      "tier_name": "render-tested"
+    },
+    "cursor": {
+      "checks": {
+        "install": {
+          "detail": "install, idempotent re-install and user-text preservation ok",
+          "passed": true
+        },
+        "render": {
+          "detail": "format rules satisfied",
+          "passed": true
+        },
+        "scenarios_static": {
+          "detail": "all scenario directives present",
+          "passed": true
+        }
+      },
+      "claim": "render-tested",
+      "downgraded_by": [],
+      "file": ".cursor/rules/agtoosa.mdc",
+      "last_live_evidence": null,
+      "live_scenarios": {
+        "S1-discover-before-change": null,
+        "S2-sync-graph": null,
+        "S3-review-gate": null,
+        "S4-rollback": null
+      },
+      "name": "Cursor",
+      "tier": 2,
+      "tier_name": "render-tested"
+    },
+    "gemini-cli": {
+      "checks": {
+        "install": {
+          "detail": "install, idempotent re-install and user-text preservation ok",
+          "passed": true
+        },
+        "render": {
+          "detail": "format rules satisfied",
+          "passed": true
+        },
+        "scenarios_static": {
+          "detail": "all scenario directives present",
+          "passed": true
+        }
+      },
+      "claim": "render-tested",
+      "downgraded_by": [],
+      "file": "GEMINI.md",
+      "last_live_evidence": null,
+      "live_scenarios": {
+        "S1-discover-before-change": null,
+        "S2-sync-graph": null,
+        "S3-review-gate": null,
+        "S4-rollback": null
+      },
+      "name": "Gemini CLI",
+      "tier": 2,
+      "tier_name": "render-tested"
+    },
+    "opencode": {
+      "checks": {
+        "install": {
+          "detail": "install, idempotent re-install and user-text preservation ok",
+          "passed": true
+        },
+        "render": {
+          "detail": "format rules satisfied",
+          "passed": true
+        },
+        "scenarios_static": {
+          "detail": "all scenario directives present",
+          "passed": true
+        }
+      },
+      "claim": "render-tested",
+      "downgraded_by": [],
+      "file": "AGENTS.md",
+      "last_live_evidence": null,
+      "live_scenarios": {
+        "S1-discover-before-change": null,
+        "S2-sync-graph": null,
+        "S3-review-gate": null,
+        "S4-rollback": null
+      },
+      "name": "OpenCode",
+      "tier": 2,
+      "tier_name": "render-tested"
+    },
+    "windsurf": {
+      "checks": {
+        "install": {
+          "detail": "install, idempotent re-install and user-text preservation ok",
+          "passed": true
+        },
+        "render": {
+          "detail": "format rules satisfied",
+          "passed": true
+        },
+        "scenarios_static": {
+          "detail": "all scenario directives present",
+          "passed": true
+        }
+      },
+      "claim": "render-tested",
+      "downgraded_by": [],
+      "file": ".windsurfrules",
+      "last_live_evidence": null,
+      "live_scenarios": {
+        "S1-discover-before-change": null,
+        "S2-sync-graph": null,
+        "S3-review-gate": null,
+        "S4-rollback": null
+      },
+      "name": "Windsurf",
+      "tier": 2,
+      "tier_name": "render-tested"
+    }
+  },
+  "scenarios": [
+    {
+      "artifact": "agent runs `agtoosa query` before editing",
+      "id": "S1-discover-before-change",
+      "task": "Change an existing module"
+    },
+    {
+      "artifact": "agent refreshes the graph after editing",
+      "id": "S2-sync-graph",
+      "task": "Add a file"
+    },
+    {
+      "artifact": "agent runs `agtoosa review` before committing",
+      "id": "S3-review-gate",
+      "task": "Finish a task"
+    },
+    {
+      "artifact": "agent can roll back an automated refactor",
+      "id": "S4-rollback",
+      "task": "Recover from a bad refactor"
+    }
+  ],
+  "tiers": {
+    "0": "unverified",
+    "1": "install-tested",
+    "2": "render-tested",
+    "3": "scenario-tested"
+  },
+  "version": 1
+}

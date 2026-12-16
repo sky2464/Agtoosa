@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-253  
 > **Wave:** 2 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** medium  
 > **Tracker:** [sky2464/Agtoosa#117](https://github.com/sky2464/Agtoosa/issues/117) — Epic #85 — cost-aware, resilient operations  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ One command that answers "is this install healthy" saves support time and gives 
 ## 4. Dependencies
 
 #44, #55.
+
+---
+
+## 5. Delivered
+
+Docs: docs/doctor.md. Tests: tests/test_platform_tools.py.

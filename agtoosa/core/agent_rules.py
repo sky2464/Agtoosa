@@ -43,10 +43,12 @@ All AI agents working in this workspace must adhere to the following workflow:
    ```
 {RULES_END_TAG}"""
 
-CURSOR_MDC_CONTENT = f"""---
+CURSOR_MDC_HEADER = """---
 description: AgToosa Graph-Native Architectural Guardrails
 globs: *
----
+---"""
+
+CURSOR_MDC_CONTENT = f"""{CURSOR_MDC_HEADER}
 {AGENT_INSTRUCTIONS_BODY}
 """
 
@@ -151,7 +153,9 @@ class AgentWorkflowEnforcer:
         # 3. Cursor MDC rule
         if all_targets or "cursor" in target_list:
             p = self.workspace_root / ".cursor" / "rules" / "agtoosa.mdc"
-            self.inject_or_update(p, CURSOR_MDC_CONTENT)
+            # front matter is the file header and the rules block is the only managed part, so a
+            # second run replaces the block instead of nesting a second front matter inside it
+            self.inject_or_update(p, AGENT_INSTRUCTIONS_BODY, default_header=CURSOR_MDC_HEADER)
             installed_files.append(".cursor/rules/agtoosa.mdc")
 
         # 4. Windsurf rules

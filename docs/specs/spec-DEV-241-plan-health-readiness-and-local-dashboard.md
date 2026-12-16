@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-241  
 > **Wave:** 2 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** medium  
 > **Tracker:** [sky2464/Agtoosa#105](https://github.com/sky2464/Agtoosa/issues/105) — Epic #82 — port the legacy workflow pack  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ Users want one answer to "how healthy is this plan": parsing, orphan detection, 
 ## 4. Dependencies
 
 DEV-226, #46.
+
+---
+
+## 5. Delivered
+
+Docs: docs/plan-health.md. Tests: tests/test_platform_tools.py.

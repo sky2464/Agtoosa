@@ -1,0 +1,7 @@
+# Plan health and dashboard
+
+`agtoosa status plan [--json] [--html FILE]` scores the Master-Plan from independent factors: plan has story rows, spec links
+resolve, no orphan specs, rows have specs, plan matches spec status, in-progress freshness (git), evidence proven.
+A factor that cannot be measured is **unknown**; it is shown as unknown and excluded from the score, never counted as healthy.
+Each problem lists a fix. `agtoosa status git` summarises story activity from commit subjects.
+`--html` writes a single offline file (inline CSS, no scripts, no network) built only from local files.
