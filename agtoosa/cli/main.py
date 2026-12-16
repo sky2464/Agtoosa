@@ -494,6 +494,11 @@ def main(argv=None) -> int:
     skill_inst_p.add_argument("--json", action="store_true", help="Output installation summary as JSON")
     skill_list_p = skill_sub.add_parser("list", help="List workflow skills and their up-front context cost")
     skill_list_p.add_argument("--json", action="store_true", help="Output as JSON")
+    skill_route_p = skill_sub.add_parser("route", help="Pick the skill for a request deterministically (explains every candidate)")
+    skill_route_p.add_argument("request", nargs="+", help="The request text")
+    skill_route_p.add_argument("--json", action="store_true", help="Output as JSON")
+    skill_check_p = skill_sub.add_parser("check", help="Validate the skill catalog: priorities, fallbacks, deprecations")
+    skill_check_p.add_argument("--json", action="store_true", help="Output as JSON")
 
 
     # agtoosa agent-init ... (DEV-058)
@@ -998,6 +1003,9 @@ def main(argv=None) -> int:
         if args.skill_action == "install":
             from agtoosa.cli.graph_cmd import cmd_skill_install
             return cmd_skill_install(args, workspace_root)
+        if args.skill_action in ("route", "check"):
+            from agtoosa.cli.hygiene_cmds import cmd_skill_route
+            return cmd_skill_route(args, workspace_root)
         if args.skill_action == "list":
             from agtoosa.cli.graph_cmd import cmd_skill_list
             return cmd_skill_list(args, workspace_root)

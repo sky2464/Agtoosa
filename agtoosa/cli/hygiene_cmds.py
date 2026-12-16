@@ -1,3 +1,4 @@
+import json
 """``deps``, ``structure`` and ``compliance`` commands (DEV-206, DEV-207, DEV-208)."""
 
 from pathlib import Path
@@ -8,6 +9,7 @@ from agtoosa.core.findings import RunResult, Unexamined
 from agtoosa.workflow import compliance as cp
 from agtoosa.workflow import constitution as cn
 from agtoosa.workflow import deps as dp
+from agtoosa.workflow import skill_router as sk
 from agtoosa.workflow import structure_rules as sr
 
 DEPS_RULES = {"AGT-DEPS-VULN": "Dependency has a known advisory", "AGT-DEPS-STALE": "Dependency is behind the latest major version",
@@ -85,3 +87,25 @@ def cmd_constitution(args: Any, root: Path) -> int:
     if args.out_format == "text":
         args.out_format = "markdown"
     return out.emit(args, result)
+
+
+def cmd_skill_route(args: Any, root: Path) -> int:
+    try:
+        if args.skill_action == "check":
+            problems = sk.check(root)
+            if args.json:
+                print(json.dumps({"problems": problems}, indent=2))
+            else:
+                print("\n".join(f"{'❌' if p['level'] == 'error' else '⚠️ '} {p['message']}" for p in problems) or "✅ Skill catalog is consistent")
+            return 1 if any(p["level"] == "error" for p in problems) else 0
+        res = sk.route(root, " ".join(args.request))
+    except sk.RouterError as exc:
+        print(f"❌ {exc}")
+        return 1
+    if args.json:
+        print(json.dumps(res, indent=2))
+    else:
+        print(f"➡️  {res['skill']} ({res['via']}). {res['why']}" + (f"\n   {res['note']}" if res["note"] else ""))
+        for c in res["candidates"]:
+            print(f"   - {c['skill']} priority {c['priority']} matched {', '.join(c['matched'])}")
+    return 0

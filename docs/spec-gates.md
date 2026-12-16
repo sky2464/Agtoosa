@@ -13,3 +13,19 @@ Master-Plan. Error-level violations block `spec approve`; principles with no che
 
 Must-fix items exit 1 and block `spec approve`. These are text checks; they cannot judge whether a criterion is *right*, only whether it is
 checkable, consistent and complete on the page.
+
+## Skill routing (`agtoosa skill route|check`)
+`skill route "<request>"` picks a workflow skill deterministically: highest priority, then most distinct trigger phrases matched,
+then longest trigger, then name. It prints every candidate. No match uses the fallback (default `agtoosa-explore`, or
+`default_fallback` in `.agtoosa/skills.yml`) and says so. Deprecated skills redirect to `replaced_by`. Triggers match whole words only.
+`skill check` validates the catalog. Project routes live in `.agtoosa/skills.yml`:
+
+```yaml
+default_fallback: agtoosa-explore
+skills:
+  my-skill:
+    priority: 30
+    triggers: [release notes, changelog]
+    description: Draft release notes
+```
+Routing is keyword-based; it does not understand intent beyond the trigger phrases you configure.
