@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-233  
 > **Wave:** 2 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** high  
 > **Tracker:** [sky2464/Agtoosa#97](https://github.com/sky2464/Agtoosa/issues/97) — Epic #82 — port the legacy workflow pack  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ Claiming support for a tool is cheap; proving it is not. The legacy repo defined
 ## 4. Dependencies
 
 #49 same behaviour across tools, #80 detect installed CLIs, #55.
+
+---
+
+## 5. Delivered
+
+Docs: docs/adapters.md. Tests: tests/test_platform_tools.py.

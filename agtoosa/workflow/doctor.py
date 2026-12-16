@@ -1,0 +1,206 @@
+"""``agtoosa doctor`` (DEV-253): one health check for install, hooks, graph, adapters and state.
+
+Statuses: ``ok``, ``info`` (nothing wrong, a suggestion), ``warn`` (works but degraded) and ``fail``
+(broken). A check that fails or warns always carries a ``fix``. The JSON shape is documented in
+docs/doctor.md. Doctor never changes anything; ``migrate_state`` is a separate, explicit step that
+refuses to touch state written by a newer AgToosa.
+"""
+
+import os
+import shutil
+import sys
+import time
+from pathlib import Path
+from typing import Any, Callable, Dict, List
+
+from agtoosa import __version__
+from agtoosa.core import agent_rules as ar
+from agtoosa.graph.store import GraphStore
+from agtoosa.parser.scanner import scan_workspace
+from agtoosa.security import policy as pol
+from agtoosa.workflow import adapters, hook_guard
+
+SCHEMA = 1
+GUARD_STALE_SECONDS = 24 * 3600
+
+
+def _c(cid: str, status: str, message: str, fix: str = "") -> Dict[str, str]:
+    return {"id": cid, "status": status, "message": message, "fix": fix}
+
+
+def check_python(root: Path) -> Dict[str, str]:
+    v = sys.version_info
+    if v < (3, 11):
+        return _c("python", "fail", f"Python {v.major}.{v.minor} is too old", "install Python 3.11 or newer")
+    return _c("python", "ok", f"Python {v.major}.{v.minor}.{v.micro}")
+
+
+def check_install(root: Path) -> Dict[str, str]:
+    found = []
+    for directory in os.environ.get("PATH", "").split(os.pathsep):
+        candidate = Path(directory) / "agtoosa"
+        if directory and candidate.is_file() and os.access(candidate, os.X_OK):
+            real = str(candidate.resolve())
+            if real not in found:
+                found.append(real)
+    if len(found) > 1:
+        return _c("install", "warn", f"{len(found)} different `agtoosa` executables on PATH: {', '.join(found)}",
+                  "remove all but one so every shell and hook runs the same version")
+    if not found:
+        return _c("install", "info", f"version {__version__}; no `agtoosa` executable on PATH (running as a module)",
+                  "install it with `pip install .` so hooks can call `agtoosa`")
+    return _c("install", "ok", f"version {__version__} at {found[0]}")
+
+
+def check_hooks(root: Path) -> Dict[str, str]:
+    if hook_guard.claude_hooks_installed(root):
+        return _c("hooks", "ok", "Claude Code PreToolUse guard hook is installed")
+    return _c("hooks", "info", "Claude Code PreToolUse guard hook is not installed", "run `agtoosa hook install`")
+
+
+def check_git_hooks(root: Path) -> Dict[str, str]:
+    if not (root / ".git").exists():
+        return _c("git_hooks", "info", "not a git repository")
+    from agtoosa.watcher.hooks import get_git_hooks_status
+    status = get_git_hooks_status(root)
+    missing = [h for h, ok in status.items() if not ok]
+    if missing:
+        return _c("git_hooks", "info", f"git hooks not installed: {', '.join(missing)}", "run `agtoosa guard --install-hooks`")
+    return _c("git_hooks", "ok", "git hooks installed")
+
+
+def check_guard(root: Path) -> Dict[str, str]:
+    cache = root / ".agtoosa" / "guard_status.json"
+    if not cache.is_file():
+        return _c("guard", "ok", "no guard daemon cache (daemon not in use)")
+    age = time.time() - cache.stat().st_mtime
+    if age > GUARD_STALE_SECONDS:
+        return _c("guard", "info", f"guard status is {int(age // 3600)} hours old", "run `agtoosa guard` or restart `agtoosa guard --daemon`")
+    return _c("guard", "ok", "guard status is recent")
+
+
+def check_graph(root: Path) -> Dict[str, str]:
+    db = root / ".agtoosa" / "graph.db"
+    if not db.is_file():
+        return _c("graph", "warn", "no knowledge graph yet", "run `agtoosa graph build`")
+    store = GraphStore(db)
+    recorded = store.get_fingerprints()
+    import hashlib
+    current: Dict[str, str] = {}
+    for path in scan_workspace(root):
+        try:
+            current[str(path.relative_to(root))] = hashlib.sha256(path.read_bytes()).hexdigest()
+        except OSError:
+            continue
+    changed = [p for p, h in current.items() if recorded.get(p) != h]
+    gone = [p for p in recorded if p not in current]
+    if changed or gone:
+        return _c("graph", "warn", f"graph is stale: {len(changed)} new or changed and {len(gone)} removed file(s)", "run `agtoosa graph build`")
+    return _c("graph", "ok", f"graph is current ({len(recorded)} files)")
+
+
+def check_adapters(root: Path) -> Dict[str, str]:
+    broken, outdated, installed = [], [], 0
+    seen = set()
+    for pid, spec in adapters.PLATFORMS.items():
+        if spec["file"] in seen:
+            continue
+        seen.add(spec["file"])
+        path = root / spec["file"]
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if ar.RULES_START_TAG not in text and ar.RULES_END_TAG not in text:
+            continue
+        installed += 1
+        if text.count(ar.RULES_START_TAG) != 1 or text.count(ar.RULES_END_TAG) != 1 or text.index(ar.RULES_START_TAG) > text.index(ar.RULES_END_TAG):
+            broken.append(spec["file"])
+        elif ar.AGENT_INSTRUCTIONS_BODY not in text:
+            outdated.append(spec["file"])
+    if broken:
+        return _c("adapters", "fail", f"damaged AgToosa rules block in {', '.join(broken)}", "delete the block markers and run `agtoosa agent-init`")
+    if outdated:
+        return _c("adapters", "warn", f"outdated rules in {', '.join(outdated)}", "run `agtoosa agent-init` to refresh them")
+    if not installed:
+        return _c("adapters", "info", "no agent adapter files installed", "run `agtoosa agent-init`")
+    return _c("adapters", "ok", f"{installed} adapter file(s) current")
+
+
+def check_state(root: Path) -> Dict[str, str]:
+    problems, newer = [], []
+    db = root / ".agtoosa" / "graph.db"
+    if db.is_file():
+        try:
+            version = int(GraphStore(db).get_metadata("schema_version") or 0)
+            if version > GraphStore.SCHEMA_VERSION:
+                newer.append(f"graph schema {version} (this AgToosa supports {GraphStore.SCHEMA_VERSION})")
+        except Exception as exc:  # unreadable database
+            problems.append(f"graph.db unreadable ({type(exc).__name__})")
+    policy_file = root / pol.POLICY_FILE
+    if policy_file.is_file():
+        try:
+            version = pol.parse_yaml(policy_file.read_text(encoding="utf-8")).get("version", 0)
+            if isinstance(version, int) and version > pol.CURRENT_VERSION:
+                newer.append(f"policy version {version} (supports {pol.CURRENT_VERSION})")
+            else:
+                pol.load(root)
+        except pol.PolicyError as exc:
+            problems.append(f"policy.yml invalid: {exc}")
+    if newer:
+        return _c("state", "fail", "state was written by a newer AgToosa: " + "; ".join(newer), "upgrade AgToosa; do not run migrations on this state")
+    if problems:
+        return _c("state", "fail", "; ".join(problems), "fix or recreate the file named above")
+    return _c("state", "ok", "state files readable and at supported versions")
+
+
+def check_writable(root: Path) -> Dict[str, str]:
+    target = root / ".agtoosa"
+    try:
+        target.mkdir(exist_ok=True)
+        probe = target / ".doctor-probe"
+        probe.write_text("x")
+        probe.unlink()
+    except OSError as exc:
+        return _c("writable", "fail", f".agtoosa is not writable ({type(exc).__name__})", "fix the directory permissions")
+    return _c("writable", "ok", ".agtoosa is writable")
+
+
+def check_key(root: Path) -> Dict[str, str]:
+    from agtoosa.security import approvals
+    key = approvals._key_path()
+    if not key.is_file():
+        return _c("approval_key", "ok", "no approval signing key yet (created on the first approval)")
+    mode = key.stat().st_mode & 0o777
+    if mode & 0o077:
+        return _c("approval_key", "warn", f"approval key is readable by others (mode {oct(mode)})", f"run `chmod 600 {key}`")
+    return _c("approval_key", "ok", "approval key permissions are private")
+
+
+CHECKS: List[Callable[[Path], Dict[str, str]]] = [
+    check_python, check_install, check_hooks, check_git_hooks, check_guard, check_graph, check_adapters,
+    check_state, check_writable, check_key,
+]
+
+
+def run(root: Path) -> Dict[str, Any]:
+    results = [fn(root) for fn in CHECKS]
+    summary = {s: sum(1 for r in results if r["status"] == s) for s in ("ok", "info", "warn", "fail")}
+    return {"schema": SCHEMA, "agtoosa_version": __version__, "workspace": str(root), "checks": results,
+            "summary": summary, "healthy": summary["fail"] == 0}
+
+
+def migrate_state(root: Path) -> List[str]:
+    """Upgrade old state in place. Refuses when any state is from a newer version."""
+    state = check_state(root)
+    if state["status"] == "fail" and "newer AgToosa" in state["message"]:
+        raise ValueError("refusing to migrate: " + state["message"])
+    actions = []
+    policy_file = root / pol.POLICY_FILE
+    if policy_file.is_file():
+        data = pol.parse_yaml(policy_file.read_text(encoding="utf-8"))
+        migrated, steps = pol.migrate(data)
+        if steps:
+            policy_file.with_suffix(".yml.bak").write_text(policy_file.read_text(encoding="utf-8"), encoding="utf-8")
+            policy_file.write_text(pol.dump_yaml(migrated), encoding="utf-8")
+            actions.append(f"policy.yml migrated from version {steps[0]} to {pol.CURRENT_VERSION}")
+    return actions

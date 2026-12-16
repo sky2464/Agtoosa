@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-242  
 > **Wave:** 2 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** high  
 > **Tracker:** [sky2464/Agtoosa#106](https://github.com/sky2464/Agtoosa/issues/106) — Epic #82 — port the legacy workflow pack  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ Retiring the Bash generator requires that every project it scaffolded can move w
 ## 4. Dependencies
 
 DEV-226, DEV-233. Gate for archiving AgToosa-legacy.
+
+---
+
+## 5. Delivered
+
+Docs: docs/legacy-migration.md. Tests: tests/test_platform_tools.py.

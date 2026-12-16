@@ -1,0 +1,167 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from agtoosa.cli.main import main
+from agtoosa.core import agent_rules as ar
+from agtoosa.workflow import adapters as ad
+from agtoosa.workflow import doctor as dr
+from agtoosa.workflow import legacy_migrate as lm
+from agtoosa.workflow import plan_health as ph
+
+
+# ---- adapters (DEV-233) ----
+@pytest.mark.parametrize("pid", list(ad.PLATFORMS))
+def test_each_adapter_installs_renders_and_carries_scenarios(pid):
+    assert ad.check_install(pid)["passed"]
+    assert ad.check_render(pid)["passed"]
+    assert ad.check_scenarios_static(pid)["passed"]
+
+
+def test_cursor_second_install_does_not_nest_front_matter(tmp_path):
+    ar.install_all(tmp_path) if hasattr(ar, "install_all") else None
+    ad.install(tmp_path, ["cursor"])
+    ad.install(tmp_path, ["cursor"])
+    text = (tmp_path / ".cursor/rules/agtoosa.mdc").read_text()
+    assert text.count("---\n") == 2 and text.count(ar.RULES_START_TAG) == 1
+
+
+def test_matrix_tiers_and_live_downgrade(tmp_path):
+    m = ad.build_matrix(tmp_path)
+    assert all(p["tier"] == 2 for p in m["platforms"].values())  # static checks cannot reach tier 3
+    for s in ad.SCENARIOS:
+        ad.record_live(tmp_path, "codex", s["id"], True, "run-1")
+    assert ad.build_matrix(tmp_path)["platforms"]["codex"]["tier"] == 3
+    ad.record_live(tmp_path, "codex", "S2-sync-graph", False, "run-2 failed")
+    codex = ad.build_matrix(tmp_path)["platforms"]["codex"]
+    assert codex["tier"] == 2 and codex["downgraded_by"] == ["S2-sync-graph"]
+
+
+def test_record_requires_evidence(tmp_path):
+    with pytest.raises(ad.AdapterError):
+        ad.record_live(tmp_path, "codex", "S1-discover-before-change", True, "  ")
+
+
+def test_committed_matrix_is_current():
+    root = Path(__file__).resolve().parent.parent
+    committed = json.loads((root / "docs/adapter-matrix.json").read_text())
+    current = ad.build_matrix(root / "nonexistent-no-live")
+    assert {k: v["tier"] for k, v in committed["platforms"].items()} == {k: v["tier"] for k, v in current["platforms"].items()}
+
+
+# ---- legacy migration (DEV-242) ----
+def _tree(root):
+    return {str(p.relative_to(root)): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
+
+
+def _legacy(root):
+    (root / "Docs").mkdir()
+    (root / "Docs/AgToosa_Master_Plan.md").write_text("# plan\n| DEV-001 | x |\n")
+    (root / "Docs/AgToosa_Spec_DEV-001.md").write_text("# spec\n")
+    (root / "Docs/AgToosa_notes.md").write_text("notes\n")
+    (root / ".claude/commands").mkdir(parents=True)
+    (root / ".claude/commands/agtoosa-run.md").write_text("run\n")
+    (root / "CLAUDE.md").write_text("# mine\nkeep\n")
+
+
+def test_migrate_dry_run_then_apply_then_revert_is_byte_exact(tmp_path):
+    _legacy(tmp_path)
+    before_files = _tree(tmp_path)
+    before_dirs = {str(p.relative_to(tmp_path)) for p in tmp_path.rglob("*") if p.is_dir()}
+    assert lm.plan(tmp_path) and _tree(tmp_path) == before_files
+    res = lm.apply(tmp_path)
+    assert res["data_lost"] == []
+    assert (tmp_path / "docs/Master-Plan.md").is_file()
+    assert "keep" in (tmp_path / "CLAUDE.md").read_text()
+    lm.revert(tmp_path, res["id"])
+    assert _tree(tmp_path) == before_files
+    assert {str(p.relative_to(tmp_path)) for p in tmp_path.rglob("*") if p.is_dir()} == before_dirs
+
+
+def test_revert_refuses_when_migrated_files_edited(tmp_path):
+    _legacy(tmp_path)
+    res = lm.apply(tmp_path)
+    (tmp_path / "docs/Master-Plan.md").write_text("edited after migration\n")
+    with pytest.raises(lm.MigrateError):
+        lm.revert(tmp_path, res["id"])
+    lm.revert(tmp_path, res["id"], force=True)
+    assert (tmp_path / "Docs/AgToosa_Master_Plan.md").read_text().startswith("# plan")
+
+
+def test_migrate_refuses_non_legacy_tree(tmp_path):
+    with pytest.raises(lm.MigrateError):
+        lm.plan(tmp_path)
+
+
+# ---- plan health (DEV-241) ----
+def _plan(root, rows, specs):
+    (root / "docs/specs").mkdir(parents=True)
+    (root / "docs/Master-Plan.md").write_text("# Plan\n\n| ID | Title | Spec | Status |\n|---|---|---|---|\n" + rows)
+    for n in specs:
+        (root / f"docs/specs/spec-{n}-x.md").write_text(f"# {n}\n\nStatus: Draft\n")
+
+
+def test_expand_ids_handles_ranges_and_lists():
+    assert ph.expand_ids("DEV-052–DEV-055") == ["DEV-052", "DEV-053", "DEV-054", "DEV-055"]
+    assert ph.expand_ids("DEV-001, DEV-3") == ["DEV-001", "DEV-003"]
+
+
+def test_health_reports_orphans_with_fix_and_unknown_factors(tmp_path):
+    _plan(tmp_path, "| DEV-001 | a | [s](specs/spec-DEV-001-x.md) | Planned |\n", ["DEV-001", "DEV-009"])
+    rep = ph.health(tmp_path)
+    orphan = next(f for f in rep["factors"] if f["name"] == "no orphan specs")
+    assert orphan["value"] == 0.5 and "DEV-009" in orphan["items"][0]["item"] and "fix" in orphan["items"][0]
+    assert "evidence" in "".join(rep["unknown_factors"]).lower() or rep["unknown_factors"]
+    assert rep["score"] is not None
+
+
+def test_no_plan_gives_unknown_not_healthy(tmp_path):
+    rep = ph.health(tmp_path)
+    assert rep["score"] is None or rep["score"] < 100
+
+
+def test_dashboard_is_offline_and_self_contained(tmp_path):
+    _plan(tmp_path, "| DEV-001 | a | [s](specs/spec-DEV-001-x.md) | Planned |\n", ["DEV-001"])
+    page = ph.dashboard_html(ph.health(tmp_path), ph.git_summary(tmp_path))
+    assert "http://" not in page and "https://" not in page and "<script" not in page
+    assert "unknown" in page.lower()
+
+
+def test_cli_status_plan_writes_html(tmp_path, capsys):
+    _plan(tmp_path, "| DEV-001 | a | [s](specs/spec-DEV-001-x.md) | Planned |\n", ["DEV-001"])
+    out = tmp_path / "d.html"
+    assert main(["--workspace", str(tmp_path), "status", "plan", "--html", str(out)]) == 0
+    assert out.read_text().startswith("<!doctype html>")
+
+
+# ---- doctor (DEV-253) ----
+def test_doctor_json_schema_and_fix_hints(tmp_path):
+    rep = dr.run(tmp_path)
+    assert rep["schema"] == 1 and {"checks", "summary", "healthy", "agtoosa_version"} <= set(rep)
+    for c in rep["checks"]:
+        assert c["status"] in ("ok", "info", "warn", "fail") and {"id", "message", "fix"} <= set(c)
+        if c["status"] in ("warn", "fail"):
+            assert c["fix"]
+
+
+def test_doctor_flags_damaged_adapter_block(tmp_path):
+    ad.install(tmp_path, ["claude-code"])
+    p = tmp_path / "CLAUDE.md"
+    p.write_text(p.read_text().replace(ar.RULES_END_TAG, ""))
+    rep = dr.run(tmp_path)
+    adapters = next(c for c in rep["checks"] if c["id"] == "adapters")
+    assert adapters["status"] in ("warn", "fail") and adapters["fix"]
+
+
+def test_doctor_refuses_to_migrate_newer_state(tmp_path):
+    (tmp_path / ".agtoosa").mkdir()
+    (tmp_path / ".agtoosa/policy.yml").write_text("version: 999\n")
+    assert dr.run(tmp_path)["healthy"] is False
+    with pytest.raises(ValueError):
+        dr.migrate_state(tmp_path)
+
+
+def test_doctor_cli_json(tmp_path, capsys):
+    main(["--workspace", str(tmp_path), "doctor", "--json"])
+    assert json.loads(capsys.readouterr().out)["schema"] == 1
