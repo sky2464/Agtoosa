@@ -45,17 +45,14 @@ Source of truth for **what to build next**. `agtoosa next` (DEV-225) reads this 
 
 Delivered and closed on 2026-12-16: DEV-220 (#76), DEV-200 (#55), DEV-201 (#56), DEV-225 (#89), DEV-226 (#90), DEV-227 (#91), DEV-228 (#92). Merged in PRs #121 to #127.
 
-Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DEV-255 (#119), DEV-217 (#73), DEV-232, DEV-244, DEV-245. Remaining rows keep their original numbers.
+Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DEV-255 (#119), DEV-217 (#73), DEV-232, DEV-244, DEV-245, DEV-230, DEV-231, DEV-229. Remaining rows keep their original numbers.
 
 ### Wave 2 — finish the lifecycle, trust gates and core guards
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
-| 6 | DEV-230 | ship phase — release readiness, changelog, archive and retrospective | [#94](https://github.com/sky2464/Agtoosa/issues/94) | [spec](specs/spec-DEV-230-ship-phase-release-readiness-changelog-archive-and-retrospective.md) |
 | 7 | DEV-233 | platform adapters with compatibility tiers and behavioural conformance scenarios | [#97](https://github.com/sky2464/Agtoosa/issues/97) | [spec](specs/spec-DEV-233-platform-adapters-with-compatibility-tiers-and-behavioural-conformance.md) |
 | 8 | DEV-242 | legacy upgrade path — move projects scaffolded by AgToosa-legacy onto AgToosa | [#106](https://github.com/sky2464/Agtoosa/issues/106) | [spec](specs/spec-DEV-242-legacy-upgrade-path-move-projects-scaffolded-by-agtoosa.md) |
-| 9 | DEV-229 | `agtoosa debug` and `qa` — six-phase diagnosis loop and AC-mapped QA runs | [#93](https://github.com/sky2464/Agtoosa/issues/93) | [spec](specs/spec-DEV-229-agtoosa-debug-and-qa-six-phase-diagnosis-loop.md) |
-| 10 | DEV-231 | logical-unit revert — undo a story, phase or task, not a commit hash | [#95](https://github.com/sky2464/Agtoosa/issues/95) | [spec](specs/spec-DEV-231-logical-unit-revert-undo-a-story-phase-or.md) |
 | 11 | DEV-241 | plan health, readiness and local dashboard | [#105](https://github.com/sky2464/Agtoosa/issues/105) | [spec](specs/spec-DEV-241-plan-health-readiness-and-local-dashboard.md) |
 | 12 | DEV-253 | `agtoosa doctor` — one health check for install, hooks, graph, adapters and state | [#117](https://github.com/sky2464/Agtoosa/issues/117) | [spec](specs/spec-DEV-253-agtoosa-doctor-one-health-check-for-install-hooks.md) |
 | 15 | DEV-206 | Enforced dependency freshness and vulnerability check across registries | [#62](https://github.com/sky2464/Agtoosa/issues/62) | tracker only (spec authored when picked) |

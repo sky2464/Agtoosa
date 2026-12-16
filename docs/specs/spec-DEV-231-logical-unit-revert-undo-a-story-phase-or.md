@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-231  
 > **Wave:** 2 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** medium  
 > **Tracker:** [sky2464/Agtoosa#95](https://github.com/sky2464/Agtoosa/issues/95) — Epic #82 — port the legacy workflow pack  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ Agents work in logical units. Reverting should target a story, phase or task, re
 ## 4. Dependencies
 
 DEV-228 (tagged commits).
+
+---
+
+## 5. Delivered
+
+Docs: docs/workflow-commands.md. Tests: tests/test_phase_workflow.py.

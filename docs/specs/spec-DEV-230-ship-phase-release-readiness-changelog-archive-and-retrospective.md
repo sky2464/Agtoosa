@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-230  
 > **Wave:** 2 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** high  
 > **Tracker:** [sky2464/Agtoosa#94](https://github.com/sky2464/Agtoosa/issues/94) — Epic #82 — port the legacy workflow pack  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ Shipping is more than proof: readiness gates, changelog, archiving finished spec
 ## 4. Dependencies
 
 DEV-225, DEV-232.
+
+---
+
+## 5. Delivered
+
+Docs: docs/workflow-commands.md. Tests: tests/test_phase_workflow.py.

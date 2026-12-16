@@ -457,6 +457,48 @@ def main(argv=None) -> int:
     policy_check_p.add_argument("value")
     policy_check_p.add_argument("--json", action="store_true", help="Output as JSON")
 
+    # agtoosa revert / debug / qa (DEV-231, DEV-229)
+    revert_p = subparsers.add_parser("revert", help="Undo a story, phase or task by logical unit (dry-run unless --apply)")
+    revert_p.add_argument("unit", help="DEV-n, DEV-n:Task 1.2 or DEV-n:phase-1")
+    revert_p.add_argument("--apply", action="store_true", help="Create revert commits (never rewrites history)")
+    revert_p.add_argument("--json", action="store_true", help="Output as JSON")
+    debug_p = subparsers.add_parser("debug", help="Six-phase diagnosis loop with a recorded repro and regression test")
+    debug_sub = debug_p.add_subparsers(dest="debug_action", required=True)
+    d_start = debug_sub.add_parser("start", help="Open a debug session")
+    d_start.add_argument("name")
+    d_start.add_argument("--mode", choices=["quick", "deep"], default="quick", help="quick: phases 1-3; deep: all six plus instrumentation")
+    d_start.add_argument("--problem", type=str, default="", help="One-line problem statement")
+    d_phase = debug_sub.add_parser("phase", help="Complete a phase with notes")
+    d_phase.add_argument("name")
+    d_phase.add_argument("phase", type=int)
+    d_phase.add_argument("notes")
+    d_repro = debug_sub.add_parser("repro", help="Run and record the minimal repro (it must fail)")
+    d_repro.add_argument("name")
+    d_repro.add_argument("command")
+    d_link = debug_sub.add_parser("link-test", help="Link the regression test (path or path::test)")
+    d_link.add_argument("name")
+    d_link.add_argument("test_id")
+    d_inst = debug_sub.add_parser("instrument", help="Record instrumentation added (deep mode)")
+    d_inst.add_argument("name")
+    d_inst.add_argument("note")
+    d_stat = debug_sub.add_parser("status", help="Show what the session still needs")
+    d_stat.add_argument("name")
+    for sub_p in (d_start, d_phase, d_repro, d_link, d_inst, d_stat):
+        sub_p.add_argument("--json", action="store_true", help="Output as JSON")
+    qa_p = subparsers.add_parser("qa", help="AC-mapped QA: plan, run, select regression tests by blast radius")
+    qa_sub = qa_p.add_subparsers(dest="qa_action", required=True)
+    qa_plan = qa_sub.add_parser("plan", help="Map acceptance criteria to test ids")
+    qa_plan.add_argument("story")
+    qa_plan.add_argument("--map", action="append", metavar="AC-n=TEST", help="Map a criterion to a test id (repeatable)")
+    qa_plan.add_argument("--smoke", action="append", metavar="AC-n", help="Mark a criterion as part of the smoke set (repeatable)")
+    qa_run = qa_sub.add_parser("run", help="Run the mapped tests; report AC coverage; capture defects as tasks")
+    qa_run.add_argument("story")
+    qa_run.add_argument("--smoke", action="store_true", help="Only the smoke set")
+    qa_sel = qa_sub.add_parser("select", help="Pick regression tests in the blast radius of changed files")
+    qa_sel.add_argument("files", nargs="*", help="Changed files (default: git working tree)")
+    for sub_p in (qa_plan, qa_run, qa_sel):
+        sub_p.add_argument("--json", action="store_true", help="Output as JSON")
+
     # agtoosa verify ... (DEV-232)
     verify_p = subparsers.add_parser("verify", help="Run the numbered verifier gates: 1 plan, 2 drift, 3 evidence, 4 fingerprints, 5 release")
     verify_p.add_argument("gates", nargs="*", help="Gate names or numbers (default: all)")
@@ -619,6 +661,11 @@ def main(argv=None) -> int:
     # agtoosa ship [story]
     ship_parser = subparsers.add_parser("ship", help="Verify proof graph and ship story or full repository release gate")
     ship_parser.add_argument("story", nargs="?", default="all", help="Target Story ID to verify and ship or 'all' (default: all)")
+    ship_parser.add_argument("extra", nargs="?", default=None, help="With `ship retro`: the story id")
+    ship_parser.add_argument("--release", action="store_true", help="Ship phase: readiness, changelog entry, spec archive and plan update in one run")
+    ship_parser.add_argument("--readiness", action="store_true", help="Show release readiness for the story without shipping")
+    ship_parser.add_argument("--release-version", type=str, default=None, help="Changelog heading version (default: Unreleased)")
+    ship_parser.add_argument("--deploy", action="store_true", help="After --release, run .agtoosa/ship.yml deploy hook (person at a terminal, explicit confirmation)")
     ship_parser.add_argument("--json", action="store_true", help="Output ship verification as JSON")
     ship_parser.add_argument("--strict", action="store_true", help="Enforce strict zero-warning policy on shipping")
     ship_parser.add_argument("--require-evidence", action="store_true", help="Also require a test or evidence link ('verifies' or 'evidenced_by') on each story's criteria or tasks")
@@ -937,6 +984,18 @@ def main(argv=None) -> int:
             return 2
         from agtoosa.cli.lifecycle_cmd import cmd_lifecycle_spec
         return cmd_lifecycle_spec(args, workspace_root)
+    elif args.command == "revert":
+        from agtoosa.cli.phase_cmds import cmd_revert
+        return cmd_revert(args, workspace_root)
+    elif args.command == "debug":
+        from agtoosa.cli.phase_cmds import cmd_debug
+        return cmd_debug(args, workspace_root)
+    elif args.command == "qa":
+        from agtoosa.cli.phase_cmds import cmd_qa
+        return cmd_qa(args, workspace_root)
+    elif args.command == "ship" and (args.story == "retro" or args.release or args.readiness or args.deploy):
+        from agtoosa.cli import phase_cmds
+        return phase_cmds.cmd_ship_readiness(args, workspace_root) if args.readiness else phase_cmds.cmd_ship_phase(args, workspace_root)
     elif args.command == "ship":
         from agtoosa.cli.lifecycle_cmd import cmd_lifecycle_ship
         return cmd_lifecycle_ship(args, workspace_root)

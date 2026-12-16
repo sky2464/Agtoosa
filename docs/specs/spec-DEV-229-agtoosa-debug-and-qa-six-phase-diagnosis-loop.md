@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-229  
 > **Wave:** 2 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** medium  
 > **Tracker:** [sky2464/Agtoosa#93](https://github.com/sky2464/Agtoosa/issues/93) — Epic #82 — port the legacy workflow pack  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ Debugging goes faster with a fixed loop (build a feedback loop, reproduce, minim
 ## 4. Dependencies
 
 DEV-228.
+
+---
+
+## 5. Delivered
+
+Docs: docs/workflow-commands.md. Tests: tests/test_phase_workflow.py.

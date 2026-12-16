@@ -41,6 +41,9 @@ def _spec_path(root: Path, story: str) -> Path:
         raise EvidenceError("expected a story id like DEV-012")
     specs = root / "docs" / "specs"
     found = sorted(specs.glob(f"spec-{story}-*.md")) + sorted(specs.glob(f"spec-{story}.md"))
+    if not found:  # shipped specs move to the archive but stay provable
+        archived = root / "docs" / "archive" / "specs"
+        found = sorted(archived.glob(f"spec-{story}-*.md")) + sorted(archived.glob(f"spec-{story}.md"))
     if not found:
         raise EvidenceError(f"no spec found for {story} in docs/specs")
     return found[0]
