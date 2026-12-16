@@ -45,15 +45,12 @@ Source of truth for **what to build next**. `agtoosa next` (DEV-225) reads this 
 
 Delivered and closed on 2026-12-16: DEV-220 (#76), DEV-200 (#55), DEV-201 (#56), DEV-225 (#89), DEV-226 (#90), DEV-227 (#91), DEV-228 (#92). Merged in PRs #121 to #127.
 
-Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DEV-255 (#119), DEV-217 (#73), DEV-232, DEV-244, DEV-245, DEV-230, DEV-231, DEV-229, DEV-233, DEV-242, DEV-241, DEV-253. Remaining rows keep their original numbers.
+Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DEV-255 (#119), DEV-217 (#73), DEV-232, DEV-244, DEV-245, DEV-230, DEV-231, DEV-229, DEV-233, DEV-242, DEV-241, DEV-253, DEV-206, DEV-207, DEV-208. Remaining rows keep their original numbers.
 
 ### Wave 2 — finish the lifecycle, trust gates and core guards
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
-| 15 | DEV-206 | Enforced dependency freshness and vulnerability check across registries | [#62](https://github.com/sky2464/Agtoosa/issues/62) | tracker only (spec authored when picked) |
-| 16 | DEV-208 | Security validation at every stage with a compliance report | [#64](https://github.com/sky2464/Agtoosa/issues/64) | tracker only (spec authored when picked) |
-| 17 | DEV-207 | Configurable code-structure guardrails with enforcement levels | [#63](https://github.com/sky2464/Agtoosa/issues/63) | tracker only (spec authored when picked) |
 | 18 | DEV-213 | Project constitution checked by every spec and plan | [#69](https://github.com/sky2464/Agtoosa/issues/69) | tracker only (spec authored when picked) |
 | 19 | DEV-215 | Spec quality gates — clarify, requirements checklist and cross-artifact analysis | [#71](https://github.com/sky2464/Agtoosa/issues/71) | tracker only (spec authored when picked) |
 | 20 | DEV-214 | Deterministic skill routing with priorities, fallback and catalog governance | [#70](https://github.com/sky2464/Agtoosa/issues/70) | tracker only (spec authored when picked) |

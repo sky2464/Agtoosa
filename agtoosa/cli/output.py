@@ -21,6 +21,8 @@ def wants_machine_output(args: Any) -> bool:
 
 
 def tool_error(args: Any, tool: str, message: str) -> int:
+    if getattr(args, "out_format", "text") == "text":
+        args.out_format = "markdown"
     return emit(args, fd.RunResult(tool, error=message))
 
 
