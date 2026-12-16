@@ -7,7 +7,7 @@ from typing import Any, List
 
 from agtoosa.workflow import spec_authoring as sa
 
-ACTIONS = ("new", "quick", "approve", "amend", "verify")
+ACTIONS = ("new", "quick", "approve", "amend", "verify", "clarify", "checklist", "analyze")
 
 
 def _ask_many(question: str) -> List[str]:
@@ -43,6 +43,21 @@ def cmd_spec_authoring(args: Any, workspace_root: Path) -> int:
         elif action == "approve":
             result = sa.approve(workspace_root, subject, args.by or "")
             message = f"✅ {result['story']} approved and build-ready"
+        elif action in ("clarify", "checklist", "analyze"):
+            from agtoosa.workflow import spec_quality as sq
+            items = getattr(sq, action)(workspace_root, subject)
+            blocking = [i for i in items if i.get("severity") == "must-fix" or i.get("pass") is False and i.get("severity") == "must-fix"]
+            if args.json:
+                print(json.dumps({"story": subject, "action": action, "items": items, "blocking": len(blocking)}, indent=2))
+            else:
+                for i in items:
+                    mark = ("✅" if i["pass"] else "❌") if "pass" in i else "•"
+                    body = i.get("item") or i.get("issue")
+                    extra = i.get("ask") or i.get("fix") or ""
+                    print(f"{mark} [{i['severity']}] {i.get('where', '')} {body}" + (f" -> {extra}" if extra and not i.get("pass") else ""))
+                if not items:
+                    print(f"✅ {action}: nothing to report for {subject}")
+            return 1 if blocking else 0
         elif action == "verify":
             from agtoosa.security import approvals
             check = approvals.verify(workspace_root, subject, "spec", sa.find_spec(workspace_root, subject))
@@ -54,7 +69,7 @@ def cmd_spec_authoring(args: Any, workspace_root: Path) -> int:
         else:
             result = sa.amend(workspace_root, subject, args.note or "")
             message = f"✅ {result['story']} amended" + (" (needs re-approval)" if result["needs_reapproval"] else "")
-    except (sa.SpecError, FileExistsError) as exc:
+    except (sa.SpecError, FileExistsError, ValueError) as exc:
         print(json.dumps({"error": str(exc)}) if args.json else f"❌ {exc}")
         return 1
     print(json.dumps(result, indent=2) if args.json else message)

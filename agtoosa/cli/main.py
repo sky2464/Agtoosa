@@ -372,6 +372,13 @@ def main(argv=None) -> int:
     deps_p.add_argument("--strict", action="store_true", help="Treat warnings as blockers")
     add_format_args(deps_p)
 
+    const_p = subparsers.add_parser("constitution", help="Project constitution (docs/constitution.md) checked against every spec and plan")
+    const_p.add_argument("constitution_action", choices=["init", "check", "amend"])
+    const_p.add_argument("note", nargs="*", help="amend: what changed and why")
+    const_p.add_argument("--story", type=str, help="check: only this story's spec")
+    const_p.add_argument("--strict", action="store_true", help="Treat warnings as blockers")
+    add_format_args(const_p)
+
     structure_p = subparsers.add_parser("structure", help="Code-structure guardrails with enforcement levels (.agtoosa/structure.yml)")
     structure_p.add_argument("structure_action", choices=["init", "check"])
     structure_p.add_argument("--strict", action="store_true", help="Treat warnings as blockers")
@@ -697,7 +704,7 @@ def main(argv=None) -> int:
     version_parser.add_argument("--json", action="store_true", help="Output diagnostic information as JSON")
 
     # agtoosa spec [target]
-    spec_parser = subparsers.add_parser("spec", help="Query specs, or author them: spec new|quick|approve|amend|verify")
+    spec_parser = subparsers.add_parser("spec", help="Query specs, or author them: spec new|quick|approve|amend|verify|clarify|checklist|analyze")
     spec_parser.add_argument("target", nargs="?", default="all", help="Story ID (e.g. DEV-001), 'all' (default), or an action: new, quick, approve, amend, verify")
     spec_parser.add_argument("subject", nargs="*", help="Title for new/quick; story ID for approve/amend")
     spec_parser.add_argument("--goal", type=str, help="new/quick: what will be true when done")
@@ -943,7 +950,7 @@ def main(argv=None) -> int:
     elif args.command == "goal":
         from agtoosa.cli.intake_cmd import cmd_goal
         return cmd_goal(args, workspace_root)
-    elif args.command in ("deps", "structure", "compliance"):
+    elif args.command in ("deps", "structure", "compliance", "constitution"):
         from agtoosa.cli import hygiene_cmds
         return getattr(hygiene_cmds, "cmd_" + args.command)(args, workspace_root)
     elif args.command == "adapters":

@@ -6,6 +6,7 @@ from typing import Any
 from agtoosa.cli import output as out
 from agtoosa.core.findings import RunResult, Unexamined
 from agtoosa.workflow import compliance as cp
+from agtoosa.workflow import constitution as cn
 from agtoosa.workflow import deps as dp
 from agtoosa.workflow import structure_rules as sr
 
@@ -59,4 +60,28 @@ def cmd_compliance(args: Any, root: Path) -> int:
         else:
             print(text)
         return result.exit_code
+    return out.emit(args, result)
+
+
+def cmd_constitution(args: Any, root: Path) -> int:
+    try:
+        if args.constitution_action == "init":
+            print(f"✅ Wrote {cn.init(root).relative_to(root)}")
+            return 0
+        if args.constitution_action == "amend":
+            res = cn.amend(root, " ".join(args.note or []))
+            print(f"✅ Constitution is now version {res['version']}")
+            return 0
+        res = cn.check(root, args.story or "")
+    except cn.ConstitutionError as exc:
+        return out.tool_error(args, "constitution", str(exc))
+    if not res["present"]:
+        return out.tool_error(args, "constitution", f"{cn.PATH} does not exist; run 'agtoosa constitution init'")
+    result = RunResult("constitution", findings=res["findings"], rules=dict(cn.RULE_IDS), strict=args.strict)
+    result.receipt.requested = len(res["principles"])
+    checkable = [p for p in res["principles"] if p["check"]]
+    result.receipt.analyzed = len(checkable)
+    result.receipt.unexamined += [Unexamined(f"{pid}: advisory, not machine-checkable", "gate_skipped", False) for pid in res["advisory"]]
+    if args.out_format == "text":
+        args.out_format = "markdown"
     return out.emit(args, result)
