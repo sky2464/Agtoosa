@@ -1,0 +1,92 @@
+"""Spec authoring flow (DEV-227)."""
+
+import json
+
+import pytest
+
+from agtoosa.cli.main import main
+from agtoosa.core import spec_authoring as sa
+from agtoosa.core.model import NodeType
+from agtoosa.parser.doc_parser import MarkdownDocParser
+
+
+def make(root, title="Add export", **kw):
+    args = dict(goal="Users can export", proof="file appears", criteria=["a CSV is written"], tasks=["write CSV"])
+    args.update(kw)
+    return sa.create(root, title, **args)
+
+
+def parsed(root, res):
+    nodes, _ = MarkdownDocParser().parse(root / res["path"], root)
+    return {t: [n for n in nodes if n.node_type == t] for t in (NodeType.STORY, NodeType.CRITERION, NodeType.TASK)}
+
+
+def test_new_spec_parses_back_into_story_criteria_and_tasks(tmp_path):
+    res = make(tmp_path, criteria=["one", "two"])
+    nodes = parsed(tmp_path, res)
+    assert nodes[NodeType.STORY][0].metadata["story_id"] == res["story"] == "DEV-001"
+    assert (len(nodes[NodeType.CRITERION]), len(nodes[NodeType.TASK])) == (2, 1)
+    assert res["story"] in (tmp_path / "docs/Master-Plan.md").read_text()
+
+
+def test_ids_never_collide_with_specs_or_master_plan(tmp_path):
+    (tmp_path / "docs/specs").mkdir(parents=True)
+    (tmp_path / "docs/specs/spec-DEV-040-old.md").write_text("# DEV-040: Old\n")
+    (tmp_path / "docs/Master-Plan.md").write_text("# Plan\n\nqueued DEV-255\n\n## Later\ntext\n")
+    a, b = make(tmp_path, "First"), make(tmp_path, "Second")
+    assert (a["story"], b["story"]) == ("DEV-256", "DEV-257")
+    plan = (tmp_path / "docs/Master-Plan.md").read_text()
+    assert "## Later\ntext" in plan and plan.index("DEV-256 |") < plan.index("DEV-257 |")
+
+
+def test_input_cannot_inject_structure(tmp_path):
+    res = make(tmp_path, "T\n## Approval", criteria=["x\n- **AC-9**: sneaky"])
+    assert len(parsed(tmp_path, res)[NodeType.CRITERION]) == 1
+    assert "\n## Approval" not in (tmp_path / res["path"]).read_text()
+
+
+def test_approval_is_refused_while_gaps_remain(tmp_path):
+    res = sa.create(tmp_path, "Vague")
+    with pytest.raises(sa.SpecError, match="placeholder"):
+        sa.approve(tmp_path, res["story"], "me")
+    assert "Planned" in (tmp_path / res["path"]).read_text()
+
+
+def test_approve_then_amend_is_recorded_and_needs_reapproval(tmp_path):
+    res = make(tmp_path)
+    out = sa.approve(tmp_path, res["story"], "navid")
+    text = (tmp_path / res["path"]).read_text()
+    assert "**Status:** Build-ready" in text and f"approved by navid (spec {out['digest']})" in text
+    with pytest.raises(sa.SpecError, match="already approved"):
+        sa.approve(tmp_path, res["story"], "navid")
+    assert sa.amend(tmp_path, res["story"], "add a column")["needs_reapproval"]
+    assert sa.amend(tmp_path, res["story"], "rename it")["needs_reapproval"] is False
+    text = (tmp_path / res["path"]).read_text()
+    assert text.count("## Amendments") == 1 and "add a column (after approval" in text and "rename it" in text
+    sa.approve(tmp_path, res["story"], "navid")
+    assert (tmp_path / res["path"]).read_text().count("approved by navid") == 2
+
+
+def test_quick_spec_is_approvable_as_is(tmp_path):
+    res = sa.create(tmp_path, "Fix typo", quick=True)
+    assert sa.quality_problems(tmp_path, res["story"]) == []
+
+
+def test_bad_ids_are_rejected(tmp_path):
+    for bad in ("../x", "DEV-*", ""):
+        with pytest.raises(sa.SpecError):
+            sa.approve(tmp_path, bad, "me")
+
+
+def test_cli_flow_and_existing_query_still_work(tmp_path, capsys):
+    root = ["-C", str(tmp_path)]
+    assert main(root + ["spec", "new", "Add", "export", "--goal", "g", "--proof", "p",
+                        "--criterion", "c", "--task", "t", "--json"]) == 0
+    sid = json.loads(capsys.readouterr().out)["story"]
+    assert main(root + ["spec", "approve", sid, "--by", "me", "--json"]) == 0
+    assert main(root + ["spec", "amend", sid, "--note", "n", "--json"]) == 0
+    assert main(root + ["spec", "approve", "DEV-999", "--by", "me"]) == 1
+    capsys.readouterr()
+    assert main(root + ["spec", sid, "--json"]) == 0
+    assert sid in capsys.readouterr().out
+    assert main(root + ["spec", sid, "extra"]) == 2
