@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from agtoosa.cli.main import main
-from agtoosa.core import next_router
+from agtoosa.workflow import next_router
 from agtoosa.graph.store import GraphStore
 
 
@@ -124,21 +124,17 @@ def test_json_output_and_pick(tmp_path, capsys):
     assert json.loads(capsys.readouterr().out)["candidates"][0]["story"] == "DEV-990"
 
 
-def test_run_executes_exactly_one_phase(tmp_path, capsys, monkeypatch):
+def test_run_executes_exactly_one_phase(tmp_path, capsys):
     spec(tmp_path, "DEV-995", "Built", tasks=[True])
     graph(tmp_path, "APPROVED")
     calls = []
-    import agtoosa.cli.main as cli_main
-    real = cli_main.main
-
-    def spy(argv=None):
+    def spy(argv):
         calls.append(argv)
-        return 0 if argv and argv[-2:] == ["ship", "DEV-995"] else real(argv)
+        return 0
 
-    monkeypatch.setattr(cli_main, "main", spy)
     from agtoosa.cli.next_cmd import cmd_next
     from types import SimpleNamespace
-    assert cmd_next(SimpleNamespace(mode=None, story=None, json=False, limit=10), tmp_path) == 0
+    assert cmd_next(SimpleNamespace(mode=None, story=None, json=False, limit=10), tmp_path, run=spy) == 0
     assert calls == [["-C", str(tmp_path), "ship", "DEV-995"]]
 
 

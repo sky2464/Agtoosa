@@ -49,7 +49,7 @@ This spec retroactively defines both contracts as implemented, so the update pat
 ## 4. Tasks & Deliverables
 
 - [x] **Task 61.1**: `cmd_update` in `agtoosa/cli/main.py` with the 7-step resolution ladder (`65ad66b`), plus tool-env detection priority fix (`530209e`).
-- [x] **Task 61.2**: `install.ps1` root installer (Windows parity with `install.sh`): Python ≥ 3.11 detection, uv → pipx → venv ordering, `agtoosa.cmd` wrapper, PATH check (`0eb86bc`, also mirrored under `scripts/install.ps1`).
+- [x] **Task 61.2**: `install.ps1` root installer (Windows parity with `install.sh`): Python ≥ 3.11 detection, uv → pipx → venv ordering, `agtoosa.cmd` wrapper, PATH check (`0eb86bc`).
 - [x] **Task 61.3**: Parser registration tests in `tests/test_cli.py::test_cli_update_command_dispatch`.
 - [x] **Task 61.4**: Backfill this spec (`docs/specs/spec-DEV-061-self-update-and-cross-platform-distribution.md`) and register DEV-061 in `docs/Master-Plan.md` (closes #8's self-update/installer drift items).
 

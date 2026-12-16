@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from agtoosa.core import build_loop as bl
+from agtoosa.workflow import build_loop as bl
 
 
 def cmd_build_story(args: Any, workspace_root: Path) -> int:

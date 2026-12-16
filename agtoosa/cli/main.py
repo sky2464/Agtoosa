@@ -887,7 +887,7 @@ def main(argv=None) -> int:
         return cmd_lifecycle_ship(args, workspace_root)
     elif args.command == "next":
         from agtoosa.cli.next_cmd import cmd_next
-        return cmd_next(args, workspace_root)
+        return cmd_next(args, workspace_root, run=main)
     elif args.command == "telemetry":
         from agtoosa.cli.observability_cmd import cmd_telemetry
         return cmd_telemetry(args, workspace_root)

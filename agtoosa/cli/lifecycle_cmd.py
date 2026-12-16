@@ -870,6 +870,12 @@ def cmd_agent_init(args: Any, workspace_root: Path) -> int:
 
     enforcer = AgentWorkflowEnforcer(workspace_root)
     res = enforcer.install_all(targets=targets, with_git_hooks=with_hooks)
+    res["claude_hook_installed"] = False
+    if target in ("all", "claude"):
+        from agtoosa.workflow.hook_guard import install_claude_hooks
+        if install_claude_hooks(workspace_root):
+            res["claude_hook_installed"] = True
+            res["installed_files"].append(".claude/settings.json (PreToolUse guard hook)")
 
     if getattr(args, "json", False):
         print(json.dumps(res, indent=2))

@@ -2,9 +2,9 @@
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, List
 
-from agtoosa.core import next_router
+from agtoosa.workflow import next_router
 from agtoosa.graph.store import GraphStore
 
 
@@ -14,7 +14,7 @@ def _open_store(workspace_root: Path):
     return GraphStore(db_path) if db_path.exists() else None
 
 
-def cmd_next(args: Any, workspace_root: Path) -> int:
+def cmd_next(args: Any, workspace_root: Path, run: Callable[[List[str]], int]) -> int:
     mode = getattr(args, "mode", None) or "run"
     as_json = getattr(args, "json", False)
     store = _open_store(workspace_root)
@@ -50,5 +50,4 @@ def cmd_next(args: Any, workspace_root: Path) -> int:
         if decision.command is None:
             return 0
 
-    from agtoosa.cli.main import main
-    return main(["-C", str(workspace_root)] + decision.command)
+    return run(["-C", str(workspace_root)] + decision.command)

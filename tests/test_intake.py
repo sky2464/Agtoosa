@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from agtoosa.cli.main import main
-from agtoosa.core import intake
+from agtoosa.workflow import intake
 
 ANSWERS = {"goal": "Ship a thing", "users": "me", "proof": "it runs", "workflow": "test then review",
            "stack": "Python 3.11", "epics": ["First epic"]}

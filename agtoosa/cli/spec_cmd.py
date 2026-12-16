@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from typing import Any, List
 
-from agtoosa.core import spec_authoring as sa
+from agtoosa.workflow import spec_authoring as sa
 
 ACTIONS = ("new", "quick", "approve", "amend")
 
