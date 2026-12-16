@@ -545,9 +545,16 @@ def main(argv=None) -> int:
     version_parser.add_argument("--json", action="store_true", help="Output diagnostic information as JSON")
 
     # agtoosa spec [target]
-    spec_parser = subparsers.add_parser("spec", help="Inspect and query engineering specifications and lifecycle criteria")
-    spec_parser.add_argument("target", nargs="?", default="all", help="Target story ID (e.g. DEV-001) or 'all' (default: all)")
-    spec_parser.add_argument("--json", action="store_true", help="Output specifications as JSON")
+    spec_parser = subparsers.add_parser("spec", help="Query specs, or author them: spec new|quick|approve|amend")
+    spec_parser.add_argument("target", nargs="?", default="all", help="Story ID (e.g. DEV-001), 'all' (default), or an action: new, quick, approve, amend")
+    spec_parser.add_argument("subject", nargs="*", help="Title for new/quick; story ID for approve/amend")
+    spec_parser.add_argument("--goal", type=str, help="new/quick: what will be true when done")
+    spec_parser.add_argument("--proof", type=str, help="new/quick: how success is shown")
+    spec_parser.add_argument("--criterion", action="append", help="new/quick: acceptance criterion; repeat")
+    spec_parser.add_argument("--task", action="append", help="new/quick: task slice; repeat")
+    spec_parser.add_argument("--by", type=str, help="approve: who is approving")
+    spec_parser.add_argument("--note", type=str, help="amend: what changed and why")
+    spec_parser.add_argument("--json", action="store_true", help="Output as JSON")
 
     # agtoosa ship [story]
     ship_parser = subparsers.add_parser("ship", help="Verify proof graph and ship story or full repository release gate")
@@ -850,6 +857,12 @@ def main(argv=None) -> int:
             from agtoosa.cli.lifecycle_cmd import cmd_benchmark_snapshot
             return cmd_benchmark_snapshot(args, workspace_root)
     elif args.command == "spec":
+        from agtoosa.cli.spec_cmd import ACTIONS, cmd_spec_authoring
+        if args.target in ACTIONS:
+            return cmd_spec_authoring(args, workspace_root)
+        if args.subject:
+            print(f"❌ Unexpected argument(s): {' '.join(args.subject)}")
+            return 2
         from agtoosa.cli.lifecycle_cmd import cmd_lifecycle_spec
         return cmd_lifecycle_spec(args, workspace_root)
     elif args.command == "ship":
