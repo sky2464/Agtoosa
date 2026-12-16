@@ -293,9 +293,9 @@ flowchart TD
 AgToosa is the merge point of several earlier projects:
 
 - **This repository** started as *Agtoosa2*, the graph-native knowledge engine. In December 2026 it took over the AgToosa name and became the main product.
-- **[AgToosa-legacy](https://github.com/sky2464/AgToosa-legacy)** is the original Bash/PowerShell AgToosa generator (last release v0.3.64). Its spec-driven workflow pack (spec, TDD build, review, ship, verifier, platform adapters) is being ported here. Install it with `brew install sky2464/agtoosa/agtoosa-legacy`.
+- **AgToosa-legacy** is the original Bash/PowerShell AgToosa generator (last release v0.3.64). Its spec-driven workflow pack (spec, TDD build, review, ship, verifier, platform adapters) is being ported here.
 - **[AFC (Flight Control)](https://github.com/sky2464/AFC)** is being folded in.
-- The old `bash <(curl …/AgToosa/main/bootstrap.sh)` one-liner still works and installs this version.
+- The old `bash <(curl …/AgToosa/main/bootstrap.sh)` one-liner still works and installs the current AgToosa.
 
 New stories are numbered from **DEV-225** on, so they don't collide with either earlier series.
 
