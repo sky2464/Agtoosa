@@ -11,11 +11,17 @@ from agtoosa.graph.store import GraphStore
 from agtoosa.parser.resolver import resolve_node_candidates, ResolutionStatus, ResolutionResult
 
 
-def resolve_node(store: GraphStore, query: str) -> Optional[Dict[str, Any]]:
-    """Resolve a target query string to a specific node using honest candidate resolution (DEV-041)."""
+def resolve_node(store: GraphStore, query: str, allow_ambiguous: bool = True) -> Optional[Dict[str, Any]]:
+    """Resolve a target query string to a specific node using honest candidate resolution (DEV-041).
+
+    Read-only investigation may fall back to the first candidate (flagged in metadata). Callers that
+    act on the result pass ``allow_ambiguous=False`` and get ``None`` unless exactly one node matches.
+    """
     res = resolve_node_candidates(store, query)
     if res.status == ResolutionStatus.RESOLVED and res.selected_id:
         return store.get_node(res.selected_id)
+    if not allow_ambiguous:
+        return None
     # If ambiguous, fall back to first candidate but include candidate list in metadata
     if res.candidates:
         node = store.get_node(res.candidates[0].node_id)

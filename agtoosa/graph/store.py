@@ -294,6 +294,21 @@ class GraphStore:
                 (path, content_hash, mtime)
             )
 
+    def get_dependent_files(self, rel_path: str) -> List[str]:
+        """Return other files whose nodes have outgoing edges into nodes of ``rel_path``."""
+        with self._get_connection() as conn:
+            rows = conn.execute(
+                """
+                SELECT DISTINCT src.path
+                FROM edges e
+                JOIN nodes tgt ON tgt.id = e.target_id
+                JOIN nodes src ON src.id = e.source_id
+                WHERE tgt.path = ? AND src.path IS NOT NULL AND src.path != ?;
+                """,
+                (rel_path, rel_path),
+            ).fetchall()
+            return [r[0] for r in rows]
+
     def remove_file(self, rel_path: str) -> None:
         """Remove all nodes and edges belonging to a file path."""
         with self._get_connection() as conn:
