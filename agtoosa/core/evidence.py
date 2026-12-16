@@ -105,8 +105,20 @@ def claim(root: Path, story: str, criterion: str, note: str) -> Dict[str, Any]:
     return entry
 
 
-def run(root: Path, story: str, criterion: str, command: str, timeout: int = 900) -> Dict[str, Any]:
-    """Run a command (no shell) and record its exit code against the criterion."""
+def file_sha256(root: Path, rel: str) -> Optional[str]:
+    try:
+        return hashlib.sha256((root / rel).read_bytes()).hexdigest()
+    except OSError:
+        return None
+
+
+def run(root: Path, story: str, criterion: str, command: str, timeout: int = 900,
+        cite: Optional[List[str]] = None) -> Dict[str, Any]:
+    """Run a command (no shell) and record its exit code against the criterion.
+
+    ``cite`` names evidence files (test output, reports) whose content hash is recorded, so the
+    ``fingerprints`` verify gate can detect later tampering.
+    """
     text = _check_criterion(root, story, criterion)
     argv = shlex.split(command or "")
     if not argv:
@@ -116,7 +128,13 @@ def run(root: Path, story: str, criterion: str, command: str, timeout: int = 900
         code, tail = res.returncode, "\n".join((res.stdout + res.stderr).strip().splitlines()[-5:])
     except (OSError, subprocess.TimeoutExpired) as exc:
         code, tail = 127, type(exc).__name__
-    entry = {"criterion": criterion, "kind": "run", "command": redact_secrets(" ".join(argv)), "exit_code": code,
+    files = {}
+    for rel in cite or []:
+        digest = file_sha256(root, rel)
+        if digest is None:
+            raise EvidenceError(f"cited evidence file not found: {rel}")
+        files[rel] = digest
+    entry = {"criterion": criterion, "kind": "run", "files": files, "command": redact_secrets(" ".join(argv)), "exit_code": code,
              "tail": redact_secrets(tail)[:400], "spec": spec_fingerprint(text), "at": _now()}
     _append(root, story, entry)
     return entry

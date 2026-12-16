@@ -14,7 +14,7 @@ def cmd_evidence(args: Any, workspace_root: Path) -> int:
     as_json = getattr(args, "json", False)
     try:
         if action == "run":
-            entry = ev.run(workspace_root, args.story, args.criterion, args.test_command)
+            entry = ev.run(workspace_root, args.story, args.criterion, args.test_command, cite=args.cite)
             print(json.dumps(entry, indent=2) if as_json else
                   f"{'✅' if entry['exit_code'] == 0 else '❌'} {args.criterion}: exit {entry['exit_code']} recorded")
             return 0 if entry["exit_code"] == 0 else 1

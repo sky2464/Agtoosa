@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-245  
 > **Wave:** 2 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** medium  
 > **Tracker:** [sky2464/Agtoosa#109](https://github.com/sky2464/Agtoosa/issues/109) — Epic #84 — trust and safety  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ A reviewer that skips files and still says "clean" is dangerous. PullRaptor make
 ## 4. Dependencies
 
 DEV-244, EPIC-002 DEV-065.
+
+---
+
+## 5. Delivered
+
+Docs: docs/exit-codes.md. Tests: tests/test_findings_and_verify.py.
