@@ -213,7 +213,6 @@ class ContextCompiler:
                     reason = "lexical match against story, criteria and task text"
                     score = None
                 ref = self._cite(s, reason, score).render()
-                ref = self._cite(imp, "blast radius, hop %s via %s" % (imp["depth"], imp["relationship"])).render()
                 lines.append(f"- `{s['node_type'].upper()}` **{s['name']}** ({s['path']}{line_info}){score_badge} {ref}{doc}")
             lines.append("")
 
@@ -255,13 +254,15 @@ class ContextCompiler:
                 node = item["node"]
                 score = item.get("vector_score", 0.0)
                 source = item.get("match_source", "hybrid")
-                lines.append(f"- `{node['node_type'].upper()}` **{node['name']}** ({node['path']}) [Similarity: {score:.3f} | {source}] {self._cite(node, f'semantically related, similarity {score:.3f}', score).render()}")
+                ref = self._cite(node, "semantically related, similarity %.3f" % score, score).render()
+                lines.append(f"- `{node['node_type'].upper()}` **{node['name']}** ({node['path']}) [Similarity: {score:.3f} | {source}] {ref}")
             lines.append("")
 
         if impact and impact.get("impacted"):
             lines.append(f"## Blast Radius ({impact['impacted_count']} upstream callers/dependents)")
             lines.append("Be careful not to break the following dependents when refactoring:")
             for imp in impact["impacted"][:10]:
+                ref = self._cite(imp, "blast radius, hop %s via %s" % (imp["depth"], imp["relationship"])).render()
                 lines.append(f"- [Hop {imp['depth']}] `{imp['node_type'].upper()}` **{imp['name']}** ({imp['path']}) via {imp['relationship']} {ref}")
             lines.append("")
 
