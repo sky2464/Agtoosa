@@ -7,6 +7,7 @@ import sys
 import pytest
 
 from agtoosa.cli.main import main
+from agtoosa.security import approvals
 from agtoosa.workflow import build_loop as bl
 
 GREEN = f'{sys.executable} -c "raise SystemExit(0)"'
@@ -26,6 +27,7 @@ def repo(tmp_path):
     (tmp_path / "docs/specs/spec-DEV-001-x.md").write_text(
         "# DEV-001: X\n\n> **Status:** Build-ready\n\n## Tasks\n\n- [ ] **Task 1.1**: first slice\n- [ ] **Task 1.2**: second slice\n")
     (tmp_path / "docs/Master-Plan.md").write_text("# Plan\n\n## Stories\n\n| Story | Title | Status | Spec |\n|---|---|---|---|\n| DEV-001 | X | Planned | x |\n")
+    approvals.create(tmp_path, "DEV-001", "spec", tmp_path / "docs/specs/spec-DEV-001-x.md", "tester")
     git(tmp_path, "add", "-A")
     git(tmp_path, "commit", "-qm", "init")
     return tmp_path

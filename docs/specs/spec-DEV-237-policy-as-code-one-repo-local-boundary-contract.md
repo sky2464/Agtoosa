@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-237  
 > **Wave:** 2 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done    
 > **Priority:** medium  
 > **Tracker:** [sky2464/Agtoosa#101](https://github.com/sky2464/Agtoosa/issues/101) — Epic #82 — port the legacy workflow pack  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ One versioned file should say what agents may touch, run, reach and approve, so 
 ## 4. Dependencies
 
 #55 hooks.
+
+---
+
+## 5. Delivered
+
+See [policy.md](../policy.md). Tests: `tests/test_policy.py`.

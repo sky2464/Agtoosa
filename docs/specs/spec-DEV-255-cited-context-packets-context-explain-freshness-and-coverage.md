@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-255  
 > **Wave:** 2 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done    
 > **Priority:** high  
 > **Tracker:** [sky2464/Agtoosa#119](https://github.com/sky2464/Agtoosa/issues/119) — Epic #86 — evidence and context  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -39,3 +39,9 @@ A context pack is only trustworthy if each item says where it came from, why it 
 ## 4. Dependencies
 
 DEV-245, EPIC-002 DEV-064.
+
+---
+
+## 5. Delivered
+
+See [context-packets.md](../context-packets.md). Tests: `tests/test_context_citations.py`.

@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from agtoosa.core.model import NodeType
+from agtoosa.security import approvals
 from agtoosa.parser.doc_parser import MarkdownDocParser
 
 STORY_ID = re.compile(r"^DEV-\d+$")
@@ -160,6 +161,10 @@ def approve(root: Path, story_id: str, approver: str) -> Dict[str, Any]:
     approver = _line(approver)
     if not approver:
         raise SpecError("an approver name is required")
+    try:
+        approvals.require_human()
+    except approvals.ApprovalError as exc:
+        raise SpecError(str(exc)) from exc
     path = find_spec(root, story_id)
     text = path.read_text(encoding="utf-8")
     if is_approved(text):
@@ -172,6 +177,7 @@ def approve(root: Path, story_id: str, approver: str) -> Dict[str, Any]:
     text = _set_status(text, "Build-ready")
     text = _append(text, "Approval", f"- {day}: approved by {approver} (spec {digest})")
     path.write_text(text, encoding="utf-8")
+    approvals.create(root, story_id, "spec", path, approver)
     return {"story": story_id, "path": str(path.relative_to(root)), "approved_by": approver, "digest": digest}
 
 

@@ -21,7 +21,7 @@ def cmd_context_compile(args: Any, workspace_root: Path) -> int:
         return 1
 
     store = GraphStore(db_path)
-    compiler = ContextCompiler(store)
+    compiler = ContextCompiler(store, workspace_root)
 
     radius = getattr(args, "radius", 2)
     hybrid = getattr(args, "hybrid", False)
@@ -40,6 +40,40 @@ def cmd_context_compile(args: Any, workspace_root: Path) -> int:
         print(pack)
 
     return 0
+
+
+def cmd_context_explain(args: Any, workspace_root: Path) -> int:
+    """Show what a context pack included, excluded and why, with freshness and coverage (DEV-255)."""
+    from agtoosa.workflow import context_evidence as ce
+
+    db_path = get_default_db_path(workspace_root)
+    if not db_path.exists():
+        print("⚠️  Knowledge graph not found. Run 'agtoosa graph build' first.")
+        return 1
+    report = ce.explain(GraphStore(db_path), workspace_root, args.target, hybrid=args.hybrid, radius=args.radius)
+    if report is None:
+        print(f"❌ Target '{args.target}' not found in knowledge graph.")
+        return 1
+    print(json.dumps(report, indent=2) if args.json else ce.render_explain(report))
+    return 0
+
+
+def cmd_context_eval(args: Any, workspace_root: Path) -> int:
+    """Compare pack size and recall with a plain-search baseline over a small task rubric (DEV-255)."""
+    from agtoosa.workflow import context_evidence as ce
+
+    db_path = get_default_db_path(workspace_root)
+    if not db_path.exists():
+        print("⚠️  Knowledge graph not found. Run 'agtoosa graph build' first.")
+        return 1
+    try:
+        rubric = ce.load_rubric(Path(args.rubric))
+    except (OSError, ValueError) as exc:
+        print(f"❌ {exc}")
+        return 1
+    report = ce.run_rubric(GraphStore(db_path), workspace_root, rubric, hybrid=args.hybrid)
+    print(json.dumps(report, indent=2) if args.json else ce.render_rubric(report))
+    return 1 if any(not r["resolved"] for r in report["tasks"]) else 0
 
 
 def cmd_lifecycle_review(args: Any, workspace_root: Path) -> int:
