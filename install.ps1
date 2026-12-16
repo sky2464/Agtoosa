@@ -2,13 +2,13 @@
 # Agtoosa2 Universal Installer for Windows (PowerShell)
 # Installs Agtoosa2 cleanly on Windows with zero dependency conflicts.
 # Usage:
-#   irm https://raw.githubusercontent.com/sky2464/Agtoosa2/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.ps1 | iex
 #   OR inside repo: .\install.ps1
 # ==============================================================================
 
 $ErrorActionPreference = "Stop"
 
-$RepoUrl = "git+https://github.com/sky2464/Agtoosa2.git"
+$RepoUrl = "git+https://github.com/sky2464/Agtoosa.git"
 $InstallDir = Join-Path $HOME ".local\bin"
 
 if (-not (Test-Path $InstallDir)) {

@@ -10,7 +10,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Storage: SQLite FTS5](https://img.shields.io/badge/storage-SQLite%20FTS5-green.svg)](https://sqlite.org/)
 [![Protocol: MCP Ready](https://img.shields.io/badge/protocol-Model%20Context%20Protocol-purple.svg)](https://modelcontextprotocol.io/)
-[![Zero Daemons](https://img.shields.io/badge/architecture-100%25%20Local%20%7C%20Zero%20Daemons-success.svg)](https://github.com/sky2464/Agtoosa2)
+[![Zero Daemons](https://img.shields.io/badge/architecture-100%25%20Local%20%7C%20Zero%20Daemons-success.svg)](https://github.com/sky2464/Agtoosa)
 
 ---
 
@@ -22,34 +22,34 @@
 
 *macOS & Linux:*
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa2/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh | bash
 ```
 
 *Windows (PowerShell):*
 ```powershell
-irm https://raw.githubusercontent.com/sky2464/Agtoosa2/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.ps1 | iex
 ```
 
 **Or Global CLI via Package Manager (Cross-Platform):**
 ```bash
 # Using uv (fastest on macOS, Linux, and Windows):
-uv tool install --force git+https://github.com/sky2464/Agtoosa2.git
+uv tool install --force git+https://github.com/sky2464/Agtoosa.git
 
 # Or using pipx (always use --force to cleanly overwrite CLI symlinks):
-pipx install --force git+https://github.com/sky2464/Agtoosa2.git
+pipx install --force git+https://github.com/sky2464/Agtoosa.git
 
 # Or using standard pip:
 # macOS & Linux:
-python3 -m pip install --upgrade git+https://github.com/sky2464/Agtoosa2.git
+python3 -m pip install --upgrade git+https://github.com/sky2464/Agtoosa.git
 
 # Windows:
-py -m pip install --upgrade git+https://github.com/sky2464/Agtoosa2.git
+py -m pip install --upgrade git+https://github.com/sky2464/Agtoosa.git
 ```
 > 💡 **Tip:** If switching between `uv` and `pipx`, always specify `--force` so the installer overwrites the existing CLI binary without warning.
 
 **Or From Source (for contributors & developers):**
 ```bash
-git clone https://github.com/sky2464/Agtoosa2.git
+git clone https://github.com/sky2464/Agtoosa.git
 cd Agtoosa2
 
 # macOS & Linux:
@@ -68,10 +68,10 @@ agtoosa update
 
 # Or re-run the universal installer:
 # macOS & Linux:
-curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa2/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh | bash
 
 # Windows (PowerShell):
-irm https://raw.githubusercontent.com/sky2464/Agtoosa2/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.ps1 | iex
 ```
 
 ---

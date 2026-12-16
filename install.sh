@@ -3,13 +3,13 @@
 # Agtoosa2 Universal Installer
 # Installs Agtoosa2 cleanly on macOS and Linux with zero dependency conflicts.
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa2/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh | bash
 #   OR inside repo: ./install.sh
 # ==============================================================================
 
 set -euo pipefail
 
-REPO_URL="git+https://github.com/sky2464/Agtoosa2.git"
+REPO_URL="git+https://github.com/sky2464/Agtoosa.git"
 INSTALL_DIR="$HOME/.local/bin"
 mkdir -p "$INSTALL_DIR"
 

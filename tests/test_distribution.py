@@ -75,7 +75,7 @@ class TestHomebrewFormula(unittest.TestCase):
         content = formula_path.read_text(encoding="utf-8")
 
         self.assertIn("class Agtoosa < Formula", content)
-        self.assertIn("homepage \"https://github.com/sky2464/Agtoosa2\"", content)
+        self.assertIn("homepage \"https://github.com/sky2464/Agtoosa\"", content)
         self.assertIn("bin.install \"agtoosa\"", content)
         self.assertIn("assert_match \"Agtoosa2\", shell_output(\"#{bin}/agtoosa version\")", content)
         self.assertIn("darwin-arm64", content)

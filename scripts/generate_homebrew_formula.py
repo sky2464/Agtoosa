@@ -12,23 +12,23 @@ FORMULA_TEMPLATE = """# typed: false
 
 class Agtoosa < Formula
   desc "Unified Graph-Native Engineering Operating System"
-  homepage "https://github.com/sky2464/Agtoosa2"
+  homepage "https://github.com/sky2464/Agtoosa"
   version "{version}"
   license "MIT"
 
   on_macos do
     if Hardware::CPU.arm?
-      url "https://github.com/sky2464/Agtoosa2/releases/download/v#{{version}}/agtoosa-v#{{version}}-darwin-arm64.tar.gz"
+      url "https://github.com/sky2464/Agtoosa/releases/download/v#{{version}}/agtoosa-v#{{version}}-darwin-arm64.tar.gz"
       sha256 "{darwin_arm64_sha}"
     else
-      url "https://github.com/sky2464/Agtoosa2/releases/download/v#{{version}}/agtoosa-v#{{version}}-darwin-x86_64.tar.gz"
+      url "https://github.com/sky2464/Agtoosa/releases/download/v#{{version}}/agtoosa-v#{{version}}-darwin-x86_64.tar.gz"
       sha256 "{darwin_x86_64_sha}"
     end
   end
 
   on_linux do
     if Hardware::CPU.intel?
-      url "https://github.com/sky2464/Agtoosa2/releases/download/v#{{version}}/agtoosa-v#{{version}}-linux-x86_64.tar.gz"
+      url "https://github.com/sky2464/Agtoosa/releases/download/v#{{version}}/agtoosa-v#{{version}}-linux-x86_64.tar.gz"
       sha256 "{linux_x86_64_sha}"
     end
   end

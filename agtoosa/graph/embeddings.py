@@ -75,7 +75,7 @@ class HashedFeatureEmbeddingEngine:
         vector = [0.0] * self.dimension
 
         for term, weight in terms.items():
-            digest = hashlib.md5(term.encode("utf-8")).digest()
+            digest = hashlib.md5(term.encode("utf-8"), usedforsecurity=False).digest()
             h = int.from_bytes(digest[:8], "little")
             bucket = h % self.dimension
             sign = 1.0 if ((h >> 32) & 1) == 0 else -1.0

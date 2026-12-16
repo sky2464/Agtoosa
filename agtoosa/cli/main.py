@@ -95,7 +95,7 @@ def cmd_update(args: Any, workspace_root: Path) -> int:
     import sys
 
     print("🚀 Checking for Agtoosa2 updates...")
-    repo_url = "git+https://github.com/sky2464/Agtoosa2.git"
+    repo_url = "git+https://github.com/sky2464/Agtoosa.git"
 
     exe_norm = sys.executable.replace("\\", "/").lower()
     prefix_norm = sys.prefix.replace("\\", "/").lower()
@@ -152,14 +152,10 @@ def cmd_update(args: Any, workspace_root: Path) -> int:
         print("✅ Agtoosa2 updated successfully to latest version via pip!")
         return 0
 
-    # 7. Last resort: run universal installer (cross-platform)
-    print("   • Running universal installer...")
-    if sys.platform == "win32":
-        install_cmd = 'powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/sky2464/Agtoosa2/main/install.ps1 | iex"'
-    else:
-        install_cmd = "curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa2/main/install.sh | bash"
-    res = subprocess.run(install_cmd, shell=True)
-    return res.returncode
+    # 7. No remote-script fallback: piping an unverified script into a shell is unsafe.
+    print("❌ Automatic update failed. Review the installer and run it manually:")
+    print("   https://github.com/sky2464/Agtoosa/blob/main/install.sh (or install.ps1 on Windows)")
+    return res.returncode or 1
 
 
 def main(argv=None) -> int:

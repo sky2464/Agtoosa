@@ -9,7 +9,7 @@
 | Field | Value |
 |---|---|
 | Product | `Agtoosa2` |
-| Repository | `https://github.com/sky2464/Agtoosa2` |
+| Repository | `https://github.com/sky2464/Agtoosa` |
 | Version | `0.7.0` (Milestone 14 & EPIC-001 Shipped) |
 | Core Engine | Python 3.11+ (SQLite FTS5, Zero-Dependency Standard Library) |
 | Active Milestone | `v0.7.0` — **Milestone 14 (DEV-033–DEV-037) & EPIC-001 (DEV-040–DEV-049) Delivered & Shipped (100% Complete)** |
