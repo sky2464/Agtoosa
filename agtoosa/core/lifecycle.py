@@ -9,6 +9,10 @@ from agtoosa.graph.query import resolve_node
 from agtoosa.parser.resolver import resolve_node_candidates, ResolutionStatus
 
 
+def evidence_ledger(story_id: str) -> str:
+    return f".agtoosa/evidence/{story_id}.jsonl"
+
+
 class LifecycleEngine:
     """Enforces graph invariants for Spec -> Build -> Review -> Ship transitions."""
 
@@ -113,7 +117,13 @@ class LifecycleEngine:
             task_names = ", ".join(t["name"] for t in incomplete_tasks[:3])
             reasons.append(f"{len(incomplete_tasks)} incomplete task(s): {task_names}")
 
-        if require_evidence and not self._has_evidence(criteria + tasks):
+        story_id = (story_node.get("metadata") or {}).get("story_id")
+        if require_evidence and story_id:
+            from agtoosa.core import evidence
+            reasons.extend(f"Evidence: {r}" for r in evidence.guard_completion(self.workspace_root, story_id)
+                           if "no spec found" not in r)
+
+        if require_evidence and not self._has_evidence(criteria + tasks) and not (story_id and (self.workspace_root / evidence_ledger(story_id)).is_file()):
             reasons.append(
                 f"Story '{story_node['name']}' has no test or evidence linked "
                 "(no 'verifies' or 'evidenced_by' edge on its criteria or tasks)."
