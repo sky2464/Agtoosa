@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from agtoosa.workflow import adapters as ad
+from agtoosa.workflow import global_install as gi
 from agtoosa.workflow import doctor as dr
 from agtoosa.workflow import legacy_migrate as lm
 from agtoosa.workflow import plan_health as ph
@@ -20,7 +21,14 @@ def cmd_adapters(args: Any, root: Path) -> int:
         if action == "list":
             data = {pid: {"name": s["name"], "file": s["file"]} for pid, s in ad.PLATFORMS.items()}
             _emit(args, data, "\n".join(f"{pid:12} {s['name']:16} {s['file']}" for pid, s in ad.PLATFORMS.items()))
+        elif action == "detect":
+            found = gi.detect()
+            _emit(args, {"detected": found}, "Detected: " + (", ".join(found) or "none") + ("\nInstall with: agtoosa adapters install --detected" if found else ""))
         elif action == "install":
+            if getattr(args, "detected", False):
+                args.platform = gi.detect()
+                if not args.platform:
+                    raise ad.AdapterError("no supported AI CLI found on PATH; name platforms explicitly")
             written = ad.install(root, args.platform or None)
             _emit(args, {"written": written}, "✅ Installed: " + ", ".join(written))
         elif action == "verify":

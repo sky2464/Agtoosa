@@ -14,6 +14,7 @@ a passing *live* run per scenario recorded with `agtoosa adapters record`. A fai
 | OpenCode (`opencode`) | `AGENTS.md` | 2 | render-tested | none |
 | Gemini CLI (`gemini-cli`) | `GEMINI.md` | 2 | render-tested | none |
 | Cursor (`cursor`) | `.cursor/rules/agtoosa.mdc` | 2 | render-tested | none |
+| Kiro (`kiro`) | `.kiro/steering/agtoosa.md` | 2 | render-tested | none |
 | Windsurf (`windsurf`) | `.windsurfrules` | 2 | render-tested | none |
 | GitHub Copilot (`copilot`) | `.github/copilot-instructions.md` | 2 | render-tested | none |
 

@@ -145,6 +145,35 @@
       "tier": 2,
       "tier_name": "render-tested"
     },
+    "kiro": {
+      "checks": {
+        "install": {
+          "detail": "install, idempotent re-install and user-text preservation ok",
+          "passed": true
+        },
+        "render": {
+          "detail": "format rules satisfied",
+          "passed": true
+        },
+        "scenarios_static": {
+          "detail": "all scenario directives present",
+          "passed": true
+        }
+      },
+      "claim": "render-tested",
+      "downgraded_by": [],
+      "file": ".kiro/steering/agtoosa.md",
+      "last_live_evidence": null,
+      "live_scenarios": {
+        "S1-discover-before-change": null,
+        "S2-sync-graph": null,
+        "S3-review-gate": null,
+        "S4-rollback": null
+      },
+      "name": "Kiro",
+      "tier": 2,
+      "tier_name": "render-tested"
+    },
     "opencode": {
       "checks": {
         "install": {
