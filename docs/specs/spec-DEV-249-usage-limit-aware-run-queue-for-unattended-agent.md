@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-249  
 > **Wave:** 4 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** low  
 > **Tracker:** [sky2464/Agtoosa#113](https://github.com/sky2464/Agtoosa/issues/113) — Epic #85 — cost-aware, resilient operations  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ Unattended agent runs hit subscription limits. A queue should pause, keep work, 
 ## 4. Dependencies
 
 DEV-248, DEV-251.
+
+---
+
+## 5. Delivered
+
+Docs: docs/operations.md. Tests: tests/test_ops.py.

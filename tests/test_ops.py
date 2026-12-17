@@ -1,0 +1,252 @@
+import datetime
+import json
+import threading
+
+import pytest
+
+from agtoosa.cli.main import main
+from agtoosa.security import approvals
+from agtoosa.workflow import agent_memory as am
+from agtoosa.workflow import economics as ec
+from agtoosa.workflow import live_status as ls
+from agtoosa.workflow import maintainer as mt
+from agtoosa.workflow import run_queue as rq
+
+UTC = datetime.timezone.utc
+
+
+def _turn(ts, inp, cw, cr, out, text="", tool=False):
+    content = [{"type": "text", "text": text}] + ([{"type": "tool_use", "name": "Read"}] if tool else [])
+    return json.dumps({"type": "assistant", "timestamp": ts, "message": {"content": content, "usage": {
+        "input_tokens": inp, "cache_creation_input_tokens": cw, "cache_read_input_tokens": cr, "output_tokens": out}}})
+
+
+def _transcript(tmp_path, lines):
+    p = tmp_path / "t.jsonl"
+    p.write_text("\n".join(lines) + "\n")
+    return p
+
+
+# ---- economics (DEV-248) ----
+def test_report_ratio_top_turns_and_chatter(tmp_path):
+    p = _transcript(tmp_path, [
+        _turn("2026-01-01T10:00:00Z", 10, 1000, 0, 200, "plan", True),
+        _turn("2026-01-01T10:01:00Z", 10, 0, 1000, 20, "ok"),
+        _turn("2026-01-01T10:02:00Z", 10, 0, 1000, 800, "big answer"),
+        "not json at all",
+    ])
+    res = ec.report(p, top=2)
+    assert res["turns"] == 3 and res["damaged_lines"] == 1
+    assert res["cache_read_ratio"] == pytest.approx(2000 / 3030, abs=0.001)
+    assert res["top_turns"][0]["turn"] == 3 and len(res["top_turns"]) == 2
+    assert res["chatter_turns"] == [2]
+    assert set(res["cost_by_kind"]) == {"input", "cache_write", "cache_read", "output"}
+
+
+def test_resume_check_warns_only_when_big_and_idle(tmp_path):
+    p = _transcript(tmp_path, [_turn("2026-01-01T10:00:00Z", 10, 0, 200000, 5, "x")])
+    soon = datetime.datetime(2026, 1, 1, 10, 10, tzinfo=UTC)
+    late = datetime.datetime(2026, 1, 1, 13, 0, tzinfo=UTC)
+    assert not ec.resume_check(p, now=soon)["warn"]
+    res = ec.resume_check(p, now=late)
+    assert res["warn"] and "context compile" in res["advice"]
+    small = _transcript(tmp_path, [_turn("2026-01-01T10:00:00Z", 10, 0, 1000, 5, "x")])
+    assert not ec.resume_check(small, now=late)["warn"]
+
+
+def test_economics_empty_transcript_is_an_error(tmp_path):
+    p = _transcript(tmp_path, ["{}"])
+    with pytest.raises(ec.EconomicsError):
+        ec.report(p)
+
+
+def test_economics_cli(tmp_path, capsys):
+    p = _transcript(tmp_path, [_turn("2026-01-01T10:00:00Z", 10, 100, 0, 5, "x")])
+    assert main(["economics", "report", str(p), "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["turns"] == 1
+    assert main(["economics", "report", str(tmp_path / "missing.jsonl")]) == 3
+
+
+# ---- run queue (DEV-249) ----
+def test_limit_error_pauses_and_resumes_without_loss(tmp_path):
+    rq.enqueue(tmp_path, ["a"])
+    rq.enqueue(tmp_path, ["b"])
+    t0 = datetime.datetime(2026, 1, 1, 10, 0, tzinfo=UTC)
+    calls = []
+
+    def executor(item):
+        calls.append(item["argv"][0])
+        if item["argv"][0] == "a" and len(calls) == 1:
+            return {"exit_code": 1, "output": "Usage limit reached. Your limit resets in 10 minutes"}
+        return {"exit_code": 0, "output": ""}
+
+    assert rq.run_pending(tmp_path, executor, now=lambda: t0) == 1
+    st = rq.status(tmp_path, t0)
+    assert st["paused"] and st["counts"]["waiting"] == 2 and st["counts"]["failed"] == 0
+    assert rq.claim(tmp_path, t0 + datetime.timedelta(minutes=5)) == []
+    later = t0 + datetime.timedelta(minutes=11)
+    assert rq.run_pending(tmp_path, executor, now=lambda: later) == 2
+    st = rq.status(tmp_path, later)
+    assert st["counts"]["done"] == 2 and not st["paused"]
+    assert [i["attempts"] for i in st["items"]] == [1, 1]
+
+
+def test_concurrency_cap_and_restart_survival(tmp_path):
+    for n in "abc":
+        rq.enqueue(tmp_path, [n])
+    rq.set_concurrency(tmp_path, 2)
+    assert len(rq.claim(tmp_path)) == 2
+    assert rq.claim(tmp_path) == []
+    assert rq.status(tmp_path)["counts"]["running"] == 2
+    data = json.loads((tmp_path / rq.QUEUE).read_text())
+    for it in data["items"]:
+        if it["state"] == "running":
+            it["pid"] = 2 ** 22 + 12345
+    (tmp_path / rq.QUEUE).write_text(json.dumps(data))
+    assert rq.recover(tmp_path) == 2
+    assert rq.status(tmp_path)["counts"]["waiting"] == 3
+
+
+def test_failing_item_stops_after_max_attempts(tmp_path):
+    rq.enqueue(tmp_path, ["x"])
+    rq.run_pending(tmp_path, lambda it: {"exit_code": 2, "output": "boom"})
+    st = rq.status(tmp_path)
+    assert st["items"][0]["state"] == "failed" and st["items"][0]["attempts"] == rq.MAX_ATTEMPTS
+
+
+def test_queue_is_safe_under_threads(tmp_path):
+    def add(i):
+        rq.enqueue(tmp_path, [f"c{i}"])
+    ts = [threading.Thread(target=add, args=(i,)) for i in range(8)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert len(rq.status(tmp_path)["items"]) == 8
+
+
+def test_parse_reset_forms():
+    now = datetime.datetime(2026, 1, 1, 10, 0, tzinfo=UTC)
+    assert rq.parse_reset("resets in 2 hours", now) == now + datetime.timedelta(hours=2)
+    assert rq.parse_reset("limit resets at 3pm", now).hour == 15
+    assert rq.parse_reset("nothing", now) is None
+    assert rq.is_limit_error("HTTP 429 too many requests") and not rq.is_limit_error("syntax error")
+
+
+def test_queue_cli(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    assert main(["queue", "add", "--name", "n", "echo", "hi"]) == 0
+    assert main(["queue", "run"]) == 0
+    capsys.readouterr()
+    assert main(["queue", "status", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["counts"]["done"] == 1
+
+
+# ---- live status (DEV-250) ----
+def test_phrases_come_from_a_fixed_vocabulary_and_ignore_content():
+    secret = {"tool_name": "Read", "tool_input": {"file_path": "/home/x/secret-plan.md"}}
+    assert ls.phrase(secret) == "reading files"
+    assert ls.phrase({"tool_name": "Bash", "tool_input": {"command": "pytest -q"}}) == "running tests"
+    assert ls.phrase({"tool_name": "Bash", "tool_input": {"command": "rm -rf /tmp/x"}}) == "running a command"
+    assert ls.phrase({"nope": 1}) == "working" and ls.phrase({"tool_name": "Weird"}) == "working"
+
+
+def test_record_writes_no_content_and_idles(tmp_path):
+    now = datetime.datetime(2026, 1, 1, 10, 0, tzinfo=UTC)
+    ls.record(tmp_path, {"tool_name": "Edit", "tool_input": {"file_path": "secret.txt", "new_string": "TOKEN"}}, now)
+    raw = (tmp_path / ls.STATE).read_text()
+    assert "secret" not in raw and "TOKEN" not in raw
+    assert ls.read(tmp_path, now)["state"] == "editing files"
+    assert ls.read(tmp_path, now + datetime.timedelta(minutes=30))["state"] == "idle"
+
+
+def test_record_never_raises_even_with_a_broken_sink(tmp_path):
+    (tmp_path / ".agtoosa").write_text("a file where a directory should be")
+    assert ls.record(tmp_path, {"tool_name": "Read"}) is None
+    assert ls.read(tmp_path)["state"] == "no run seen"
+
+
+def test_webhook_needs_https_and_policy(tmp_path):
+    (tmp_path / ".agtoosa").mkdir()
+    (tmp_path / ls.CONFIG).write_text("http://insecure.example/hook\n")
+    assert ls.record(tmp_path, {"tool_name": "Read"}) == "reading files"
+
+
+# ---- maintainer (DEV-251) ----
+MANIFEST = {"repos": {"a/one": {"profile": "library", "visibility": "public", "max_open_prs": 2, "max_issues_per_run": 1},
+                      "b/two": {"profile": "app", "visibility": "private", "max_open_prs": 2, "max_issues_per_run": 3}}}
+
+
+def test_validator_rejects_bad_manifests():
+    assert mt.validate(MANIFEST) == []
+    bad = {"repos": {"nonsense": {"profile": "cloud", "visibility": "secret", "max_open_prs": -1}}}
+    assert len(mt.validate(bad)) >= 3
+    leaky = {"repos": {"a/x": {"profile": "app", "visibility": "public", "max_open_prs": 1, "report": "full"}}}
+    assert mt.validate(leaky)
+
+
+def test_circuit_breaker_dedupe_cap_and_single_fix_repo():
+    facts = {"a/one": {"head_sha": "aaaa1111", "open_prs": 2}, "b/two": {"head_sha": "bbbb2222", "open_prs": 0}}
+    p = mt.plan(MANIFEST, {"rotation": 0, "repos": {}}, facts, {"a/one": ["x"], "b/two": ["t1", "t2", "t1"]})
+    assert p["repos"]["a/one"]["breaker_open"] and p["repos"]["a/one"]["issues_to_file"] == []
+    assert p["repos"]["b/two"]["issues_to_file"] == ["t1", "t2"]
+    assert [n for n, r in p["repos"].items() if r["carries_fix_work"]] == ["b/two"]
+    state = mt.apply_results({"rotation": 0, "repos": {}}, p, {"b/two": ["t1"]}, MANIFEST)
+    assert state["repos"]["b/two"]["last_reviewed_sha"] == "bbbb2222"
+    again = mt.plan(MANIFEST, state, facts, {"b/two": ["t1", "t3"]})
+    assert again["repos"]["b/two"]["issues_to_file"] == ["t3"] and again["repos"]["b/two"]["review_from"] == "bbbb2222"
+
+
+def test_public_report_has_counts_only_and_missing_facts_skip():
+    facts = {"a/one": {"head_sha": "aaaa1111", "open_prs": 0}}
+    p = mt.plan(MANIFEST, {}, facts, {"a/one": ["secret finding title"]})
+    text = mt.report(MANIFEST, p, "2026-01-01")
+    assert "secret finding title" not in text and "1 issue(s) to file" in text and "skipped" in text
+
+
+def test_maintainer_cli_validates_manifest(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    assert main(["maintainer", "validate"]) == 3
+    (tmp_path / "docs" / "maintainer").mkdir(parents=True)
+    (tmp_path / mt.MANIFEST).write_text("repos:\n  a/one:\n    profile: library\n    visibility: public\n    max_open_prs: 2\n")
+    assert main(["maintainer", "validate"]) == 0
+
+
+# ---- agent memory (DEV-252) ----
+def test_detects_duplicates_conflicts_and_stale():
+    text = "- Always run tests first\n- always run tests first\n- Never run tests first\n- [2020-01-01] old fact\n- fresh\n"
+    items = am.entries(text)
+    assert am.find_duplicates(items) and am.find_conflicts(items)
+    assert am.find_stale(items, datetime.date(2026, 1, 1))
+    kinds = {p["kind"] for p in am.lint(text, "m", 10, datetime.date(2026, 1, 1))}
+    assert {"duplicate", "conflict", "stale", "size"} <= kinds
+
+
+def test_curation_is_a_proposal_and_never_resolves_conflicts(tmp_path):
+    am.write_layer(tmp_path, "dev", "memory", "- Always run tests first\n- always run tests first\n- Never run tests first\n- [2020-01-01] old\n")
+    before = (tmp_path / ".agtoosa/agents/dev/memory.md").read_text()
+    res = am.write_proposal(tmp_path, "dev", datetime.date(2026, 1, 1))
+    assert (tmp_path / ".agtoosa/agents/dev/memory.md").read_text() == before
+    assert res["conflicts"] and "old" not in res["proposed"] and (tmp_path / ".agtoosa/agents/dev/memory.proposal.diff").is_file()
+    am.apply_proposal(tmp_path, "dev")
+    assert "old" not in (tmp_path / ".agtoosa/agents/dev/memory.md").read_text()
+
+
+def test_layer_permissions(tmp_path, monkeypatch):
+    monkeypatch.setattr(approvals, "caller_identity", lambda: approvals.AGENT)
+    with pytest.raises(am.MemoryError_):
+        am.write_layer(tmp_path, "dev", "soul", "x")
+    with pytest.raises(am.MemoryError_):
+        am.write_layer(tmp_path, "dev", "persona", "x")
+    am.write_layer(tmp_path, "dev", "memory", "- a fact\n")
+    am.write_layer(tmp_path, "dev", "memory", "- another\n", append=True)
+    assert (tmp_path / ".agtoosa/agents/dev/memory.md").read_text() == "- a fact\n- another\n"
+    with pytest.raises(am.MemoryError_):
+        am.apply_proposal(tmp_path, "dev")
+    with pytest.raises(am.MemoryError_):
+        am.layer_path(tmp_path, "../evil", "memory")
+
+
+def test_hook_guard_protects_soul_and_persona(tmp_path):
+    from agtoosa.workflow import hook_guard as hg
+    assert hg.PROTECTED_MENTION.search("echo x > .agtoosa/agents/dev/soul.md")
+    assert hg.PROTECTED_MENTION.search("cat y >> .agtoosa/agents/qa/persona.md")
+    assert not hg.PROTECTED_MENTION.search("cat .agtoosa/agents/dev/memory.md")

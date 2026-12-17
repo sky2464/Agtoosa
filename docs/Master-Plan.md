@@ -45,7 +45,7 @@ Source of truth for **what to build next**. `agtoosa next` (DEV-225) reads this 
 
 Delivered and closed on 2026-12-16: DEV-220 (#76), DEV-200 (#55), DEV-201 (#56), DEV-225 (#89), DEV-226 (#90), DEV-227 (#91), DEV-228 (#92). Merged in PRs #121 to #127.
 
-Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DEV-255 (#119), DEV-217 (#73), DEV-232, DEV-244, DEV-245, DEV-230, DEV-231, DEV-229, DEV-233, DEV-242, DEV-241, DEV-253, DEV-206, DEV-207, DEV-208, DEV-213, DEV-215, DEV-214, DEV-184, DEV-185, DEV-190, DEV-246, DEV-247. Remaining rows keep their original numbers.
+Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DEV-255 (#119), DEV-217 (#73), DEV-232, DEV-244, DEV-245, DEV-230, DEV-231, DEV-229, DEV-233, DEV-242, DEV-241, DEV-253, DEV-206, DEV-207, DEV-208, DEV-213, DEV-215, DEV-214, DEV-184, DEV-185, DEV-190, DEV-246, DEV-247, DEV-248, DEV-249, DEV-250, DEV-251, DEV-252. Remaining rows keep their original numbers.
 
 ### Wave 2 — finish the lifecycle, trust gates and core guards
 
@@ -83,8 +83,6 @@ Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DE
 | 25 | DEV-236 | parallel work packages, worktree lanes and project specialists | [#100](https://github.com/sky2464/Agtoosa/issues/100) | [spec](specs/spec-DEV-236-parallel-work-packages-worktree-lanes-and-project-specialists.md) |
 | 26 | DEV-238 | tracker sync — GitHub Issues and Linear mirror with proposal-only import | [#102](https://github.com/sky2464/Agtoosa/issues/102) | [spec](specs/spec-DEV-238-tracker-sync-github-issues-and-linear-mirror-with.md) |
 | 27 | DEV-239 | change-aware delivery — frozen baseline, drift impact and adaptive rigor | [#103](https://github.com/sky2464/Agtoosa/issues/103) | [spec](specs/spec-DEV-239-change-aware-delivery-frozen-baseline-drift-impact-and.md) |
-| 30 | DEV-248 | cache-aware session economics — measure cache reads vs writes and avoid chatter turns | [#112](https://github.com/sky2464/Agtoosa/issues/112) | [spec](specs/spec-DEV-248-cache-aware-session-economics-measure-cache-reads-vs.md) |
-| 31 | DEV-252 | agent memory and identity layers with curation | [#116](https://github.com/sky2464/Agtoosa/issues/116) | [spec](specs/spec-DEV-252-agent-memory-and-identity-layers-with-curation.md) |
 
 ### Wave 4 — planning views and long tail
 
@@ -99,9 +97,6 @@ Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DE
 | 7 | DEV-205 | AI plan copilot — risk, optimization and insight suggestions with accept/ignore | [#61](https://github.com/sky2464/Agtoosa/issues/61) | tracker only (spec authored when picked) |
 | 8 | DEV-212 | Kiro platform adapter | [#68](https://github.com/sky2464/Agtoosa/issues/68) | tracker only (spec authored when picked) |
 | 9 | DEV-240 | cross-framework interchange with Spec Kit, OpenSpec, BMAD and Kiro formats | [#104](https://github.com/sky2464/Agtoosa/issues/104) | [spec](specs/spec-DEV-240-cross-framework-interchange-with-spec-kit-openspec-bmad.md) |
-| 10 | DEV-249 | usage-limit-aware run queue for unattended agent work | [#113](https://github.com/sky2464/Agtoosa/issues/113) | [spec](specs/spec-DEV-249-usage-limit-aware-run-queue-for-unattended-agent.md) |
-| 11 | DEV-250 | zero-token live status for agent runs | [#114](https://github.com/sky2464/Agtoosa/issues/114) | [spec](specs/spec-DEV-250-zero-token-live-status-for-agent-runs.md) |
-| 12 | DEV-251 | scheduled maintainer routine — multi-repo review with circuit breaker and cross-run memory | [#115](https://github.com/sky2464/Agtoosa/issues/115) | [spec](specs/spec-DEV-251-scheduled-maintainer-routine-multi-repo-review-with-circuit.md) |
 | 13 | DEV-254 | log and failure evidence ingestion linked to the graph | [#118](https://github.com/sky2464/Agtoosa/issues/118) | [spec](specs/spec-DEV-254-log-and-failure-evidence-ingestion-linked-to-the.md) |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
