@@ -4,8 +4,8 @@
 `PYTHONPATH=. python scripts/evaluate_graph_quality.py [--json]` scores extraction against the hand-labelled
 manifest `tests/fixtures/trusted_graph/gold.json`. Precision and recall come from real TP/FP/FN counts for
 symbol nodes and directed typed edges, per family, with the gold totals as denominators. Empty or incomplete
-manifests fail. Only python, typescript and go are labelled, so this is a smoke corpus and not parity evidence.
-Known gaps are reported, not hidden: TypeScript extracts symbols from a string and a comment, TS methods and Go
+manifests fail. All eleven current families (python, typescript, go, shell, rust, jvm, cpp, csharp, sql, dockerfile, prisma) have a labelled fixture, but each fixture is tiny and there is no separate development/held-out split, so this is a smoke corpus and not parity evidence.
+Known gaps are reported, not hidden. Comment and string ghosts are extracted by TypeScript and SQL; Rust, Java, C++ and C# methods are not qualified by their class (precision and recall both drop); Prisma enums and relations are missed. Also: TypeScript extracts symbols from a string and a comment, TS methods and Go
 receiver methods are missed, and the `GetStatus` query resolves to one candidate instead of three. Floors in the
 manifest fail the run if a measured value regresses.
 
@@ -31,5 +31,5 @@ measured, with scored numbers where a gold corpus exists. The paired comparison 
 until a run is recorded, and a full-scope parity claim is reported as not allowed.
 
 ## Not done
-Grammar-backed adapters (DEV-065), PDF/image/audio adapters, gold corpora for the other languages, a
+Grammar-backed adapters (DEV-065), PDF/image/audio adapters, development/held-out partitions and larger corpora, a
 single-transaction publication, concurrent-reader tests, learned semantic retrieval and paired comparison runs.

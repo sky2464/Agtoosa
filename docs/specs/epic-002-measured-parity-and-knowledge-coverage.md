@@ -1,6 +1,6 @@
 # Epic EPIC-002: Measured Parity and Complete Knowledge Coverage
 
-**Status:** Partially delivered (DEV-064 smoke scope, DEV-066 extraction retention, DEV-067 OOXML/Markdown, DEV-068 cited answers, DEV-069 ledger). Acceptance evidence pending: grammar-backed adapters (DEV-065), optional PDF/image/audio adapters, held-out corpora for the other families, and paired comparison runs are not done.  
+**Status:** Partially delivered (DEV-064 smoke scope, DEV-066 extraction retention, DEV-067 OOXML/Markdown, DEV-068 cited answers, DEV-069 ledger). Acceptance evidence pending: grammar-backed adapters (DEV-065), optional PDF/image/audio adapters, larger and held-out corpora, and paired comparison runs are not done.  
 **Milestone:** 21 — acceptance closure, content coverage, and cited investigation. Release version assigned after acceptance.  
 **Created:** 2026-09-30.  
 **Research:** [Parity revalidation, R-15–19](../research/2026-09-30-parity-revalidation.md).  
@@ -23,7 +23,7 @@ Preserve the CLI, MCP, Studio and extension surfaces. Keep the dependency-free c
 
 **Research:** R-15/19. **Dependencies:** none. **Priority:** first.
 
-- [x] Replace assigned precision constants with true/false-positive and false-negative counts over exhaustive gold labels. Score nodes and directed typed edges separately. *Delivered for the three smoke families (python, ts, go); the other current families still have no gold labels.*
+- [x] Replace assigned precision constants with true/false-positive and false-negative counts over exhaustive gold labels. Score nodes and directed typed edges separately. *Delivered for all eleven current families with one tiny fixture each; no development/held-out split yet.*
 - [ ] Add independent labels, ambiguity/negative cases and development/held-out partitions for every current family. Publish denominators, unsupported cases and per-family metrics.
 - [x] Reject incomplete manifests and empty corpora as invalid evaluations; a missing family cannot yield an all-language passing gate.
 - [x] Retain the old three-family fixtures as a smoke suite. Give their results a limited scope rather than calling them full precision evidence. *Reported with an explicit smoke-corpus scope.*

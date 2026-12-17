@@ -89,3 +89,21 @@ def test_regression_and_wrong_concrete_guess_fail(tmp_path):
     (fx / "gold.json").write_text(json.dumps(m))
     res = ev.run_evaluation(fx)
     assert res["verdict"] == "FAILED" and "UserService" in res["wrong_target_guesses"]
+
+
+def test_every_current_family_is_labelled_and_reported_separately():
+    from agtoosa.parser.capabilities import CAPABILITY_REGISTRY
+    res = ev.run_evaluation(FIXTURES)
+    assert res["verdict"] == "PASSED", res["regressions"]
+    mapped = {"javascript_typescript": "typescript"}
+    declared = {mapped.get(c.family_id, c.family_id) for c in CAPABILITY_REGISTRY.list_all() if c.family_id != "markdown"}
+    assert declared <= set(res["families"]), declared - set(res["families"])
+    for fam in res["families"].values():
+        assert fam["nodes"]["gold_total"] > 0 and fam["edges"]["gold_total"] > 0
+
+
+def test_known_ghost_and_qualification_gaps_are_reported():
+    res = ev.run_evaluation(FIXTURES)
+    assert any("commented_out" in x for x in res["families"]["sql"]["nodes"]["false_positives"])
+    assert any("OrderService.validate" in x for x in res["families"]["jvm"]["nodes"]["missed"])
+    assert res["families"]["shell"]["node_precision"] == 1.0
