@@ -441,6 +441,24 @@ def main(argv=None) -> int:
     mem_p.add_argument("--text", type=str)
     mem_p.add_argument("--append", action="store_true")
 
+    plan_p = subparsers.add_parser("plan", help="Plan: dependencies, schedule, capacity, views, estimates, what-if, import/export, report, rules, advice")
+    plan_p.add_argument("plan_action", choices=["init", "check", "schedule", "capacity", "view", "set", "import", "export", "estimate", "errors", "what-if", "report", "rules", "advise"])
+    plan_p.add_argument("items", nargs="*", help="Story id, view name, file or key=value pairs, depending on the action")
+    plan_p.add_argument("--start", type=str, help="Start date (default: today)")
+    plan_p.add_argument("--end", type=str, help="End date for capacity")
+    plan_p.add_argument("--since", type=str, help="Date or git ref for the report")
+    plan_p.add_argument("--format", choices=["csv", "json", "yaml"], default="json")
+    plan_p.add_argument("-o", "--output", type=str)
+    plan_p.add_argument("--map", action="append", help="Import column mapping: column=field")
+    plan_p.add_argument("--dry-run", action="store_true")
+    plan_p.add_argument("--undo", action="store_true", help="With import: undo the latest import")
+    plan_p.add_argument("--slip", action="append", help="what-if: DEV-123=5d")
+    plan_p.add_argument("--drop", action="append", help="what-if: DEV-123")
+    plan_p.add_argument("--add", action="append", help="what-if: DEV-900=3d[:DEV-100]")
+    plan_p.add_argument("--accept", type=str, help="advise: accept a suggestion id")
+    plan_p.add_argument("--ignore", type=str, help="advise: ignore a suggestion id")
+    plan_p.add_argument("--json", action="store_true")
+
     structure_p = subparsers.add_parser("structure", help="Code-structure guardrails with enforcement levels (.agtoosa/structure.yml)")
     structure_p.add_argument("structure_action", choices=["init", "check"])
     structure_p.add_argument("--strict", action="store_true", help="Treat warnings as blockers")
@@ -1041,6 +1059,9 @@ def main(argv=None) -> int:
         from agtoosa.cli import ops_cmds
         return {"economics": ops_cmds.cmd_economics, "queue": ops_cmds.cmd_queue, "live-status": ops_cmds.cmd_live_status,
                 "maintainer": ops_cmds.cmd_maintainer, "agent-memory": ops_cmds.cmd_agent_memory}[args.command](args, workspace_root)
+    elif args.command == "plan":
+        from agtoosa.cli.plan_cmds import cmd_plan
+        return cmd_plan(args, workspace_root)
     elif args.command == "adapters":
         from agtoosa.cli.platform_cmds import cmd_adapters
         return cmd_adapters(args, workspace_root)
