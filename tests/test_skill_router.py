@@ -75,11 +75,11 @@ def test_cli_route_and_check(tmp_path, capsys):
 
 def test_plain_phrases_route_to_the_simple_flow(tmp_path):
     cases = {
-        "plan this feature for me": "agtoosa-plan",
-        "start a project": "agtoosa-plan",
-        "build the next task": "agtoosa-build",
-        "ship it": "agtoosa-ship",
-        "what next": "agtoosa",
+        "plan this feature for me": "ag-plan",
+        "start a project": "ag-plan",
+        "build the next task": "ag-build",
+        "ship it": "ag-ship",
+        "what next": "ag",
         "where is the parser": "agtoosa-explore",
     }
     for text, want in cases.items():
