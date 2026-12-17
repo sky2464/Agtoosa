@@ -99,3 +99,15 @@ def test_simple_flow_skills_exist_and_install(tmp_path):
     assert "never run it yourself" in ship.body.lower()
     plan = next(w for w in ws.WORKFLOWS if w.name == "ag-plan")
     assert "never by you" in plan.body
+
+
+def test_internal_agi_skills_force_the_engine_track_and_refuse_elsewhere(tmp_path):
+    names = {w.name for w in ws.WORKFLOWS}
+    assert {"agi", "agi-plan", "agi-build", "agi-ship"} <= names
+    for w in ws.WORKFLOWS:
+        if w.name.startswith("agi"):
+            assert "agtoosa track --request engine" in w.body and "stop" in w.body
+    build = next(w for w in ws.WORKFLOWS if w.name == "agi-build")
+    assert "Never lower a floor" in build.body
+    ws.install_workflows(tmp_path)
+    assert (tmp_path / ".claude/skills/agi-plan/SKILL.md").exists()
