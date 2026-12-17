@@ -23,7 +23,7 @@ from agtoosa.parser import ParserEngine
 from agtoosa.parser.resolver import resolve_node_candidates
 
 METRICS = ("node_precision", "node_recall", "edge_precision", "edge_recall")
-SCORED_NODE_TYPES = ("class", "function")
+SCORED_NODE_TYPES = ("class", "function", "table")
 
 
 def validate_manifest(manifest: dict[str, Any]) -> list[str]:
