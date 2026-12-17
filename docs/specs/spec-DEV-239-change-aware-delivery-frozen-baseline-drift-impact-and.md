@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-239  
 > **Wave:** 3 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** low  
 > **Tracker:** [sky2464/Agtoosa#103](https://github.com/sky2464/Agtoosa/issues/103) — Epic #82 — port the legacy workflow pack  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ Test depth should adapt to what changed: freeze an allowlist baseline, report dr
 ## 4. Dependencies
 
 #41, DEV-255.
+
+---
+
+## 5. Delivered
+
+Docs: docs/delivery.md. Tests: tests/test_delivery.py.

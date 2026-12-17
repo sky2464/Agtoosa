@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-236  
 > **Wave:** 3 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** low  
 > **Tracker:** [sky2464/Agtoosa#100](https://github.com/sky2464/Agtoosa/issues/100) — Epic #82 — port the legacy workflow pack  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ Parallel agents need lanes, owners and a merge order, plus a safe fallback to se
 ## 4. Dependencies
 
 DEV-227, #39.
+
+---
+
+## 5. Delivered
+
+Docs: docs/delivery.md. Tests: tests/test_delivery.py.

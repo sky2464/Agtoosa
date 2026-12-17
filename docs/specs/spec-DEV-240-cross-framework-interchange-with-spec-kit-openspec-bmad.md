@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-240  
 > **Wave:** 4 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** low  
 > **Tracker:** [sky2464/Agtoosa#104](https://github.com/sky2464/Agtoosa/issues/104) — Epic #82 — port the legacy workflow pack  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ Specs should move between ecosystems with an explicit loss report instead of sil
 ## 4. Dependencies
 
 #68, DEV-227.
+
+---
+
+## 5. Delivered
+
+Docs: docs/delivery.md. Tests: tests/test_delivery.py.

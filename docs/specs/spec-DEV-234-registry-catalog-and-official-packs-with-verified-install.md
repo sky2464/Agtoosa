@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-234  
 > **Wave:** 3 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** medium  
 > **Tracker:** [sky2464/Agtoosa#98](https://github.com/sky2464/Agtoosa/issues/98) — Epic #82 — port the legacy workflow pack  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ Domain knowledge should be installable: curated packs and presets, discovered th
 ## 4. Dependencies
 
 DEV-233, #48 connectors on demand, #67 skill library.
+
+---
+
+## 5. Delivered
+
+Docs: docs/delivery.md. Tests: tests/test_delivery.py.

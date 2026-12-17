@@ -1,0 +1,24 @@
+# Delivery tools: handoff, lanes, tracker, baseline, registry, interchange
+
+Network matrix: everything below is **offline** except `registry --online` (an https index, only if the policy allows the host), `tracker sync --apply` (the `gh` CLI, only when you pass `--apply`) and nothing else.
+
+## Handoff capsules (DEV-235)
+`agtoosa handoff DEV-n [--files GLOB]... [-o file]` writes a capsule: acceptance criteria, open tasks, owned files (default: the spec's work packages), budgets and verify commands. It refuses protected paths (`.agtoosa/`, `.git/`, outside the repository), paths the policy denies, and anything that looks like a credential.
+The agent returns an envelope: `{"capsule_id", "changed_files", "evidence": [{"ac", "proof"}], "commands": [{"cmd", "exit_code"}]}`.
+`agtoosa import check CAPSULE RESULT` reports tampering, edits outside the owned files, too many files, ACs without evidence, verify commands not run or failing, and secrets. `import run` records acceptance only when the check is clean.
+
+## Work packages and lanes (DEV-236)
+Add a `## Work packages` section to a spec: `- **WP-1**: Title | files: src/api/** | depends: WP-2`. Overlapping ownership between unordered packages is rejected at plan time. `agtoosa lane plan|create|status|merge DEV-n` wraps git worktrees under `.agtoosa/lanes/` and merges in dependency order; it refuses a dirty tree and aborts a conflicting merge. When worktrees are unavailable (or `AGTOOSA_LANES=off`) the plan falls back to sequential and logs why in `.agtoosa/lanes/log.jsonl`.
+
+## Tracker mirror (DEV-238)
+`agtoosa tracker export` writes a deterministic neutral JSON; `tracker sync [--existing issues.json] [--apply --repo o/r]` plans create/update by the `<!-- agtoosa-story-id: DEV-n -->` marker, so reruns never duplicate. `tracker import FILE` only writes a pending proposal under `.agtoosa/proposals/`; accept changes with `spec amend`.
+
+## Baseline and drift (DEV-239)
+`agtoosa baseline freeze` records file hashes; `agtoosa drift assess` reports added, changed and removed files and suggests rigor `light`, `normal` or `deep` (using graph dependents when a graph exists). It never blocks unless `.agtoosa/rigor.json` says `{"block_on": "deep"}`.
+
+## Registry and catalog (DEV-234)
+`agtoosa registry list|search|show|install NAME` and `agtoosa catalog`. Installing prints the preview and needs `--yes`; the pack is verified against its SHA-256 in the index and refused on mismatch. Offline, `list` shows what is installed. Official packs: api, infra, react, security, web, plus the `web-stack` preset. Packs are markdown skills with front matter; writes stay inside `.agtoosa/packs/NAME/`.
+Authoring a pack: a JSON object `{"name", "version", "kind": "extension"|"preset", "summary", "files": {"path.md": "---\nname: ...\ndescription: ...\n---\n..."}, "includes": []}`; publish its SHA-256 in your index.
+
+## Interchange (DEV-240)
+`agtoosa interchange export speckit|openspec|bmad|kiro DEV-n -o DIR` writes the framework's layout and prints a loss report (always: work packages, tracker link, priority; plus status or notes where the framework has no place for them). `interchange import FRAMEWORK DIR` only writes a pending proposal; Kiro steering files are read as notes.

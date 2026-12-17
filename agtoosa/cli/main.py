@@ -486,6 +486,54 @@ def main(argv=None) -> int:
     integ_p = subparsers.add_parser("integrity", help="Plan integrity: detect stories dropped since a git ref")
     integ_p.add_argument("--since", default="HEAD~1", help="Git ref to compare with (default HEAD~1)")
 
+    ho_p = subparsers.add_parser("handoff", help="Export a handoff capsule for a story")
+    ho_p.add_argument("story")
+    ho_p.add_argument("--files", action="append", help="Owned file or glob (default: from the spec's work packages)")
+    ho_p.add_argument("--max-files", type=int, default=50)
+    ho_p.add_argument("--max-minutes", type=int, default=60)
+    ho_p.add_argument("-o", "--output", type=str)
+
+    imp_p = subparsers.add_parser("import", help="Check or accept a handed-off result against its capsule")
+    imp_p.add_argument("import_action", choices=["check", "run"])
+    imp_p.add_argument("capsule")
+    imp_p.add_argument("result")
+
+    lane_p = subparsers.add_parser("lane", help="Work-package lanes on git worktrees, with sequential fallback")
+    lane_p.add_argument("lane_action", choices=["plan", "create", "status", "merge"])
+    lane_p.add_argument("story")
+    lane_p.add_argument("--cleanup", action="store_true", help="With merge: remove lanes afterwards")
+
+    reg_p = subparsers.add_parser("registry", help="Verified pack registry (offline by default)")
+    reg_p.add_argument("registry_action", choices=["list", "search", "show", "install"])
+    reg_p.add_argument("name", nargs="?")
+    reg_p.add_argument("--yes", action="store_true", help="Consent to the previewed writes")
+    reg_p.add_argument("--online", action="store_true", help="Use a remote index (needs --index-url and policy approval)")
+    reg_p.add_argument("--index-url", type=str)
+    reg_p.add_argument("--all", action="store_true", help="With list: show the whole index")
+
+    subparsers.add_parser("catalog", help="Browse extensions and presets")
+
+    trk_p = subparsers.add_parser("tracker", help="Mirror stories to GitHub Issues or Linear; imports are proposals only")
+    trk_p.add_argument("tracker_action", choices=["export", "sync", "import"])
+    trk_p.add_argument("file", nargs="?", help="With import: the neutral JSON file")
+    trk_p.add_argument("-o", "--output", type=str)
+    trk_p.add_argument("--existing", type=str, help="With sync: JSON list of existing issues (number, title, body, state)")
+    trk_p.add_argument("--apply", action="store_true", help="With sync: run the operations through the gh CLI")
+    trk_p.add_argument("--repo", type=str)
+
+    bl_p = subparsers.add_parser("baseline", help="Freeze an allowlist baseline of the working tree")
+    bl_p.add_argument("baseline_action", choices=["freeze"])
+
+    dr_p = subparsers.add_parser("drift", help="Assess drift since the baseline and suggest test rigor")
+    dr_p.add_argument("drift_action", choices=["assess"])
+    dr_p.add_argument("--json", action="store_true")
+
+    ix_p = subparsers.add_parser("interchange", help="Export or propose-import specs for Spec Kit, OpenSpec, BMAD and Kiro")
+    ix_p.add_argument("interchange_action", choices=["export", "import"])
+    ix_p.add_argument("framework", choices=["speckit", "openspec", "bmad", "kiro"])
+    ix_p.add_argument("target", help="export: story id; import: directory")
+    ix_p.add_argument("-o", "--output", type=str, help="export: output directory")
+
     structure_p = subparsers.add_parser("structure", help="Code-structure guardrails with enforcement levels (.agtoosa/structure.yml)")
     structure_p.add_argument("structure_action", choices=["init", "check"])
     structure_p.add_argument("--strict", action="store_true", help="Treat warnings as blockers")
@@ -1094,6 +1142,12 @@ def main(argv=None) -> int:
         return {"keep-awake": tooling_cmds.cmd_keep_awake, "sandbox": tooling_cmds.cmd_sandbox, "stack": tooling_cmds.cmd_stack,
                 "arch-map": tooling_cmds.cmd_arch_map, "typecheck": tooling_cmds.cmd_typecheck, "addons": tooling_cmds.cmd_addons,
                 "parity": tooling_cmds.cmd_parity, "integrity": tooling_cmds.cmd_integrity}[args.command](args, workspace_root)
+    elif args.command in ("handoff", "import", "lane", "registry", "catalog", "tracker", "baseline", "drift", "interchange"):
+        from agtoosa.cli import delivery_cmds
+        return {"handoff": delivery_cmds.cmd_handoff, "import": delivery_cmds.cmd_import, "lane": delivery_cmds.cmd_lane,
+                "registry": delivery_cmds.cmd_registry, "catalog": delivery_cmds.cmd_catalog, "tracker": delivery_cmds.cmd_tracker,
+                "baseline": delivery_cmds.cmd_baseline, "drift": delivery_cmds.cmd_drift,
+                "interchange": delivery_cmds.cmd_interchange}[args.command](args, workspace_root)
     elif args.command == "adapters":
         from agtoosa.cli.platform_cmds import cmd_adapters
         return cmd_adapters(args, workspace_root)
