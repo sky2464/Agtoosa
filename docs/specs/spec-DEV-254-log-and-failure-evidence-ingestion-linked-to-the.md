@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-254  
 > **Wave:** 4 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** medium  
 > **Tracker:** [sky2464/Agtoosa#118](https://github.com/sky2464/Agtoosa/issues/118) — Epic #86 — evidence and context  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ Agents debug from logs and CI failures. Vector shows how: mine templates, search
 ## 4. Dependencies
 
 DEV-255, existing hybrid RAG.
+
+---
+
+## 5. Delivered
+
+Docs: docs/insight-tools.md. Tests: tests/test_insight.py.

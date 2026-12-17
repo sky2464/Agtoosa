@@ -30,8 +30,8 @@ DANGEROUS_GIT = [
 ]
 # State an agent must never write: signed approvals, the signing key and the policy contract.
 PROTECTED_PARTS = ((".agtoosa", "approvals"), (".agtoosa", "policy.yml"), (".agtoosa", "policy.yaml"), (".agtoosa", "maintenance.json"),
-                   (".agtoosa", "undo"))
-PROTECTED_MENTION = re.compile(r"\.agtoosa/(approvals|policy\.ya?ml|maintenance\.json|undo|agents/[^\s/]+/(soul|persona)\.md)|approval\.key")
+                   (".agtoosa", "undo"), (".agtoosa", "overrides", "approved.json"), (".agtoosa", "overrides", "log.jsonl"))
+PROTECTED_MENTION = re.compile(r"\.agtoosa/(approvals|policy\.ya?ml|maintenance\.json|undo|overrides/(approved\.json|log\.jsonl)|agents/[^\s/]+/(soul|persona)\.md)|approval\.key")
 WRITE_VERB = re.compile(r"(>|\btee\b|\bcp\b|\bmv\b|\brm\b|\bsed\s+-\S*i|\bdd\b|\bpython\d*\b|\bperl\b|\bnode\b|\bruby\b|\bchmod\b|\btouch\b|\bln\b)")
 HUMAN_ONLY_CMD = re.compile(r"\bagtoosa\s+(spec\s+approve|maintenance\s+(on|off))\b")
 DANGEROUS_RM = re.compile(r"\brm\s+(-[a-zA-Z]*r[a-zA-Z]*f[a-zA-Z]*|-[a-zA-Z]*f[a-zA-Z]*r[a-zA-Z]*)\s+(/|~|\$HOME|\.)(\s|$|/\*)")
