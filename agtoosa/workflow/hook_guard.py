@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from agtoosa.security import maintenance
 from agtoosa.core.security import SECRET_PATTERNS, is_safe_path, is_sensitive_filename
 from agtoosa.security import policy as policy_mod
 
@@ -28,10 +29,11 @@ DANGEROUS_GIT = [
     (re.compile(r"\bgit\s+(commit|push|merge|rebase)\b.*--no-verify\b"), "bypass_git_hooks"),
 ]
 # State an agent must never write: signed approvals, the signing key and the policy contract.
-PROTECTED_PARTS = ((".agtoosa", "approvals"), (".agtoosa", "policy.yml"), (".agtoosa", "policy.yaml"))
-PROTECTED_MENTION = re.compile(r"\.agtoosa/(approvals|policy\.ya?ml)|approval\.key")
+PROTECTED_PARTS = ((".agtoosa", "approvals"), (".agtoosa", "policy.yml"), (".agtoosa", "policy.yaml"), (".agtoosa", "maintenance.json"),
+                   (".agtoosa", "undo"))
+PROTECTED_MENTION = re.compile(r"\.agtoosa/(approvals|policy\.ya?ml|maintenance\.json|undo)|approval\.key")
 WRITE_VERB = re.compile(r"(>|\btee\b|\bcp\b|\bmv\b|\brm\b|\bsed\s+-\S*i|\bdd\b|\bpython\d*\b|\bperl\b|\bnode\b|\bruby\b|\bchmod\b|\btouch\b|\bln\b)")
-HUMAN_ONLY_CMD = re.compile(r"\bagtoosa\s+spec\s+approve\b")
+HUMAN_ONLY_CMD = re.compile(r"\bagtoosa\s+(spec\s+approve|maintenance\s+(on|off))\b")
 DANGEROUS_RM = re.compile(r"\brm\s+(-[a-zA-Z]*r[a-zA-Z]*f[a-zA-Z]*|-[a-zA-Z]*f[a-zA-Z]*r[a-zA-Z]*)\s+(/|~|\$HOME|\.)(\s|$|/\*)")
 
 
@@ -126,6 +128,8 @@ def _check_write(tool_input: Dict[str, Any], workspace_root: Path, block_secrets
                 return _deny("git_internals")
             if any(rel.parts[: len(p)] == p for p in PROTECTED_PARTS):
                 return _deny("protected_state")
+            if maintenance.blocks(workspace_root, rel.as_posix()):
+                return _deny("framework_file_protected")
         except ValueError:
             return _deny("path_outside_workspace")
 

@@ -138,7 +138,7 @@ def apply(root: Path) -> Dict[str, Any]:
             else:
                 ensure_dir((root / op["dst"]).parent)
                 manifest["created_files"].append(op["dst"])
-            adapters.install(root, [op["platform"]])
+            adapters.install(root, [op["platform"]], journal=False)
             rec["sha_after"] = _sha(root / op["dst"])
         manifest["ops"].append(rec)
     manifest["created_dirs"] = sorted(created_dirs, key=lambda d: -d.count("/"))

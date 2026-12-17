@@ -11,6 +11,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from agtoosa.core import safe_write
 from agtoosa.core.model import NodeType
 from agtoosa.security import approvals
 from agtoosa.parser.doc_parser import MarkdownDocParser
@@ -115,7 +116,7 @@ def _add_plan_row(root: Path, story_id: str, title: str, filename: str) -> None:
     else:
         text = text.rstrip("\n") + f"\n\n{header}\n{row}\n"
     plan.parent.mkdir(parents=True, exist_ok=True)
-    plan.write_text(text, encoding="utf-8")
+    safe_write.write(plan, text, root=root, label="spec new")
 
 
 def quality_problems(root: Path, story_id: str) -> List[str]:
@@ -181,7 +182,7 @@ def approve(root: Path, story_id: str, approver: str) -> Dict[str, Any]:
     day = datetime.date.today().isoformat()
     text = _set_status(text, "Build-ready")
     text = _append(text, "Approval", f"- {day}: approved by {approver} (spec {digest})")
-    path.write_text(text, encoding="utf-8")
+    safe_write.write(path, text, root=root, label="spec approve")
     approvals.create(root, story_id, "spec", path, approver)
     return {"story": story_id, "path": str(path.relative_to(root)), "approved_by": approver, "digest": digest}
 
@@ -198,5 +199,5 @@ def amend(root: Path, story_id: str, note: str) -> Dict[str, Any]:
     text = _append(text, "Amendments", f"- {day}: {note}{suffix}")
     if reapprove:
         text = _set_status(text, "Amended, needs re-approval")
-    path.write_text(text, encoding="utf-8")
+    safe_write.write(path, text, root=root, label="spec amend")
     return {"story": story_id, "path": str(path.relative_to(root)), "needs_reapproval": reapprove}

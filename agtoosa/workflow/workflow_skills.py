@@ -9,6 +9,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from agtoosa.core import safe_write
+
 SKILL_PREFIX = "agtoosa-"
 MAX_DESCRIPTION_CHARS = 200
 UPFRONT_BUDGET_CHARS = 1200
@@ -142,7 +144,7 @@ def install_workflows(workspace_root: Path, target: str = "all") -> Dict[str, An
                 skipped.append(str(path))
                 continue
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(w.render(), encoding="utf-8")
+            safe_write.write(path, w.render(), root=workspace_root, label="skill install")
             installed.append(str(path))
     return {
         "target": target,

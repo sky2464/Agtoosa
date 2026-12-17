@@ -109,3 +109,48 @@ def cmd_skill_route(args: Any, root: Path) -> int:
         for c in res["candidates"]:
             print(f"   - {c['skill']} priority {c['priority']} matched {', '.join(c['matched'])}")
     return 0
+
+
+def cmd_test_scope(args: Any, root: Path) -> int:
+    from agtoosa.workflow import testing_scope as ts
+    res = ts.decide(root, args.files or None, ask=args.ask, skip=args.skip)
+    if args.json:
+        print(json.dumps(res, indent=2))
+    else:
+        print(f"Tests: {res['verdict']}. {res['reason']}" + (f"\n  {res['run']}" if res["run"] else ""))
+    return 0
+
+
+def cmd_maintenance(args: Any, root: Path) -> int:
+    from agtoosa.security import maintenance as mt
+    try:
+        if args.maintenance_action == "on":
+            res = mt.open_window(root, args.minutes, " ".join(args.reason or []))
+            print(f"🔓 Framework files are editable until {res['until']}")
+        elif args.maintenance_action == "off":
+            mt.close_window(root)
+            print("🔒 Framework files are protected again")
+        else:
+            res = mt.status(root)
+            print(json.dumps(res, indent=2) if args.json else
+                  (f"🔓 open until {res['until']} ({res['reason']})" if res["open"] else "🔒 closed: framework files are protected"))
+    except mt.MaintenanceError as exc:
+        print(f"❌ {exc}")
+        return 1
+    return 0
+
+
+def cmd_undo(args: Any, root: Path) -> int:
+    from agtoosa.core import safe_write as sw
+    try:
+        if args.undo_action == "list":
+            items = sw.entries(root)
+            print(json.dumps(items, indent=2) if args.json else
+                  "\n".join(f"{e['id']}  {e['label']}: {e['path']}" for e in items) or "Nothing to undo.")
+            return 0
+        res = sw.undo(root, args.id, force=args.force)
+        print(f"↩️  {res['action']} {res['path']} ({res['id']})")
+    except sw.SafeWriteError as exc:
+        print(f"❌ {exc}")
+        return 1
+    return 0
