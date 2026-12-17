@@ -19,8 +19,8 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Quality checks (`agtoosa/workflow/spec_quality.py`)
-- [ ] **Task 1.2**: `spec clarify|checklist|analyze` and approval gate
+- [x] **Task 1.1**: Quality checks (`agtoosa/workflow/spec_quality.py`)
+- [x] **Task 1.2**: `spec clarify|checklist|analyze` and approval gate
 
 ---
 

@@ -128,9 +128,23 @@ def release(root: Path, story: str, version: Optional[str] = None) -> Dict[str, 
         if new != old:
             plan.write_text(new, encoding="utf-8")
             plan_updated = True
+    warnings = [p["message"] for p in problems if p["severity"] == "warning"]
+    sbom_path = ""
+    try:
+        from agtoosa.workflow import sbom as sb
+        doc = sb.build(root, version=version or "")
+        if doc["components"]:
+            out = root / "docs" / "releases" / f"sbom-{story}.cdx.json"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            sbom_path = str(out.relative_to(root))
+        else:
+            warnings.append("no dependency manifests found, so no SBOM was attached")
+    except (OSError, ValueError) as exc:
+        warnings.append(f"SBOM was not attached: {exc}")
     return {"story": story, "changelog": "CHANGELOG.md", "heading": heading,
-            "archived_to": str(target.relative_to(root)), "plan_updated": plan_updated,
-            "warnings": [p["message"] for p in problems if p["severity"] == "warning"]}
+            "archived_to": str(target.relative_to(root)), "plan_updated": plan_updated, "sbom": sbom_path,
+            "warnings": warnings}
 
 
 def retro(root: Path, story: str) -> Dict[str, Any]:

@@ -154,3 +154,82 @@ def cmd_undo(args: Any, root: Path) -> int:
         print(f"❌ {exc}")
         return 1
     return 0
+
+
+def _policy_sha(root: Path) -> str:
+    import hashlib
+    p = root / ".agtoosa" / "policy.yml"
+    return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else ""
+
+
+def refuse_fork_repair(args: Any) -> bool:
+    """In CI, repair on a fork (or an undeterminable) PR needs a maintainer's approval."""
+    import os
+    from agtoosa.core import untrusted as ut
+    event = os.environ.get("GITHUB_EVENT_PATH")
+    if not event or getattr(args, "maintainer_approved", False):
+        return False
+    if ut.is_fork(event_path=Path(event)) is False:
+        return False
+    print("🚫 This pull request is from a fork (or its origin could not be determined). Repair does not run on it "
+          "unless a maintainer re-runs with --maintainer-approved.")
+    return True
+
+
+def cmd_ci_guard(args: Any, root: Path) -> int:
+    import os
+    from agtoosa.core import untrusted as ut
+    try:
+        if args.guard_action == "fork":
+            event = args.event or os.environ.get("GITHUB_EVENT_PATH")
+            fork = ut.is_fork(event_path=Path(event)) if event else None
+            if fork is not False:
+                ut.require_fork_safe(os.environ, fork)
+            state = {"fork": fork, "treat_as_untrusted": fork is not False}
+            print(json.dumps(state) if args.json else
+                  ("✅ same-repository pull request" if fork is False else "⚠️ fork or unknown origin: analysis ran with no credentials"))
+            return 0
+        if args.guard_action == "record":
+            rec = {"head_sha": args.head, "base_sha": args.base, "policy_sha": _policy_sha(root)}
+            if not args.head or not args.base:
+                raise ut.UntrustedError("--head and --base are required")
+            text = json.dumps(rec, indent=2) + "\n"
+            Path(args.output).write_text(text, encoding="utf-8") if args.output else print(text)
+            return 0
+        recorded = json.loads(Path(args.recorded).read_text(encoding="utf-8"))
+        ut.validate_publish(recorded, {"head_sha": args.head, "base_sha": args.base, "policy_sha": _policy_sha(root)})
+        print("✅ head, base and policy unchanged since analysis; safe to publish")
+        return 0
+    except (ut.UntrustedError, OSError, ValueError, TypeError) as exc:
+        print(f"🚫 {exc}")
+        return 1
+
+
+def cmd_sbom(args: Any, root: Path) -> int:
+    from agtoosa.workflow import sbom as sb
+    doc = sb.build(root, version=args.version or "")
+    errors = sb.validate(doc)
+    if errors:
+        print("🚫 generated SBOM is invalid: " + "; ".join(errors))
+        return 1
+    text = json.dumps(doc, indent=2, sort_keys=True) + "\n"
+    if args.output:
+        Path(args.output).write_text(text, encoding="utf-8")
+        print(f"✅ CycloneDX SBOM with {len(doc['components'])} component(s) written to {args.output}")
+    else:
+        print(text, end="")
+    return 0
+
+
+def cmd_redact(args: Any, root: Path) -> int:
+    import sys
+    from agtoosa.core import pii
+    from agtoosa.core.security import redact_secrets
+    text = sys.stdin.read() if args.file in (None, "-") else Path(args.file).read_text(encoding="utf-8", errors="replace")
+    out, counts = pii.redact_pii(redact_secrets(text), args.kind or None)
+    if args.output:
+        Path(args.output).write_text(out, encoding="utf-8")
+        print(json.dumps({"redacted": counts}) if args.json else f"✅ wrote {args.output}; redacted {sum(counts.values())} PII item(s)")
+    else:
+        print(out, end="")
+    return 0

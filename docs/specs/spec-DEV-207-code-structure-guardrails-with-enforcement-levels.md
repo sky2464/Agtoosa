@@ -19,8 +19,8 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Rule engine (`agtoosa/workflow/structure_rules.py`)
-- [ ] **Task 1.2**: `agtoosa structure init|check`
+- [x] **Task 1.1**: Rule engine (`agtoosa/workflow/structure_rules.py`)
+- [x] **Task 1.2**: `agtoosa structure init|check`
 
 ---
 

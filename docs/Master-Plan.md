@@ -45,7 +45,7 @@ Source of truth for **what to build next**. `agtoosa next` (DEV-225) reads this 
 
 Delivered and closed on 2026-12-16: DEV-220 (#76), DEV-200 (#55), DEV-201 (#56), DEV-225 (#89), DEV-226 (#90), DEV-227 (#91), DEV-228 (#92). Merged in PRs #121 to #127.
 
-Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DEV-255 (#119), DEV-217 (#73), DEV-232, DEV-244, DEV-245, DEV-230, DEV-231, DEV-229, DEV-233, DEV-242, DEV-241, DEV-253, DEV-206, DEV-207, DEV-208, DEV-213, DEV-215, DEV-214, DEV-184, DEV-185, DEV-190. Remaining rows keep their original numbers.
+Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DEV-255 (#119), DEV-217 (#73), DEV-232, DEV-244, DEV-245, DEV-230, DEV-231, DEV-229, DEV-233, DEV-242, DEV-241, DEV-253, DEV-206, DEV-207, DEV-208, DEV-213, DEV-215, DEV-214, DEV-184, DEV-185, DEV-190, DEV-246, DEV-247. Remaining rows keep their original numbers.
 
 ### Wave 2 — finish the lifecycle, trust gates and core guards
 
@@ -83,8 +83,6 @@ Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DE
 | 25 | DEV-236 | parallel work packages, worktree lanes and project specialists | [#100](https://github.com/sky2464/Agtoosa/issues/100) | [spec](specs/spec-DEV-236-parallel-work-packages-worktree-lanes-and-project-specialists.md) |
 | 26 | DEV-238 | tracker sync — GitHub Issues and Linear mirror with proposal-only import | [#102](https://github.com/sky2464/Agtoosa/issues/102) | [spec](specs/spec-DEV-238-tracker-sync-github-issues-and-linear-mirror-with.md) |
 | 27 | DEV-239 | change-aware delivery — frozen baseline, drift impact and adaptive rigor | [#103](https://github.com/sky2464/Agtoosa/issues/103) | [spec](specs/spec-DEV-239-change-aware-delivery-frozen-baseline-drift-impact-and.md) |
-| 28 | DEV-246 | untrusted-input safety for PR bot and repair — injection-safe rendering and fork isolation | [#110](https://github.com/sky2464/Agtoosa/issues/110) | [spec](specs/spec-DEV-246-untrusted-input-safety-for-pr-bot-and-repair.md) |
-| 29 | DEV-247 | threat modeling, SBOM and PII redaction in the lifecycle | [#111](https://github.com/sky2464/Agtoosa/issues/111) | [spec](specs/spec-DEV-247-threat-modeling-sbom-and-pii-redaction-in-the.md) |
 | 30 | DEV-248 | cache-aware session economics — measure cache reads vs writes and avoid chatter turns | [#112](https://github.com/sky2464/Agtoosa/issues/112) | [spec](specs/spec-DEV-248-cache-aware-session-economics-measure-cache-reads-vs.md) |
 | 31 | DEV-252 | agent memory and identity layers with curation | [#116](https://github.com/sky2464/Agtoosa/issues/116) | [spec](specs/spec-DEV-252-agent-memory-and-identity-layers-with-curation.md) |
 
