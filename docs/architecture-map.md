@@ -24,6 +24,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/cli/attest_cmd.py` — CLI command handler for agtoosa attest (DEV-038 / Stage 38).
 - `agtoosa/cli/build_cmd.py` — ``agtoosa build`` and ``agtoosa task add`` (DEV-228).
 - `agtoosa/cli/c4_cmd.py` — CLI command handlers for C4 Architecture-as-Code & Live Diagram Sync (DEV-028).
+- `agtoosa/cli/delivery_cmds.py` — handoff, import, lane, registry, catalog, tracker, baseline, drift and interchange commands (DEV-234 to DEV-240).
 - `agtoosa/cli/evidence_cmd.py` — ``agtoosa evidence status|run|claim|check`` (DEV-217).
 - `agtoosa/cli/graph_cmd.py` — CLI command implementations for agtoosa graph subcommands.
 - `agtoosa/cli/guard_cmd.py` — CLI command handler for agtoosa guard (DEV-024 / Stage 24).
@@ -159,6 +160,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 
 - `agtoosa/workflow/adapters.py` — Platform adapters with compatibility tiers and conformance scenarios (DEV-233).
 - `agtoosa/workflow/agent_memory.py` — Agent identity layers and memory curation (DEV-252).
+- `agtoosa/workflow/baseline.py` — Frozen baseline, drift impact and adaptive rigor suggestion (DEV-239). Offline and deterministic.
 - `agtoosa/workflow/build_loop.py` — Build one thin slice at a time, and capture small tasks without a spec (DEV-228).
 - `agtoosa/workflow/compliance.py` — Security validation at every stage with a compliance report (DEV-208).
 - `agtoosa/workflow/constitution.py` — Project constitution checked by every spec and plan (DEV-213).
@@ -168,12 +170,15 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/devtools.py` — Small framework tools: keep-awake, isolated test home, stack checks, architecture map, type-check hook,
 - `agtoosa/workflow/doctor.py` — ``agtoosa doctor`` (DEV-253): one health check for install, hooks, graph, adapters and state.
 - `agtoosa/workflow/economics.py` — Cache-aware session economics from local transcripts (DEV-248).
+- `agtoosa/workflow/handoff.py` — Handoff capsules and the result import gate (DEV-235).
 - `agtoosa/workflow/hook_guard.py` — Agent-host hook guard (DEV-200): enforce rules before a tool runs instead of asking in prose.
 - `agtoosa/workflow/intake.py` — Project intake: context files, goal contracts and readiness gates (DEV-226).
+- `agtoosa/workflow/interchange.py` — Cross-framework interchange with Spec Kit, OpenSpec, BMAD and Kiro, with an explicit loss report (DEV-240).
 - `agtoosa/workflow/legacy_migrate.py` — Move a project scaffolded by AgToosa-legacy onto AgToosa (DEV-242).
 - `agtoosa/workflow/live_status.py` — Zero-token live status for agent runs (DEV-250).
 - `agtoosa/workflow/maintainer.py` — Scheduled maintainer routine: multi-repo review with a circuit breaker and cross-run memory (DEV-251).
 - `agtoosa/workflow/next_router.py` — One-phase lifecycle router behind ``agtoosa next`` (DEV-225).
+- `agtoosa/workflow/official_packs.py` — The five official packs. Plain markdown skills; no code is installed.
 - `agtoosa/workflow/plan_advice.py` — Plan copilot: deterministic risk, optimization and insight suggestions with accept or ignore (DEV-205). No model, never edits the plan.
 - `agtoosa/workflow/plan_health.py` — Plan health, readiness and a local dashboard (DEV-241).
 - `agtoosa/workflow/plan_io.py` — Plan import and export with dry run, loss report and undo (DEV-257). Dependency-free: Excel is not read.
@@ -181,14 +186,18 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/plan_rules.py` — Opt-in rules on plan events: a fixed set of triggers and actions, never shell (DEV-260).
 - `agtoosa/workflow/planning.py` — Plan model: dependencies, scheduling, capacity, views, estimates, what-if (DEV-202, 203, 204, 258, 259).
 - `agtoosa/workflow/receipts.py` — Coverage receipts (DEV-245): requested scope, analyzed set and what was not examined.
+- `agtoosa/workflow/registry.py` — Registry, catalog and verified install of packs (DEV-234). Offline by default.
 - `agtoosa/workflow/revert.py` — Logical-unit revert (DEV-231): undo a story, a phase or a task, not a commit hash.
 - `agtoosa/workflow/run_queue.py` — Usage-limit-aware run queue for unattended agent work (DEV-249).
 - `agtoosa/workflow/sbom.py` — CycloneDX software bill of materials from manifests and lockfiles (DEV-247).
 - `agtoosa/workflow/ship_phase.py` — Ship phase (DEV-230): readiness, changelog, archive, plan update and retrospective.
 - `agtoosa/workflow/skill_router.py` — Deterministic skill routing with priorities, fallback and catalog governance (DEV-214).
 - `agtoosa/workflow/spec_authoring.py` — Spec authoring: new, quick, approve, amend (DEV-227).
+- `agtoosa/workflow/spec_model.py` — Read a spec file into data: acceptance criteria, tasks, work packages and verify commands.
 - `agtoosa/workflow/spec_quality.py` — Spec quality gates: clarify, requirements checklist and cross-artifact analysis (DEV-215).
 - `agtoosa/workflow/structure_rules.py` — Configurable code-structure guardrails with enforcement levels (DEV-207).
 - `agtoosa/workflow/testing_scope.py` — Right-sized testing: tests only when needed or asked (DEV-184).
+- `agtoosa/workflow/tracker.py` — Tracker mirror: neutral export, GitHub issue payloads, idempotent sync plan and proposal-only import (DEV-238).
 - `agtoosa/workflow/verify.py` — Deterministic verifier gates (DEV-232): a numbered suite with stable exit codes.
+- `agtoosa/workflow/work_packages.py` — Work-package DAG, ownership checks and worktree lanes with sequential fallback (DEV-236).
 - `agtoosa/workflow/workflow_skills.py` — Workflows as on-demand skills (DEV-201).

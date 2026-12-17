@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-235  
 > **Wave:** 3 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** medium  
 > **Tracker:** [sky2464/Agtoosa#99](https://github.com/sky2464/Agtoosa/issues/99) — Epic #82 — port the legacy workflow pack  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ Work handed to another agent or machine needs scope, owned files, budget and ver
 ## 4. Dependencies
 
 DEV-237, #47.
+
+---
+
+## 5. Delivered
+
+Docs: docs/delivery.md. Tests: tests/test_delivery.py.

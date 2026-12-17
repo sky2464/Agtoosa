@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-238  
 > **Wave:** 3 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** medium  
 > **Tracker:** [sky2464/Agtoosa#102](https://github.com/sky2464/Agtoosa/issues/102) — Epic #82 — port the legacy workflow pack  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ Teams live in a tracker. AgToosa keeps `docs/Master-Plan.md` authoritative, mirr
 ## 4. Dependencies
 
 DEV-227.
+
+---
+
+## 5. Delivered
+
+Docs: docs/delivery.md. Tests: tests/test_delivery.py.
