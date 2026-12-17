@@ -78,9 +78,9 @@ def ingest_text(text: str, kind: str, source: str) -> Dict[str, Any]:
             "templates": sorted(tmpl.values(), key=lambda e: (-e["count"], e["template"])), "failures": failures, "frames": frames("\n".join(lines))}
 
 
-def link(frs: List[Dict[str, Any]], lookup: Callable[[str, str], Optional[str]]) -> List[Dict[str, Any]]:
-    """Attach the graph symbol for each frame. ``lookup(file, func)`` returns a node id or None."""
-    return [dict(f, symbol=lookup(f["file"], f["func"]) if f["func"] else None) for f in frs]
+def attach_symbols(frs: List[Dict[str, Any]], finder: Callable[[str, str], Optional[str]]) -> List[Dict[str, Any]]:
+    """Attach the graph symbol for each frame. ``finder(file, func)`` returns a node id or None."""
+    return [dict(f, symbol=finder(f["file"], f["func"]) if f["func"] else None) for f in frs]
 
 
 def load(root: Path) -> Dict[str, Any]:

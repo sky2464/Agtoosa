@@ -39,12 +39,12 @@ def _symbols(root: Path):
     from agtoosa.graph.store import GraphStore
     store = GraphStore(db)
 
-    def lookup(file: str, func: str):
+    def symbol_finder(file: str, func: str):
         for n in store.find_nodes_by_name(func, limit=20):
             if str(n.get("path", "")).endswith(Path(file).as_posix().lstrip("./")):
                 return n["id"]
         return None
-    return lookup
+    return symbol_finder
 
 
 def _ingest(args: Any, root: Path) -> int:
@@ -53,7 +53,7 @@ def _ingest(args: Any, root: Path) -> int:
     path = Path(args.items[1])
     text = path.read_text(encoding="utf-8", errors="replace")
     run = el.ingest_text(text, args.items[0], path.name)
-    run["frames"] = el.link(run["frames"], _symbols(root))
+    run["frames"] = el.attach_symbols(run["frames"], _symbols(root))
     new = el.save_run(root, run)
     linked = [f for f in run["frames"] if f.get("symbol")]
     print(f"✅ {'Stored' if new else 'Already stored'}: {len(run['templates'])} template(s), {len(run['failures'])} failure(s), {len(run['frames'])} frame(s), {len(linked)} linked to the graph")

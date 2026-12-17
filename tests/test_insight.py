@@ -44,7 +44,7 @@ def test_secrets_are_redacted_before_storage(tmp_path):
 def test_failure_frames_link_to_graph_symbols_and_search_finds_templates(tmp_path):
     run = el.ingest_text(CI, "ci", "ci.log")
     assert {"file": "app/billing.py", "line": 42, "func": "charge"} in run["frames"]
-    linked = el.link(run["frames"], lambda f, fn: f"function:{f}:{fn}" if f == "app/billing.py" else None)
+    linked = el.attach_symbols(run["frames"], lambda f, fn: f"function:{f}:{fn}" if f == "app/billing.py" else None)
     assert [f["symbol"] for f in linked if f["func"] == "charge"] == ["function:app/billing.py:charge"]
     el.save_run(tmp_path, run)
     res = el.search(tmp_path, "request took")
