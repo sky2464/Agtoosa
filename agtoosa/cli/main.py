@@ -534,6 +534,21 @@ def main(argv=None) -> int:
     ix_p.add_argument("target", help="export: story id; import: directory")
     ix_p.add_argument("-o", "--output", type=str, help="export: output directory")
 
+    sk_p = subparsers.add_parser("skills", help="Engineering skill library and stack-matched skills")
+    sk_p.add_argument("skills_action", choices=["list", "show", "install", "detect", "generate"])
+    sk_p.add_argument("names", nargs="*")
+    sk_p.add_argument("--dry-run", action="store_true")
+
+    gl_p = subparsers.add_parser("global", help="User-global install of the rules, without per-repo files")
+    gl_p.add_argument("global_action", choices=["install", "status", "uninstall"])
+    gl_p.add_argument("platform", nargs="*")
+    gl_p.add_argument("--home", type=str, help="Home directory to use (default: your home)")
+    gl_p.add_argument("--detected", action="store_true", help="Only AI CLIs found on PATH")
+
+    st_p = subparsers.add_parser("state", help="Where AgToosa keeps its state: in the repo or outside it")
+    st_p.add_argument("state_action", choices=["status", "externalize", "internalize"])
+    st_p.add_argument("folder", nargs="?", help="With externalize: a folder outside the repository")
+
     structure_p = subparsers.add_parser("structure", help="Code-structure guardrails with enforcement levels (.agtoosa/structure.yml)")
     structure_p.add_argument("structure_action", choices=["init", "check"])
     structure_p.add_argument("--strict", action="store_true", help="Treat warnings as blockers")
@@ -550,6 +565,8 @@ def main(argv=None) -> int:
     ad_sub.add_parser("list", help="List supported platforms")
     ad_i = ad_sub.add_parser("install", help="Install the rules into platform files")
     ad_i.add_argument("platform", nargs="*")
+    ad_i.add_argument("--detected", action="store_true", help="Install only the adapters of AI CLIs found on PATH")
+    ad_sub.add_parser("detect", help="List AI CLIs found on PATH")
     ad_v = ad_sub.add_parser("verify", help="Run install/render/scenario checks")
     ad_v.add_argument("platform", nargs="*")
     ad_m = ad_sub.add_parser("matrix", help="Show the compatibility matrix")
@@ -1148,6 +1165,9 @@ def main(argv=None) -> int:
                 "registry": delivery_cmds.cmd_registry, "catalog": delivery_cmds.cmd_catalog, "tracker": delivery_cmds.cmd_tracker,
                 "baseline": delivery_cmds.cmd_baseline, "drift": delivery_cmds.cmd_drift,
                 "interchange": delivery_cmds.cmd_interchange}[args.command](args, workspace_root)
+    elif args.command in ("skills", "global", "state"):
+        from agtoosa.cli import setup_cmds
+        return {"skills": setup_cmds.cmd_skills, "global": setup_cmds.cmd_global, "state": setup_cmds.cmd_state}[args.command](args, workspace_root)
     elif args.command == "adapters":
         from agtoosa.cli.platform_cmds import cmd_adapters
         return cmd_adapters(args, workspace_root)

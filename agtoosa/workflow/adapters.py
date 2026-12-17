@@ -38,6 +38,7 @@ PLATFORMS: Dict[str, Dict[str, Any]] = {
     "opencode": {"name": "OpenCode", "file": "AGENTS.md", "header": "# Repository Guidelines", "format": "markdown"},
     "gemini-cli": {"name": "Gemini CLI", "file": "GEMINI.md", "header": "# Gemini Guidelines", "format": "markdown"},
     "cursor": {"name": "Cursor", "file": ".cursor/rules/agtoosa.mdc", "header": ar.CURSOR_MDC_HEADER, "format": "mdc"},
+    "kiro": {"name": "Kiro", "file": ".kiro/steering/agtoosa.md", "header": "---\ninclusion: always\n---", "format": "markdown"},
     "windsurf": {"name": "Windsurf", "file": ".windsurfrules", "header": "", "format": "markdown"},
     "copilot": {"name": "GitHub Copilot", "file": ".github/copilot-instructions.md", "header": "# GitHub Copilot Instructions",
                 "format": "markdown"},
