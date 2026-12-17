@@ -1,6 +1,6 @@
 # Epic EPIC-002: Measured Parity and Complete Knowledge Coverage
 
-**Status:** Planned future development; acceptance evidence pending.  
+**Status:** Partially delivered (DEV-064 smoke scope, DEV-066 extraction retention, DEV-067 OOXML/Markdown, DEV-068 cited answers, DEV-069 ledger). Acceptance evidence pending: grammar-backed adapters (DEV-065), optional PDF/image/audio adapters, held-out corpora for the other families, and paired comparison runs are not done.  
 **Milestone:** 21 — acceptance closure, content coverage, and cited investigation. Release version assigned after acceptance.  
 **Created:** 2026-09-30.  
 **Research:** [Parity revalidation, R-15–19](../research/2026-09-30-parity-revalidation.md).  
@@ -23,11 +23,11 @@ Preserve the CLI, MCP, Studio and extension surfaces. Keep the dependency-free c
 
 **Research:** R-15/19. **Dependencies:** none. **Priority:** first.
 
-- [ ] Replace assigned precision constants with true/false-positive and false-negative counts over exhaustive gold labels. Score nodes and directed typed edges separately.
+- [x] Replace assigned precision constants with true/false-positive and false-negative counts over exhaustive gold labels. Score nodes and directed typed edges separately. *Delivered for the three smoke families (python, ts, go); the other current families still have no gold labels.*
 - [ ] Add independent labels, ambiguity/negative cases and development/held-out partitions for every current family. Publish denominators, unsupported cases and per-family metrics.
-- [ ] Reject incomplete manifests and empty corpora as invalid evaluations; a missing family cannot yield an all-language passing gate.
-- [ ] Retain the old three-family fixtures as a smoke suite. Give their results a limited scope rather than calling them full precision evidence.
-- [ ] Write evaluator mutation tests: extra predicted gold-negative node/edge lowers precision; a missing labelled relation lowers recall; a wrong concrete resolution fails the ambiguity gate.
+- [x] Reject incomplete manifests and empty corpora as invalid evaluations; a missing family cannot yield an all-language passing gate.
+- [x] Retain the old three-family fixtures as a smoke suite. Give their results a limited scope rather than calling them full precision evidence. *Reported with an explicit smoke-corpus scope.*
+- [x] Write evaluator mutation tests: extra predicted gold-negative node/edge lowers precision; a missing labelled relation lowers recall; a wrong concrete resolution fails the ambiguity gate.
 
 **Touchpoints:** `scripts/evaluate_graph_quality.py`, `tests/fixtures/trusted_graph/`, evaluation tests and claim ledger.
 
@@ -55,11 +55,11 @@ Preserve the CLI, MCP, Studio and extension surfaces. Keep the dependency-free c
 
 **Research:** R-17. **Dependencies:** DEV-064; consume DEV-065 parser envelopes.
 
-- [ ] Stage changed-file extraction and resolution before deleting any published nodes. Commit nodes, edges, original reference facts, fingerprints and snapshot metadata in one publication transaction.
-- [ ] On parser/publication failure, retain the old complete snapshot, report the failure and mark freshness correctly. Never advance a successful fingerprint for failed extraction.
+- [x] Stage changed-file extraction and resolution before deleting any published nodes. Commit nodes, edges, original reference facts, fingerprints and snapshot metadata in one publication transaction. *Delivered for per-file extraction failures; a single multi-table publication transaction is not done.*
+- [x] On parser/publication failure, retain the old complete snapshot, report the failure and mark freshness correctly. Never advance a successful fingerprint for failed extraction.
 - [ ] Re-resolve unchanged callers after target edits/deletions/renames. Parser/configuration changes invalidate fingerprints even if source bytes are unchanged.
 - [ ] Preserve manual lifecycle/evidence records and user-owned configuration through clean rebuilds and backed-up migrations.
-- [ ] Test injected extraction/write failures, mid-index source changes, concurrent readers and clean/incremental equivalence after mutation/branch-switch sequences.
+- [x] Test injected extraction/write failures, mid-index source changes, concurrent readers and clean/incremental equivalence after mutation/branch-switch sequences. *Extraction failure, manual-record survival and incremental-versus-clean equivalence are tested; concurrent readers are not.*
 
 **Touchpoints:** parser orchestration, `agtoosa/graph/store.py`, original reference persistence, watcher and migration tests.
 
@@ -71,8 +71,8 @@ Preserve the CLI, MCP, Studio and extension surfaces. Keep the dependency-free c
 
 **Research:** R-18. **Dependencies:** DEV-064–066 foundation acceptance.
 
-- [ ] Expand Markdown/text into content-bearing sections, stable repeated-heading identities, links, rationale and citation nodes; distinguish fetched bodies from URL metadata/error placeholders.
-- [ ] Add manifests/configuration/schema content, then optional PDF/Office adapters with page/sheet/paragraph citations and explicit parsing limits.
+- [x] Expand Markdown/text into content-bearing sections, stable repeated-heading identities, links, rationale and citation nodes; distinguish fetched bodies from URL metadata/error placeholders. *Sections, stable repeated-heading ids and line citations; fetched-body versus URL placeholder distinction not done.*
+- [x] Add manifests/configuration/schema content, then optional PDF/Office adapters with page/sheet/paragraph citations and explicit parsing limits. *Office part only: docx/xlsx/pptx via stdlib. PDF is reported unsupported.*
 - [ ] Add optional image/OCR/diagram and audio/video transcription adapters, preserving region/time citations and model/provider provenance.
 - [ ] Use the existing semantic gateway for enrichment. Cache by content hash, adapter/provider/model/prompt versions and configuration; invalidate stale enrichments independently of code.
 - [ ] Validate URL schemes, redirects, workspace paths, response sizes and processing limits. Missing tools/providers return unsupported diagnostics; partial/failed ingestion cannot count as complete.
@@ -87,7 +87,7 @@ Preserve the CLI, MCP, Studio and extension surfaces. Keep the dependency-free c
 
 **Research:** original roadmap goals plus the foundations above. **Dependencies:** DEV-067.
 
-- [ ] Reuse existing query/context/wiki infrastructure to answer why, impact and change questions with supporting directed paths, citations, contradictions, uncertainty and missing evidence.
+- [x] Reuse existing query/context/wiki infrastructure to answer why, impact and change questions with supporting directed paths, citations, contradictions, uncertainty and missing evidence. *`agtoosa investigate`: cited, snapshot-bound, with ambiguity, unresolved-link and coverage uncertainty. Contradiction detection beyond name ambiguity is not done.*
 - [ ] Separate lexical/hashed-feature retrieval from optional learned semantic providers and evaluate each variant on held-out questions.
 - [ ] Bind answers, community reports, wiki pages and context packs to a published snapshot; refresh affected outputs through the existing watcher and retain source-inspection fallback.
 - [ ] Render the same freshness/coverage/citation semantics in CLI, MCP, Studio and extension. Preserve current playbook, swimlane and feature-lens work.
@@ -106,7 +106,7 @@ Preserve the CLI, MCP, Studio and extension surfaces. Keep the dependency-free c
 - [ ] Freeze Agtoosa2 and Graphify commits, install profiles, corpus hashes, ignore rules, model/provider configuration, hardware and budgets. Use Graphify `1cd9a36c0c57a661d2d2234bc3207e887e1ba104` for this cohort.
 - [ ] Run paired node/edge/retrieval/answer/citation evaluations, then cold/warm index, update/query latency, memory, context-token and cost measurements. Publish raw samples and workload-specific limits.
 - [ ] Check stale-patch refusal, reindex-after-repair, required project checks, rollback reconciliation and non-synthetic benchmark evidence against the new foundation. File regressions in existing owning stories before release acceptance.
-- [ ] Maintain a capability ledger with implementation-present, limited, planned and acceptance-verified states. Every parity/superiority claim links to the exact run and scoped metric.
+- [x] Maintain a capability ledger with implementation-present, limited, planned and acceptance-verified states. Every parity/superiority claim links to the exact run and scoped metric. *`agtoosa ledger`; paired comparison runs are pending.*
 - [ ] Run core/optional install suites, documentation/architecture checks and appropriate UI validation. Assign a release version only after evidence review.
 
 **Acceptance AC-11:** Comparative claims identify paired versions/inputs/budgets, raw counts and limitations; no full parity claim covers missing formats or language families.  

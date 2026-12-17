@@ -595,6 +595,18 @@ def main(argv=None) -> int:
     rol_p.add_argument("roles_action", choices=["list", "route"])
     rol_p.add_argument("job", nargs="?")
 
+    cnt_p = subparsers.add_parser("content", help="Read a document (md, docx, xlsx, pptx) into cited sections")
+    cnt_p.add_argument("file")
+    cnt_p.add_argument("--json", action="store_true")
+    cnt_p.add_argument("--limit", type=int, default=20)
+
+    inq_p = subparsers.add_parser("investigate", help="Cited answer from the graph, with uncertainty and missing evidence")
+    inq_p.add_argument("question", nargs="+")
+    inq_p.add_argument("--json", action="store_true")
+
+    led_p = subparsers.add_parser("ledger", help="Capability and evidence ledger (measured vs claimed)")
+    led_p.add_argument("--json", action="store_true")
+
     wsp_p = subparsers.add_parser("workspace", help="Adopt projects and propagate updates across them")
     wsp_p.add_argument("workspace_action", choices=["adopt", "list", "status", "propagate"])
     wsp_p.add_argument("target", nargs="?", help="With adopt: the project folder (default .)")
@@ -1230,6 +1242,10 @@ def main(argv=None) -> int:
         from agtoosa.cli import flow_cmds
         return {"checkpoint": flow_cmds.cmd_checkpoint, "hello": flow_cmds.cmd_hello, "budget": flow_cmds.cmd_budget,
                 "roles": flow_cmds.cmd_roles, "workspace": flow_cmds.cmd_workspace}[args.command](args, workspace_root)
+    elif args.command in ("content", "investigate", "ledger"):
+        from agtoosa.cli import knowledge_cmds
+        return {"content": knowledge_cmds.cmd_content, "investigate": knowledge_cmds.cmd_investigate,
+                "ledger": knowledge_cmds.cmd_ledger}[args.command](args, workspace_root)
     elif args.command == "adapters":
         from agtoosa.cli.platform_cmds import cmd_adapters
         return cmd_adapters(args, workspace_root)
