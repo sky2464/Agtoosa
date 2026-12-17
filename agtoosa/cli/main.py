@@ -576,6 +576,32 @@ def main(argv=None) -> int:
     scf_p.add_argument("--strict", action="store_true", help="Treat warnings as blockers")
     add_format_args(scf_p)
 
+    cpt_p = subparsers.add_parser("checkpoint", help="Human verification checkpoints at the end of a build phase")
+    cpt_p.add_argument("checkpoint_action", choices=["status", "confirm"])
+    cpt_p.add_argument("story")
+    cpt_p.add_argument("phase", nargs="?")
+    cpt_p.add_argument("--verifier", type=str)
+
+    hel_p = subparsers.add_parser("hello", help="Calm start: say hi, pick a project, see the next step")
+    hel_p.add_argument("--pick", type=str, help="Project name or number")
+    hel_p.add_argument("--home", type=str)
+
+    bud_p = subparsers.add_parser("budget", help="Lean token budget: light first start and lean context per slice")
+    bud_p.add_argument("budget_action", choices=["first-start", "slice"])
+    bud_p.add_argument("story", nargs="?")
+    bud_p.add_argument("--json", action="store_true")
+
+    rol_p = subparsers.add_parser("roles", help="Role agents and per-job model routing")
+    rol_p.add_argument("roles_action", choices=["list", "route"])
+    rol_p.add_argument("job", nargs="?")
+
+    wsp_p = subparsers.add_parser("workspace", help="Adopt projects and propagate updates across them")
+    wsp_p.add_argument("workspace_action", choices=["adopt", "list", "status", "propagate"])
+    wsp_p.add_argument("target", nargs="?", help="With adopt: the project folder (default .)")
+    wsp_p.add_argument("--name", type=str)
+    wsp_p.add_argument("--apply", action="store_true")
+    wsp_p.add_argument("--home", type=str)
+
     structure_p = subparsers.add_parser("structure", help="Code-structure guardrails with enforcement levels (.agtoosa/structure.yml)")
     structure_p.add_argument("structure_action", choices=["init", "check"])
     structure_p.add_argument("--strict", action="store_true", help="Treat warnings as blockers")
@@ -1200,6 +1226,10 @@ def main(argv=None) -> int:
         return {"logs": insight_cmds.cmd_evidence, "freshness": insight_cmds.cmd_evidence, "decide": insight_cmds.cmd_decide,
                 "level": insight_cmds.cmd_level, "override": insight_cmds.cmd_override,
                 "scaffold": insight_cmds.cmd_scaffold}[args.command](args, workspace_root)
+    elif args.command in ("checkpoint", "hello", "budget", "roles", "workspace"):
+        from agtoosa.cli import flow_cmds
+        return {"checkpoint": flow_cmds.cmd_checkpoint, "hello": flow_cmds.cmd_hello, "budget": flow_cmds.cmd_budget,
+                "roles": flow_cmds.cmd_roles, "workspace": flow_cmds.cmd_workspace}[args.command](args, workspace_root)
     elif args.command == "adapters":
         from agtoosa.cli.platform_cmds import cmd_adapters
         return cmd_adapters(args, workspace_root)

@@ -1,0 +1,32 @@
+# DEV-182: Role agents and per-job model routing
+
+> **Status:** ✅ Done  
+> **Wave:** 3 (framework tooling)  
+> **Tracker:** [sky2464/Agtoosa#39](https://github.com/sky2464/Agtoosa/issues/39)  
+> **Note:** the original spec lives in a private repository; the criteria below are derived from the story title and the tracker issue.
+
+---
+
+## 1. Goal Contract
+
+- **Outcome:** `agtoosa roles list|route JOB` maps jobs to roles and model tiers; model names come from .agtoosa/roles.json.
+- **Success proof:** the tests named in section 5 cover every acceptance criterion below.
+
+## 2. Acceptance Criteria
+
+- **AC-1**: Six built-in roles route spec, build, review, qa, explore and ship jobs to a tier.
+- **AC-2**: Unknown jobs fall back to the builder and say so.
+- **AC-3**: Invalid role names or tiers are refused.
+
+## 3. Tasks
+
+- [x] **Task 182.1**: Role table and config
+- [x] **Task 182.2**: Routing
+- [x] **Task 182.3**: Command
+- [x] **Task 182.4**: Tests
+
+---
+
+## 5. Delivered
+
+Docs: docs/workflow-tools.md. Tests: tests/test_flow.py.
