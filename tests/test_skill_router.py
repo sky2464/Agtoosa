@@ -71,3 +71,16 @@ def test_cli_route_and_check(tmp_path, capsys):
     assert json.loads(capsys.readouterr().out)["skill"] == "agtoosa-architecture"
     cfg(tmp_path, "skills:\n  a3:\n    priority: 1\n    triggers: [y]\n    fallback: nope\n")
     assert main(["--workspace", str(tmp_path), "skill", "check"]) == 1
+
+
+def test_plain_phrases_route_to_the_simple_flow(tmp_path):
+    cases = {
+        "plan this feature for me": "agtoosa-plan",
+        "start a project": "agtoosa-plan",
+        "build the next task": "agtoosa-build",
+        "ship it": "agtoosa-ship",
+        "what next": "agtoosa",
+        "where is the parser": "agtoosa-explore",
+    }
+    for text, want in cases.items():
+        assert sk.route(tmp_path, text)["skill"] == want, text
