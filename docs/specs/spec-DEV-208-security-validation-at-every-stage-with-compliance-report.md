@@ -19,8 +19,8 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Stage runner and secret scan (`agtoosa/workflow/compliance.py`)
-- [ ] **Task 1.2**: `agtoosa compliance` command and report
+- [x] **Task 1.1**: Stage runner and secret scan (`agtoosa/workflow/compliance.py`)
+- [x] **Task 1.2**: `agtoosa compliance` command and report
 
 ---
 

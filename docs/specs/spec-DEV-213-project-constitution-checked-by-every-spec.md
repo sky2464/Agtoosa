@@ -19,8 +19,8 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Constitution parser and checks (`agtoosa/workflow/constitution.py`)
-- [ ] **Task 1.2**: `agtoosa constitution init|check|amend` and approval gate
+- [x] **Task 1.1**: Constitution parser and checks (`agtoosa/workflow/constitution.py`)
+- [x] **Task 1.2**: `agtoosa constitution init|check|amend` and approval gate
 
 ---
 

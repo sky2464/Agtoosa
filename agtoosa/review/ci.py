@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import urllib.request
 import urllib.error
 
+from agtoosa.core import untrusted as ut
 from agtoosa.review.intelligence import DriftReport, DriftFinding, ReviewIntelligenceEngine
 from agtoosa.graph.store import GraphStore
 
@@ -98,13 +99,13 @@ class PRCommentFormatter:
             for f in self.report.findings:
                 if f.severity == "ERROR":
                     lines.append(f"> [!CAUTION]")
-                    lines.append(f"> **Blocker: {f.category}** in `{f.symbol_or_path}`")
-                    lines.append(f"> {f.message}")
+                    lines.append(f"> **Blocker: {ut.label(f.category)}** in `{ut.code_span(f.symbol_or_path)}`")
+                    lines.append(f"> {ut.neutralize(f.message, 500)}")
                     lines.append("")
                 else:
                     lines.append(f"> [!WARNING]")
-                    lines.append(f"> **Warning: {f.category}** in `{f.symbol_or_path}`")
-                    lines.append(f"> {f.message}")
+                    lines.append(f"> **Warning: {ut.label(f.category)}** in `{ut.code_span(f.symbol_or_path)}`")
+                    lines.append(f"> {ut.neutralize(f.message, 500)}")
                     lines.append("")
         else:
             lines.append("> [!NOTE]")
@@ -118,10 +119,10 @@ class PRCommentFormatter:
             lines.append("| Symbol | Type | Path | Blast Radius (Callers) | Top Upstream Callers |")
             lines.append("|:---|:---:|:---|:---:|:---|")
             for sym in modified_syms:
-                callers = ", ".join(sym.get("top_dependents", [])) or "*(None)*"
+                callers = ", ".join(ut.label(d) for d in sym.get("top_dependents", [])) or "*(None)*"
                 impact_count = sym.get("impacted_count", 0)
                 risk_flag = " ⚠️" if impact_count >= 5 else ""
-                lines.append(f"| `{sym['name']}` | `{sym['type']}` | `{sym['path']}` | **{impact_count}**{risk_flag} | {callers} |")
+                lines.append(f"| `{ut.code_span(sym['name'])}` | `{ut.code_span(sym['type'])}` | `{ut.code_span(sym['path'])}` | **{impact_count}**{risk_flag} | {callers} |")
             lines.append("")
 
         # 5. Affected Stories
@@ -129,7 +130,7 @@ class PRCommentFormatter:
             lines.append("### 🎯 Impacted User Stories")
             lines.append("")
             for story in self.report.affected_stories:
-                lines.append(f"- 📌 **{story}**")
+                lines.append(f"- 📌 **{ut.neutralize(story)}**")
             lines.append("")
 
         # 6. Recommended Automated Verification Suites

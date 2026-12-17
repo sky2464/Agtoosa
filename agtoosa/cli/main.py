@@ -398,6 +398,16 @@ def main(argv=None) -> int:
     undo_p.add_argument("--force", action="store_true", help="Undo even if the file was edited since")
     undo_p.add_argument("--json", action="store_true", help="Output as JSON")
 
+    sbom_p = subparsers.add_parser("sbom", help="Emit a CycloneDX SBOM from manifests and lockfiles")
+    sbom_p.add_argument("-o", "--output", type=str, help="Write to this file instead of stdout")
+    sbom_p.add_argument("--version", type=str, help="Version of the application the SBOM describes")
+
+    redact_p = subparsers.add_parser("redact", help="Redact secrets and PII from a file or stdin")
+    redact_p.add_argument("file", nargs="?", help="File to read (default: stdin)")
+    redact_p.add_argument("-o", "--output", type=str, help="Write to this file instead of stdout")
+    redact_p.add_argument("--kind", action="append", choices=["email", "ssn", "card", "iban", "phone", "ip"], help="Only these PII kinds")
+    redact_p.add_argument("--json", action="store_true", help="With -o: print counts as JSON")
+
     structure_p = subparsers.add_parser("structure", help="Code-structure guardrails with enforcement levels (.agtoosa/structure.yml)")
     structure_p.add_argument("structure_action", choices=["init", "check"])
     structure_p.add_argument("--strict", action="store_true", help="Treat warnings as blockers")
@@ -693,12 +703,22 @@ def main(argv=None) -> int:
     ci_pr_bot_p.add_argument("--fail-on-p0", action="store_true", help="Fail if P0_CRITICAL production traffic is impacted")
     ci_pr_bot_p.add_argument("--strict", action="store_true", help="Fail if any warnings or errors are present")
 
+    ci_guard_p = ci_sub.add_parser("guard", help="Untrusted-input safety: fork detection, credential check, publish revalidation")
+    ci_guard_p.add_argument("guard_action", choices=["fork", "record", "publish"])
+    ci_guard_p.add_argument("--event", type=str, help="fork: GitHub event JSON (default $GITHUB_EVENT_PATH)")
+    ci_guard_p.add_argument("--head", type=str, help="record/publish: head commit sha")
+    ci_guard_p.add_argument("--base", type=str, help="record/publish: base commit sha")
+    ci_guard_p.add_argument("--recorded", type=str, help="publish: file written by 'guard record'")
+    ci_guard_p.add_argument("-o", "--output", type=str, help="record: where to write the record")
+    ci_guard_p.add_argument("--json", action="store_true", help="Output as JSON")
+
     ci_repair_p = ci_sub.add_parser("repair", help="Autonomous AI repair agent diagnosing and healing architectural violations")
     ci_repair_p.add_argument("--apply", action="store_true", help="Apply refactor patch and verify invariants")
     ci_repair_p.add_argument("--dry-run", action="store_true", help="Preview unified repair diff without modifying files")
     ci_repair_p.add_argument("--base", type=str, help="Base git ref for diff evaluation")
     ci_repair_p.add_argument("--branch", type=str, help="Create and commit to a new git branch (e.g. fix/arch-repair)")
     ci_repair_p.add_argument("--json", action="store_true", help="Output repair plan as JSON")
+    ci_repair_p.add_argument("--maintainer-approved", action="store_true", help="Allow repair on a fork PR (a maintainer has reviewed it)")
 
     ci_benchmark_p = ci_sub.add_parser("benchmark", help="Run automated CI continuous performance regression benchmark against baseline")
     ci_benchmark_p.add_argument("--base", type=str, default="origin/main", help="Base git ref for diff evaluation")
@@ -974,6 +994,9 @@ def main(argv=None) -> int:
     elif args.command == "goal":
         from agtoosa.cli.intake_cmd import cmd_goal
         return cmd_goal(args, workspace_root)
+    elif args.command in ("sbom", "redact"):
+        from agtoosa.cli import hygiene_cmds
+        return (hygiene_cmds.cmd_sbom if args.command == "sbom" else hygiene_cmds.cmd_redact)(args, workspace_root)
     elif args.command in ("test", "maintenance", "undo"):
         from agtoosa.cli import hygiene_cmds
         return {"test": hygiene_cmds.cmd_test_scope, "maintenance": hygiene_cmds.cmd_maintenance,
@@ -1065,7 +1088,13 @@ def main(argv=None) -> int:
         elif args.ci_action == "pr-bot":
             from agtoosa.cli.lifecycle_cmd import cmd_ci_pr_bot
             return cmd_ci_pr_bot(args, workspace_root)
+        elif args.ci_action == "guard":
+            from agtoosa.cli.hygiene_cmds import cmd_ci_guard
+            return cmd_ci_guard(args, workspace_root)
         elif args.ci_action == "repair":
+            from agtoosa.cli.hygiene_cmds import refuse_fork_repair
+            if refuse_fork_repair(args):
+                return 1
             from agtoosa.cli.lifecycle_cmd import cmd_ci_repair
             return cmd_ci_repair(args, workspace_root)
         elif args.ci_action == "benchmark":

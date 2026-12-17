@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-246  
 > **Wave:** 3 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** medium  
 > **Tracker:** [sky2464/Agtoosa#110](https://github.com/sky2464/Agtoosa/issues/110) — Epic #84 — trust and safety  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ PR titles, bodies, code comments and filenames are attacker-controlled. Anything
 ## 4. Dependencies
 
 #24 delivered pr-bot, DEV-243.
+
+---
+
+## 5. Delivered
+
+Docs: docs/untrusted-input.md. Tests: tests/test_untrusted_and_compliance_docs.py.

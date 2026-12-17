@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-247  
 > **Wave:** 3 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** medium  
 > **Tracker:** [sky2464/Agtoosa#111](https://github.com/sky2464/Agtoosa/issues/111) — Epic #84 — trust and safety  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ Security-by-design belongs in the spec and ship phases, not only in a scanner: m
 ## 4. Dependencies
 
 #64 security validation, #62 dependency freshness.
+
+---
+
+## 5. Delivered
+
+Docs: docs/untrusted-input.md. Tests: tests/test_untrusted_and_compliance_docs.py.

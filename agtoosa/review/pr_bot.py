@@ -21,6 +21,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 import urllib.request
 import urllib.error
 
+from agtoosa.core import untrusted as ut
 from agtoosa.core.model import NodeType, EdgeType
 from agtoosa.graph.store import GraphStore
 from agtoosa.graph.query import query_routes, query_events, compute_impact
@@ -296,13 +297,13 @@ class PRBotCommentFormatter:
             for f in findings:
                 if f.get("severity") == "ERROR":
                     lines.append(f"> [!CAUTION]")
-                    lines.append(f"> **Blocker: {f.get('category')}** in `{f.get('symbol_or_path')}`")
-                    lines.append(f"> {f.get('message')}")
+                    lines.append(f"> **Blocker: {ut.label(f.get('category'))}** in `{ut.code_span(f.get('symbol_or_path'))}`")
+                    lines.append(f"> {ut.neutralize(f.get('message'), 500)}")
                     lines.append("")
                 else:
                     lines.append(f"> [!WARNING]")
-                    lines.append(f"> **Warning: {f.get('category')}** in `{f.get('symbol_or_path')}`")
-                    lines.append(f"> {f.get('message')}")
+                    lines.append(f"> **Warning: {ut.label(f.get('category'))}** in `{ut.code_span(f.get('symbol_or_path'))}`")
+                    lines.append(f"> {ut.neutralize(f.get('message'), 500)}")
                     lines.append("")
         else:
             lines.append("> [!NOTE]")
@@ -317,7 +318,7 @@ class PRBotCommentFormatter:
             lines.append("|:---:|:---|:---|:---:|:---|")
             for r in routes:
                 m = f"`{r['http_method']}`"
-                lines.append(f"| {m} | `{r['path']}` | `{r['handler_name']}` | {r['framework']} | {r['reason']} |")
+                lines.append(f"| {m} | `{ut.code_span(r['path'])}` | `{ut.code_span(r['handler_name'])}` | {ut.label(r['framework'])} | {ut.neutralize(r['reason'])} |")
             lines.append("</details>")
             lines.append("")
 
@@ -328,8 +329,8 @@ class PRBotCommentFormatter:
             lines.append("| Topic / Queue | Broker | Publishers | Subscribers | Orphan Risk |")
             lines.append("|:---|:---:|:---:|:---:|:---|")
             for t in topics:
-                orphan_badge = "⚠️ " + t["orphan_reason"] if t.get("is_orphan") else "✅ Connected"
-                lines.append(f"| `{t['name']}` | `{t['broker'].upper()}` | {t['publishers_count']} | {t['subscribers_count']} | {orphan_badge} |")
+                orphan_badge = "⚠️ " + ut.neutralize(t["orphan_reason"]) if t.get("is_orphan") else "✅ Connected"
+                lines.append(f"| `{ut.code_span(t['name'])}` | `{ut.code_span(str(t['broker']).upper())}` | {t['publishers_count']} | {t['subscribers_count']} | {orphan_badge} |")
             lines.append("</details>")
             lines.append("")
 
@@ -340,10 +341,10 @@ class PRBotCommentFormatter:
             lines.append("| Symbol | Type | Path | Blast Radius (Callers) | Top Upstream Callers |")
             lines.append("|:---|:---:|:---|:---:|:---|")
             for s in syms:
-                callers = ", ".join(s.get("top_dependents", [])) or "*(None)*"
+                callers = ", ".join(ut.label(d) for d in s.get("top_dependents", [])) or "*(None)*"
                 cnt = s.get("impacted_count", 0)
                 risk_tag = " ⚠️" if cnt >= 5 else ""
-                lines.append(f"| `{s['name']}` | `{s['type']}` | `{s['path']}` | **{cnt}**{risk_tag} | {callers} |")
+                lines.append(f"| `{ut.code_span(s['name'])}` | `{ut.code_span(s['type'])}` | `{ut.code_span(s['path'])}` | **{cnt}**{risk_tag} | {callers} |")
             lines.append("")
 
         # 5. Targeted Test Commands

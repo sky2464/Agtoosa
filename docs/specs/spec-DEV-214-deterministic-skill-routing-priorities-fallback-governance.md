@@ -20,8 +20,8 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Router and catalog governance (`agtoosa/workflow/skill_router.py`)
-- [ ] **Task 1.2**: `agtoosa skill route|check`
+- [x] **Task 1.1**: Router and catalog governance (`agtoosa/workflow/skill_router.py`)
+- [x] **Task 1.2**: `agtoosa skill route|check`
 
 ---
 

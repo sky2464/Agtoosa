@@ -83,9 +83,45 @@ def analyze(root: Path, story: str) -> List[Dict[str, str]]:
     plan_ids = set(re.findall(r"DEV-\d+", plan_text))
     for dep in sorted(set(re.findall(r"\bDEV-\d+\b", text)) - {story} - others - plan_ids):
         out.append({"severity": "should-fix", "issue": f"mentions {dep}, which is in no spec or plan", "fix": "Check the id"})
+    out += [{"severity": g["severity"], "issue": g["issue"], "fix": g["fix"]} for g in threat_model(text)]
     status = re.search(r"\*\*Status:\*\*\s*([^\n]*)", text)
     if status and "done" in status.group(1).lower() and any(t[0] == " " for t in TASK.findall(text)):
         out.append({"severity": "must-fix", "issue": "status is Done but tasks are still unticked", "fix": "Tick the tasks or reopen the story"})
+    return out
+
+
+BOUNDARY = re.compile(r"\b(endpoints?|https?|api|webhooks?|network|uploads?|database|auth(?:entication|orization)?|login|tokens?|subprocess|"
+                      r"shell|third[- ]party|external service|sockets?|user input|credentials?)\b", re.IGNORECASE)
+STRIDE = {"spoofing": "Spoofing", "tampering": "Tampering", "repudiation": "Repudiation", "information disclosure": "Information disclosure",
+          "denial of service": "Denial of service", "elevation of privilege": "Elevation of privilege"}
+
+
+def threat_model(text: str) -> List[Dict[str, str]]:
+    """STRIDE and observability gaps for a spec that touches a trust boundary. Specs that touch none are not flagged."""
+    body = re.split(r"(?m)^## 4\.? Dependencies|^## Amendments|^## Approval", text)[0]
+    body = re.sub(r"https?://\S+", " ", body)
+    hits = sorted({m.group(1).lower() for m in BOUNDARY.finditer(body)})
+    if not hits:
+        return []
+    out: List[Dict[str, str]] = []
+    section = re.search(r"(?ims)^#{2,4}\s+[^\n]*(?:threat model|stride)[^\n]*\n(.*?)(?=^#{1,4}\s|\Z)", text)
+    rows = [r for r in (section.group(1).split("\n") if section else []) if r.startswith("|") and not re.match(r"^\|[\s:|-]+\|$", r)][1:]
+    filled = [r for r in rows if any(c.strip() and c.strip() not in ("-", "—", "TBD", "TODO") for c in r.strip("|").split("|")[1:])]
+    boundary = f"touches {', '.join(hits[:4])}"
+    if not section:
+        out.append({"severity": "should-fix", "issue": f"spec {boundary} but has no STRIDE threat-model section",
+                    "fix": "Add '## Threat model (STRIDE)' with a table: boundary | threat | mitigation"})
+    elif not filled:
+        out.append({"severity": "should-fix", "issue": f"spec {boundary} but its STRIDE table is empty", "fix": "Fill in a row per boundary"})
+    else:
+        have = " ".join(section.group(1).lower().split())
+        missing = [label for key, label in STRIDE.items() if key not in have]
+        if missing:
+            out.append({"severity": "should-fix", "issue": f"STRIDE table does not cover: {', '.join(missing)}",
+                        "fix": "Add a row or write 'not applicable: <why>' for each category"})
+    if not re.search(r"\b(log(s|ging)?|trac(e|es|ing)|metrics?|observab\w+|audit)\b", body, re.IGNORECASE):
+        out.append({"severity": "should-fix", "issue": f"spec {boundary} but says nothing about logging, tracing or metrics",
+                    "fix": "State what is logged (structured, without secrets or PII) and what is traced"})
     return out
 
 

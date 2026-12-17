@@ -19,8 +19,8 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Window state and framework globs (`agtoosa/security/maintenance.py`)
-- [ ] **Task 1.2**: Hook guard enforcement and `agtoosa maintenance on|off|status`
+- [x] **Task 1.1**: Window state and framework globs (`agtoosa/security/maintenance.py`)
+- [x] **Task 1.2**: Hook guard enforcement and `agtoosa maintenance on|off|status`
 
 > Note: the original legacy spec for this story is in a private repository and was not available; these criteria are derived from the story title and the current codebase.
 
