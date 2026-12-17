@@ -13,8 +13,10 @@ from agtoosa.core import safe_write
 
 SKILL_PREFIX = "agtoosa-"
 SHORT_PREFIX = "ag-"
+INTERNAL_PREFIX = "agi-"
+INTERNAL_ENTRY = "agi"
 MAX_DESCRIPTION_CHARS = 200
-UPFRONT_BUDGET_CHARS = 1500
+UPFRONT_BUDGET_CHARS = 2000
 ENTRY_SKILL = "ag"
 MANAGED_MARKER = "<!-- agtoosa-managed-skill -->"
 
@@ -92,6 +94,51 @@ If a test fails twice, stop and say what you tried. Do not edit the spec to pass
 4. Deploying (`--deploy`) is only for a person at a terminal. Never run it yourself.
 
 Say what shipped and what the follow-ups are in a few lines.
+""",
+    ),
+    WorkflowSkill(
+        "agi",
+        "Internal track (Agtoosa repo only): show the next engine-improvement step.",
+        """# Agtoosa internal: what is next?
+
+0. Run `agtoosa track --request engine`. If it says the track is not engine or this is not the Agtoosa repository, say these skills are for developing Agtoosa itself and stop.
+1. Read the engine rules it prints and `docs/specs/epic-002-measured-parity-and-knowledge-coverage.md` for what is open.
+2. `docs/knowledge-coverage.md` lists what is measured and what is not. Pick the item with a measurable claim.
+3. Name the one next step: `agi-plan` if no spec covers it, `agi-build` if a spec has open tasks, `agi-ship` if done.
+""",
+    ),
+    WorkflowSkill(
+        "agi-plan",
+        "Internal track (Agtoosa repo only): plan an engine change with a measurable claim first.",
+        """# Plan an engine change
+
+0. Run `agtoosa track --request engine`. If it says the track is not engine or this is not the Agtoosa repository, say these skills are for developing Agtoosa itself and stop.
+1. State the claim as a number or a failing case (for example a gold-label recall) before any code.
+2. `agtoosa spec new "<title>"` naming the engine modules touched; criteria must be checkable by a test or by `scripts/evaluate_graph_quality.py`.
+3. `agtoosa spec verify <DEV-id>` must pass, then stop for a person's approval.
+""",
+    ),
+    WorkflowSkill(
+        "agi-build",
+        "Internal track (Agtoosa repo only): build one engine task test-first and keep the measurements honest.",
+        """# Build an engine task
+
+0. Run `agtoosa track --request engine`. If it says the track is not engine or this is not the Agtoosa repository, say these skills are for developing Agtoosa itself and stop.
+1. Write the failing test or add the new gold case first. Never lower a floor in the gold manifest to pass.
+2. Make the change, then `PYTHONPATH=. python scripts/evaluate_graph_quality.py` and compare with before.
+3. `rm -f .agtoosa/graph.db*`, `agtoosa graph build`, then `agtoosa review --strict`.
+4. `agtoosa build <DEV-id> --done --test "<test command>"` ticks the task.
+""",
+    ),
+    WorkflowSkill(
+        "agi-ship",
+        "Internal track (Agtoosa repo only): ship an engine change and record what is still unverified.",
+        """# Ship an engine change
+
+0. Run `agtoosa track --request engine`. If it says the track is not engine or this is not the Agtoosa repository, say these skills are for developing Agtoosa itself and stop.
+1. `agtoosa ship <DEV-id> --readiness` and report blockers.
+2. Update `docs/knowledge-coverage.md` with the measured change and what is still unverified.
+3. With a person's go-ahead: `agtoosa ship <DEV-id> --release`.
 """,
     ),
     WorkflowSkill(
@@ -177,8 +224,8 @@ def validate(skills: Tuple[WorkflowSkill, ...] = WORKFLOWS) -> List[str]:
     problems: List[str] = []
     names = set()
     for w in skills:
-        if w.name != ENTRY_SKILL and not w.name.startswith((SKILL_PREFIX, SHORT_PREFIX)):
-            problems.append(f"{w.name}: name must start with '{SKILL_PREFIX}' or '{SHORT_PREFIX}'")
+        if w.name not in (ENTRY_SKILL, INTERNAL_ENTRY) and not w.name.startswith((SKILL_PREFIX, SHORT_PREFIX, INTERNAL_PREFIX)):
+            problems.append(f"{w.name}: name must start with '{SKILL_PREFIX}', '{SHORT_PREFIX}' or '{INTERNAL_PREFIX}'")
         if w.name in names:
             problems.append(f"{w.name}: duplicate name")
         names.add(w.name)

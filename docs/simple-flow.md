@@ -24,3 +24,7 @@ Inside the Agtoosa repository the same `/ag` skills serve two kinds of work, and
 - One request can override it: words like "engine", "internal" or "logic" in the request select `engine` without changing the setting. `agtoosa track --request <words>` shows what would apply.
 - Outside the Agtoosa repository the track is always `product` and the command refuses to set one.
 - `/ag`, `/ag-plan` and `/ag-build` run `agtoosa track` first and follow the rules it prints.
+
+### Always-internal shortcuts: `/agi`, `/agi-plan`, `/agi-build`, `/agi-ship`
+
+The `i` is for internal. These four skills always use the engine track, whatever `agtoosa track` is set to, so you can say `/agi-build` without any setup. Each starts by running `agtoosa track --request engine`; outside the Agtoosa repository that does not report the engine track, and the skill stops and says it is for developing Agtoosa itself. Use `/ag-*` for product specs and `/agi-*` for engine work.
