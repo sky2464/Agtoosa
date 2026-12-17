@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-250  
 > **Wave:** 4 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** low  
 > **Tracker:** [sky2464/Agtoosa#114](https://github.com/sky2464/Agtoosa/issues/114) — Epic #85 — cost-aware, resilient operations  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ While an agent works, people want a peek at what it is doing without spending to
 ## 4. Dependencies
 
 #55.
+
+---
+
+## 5. Delivered
+
+Docs: docs/operations.md. Tests: tests/test_ops.py.

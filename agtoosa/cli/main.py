@@ -408,6 +408,39 @@ def main(argv=None) -> int:
     redact_p.add_argument("--kind", action="append", choices=["email", "ssn", "card", "iban", "phone", "ip"], help="Only these PII kinds")
     redact_p.add_argument("--json", action="store_true", help="With -o: print counts as JSON")
 
+    econ_p = subparsers.add_parser("economics", help="Cache-aware cost report and resume check for a transcript")
+    econ_p.add_argument("economics_action", choices=["report", "resume-check"])
+    econ_p.add_argument("file", nargs="?", help="Transcript .jsonl (default: latest in ~/.claude/projects)")
+    econ_p.add_argument("--top", type=int, default=5)
+    econ_p.add_argument("--max-context", type=int, default=150000)
+    econ_p.add_argument("--idle-minutes", type=int, default=60)
+    econ_p.add_argument("--json", action="store_true")
+
+    queue_p = subparsers.add_parser("queue", help="File-backed run queue that survives usage limits")
+    queue_p.add_argument("queue_action", choices=["add", "status", "run", "concurrency"])
+    queue_p.add_argument("command_args", nargs="*", help="With add: the command to run")
+    queue_p.add_argument("--name", type=str)
+    queue_p.add_argument("--max-seconds", type=int, default=1800)
+    queue_p.add_argument("--n", type=int, default=1, help="With concurrency: how many at once")
+    queue_p.add_argument("--json", action="store_true")
+
+    live_p = subparsers.add_parser("live-status", help="Coarse live status of the running agent (no content)")
+    live_p.add_argument("live_action", choices=["record", "show"])
+    live_p.add_argument("--json", action="store_true")
+
+    maint_p = subparsers.add_parser("maintainer", help="Scheduled maintainer routine planning (docs/maintainer/manifest.yml)")
+    maint_p.add_argument("maintainer_action", choices=["validate", "plan"])
+    maint_p.add_argument("--facts", type=str, help="JSON {repo: {head_sha, open_prs}}")
+    maint_p.add_argument("--findings", type=str, help="JSON {repo: [issue titles]}")
+    maint_p.add_argument("--json", action="store_true")
+
+    mem_p = subparsers.add_parser("agent-memory", help="Layered agent memory: soul, persona, memory")
+    mem_p.add_argument("memory_action", choices=["lint", "curate", "apply", "write", "show"])
+    mem_p.add_argument("role")
+    mem_p.add_argument("--layer", choices=["soul", "persona", "memory"], default="memory")
+    mem_p.add_argument("--text", type=str)
+    mem_p.add_argument("--append", action="store_true")
+
     structure_p = subparsers.add_parser("structure", help="Code-structure guardrails with enforcement levels (.agtoosa/structure.yml)")
     structure_p.add_argument("structure_action", choices=["init", "check"])
     structure_p.add_argument("--strict", action="store_true", help="Treat warnings as blockers")
@@ -1004,6 +1037,10 @@ def main(argv=None) -> int:
     elif args.command in ("deps", "structure", "compliance", "constitution"):
         from agtoosa.cli import hygiene_cmds
         return getattr(hygiene_cmds, "cmd_" + args.command)(args, workspace_root)
+    elif args.command in ("economics", "queue", "live-status", "maintainer", "agent-memory"):
+        from agtoosa.cli import ops_cmds
+        return {"economics": ops_cmds.cmd_economics, "queue": ops_cmds.cmd_queue, "live-status": ops_cmds.cmd_live_status,
+                "maintainer": ops_cmds.cmd_maintainer, "agent-memory": ops_cmds.cmd_agent_memory}[args.command](args, workspace_root)
     elif args.command == "adapters":
         from agtoosa.cli.platform_cmds import cmd_adapters
         return cmd_adapters(args, workspace_root)

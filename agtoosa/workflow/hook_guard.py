@@ -31,7 +31,7 @@ DANGEROUS_GIT = [
 # State an agent must never write: signed approvals, the signing key and the policy contract.
 PROTECTED_PARTS = ((".agtoosa", "approvals"), (".agtoosa", "policy.yml"), (".agtoosa", "policy.yaml"), (".agtoosa", "maintenance.json"),
                    (".agtoosa", "undo"))
-PROTECTED_MENTION = re.compile(r"\.agtoosa/(approvals|policy\.ya?ml|maintenance\.json|undo)|approval\.key")
+PROTECTED_MENTION = re.compile(r"\.agtoosa/(approvals|policy\.ya?ml|maintenance\.json|undo|agents/[^\s/]+/(soul|persona)\.md)|approval\.key")
 WRITE_VERB = re.compile(r"(>|\btee\b|\bcp\b|\bmv\b|\brm\b|\bsed\s+-\S*i|\bdd\b|\bpython\d*\b|\bperl\b|\bnode\b|\bruby\b|\bchmod\b|\btouch\b|\bln\b)")
 HUMAN_ONLY_CMD = re.compile(r"\bagtoosa\s+(spec\s+approve|maintenance\s+(on|off))\b")
 DANGEROUS_RM = re.compile(r"\brm\s+(-[a-zA-Z]*r[a-zA-Z]*f[a-zA-Z]*|-[a-zA-Z]*f[a-zA-Z]*r[a-zA-Z]*)\s+(/|~|\$HOME|\.)(\s|$|/\*)")
@@ -127,6 +127,8 @@ def _check_write(tool_input: Dict[str, Any], workspace_root: Path, block_secrets
             if rel.parts and rel.parts[0] == ".git":
                 return _deny("git_internals")
             if any(rel.parts[: len(p)] == p for p in PROTECTED_PARTS):
+                return _deny("protected_state")
+            if rel.parts[:2] == (".agtoosa", "agents") and rel.name in ("soul.md", "persona.md"):
                 return _deny("protected_state")
             if maintenance.blocks(workspace_root, rel.as_posix()):
                 return _deny("framework_file_protected")

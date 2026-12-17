@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-252  
 > **Wave:** 3 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** medium  
 > **Tracker:** [sky2464/Agtoosa#116](https://github.com/sky2464/Agtoosa/issues/116) — Epic #85 — cost-aware, resilient operations  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ Role agents need identity that survives sessions, with different change rights: 
 ## 4. Dependencies
 
 #39, DEV-243.
+
+---
+
+## 5. Delivered
+
+Docs: docs/operations.md. Tests: tests/test_ops.py.

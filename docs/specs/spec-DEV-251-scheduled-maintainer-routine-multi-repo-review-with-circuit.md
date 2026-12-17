@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-251  
 > **Wave:** 4 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** medium  
 > **Tracker:** [sky2464/Agtoosa#115](https://github.com/sky2464/Agtoosa/issues/115) — Epic #85 — cost-aware, resilient operations  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ A scheduled agent reviewing several repos needs guardrails: a cap on open PRs pe
 ## 4. Dependencies
 
 #45, DEV-246.
+
+---
+
+## 5. Delivered
+
+Docs: docs/operations.md. Tests: tests/test_ops.py.

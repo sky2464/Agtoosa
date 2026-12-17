@@ -17,6 +17,9 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -e .
       - run: agtoosa graph build
+      - name: Validate maintainer manifest
+        run: |
+          if [ -f docs/maintainer/manifest.yml ]; then agtoosa maintainer validate; fi
       - name: Run gates and write SARIF
         id: gates
         run: |

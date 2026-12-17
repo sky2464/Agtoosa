@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-248  
 > **Wave:** 3 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** medium  
 > **Tracker:** [sky2464/Agtoosa#112](https://github.com/sky2464/Agtoosa/issues/112) — Epic #85 — cost-aware, resilient operations  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -38,3 +38,9 @@ AtoBots measured that the bill is cache writes (new sessions, expired caches, hu
 ## 4. Dependencies
 
 #38, #39, #40.
+
+---
+
+## 5. Delivered
+
+Docs: docs/operations.md. Tests: tests/test_ops.py.
