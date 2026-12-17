@@ -379,6 +379,25 @@ def main(argv=None) -> int:
     const_p.add_argument("--strict", action="store_true", help="Treat warnings as blockers")
     add_format_args(const_p)
 
+    tscope_p = subparsers.add_parser("test", help="Right-sized testing: decide whether a change needs tests, and which")
+    tscope_p.add_argument("test_action", choices=["scope"])
+    tscope_p.add_argument("files", nargs="*", help="Changed files (default: from git)")
+    tscope_p.add_argument("--ask", action="store_true", help="Tests were asked for: always required")
+    tscope_p.add_argument("--skip", action="store_true", help="Explicitly skip tests for this change")
+    tscope_p.add_argument("--json", action="store_true", help="Output as JSON")
+
+    maint_p = subparsers.add_parser("maintenance", help="Open or close a window for editing protected framework files (people only)")
+    maint_p.add_argument("maintenance_action", choices=["on", "off", "status"])
+    maint_p.add_argument("reason", nargs="*", help="on: why the framework files need editing")
+    maint_p.add_argument("--minutes", type=int, default=60, help="on: window length (default 60, max 480)")
+    maint_p.add_argument("--json", action="store_true", help="Output as JSON")
+
+    undo_p = subparsers.add_parser("undo", help="Undo the last file-writing AgToosa command, or list what can be undone")
+    undo_p.add_argument("undo_action", nargs="?", choices=["last", "list", "id"], default="last")
+    undo_p.add_argument("id", nargs="?", help="With 'id': the entry to undo")
+    undo_p.add_argument("--force", action="store_true", help="Undo even if the file was edited since")
+    undo_p.add_argument("--json", action="store_true", help="Output as JSON")
+
     structure_p = subparsers.add_parser("structure", help="Code-structure guardrails with enforcement levels (.agtoosa/structure.yml)")
     structure_p.add_argument("structure_action", choices=["init", "check"])
     structure_p.add_argument("--strict", action="store_true", help="Treat warnings as blockers")
@@ -955,6 +974,10 @@ def main(argv=None) -> int:
     elif args.command == "goal":
         from agtoosa.cli.intake_cmd import cmd_goal
         return cmd_goal(args, workspace_root)
+    elif args.command in ("test", "maintenance", "undo"):
+        from agtoosa.cli import hygiene_cmds
+        return {"test": hygiene_cmds.cmd_test_scope, "maintenance": hygiene_cmds.cmd_maintenance,
+                "undo": hygiene_cmds.cmd_undo}[args.command](args, workspace_root)
     elif args.command in ("deps", "structure", "compliance", "constitution"):
         from agtoosa.cli import hygiene_cmds
         return getattr(hygiene_cmds, "cmd_" + args.command)(args, workspace_root)

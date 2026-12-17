@@ -6,6 +6,8 @@ and Windsurf adheres to AgToosa graph synchronization, boundary reviews, and qua
 
 from pathlib import Path
 import re
+
+from agtoosa.core import safe_write
 from typing import Any, Dict, List, Optional
 
 RULES_START_TAG = "<!-- AGTOOSA_AGENT_RULES_START -->"
@@ -99,14 +101,16 @@ class AgentWorkflowEnforcer:
     def inject_or_update(
         file_path: Path,
         rules_block: str,
-        default_header: str = ""
+        default_header: str = "",
+        root: Optional[Path] = None,
+        journal: bool = True,
     ) -> bool:
         """Inject or non-destructively update delimited rules block in target file."""
         file_path.parent.mkdir(parents=True, exist_ok=True)
 
         if not file_path.exists():
             initial_content = f"{default_header}\n\n{rules_block}\n" if default_header else f"{rules_block}\n"
-            file_path.write_text(initial_content.strip() + "\n", encoding="utf-8")
+            safe_write.write(file_path, initial_content.strip() + "\n", label="agent rules", root=root, journal=journal)
             return True
 
         content = file_path.read_text(encoding="utf-8", errors="ignore")
@@ -117,12 +121,12 @@ class AgentWorkflowEnforcer:
         if start_idx != -1 and end_idx != -1 and end_idx >= start_idx:
             full_end = end_idx + len(RULES_END_TAG)
             new_content = content[:start_idx] + rules_block + content[full_end:]
-            file_path.write_text(new_content, encoding="utf-8")
+            safe_write.write(file_path, new_content, label="agent rules", root=root, journal=journal)
             return True
 
         # Append to end if not present
         new_content = content.rstrip() + "\n\n" + rules_block + "\n"
-        file_path.write_text(new_content, encoding="utf-8")
+        safe_write.write(file_path, new_content, label="agent rules", root=root, journal=journal)
         return True
 
     def install_all(
@@ -140,14 +144,14 @@ class AgentWorkflowEnforcer:
         if all_targets or "agents" in target_list:
             p = self.workspace_root / "AGENTS.md"
             header = f"# Repository Guidelines ({self.workspace_root.name})"
-            self.inject_or_update(p, AGENT_INSTRUCTIONS_BODY, default_header=header)
+            self.inject_or_update(p, AGENT_INSTRUCTIONS_BODY, default_header=header, root=self.workspace_root)
             installed_files.append("AGENTS.md")
 
         # 2. CLAUDE.md (Claude Code)
         if all_targets or "claude" in target_list:
             p = self.workspace_root / "CLAUDE.md"
             header = f"# Claude Guidelines ({self.workspace_root.name})"
-            self.inject_or_update(p, AGENT_INSTRUCTIONS_BODY, default_header=header)
+            self.inject_or_update(p, AGENT_INSTRUCTIONS_BODY, default_header=header, root=self.workspace_root)
             installed_files.append("CLAUDE.md")
 
         # 3. Cursor MDC rule
@@ -155,20 +159,20 @@ class AgentWorkflowEnforcer:
             p = self.workspace_root / ".cursor" / "rules" / "agtoosa.mdc"
             # front matter is the file header and the rules block is the only managed part, so a
             # second run replaces the block instead of nesting a second front matter inside it
-            self.inject_or_update(p, AGENT_INSTRUCTIONS_BODY, default_header=CURSOR_MDC_HEADER)
+            self.inject_or_update(p, AGENT_INSTRUCTIONS_BODY, default_header=CURSOR_MDC_HEADER, root=self.workspace_root)
             installed_files.append(".cursor/rules/agtoosa.mdc")
 
         # 4. Windsurf rules
         if all_targets or "windsurf" in target_list:
             p = self.workspace_root / ".windsurfrules"
-            self.inject_or_update(p, AGENT_INSTRUCTIONS_BODY)
+            self.inject_or_update(p, AGENT_INSTRUCTIONS_BODY, root=self.workspace_root)
             installed_files.append(".windsurfrules")
 
         # 5. GitHub Copilot instructions
         if all_targets or "copilot" in target_list:
             p = self.workspace_root / ".github" / "copilot-instructions.md"
             header = "# GitHub Copilot Instructions"
-            self.inject_or_update(p, AGENT_INSTRUCTIONS_BODY, default_header=header)
+            self.inject_or_update(p, AGENT_INSTRUCTIONS_BODY, default_header=header, root=self.workspace_root)
             installed_files.append(".github/copilot-instructions.md")
 
         return {
