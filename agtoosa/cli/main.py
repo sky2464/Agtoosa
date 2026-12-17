@@ -549,6 +549,33 @@ def main(argv=None) -> int:
     st_p.add_argument("state_action", choices=["status", "externalize", "internalize"])
     st_p.add_argument("folder", nargs="?", help="With externalize: a folder outside the repository")
 
+    evd_p = subparsers.add_parser("logs", help="Ingest logs and CI failures into redacted templates and search them")
+    evd_p.add_argument("evidence_action", choices=["ingest", "search"], help="ingest log|ci FILE | search WORDS")
+    evd_p.add_argument("items", nargs="*")
+
+    frs_p = subparsers.add_parser("freshness", help="Track which recorded evidence went stale because its inputs changed")
+    frs_p.add_argument("evidence_action", choices=["record", "stale", "forget"], help="record KEY RESULT INPUT... | stale | forget KEY")
+    frs_p.add_argument("items", nargs="*")
+
+    dec_p = subparsers.add_parser("decide", help="The one decision that unblocks the next step")
+    dec_p.add_argument("--story", type=str)
+    dec_p.add_argument("--json", action="store_true")
+
+    lvl_p = subparsers.add_parser("level", help="Experience level: how much explanation replies carry")
+    lvl_p.add_argument("level_action", choices=["show", "set"])
+    lvl_p.add_argument("value", nargs="?", help="beginner, standard, expert or auto")
+
+    ovr_p = subparsers.add_parser("override", help="Propose and (as a person) approve logged overrides of findings")
+    ovr_p.add_argument("override_action", choices=["propose", "approve", "revoke", "list"])
+    ovr_p.add_argument("items", nargs="*")
+    ovr_p.add_argument("--days", type=int, default=30)
+
+    scf_p = subparsers.add_parser("scaffold", help="Architecture-first scaffolding and pattern validation")
+    scf_p.add_argument("scaffold_action", choices=["patterns", "init", "validate"])
+    scf_p.add_argument("items", nargs="*")
+    scf_p.add_argument("--strict", action="store_true", help="Treat warnings as blockers")
+    add_format_args(scf_p)
+
     structure_p = subparsers.add_parser("structure", help="Code-structure guardrails with enforcement levels (.agtoosa/structure.yml)")
     structure_p.add_argument("structure_action", choices=["init", "check"])
     structure_p.add_argument("--strict", action="store_true", help="Treat warnings as blockers")
@@ -1168,6 +1195,11 @@ def main(argv=None) -> int:
     elif args.command in ("skills", "global", "state"):
         from agtoosa.cli import setup_cmds
         return {"skills": setup_cmds.cmd_skills, "global": setup_cmds.cmd_global, "state": setup_cmds.cmd_state}[args.command](args, workspace_root)
+    elif args.command in ("logs", "freshness", "decide", "level", "override", "scaffold"):
+        from agtoosa.cli import insight_cmds
+        return {"logs": insight_cmds.cmd_evidence, "freshness": insight_cmds.cmd_evidence, "decide": insight_cmds.cmd_decide,
+                "level": insight_cmds.cmd_level, "override": insight_cmds.cmd_override,
+                "scaffold": insight_cmds.cmd_scaffold}[args.command](args, workspace_root)
     elif args.command == "adapters":
         from agtoosa.cli.platform_cmds import cmd_adapters
         return cmd_adapters(args, workspace_root)

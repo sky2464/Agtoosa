@@ -47,7 +47,7 @@ Source of truth for **what to build next**. `agtoosa next` (DEV-225) reads this 
 
 Delivered and closed on 2026-12-16: DEV-220 (#76), DEV-200 (#55), DEV-201 (#56), DEV-225 (#89), DEV-226 (#90), DEV-227 (#91), DEV-228 (#92). Merged in PRs #121 to #127.
 
-Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DEV-255 (#119), DEV-217 (#73), DEV-232, DEV-244, DEV-245, DEV-230, DEV-231, DEV-229, DEV-233, DEV-242, DEV-241, DEV-253, DEV-206, DEV-207, DEV-208, DEV-213, DEV-215, DEV-214, DEV-184, DEV-185, DEV-190, DEV-246, DEV-247, DEV-248, DEV-249, DEV-250, DEV-251, DEV-252, DEV-202, DEV-203, DEV-204, DEV-205, DEV-256, DEV-257, DEV-258, DEV-259, DEV-260, DEV-196, DEV-186, DEV-187, DEV-193, DEV-194, DEV-195, DEV-191, DEV-192, DEV-189, DEV-183, DEV-234, DEV-235, DEV-236, DEV-238, DEV-239, DEV-240, DEV-209, DEV-211, DEV-212, DEV-216, DEV-222, DEV-224. Remaining rows keep their original numbers.
+Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DEV-255 (#119), DEV-217 (#73), DEV-232, DEV-244, DEV-245, DEV-230, DEV-231, DEV-229, DEV-233, DEV-242, DEV-241, DEV-253, DEV-206, DEV-207, DEV-208, DEV-213, DEV-215, DEV-214, DEV-184, DEV-185, DEV-190, DEV-246, DEV-247, DEV-248, DEV-249, DEV-250, DEV-251, DEV-252, DEV-202, DEV-203, DEV-204, DEV-205, DEV-256, DEV-257, DEV-258, DEV-259, DEV-260, DEV-196, DEV-186, DEV-187, DEV-193, DEV-194, DEV-195, DEV-191, DEV-192, DEV-189, DEV-183, DEV-234, DEV-235, DEV-236, DEV-238, DEV-239, DEV-240, DEV-209, DEV-211, DEV-212, DEV-216, DEV-222, DEV-224, DEV-210, DEV-218, DEV-219, DEV-221, DEV-223, DEV-254. Remaining rows keep their original numbers.
 
 ### Wave 2 — finish the lifecycle, trust gates and core guards
 
@@ -62,11 +62,6 @@ Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DE
 | 2 | DEV-181 | Lean Token Budget — Light First Start & Lean Context per Slice | [#38](https://github.com/sky2464/Agtoosa/issues/38) | tracker only (spec authored when picked) |
 | 3 | DEV-182 | Role Agents & Per-Job Model Routing | [#39](https://github.com/sky2464/Agtoosa/issues/39) | tracker only (spec authored when picked) |
 | 7 | DEV-188 | Multi-Project Workspace — Adopt Apps & Propagate Updates | [#45](https://github.com/sky2464/Agtoosa/issues/45) | tracker only (spec authored when picked) |
-| 13 | DEV-210 | Architecture-first scaffolding and pattern validation | [#66](https://github.com/sky2464/Agtoosa/issues/66) | tracker only (spec authored when picked) |
-| 16 | DEV-218 | Stale-evidence tracking — reevaluate when inputs change | [#74](https://github.com/sky2464/Agtoosa/issues/74) | tracker only (spec authored when picked) |
-| 17 | DEV-219 | Decision-focused next step | [#75](https://github.com/sky2464/Agtoosa/issues/75) | tracker only (spec authored when picked) |
-| 18 | DEV-221 | Adaptive experience level | [#77](https://github.com/sky2464/Agtoosa/issues/77) | tracker only (spec authored when picked) |
-| 20 | DEV-223 | Proposes, you approve — logged overrides of security and architecture concerns | [#79](https://github.com/sky2464/Agtoosa/issues/79) | tracker only (spec authored when picked) |
 | 22 | DEV-170 | Distribution — PyPI, standalone binaries and extension marketplaces | [#27](https://github.com/sky2464/Agtoosa/issues/27) | tracker only (spec authored when picked) |
 | 23 | DEV-261 | human verification checkpoint at the end of each build phase | [#143](https://github.com/sky2464/Agtoosa/issues/143) | tracker only (spec authored when picked) |
 | 24 | DEV-262 | bootstrap scripts still point to the now-private AgToosa-legacy | [#137](https://github.com/sky2464/Agtoosa/issues/137) | tracker only (spec authored when picked) |
@@ -77,7 +72,6 @@ Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DE
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
-| 13 | DEV-254 | log and failure evidence ingestion linked to the graph | [#118](https://github.com/sky2464/Agtoosa/issues/118) | [spec](specs/spec-DEV-254-log-and-failure-evidence-ingestion-linked-to-the.md) |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
