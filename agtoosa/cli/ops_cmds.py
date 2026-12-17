@@ -46,6 +46,9 @@ def cmd_economics(args: Any, root: Path) -> int:
     print(f"- Cache read ratio: {res['cache_read_ratio']}")
     print(f"- Cost by kind (relative weights): {res['cost_by_kind']}")
     print(f"- Chatter turns (acknowledgements that re-read the context): {res['chatter_turns']}")
+    print("\n## By model")
+    for name, m in sorted(res["by_model"].items()):
+        print(f"- {name}: {m['turns']} turn(s), input {m['input']}, cache write {m['cache_write']}, cache read {m['cache_read']}, output {m['output']}, cost {m['cost']}")
     print("\n## Most costly turns")
     for r in res["top_turns"]:
         print(f"- turn {r['turn']}: cost {r['cost']}, context {r['context_tokens']} tokens, output {r['output']}")

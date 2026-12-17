@@ -1,0 +1,194 @@
+# Architecture map
+
+Every module of the framework with its purpose. `agtoosa arch-map check` fails when this drifts from the code.
+
+
+## agtoosa
+
+- `agtoosa/__main__.py` — Package entrypoint allowing execution via `python3 -m agtoosa` or direct script execution.
+
+## agtoosa/benchmark
+
+- `agtoosa/benchmark/analyzer.py` — Statistical Performance Regression Analyzer (DEV-032 / Stage 32).
+- `agtoosa/benchmark/baseline.py` — Baseline Snapshot Store for Performance Benchmarking (DEV-032 / Stage 32).
+- `agtoosa/benchmark/harness.py` — Automated AST Benchmark Harness Engine (DEV-032 / Stage 32).
+- `agtoosa/benchmark/models.py` — Domain models for Continuous Performance Benchmarking (DEV-032 / Stage 32).
+
+## agtoosa/c4
+
+- `agtoosa/c4/generator.py` — C4 Architecture-as-Code Synthesizer Engine (DEV-028).
+- `agtoosa/c4/sync.py` — Live C4 Documentation Sync Engine & CI Architecture Linter (DEV-028).
+
+## agtoosa/cli
+
+- `agtoosa/cli/attest_cmd.py` — CLI command handler for agtoosa attest (DEV-038 / Stage 38).
+- `agtoosa/cli/build_cmd.py` — ``agtoosa build`` and ``agtoosa task add`` (DEV-228).
+- `agtoosa/cli/c4_cmd.py` — CLI command handlers for C4 Architecture-as-Code & Live Diagram Sync (DEV-028).
+- `agtoosa/cli/evidence_cmd.py` — ``agtoosa evidence status|run|claim|check`` (DEV-217).
+- `agtoosa/cli/graph_cmd.py` — CLI command implementations for agtoosa graph subcommands.
+- `agtoosa/cli/guard_cmd.py` — CLI command handler for agtoosa guard (DEV-024 / Stage 24).
+- `agtoosa/cli/hook_cmd.py` — ``agtoosa hook`` — agent-host hook entrypoint and installer (DEV-200).
+- `agtoosa/cli/hygiene_cmds.py` — `deps`, `structure` and `compliance` commands (DEV-206, DEV-207, DEV-208)
+- `agtoosa/cli/intake_cmd.py` — ``agtoosa init``, ``goal`` and ``status readiness`` (DEV-226).
+- `agtoosa/cli/lifecycle_cmd.py` — CLI command implementations for lifecycle commands (context compile, review, ship).
+- `agtoosa/cli/main.py` — Main command-line entrypoint for AgToosa.
+- `agtoosa/cli/next_cmd.py` — ``agtoosa next`` — run exactly one lifecycle phase (DEV-225).
+- `agtoosa/cli/observability_cmd.py` — CLI commands for runtime observability and telemetry heatmaps (DEV-017 / Stage 17).
+- `agtoosa/cli/ops_cmds.py` — Operations commands: economics, queue, live-status, maintainer, agent-memory (DEV-248 to DEV-252). All local, no network.
+- `agtoosa/cli/output.py` — Shared ``--format`` handling for commands that follow the exit-code contract (DEV-244, DEV-245).
+- `agtoosa/cli/phase_cmds.py` — ``ship --release|retro``, ``revert``, ``debug`` and ``qa`` (DEV-229, DEV-230, DEV-231).
+- `agtoosa/cli/plan_cmds.py` — ``agtoosa plan ...``: dependencies, schedule, capacity, views, estimates, what-if, import/export, report, rules, advice.
+- `agtoosa/cli/platform_cmds.py` — ``adapters``, ``migrate``, ``status plan|git`` and ``doctor`` (DEV-233, DEV-242, DEV-241, DEV-253).
+- `agtoosa/cli/policy_cmd.py` — ``agtoosa policy init|show|check|migrate`` (DEV-237).
+- `agtoosa/cli/refactor_cmd.py` — CLI commands for autonomous architecture refactoring (DEV-019, DEV-020, DEV-022).
+- `agtoosa/cli/spec_cmd.py` — ``agtoosa spec new|quick|approve|amend`` (DEV-227).
+- `agtoosa/cli/synthesize_cmd.py` — CLI command handler for agtoosa synthesize (DEV-039 / Stage 39).
+- `agtoosa/cli/tooling_cmds.py` — keep-awake, sandbox, stack, arch-map, typecheck, addons, parity and integrity commands.
+- `agtoosa/cli/verify_cmd.py` — ``agtoosa verify [gate...]`` (DEV-232): the numbered gate suite.
+
+## agtoosa/core
+
+- `agtoosa/core/agent_rules.py` — Universal AI Agent Workflow Enforcement & Instruction Injector (DEV-058).
+- `agtoosa/core/citations.py` — Citations for context packs (DEV-255): where an item came from, why it is there, is it stale.
+- `agtoosa/core/context_compiler.py` — Context Compiler v2: High-signal, token-efficient graph prompt packs for AI coding agents.
+- `agtoosa/core/evidence.py` — Evidence decision core (DEV-217): four-state evidence, obligations and guarded completion.
+- `agtoosa/core/findings.py` — Normalized findings, coverage receipts, SARIF 2.1.0 and the exit-code contract (DEV-244, DEV-245).
+- `agtoosa/core/lifecycle.py` — Lifecycle State Machine: Review validation and mathematical proof verification.
+- `agtoosa/core/model.py` — Core domain models for AgToosa Knowledge Graph.
+- `agtoosa/core/pii.py` — PII redaction patterns that extend secret redaction (DEV-247).
+- `agtoosa/core/safe_write.py` — Safe, undoable file writes for commands that write files (DEV-190).
+- `agtoosa/core/security.py` — Zero-trust security engine: secret redaction, path traversal guards, and gitignore enforcement.
+- `agtoosa/core/submodular.py` — Information-theoretic submodular context optimization for AI coding agents.
+- `agtoosa/core/topology_compiler.py` — Universal Multi-Host Agent Skill & Token-Budgeted Topology Traversal (DEV-037).
+- `agtoosa/core/untrusted.py` — Handling of hostile text from pull requests (DEV-246).
+
+## agtoosa/federation
+
+- `agtoosa/federation/manager.py` — Federation Manager: orchestrates multi-repository registration, syncing, and graph federation.
+- `agtoosa/federation/resolver.py` — Cross-repository contract linker: connects consumer code calls to federated endpoints.
+- `agtoosa/federation/schema_parser.py` — Contract Schema Parser: Extracts REST, gRPC, and GraphQL contracts into graph entities.
+- `agtoosa/federation/synthesis.py` — Autonomous Cross-Language Microservice Synthesis Engine.
+
+## agtoosa/graph
+
+- `agtoosa/graph/community.py` — First-party deterministic community detection using modularity optimization (DEV-048).
+- `agtoosa/graph/curvature.py` — Discrete differential geometry and curvature engine for software architecture graphs.
+- `agtoosa/graph/embeddings.py` — Zero-dependency hashed feature embedding engine and vector search for AgToosa.
+- `agtoosa/graph/export.py` — Multi-format graph export: JSON, Obsidian Vault, GraphML, Cypher, and Graphviz DOT.
+- `agtoosa/graph/metrics.py` — Graph intelligence, metrics, community detection, and architectural health scorecard.
+- `agtoosa/graph/query.py` — Graph investigation and traversal algorithms: explain, path, and impact.
+- `agtoosa/graph/server.py` — Lightweight Interactive HTTP Server for Agtoosa Studio (Stage 23).
+- `agtoosa/graph/slice_engine.py` — Feature & User Story Vertical Slice Extractor (DEV-071).
+- `agtoosa/graph/spectral.py` — Spectral and algebraic graph theory engine for AgToosa.
+- `agtoosa/graph/store.py` — Transactional SQLite graph store with FTS5 inverted search.
+- `agtoosa/graph/visual_drift.py` — Visual-to-Code Architecture Drift Verification Engine (DEV-033).
+- `agtoosa/graph/visualizer.py` — Interactive standalone architecture exploration visualizer — Agtoosa Studio C4 Command Center.
+- `agtoosa/graph/wiki.py` — Living C4 Architecture Wiki & Robert C. Martin Metrics Engine (DEV-034).
+
+## agtoosa/mcp
+
+- `agtoosa/mcp/server.py` — Native Model Context Protocol (MCP) Server for AgToosa.
+
+## agtoosa/observability
+
+- `agtoosa/observability/causal.py` — Causal inference engine implementing Judea Pearl's do-calculus and Structural Causal Models (SCMs).
+- `agtoosa/observability/ingester.py` — Runtime Observability & Telemetry Ingestion Engine (DEV-017 / Stage 17).
+- `agtoosa/observability/traces.py` — Distributed OpenTelemetry Trace Ingestion & Dynamic Topology Engine (DEV-030).
+
+## agtoosa/parser
+
+- `agtoosa/parser/base.py` — Base parser interface for language extractors.
+- `agtoosa/parser/capabilities.py` — Parser capability registry, dialect inventory, and standardized ParseResult (DEV-040).
+- `agtoosa/parser/doc_parser.py` — Parser for Agtoosa specifications, ADRs, and lifecycle markdown artifacts.
+- `agtoosa/parser/event_lineage.py` — Event Lineage and Message Queue extractors for AgToosa.
+- `agtoosa/parser/frameworks.py` — Framework Semantic Extractors (DEV-025 / Stage 25).
+- `agtoosa/parser/js_ts_parser.py` — Lightweight AST extractor for JavaScript and TypeScript files.
+
+## agtoosa/parser/multimodal
+
+- `agtoosa/parser/multimodal/diagram_parser.py` — Zero-dependency visual architecture diagram parser for Mermaid, PlantUML, and Excalidraw (DEV-033).
+- `agtoosa/parser/multimodal/doc_ingester.py` — Multimodal document and web ingester (DEV-033).
+
+## agtoosa/parser
+
+- `agtoosa/parser/polyglot_parser.py` — Polyglot parser extracting symbols, structs, functions, and imports across multiple programming languages.
+- `agtoosa/parser/python_parser.py` — AST extractor for Python source files using standard library ast.
+- `agtoosa/parser/rationale.py` — Source rationale and decision provenance extractor (DEV-047).
+- `agtoosa/parser/resolver.py` — Scoped symbol resolution and candidate set disambiguation (DEV-041).
+- `agtoosa/parser/scanner.py` — File scanner with configurable exclusions, security sandboxing, and safety filters.
+- `agtoosa/parser/shell_parser.py` — Lightweight AST extractor for Shell and Bash scripts.
+
+## agtoosa/refactor
+
+- `agtoosa/refactor/dead_code.py` — Dead Code & Zombie Symbol Pruning Engine (DEV-020 / Stage 20).
+- `agtoosa/refactor/decoupler.py` — Automated Cycle Decoupling Engine (DEV-019 / Stage 19).
+- `agtoosa/refactor/engine.py` — Autonomous AST Patch Engine (DEV-022 / Stage 22).
+
+## agtoosa/repair
+
+- `agtoosa/repair/agent.py` — Autonomous PR Repair & Code Review Agent Engine (DEV-031).
+
+## agtoosa/review
+
+- `agtoosa/review/ci.py` — CI/CD Quality Gate: Automated GitHub PR comment generation and architectural invariant enforcement.
+- `agtoosa/review/guard.py` — Architectural Guard and Drift Linter Engine (DEV-024 / Stage 24).
+- `agtoosa/review/intelligence.py` — Review Intelligence: Architecture drift alarms, layer boundary enforcement, and PR diff analysis.
+- `agtoosa/review/memory.py` — Architectural Memory Bank: Storing team decisions, architectural lessons, and design rules.
+- `agtoosa/review/monorepo.py` — Monorepo Package Boundary Enforcement Engine (DEV-016 / Stage 16).
+- `agtoosa/review/pr_bot.py` — PR Blast Radius & Breaking Schema Review Bot (DEV-029).
+- `agtoosa/review/socratic_audit.py` — Socratic Architecture Audit & 1-Click God-Node Refactoring Blueprints (DEV-036).
+
+## agtoosa/security
+
+- `agtoosa/security/approvals.py` — Tamper-resistant approval gates (DEV-243): an agent cannot approve its own work.
+- `agtoosa/security/attestation.py` — Zero-Knowledge Architecture Cryptographic Attestation Engine.
+- `agtoosa/security/maintenance.py` — Protect framework files with a maintenance mode (DEV-185).
+- `agtoosa/security/policy.py` — Policy-as-code (DEV-237): one repo-local contract for what agents may touch, run, reach and approve.
+
+## agtoosa/semantic
+
+- `agtoosa/semantic/gateway.py` — Zero-trust semantic provider gateway, egress boundary, and prompt cache (DEV-049).
+- `agtoosa/semantic/guard.py` — Zero-Trust Multi-Agent Semantic Extraction & Hallucination Guard (DEV-035).
+
+## agtoosa/watcher
+
+- `agtoosa/watcher/hooks.py` — Git hook installer and manager for automated continuous graph integrity.
+- `agtoosa/watcher/watcher.py` — Filesystem watcher for continuous incremental knowledge graph indexing.
+
+## agtoosa/workflow
+
+- `agtoosa/workflow/adapters.py` — Platform adapters with compatibility tiers and conformance scenarios (DEV-233).
+- `agtoosa/workflow/agent_memory.py` — Agent identity layers and memory curation (DEV-252).
+- `agtoosa/workflow/build_loop.py` — Build one thin slice at a time, and capture small tasks without a spec (DEV-228).
+- `agtoosa/workflow/compliance.py` — Security validation at every stage with a compliance report (DEV-208).
+- `agtoosa/workflow/constitution.py` — Project constitution checked by every spec and plan (DEV-213).
+- `agtoosa/workflow/context_evidence.py` — Context explain, coverage diagnostics and the pack-versus-plain-search rubric (DEV-255).
+- `agtoosa/workflow/debug_qa.py` — Guided debugging and AC-mapped QA (DEV-229).
+- `agtoosa/workflow/deps.py` — Dependency freshness and vulnerability check across registries (DEV-206).
+- `agtoosa/workflow/devtools.py` — Small framework tools: keep-awake, isolated test home, stack checks, architecture map, type-check hook,
+- `agtoosa/workflow/doctor.py` — ``agtoosa doctor`` (DEV-253): one health check for install, hooks, graph, adapters and state.
+- `agtoosa/workflow/economics.py` — Cache-aware session economics from local transcripts (DEV-248).
+- `agtoosa/workflow/hook_guard.py` — Agent-host hook guard (DEV-200): enforce rules before a tool runs instead of asking in prose.
+- `agtoosa/workflow/intake.py` — Project intake: context files, goal contracts and readiness gates (DEV-226).
+- `agtoosa/workflow/legacy_migrate.py` — Move a project scaffolded by AgToosa-legacy onto AgToosa (DEV-242).
+- `agtoosa/workflow/live_status.py` — Zero-token live status for agent runs (DEV-250).
+- `agtoosa/workflow/maintainer.py` — Scheduled maintainer routine: multi-repo review with a circuit breaker and cross-run memory (DEV-251).
+- `agtoosa/workflow/next_router.py` — One-phase lifecycle router behind ``agtoosa next`` (DEV-225).
+- `agtoosa/workflow/plan_advice.py` — Plan copilot: deterministic risk, optimization and insight suggestions with accept or ignore (DEV-205). No model, never edits the plan.
+- `agtoosa/workflow/plan_health.py` — Plan health, readiness and a local dashboard (DEV-241).
+- `agtoosa/workflow/plan_io.py` — Plan import and export with dry run, loss report and undo (DEV-257). Dependency-free: Excel is not read.
+- `agtoosa/workflow/plan_report.py` — Status report from the plan and git history, no model (DEV-256).
+- `agtoosa/workflow/plan_rules.py` — Opt-in rules on plan events: a fixed set of triggers and actions, never shell (DEV-260).
+- `agtoosa/workflow/planning.py` — Plan model: dependencies, scheduling, capacity, views, estimates, what-if (DEV-202, 203, 204, 258, 259).
+- `agtoosa/workflow/receipts.py` — Coverage receipts (DEV-245): requested scope, analyzed set and what was not examined.
+- `agtoosa/workflow/revert.py` — Logical-unit revert (DEV-231): undo a story, a phase or a task, not a commit hash.
+- `agtoosa/workflow/run_queue.py` — Usage-limit-aware run queue for unattended agent work (DEV-249).
+- `agtoosa/workflow/sbom.py` — CycloneDX software bill of materials from manifests and lockfiles (DEV-247).
+- `agtoosa/workflow/ship_phase.py` — Ship phase (DEV-230): readiness, changelog, archive, plan update and retrospective.
+- `agtoosa/workflow/skill_router.py` — Deterministic skill routing with priorities, fallback and catalog governance (DEV-214).
+- `agtoosa/workflow/spec_authoring.py` — Spec authoring: new, quick, approve, amend (DEV-227).
+- `agtoosa/workflow/spec_quality.py` — Spec quality gates: clarify, requirements checklist and cross-artifact analysis (DEV-215).
+- `agtoosa/workflow/structure_rules.py` — Configurable code-structure guardrails with enforcement levels (DEV-207).
+- `agtoosa/workflow/testing_scope.py` — Right-sized testing: tests only when needed or asked (DEV-184).
+- `agtoosa/workflow/verify.py` — Deterministic verifier gates (DEV-232): a numbered suite with stable exit codes.
+- `agtoosa/workflow/workflow_skills.py` — Workflows as on-demand skills (DEV-201).

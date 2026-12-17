@@ -1,6 +1,6 @@
-import json
 """``deps``, ``structure`` and ``compliance`` commands (DEV-206, DEV-207, DEV-208)."""
 
+import json
 from pathlib import Path
 from typing import Any
 

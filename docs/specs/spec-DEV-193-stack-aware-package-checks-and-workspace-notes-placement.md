@@ -1,0 +1,31 @@
+# DEV-193: Stack-aware package checks and workspace notes placement
+
+> **Status:** ✅ Done  
+> **Wave:** 3 (framework tooling)  
+> **Tracker:** [sky2464/Agtoosa#50](https://github.com/sky2464/Agtoosa/issues/50)  
+> **Note:** the original spec lives in a private repository; the criteria below are derived from the story title and the tracker issue.
+
+---
+
+## 1. Goal Contract
+
+- **Outcome:** `agtoosa stack` reports package-manager inconsistencies and misplaced workspace notes.
+- **Success proof:** the tests named in section 5 cover every acceptance criterion below.
+
+## 2. Acceptance Criteria
+
+- **AC-1**: Lockfiles from different managers, a packageManager mismatch and a missing lockfile are reported.
+- **AC-2**: Notes at the repository root are reported with a suggested home under docs/notes.
+- **AC-3**: A clean repository reports nothing.
+
+## 3. Tasks
+
+- [x] **Task 193.1**: Detect JavaScript, Python, Go and Rust manifests and lockfiles
+- [x] **Task 193.2**: Notes placement rule
+- [x] **Task 193.3**: Tests
+
+---
+
+## 5. Delivered
+
+Docs: docs/framework-tools.md. Tests: tests/test_devtools.py.

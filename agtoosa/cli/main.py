@@ -459,6 +459,33 @@ def main(argv=None) -> int:
     plan_p.add_argument("--ignore", type=str, help="advise: ignore a suggestion id")
     plan_p.add_argument("--json", action="store_true")
 
+    ka_p = subparsers.add_parser("keep-awake", help="Run a command with the system kept awake (optional, no-op if unsupported)")
+    ka_p.add_argument("run_args", nargs=argparse.REMAINDER, help="-- command ...")
+
+    sb_p = subparsers.add_parser("sandbox", help="Run a command with a throwaway home directory and no credentials")
+    sb_p.add_argument("run_args", nargs=argparse.REMAINDER, help="-- command ...")
+
+    stack_p = subparsers.add_parser("stack", help="Stack-aware package checks and workspace notes placement")
+    stack_p.add_argument("--strict", action="store_true", help="Treat warnings as blockers")
+    add_format_args(stack_p)
+
+    am_p = subparsers.add_parser("arch-map", help="Check docs/architecture-map.md against the code")
+    am_p.add_argument("map_action", choices=["init", "check"])
+    am_p.add_argument("--update", action="store_true", help="With init: refresh an existing map, keeping descriptions")
+    am_p.add_argument("--strict", action="store_true", help="Treat warnings as blockers")
+    add_format_args(am_p)
+
+    tc_p = subparsers.add_parser("typecheck", help="Optional external type-safety hook (off by default)")
+    tc_p.add_argument("files", nargs="*")
+
+    addon_p = subparsers.add_parser("addons", help="Which add-ons would load for a command")
+    addon_p.add_argument("command_name")
+
+    subparsers.add_parser("parity", help="Check that every installed AI-tool adapter carries the same rules")
+
+    integ_p = subparsers.add_parser("integrity", help="Plan integrity: detect stories dropped since a git ref")
+    integ_p.add_argument("--since", default="HEAD~1", help="Git ref to compare with (default HEAD~1)")
+
     structure_p = subparsers.add_parser("structure", help="Code-structure guardrails with enforcement levels (.agtoosa/structure.yml)")
     structure_p.add_argument("structure_action", choices=["init", "check"])
     structure_p.add_argument("--strict", action="store_true", help="Treat warnings as blockers")
@@ -1062,6 +1089,11 @@ def main(argv=None) -> int:
     elif args.command == "plan":
         from agtoosa.cli.plan_cmds import cmd_plan
         return cmd_plan(args, workspace_root)
+    elif args.command in ("keep-awake", "sandbox", "stack", "arch-map", "typecheck", "addons", "parity", "integrity"):
+        from agtoosa.cli import tooling_cmds
+        return {"keep-awake": tooling_cmds.cmd_keep_awake, "sandbox": tooling_cmds.cmd_sandbox, "stack": tooling_cmds.cmd_stack,
+                "arch-map": tooling_cmds.cmd_arch_map, "typecheck": tooling_cmds.cmd_typecheck, "addons": tooling_cmds.cmd_addons,
+                "parity": tooling_cmds.cmd_parity, "integrity": tooling_cmds.cmd_integrity}[args.command](args, workspace_root)
     elif args.command == "adapters":
         from agtoosa.cli.platform_cmds import cmd_adapters
         return cmd_adapters(args, workspace_root)
