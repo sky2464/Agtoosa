@@ -16,6 +16,7 @@ from typing import Any, Dict, List, Optional
 from agtoosa.core import evidence as ev
 from agtoosa.security import approvals
 from agtoosa.security import policy as pol
+from agtoosa.workflow import checkpoints
 from agtoosa.workflow import spec_authoring as sa
 from agtoosa.workflow import verify as vf
 
@@ -64,6 +65,8 @@ def readiness(root: Path, story: str) -> List[Dict[str, str]]:
     approval = approvals.verify(root, story, "spec", path)
     if not approval.valid:
         note("critical", f"the spec has no valid signed approval ({approval.reason})")
+    for msg in checkpoints.blockers(root, story):
+        note("critical", msg)
     guard = ev.guard_completion(root, story)
     for reason in guard:
         note("critical", f"evidence: {reason}")
