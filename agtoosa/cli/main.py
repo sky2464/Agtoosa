@@ -595,6 +595,11 @@ def main(argv=None) -> int:
     rol_p.add_argument("roles_action", choices=["list", "route"])
     rol_p.add_argument("job", nargs="?")
 
+    trk_p = subparsers.add_parser("track", help="Dogfood track in the Agtoosa repo: engine (internal logic) or product (next specs)")
+    trk_p.add_argument("track_value", nargs="?", choices=["engine", "product", "auto"])
+    trk_p.add_argument("--request", nargs="+", help="Show the track for one request; words like 'engine' or 'internal logic' select engine")
+    trk_p.add_argument("--json", action="store_true")
+
     cnt_p = subparsers.add_parser("content", help="Read a document (md, docx, xlsx, pptx) into cited sections")
     cnt_p.add_argument("file")
     cnt_p.add_argument("--json", action="store_true")
@@ -1238,6 +1243,9 @@ def main(argv=None) -> int:
         return {"logs": insight_cmds.cmd_evidence, "freshness": insight_cmds.cmd_evidence, "decide": insight_cmds.cmd_decide,
                 "level": insight_cmds.cmd_level, "override": insight_cmds.cmd_override,
                 "scaffold": insight_cmds.cmd_scaffold}[args.command](args, workspace_root)
+    elif args.command == "track":
+        from agtoosa.cli import flow_cmds
+        return flow_cmds.cmd_track(args, workspace_root)
     elif args.command in ("checkpoint", "hello", "budget", "roles", "workspace"):
         from agtoosa.cli import flow_cmds
         return {"checkpoint": flow_cmds.cmd_checkpoint, "hello": flow_cmds.cmd_hello, "budget": flow_cmds.cmd_budget,

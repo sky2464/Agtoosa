@@ -8,13 +8,14 @@ from typing import Any
 from agtoosa.security import approvals
 from agtoosa.workflow import adapters as ad
 from agtoosa.workflow import checkpoints as cp
+from agtoosa.workflow import dogfood as dg
 from agtoosa.workflow import lean_budget as lb
 from agtoosa.workflow import roles as rl
 from agtoosa.workflow import spec_authoring as sa
 from agtoosa.workflow import start as st
 from agtoosa.workflow import workspace as ws
 
-ERRORS = (cp.CheckpointError, rl.RoleError, ws.WorkspaceError, sa.SpecError, approvals.ApprovalError, ad.AdapterError, OSError, ValueError)
+ERRORS = (cp.CheckpointError, rl.RoleError, ws.WorkspaceError, sa.SpecError, dg.TrackError, approvals.ApprovalError, ad.AdapterError, OSError, ValueError)
 
 
 def _fail(msg: str) -> int:
@@ -106,4 +107,26 @@ def cmd_workspace(args: Any, root: Path) -> int:
             print(f"{p['project']}: {p['action']}" + (f" {', '.join(p['platforms'])}" if p["action"] == "update" else f" ({p['reason']})"))
         if not args.apply:
             print("Dry run. Pass --apply to refresh the files.")
+    return 0
+
+
+@guarded
+def cmd_track(args: Any, root: Path) -> int:
+    if args.track_value:
+        dg.set_track(root, args.track_value)
+    state = dg.current(root)
+    if args.request:
+        picked = dg.request_track(root, " ".join(args.request))
+        if picked != state["track"]:
+            state["source"] = "words in the request"
+        state["track"] = picked
+    info = dg.guidance(state["track"])
+    if args.json:
+        print(json.dumps({**state, **info}, indent=2))
+        return 0
+    print(f"Track: {state['track']} ({state['source']})")
+    print(info["what"])
+    for stage in ("plan", "build", "ship"):
+        for line in info[stage]:
+            print(f"  {stage}: {line}")
     return 0

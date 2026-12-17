@@ -177,6 +177,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/deps.py` — Dependency freshness and vulnerability check across registries (DEV-206).
 - `agtoosa/workflow/devtools.py` — Small framework tools: keep-awake, isolated test home, stack checks, architecture map, type-check hook,
 - `agtoosa/workflow/doctor.py` — ``agtoosa doctor`` (DEV-253): one health check for install, hooks, graph, adapters and state.
+- `agtoosa/workflow/dogfood.py` — Dogfood tracks: work on Agtoosa's own engine, or build its next product specs.
 - `agtoosa/workflow/economics.py` — Cache-aware session economics from local transcripts (DEV-248).
 - `agtoosa/workflow/evidence_logs.py` — Log and CI failure evidence: template mining, frame linking and keyword search (DEV-254). Stdlib only, deterministic.
 - `agtoosa/workflow/experience.py` — Adaptive experience level: how much explanation a reply carries (DEV-221). Local counts only.
