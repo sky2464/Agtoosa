@@ -38,6 +38,7 @@ WORKFLOWS: Tuple[WorkflowSkill, ...] = (
         "Start here (/ag): look at the project state and say which step is next (plan, build or ship).",
         """# Agtoosa: what is next?
 
+0. `agtoosa track` shows whether this work is `engine` (internal logic) or `product` (next specs) and the rules for it. Say "engine" or "internal logic" in a request to use the engine track for it.
 1. `agtoosa next dry` shows the next step and why, without running anything.
 2. No project yet (no `docs/` or `.agtoosa/`): run the plan skill, which sets the project up first.
 3. No approved spec for the work: use `ag-plan`.
@@ -53,6 +54,7 @@ Say the one next step in a sentence, then do it. Do not start a second step in t
         "Turn a request into an approved spec with acceptance criteria and tasks. Sets the project up on first use.",
         """# Plan the work
 
+0. `agtoosa track` first: follow the plan rules it prints for the current track.
 1. First use only: `agtoosa init --no-input --name <name> --goal "<one sentence>"` (skip if `.agtoosa/` exists).
 2. Small bug or chore with no spec needed: `agtoosa task "<what>"`, then stop.
 3. Otherwise: `agtoosa spec new "<title>"`. Ask at most two questions, only if the goal or the proof is unclear.
@@ -68,6 +70,7 @@ Do not start building before the spec is approved.
         "Build the next task of an approved spec, check it, and tick it off. Includes the architecture review.",
         """# Build the next task
 
+0. `agtoosa track` first: follow the build rules it prints for the current track.
 1. `agtoosa next dry` or `agtoosa spec <DEV-id>` to find the open task. Build one task only.
 2. `agtoosa graph build`, then make the change.
 3. `agtoosa build <DEV-id> --done --test "<test command>"` runs the test and, if green, ticks the task and commits with a `Task:` trailer.
