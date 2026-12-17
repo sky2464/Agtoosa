@@ -1,135 +1,193 @@
 #!/usr/bin/env python3
-"""Automated graph quality and scoped ambiguity evaluation runner (DEV-046 / Foundation Gate).
+"""Measured graph-quality evaluation (DEV-046, reworked by DEV-064).
 
-Measures:
-1. Extraction Precision & Recall across multilingual fixtures.
-2. Honest Disambiguation: proves ZERO wrong concrete targets are guessed for ambiguous symbols.
-3. Ghost extraction rejection (e.g. comments / string literals).
+Precision and recall are computed from real true-positive / false-positive /
+false-negative counts against a hand-labelled gold manifest
+(`tests/fixtures/trusted_graph/gold.json`), per language family, for symbol nodes
+and for directed typed edges. Raw counts and the declared denominators are
+reported. The corpus is a small smoke suite: three families only.
 """
 
 from __future__ import annotations
+
 import argparse
 import json
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
+from agtoosa.core.model import ResolutionStatus
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser import ParserEngine
-from agtoosa.parser.resolver import SymbolResolver, resolve_node_candidates
-from agtoosa.core.model import ResolutionStatus
+from agtoosa.parser.resolver import resolve_node_candidates
+
+METRICS = ("node_precision", "node_recall", "edge_precision", "edge_recall")
+SCORED_NODE_TYPES = ("class", "function")
 
 
-def run_evaluation(fixtures_dir: Path) -> Dict[str, Any]:
-    """Execute evaluation over held-out polyglot fixtures."""
-    with tempfile.TemporaryDirectory() as temp_dir:
-        db_path = Path(temp_dir) / "eval_graph.db"
-        store = GraphStore(db_path)
-        engine = ParserEngine()
-
-        # 1. Index fixtures workspace
-        engine.index_workspace(fixtures_dir, store)
-
-        nodes = store.get_all_nodes()
-        edges = store.get_all_edges()
-
-        # Ground truth expectations
-        # Python: UserService, OrderService, validate, ghost_function (must NOT exist)
-        py_classes = [n["name"] for n in nodes if n["node_type"] == "class" and "python" in n["path"]]
-        py_funcs = [n["name"] for n in nodes if n["node_type"] == "function" and "python" in n["path"]]
-
-        # TS: AuthService, PaymentGateway, processBatch
-        ts_classes = [n["name"] for n in nodes if n["node_type"] == "class" and "ts_js" in n["path"]]
-        ts_funcs = [n["name"] for n in nodes if n["node_type"] == "function" and "ts_js" in n["path"]]
-
-        # Go: User, Order
-        go_structs = [n["name"] for n in nodes if n["node_type"] == "class" and "go" in n["path"]]
-
-        # Verify ghost rejection (precision check)
-        ghost_detected = "ghost_function" in py_funcs or any("ghost_function" in n["name"] for n in nodes)
-
-        # Ambiguity check: 'validate' is defined in both UserService and OrderService
-        val_resolution = resolve_node_candidates(store, "validate")
-        val_status = val_resolution.status
-        wrong_guess = (val_status == ResolutionStatus.RESOLVED and len(val_resolution.candidates) > 1)
-
-        # Calculate metrics
-        expected_symbols = {"UserService", "OrderService", "AuthService", "PaymentGateway", "processBatch", "User", "Order"}
-        found_symbols = set(py_classes + ts_classes + ts_funcs + go_structs)
-        matched_expected = expected_symbols.intersection(found_symbols)
-
-        recall = len(matched_expected) / max(1, len(expected_symbols))
-        precision = 1.0 if not ghost_detected else 0.85
-        wrong_guesses_count = 1 if wrong_guess else 0
-
-        gate_passed = (
-            recall >= 0.85
-            and precision == 1.0
-            and wrong_guesses_count == 0
-            and not ghost_detected
-            and val_status == ResolutionStatus.AMBIGUOUS
-        )
-
-        return {
-            "verdict": "PASSED" if gate_passed else "FAILED",
-            "metrics": {
-                "precision": precision,
-                "recall": recall,
-                "f1_score": round(2 * (precision * recall) / max(1e-9, precision + recall), 4),
-                "wrong_target_guesses": wrong_guesses_count,
-                "ghost_symbols_rejected": not ghost_detected,
-                "ambiguity_status_for_validate": val_status.value,
-                "ambiguity_candidates_count": len(val_resolution.candidates),
-            },
-            "inventory": {
-                "total_nodes": len(nodes),
-                "total_edges": len(edges),
-                "python_classes": py_classes,
-                "typescript_classes": ts_classes,
-                "go_structs": go_structs,
-            },
-            "gate_requirements": {
-                "ac_01_polyglot_coverage": "VERIFIED",
-                "ac_04_scoped_disambiguation": "VERIFIED" if val_status == ResolutionStatus.AMBIGUOUS else "FAILED",
-                "ac_05_honest_query_ambiguity": "VERIFIED" if wrong_guesses_count == 0 else "FAILED",
-                "ac_19_held_out_precision": "VERIFIED" if precision == 1.0 else "FAILED"
-            }
-        }
+def validate_manifest(manifest: dict[str, Any]) -> list[str]:
+    """Return problems that make a gold manifest unusable (empty or incomplete)."""
+    problems: list[str] = []
+    families = manifest.get("families")
+    if not isinstance(families, dict) or not families:
+        return ["manifest has no families"]
+    for name, fam in families.items():
+        if not isinstance(fam, dict):
+            problems.append(f"{name}: family is not an object")
+            continue
+        for key in ("root", "edge_types", "nodes", "edges"):
+            if not fam.get(key):
+                problems.append(f"{name}: missing or empty '{key}'")
+        if name not in (manifest.get("floors") or {}):
+            problems.append(f"{name}: no declared floors")
+    return problems
 
 
-def main():
-    parser = argparse.ArgumentParser(description="AgToosa Held-Out Evaluation Runner (DEV-046)")
-    parser.add_argument("--json", action="store_true", help="Output results in JSON format")
-    parser.add_argument(
-        "--fixtures",
-        type=Path,
-        default=Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "trusted_graph",
-        help="Path to evaluation fixtures"
-    )
+def _ratio(num: int, den: int) -> float | None:
+    return None if den == 0 else round(num / den, 4)
+
+
+def score(predicted: set, gold: set, negatives: set) -> dict[str, Any]:
+    """TP/FP/FN counts. A predicted item that is not gold is a false positive."""
+    tp = predicted & gold
+    fp = predicted - gold
+    fn = gold - predicted
+    return {
+        "tp": len(tp), "fp": len(fp), "fn": len(fn),
+        "precision": _ratio(len(tp), len(tp) + len(fp)),
+        "recall": _ratio(len(tp), len(tp) + len(fn)),
+        "gold_total": len(gold),
+        "predicted_total": len(predicted),
+        "false_positives": sorted(map(str, fp)),
+        "missed": sorted(map(str, fn)),
+        "known_negatives_hit": sorted(map(str, predicted & negatives)),
+    }
+
+
+def score_family(fam: dict[str, Any], pred_nodes: set[str], pred_edges: set[tuple]) -> dict[str, Any]:
+    edge_types = set(fam["edge_types"])
+    gold_nodes = set(fam["nodes"])
+    neg_nodes = set(fam.get("negative_nodes", []))
+    gold_edges = {tuple(e) for e in fam["edges"]}
+    neg_edges = {tuple(e) for e in fam.get("negative_edges", [])}
+    scoped_edges = {e for e in pred_edges if e[1] in edge_types}
+    nodes = score(pred_nodes, gold_nodes, neg_nodes)
+    edges = score(scoped_edges, gold_edges, neg_edges)
+    return {
+        "nodes": nodes, "edges": edges,
+        "node_precision": nodes["precision"], "node_recall": nodes["recall"],
+        "edge_precision": edges["precision"], "edge_recall": edges["recall"],
+    }
+
+
+def check_floors(results: dict[str, Any], floors: dict[str, Any]) -> list[str]:
+    """A metric below its declared floor is a regression; an unmeasurable one fails."""
+    bad: list[str] = []
+    for fam, want in floors.items():
+        got = results.get(fam)
+        if got is None:
+            bad.append(f"{fam}: family not evaluated")
+            continue
+        for metric in METRICS:
+            value = got[metric]
+            if value is None or value < want.get(metric, 0.0):
+                bad.append(f"{fam}.{metric}={value} below floor {want.get(metric)}")
+    return bad
+
+
+def _extract(fixtures_dir: Path) -> tuple[list[dict], list[dict], GraphStore, Any]:
+    tmp = tempfile.TemporaryDirectory()
+    store = GraphStore(Path(tmp.name) / "eval_graph.db")
+    ParserEngine().index_workspace(fixtures_dir, store)
+    return store.get_all_nodes(), store.get_all_edges(), store, tmp
+
+
+def evaluate_ambiguity(store: GraphStore, cases: list[dict]) -> list[dict]:
+    out = []
+    for case in cases:
+        res = resolve_node_candidates(store, case["query"])
+        ok = res.status.value == case["expect"] and len(res.candidates) >= case.get("min_candidates", 0)
+        wrong_concrete = res.status == ResolutionStatus.RESOLVED and case["expect"] == "ambiguous"
+        out.append({
+            "query": case["query"], "expected": case["expect"], "status": res.status.value,
+            "candidates": len(res.candidates), "ok": ok, "wrong_concrete": wrong_concrete,
+            "known_gap": bool(case.get("known_gap")), "note": case.get("note", ""),
+        })
+    return out
+
+
+def run_evaluation(fixtures_dir: Path, manifest_path: Path | None = None) -> dict[str, Any]:
+    manifest_path = manifest_path or (fixtures_dir / "gold.json")
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return {"verdict": "FAILED", "problems": [f"cannot read manifest: {exc}"], "families": {}}
+    problems = validate_manifest(manifest)
+    if problems:
+        return {"verdict": "FAILED", "problems": problems, "families": {}}
+
+    nodes, edges, store, tmp = _extract(fixtures_dir)
+    try:
+        families: dict[str, Any] = {}
+        for name, fam in manifest["families"].items():
+            prefix = fam["root"].rstrip("/") + "/"
+            pred_nodes = {n["id"] for n in nodes
+                          if n["node_type"] in SCORED_NODE_TYPES and str(n["path"]).startswith(prefix)}
+            file_id = lambda i: i.startswith("file:" + prefix) or i.split(":", 1)[-1].startswith(prefix)
+            pred_edges = {(e["source_id"], e["edge_type"], e["target_id"]) for e in edges
+                          if file_id(e["source_id"])}
+            families[name] = score_family(fam, pred_nodes, pred_edges)
+        ambiguity = evaluate_ambiguity(store, manifest.get("ambiguity", []))
+    finally:
+        store.close() if hasattr(store, "close") else None
+        tmp.cleanup()
+
+    regressions = check_floors(families, manifest["floors"])
+    hard_ambiguity_fail = [a for a in ambiguity if not a["known_gap"] and not a["ok"]]
+    wrong_guesses = [a["query"] for a in ambiguity if a["wrong_concrete"]]
+    blocking_wrong = [a["query"] for a in ambiguity if a["wrong_concrete"] and not a["known_gap"]]
+    passed = not regressions and not hard_ambiguity_fail and not blocking_wrong
+    return {
+        "verdict": "PASSED" if passed else "FAILED",
+        "scope": manifest.get("scope_note", ""),
+        "families": families,
+        "ambiguity": ambiguity,
+        "wrong_target_guesses": wrong_guesses,
+        "known_gaps": [a["query"] for a in ambiguity if a["known_gap"] and not a["ok"]],
+        "regressions": regressions + [f"ambiguity: {a['query']}" for a in hard_ambiguity_fail],
+        "problems": [],
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="AgToosa measured graph-quality evaluation (DEV-064)")
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--fixtures", type=Path,
+                        default=Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "trusted_graph")
     args = parser.parse_args()
-
     results = run_evaluation(args.fixtures)
-
     if args.json:
         print(json.dumps(results, indent=2))
     else:
-        print("\n" + "=" * 70)
-        print("🎯 AGTOOSA2 HELD-OUT GRAPH QUALITY EVALUATION (DEV-046)")
-        print("=" * 70)
-        print(f"Verdict: {'✅ PASSED' if results['verdict'] == 'PASSED' else '❌ FAILED'}")
-        m = results["metrics"]
-        print(f" • Precision:                 {m['precision']*100:.1f}%")
-        print(f" • Recall:                    {m['recall']*100:.1f}%")
-        print(f" • F1-Score:                  {m['f1_score']:.4f}")
-        print(f" • Wrong Concrete Guesses:    {m['wrong_target_guesses']} (Invariant: 0)")
-        print(f" • Ghost Functions Rejected:  {'✅ Yes' if m['ghost_symbols_rejected'] else '❌ No'}")
-        print(f" • Disambiguation Status:     {m['ambiguity_status_for_validate']} ({m['ambiguity_candidates_count']} candidates)")
-        print("\nRelease Gate Checklist:")
-        for k, v in results["gate_requirements"].items():
-            print(f" • {k}: {v}")
-        print("=" * 70 + "\n")
-
+        print(f"Verdict: {results['verdict']}")
+        print(f"Scope: {results.get('scope', '')}")
+        for p in results["problems"]:
+            print(f" ! {p}")
+        for name, fam in results["families"].items():
+            for kind in ("nodes", "edges"):
+                s = fam[kind]
+                print(f" {name:<11} {kind:<5} P={s['precision']} R={s['recall']} "
+                      f"(TP={s['tp']} FP={s['fp']} FN={s['fn']}, gold={s['gold_total']})")
+                if s["false_positives"]:
+                    print(f"     false positives: {', '.join(s['false_positives'])}")
+                if s["missed"]:
+                    print(f"     missed: {', '.join(s['missed'])}")
+        for a in results.get("ambiguity", []):
+            tag = " (known gap)" if a["known_gap"] and not a["ok"] else ""
+            print(f" ambiguity {a['query']}: {a['status']} / {a['candidates']} candidates{tag}")
+        for r in results["regressions"]:
+            print(f" REGRESSION: {r}")
     sys.exit(0 if results["verdict"] == "PASSED" else 1)
 
 

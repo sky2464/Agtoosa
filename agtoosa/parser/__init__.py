@@ -71,47 +71,42 @@ class ParserEngine:
                 if dependent in scanned:
                     to_reparse.add(dependent)
 
-        files_to_parse = []
-        for rel_path in sorted(to_reparse):
-            file_path, content_hash, mtime = scanned[rel_path]
-            store.remove_file(rel_path)
-            files_to_parse.append((file_path, rel_path, content_hash, mtime))
-
-        # Handle deleted files
-        for old_rel_path in deleted:
-            store.remove_file(old_rel_path)
-
-        all_nodes: List[Node] = []
-        all_edges: List[Edge] = []
-
+        # Stage extraction before touching the published graph (DEV-066): a file whose parser
+        # raises keeps its previous nodes/edges and fingerprint, so it is retried next run and
+        # is never reported as current.
+        staged = []
         failures = self._load_failures(store)
         failures -= set(deleted)
-        for file_path, rel_path, content_hash, mtime in files_to_parse:
-            parsed = False
+        for rel_path in sorted(to_reparse):
+            file_path, content_hash, mtime = scanned[rel_path]
             failures.discard(rel_path)
+            parsed = False
+            result = None
             for parser in self.parsers:
                 if parser.can_parse(file_path):
                     try:
-                        nodes, edges = parser.parse(file_path, workspace_root)
-                        all_nodes.extend(nodes)
-                        all_edges.extend(edges)
+                        result = parser.parse(file_path, workspace_root)
                         parsed = True
                     except Exception:
                         failures.add(rel_path)  # recorded so reviews can report it as not examined (DEV-245)
                     break
-
+            if rel_path in failures:
+                continue
             if not parsed:
-                # Generic file node
-                all_nodes.append(
-                    Node(
-                        id=f"file:{rel_path}",
-                        name=file_path.name,
-                        node_type=NodeType.FILE,
-                        path=rel_path
-                    )
-                )
+                result = ([Node(id=f"file:{rel_path}", name=file_path.name,
+                                node_type=NodeType.FILE, path=rel_path)], [])
+            staged.append((rel_path, content_hash, mtime, result))
 
+        all_nodes: List[Node] = []
+        all_edges: List[Edge] = []
+        for rel_path, content_hash, mtime, (nodes, edges) in staged:
+            store.remove_file(rel_path)
+            all_nodes.extend(nodes)
+            all_edges.extend(edges)
             store.set_fingerprint(rel_path, content_hash, mtime)
+
+        for old_rel_path in deleted:
+            store.remove_file(old_rel_path)
 
         store.set_metadata("parse_failures", json.dumps(sorted(failures)))
 

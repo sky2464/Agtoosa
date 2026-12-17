@@ -1,0 +1,35 @@
+# Measured quality, cited answers and content coverage (EPIC-002)
+
+## Measured evaluation (DEV-064)
+`PYTHONPATH=. python scripts/evaluate_graph_quality.py [--json]` scores extraction against the hand-labelled
+manifest `tests/fixtures/trusted_graph/gold.json`. Precision and recall come from real TP/FP/FN counts for
+symbol nodes and directed typed edges, per family, with the gold totals as denominators. Empty or incomplete
+manifests fail. Only python, typescript and go are labelled, so this is a smoke corpus and not parity evidence.
+Known gaps are reported, not hidden: TypeScript extracts symbols from a string and a comment, TS methods and Go
+receiver methods are missed, and the `GetStatus` query resolves to one candidate instead of three. Floors in the
+manifest fail the run if a measured value regresses.
+
+## Index retention (DEV-066)
+A file whose parser raises keeps its previous nodes, edges and fingerprint, is listed in `parse_failures`, and is
+retried on the next run. Tests cover injected failure, manual records through clean rebuilds, and incremental
+versus clean equality across a mutation sequence.
+
+## Content readers (DEV-067)
+`agtoosa content FILE [--json]` reads Markdown/text (line citations, repeated headings get distinct ids) and
+docx, xlsx and pptx (paragraph, cell and slide citations) with the standard library. DOCTYPE/entity XML, oversized
+archives and bad zips are errors. PDF, image and audio return `unsupported`; nothing is sent over the network.
+Exit code 0 only for a complete read.
+
+## Cited investigation (DEV-068)
+`agtoosa investigate QUESTION... [--json]` retrieves graph nodes lexically and returns citations bound to the
+latest snapshot. Ambiguous names, unresolved links, unexamined files and missing snapshots turn the status to
+`uncertain`; no match is `unknown`. Impact-style questions add directed paths. It does not claim causation.
+
+## Capability ledger (DEV-069)
+`agtoosa ledger [--json]` lists each language and content format as implementation-present, limited, planned or
+measured, with scored numbers where a gold corpus exists. The paired comparison with another tool is `pending`
+until a run is recorded, and a full-scope parity claim is reported as not allowed.
+
+## Not done
+Grammar-backed adapters (DEV-065), PDF/image/audio adapters, gold corpora for the other languages, a
+single-transaction publication, concurrent-reader tests, learned semantic retrieval and paired comparison runs.

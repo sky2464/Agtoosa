@@ -1,0 +1,78 @@
+"""content, investigate and ledger commands (DEV-067, 068, 069)."""
+
+import importlib.util
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+from agtoosa.parser.capabilities import CAPABILITY_REGISTRY
+from agtoosa.parser.multimodal.office_reader import read_content
+from agtoosa.workflow import capability_ledger as cl
+from agtoosa.workflow import investigation as inv
+
+
+def _store(root: Path):
+    db = root / ".agtoosa" / "graph.db"
+    if not db.is_file():
+        return None
+    from agtoosa.graph.store import GraphStore
+    return GraphStore(db)
+
+
+def cmd_content(args: Any, root: Path) -> int:
+    target = Path(args.file)
+    path = target if target.is_absolute() else root / target
+    res = read_content(path, args.file)
+    if args.json:
+        print(json.dumps({"path": res.path, "format": res.fmt, "status": res.status, "diagnostics": res.diagnostics,
+                          "sections": [s.__dict__ for s in res.sections]}, indent=2))
+    else:
+        print(f"{res.path} [{res.fmt}] status={res.status}")
+        for d in res.diagnostics:
+            print(f"  ! {d}")
+        for s in res.sections[: args.limit]:
+            print(f"  - {s.citation}: {s.text[:100].replace(chr(10), ' ')}")
+    return 0 if res.complete else 1
+
+
+def cmd_investigate(args: Any, root: Path) -> int:
+    store = _store(root)
+    if store is None:
+        print("❌ No graph found. Run `agtoosa graph build` first.", file=sys.stderr)
+        return 3
+    question = " ".join(args.question)
+    terms = [t for t in question.replace("?", " ").split() if len(t) > 3]
+    hits, seen = [], set()
+    for term in terms[:6]:
+        for h in store.query_fts(term, limit=10):
+            if h["id"] not in seen:
+                seen.add(h["id"])
+                hits.append(h)
+    neighbors = {h["id"]: store.get_neighbors(h["id"]) for h in hits[:8]} if inv.is_impact_question(question) else {}
+    try:
+        unexamined = json.loads(store.get_metadata("parse_failures") or "[]")
+    except ValueError:
+        unexamined = []
+    ans = inv.build_answer(question, hits, neighbors, store.get_latest_snapshot(), unexamined)
+    print(json.dumps(ans.as_dict(), indent=2) if args.json else inv.render(ans))
+    return 0 if ans.status == "grounded" else 1
+
+
+def _evaluation() -> dict | None:
+    script = Path(__file__).resolve().parents[2] / "scripts" / "evaluate_graph_quality.py"
+    if not script.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location("evaluate_graph_quality", script)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    fixtures = script.parent.parent / "tests" / "fixtures" / "trusted_graph"
+    return mod.run_evaluation(fixtures) if fixtures.is_dir() else None
+
+
+def cmd_ledger(args: Any, root: Path) -> int:
+    caps = [{"family": c.family_id, "tier": c.coverage_tier.value, "backend": c.active_backend.value,
+             "limitations": c.limitations} for c in CAPABILITY_REGISTRY.list_all()]
+    ledger = cl.build_ledger(caps, _evaluation())
+    print(json.dumps(ledger, indent=2) if args.json else cl.render_markdown(ledger))
+    return 0

@@ -33,6 +33,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/cli/hygiene_cmds.py` — `deps`, `structure` and `compliance` commands (DEV-206, DEV-207, DEV-208)
 - `agtoosa/cli/insight_cmds.py` — ingest, evidence, decide, level, override and scaffold commands (DEV-210, 218, 219, 221, 223, 254).
 - `agtoosa/cli/intake_cmd.py` — ``agtoosa init``, ``goal`` and ``status readiness`` (DEV-226).
+- `agtoosa/cli/knowledge_cmds.py` — content, investigate and ledger commands (DEV-067, 068, 069).
 - `agtoosa/cli/lifecycle_cmd.py` — CLI command implementations for lifecycle commands (context compile, review, ship).
 - `agtoosa/cli/main.py` — Main command-line entrypoint for AgToosa.
 - `agtoosa/cli/next_cmd.py` — ``agtoosa next`` — run exactly one lifecycle phase (DEV-225).
@@ -112,6 +113,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 
 - `agtoosa/parser/multimodal/diagram_parser.py` — Zero-dependency visual architecture diagram parser for Mermaid, PlantUML, and Excalidraw (DEV-033).
 - `agtoosa/parser/multimodal/doc_ingester.py` — Multimodal document and web ingester (DEV-033).
+- `agtoosa/parser/multimodal/office_reader.py` — Content-bearing readers with source-bound citations (DEV-067).
 
 ## agtoosa/parser
 
@@ -165,6 +167,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/agent_memory.py` — Agent identity layers and memory curation (DEV-252).
 - `agtoosa/workflow/baseline.py` — Frozen baseline, drift impact and adaptive rigor suggestion (DEV-239). Offline and deterministic.
 - `agtoosa/workflow/build_loop.py` — Build one thin slice at a time, and capture small tasks without a spec (DEV-228).
+- `agtoosa/workflow/capability_ledger.py` — Capability and evidence ledger (DEV-069).
 - `agtoosa/workflow/checkpoints.py` — Human verification checkpoints at the end of a build phase (DEV-261).
 - `agtoosa/workflow/compliance.py` — Security validation at every stage with a compliance report (DEV-208).
 - `agtoosa/workflow/constitution.py` — Project constitution checked by every spec and plan (DEV-213).
@@ -182,6 +185,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/hook_guard.py` — Agent-host hook guard (DEV-200): enforce rules before a tool runs instead of asking in prose.
 - `agtoosa/workflow/intake.py` — Project intake: context files, goal contracts and readiness gates (DEV-226).
 - `agtoosa/workflow/interchange.py` — Cross-framework interchange with Spec Kit, OpenSpec, BMAD and Kiro, with an explicit loss report (DEV-240).
+- `agtoosa/workflow/investigation.py` — Cited investigation answers with visible uncertainty (DEV-068).
 - `agtoosa/workflow/lean_budget.py` — Lean token budget: a light first start and a lean context per slice (DEV-181). Token counts are estimates (chars / 4).
 - `agtoosa/workflow/legacy_migrate.py` — Move a project scaffolded by AgToosa-legacy onto AgToosa (DEV-242).
 - `agtoosa/workflow/live_status.py` — Zero-token live status for agent runs (DEV-250).

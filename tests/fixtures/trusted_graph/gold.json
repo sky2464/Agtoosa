@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "scope_note": "Hand-labelled from the fixture sources. Three families only; this is a small held-out smoke corpus, not broad parity evidence.",
+  "families": {
+    "python": {
+      "root": "python",
+      "edge_types": [
+        "contains",
+        "calls"
+      ],
+      "nodes": [
+        "class:python/scope_fixture.py:UserService",
+        "class:python/scope_fixture.py:OrderService",
+        "func:python/scope_fixture.py:UserService.validate",
+        "func:python/scope_fixture.py:OrderService.validate",
+        "func:python/scope_fixture.py:validate"
+      ],
+      "negative_nodes": [
+        "func:python/scope_fixture.py:ghost_function"
+      ],
+      "edges": [
+        [
+          "file:python/scope_fixture.py",
+          "contains",
+          "class:python/scope_fixture.py:UserService"
+        ],
+        [
+          "file:python/scope_fixture.py",
+          "contains",
+          "class:python/scope_fixture.py:OrderService"
+        ],
+        [
+          "file:python/scope_fixture.py",
+          "contains",
+          "func:python/scope_fixture.py:validate"
+        ],
+        [
+          "class:python/scope_fixture.py:UserService",
+          "contains",
+          "func:python/scope_fixture.py:UserService.validate"
+        ],
+        [
+          "class:python/scope_fixture.py:OrderService",
+          "contains",
+          "func:python/scope_fixture.py:OrderService.validate"
+        ],
+        [
+          "func:python/scope_fixture.py:UserService.validate",
+          "calls",
+          "func_call:len"
+        ],
+        [
+          "func:python/scope_fixture.py:OrderService.validate",
+          "calls",
+          "func_call:len"
+        ],
+        [
+          "func:python/scope_fixture.py:validate",
+          "calls",
+          "func_call:bool"
+        ]
+      ],
+      "negative_edges": []
+    },
+    "typescript": {
+      "root": "ts_js",
+      "edge_types": [
+        "contains"
+      ],
+      "nodes": [
+        "class:ts_js/scope_fixture.ts:AuthService",
+        "class:ts_js/scope_fixture.ts:PaymentGateway",
+        "func:ts_js/scope_fixture.ts:AuthService.authenticate",
+        "func:ts_js/scope_fixture.ts:PaymentGateway.authenticate",
+        "func:ts_js/scope_fixture.ts:processBatch",
+        "func:ts_js/scope_fixture.ts:transform"
+      ],
+      "negative_nodes": [
+        "func:ts_js/scope_fixture.ts:fakeInner",
+        "func:ts_js/scope_fixture.ts:commentedOutFunction"
+      ],
+      "edges": [
+        [
+          "file:ts_js/scope_fixture.ts",
+          "contains",
+          "class:ts_js/scope_fixture.ts:AuthService"
+        ],
+        [
+          "file:ts_js/scope_fixture.ts",
+          "contains",
+          "class:ts_js/scope_fixture.ts:PaymentGateway"
+        ],
+        [
+          "file:ts_js/scope_fixture.ts",
+          "contains",
+          "func:ts_js/scope_fixture.ts:processBatch"
+        ],
+        [
+          "class:ts_js/scope_fixture.ts:AuthService",
+          "contains",
+          "func:ts_js/scope_fixture.ts:AuthService.authenticate"
+        ],
+        [
+          "class:ts_js/scope_fixture.ts:PaymentGateway",
+          "contains",
+          "func:ts_js/scope_fixture.ts:PaymentGateway.authenticate"
+        ]
+      ],
+      "negative_edges": [
+        [
+          "file:ts_js/scope_fixture.ts",
+          "contains",
+          "func:ts_js/scope_fixture.ts:fakeInner"
+        ],
+        [
+          "file:ts_js/scope_fixture.ts",
+          "contains",
+          "func:ts_js/scope_fixture.ts:commentedOutFunction"
+        ]
+      ]
+    },
+    "go": {
+      "root": "go",
+      "edge_types": [
+        "contains"
+      ],
+      "nodes": [
+        "class:go/scope_fixture.go:User",
+        "class:go/scope_fixture.go:Order",
+        "func:go/scope_fixture.go:User.GetStatus",
+        "func:go/scope_fixture.go:Order.GetStatus",
+        "func:go/scope_fixture.go:GetStatus"
+      ],
+      "negative_nodes": [],
+      "edges": [
+        [
+          "file:go/scope_fixture.go",
+          "contains",
+          "class:go/scope_fixture.go:User"
+        ],
+        [
+          "file:go/scope_fixture.go",
+          "contains",
+          "class:go/scope_fixture.go:Order"
+        ],
+        [
+          "file:go/scope_fixture.go",
+          "contains",
+          "func:go/scope_fixture.go:GetStatus"
+        ],
+        [
+          "class:go/scope_fixture.go:User",
+          "contains",
+          "func:go/scope_fixture.go:User.GetStatus"
+        ],
+        [
+          "class:go/scope_fixture.go:Order",
+          "contains",
+          "func:go/scope_fixture.go:Order.GetStatus"
+        ]
+      ],
+      "negative_edges": []
+    }
+  },
+  "ambiguity": [
+    {
+      "query": "validate",
+      "expect": "ambiguous",
+      "min_candidates": 2,
+      "known_gap": false
+    },
+    {
+      "query": "GetStatus",
+      "expect": "ambiguous",
+      "min_candidates": 2,
+      "known_gap": true,
+      "note": "Go receiver methods are not extracted as separate symbols, so the name resolves to one candidate."
+    }
+  ],
+  "floors": {
+    "python": {
+      "node_precision": 1.0,
+      "node_recall": 1.0,
+      "edge_precision": 1.0,
+      "edge_recall": 1.0
+    },
+    "typescript": {
+      "node_precision": 0.66,
+      "node_recall": 0.66,
+      "edge_precision": 0.5,
+      "edge_recall": 0.6
+    },
+    "go": {
+      "node_precision": 1.0,
+      "node_recall": 0.6,
+      "edge_precision": 1.0,
+      "edge_recall": 0.6
+    }
+  }
+}
