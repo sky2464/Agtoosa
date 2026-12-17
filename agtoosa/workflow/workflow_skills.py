@@ -13,7 +13,8 @@ from agtoosa.core import safe_write
 
 SKILL_PREFIX = "agtoosa-"
 MAX_DESCRIPTION_CHARS = 200
-UPFRONT_BUDGET_CHARS = 1200
+UPFRONT_BUDGET_CHARS = 1500
+ENTRY_SKILL = "agtoosa"
 MANAGED_MARKER = "<!-- agtoosa-managed-skill -->"
 
 
@@ -31,6 +32,64 @@ class WorkflowSkill:
 
 
 WORKFLOWS: Tuple[WorkflowSkill, ...] = (
+    WorkflowSkill(
+        "agtoosa",
+        "Start here: look at the project state and say which step is next (plan, build or ship).",
+        """# Agtoosa: what is next?
+
+1. `agtoosa next dry` shows the next step and why, without running anything.
+2. No project yet (no `docs/` or `.agtoosa/`): run the plan skill, which sets the project up first.
+3. No approved spec for the work: use `agtoosa-plan`.
+4. An approved spec with open tasks: use `agtoosa-build`.
+5. All tasks done: use `agtoosa-ship`.
+6. Not sure where things are: `agtoosa hello` for a calm summary, or `agtoosa-explore` to look at the code.
+
+Say the one next step in a sentence, then do it. Do not start a second step in the same turn.
+""",
+    ),
+    WorkflowSkill(
+        "agtoosa-plan",
+        "Turn a request into an approved spec with acceptance criteria and tasks. Sets the project up on first use.",
+        """# Plan the work
+
+1. First use only: `agtoosa init --no-input --name <name> --goal "<one sentence>"` (skip if `.agtoosa/` exists).
+2. Small bug or chore with no spec needed: `agtoosa task "<what>"`, then stop.
+3. Otherwise: `agtoosa spec new "<title>"`. Ask at most two questions, only if the goal or the proof is unclear.
+4. Fill in acceptance criteria that can be checked, and tasks small enough for one sitting.
+5. `agtoosa spec verify <DEV-id>` must pass. Then stop and ask the person to approve.
+6. Approval is theirs: `agtoosa spec approve <DEV-id>` is run by a person, never by you.
+
+Do not start building before the spec is approved.
+""",
+    ),
+    WorkflowSkill(
+        "agtoosa-build",
+        "Build the next task of an approved spec, check it, and tick it off. Includes the architecture review.",
+        """# Build the next task
+
+1. `agtoosa next dry` or `agtoosa spec <DEV-id>` to find the open task. Build one task only.
+2. `agtoosa graph build`, then make the change.
+3. `agtoosa build <DEV-id> --done --test "<test command>"` runs the test and, if green, ticks the task and commits with a `Task:` trailer.
+4. `agtoosa review --strict` must pass before moving on. Fix the cause, not the check.
+5. Stop at a human checkpoint if the spec has one: `agtoosa checkpoint status <DEV-id>`.
+6. Repeat from step 1 until no tasks are open, then suggest `agtoosa-ship`.
+
+If a test fails twice, stop and say what you tried. Do not edit the spec to pass.
+""",
+    ),
+    WorkflowSkill(
+        "agtoosa-ship",
+        "Check a finished story is ready, then release it: changelog, archive, plan update, short retro.",
+        """# Ship a story
+
+1. `agtoosa ship <DEV-id> --readiness` lists blockers (open tasks, missing approval, unproven criteria). Report them and stop if any.
+2. With no blockers and the person's go-ahead: `agtoosa ship <DEV-id> --release`.
+3. `agtoosa ship retro <DEV-id>` writes a short retro and proposes follow-ups. They are proposals until a person approves them.
+4. Deploying (`--deploy`) is only for a person at a terminal. Never run it yourself.
+
+Say what shipped and what the follow-ups are in a few lines.
+""",
+    ),
     WorkflowSkill(
         "agtoosa-explore",
         "Find where code lives and what depends on it: search, explain a symbol, trace a path, size the blast radius.",
@@ -114,7 +173,7 @@ def validate(skills: Tuple[WorkflowSkill, ...] = WORKFLOWS) -> List[str]:
     problems: List[str] = []
     names = set()
     for w in skills:
-        if not w.name.startswith(SKILL_PREFIX):
+        if w.name != ENTRY_SKILL and not w.name.startswith(SKILL_PREFIX):
             problems.append(f"{w.name}: name must start with '{SKILL_PREFIX}'")
         if w.name in names:
             problems.append(f"{w.name}: duplicate name")
