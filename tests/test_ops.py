@@ -133,7 +133,7 @@ def test_parse_reset_forms():
 
 def test_queue_cli(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
-    assert main(["queue", "add", "--name", "n", "echo", "hi"]) == 0
+    assert main(["queue", "add", "echo", "hi", "--name", "n"]) == 0
     assert main(["queue", "run"]) == 0
     capsys.readouterr()
     assert main(["queue", "status", "--json"]) == 0
