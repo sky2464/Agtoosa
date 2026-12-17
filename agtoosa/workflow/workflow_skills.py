@@ -12,9 +12,10 @@ from typing import Any, Dict, List, Optional, Tuple
 from agtoosa.core import safe_write
 
 SKILL_PREFIX = "agtoosa-"
+SHORT_PREFIX = "ag-"
 MAX_DESCRIPTION_CHARS = 200
 UPFRONT_BUDGET_CHARS = 1500
-ENTRY_SKILL = "agtoosa"
+ENTRY_SKILL = "ag"
 MANAGED_MARKER = "<!-- agtoosa-managed-skill -->"
 
 
@@ -33,22 +34,22 @@ class WorkflowSkill:
 
 WORKFLOWS: Tuple[WorkflowSkill, ...] = (
     WorkflowSkill(
-        "agtoosa",
-        "Start here: look at the project state and say which step is next (plan, build or ship).",
+        "ag",
+        "Start here (/ag): look at the project state and say which step is next (plan, build or ship).",
         """# Agtoosa: what is next?
 
 1. `agtoosa next dry` shows the next step and why, without running anything.
 2. No project yet (no `docs/` or `.agtoosa/`): run the plan skill, which sets the project up first.
-3. No approved spec for the work: use `agtoosa-plan`.
-4. An approved spec with open tasks: use `agtoosa-build`.
-5. All tasks done: use `agtoosa-ship`.
+3. No approved spec for the work: use `ag-plan`.
+4. An approved spec with open tasks: use `ag-build`.
+5. All tasks done: use `ag-ship`.
 6. Not sure where things are: `agtoosa hello` for a calm summary, or `agtoosa-explore` to look at the code.
 
 Say the one next step in a sentence, then do it. Do not start a second step in the same turn.
 """,
     ),
     WorkflowSkill(
-        "agtoosa-plan",
+        "ag-plan",
         "Turn a request into an approved spec with acceptance criteria and tasks. Sets the project up on first use.",
         """# Plan the work
 
@@ -63,7 +64,7 @@ Do not start building before the spec is approved.
 """,
     ),
     WorkflowSkill(
-        "agtoosa-build",
+        "ag-build",
         "Build the next task of an approved spec, check it, and tick it off. Includes the architecture review.",
         """# Build the next task
 
@@ -72,13 +73,13 @@ Do not start building before the spec is approved.
 3. `agtoosa build <DEV-id> --done --test "<test command>"` runs the test and, if green, ticks the task and commits with a `Task:` trailer.
 4. `agtoosa review --strict` must pass before moving on. Fix the cause, not the check.
 5. Stop at a human checkpoint if the spec has one: `agtoosa checkpoint status <DEV-id>`.
-6. Repeat from step 1 until no tasks are open, then suggest `agtoosa-ship`.
+6. Repeat from step 1 until no tasks are open, then suggest `ag-ship`.
 
 If a test fails twice, stop and say what you tried. Do not edit the spec to pass.
 """,
     ),
     WorkflowSkill(
-        "agtoosa-ship",
+        "ag-ship",
         "Check a finished story is ready, then release it: changelog, archive, plan update, short retro.",
         """# Ship a story
 
@@ -173,8 +174,8 @@ def validate(skills: Tuple[WorkflowSkill, ...] = WORKFLOWS) -> List[str]:
     problems: List[str] = []
     names = set()
     for w in skills:
-        if w.name != ENTRY_SKILL and not w.name.startswith(SKILL_PREFIX):
-            problems.append(f"{w.name}: name must start with '{SKILL_PREFIX}'")
+        if w.name != ENTRY_SKILL and not w.name.startswith((SKILL_PREFIX, SHORT_PREFIX)):
+            problems.append(f"{w.name}: name must start with '{SKILL_PREFIX}' or '{SHORT_PREFIX}'")
         if w.name in names:
             problems.append(f"{w.name}: duplicate name")
         names.add(w.name)
