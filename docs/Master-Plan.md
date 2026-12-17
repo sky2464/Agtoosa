@@ -41,6 +41,8 @@ Source of truth for **what to build next**. `agtoosa next` (DEV-225) reads this 
 
 **Track B (parallel, engine accuracy):** DEV-064 to DEV-069 from [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md), tracker [#87](https://github.com/sky2464/Agtoosa/issues/87). Umbrellas [#20](https://github.com/sky2464/Agtoosa/issues/20), [#23](https://github.com/sky2464/Agtoosa/issues/23), [#32](https://github.com/sky2464/Agtoosa/issues/32).
 
+**Status (2026-12-17):** Waves 1 and 2 are delivered and their issues closed (PRs #121 to #154). **Next:** Wave 3 in table order, starting with DEV-180 (#37), and in parallel Track B engine accuracy (DEV-064 to DEV-069, umbrellas #20, #23, #32). Wave 4 has two rows left: DEV-212 (#68) and DEV-254 (#118). Newly filed items are DEV-261 to DEV-264 at the end of Wave 3.
+
 ### Wave 1 — make AgToosa a complete workflow tool
 
 Delivered and closed on 2026-12-16: DEV-220 (#76), DEV-200 (#55), DEV-201 (#56), DEV-225 (#89), DEV-226 (#90), DEV-227 (#91), DEV-228 (#92). Merged in PRs #121 to #127.
@@ -71,6 +73,10 @@ Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DE
 | 20 | DEV-223 | Proposes, you approve — logged overrides of security and architecture concerns | [#79](https://github.com/sky2464/Agtoosa/issues/79) | tracker only (spec authored when picked) |
 | 21 | DEV-224 | Detect installed AI CLIs and install only their adapters | [#80](https://github.com/sky2464/Agtoosa/issues/80) | tracker only (spec authored when picked) |
 | 22 | DEV-170 | Distribution — PyPI, standalone binaries and extension marketplaces | [#27](https://github.com/sky2464/Agtoosa/issues/27) | tracker only (spec authored when picked) |
+| 23 | DEV-261 | human verification checkpoint at the end of each build phase | [#143](https://github.com/sky2464/Agtoosa/issues/143) | tracker only (spec authored when picked) |
+| 24 | DEV-262 | bootstrap scripts still point to the now-private AgToosa-legacy | [#137](https://github.com/sky2464/Agtoosa/issues/137) | tracker only (spec authored when picked) |
+| 25 | DEV-263 | README links to AFC, which is now private | [#138](https://github.com/sky2464/Agtoosa/issues/138) | tracker only (spec authored when picked) |
+| 26 | DEV-264 | Idea from AFC: calm co-pilot voice and flight metaphor | [#140](https://github.com/sky2464/Agtoosa/issues/140) | tracker only (spec authored when picked) |
 
 ### Wave 4 — planning views and long tail
 
