@@ -1,0 +1,31 @@
+# DEV-192: Same behaviour across AI tools
+
+> **Status:** ✅ Done  
+> **Wave:** 3 (framework tooling)  
+> **Tracker:** [sky2464/Agtoosa#49](https://github.com/sky2464/Agtoosa/issues/49)  
+> **Note:** the original spec lives in a private repository; the criteria below are derived from the story title and the tracker issue.
+
+---
+
+## 1. Goal Contract
+
+- **Outcome:** `agtoosa parity` compares the managed rules block in every installed adapter file.
+- **Success proof:** the tests named in section 5 cover every acceptance criterion below.
+
+## 2. Acceptance Criteria
+
+- **AC-1**: A drifted adapter file is reported with the fix.
+- **AC-2**: Files without a managed block are reported.
+- **AC-3**: Consistent installs exit 0.
+
+## 3. Tasks
+
+- [x] **Task 192.1**: Hash the managed block per adapter
+- [x] **Task 192.2**: Command
+- [x] **Task 192.3**: Tests
+
+---
+
+## 5. Delivered
+
+Docs: docs/framework-tools.md. Tests: tests/test_devtools.py.

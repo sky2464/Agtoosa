@@ -71,7 +71,9 @@ def read_turns(path: Path) -> Iterator[Dict[str, Any]]:
             use = _usage(rec)
             if use is None or rec.get("type") not in (None, "assistant"):
                 continue
-            yield {"usage": use, "at": _ts(rec.get("timestamp")), "text": _text(rec), "tools": _has_tool_use(rec)}
+            model = (rec.get("message") or {}).get("model") or rec.get("model")
+            yield {"usage": use, "at": _ts(rec.get("timestamp")), "text": _text(rec), "tools": _has_tool_use(rec),
+                   "model": model if isinstance(model, str) and model else "unknown"}
 
 
 def cost(use: Dict[str, int], weights: Optional[Dict[str, float]] = None) -> float:
@@ -96,11 +98,18 @@ def report(path: Path, top: int = 5, weights: Optional[Dict[str, float]] = None)
         rows.append({"turn": i, "context_tokens": u["input"] + u["cache_read"] + u["cache_write"], "cache_write": u["cache_write"],
                      "cache_read": u["cache_read"], "output": u["output"], "cost": round(cost(u, weights), 1),
                      "chatter": bool(u["output"] <= CHATTER_MAX_OUTPUT and not t["tools"] and ACK.match(t["text"].strip() or "x") is not None)})
+    by_model: Dict[str, Dict[str, Any]] = {}
+    for t in turns:
+        m = by_model.setdefault(t["model"], {"turns": 0, "input": 0, "cache_write": 0, "cache_read": 0, "output": 0, "cost": 0.0})
+        m["turns"] += 1
+        for k in WEIGHTS:
+            m[k] += t["usage"][k]
+        m["cost"] = round(m["cost"] + cost(t["usage"], weights), 1)
     top_turns = sorted(rows, key=lambda r: -r["cost"])[:top]
     spend = {k: round(total[k] * (weights or WEIGHTS)[k], 1) for k in WEIGHTS}
     return {"file": path.name, "turns": len(turns), "damaged_lines": damaged, "tokens": total,
             "cache_read_ratio": round(total["cache_read"] / cached_total, 3) if cached_total else None,
-            "cost_by_kind": spend, "cost_total": round(sum(spend.values()), 1),
+            "cost_by_kind": spend, "by_model": by_model, "cost_total": round(sum(spend.values()), 1),
             "max_context_tokens": max(r["context_tokens"] for r in rows), "top_turns": top_turns,
             "chatter_turns": [r["turn"] for r in rows if r["chatter"]],
             "note": "costs are relative weights (input=1), not prices"}

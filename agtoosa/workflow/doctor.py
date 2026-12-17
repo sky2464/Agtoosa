@@ -6,12 +6,13 @@ docs/doctor.md. Doctor never changes anything; ``migrate_state`` is a separate, 
 refuses to touch state written by a newer AgToosa.
 """
 
+import json
 import os
 import shutil
 import sys
 import time
 from pathlib import Path
-from typing import Any, Callable, Dict, List
+from typing import Any, Callable, Dict, List, Tuple
 
 from agtoosa import __version__
 from agtoosa.core import agent_rules as ar
@@ -126,6 +127,23 @@ def check_adapters(root: Path) -> Dict[str, str]:
     return _c("adapters", "ok", f"{installed} adapter file(s) current")
 
 
+JSON_STATE = {"docs/plan/plan.json": 1, "docs/maintainer/state.json": 1}
+
+
+def _json_state_versions(root: Path) -> List[Tuple[str, Any, int]]:
+    out = []
+    for rel, supported in JSON_STATE.items():
+        f = root / rel
+        if f.is_file():
+            try:
+                data = json.loads(f.read_text(encoding="utf-8"))
+            except ValueError:
+                out.append((rel, "damaged", supported))
+                continue
+            out.append((rel, data.get("version", 0) if isinstance(data, dict) else "damaged", supported))
+    return out
+
+
 def check_state(root: Path) -> Dict[str, str]:
     problems, newer = [], []
     db = root / ".agtoosa" / "graph.db"
@@ -136,6 +154,11 @@ def check_state(root: Path) -> Dict[str, str]:
                 newer.append(f"graph schema {version} (this AgToosa supports {GraphStore.SCHEMA_VERSION})")
         except Exception as exc:  # unreadable database
             problems.append(f"graph.db unreadable ({type(exc).__name__})")
+    for rel, version, supported in _json_state_versions(root):
+        if version == "damaged":
+            problems.append(f"{rel} unreadable")
+        elif isinstance(version, int) and version > supported:
+            newer.append(f"{rel} version {version} (supports {supported})")
     policy_file = root / pol.POLICY_FILE
     if policy_file.is_file():
         try:
@@ -195,6 +218,14 @@ def migrate_state(root: Path) -> List[str]:
     if state["status"] == "fail" and "newer AgToosa" in state["message"]:
         raise ValueError("refusing to migrate: " + state["message"])
     actions = []
+    for rel, version, supported in _json_state_versions(root):
+        if version == 0:
+            f = root / rel
+            f.with_suffix(".json.bak").write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
+            data = json.loads(f.read_text(encoding="utf-8"))
+            data["version"] = supported
+            f.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            actions.append(f"{rel} stamped with schema version {supported}")
     policy_file = root / pol.POLICY_FILE
     if policy_file.is_file():
         data = pol.parse_yaml(policy_file.read_text(encoding="utf-8"))
@@ -204,3 +235,4 @@ def migrate_state(root: Path) -> List[str]:
             policy_file.write_text(pol.dump_yaml(migrated), encoding="utf-8")
             actions.append(f"policy.yml migrated from version {steps[0]} to {pol.CURRENT_VERSION}")
     return actions
+

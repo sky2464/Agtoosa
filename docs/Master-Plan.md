@@ -45,7 +45,7 @@ Source of truth for **what to build next**. `agtoosa next` (DEV-225) reads this 
 
 Delivered and closed on 2026-12-16: DEV-220 (#76), DEV-200 (#55), DEV-201 (#56), DEV-225 (#89), DEV-226 (#90), DEV-227 (#91), DEV-228 (#92). Merged in PRs #121 to #127.
 
-Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DEV-255 (#119), DEV-217 (#73), DEV-232, DEV-244, DEV-245, DEV-230, DEV-231, DEV-229, DEV-233, DEV-242, DEV-241, DEV-253, DEV-206, DEV-207, DEV-208, DEV-213, DEV-215, DEV-214, DEV-184, DEV-185, DEV-190, DEV-246, DEV-247, DEV-248, DEV-249, DEV-250, DEV-251, DEV-252, DEV-202, DEV-203, DEV-204, DEV-205, DEV-256, DEV-257, DEV-258, DEV-259, DEV-260. Remaining rows keep their original numbers.
+Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DEV-255 (#119), DEV-217 (#73), DEV-232, DEV-244, DEV-245, DEV-230, DEV-231, DEV-229, DEV-233, DEV-242, DEV-241, DEV-253, DEV-206, DEV-207, DEV-208, DEV-213, DEV-215, DEV-214, DEV-184, DEV-185, DEV-190, DEV-246, DEV-247, DEV-248, DEV-249, DEV-250, DEV-251, DEV-252, DEV-202, DEV-203, DEV-204, DEV-205, DEV-256, DEV-257, DEV-258, DEV-259, DEV-260, DEV-196, DEV-186, DEV-187, DEV-193, DEV-194, DEV-195, DEV-191, DEV-192, DEV-189, DEV-183. Remaining rows keep their original numbers.
 
 ### Wave 2 — finish the lifecycle, trust gates and core guards
 
@@ -59,14 +59,7 @@ Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DE
 | 1 | DEV-180 | Calm Conversational Start — Say Hi, Pick a Project, Then Work | [#37](https://github.com/sky2464/Agtoosa/issues/37) | tracker only (spec authored when picked) |
 | 2 | DEV-181 | Lean Token Budget — Light First Start & Lean Context per Slice | [#38](https://github.com/sky2464/Agtoosa/issues/38) | tracker only (spec authored when picked) |
 | 3 | DEV-182 | Role Agents & Per-Job Model Routing | [#39](https://github.com/sky2464/Agtoosa/issues/39) | tracker only (spec authored when picked) |
-| 4 | DEV-183 | Token & Cost Usage Reporting by Model | [#40](https://github.com/sky2464/Agtoosa/issues/40) | tracker only (spec authored when picked) |
-| 5 | DEV-186 | Isolated Test Home for Dogfood Copies | [#43](https://github.com/sky2464/Agtoosa/issues/43) | tracker only (spec authored when picked) |
-| 6 | DEV-187 | One-Click Updates with Migrations & Post-Update Health Check | [#44](https://github.com/sky2464/Agtoosa/issues/44) | tracker only (spec authored when picked) |
 | 7 | DEV-188 | Multi-Project Workspace — Adopt Apps & Propagate Updates | [#45](https://github.com/sky2464/Agtoosa/issues/45) | tracker only (spec authored when picked) |
-| 8 | DEV-189 | Plan Integrity Checks — One Truth, Nothing Drops, Can't Drift | [#46](https://github.com/sky2464/Agtoosa/issues/46) | tracker only (spec authored when picked) |
-| 9 | DEV-191 | Connectors & Add-Ons Load Only When Needed | [#48](https://github.com/sky2464/Agtoosa/issues/48) | tracker only (spec authored when picked) |
-| 10 | DEV-192 | Same Behaviour Across AI Tools (Codex, Cursor, Gemini) | [#49](https://github.com/sky2464/Agtoosa/issues/49) | tracker only (spec authored when picked) |
-| 11 | DEV-193 | Stack-Aware Package Checks & Workspace Notes Placement | [#50](https://github.com/sky2464/Agtoosa/issues/50) | tracker only (spec authored when picked) |
 | 12 | DEV-209 | Stack detection that generates matching skills | [#65](https://github.com/sky2464/Agtoosa/issues/65) | tracker only (spec authored when picked) |
 | 13 | DEV-210 | Architecture-first scaffolding and pattern validation | [#66](https://github.com/sky2464/Agtoosa/issues/66) | tracker only (spec authored when picked) |
 | 14 | DEV-211 | Engineering skill library from AiToosa and DevToosa | [#67](https://github.com/sky2464/Agtoosa/issues/67) | tracker only (spec authored when picked) |
@@ -88,9 +81,6 @@ Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DE
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
-| 1 | DEV-194 | Architecture Map Check for the Framework Itself | [#51](https://github.com/sky2464/Agtoosa/issues/51) | tracker only (spec authored when picked) |
-| 2 | DEV-195 | Optional External Type-Safety Hook (JEV), Off by Default | [#52](https://github.com/sky2464/Agtoosa/issues/52) | tracker only (spec authored when picked) |
-| 3 | DEV-196 | Keep-Awake Helper for Long Agent Runs | [#53](https://github.com/sky2464/Agtoosa/issues/53) | tracker only (spec authored when picked) |
 | 8 | DEV-212 | Kiro platform adapter | [#68](https://github.com/sky2464/Agtoosa/issues/68) | tracker only (spec authored when picked) |
 | 9 | DEV-240 | cross-framework interchange with Spec Kit, OpenSpec, BMAD and Kiro formats | [#104](https://github.com/sky2464/Agtoosa/issues/104) | [spec](specs/spec-DEV-240-cross-framework-interchange-with-spec-kit-openspec-bmad.md) |
 | 13 | DEV-254 | log and failure evidence ingestion linked to the graph | [#118](https://github.com/sky2464/Agtoosa/issues/118) | [spec](specs/spec-DEV-254-log-and-failure-evidence-ingestion-linked-to-the.md) |
