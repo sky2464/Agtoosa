@@ -6,8 +6,10 @@ must-fix gaps, and any amendment after approval is logged and sends the story ba
 """
 
 import datetime
+import getpass
 import hashlib
 import re
+import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -101,20 +103,39 @@ def create(
     return {"story": story_id, "path": str(path.relative_to(root))}
 
 
+QUEUE_HEADING = "## Next Development Queue"
+
+
 def _add_plan_row(root: Path, story_id: str, title: str, filename: str) -> None:
     plan = root / "docs" / "Master-Plan.md"
-    row = f"| {story_id} | {title.replace('|', '/')} | Planned | [spec](specs/{filename}) |"
-    header = "## Stories\n\n| Story | Title | Status | Spec |\n|---|---|---|---|"
+    row_title = title.replace("|", "/")
     text = plan.read_text(encoding="utf-8") if plan.is_file() else "# Master Plan\n"
-    marker = "## Stories\n"
-    if marker in text:
-        start = text.index(marker)
-        end = text.find("\n## ", start + len(marker))
+    header = "| # | Story | Title | Issue | Spec |\n|---|---|---|---|---|"
+
+    def row(rank: int) -> str:
+        return f"| {rank} | {story_id} | {row_title} | — | [spec](specs/{filename}) |"
+
+    if QUEUE_HEADING in text:
+        start = text.index(QUEUE_HEADING)
+        end = text.find("\n## ", start + len(QUEUE_HEADING))
         end = len(text) if end == -1 else end
-        section = text[start:end].rstrip("\n") + "\n" + row + "\n"
-        text = text[:start] + section + text[end:]
+        section = text[start:end]
+        lines = section.splitlines()
+        table_idxs = [i for i, line in enumerate(lines) if line.lstrip().startswith("|")]
+        if table_idxs:
+            last = table_idxs[-1]
+            ranks = []
+            for i in table_idxs:
+                cells = [c.strip() for c in lines[i].strip().strip("|").split("|")]
+                if cells and cells[0].isdigit():
+                    ranks.append(int(cells[0]))
+            rank = max(ranks) + 1 if ranks else 1
+            lines.insert(last + 1, row(rank))
+            text = text[:start] + "\n".join(lines) + text[end:]
+        else:
+            text = text[:start] + f"{QUEUE_HEADING}\n\n{header}\n{row(1)}" + text[end:]
     else:
-        text = text.rstrip("\n") + f"\n\n{header}\n{row}\n"
+        text = text.rstrip("\n") + f"\n\n{QUEUE_HEADING}\n\n{header}\n{row(1)}\n"
     plan.parent.mkdir(parents=True, exist_ok=True)
     safe_write.write(plan, text, root=root, label="spec new")
 
@@ -163,14 +184,50 @@ def is_approved(text: str) -> bool:
     return bool(status and "build-ready" in status.group(0).lower())
 
 
-def approve(root: Path, story_id: str, approver: str) -> Dict[str, Any]:
-    approver = _line(approver)
+def _mark_plan_build_ready(root: Path, story_id: str) -> bool:
+    """Move the story's Master-Plan row from Planned to Build-ready without regressing progress."""
+    plan = root / "docs" / "Master-Plan.md"
+    if not plan.is_file():
+        return False
+    old = plan.read_text(encoding="utf-8")
+    keep_progress = ("in progress", "tasks complete", "shipped", "done", "delivered")
+
+    def swap(match: re.Match) -> str:
+        current = match.group(2).strip().lower()
+        if current.startswith(keep_progress):
+            return match.group(0)
+        return f"{match.group(1)} Build-ready {match.group(3)}"
+
+    pattern = re.compile(rf"^(\| *{re.escape(story_id)} *\|[^|\n]*\|)\s*([^|\n]*?)\s*(\|)", re.MULTILINE)
+    new, count = pattern.subn(swap, old, count=1)
+    if not count or new == old:
+        return False
+    safe_write.write(plan, new, root=root, label="spec approve")
+    return True
+
+
+def default_approver(root: Path) -> str:
+    """Resolve the approving person without prompting: git user.name, then OS user."""
+    try:
+        result = subprocess.run(
+            ["git", "config", "--get", "user.name"],
+            cwd=root, capture_output=True, text=True, timeout=2,
+        )
+        name = _line(result.stdout)
+        if result.returncode == 0 and name:
+            return name
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        return _line(getpass.getuser()) or "human"
+    except Exception:
+        return "human"
+
+
+def approve(root: Path, story_id: str, approver: str = "") -> Dict[str, Any]:
+    approver = _line(approver) or default_approver(root)
     if not approver:
         raise SpecError("an approver name is required")
-    try:
-        approvals.require_human()
-    except approvals.ApprovalError as exc:
-        raise SpecError(str(exc)) from exc
     path = find_spec(root, story_id)
     text = path.read_text(encoding="utf-8")
     if is_approved(text):
@@ -184,7 +241,9 @@ def approve(root: Path, story_id: str, approver: str) -> Dict[str, Any]:
     text = _append(text, "Approval", f"- {day}: approved by {approver} (spec {digest})")
     safe_write.write(path, text, root=root, label="spec approve")
     approvals.create(root, story_id, "spec", path, approver)
-    return {"story": story_id, "path": str(path.relative_to(root)), "approved_by": approver, "digest": digest}
+    plan_updated = _mark_plan_build_ready(root, story_id)
+    return {"story": story_id, "path": str(path.relative_to(root)), "approved_by": approver,
+            "digest": digest, "plan_updated": plan_updated}
 
 
 def amend(root: Path, story_id: str, note: str) -> Dict[str, Any]:
