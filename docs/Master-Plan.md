@@ -81,6 +81,29 @@ Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa sw
 
 ---
 
+## Legacy workflow migration and design reference
+
+The legacy workflow pack is pinned to `sky2464/AgToosa-legacy` release `v0.3.64` at commit `3f0ea7a` (https://github.com/sky2464/AgToosa-legacy/tree/3f0ea7a). Its ideas are ported into this repo's CLI, skills and specs; source citations in `docs/specs/` use that same commit.
+
+### Legacy workflow document map
+
+| Legacy document (3f0ea7a) | Current equivalent |
+|---|---|
+| `AgToosa_Next.md` | `agtoosa next` (`dry` and `pick` subcommands), `/ag-*` product and `/agi-*` engine skills, DEV-225 / DEV-268 |
+| `AgToosa_Init.md`, `AgToosa_Goal.md` | `agtoosa init` / `goal` and the context files, DEV-226 |
+| `AgToosa_Spec.md`, `SPEC-FORMAT.md` | `agtoosa spec new`, `amend`, `approve`, `verify`, `docs/specs/spec-DEV-*.md`, DEV-227 / DEV-267 |
+| `AgToosa_Build.md` | `agtoosa build --done --test`, `agtoosa task`, DEV-228 |
+| `AgToosa_Ship.md`, `AgToosa_Retro.md`, `AgToosa_Readiness.md` | `agtoosa ship` with `--readiness`, `--release`, `retro`, DEV-230 |
+| `AgToosa_Status.md`, `AgToosa_Dashboard.md`, `AgToosa_StatusGuide.md` | `agtoosa status plan`, `readiness`, `git` and `agtoosa plan`, DEV-241 |
+| legacy registry and adapter docs | `agtoosa registry`, `agtoosa catalog`, the adapter matrix, DEV-233 / DEV-234 |
+| legacy migrate, update, lock and transaction libraries | `agtoosa migrate legacy`, DEV-242 / DEV-266 |
+
+### Command rename map
+
+Legacy `/agtoosa-*` slash commands are renamed to `/ag-*` product skills and `/agi-*` engine-track skills. For example: `/agtoosa-next` → `/ag` and `/agi`; `/agtoosa-spec` → `/ag-plan` and `/agi-plan`; `/agtoosa-build` → `/ag-build` and `/agi-build`; `/agtoosa-ship` → `/ag-ship` and `/agi-ship`; `/agtoosa-handoff` → `/ag-handoff`. New docs use only `/ag-*` and `/agi-*` names; legacy names appear only in historical mapping notes like this one.
+
+---
+
 ## Active Frontier: Milestone 15 (v0.9.0) — Delivered & Shipped
 
 Milestone 15 establishes Agtoosa2 as an enterprise-grade trust and cross-service synthesis platform:
