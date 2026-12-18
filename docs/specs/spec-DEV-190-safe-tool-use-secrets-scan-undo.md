@@ -31,6 +31,8 @@
 
 ## 5. Delivered
 
+Legacy delta reconciled by DEV-265: restored criteria are listed under Legacy delta.
+
 Docs: docs/framework-safety.md. Tests: tests/test_framework_safety.py.
 
 ## 6. Legacy delta

@@ -45,8 +45,8 @@ def clarify(root: Path, story: str) -> List[Dict[str, str]]:
 def checklist(root: Path, story: str) -> List[Dict[str, Any]]:
     text = _text(root, story)
     acs, tasks = AC.findall(text), TASK.findall(text)
-    goal = re.search(r"- Outcome:\s*(\S.*)", text)
-    proof = re.search(r"- Success proof:\s*(\S.*)", text)
+    goal = re.search(r"- (?:\*\*)?Outcome:(?:\*\*)?\s*(\S.*)", text)
+    proof = re.search(r"- (?:\*\*)?Success proof:(?:\*\*)?\s*(\S.*)", text)
     checks = [
         ("Goal contract states an outcome", bool(goal), "must-fix"),
         ("Goal contract states how success is proven", bool(proof), "must-fix"),

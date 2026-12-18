@@ -56,3 +56,14 @@ def test_dev_193_records_one_notes_location():
 def test_restored_criteria_use_current_slash_command_names():
     for story in FIXTURE:
         assert "/agtoosa-" not in _spec(story)
+
+
+def test_spec_quality_gates_have_no_must_fix_for_reconciled_specs():
+    from agtoosa.workflow import spec_quality as sq
+
+    root = ROOT
+    for n in range(180, 197):
+        story = f"DEV-{n}"
+        assert not [c for c in sq.checklist(root, story) if c["severity"] == "must-fix" and not c["pass"]]
+        assert not [i for i in sq.clarify(root, story) if i["severity"] == "must-fix"]
+        assert not [i for i in sq.analyze(root, story) if i["severity"] == "must-fix"]

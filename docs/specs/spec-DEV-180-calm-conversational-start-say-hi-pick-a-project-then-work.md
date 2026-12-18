@@ -35,6 +35,8 @@
 
 ## 5. Delivered
 
+Legacy delta reconciled by DEV-265: restored criteria are listed under Legacy delta.
+
 Docs: docs/workflow-tools.md. Tests: tests/test_flow.py.
 
 ## 6. Legacy delta

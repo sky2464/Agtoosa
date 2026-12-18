@@ -31,6 +31,8 @@
 
 ## 5. Delivered
 
+Legacy delta reconciled by DEV-265: restored criteria are listed under Legacy delta.
+
 Docs: docs/framework-tools.md. Tests: tests/test_devtools.py.
 
 ## 6. Legacy delta
