@@ -34,7 +34,7 @@
 - [x] **Task 1.3**: Update `spec_authoring.create` to write Goal Contract, Acceptance Criteria, Tasks and Dependencies sections in the documented shape. — _Requirements: AC-3_
 - [x] **Task 1.4**: Update `spec_model.read` package parsing and add parser tests for criteria, tasks and package entries. — _Requirements: AC-4_
 - [x] **Task 1.5**: Write `docs/spec-format-delta.md` mapping every legacy SPEC-FORMAT section to kept or dropped with a reason. — _Requirements: AC-5_
-- [ ] **Task 1.6**: Add queue-copy tests for `spec new`, `spec approve` and the quality commands. — _Requirements: AC-6, AC-7_
+- [x] **Task 1.6**: Add queue-copy tests for `spec new`, `spec approve` and the quality commands. — _Requirements: AC-6, AC-7_
 - [ ] **Task 1.7**: Fix the spec quality command exit logic so it blocks only failed must-fix checks and exits 0 when all must-fix checks pass. — _Requirements: AC-7_
 - [ ] **Task 1.8**: Run the spec authoring, spec quality and parser tests. — _Requirements: AC-6_
 
@@ -57,3 +57,4 @@ Legacy `SPEC-FORMAT.md` (AgToosa-legacy commit `3f0ea7a`) defines the 8-field Go
 - 2026-12-18 Task 1.3: `.venv/bin/python -c "import tempfile, pathlib; from agtoosa.workflow import spec_authoring as sa with tempfile.TemporaryDirectory() as d: r=pathlib.Path(d); res=sa.create(r, \"Sections test\", goal=\"g\", proof=\"p\", criteria=[\"c returns ok\"], tasks=[\"do it\"]); t=(r/res[\"path\"]).read_text(); assert all(h in t for h in (\"## 1. Goal Contract\",\"## 2. Acceptance Criteria\",\"## 3. Tasks\",\"## 4. Dependencies\")); assert \"- **AC-1**: c returns ok\" in t and \"- [ ] **Task 1.1**: do it\" in t; assert sa.quality_problems(r, res[\"story\"])==[]"` passed (exit 0)
 - 2026-12-18 Task 1.4: `.venv/bin/python -m pytest tests/test_spec_format.py tests/test_delivery.py -q` passed (exit 0)
 - 2026-12-18 Task 1.5: `.venv/bin/python -c "from pathlib import Path; t=Path(\"docs/spec-format-delta.md\").read_text(); assert all(x in t for x in (\"8 fields\", \"EARS\", \"MoSCoW\", \"Wave Plan\", \"Work Package DAG\", \"Approval\", \"PKG-*\", \"kept\", \"dropped\", \"changed\"))"` passed (exit 0)
+- 2026-12-18 Task 1.6: `.venv/bin/python -m pytest tests/test_spec_authoring.py tests/test_spec_format.py -q` passed (exit 0)

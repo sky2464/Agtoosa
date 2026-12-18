@@ -1,6 +1,7 @@
 """Spec authoring flow (DEV-227)."""
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -67,24 +68,48 @@ def test_approve_then_amend_is_recorded_and_needs_reapproval(tmp_path):
     assert (tmp_path / res["path"]).read_text().count("approved by navid") == 2
 
 
-def test_approve_updates_master_plan_row_to_build_ready(tmp_path):
+def test_approve_leaves_queue_row_columns_unchanged(tmp_path):
     res = make(tmp_path)
     plan = tmp_path / "docs/Master-Plan.md"
-    row = lambda: next(line for line in plan.read_text().splitlines() if line.startswith(f"| {res['story']} |"))
-    assert "| Planned |" in row()
-    out = sa.approve(tmp_path, res["story"], "navid")
-    assert out["plan_updated"] is True and "| Build-ready |" in row()
-
-
-def test_reapproval_keeps_existing_plan_progress(tmp_path):
-    res = make(tmp_path)
-    plan = tmp_path / "docs/Master-Plan.md"
-    sa.approve(tmp_path, res["story"], "navid")
-    plan.write_text(plan.read_text().replace("| Build-ready |", "| In progress (1/1) |"))
-    sa.amend(tmp_path, res["story"], "adjust wording")
+    before = plan.read_text()
+    row = next(line for line in before.splitlines() if res["story"] in line)
+    assert "| # | Story | Title | Issue | Spec |" in before and "## Stories" not in before
+    assert res["story"] in row and "specs/spec-" in row
     out = sa.approve(tmp_path, res["story"], "navid")
     assert out["plan_updated"] is False
-    assert "| In progress (1/1) |" in plan.read_text()
+    assert plan.read_text() == before
+    assert "**Status:** Build-ready" in (tmp_path / res["path"]).read_text()
+
+
+def test_reapproval_and_amend_leave_queue_rows_unchanged(tmp_path):
+    res = make(tmp_path)
+    plan = tmp_path / "docs/Master-Plan.md"
+    before = plan.read_text()
+    sa.approve(tmp_path, res["story"], "navid")
+    sa.amend(tmp_path, res["story"], "adjust wording")
+    out = sa.approve(tmp_path, res["story"], "navid")
+    assert out["plan_updated"] is False and plan.read_text() == before
+
+
+def test_queue_copy_real_master_plan_new_approve_and_quality_commands(tmp_path, capsys):
+    root = ["-C", str(tmp_path)]
+    (tmp_path / "docs").mkdir()
+    source_plan = Path(__file__).resolve().parent.parent / "docs" / "Master-Plan.md"
+    (tmp_path / "docs" / "Master-Plan.md").write_text(source_plan.read_text(encoding="utf-8"), encoding="utf-8")
+    assert main(root + ["spec", "new", "Queue fixture story", "--goal", "Queue row exists", "--proof", "row check passes",
+                        "--criterion", "The row returns the spec filename in the Spec cell", "--task", "Write queue row", "--json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    sid = payload["story"]
+    plan = (tmp_path / "docs" / "Master-Plan.md").read_text(encoding="utf-8")
+    row = next(line for line in plan.splitlines() if sid in line and "specs/" in line)
+    assert Path(payload["path"]).name in row and "## Stories" not in plan
+    for action in ("clarify", "checklist", "analyze"):
+        assert main(root + ["spec", action, sid, "--json"]) == 0
+        capsys.readouterr()
+    assert main(root + ["spec", "approve", sid, "--by", "Navid", "--json"]) == 0
+    capsys.readouterr()
+    assert (tmp_path / "docs" / "Master-Plan.md").read_text(encoding="utf-8") == plan
+    assert "**Status:** Build-ready" in (tmp_path / payload["path"]).read_text(encoding="utf-8")
 
 
 def test_quick_spec_is_approvable_as_is(tmp_path):
