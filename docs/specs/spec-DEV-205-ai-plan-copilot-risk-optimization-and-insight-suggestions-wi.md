@@ -2,7 +2,8 @@
 
 > **Status:** ✅ Done  
 > **Wave:** 3 (planning)  
-> **Tracker:** [sky2464/Agtoosa#61](https://github.com/sky2464/Agtoosa/issues/61)
+> **Tracker:** [sky2464/Agtoosa#61](https://github.com/sky2464/Agtoosa/issues/61)  
+> **Note:** The AgToosa-legacy repository has no spec file for this story; criteria come from the [tracker issue intake](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/updates/issue-intake-2026-12-14.md).
 
 ---
 

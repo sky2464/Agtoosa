@@ -21,6 +21,7 @@
 
 - [x] **Task 1.1**: Stage runner and secret scan (`agtoosa/workflow/compliance.py`)
 - [x] **Task 1.2**: `agtoosa compliance` command and report
+> **Note:** The AgToosa-legacy repository has no spec file for this story; criteria come from the [tracker issue intake](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/updates/issue-intake-2026-12-14.md).
 
 ---
 

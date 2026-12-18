@@ -21,6 +21,7 @@
 
 - [x] **Task 1.1**: Quality checks (`agtoosa/workflow/spec_quality.py`)
 - [x] **Task 1.2**: `spec clarify|checklist|analyze` and approval gate
+> **Note:** The AgToosa-legacy repository has no spec file for this story; criteria come from the [tracker issue intake](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/updates/issue-intake-2026-12-14.md).
 
 ---
 

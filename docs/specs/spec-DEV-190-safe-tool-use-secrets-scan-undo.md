@@ -21,7 +21,7 @@
 - [x] **Task 1.1**: Safe write and undo journal (`agtoosa/core/safe_write.py`)
 - [x] **Task 1.2**: Wire into agent-init, adapters, skill install and spec commands; `agtoosa undo`
 
-> Note: the original legacy spec for this story is in a private repository and was not available; these criteria are derived from the story title and the current codebase.
+> **Note:** Legacy source spec: [docs/archived/spec-DEV-190.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/archived/spec-DEV-190.md).
 
 ---
 

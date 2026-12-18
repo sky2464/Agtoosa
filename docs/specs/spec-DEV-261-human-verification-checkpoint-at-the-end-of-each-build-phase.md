@@ -3,7 +3,7 @@
 > **Status:** ✅ Done  
 > **Wave:** 3 (framework tooling)  
 > **Tracker:** [sky2464/Agtoosa#143](https://github.com/sky2464/Agtoosa/issues/143)  
-> **Note:** the original spec lives in a private repository; the criteria below are derived from the story title and the tracker issue.
+> **Note:** This story was created in the AgToosa tracker after the legacy migration; AgToosa-legacy has no spec file for it.
 
 ---
 

@@ -3,7 +3,8 @@
 > **Cycle:** DEV-217  
 > **Wave:** 2 (see Master-Plan queue)  
 > **Status:** ✅ Done  
-> **Tracker:** [sky2464/Agtoosa#73](https://github.com/sky2464/Agtoosa/issues/73)
+> **Tracker:** [sky2464/Agtoosa#73](https://github.com/sky2464/Agtoosa/issues/73)  
+> **Note:** The AgToosa-legacy repository has no spec file for this story; criteria come from the [tracker issue intake](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/updates/issue-intake-2026-12-14.md).
 
 ## 1. Goal Contract
 
