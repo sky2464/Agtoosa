@@ -116,7 +116,7 @@ The [legacy migration ledger](legacy-migration-ledger.md) maps every legacy id f
 - Ported and open: `DEV-170` (issue #27).
 - Ported and Done: `DEV-180`, `DEV-181`, `DEV-182`, `DEV-183`, `DEV-184`, `DEV-185`, `DEV-186`, `DEV-187`, `DEV-188`, `DEV-189`, `DEV-190`, `DEV-191`, `DEV-192`, `DEV-193`, `DEV-194`, `DEV-195`, `DEV-196`, `DEV-202`, `DEV-203`, `DEV-204`, `DEV-205`, `DEV-206`, `DEV-207`, `DEV-208`, `DEV-209`, `DEV-210`, `DEV-211`, `DEV-212`, `DEV-213`, `DEV-214`, `DEV-215`, `DEV-216`, `DEV-217`, `DEV-218`, `DEV-219`, `DEV-221`, `DEV-222`, `DEV-223`, `DEV-224`.
 - Superseded by the AgToosa v1.0.0 Python core: `DEV-199`.
-- Delivered with spec records: `DEV-200`, `DEV-201`, `DEV-220`.
+- Delivered with spec records: `DEV-200` ([spec](specs/spec-DEV-200-hook-guard-layer.md)), `DEV-201` ([spec](specs/spec-DEV-201-workflows-as-on-demand-skills.md)), `DEV-220` ([spec](specs/spec-DEV-220-ag2sa-defect-fixes.md)).
 
 ---
 
