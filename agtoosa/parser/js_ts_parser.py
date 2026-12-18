@@ -114,8 +114,16 @@ class JavaScriptTypeScriptParser(BaseParser):
                 )
             )
 
-        # 3. Extract Classes
-        for match in self.CLASS_REGEX.finditer(content):
+        # 3/4. Classes and functions: tree-sitter when the grammars are installed, else regex.
+        from agtoosa.parser import grammar_adapters
+        adapted = grammar_adapters.parse_js_ts_declarations(content, rel_path, file_node_id, file_path.suffix.lower())
+        use_regex = adapted is None
+        if adapted is not None:
+            nodes.extend(adapted[0])
+            edges.extend(adapted[1])
+
+        # 3. Extract Classes (regex fallback)
+        for match in self.CLASS_REGEX.finditer(content if use_regex else ""):
             class_name = match.group(1)
             extends_class = match.group(2)
             class_id = f"class:{rel_path}:{class_name}"
@@ -156,7 +164,7 @@ class JavaScriptTypeScriptParser(BaseParser):
         # 4. Extract Functions
         found_func_names = set()
 
-        for match in self.FUNC_DECL_REGEX.finditer(content):
+        for match in self.FUNC_DECL_REGEX.finditer(content if use_regex else ""):
             func_name = match.group(1)
             if func_name in found_func_names:
                 continue
@@ -181,7 +189,7 @@ class JavaScriptTypeScriptParser(BaseParser):
                 )
             )
 
-        for match in self.ARROW_FUNC_REGEX.finditer(content):
+        for match in self.ARROW_FUNC_REGEX.finditer(content if use_regex else ""):
             func_name = match.group(1)
             if func_name in found_func_names:
                 continue

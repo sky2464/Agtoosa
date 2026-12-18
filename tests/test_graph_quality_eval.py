@@ -59,11 +59,15 @@ def test_manifest_validation_rejects_empty_and_incomplete():
 def test_real_corpus_reports_measured_numbers_and_passes():
     res = ev.run_evaluation(FIXTURES)
     assert res["verdict"] == "PASSED", res["regressions"]
+    from agtoosa.parser import grammar_adapters
     py = res["families"]["python"]
     assert py["nodes"]["tp"] == 5 and py["edges"]["gold_total"] == 8
     ts = res["families"]["typescript"]
-    assert ts["node_precision"] < 1.0, "known TS string/comment ghosts must be reported, not hidden"
-    assert any("fakeInner" in x for x in ts["nodes"]["false_positives"])
+    if grammar_adapters.available("javascript_typescript"):
+        assert ts["node_precision"] == 1.0 and not ts["nodes"]["false_positives"]
+    else:
+        assert ts["node_precision"] < 1.0, "known TS string/comment ghosts must be reported, not hidden"
+        assert any("fakeInner" in x for x in ts["nodes"]["false_positives"])
     from agtoosa.parser import grammar_adapters
     if grammar_adapters.available("go"):  # grammar backend resolves receiver methods
         assert res["families"]["go"]["node_recall"] == 1.0 and "GetStatus" not in res["known_gaps"]

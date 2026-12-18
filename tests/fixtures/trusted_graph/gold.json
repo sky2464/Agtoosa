@@ -1,531 +1,536 @@
 {
-  "schema": 1,
-  "scope_note": "Hand-labelled from the fixture sources. Eleven families, one tiny fixture each (shell, rust, jvm, cpp, csharp, sql, dockerfile, prisma were added by DEV-064 follow-up). Counts are small; this is a smoke corpus and not broad parity evidence.",
-  "families": {
-    "python": {
-      "root": "python",
-      "edge_types": [
-        "contains",
-        "calls"
-      ],
-      "nodes": [
-        "class:python/scope_fixture.py:UserService",
-        "class:python/scope_fixture.py:OrderService",
-        "func:python/scope_fixture.py:UserService.validate",
-        "func:python/scope_fixture.py:OrderService.validate",
-        "func:python/scope_fixture.py:validate"
-      ],
-      "negative_nodes": [
-        "func:python/scope_fixture.py:ghost_function"
-      ],
-      "edges": [
-        [
-          "file:python/scope_fixture.py",
-          "contains",
-          "class:python/scope_fixture.py:UserService"
-        ],
-        [
-          "file:python/scope_fixture.py",
-          "contains",
-          "class:python/scope_fixture.py:OrderService"
-        ],
-        [
-          "file:python/scope_fixture.py",
-          "contains",
-          "func:python/scope_fixture.py:validate"
-        ],
-        [
-          "class:python/scope_fixture.py:UserService",
-          "contains",
-          "func:python/scope_fixture.py:UserService.validate"
-        ],
-        [
-          "class:python/scope_fixture.py:OrderService",
-          "contains",
-          "func:python/scope_fixture.py:OrderService.validate"
-        ],
-        [
-          "func:python/scope_fixture.py:UserService.validate",
-          "calls",
-          "func_call:len"
-        ],
-        [
-          "func:python/scope_fixture.py:OrderService.validate",
-          "calls",
-          "func_call:len"
-        ],
-        [
-          "func:python/scope_fixture.py:validate",
-          "calls",
-          "func_call:bool"
-        ]
-      ],
-      "negative_edges": []
-    },
-    "typescript": {
-      "root": "ts_js",
-      "edge_types": [
-        "contains"
-      ],
-      "nodes": [
-        "class:ts_js/scope_fixture.ts:AuthService",
-        "class:ts_js/scope_fixture.ts:PaymentGateway",
-        "func:ts_js/scope_fixture.ts:AuthService.authenticate",
-        "func:ts_js/scope_fixture.ts:PaymentGateway.authenticate",
-        "func:ts_js/scope_fixture.ts:processBatch",
-        "func:ts_js/scope_fixture.ts:transform"
-      ],
-      "negative_nodes": [
-        "func:ts_js/scope_fixture.ts:fakeInner",
-        "func:ts_js/scope_fixture.ts:commentedOutFunction"
-      ],
-      "edges": [
-        [
-          "file:ts_js/scope_fixture.ts",
-          "contains",
-          "class:ts_js/scope_fixture.ts:AuthService"
-        ],
-        [
-          "file:ts_js/scope_fixture.ts",
-          "contains",
-          "class:ts_js/scope_fixture.ts:PaymentGateway"
-        ],
-        [
-          "file:ts_js/scope_fixture.ts",
-          "contains",
-          "func:ts_js/scope_fixture.ts:processBatch"
-        ],
-        [
-          "class:ts_js/scope_fixture.ts:AuthService",
-          "contains",
-          "func:ts_js/scope_fixture.ts:AuthService.authenticate"
-        ],
-        [
-          "class:ts_js/scope_fixture.ts:PaymentGateway",
-          "contains",
-          "func:ts_js/scope_fixture.ts:PaymentGateway.authenticate"
-        ]
-      ],
-      "negative_edges": [
-        [
-          "file:ts_js/scope_fixture.ts",
-          "contains",
-          "func:ts_js/scope_fixture.ts:fakeInner"
-        ],
-        [
-          "file:ts_js/scope_fixture.ts",
-          "contains",
-          "func:ts_js/scope_fixture.ts:commentedOutFunction"
-        ]
-      ]
-    },
-    "go": {
-      "root": "go",
-      "edge_types": [
-        "contains"
-      ],
-      "nodes": [
-        "class:go/scope_fixture.go:User",
-        "class:go/scope_fixture.go:Order",
-        "func:go/scope_fixture.go:User.GetStatus",
-        "func:go/scope_fixture.go:Order.GetStatus",
-        "func:go/scope_fixture.go:GetStatus"
-      ],
-      "negative_nodes": [],
-      "edges": [
-        [
-          "file:go/scope_fixture.go",
-          "contains",
-          "class:go/scope_fixture.go:User"
-        ],
-        [
-          "file:go/scope_fixture.go",
-          "contains",
-          "class:go/scope_fixture.go:Order"
-        ],
-        [
-          "file:go/scope_fixture.go",
-          "contains",
-          "func:go/scope_fixture.go:GetStatus"
-        ],
-        [
-          "class:go/scope_fixture.go:User",
-          "contains",
-          "func:go/scope_fixture.go:User.GetStatus"
-        ],
-        [
-          "class:go/scope_fixture.go:Order",
-          "contains",
-          "func:go/scope_fixture.go:Order.GetStatus"
-        ]
-      ],
-      "negative_edges": []
-    },
-    "shell": {
-      "root": "shell",
-      "edge_types": [
-        "contains"
-      ],
-      "nodes": [
-        "func:shell/scope_fixture.sh:deploy",
-        "func:shell/scope_fixture.sh:build_image"
-      ],
-      "negative_nodes": [
-        "func:shell/scope_fixture.sh:commented_out",
-        "func:shell/scope_fixture.sh:fake_in_string"
-      ],
-      "edges": [
-        [
-          "file:shell/scope_fixture.sh",
-          "contains",
-          "func:shell/scope_fixture.sh:deploy"
-        ],
-        [
-          "file:shell/scope_fixture.sh",
-          "contains",
-          "func:shell/scope_fixture.sh:build_image"
-        ]
-      ],
-      "negative_edges": []
-    },
-    "rust": {
-      "root": "rust",
-      "edge_types": [
-        "contains"
-      ],
-      "nodes": [
-        "class:rust/scope_fixture.rs:Account",
-        "func:rust/scope_fixture.rs:Account.balance",
-        "func:rust/scope_fixture.rs:open_account"
-      ],
-      "negative_nodes": [
-        "func:rust/scope_fixture.rs:commented_out",
-        "func:rust/scope_fixture.rs:fake_in_string"
-      ],
-      "edges": [
-        [
-          "file:rust/scope_fixture.rs",
-          "contains",
-          "class:rust/scope_fixture.rs:Account"
-        ],
-        [
-          "file:rust/scope_fixture.rs",
-          "contains",
-          "func:rust/scope_fixture.rs:open_account"
-        ],
-        [
-          "class:rust/scope_fixture.rs:Account",
-          "contains",
-          "func:rust/scope_fixture.rs:Account.balance"
-        ]
-      ],
-      "negative_edges": []
-    },
-    "jvm": {
-      "root": "java",
-      "edge_types": [
-        "contains"
-      ],
-      "nodes": [
-        "class:java/ScopeFixture.java:OrderService",
-        "class:java/ScopeFixture.java:PaymentService",
-        "func:java/ScopeFixture.java:OrderService.validate",
-        "func:java/ScopeFixture.java:PaymentService.validate"
-      ],
-      "negative_nodes": [
-        "func:java/ScopeFixture.java:commentedOut"
-      ],
-      "edges": [
-        [
-          "file:java/ScopeFixture.java",
-          "contains",
-          "class:java/ScopeFixture.java:OrderService"
-        ],
-        [
-          "file:java/ScopeFixture.java",
-          "contains",
-          "class:java/ScopeFixture.java:PaymentService"
-        ],
-        [
-          "class:java/ScopeFixture.java:OrderService",
-          "contains",
-          "func:java/ScopeFixture.java:OrderService.validate"
-        ],
-        [
-          "class:java/ScopeFixture.java:PaymentService",
-          "contains",
-          "func:java/ScopeFixture.java:PaymentService.validate"
-        ]
-      ],
-      "negative_edges": []
-    },
-    "cpp": {
-      "root": "cpp",
-      "edge_types": [
-        "contains"
-      ],
-      "nodes": [
-        "class:cpp/scope_fixture.cpp:Widget",
-        "func:cpp/scope_fixture.cpp:Widget.size",
-        "func:cpp/scope_fixture.cpp:compute"
-      ],
-      "negative_nodes": [
-        "func:cpp/scope_fixture.cpp:commented_out",
-        "func:cpp/scope_fixture.cpp:fake_in_string"
-      ],
-      "edges": [
-        [
-          "file:cpp/scope_fixture.cpp",
-          "contains",
-          "class:cpp/scope_fixture.cpp:Widget"
-        ],
-        [
-          "file:cpp/scope_fixture.cpp",
-          "contains",
-          "func:cpp/scope_fixture.cpp:compute"
-        ],
-        [
-          "class:cpp/scope_fixture.cpp:Widget",
-          "contains",
-          "func:cpp/scope_fixture.cpp:Widget.size"
-        ]
-      ],
-      "negative_edges": []
-    },
-    "csharp": {
-      "root": "csharp",
-      "edge_types": [
-        "contains"
-      ],
-      "nodes": [
-        "class:csharp/ScopeFixture.cs:Invoice",
-        "class:csharp/ScopeFixture.cs:Receipt",
-        "func:csharp/ScopeFixture.cs:Invoice.Total",
-        "func:csharp/ScopeFixture.cs:Receipt.Total"
-      ],
-      "negative_nodes": [
-        "func:csharp/ScopeFixture.cs:CommentedOut"
-      ],
-      "edges": [
-        [
-          "file:csharp/ScopeFixture.cs",
-          "contains",
-          "class:csharp/ScopeFixture.cs:Invoice"
-        ],
-        [
-          "file:csharp/ScopeFixture.cs",
-          "contains",
-          "class:csharp/ScopeFixture.cs:Receipt"
-        ],
-        [
-          "class:csharp/ScopeFixture.cs:Invoice",
-          "contains",
-          "func:csharp/ScopeFixture.cs:Invoice.Total"
-        ],
-        [
-          "class:csharp/ScopeFixture.cs:Receipt",
-          "contains",
-          "func:csharp/ScopeFixture.cs:Receipt.Total"
-        ]
-      ],
-      "negative_edges": []
-    },
-    "sql": {
-      "root": "sql",
-      "edge_types": [
-        "contains"
-      ],
-      "nodes": [
-        "class:sql/scope_fixture.sql:users",
-        "class:sql/scope_fixture.sql:orders",
-        "class:sql/scope_fixture.sql:active_users"
-      ],
-      "negative_nodes": [
-        "class:sql/scope_fixture.sql:commented_out"
-      ],
-      "edges": [
-        [
-          "file:sql/scope_fixture.sql",
-          "contains",
-          "class:sql/scope_fixture.sql:users"
-        ],
-        [
-          "file:sql/scope_fixture.sql",
-          "contains",
-          "class:sql/scope_fixture.sql:orders"
-        ],
-        [
-          "file:sql/scope_fixture.sql",
-          "contains",
-          "class:sql/scope_fixture.sql:active_users"
-        ]
-      ],
-      "negative_edges": [
-        [
-          "file:sql/scope_fixture.sql",
-          "contains",
-          "class:sql/scope_fixture.sql:commented_out"
-        ]
-      ]
-    },
-    "dockerfile": {
-      "root": "dockerfile",
-      "edge_types": [
-        "contains",
-        "imports"
-      ],
-      "nodes": [
-        "class:dockerfile/Dockerfile:builder",
-        "class:dockerfile/Dockerfile:runtime"
-      ],
-      "negative_nodes": [
-        "class:dockerfile/Dockerfile:ghost"
-      ],
-      "edges": [
-        [
-          "file:dockerfile/Dockerfile",
-          "contains",
-          "class:dockerfile/Dockerfile:builder"
-        ],
-        [
-          "file:dockerfile/Dockerfile",
-          "contains",
-          "class:dockerfile/Dockerfile:runtime"
-        ],
-        [
-          "file:dockerfile/Dockerfile",
-          "imports",
-          "import:dockerfile/Dockerfile:python:3.12"
-        ],
-        [
-          "file:dockerfile/Dockerfile",
-          "imports",
-          "import:dockerfile/Dockerfile:python:3.12-slim"
-        ]
-      ],
-      "negative_edges": []
-    },
-    "prisma": {
-      "root": "prisma",
-      "edge_types": [
-        "contains",
-        "references"
-      ],
-      "nodes": [
-        "table:User",
-        "table:Post",
-        "enum:Role"
-      ],
-      "negative_nodes": [
-        "table:Ghost"
-      ],
-      "edges": [
-        [
-          "file:prisma/scope_fixture.prisma",
-          "contains",
-          "table:User"
-        ],
-        [
-          "file:prisma/scope_fixture.prisma",
-          "contains",
-          "table:Post"
-        ],
-        [
-          "table:Post",
-          "references",
-          "table:User"
-        ]
-      ],
-      "negative_edges": [
-        [
-          "file:prisma/scope_fixture.prisma",
-          "contains",
-          "table:Ghost"
-        ]
-      ]
-    }
+ "schema": 1,
+ "scope_note": "Hand-labelled from the fixture sources. Eleven families, one tiny fixture each (shell, rust, jvm, cpp, csharp, sql, dockerfile, prisma were added by DEV-064 follow-up). Counts are small; this is a smoke corpus and not broad parity evidence.",
+ "families": {
+  "python": {
+   "root": "python",
+   "edge_types": [
+    "contains",
+    "calls"
+   ],
+   "nodes": [
+    "class:python/scope_fixture.py:UserService",
+    "class:python/scope_fixture.py:OrderService",
+    "func:python/scope_fixture.py:UserService.validate",
+    "func:python/scope_fixture.py:OrderService.validate",
+    "func:python/scope_fixture.py:validate"
+   ],
+   "negative_nodes": [
+    "func:python/scope_fixture.py:ghost_function"
+   ],
+   "edges": [
+    [
+     "file:python/scope_fixture.py",
+     "contains",
+     "class:python/scope_fixture.py:UserService"
+    ],
+    [
+     "file:python/scope_fixture.py",
+     "contains",
+     "class:python/scope_fixture.py:OrderService"
+    ],
+    [
+     "file:python/scope_fixture.py",
+     "contains",
+     "func:python/scope_fixture.py:validate"
+    ],
+    [
+     "class:python/scope_fixture.py:UserService",
+     "contains",
+     "func:python/scope_fixture.py:UserService.validate"
+    ],
+    [
+     "class:python/scope_fixture.py:OrderService",
+     "contains",
+     "func:python/scope_fixture.py:OrderService.validate"
+    ],
+    [
+     "func:python/scope_fixture.py:UserService.validate",
+     "calls",
+     "func_call:len"
+    ],
+    [
+     "func:python/scope_fixture.py:OrderService.validate",
+     "calls",
+     "func_call:len"
+    ],
+    [
+     "func:python/scope_fixture.py:validate",
+     "calls",
+     "func_call:bool"
+    ]
+   ],
+   "negative_edges": []
   },
-  "ambiguity": [
-    {
-      "query": "validate",
-      "expect": "ambiguous",
-      "min_candidates": 2,
-      "known_gap": false
-    },
-    {
-      "query": "GetStatus",
-      "expect": "ambiguous",
-      "min_candidates": 2,
-      "known_gap": true,
-      "note": "Go receiver methods are not extracted as separate symbols, so the name resolves to one candidate."
-    }
-  ],
-  "floors": {
-    "python": {
-      "node_precision": 1.0,
-      "node_recall": 1.0,
-      "edge_precision": 1.0,
-      "edge_recall": 1.0
-    },
-    "typescript": {
-      "node_precision": 0.66,
-      "node_recall": 0.66,
-      "edge_precision": 0.5,
-      "edge_recall": 0.6
-    },
-    "go": {
-      "node_precision": 1.0,
-      "node_recall": 0.6,
-      "edge_precision": 1.0,
-      "edge_recall": 0.6
-    },
-    "shell": {
-      "node_precision": 1.0,
-      "node_recall": 1.0,
-      "edge_precision": 1.0,
-      "edge_recall": 1.0
-    },
-    "rust": {
-      "node_precision": 0.66,
-      "node_recall": 0.66,
-      "edge_precision": 0.66,
-      "edge_recall": 0.66
-    },
-    "jvm": {
-      "node_precision": 0.66,
-      "node_recall": 0.5,
-      "edge_precision": 0.66,
-      "edge_recall": 0.5
-    },
-    "cpp": {
-      "node_precision": 0.66,
-      "node_recall": 0.66,
-      "edge_precision": 0.66,
-      "edge_recall": 0.66
-    },
-    "csharp": {
-      "node_precision": 0.66,
-      "node_recall": 0.5,
-      "edge_precision": 0.66,
-      "edge_recall": 0.5
-    },
-    "sql": {
-      "node_precision": 0.75,
-      "node_recall": 1.0,
-      "edge_precision": 0.75,
-      "edge_recall": 1.0
-    },
-    "dockerfile": {
-      "node_precision": 1.0,
-      "node_recall": 1.0,
-      "edge_precision": 1.0,
-      "edge_recall": 1.0
-    },
-    "prisma": {
-      "node_precision": 0.66,
-      "node_recall": 0.66,
-      "edge_precision": 0.66,
-      "edge_recall": 0.66
-    }
+  "typescript": {
+   "root": "ts_js",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:ts_js/scope_fixture.ts:AuthService",
+    "class:ts_js/scope_fixture.ts:PaymentGateway",
+    "func:ts_js/scope_fixture.ts:AuthService.authenticate",
+    "func:ts_js/scope_fixture.ts:PaymentGateway.authenticate",
+    "func:ts_js/scope_fixture.ts:processBatch",
+    "func:ts_js/scope_fixture.ts:transform"
+   ],
+   "negative_nodes": [
+    "func:ts_js/scope_fixture.ts:fakeInner",
+    "func:ts_js/scope_fixture.ts:commentedOutFunction"
+   ],
+   "edges": [
+    [
+     "file:ts_js/scope_fixture.ts",
+     "contains",
+     "class:ts_js/scope_fixture.ts:AuthService"
+    ],
+    [
+     "file:ts_js/scope_fixture.ts",
+     "contains",
+     "class:ts_js/scope_fixture.ts:PaymentGateway"
+    ],
+    [
+     "file:ts_js/scope_fixture.ts",
+     "contains",
+     "func:ts_js/scope_fixture.ts:processBatch"
+    ],
+    [
+     "class:ts_js/scope_fixture.ts:AuthService",
+     "contains",
+     "func:ts_js/scope_fixture.ts:AuthService.authenticate"
+    ],
+    [
+     "class:ts_js/scope_fixture.ts:PaymentGateway",
+     "contains",
+     "func:ts_js/scope_fixture.ts:PaymentGateway.authenticate"
+    ],
+    [
+     "func:ts_js/scope_fixture.ts:processBatch",
+     "contains",
+     "func:ts_js/scope_fixture.ts:transform"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:ts_js/scope_fixture.ts",
+     "contains",
+     "func:ts_js/scope_fixture.ts:fakeInner"
+    ],
+    [
+     "file:ts_js/scope_fixture.ts",
+     "contains",
+     "func:ts_js/scope_fixture.ts:commentedOutFunction"
+    ]
+   ]
+  },
+  "go": {
+   "root": "go",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:go/scope_fixture.go:User",
+    "class:go/scope_fixture.go:Order",
+    "func:go/scope_fixture.go:User.GetStatus",
+    "func:go/scope_fixture.go:Order.GetStatus",
+    "func:go/scope_fixture.go:GetStatus"
+   ],
+   "negative_nodes": [],
+   "edges": [
+    [
+     "file:go/scope_fixture.go",
+     "contains",
+     "class:go/scope_fixture.go:User"
+    ],
+    [
+     "file:go/scope_fixture.go",
+     "contains",
+     "class:go/scope_fixture.go:Order"
+    ],
+    [
+     "file:go/scope_fixture.go",
+     "contains",
+     "func:go/scope_fixture.go:GetStatus"
+    ],
+    [
+     "class:go/scope_fixture.go:User",
+     "contains",
+     "func:go/scope_fixture.go:User.GetStatus"
+    ],
+    [
+     "class:go/scope_fixture.go:Order",
+     "contains",
+     "func:go/scope_fixture.go:Order.GetStatus"
+    ]
+   ],
+   "negative_edges": []
+  },
+  "shell": {
+   "root": "shell",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "func:shell/scope_fixture.sh:deploy",
+    "func:shell/scope_fixture.sh:build_image"
+   ],
+   "negative_nodes": [
+    "func:shell/scope_fixture.sh:commented_out",
+    "func:shell/scope_fixture.sh:fake_in_string"
+   ],
+   "edges": [
+    [
+     "file:shell/scope_fixture.sh",
+     "contains",
+     "func:shell/scope_fixture.sh:deploy"
+    ],
+    [
+     "file:shell/scope_fixture.sh",
+     "contains",
+     "func:shell/scope_fixture.sh:build_image"
+    ]
+   ],
+   "negative_edges": []
+  },
+  "rust": {
+   "root": "rust",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:rust/scope_fixture.rs:Account",
+    "func:rust/scope_fixture.rs:Account.balance",
+    "func:rust/scope_fixture.rs:open_account"
+   ],
+   "negative_nodes": [
+    "func:rust/scope_fixture.rs:commented_out",
+    "func:rust/scope_fixture.rs:fake_in_string"
+   ],
+   "edges": [
+    [
+     "file:rust/scope_fixture.rs",
+     "contains",
+     "class:rust/scope_fixture.rs:Account"
+    ],
+    [
+     "file:rust/scope_fixture.rs",
+     "contains",
+     "func:rust/scope_fixture.rs:open_account"
+    ],
+    [
+     "class:rust/scope_fixture.rs:Account",
+     "contains",
+     "func:rust/scope_fixture.rs:Account.balance"
+    ]
+   ],
+   "negative_edges": []
+  },
+  "jvm": {
+   "root": "java",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:java/ScopeFixture.java:OrderService",
+    "class:java/ScopeFixture.java:PaymentService",
+    "func:java/ScopeFixture.java:OrderService.validate",
+    "func:java/ScopeFixture.java:PaymentService.validate"
+   ],
+   "negative_nodes": [
+    "func:java/ScopeFixture.java:commentedOut"
+   ],
+   "edges": [
+    [
+     "file:java/ScopeFixture.java",
+     "contains",
+     "class:java/ScopeFixture.java:OrderService"
+    ],
+    [
+     "file:java/ScopeFixture.java",
+     "contains",
+     "class:java/ScopeFixture.java:PaymentService"
+    ],
+    [
+     "class:java/ScopeFixture.java:OrderService",
+     "contains",
+     "func:java/ScopeFixture.java:OrderService.validate"
+    ],
+    [
+     "class:java/ScopeFixture.java:PaymentService",
+     "contains",
+     "func:java/ScopeFixture.java:PaymentService.validate"
+    ]
+   ],
+   "negative_edges": []
+  },
+  "cpp": {
+   "root": "cpp",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:cpp/scope_fixture.cpp:Widget",
+    "func:cpp/scope_fixture.cpp:Widget.size",
+    "func:cpp/scope_fixture.cpp:compute"
+   ],
+   "negative_nodes": [
+    "func:cpp/scope_fixture.cpp:commented_out",
+    "func:cpp/scope_fixture.cpp:fake_in_string"
+   ],
+   "edges": [
+    [
+     "file:cpp/scope_fixture.cpp",
+     "contains",
+     "class:cpp/scope_fixture.cpp:Widget"
+    ],
+    [
+     "file:cpp/scope_fixture.cpp",
+     "contains",
+     "func:cpp/scope_fixture.cpp:compute"
+    ],
+    [
+     "class:cpp/scope_fixture.cpp:Widget",
+     "contains",
+     "func:cpp/scope_fixture.cpp:Widget.size"
+    ]
+   ],
+   "negative_edges": []
+  },
+  "csharp": {
+   "root": "csharp",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:csharp/ScopeFixture.cs:Invoice",
+    "class:csharp/ScopeFixture.cs:Receipt",
+    "func:csharp/ScopeFixture.cs:Invoice.Total",
+    "func:csharp/ScopeFixture.cs:Receipt.Total"
+   ],
+   "negative_nodes": [
+    "func:csharp/ScopeFixture.cs:CommentedOut"
+   ],
+   "edges": [
+    [
+     "file:csharp/ScopeFixture.cs",
+     "contains",
+     "class:csharp/ScopeFixture.cs:Invoice"
+    ],
+    [
+     "file:csharp/ScopeFixture.cs",
+     "contains",
+     "class:csharp/ScopeFixture.cs:Receipt"
+    ],
+    [
+     "class:csharp/ScopeFixture.cs:Invoice",
+     "contains",
+     "func:csharp/ScopeFixture.cs:Invoice.Total"
+    ],
+    [
+     "class:csharp/ScopeFixture.cs:Receipt",
+     "contains",
+     "func:csharp/ScopeFixture.cs:Receipt.Total"
+    ]
+   ],
+   "negative_edges": []
+  },
+  "sql": {
+   "root": "sql",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:sql/scope_fixture.sql:users",
+    "class:sql/scope_fixture.sql:orders",
+    "class:sql/scope_fixture.sql:active_users"
+   ],
+   "negative_nodes": [
+    "class:sql/scope_fixture.sql:commented_out"
+   ],
+   "edges": [
+    [
+     "file:sql/scope_fixture.sql",
+     "contains",
+     "class:sql/scope_fixture.sql:users"
+    ],
+    [
+     "file:sql/scope_fixture.sql",
+     "contains",
+     "class:sql/scope_fixture.sql:orders"
+    ],
+    [
+     "file:sql/scope_fixture.sql",
+     "contains",
+     "class:sql/scope_fixture.sql:active_users"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:sql/scope_fixture.sql",
+     "contains",
+     "class:sql/scope_fixture.sql:commented_out"
+    ]
+   ]
+  },
+  "dockerfile": {
+   "root": "dockerfile",
+   "edge_types": [
+    "contains",
+    "imports"
+   ],
+   "nodes": [
+    "class:dockerfile/Dockerfile:builder",
+    "class:dockerfile/Dockerfile:runtime"
+   ],
+   "negative_nodes": [
+    "class:dockerfile/Dockerfile:ghost"
+   ],
+   "edges": [
+    [
+     "file:dockerfile/Dockerfile",
+     "contains",
+     "class:dockerfile/Dockerfile:builder"
+    ],
+    [
+     "file:dockerfile/Dockerfile",
+     "contains",
+     "class:dockerfile/Dockerfile:runtime"
+    ],
+    [
+     "file:dockerfile/Dockerfile",
+     "imports",
+     "import:dockerfile/Dockerfile:python:3.12"
+    ],
+    [
+     "file:dockerfile/Dockerfile",
+     "imports",
+     "import:dockerfile/Dockerfile:python:3.12-slim"
+    ]
+   ],
+   "negative_edges": []
+  },
+  "prisma": {
+   "root": "prisma",
+   "edge_types": [
+    "contains",
+    "references"
+   ],
+   "nodes": [
+    "table:User",
+    "table:Post",
+    "enum:Role"
+   ],
+   "negative_nodes": [
+    "table:Ghost"
+   ],
+   "edges": [
+    [
+     "file:prisma/scope_fixture.prisma",
+     "contains",
+     "table:User"
+    ],
+    [
+     "file:prisma/scope_fixture.prisma",
+     "contains",
+     "table:Post"
+    ],
+    [
+     "table:Post",
+     "references",
+     "table:User"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:prisma/scope_fixture.prisma",
+     "contains",
+     "table:Ghost"
+    ]
+   ]
   }
+ },
+ "ambiguity": [
+  {
+   "query": "validate",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": false
+  },
+  {
+   "query": "GetStatus",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": true,
+   "note": "Go receiver methods are not extracted as separate symbols, so the name resolves to one candidate."
+  }
+ ],
+ "floors": {
+  "python": {
+   "node_precision": 1.0,
+   "node_recall": 1.0,
+   "edge_precision": 1.0,
+   "edge_recall": 1.0
+  },
+  "typescript": {
+   "node_precision": 0.66,
+   "node_recall": 0.66,
+   "edge_precision": 0.5,
+   "edge_recall": 0.5
+  },
+  "go": {
+   "node_precision": 1.0,
+   "node_recall": 0.6,
+   "edge_precision": 1.0,
+   "edge_recall": 0.6
+  },
+  "shell": {
+   "node_precision": 1.0,
+   "node_recall": 1.0,
+   "edge_precision": 1.0,
+   "edge_recall": 1.0
+  },
+  "rust": {
+   "node_precision": 0.66,
+   "node_recall": 0.66,
+   "edge_precision": 0.66,
+   "edge_recall": 0.66
+  },
+  "jvm": {
+   "node_precision": 0.66,
+   "node_recall": 0.5,
+   "edge_precision": 0.66,
+   "edge_recall": 0.5
+  },
+  "cpp": {
+   "node_precision": 0.66,
+   "node_recall": 0.66,
+   "edge_precision": 0.66,
+   "edge_recall": 0.66
+  },
+  "csharp": {
+   "node_precision": 0.66,
+   "node_recall": 0.5,
+   "edge_precision": 0.66,
+   "edge_recall": 0.5
+  },
+  "sql": {
+   "node_precision": 0.75,
+   "node_recall": 1.0,
+   "edge_precision": 0.75,
+   "edge_recall": 1.0
+  },
+  "dockerfile": {
+   "node_precision": 1.0,
+   "node_recall": 1.0,
+   "edge_precision": 1.0,
+   "edge_recall": 1.0
+  },
+  "prisma": {
+   "node_precision": 0.66,
+   "node_recall": 0.66,
+   "edge_precision": 0.66,
+   "edge_recall": 0.66
+  }
+ }
 }
