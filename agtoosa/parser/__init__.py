@@ -38,6 +38,12 @@ class ParserEngine:
             store.clear()
 
         existing_fingerprints = store.get_fingerprints()
+        # Parser or resolution-config changes invalidate every fingerprint even when source
+        # bytes are unchanged (DEV-066).
+        signature = self.parser_signature(workspace_root)
+        stored_fingerprints = existing_fingerprints
+        if existing_fingerprints and store.get_metadata("parser_signature") != signature:
+            existing_fingerprints = {}
         files = scan_workspace(workspace_root)
         current_rel_paths = set()
 
@@ -60,7 +66,7 @@ class ParserEngine:
                 continue
             changed.add(rel_path)
 
-        deleted = [p for p in existing_fingerprints if p not in current_rel_paths]
+        deleted = [p for p in stored_fingerprints if p not in current_rel_paths]
 
         # Removing a file also removes edges that other files point into it. Callers that did
         # not change would lose those edges, so re-parse every file that depended on a
@@ -99,22 +105,39 @@ class ParserEngine:
 
         all_nodes: List[Node] = []
         all_edges: List[Edge] = []
+        fingerprints = {}
         for rel_path, content_hash, mtime, (nodes, edges) in staged:
-            store.remove_file(rel_path)
             all_nodes.extend(nodes)
             all_edges.extend(edges)
-            store.set_fingerprint(rel_path, content_hash, mtime)
+            fingerprints[rel_path] = (content_hash, mtime)
 
-        for old_rel_path in deleted:
-            store.remove_file(old_rel_path)
-
-        store.set_metadata("parse_failures", json.dumps(sorted(failures)))
-
-        if all_nodes or all_edges:
-            store.insert_batch(all_nodes, all_edges)
-            self._resolve_cross_file_symbols(store, workspace_root)
+        # One transaction publishes removals, new rows, fingerprints, run metadata and
+        # cross-file resolution together (DEV-066), so readers never see a half-built graph
+        # and an error leaves the previous complete snapshot untouched.
+        from agtoosa.parser.resolver import SymbolResolver
+        resolver = SymbolResolver(store, workspace_root=workspace_root)
+        store.publish_index_run(
+            replaced_paths=[r[0] for r in staged],
+            deleted_paths=deleted,
+            nodes=all_nodes,
+            edges=all_edges,
+            fingerprints=fingerprints,
+            metadata={"parse_failures": json.dumps(sorted(failures)),
+                      "parser_signature": signature},
+            post_publish=resolver.resolve_all_symbols,
+        )
 
         return store.get_stats()
+
+    PARSER_VERSION = 1
+
+    def parser_signature(self, workspace_root: Path) -> str:
+        """Hash of the parser set, its version and the path-alias configuration."""
+        import hashlib
+        from agtoosa.parser.resolver import load_path_aliases
+        parts = [str(self.PARSER_VERSION)] + sorted(type(p).__name__ for p in self.parsers)
+        parts.append(json.dumps(load_path_aliases(workspace_root), sort_keys=True))
+        return hashlib.sha256("|".join(parts).encode()).hexdigest()[:16]
 
     @staticmethod
     def _load_failures(store: GraphStore) -> set:

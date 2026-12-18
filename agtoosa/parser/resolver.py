@@ -5,6 +5,7 @@ scoped resolution, preserving unbound reference facts, and refusing to guess tar
 when queries or references are ambiguous.
 """
 
+import contextlib
 import re
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -234,14 +235,16 @@ class SymbolResolver:
                 return f"{target.rstrip('/')}/{remainder}" if remainder else target
         return import_name
 
-    def resolve_all_symbols(self) -> Dict[str, int]:
+    def resolve_all_symbols(self, conn=None) -> Dict[str, int]:
         """Execute scoped cross-file symbol resolution against the SQLite graph store.
 
         Returns counts: {'resolved': N, 'ambiguous': N, 'unresolved': N}
         """
         stats = {"resolved": 0, "ambiguous": 0, "unresolved": 0}
 
-        with self.store._get_connection() as conn:
+        # A caller publishing an index run passes its open connection so resolution joins
+        # that transaction (DEV-066); otherwise open and commit our own.
+        with (contextlib.nullcontext(conn) if conn is not None else self.store._get_connection()) as conn:
             # 1. Build multi-candidate symbol map
             symbol_rows = conn.execute(
                 "SELECT id, name, node_type, path FROM nodes WHERE node_type IN ('class', 'function', 'endpoint', 'service');"
