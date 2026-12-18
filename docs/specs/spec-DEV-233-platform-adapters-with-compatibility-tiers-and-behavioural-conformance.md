@@ -11,9 +11,9 @@
 
 ## 1. Problem Statement
 
-Claiming support for a tool is cheap; proving it is not. The legacy repo defined three tiers (install-tested, render-tested, scenario-tested) and fixed proof tasks per platform.
+Claiming support for a tool is cheap; proving it is not. The legacy repo defined three compatibility tiers (`Install-tested`, `Render-tested`, `Scenario-tested`) and fixed proof tasks per platform.
 
-**Source:** AgToosa-legacy adapters for Claude Code, Cursor, Windsurf, Gemini CLI, Copilot, Codex, OpenCode; [docs/AgToosa_Compatibility_Contract.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Compatibility_Contract.md); [docs/AgToosa_Behavioral_Conformance.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Behavioral_Conformance.md).
+**Source:** AgToosa-legacy adapters for Cursor, Claude Code, Codex / OpenCode, GitHub Copilot, VS Code, Windsurf and Gemini; [docs/AgToosa_Compatibility_Contract.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Compatibility_Contract.md); [docs/AgToosa_Behavioral_Conformance.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Behavioral_Conformance.md).
 
 **Already in AgToosa (not to be duplicated):** `agtoosa skill install` covers Claude, Antigravity and Cursor; `agent-init` writes AGENTS.md, CLAUDE.md and rules for Cursor, Windsurf, Copilot.
 
@@ -21,7 +21,7 @@ Claiming support for a tool is cheap; proving it is not. The legacy repo defined
 
 ## 2. Scope
 
-- Adapter generator for every platform in the legacy list plus OpenCode, driven by one source of truth.
+- Adapter generator for every platform in the legacy list, driven by one source of truth.
 - Per-platform tier recorded in a machine-readable matrix; README only claims what the tier proves.
 - Scenario corpus: fixed tasks with expected workflow artifacts, runnable per platform, results stored as evidence.
 
