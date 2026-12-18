@@ -244,6 +244,9 @@ class TestMarkdownDocParserParity(unittest.TestCase):
 
         parser = MarkdownDocParser()
         spec_files = list(specs_dir.glob("*.md"))
+        archive_dir = repo_root / "docs" / "archive" / "specs"
+        if archive_dir.exists():
+            spec_files += list(archive_dir.glob("*.md"))
         self.assertGreaterEqual(len(spec_files), 49)
 
         story_ids = set()
