@@ -4,11 +4,16 @@
 
 | Legacy | Becomes |
 |---|---|
-| `Docs/AgToosa_*Plan*.md` | `docs/Master-Plan.md` |
-| `Docs/AgToosa_*Spec*.md` | `docs/specs/` |
-| other `Docs/AgToosa_*.md` | `docs/legacy/` |
-| `.claude/commands/agtoosa-*.md` | `.claude/commands/legacy-agtoosa/` |
-| (new) | adapter rules block in `CLAUDE.md` / `AGENTS.md` |
+| `Docs/Master-Plan.md` | `docs/Master-Plan.md` |
+| `Docs/archived/spec-DEV-*.md` | `docs/specs/` |
+| `Docs/archived/testplans/AgToosa_TestPlan-*.md` | `docs/specs/testplans/` |
+| `Docs/Context/**` | `docs/context/` |
+| `Docs/agtoosa-*.sh` | `docs/tools/` |
+| other `Docs/AgToosa_*.md` and `Docs/` workflow files (including `Docs/AgToosa_Spec.md`) | `docs/legacy/` |
+| platform `agtoosa-*` command files in `.claude`, `.cursor`, `.gemini`, `.github/prompts`, `.windsurf/workflows`, `.codex` | `<platform>/legacy-agtoosa/` |
+| root `CLAUDE.md` / `AGENTS.md` | user text kept; the AgToosa adapter rules block is appended |
+
+Both `Docs/` and `docs/` source roots are recognised; destinations use the lowercase `docs/` layout. Paths that resolve outside the workspace root are refused.
 
 * Default is a dry run listing every operation. Nothing changes until `--apply`.
 * Every apply is a transaction in `.agtoosa/migrations/<id>/` (`backup/` plus `manifest.json`).
@@ -16,5 +21,4 @@
   It refuses if migrated files were edited since, unless `--force`.
 * `agtoosa migrate list` shows recorded migrations.
 
-**Honest limitation:** the layout above is inferred from the legacy naming convention. The four real legacy projects were not
-available when this was built, so the mapping is verified only against synthetic fixtures. Always read the dry run first.
+Verified against a fixture built from the AgToosa-legacy template layout in `tests/test_platform_tools.py`; the four external legacy projects were not available in this workspace.
