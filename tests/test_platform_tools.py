@@ -50,18 +50,35 @@ def test_committed_matrix_is_current():
     assert {k: v["tier"] for k, v in committed["platforms"].items()} == {k: v["tier"] for k, v in current["platforms"].items()}
 
 
-# ---- legacy migration (DEV-242) ----
+# ---- legacy migration (DEV-242, DEV-266) ----
+PLATFORM_COMMANDS = (
+    (".claude/commands/agtoosa-run.md", ".claude/legacy-agtoosa/commands/agtoosa-run.md"),
+    (".cursor/commands/agtoosa-run.md", ".cursor/legacy-agtoosa/commands/agtoosa-run.md"),
+    (".gemini/commands/agtoosa-run.toml", ".gemini/legacy-agtoosa/commands/agtoosa-run.toml"),
+    (".github/prompts/agtoosa-run.prompt.md", ".github/prompts/legacy-agtoosa/agtoosa-run.prompt.md"),
+    (".windsurf/workflows/agtoosa-run.md", ".windsurf/workflows/legacy-agtoosa/agtoosa-run.md"),
+    (".codex/prompts/agtoosa-run.md", ".codex/legacy-agtoosa/prompts/agtoosa-run.md"),
+)
+
+
 def _tree(root):
     return {str(p.relative_to(root)): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
 
 
 def _legacy(root):
-    (root / "Docs").mkdir()
-    (root / "Docs/AgToosa_Master_Plan.md").write_text("# plan\n| DEV-001 | x |\n")
-    (root / "Docs/AgToosa_Spec_DEV-001.md").write_text("# spec\n")
-    (root / "Docs/AgToosa_notes.md").write_text("notes\n")
-    (root / ".claude/commands").mkdir(parents=True)
-    (root / ".claude/commands/agtoosa-run.md").write_text("run\n")
+    (root / "Docs/archived/testplans").mkdir(parents=True)
+    (root / "Docs/Context").mkdir()
+    (root / "Docs/Master-Plan.md").write_text("# plan\n| DEV-001 | x |\n")
+    (root / "Docs/AgToosa_Spec.md").write_text("workflow\n")
+    (root / "Docs/AgToosa_Agent.md").write_text("agent\n")
+    (root / "Docs/agtoosa-verify.sh").write_text("#!/bin/sh\n")
+    (root / "Docs/archived/spec-DEV-001.md").write_text("# spec\n")
+    (root / "Docs/archived/testplans/AgToosa_TestPlan-DEV-001.md").write_text("# test plan\n")
+    (root / "Docs/Context/product.md").write_text("# product\n")
+    for rel, _ in PLATFORM_COMMANDS:
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("legacy cmd\n")
     (root / "CLAUDE.md").write_text("# mine\nkeep\n")
 
 
@@ -73,6 +90,16 @@ def test_migrate_dry_run_then_apply_then_revert_is_byte_exact(tmp_path):
     res = lm.apply(tmp_path)
     assert res["data_lost"] == []
     assert (tmp_path / "docs/Master-Plan.md").is_file()
+    assert (tmp_path / "docs/specs/spec-DEV-001.md").is_file()
+    assert (tmp_path / "docs/specs/testplans/AgToosa_TestPlan-DEV-001.md").is_file()
+    assert (tmp_path / "docs/legacy/AgToosa_Spec.md").is_file()
+    assert not (tmp_path / "docs/specs/AgToosa_Spec.md").exists()
+    assert (tmp_path / "docs/context/product.md").is_file()
+    assert (tmp_path / "docs/tools/agtoosa-verify.sh").is_file()
+    for rel, legacy_rel in PLATFORM_COMMANDS:
+        legacy_dst = tmp_path / legacy_rel
+        assert legacy_dst.is_file() and legacy_dst.read_text() == "legacy cmd\n"
+        assert (tmp_path / res["backup"] / rel).is_file()
     assert "keep" in (tmp_path / "CLAUDE.md").read_text()
     lm.revert(tmp_path, res["id"])
     assert _tree(tmp_path) == before_files
@@ -82,11 +109,24 @@ def test_migrate_dry_run_then_apply_then_revert_is_byte_exact(tmp_path):
 def test_revert_refuses_when_migrated_files_edited(tmp_path):
     _legacy(tmp_path)
     res = lm.apply(tmp_path)
-    (tmp_path / "docs/Master-Plan.md").write_text("edited after migration\n")
+    (tmp_path / "docs/specs/spec-DEV-001.md").write_text("edited after migration\n")
     with pytest.raises(lm.MigrateError):
         lm.revert(tmp_path, res["id"])
     lm.revert(tmp_path, res["id"], force=True)
-    assert (tmp_path / "Docs/AgToosa_Master_Plan.md").read_text().startswith("# plan")
+    assert (tmp_path / "Docs/archived/spec-DEV-001.md").read_text() == "# spec\n"
+
+
+def test_migrate_refuses_paths_outside_workspace(tmp_path):
+    outside = tmp_path.parent / "outside-agtoosa-migrate.md"
+    outside.write_text("outside\n")
+    root = tmp_path / "project"
+    (root / "Docs").mkdir(parents=True)
+    try:
+        (root / "Docs/AgToosa_Spec.md").symlink_to(outside)
+    except OSError:
+        pytest.skip("symlinks are not available")
+    with pytest.raises(lm.MigrateError, match="outside workspace root"):
+        lm.plan(root)
 
 
 def test_migrate_refuses_non_legacy_tree(tmp_path):
