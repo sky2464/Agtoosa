@@ -26,8 +26,8 @@ Inside the Agtoosa repository the same `/ag` skills serve two kinds of work, and
 - Outside the Agtoosa repository the track is always `product` and the command refuses to set one.
 - `/ag`, `/ag-plan`, `/ag-build` and `/ag-handoff` run `agtoosa track` first and follow the rules it prints.
 
-### Always-internal shortcuts: `/agi`, `/agi-plan`, `/agi-build`, `/agi-ship`
+### Always-internal shortcuts: `/agi-status`, `/agi`, `/agi-plan`, `/agi-build`, `/agi-ship`
 
-The `i` is for internal. These four skills always use the engine track, whatever `agtoosa track` is set to, so you can say `/agi-build` without any setup. Each starts by running `agtoosa track --request engine`; outside the Agtoosa repository that does not report the engine track, and the skill stops and says it is for developing Agtoosa itself. Use `/ag-*` for product specs and `/agi-*` for engine work.
+The `i` is for internal. These five skills always use the engine track, whatever `agtoosa track` is set to, so you can say `/agi-build` without any setup. Each starts by running `agtoosa track --request engine`; outside the Agtoosa repository that does not report the engine track, and the skill stops and says it is for developing Agtoosa itself. `/agi-status` is a read-only report of open EPIC-002 work, measured gaps and the next engine step. Use `/ag-*` for product specs and `/agi-*` for engine work.
 
 Verification: `tests/test_next_router.py`, `tests/test_workflow_skills.py` and `tests/test_spec_authoring.py` cover the `agtoosa next` router and `/ag-*` / `/agi-*` skill naming.
