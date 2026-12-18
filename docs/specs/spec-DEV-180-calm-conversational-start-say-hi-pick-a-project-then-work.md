@@ -30,3 +30,13 @@
 ## 5. Delivered
 
 Docs: docs/workflow-tools.md. Tests: tests/test_flow.py.
+
+## 6. Legacy delta
+
+| Legacy AC | Disposition | Reason |
+|---|---|---|
+| AC-001 | restored | Restored as AC-4 (Must) |
+| AC-002 | restored | Restored as AC-5 (Must) |
+| AC-003 | restored | Restored as AC-6 (Must) |
+| AC-004 | restored | Restored as AC-7 (Should) |
+| AC-005 | restored | Restored as AC-8 (Should) |

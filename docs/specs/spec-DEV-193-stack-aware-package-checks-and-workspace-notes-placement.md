@@ -29,3 +29,11 @@
 ## 5. Delivered
 
 Docs: docs/framework-tools.md. Tests: tests/test_devtools.py.
+
+## 6. Legacy delta
+
+| Legacy AC | Disposition | Reason |
+|---|---|---|
+| AC-001 | restored | Restored as AC-4 (Must) |
+| AC-002 | restored | Restored as AC-5 (Must) |
+| AC-003 | waived | Covered by AC-2; notes location unified on docs/notes |

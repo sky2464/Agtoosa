@@ -30,7 +30,7 @@ The ported specs DEV-180 to DEV-196 say Done, but comparison with the legacy spe
 ## 4. Tasks
 
 - [x] **Task 1.1**: Add a legacy AC extraction fixture for the 17 legacy specs DEV-180 to DEV-196. — _Requirements: AC-6_
-- [ ] **Task 1.2**: Add a `## Legacy delta` section to each ported spec DEV-180 to DEV-196. — _Requirements: AC-1, AC-2_
+- [x] **Task 1.2**: Add a `## Legacy delta` section to each ported spec DEV-180 to DEV-196. — _Requirements: AC-1, AC-2_
 - [ ] **Task 1.3**: Restore the dropped safety and parity criteria in DEV-192, DEV-195 and DEV-190 as new `AC-n` items linked from tasks. — _Requirements: AC-3, AC-4_
 - [ ] **Task 1.4**: Resolve the DEV-193 notes path contradiction and update the spec. — _Requirements: AC-5_
 - [ ] **Task 1.5**: Add a test that checks every legacy criterion has a restored or waived disposition. — _Requirements: AC-6_
@@ -48,3 +48,4 @@ DEV-264 pins the legacy citations used to compare criteria. DEV-267 keeps the sp
 ## Evidence
 
 - 2026-12-18 Task 1.1: `.venv/bin/python -c "import json; from pathlib import Path; d=json.loads(Path(\"tests/fixtures/legacy_acceptance_criteria.json\").read_text()); assert len(d)==17 and sum(len(v) for v in d.values())==63; assert all(set(x)=={\"legacy_ac\",\"text\",\"priority\"} for v in d.values() for x in v)"` passed (exit 0)
+- 2026-12-18 Task 1.2: `.venv/bin/python -c "import json; from pathlib import Path; d=json.loads(Path(\"tests/fixtures/legacy_acceptance_criteria.json\").read_text()); total=0; ok=True for sid, items in d.items(): t=next(Path(\"docs/specs\").glob(\"spec-\"+sid+\"-*.md\")).read_text(); sec=t.split(\"## 6. Legacy delta\",1)[1]; rows=[l for l in sec.splitlines() if l.startswith(\"| AC-\")]; total+=len(rows); ok=ok and all(any(l.startswith(\"| \"+it[\"legacy_ac\"]+\" |\") and ((\"restored\" in l) or (\"waived\" in l)) for l in rows) for it in items) assert ok and total==63"` passed (exit 0)
