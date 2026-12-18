@@ -25,13 +25,13 @@ Evaluated across architectural impact, AI agent context amplification, enterpris
 | Rank | Cycle ID | Title | Rating | Milestone | Status | Strategic Value & Architectural Impact |
 |:---:|---|---|:---:|---|:---:|---|
 | 🥇 | **DEV-025** | Framework Dependency Injection & Dynamic Routes | **96 / 100** | Milestone 10 (v0.4.2) | ✅ Done | **Highest Architectural Leverage**: Transforms Agtoosa from a syntax AST parser into a true runtime architecture graph by extracting FastAPI/Flask/NestJS/Express DI containers, decorators (`@app.get`), and ORM schema bindings (SQLAlchemy, Prisma). AI agents gain real execution context. |
-| 🥈 | **DEV-033** | Multimodal Ingestion & Visual-to-Code Drift Verification | **95 / 100** | Milestone 14 (v0.7.0) | ✅ Done | **Supersedes Graphify Ingestion**: Ingests PDFs, research papers, whiteboard sketches, architecture diagrams, and web URLs. Cross-references visual diagrams against SQLite AST symbols to detect and flag architectural Visual-to-Code drift. |
-| 🥉 | **DEV-034** | Hierarchical Leiden Clustering & Living C4 Autonomous Wiki | **93 / 100** | Milestone 14 (v0.7.0) | ✅ Done | **Supersedes Graphify Wiki**: Modularity community detection partitioned into Domains, Subsystems, and Modules. Generates `.agtoosa/wiki/` with Obsidian `[[wikilinks]]`, dynamic C4 diagrams, and Robert C. Martin package coupling metrics ($C_a, C_e, I, A, D$). |
+| 🥈 | **DEV-033** | Multimodal Ingestion & Visual-to-Code Drift Verification | **95 / 100** | Milestone 14 (v0.7.0) | ✅ Done | **Supersedes the reference tool Ingestion**: Ingests PDFs, research papers, whiteboard sketches, architecture diagrams, and web URLs. Cross-references visual diagrams against SQLite AST symbols to detect and flag architectural Visual-to-Code drift. |
+| 🥉 | **DEV-034** | Hierarchical Leiden Clustering & Living C4 Autonomous Wiki | **93 / 100** | Milestone 14 (v0.7.0) | ✅ Done | **Supersedes the reference tool Wiki**: Modularity community detection partitioned into Domains, Subsystems, and Modules. Generates `.agtoosa/wiki/` with Obsidian `[[wikilinks]]`, dynamic C4 diagrams, and Robert C. Martin package coupling metrics ($C_a, C_e, I, A, D$). |
 | 4th | **DEV-037** | Universal Slash Command Skill & Topology-Budgeted Traversal | **92 / 100** | Milestone 14 (v0.7.0) | ✅ Done | **Universal AI Copilot Parity**: Ships drop-in `/agtoosa` skills for Claude Code, Cursor, Gemini CLI, Windsurf, and Antigravity. Features PageRank-weighted AST skeleton pruning under strict token budgets (`--budget 1500`). |
 | 5th | **DEV-029** | PR Blast Radius & Breaking Schema Review Bot | **91 / 100** | Milestone 12 (v0.6.0) | ✅ Done | **Automated PR Governance**: Calculates multi-dimensional blast radius directly from git diffs and posts sticky Markdown review comments with production telemetry risk tiers. |
-| 6th | **DEV-035** | Zero-Trust Hallucination Guard & Subagent Extraction | **90 / 100** | Milestone 14 (v0.7.0) | ✅ Done | **Supersedes Graphify Extraction**: Parallel subagent extraction for non-code assets with tri-state confidence (`EXTRACTED`, `INFERRED`, `AMBIGUOUS`) backed by bidirectional AST grounding to catch and prevent LLM hallucinated symbols. |
+| 6th | **DEV-035** | Zero-Trust Hallucination Guard & Subagent Extraction | **90 / 100** | Milestone 14 (v0.7.0) | ✅ Done | **Supersedes the reference tool Extraction**: Parallel subagent extraction for non-code assets with tri-state confidence (`EXTRACTED`, `INFERRED`, `AMBIGUOUS`) backed by bidirectional AST grounding to catch and prevent LLM hallucinated symbols. |
 | 7th | **DEV-027** | VS Code & Cursor In-Editor Gutter Lens & Marketplace | **89 / 100** | Milestone 11 (v0.5.0) | ✅ Done | **Maximum Developer Adoption**: Brings real-time CodeLens blast radius, caller count, and 1-click Studio refactor actions ("✂️ Prune", "🔄 Decouple") directly into IDE editor gutters. Published to VS Code Marketplace & Open VSX. |
-| 8th | **DEV-036** | Socratic Architecture Audit & 1-Click Refactor Plans | **88 / 100** | Milestone 14 (v0.7.0) | ✅ Done | **Supersedes Graphify Graph Report**: Generates `GRAPH_REPORT.md` with God nodes, betweenness centrality, and surprising cross-modality links, attaching executable 1-click refactoring blueprints from `CycleDecouplerEngine`. |
+| 8th | **DEV-036** | Socratic Architecture Audit & 1-Click Refactor Plans | **88 / 100** | Milestone 14 (v0.7.0) | ✅ Done | **Supersedes the reference tool Graph Report**: Generates `GRAPH_REPORT.md` with God nodes, betweenness centrality, and surprising cross-modality links, attaching executable 1-click refactoring blueprints from `CycleDecouplerEngine`. |
 | 9th | **DEV-030** | Distributed OpenTelemetry Trace Ingestion & Topology | **87 / 100** | Milestone 12 (v0.6.0) | ✅ Done | **Distributed System Visibility**: Ingests OTLP, Jaeger, and Zipkin traces to map runtime RPC/HTTP/gRPC service topologies and stitches them directly to static AST endpoints. |
 | 10th | **DEV-026** | Async Message Queue & Event Bus Lineage | **85 / 100** | Milestone 10 (v0.4.2) | ✅ Done | **Event-Driven Topology**: Maps asynchronous message lineages across Kafka, RabbitMQ, Redis Pub/Sub, and Celery task queues. |
 
@@ -407,17 +407,17 @@ flowchart LR
 
 ## Milestone 14: Multimodal Ingestion, Living C4 Architecture Wiki & Verified Knowledge Intelligence (v0.7.0 & v0.8.0)
 
-> **Strategic Objective**: Absorb and fundamentally supersede the open-source capabilities of [Graphify](https://github.com/Graphify-Labs/graphify). While Graphify operates as a passive, unverified reader that offloads unsanitized LLM hallucinations into static files, Agtoosa2 delivers an enterprise-grade, mathematically verified, bidirectional knowledge OS connecting unstructured artifacts directly to concrete AST and runtime models.
+> **Strategic Objective**: Absorb and fundamentally supersede the open-source capabilities of [the reference tool](https://github.com/the reference tool-Labs/reftool). While the reference tool operates as a passive, unverified reader that offloads unsanitized LLM hallucinations into static files, Agtoosa2 delivers an enterprise-grade, mathematically verified, bidirectional knowledge OS connecting unstructured artifacts directly to concrete AST and runtime models.
 
-### Comprehensive Competitive Research: Graphify vs. Agtoosa2
+### Comprehensive Competitive Research: the reference tool vs. Agtoosa2
 
-| Capability / Dimension | Graphify Reference Baseline | Agtoosa2 Next Frontier (Milestone 14) |
+| Capability / Dimension | the reference tool Reference Baseline | Agtoosa2 Next Frontier (Milestone 14) |
 |---|---|---|
 | **Input Modalities** | Local files, PDFs, images via raw prompt | **Multi-format Ingester (`agtoosa ingest / add`)**: Native PDF papers, specs, Markdown/Notion workspaces, web URLs (arXiv, RFCs, GitHub issues) |
 | **Diagrams & Visuals** | LLM describes image text/OCR | **Visual Architecture Parser & Drift Verification**: Extracts components from Mermaid, PlantUML, Excalidraw, PNG/SVG diagrams, and whiteboard photos; binds visual boxes and arrows to concrete SQLite AST symbols |
 | **Visual-to-Code Alignment** | ❌ Blind (no code verification) | **Visual-to-Code Drift Engine**: Mathematically checks if diagram connections match AST callgraphs and flags architectural drift |
 | **Community Clustering** | Basic flat Louvain clustering | **Hierarchical Leiden Community Engine**: Multi-tier partitioning (Domains $\to$ Subsystems $\to$ Modules $\to$ Components) |
-| **Architecture Wiki** | Flat markdown files (`graphify-out/wiki/`) | **Living C4 Architecture Wiki (`agtoosa wiki build`)**: Obsidian `[[wikilinks]]`, dynamic C4 container/component diagrams, and Robert C. Martin package metrics ($C_a, C_e, I, A, D$) hosted natively in Studio Web |
+| **Architecture Wiki** | Flat markdown files (`reftool-out/wiki/`) | **Living C4 Architecture Wiki (`agtoosa wiki build`)**: Obsidian `[[wikilinks]]`, dynamic C4 container/component diagrams, and Robert C. Martin package metrics ($C_a, C_e, I, A, D$) hosted natively in Studio Web |
 | **Audit & Reporting** | Static text `GRAPH_REPORT.md` | **Actionable Socratic Audit (`agtoosa audit`)**: Computes God nodes and surprising cross-modality links, attaching executable 1-click refactoring blueprints (`CycleDecouplerEngine`) |
 | **Semantic Extraction Safety**| Blind trust of LLM subagent output | **Zero-Trust Hallucination Guard**: Validates agent extracted symbols against SQLite AST index; flags non-existent references as `HALLUCINATED_UNVERIFIED` |
 | **Query & Token Budgeting** | Naive BFS/DFS string truncation | **Topology-Weighted AST Skeleton Pruning**: PageRank-guided context compilation fitting valid syntax skeletons into strict token limits (`--budget 1500`) |
@@ -521,14 +521,14 @@ flowchart LR
 ## Foundation Gate: EPIC-001 — Trusted Knowledge Intelligence (DEV-040–049)
 
 > **Full epic:** [EPIC-001 — Trusted Knowledge Intelligence](specs/epic-001-trusted-knowledge-intelligence.md).
-> **Research:** [Graphify parity and graph trust](research/2026-09-13-graphify-parity-and-trust.md) (R-01–14).
+> **Research:** [the reference tool parity and graph trust](research/2026-09-13-reftool-parity-and-trust.md) (R-01–14).
 
 Milestone 14 expands what the graph *contains*. EPIC-001 establishes that what the graph contains is *true*, and it gates Milestone 14 rather than following it. The ordering is deliberate: a richer graph amplifies incorrect relationships as readily as correct ones, so accuracy precedes breadth across all currently supported languages.
 
 Two corrections this epic applies to the roadmap above, recorded so they are not silently reintroduced:
 
-- Earlier Master Plan text described Graphify as single-host, Louvain-only, and blindly trusting of semantic output. The pinned reference does not support those characterisations, and the "supersedes Graphify" framing in Milestone 14 should be read as a design intent, not a measured result.
-- Graphify's published benchmark figures are conversational-memory scores. They do not establish multilingual static-analysis correctness and must not be transferred into Agtoosa2 performance claims. DEV-046 defines the evaluation that would actually support a comparison.
+- Earlier Master Plan text described the reference tool as single-host, Louvain-only, and blindly trusting of semantic output. The pinned reference does not support those characterisations, and the "supersedes the reference tool" framing in Milestone 14 should be read as a design intent, not a measured result.
+- the reference tool's published benchmark figures are conversational-memory scores. They do not establish multilingual static-analysis correctness and must not be transferred into Agtoosa2 performance claims. DEV-046 defines the evaluation that would actually support a comparison.
 
 | Story | Title | Addresses | Depends on | Status |
 |---|---|---|---|:---:|

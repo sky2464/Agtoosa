@@ -1,32 +1,32 @@
-# Research: Graphify parity and Agtoosa2 graph trust
+# Research: the reference tool parity and Agtoosa2 graph trust
 
 **Research date:** 2026-09-13.  
 **Agtoosa2 baseline:** `8fd913a009db1209b84498aef72bc3fea75b4b76` (`origin/main`, fetched and pulled before this documentation update).  
-**Graphify reference:** `v8` resolved through `git ls-remote` to `fe66389083369c3159aa391117185c8f58b4d07c`.  
+**the reference tool reference:** `v8` resolved through `git ls-remote` to `fe66389083369c3159aa391117185c8f58b4d07c`.  
 **Related epic:** [EPIC-001 — Trusted Knowledge Intelligence](../specs/epic-001-trusted-knowledge-intelligence.md).
 
 ## 1. Conclusion and research boundaries
 
 Agtoosa2 should establish trustworthy extraction, resolution, updates, and verification before expanding the graph's inputs or automation. A richer graph amplifies incorrect relationships as well as correct ones. The first release therefore covers every currently supported language and schema family, not only Python and JavaScript.
 
-This report combines source inspection of Agtoosa2, public Graphify documentation, and test results obtained earlier in the same review session. It is not a runtime evaluation of Graphify, an exhaustive security audit, or proof that either product is superior. Feature documentation and passing unit tests are different kinds of evidence.
+This report combines source inspection of Agtoosa2, public the reference tool documentation, and test results obtained earlier in the same review session. It is not a runtime evaluation of the reference tool, an exhaustive security audit, or proof that either product is superior. Feature documentation and passing unit tests are different kinds of evidence.
 
 User decisions recorded during planning:
 
 - Accuracy precedes breadth; all current languages belong in the first accuracy milestone.
 - Code indexing stays offline. Semantic understanding uses the active assistant or explicitly configured local/cloud providers; cloud access is optional.
-- Agtoosa2 owns the implementation; established libraries are primitives, and Graphify is a capability reference.
+- Agtoosa2 owns the implementation; established libraries are primitives, and the reference tool is a capability reference.
 - The latest instruction requests a future-development epic and research documentation. All implementation tasks below remain planned.
 
-## 2. Graphify reference and corrections
+## 2. the reference tool reference and corrections
 
-The pinned [README](https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/README.md) documents local grammar-based code extraction, broad language support, document/media ingestion, provenance, query/path/explain, Leiden communities, reports/wiki/exports, incremental hooks, MCP, and multiple assistant integrations, including Codex. These are advertised capabilities, not independently measured results.
+The pinned [README](https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/README.md) documents local grammar-based code extraction, broad language support, document/media ingestion, provenance, query/path/explain, Leiden communities, reports/wiki/exports, incremental hooks, MCP, and multiple assistant integrations, including Codex. These are advertised capabilities, not independently measured results.
 
-The [architecture documentation inspected on v8](https://github.com/Graphify-Labs/graphify/blob/v8/ARCHITECTURE.md) describes extraction validation, uncertainty labels, URL/path safety checks, a modular pipeline, watch helpers, and graph serving. The page was inspected as a branch view; preserve an immutable copy/hash alongside the actual benchmark run before treating it as a reproducibility artifact.
+The [architecture documentation inspected on v8](https://github.com/the reference tool-Labs/reftool/blob/v8/ARCHITECTURE.md) describes extraction validation, uncertainty labels, URL/path safety checks, a modular pipeline, watch helpers, and graph serving. The page was inspected as a branch view; preserve an immutable copy/hash alongside the actual benchmark run before treating it as a reproducibility artifact.
 
-Consequently, earlier Master Plan descriptions of Graphify as single-host, Louvain-only, or blindly accepting every semantic output were unsupported. Agtoosa2's proposed benefits must be evaluated against the real reference. Absence of a feature from inspected documentation is not proof that it does not exist.
+Consequently, earlier Master Plan descriptions of the reference tool as single-host, Louvain-only, or blindly accepting every semantic output were unsupported. Agtoosa2's proposed benefits must be evaluated against the real reference. Absence of a feature from inspected documentation is not proof that it does not exist.
 
-The publisher's [benchmark report](https://github.com/Graphify-Labs/graphify/blob/v8/BENCHMARKS.md), marked updated 2026-07-05, reports memory and code-intelligence evaluations. Its conversational-memory scores do not establish multilingual static-analysis correctness. Its code example uses a small question set; results have not been independently reproduced here. Do not transfer these numbers into Agtoosa2 performance claims.
+The publisher's [benchmark report](https://github.com/the reference tool-Labs/reftool/blob/v8/BENCHMARKS.md), marked updated 2026-07-05, reports memory and code-intelligence evaluations. Its conversational-memory scores do not establish multilingual static-analysis correctness. Its code example uses a small question set; results have not been independently reproduced here. Do not transfer these numbers into Agtoosa2 performance claims.
 
 ## 3. Agtoosa2 findings and implementation consequences
 
@@ -79,11 +79,11 @@ Earlier in this review, against code at `d2d4cdb`:
 5 passed after allowing localhost socket access
 ```
 
-Thus all 205 existing tests passed across two runs, not one unrestricted full-suite run. The subsequent upstream commit `8fd913a` changes planning documents. This documentation update does not rerun runtime tests or establish new acceptance evidence. Existing tests do not establish relationship precision, clean/incremental equivalence under all edits, a safe repair pipeline, or a Graphify comparison.
+Thus all 205 existing tests passed across two runs, not one unrestricted full-suite run. The subsequent upstream commit `8fd913a` changes planning documents. This documentation update does not rerun runtime tests or establish new acceptance evidence. Existing tests do not establish relationship precision, clean/incremental equivalence under all edits, a safe repair pipeline, or a reference tool comparison.
 
 ## 6. Evaluation design for DEV-046
 
-1. Freeze both implementations, parser/provider versions, dependency lock data, OS/CPU/RAM, datasets, ignore rules, graph options, random seeds, and budgets in a run manifest. Use the Graphify commit above for the first comparison; changing it creates a new baseline.
+1. Freeze both implementations, parser/provider versions, dependency lock data, OS/CPU/RAM, datasets, ignore rules, graph options, random seeds, and budgets in a run manifest. Use the reference tool commit above for the first comparison; changing it creates a new baseline.
 2. Build independently labelled fixtures for every family in section 4. Include equal names in different scopes, aliases, external dependencies, cycles, overloads, malformed files, and unsupported dynamic behavior. Keep development fixtures separate from a held-out evaluation split; do not tune on held-out results.
 3. Label nodes, directed typed relationships, source spans, and cases where abstention is correct. Measure edge precision/recall per language and relationship type, false concrete resolutions on ambiguous inputs, and citation correctness. Report denominators, unsupported cases, and macro-averages so a large Python set cannot hide weak languages.
 4. Exercise add/edit/delete/rename/branch-switch/parser-upgrade sequences. Compare normalized snapshots from incremental and fresh indexing, excluding only timestamps and publication IDs. Inject failure before publication and concurrent source edits; retained old snapshots must remain identifiable as stale.

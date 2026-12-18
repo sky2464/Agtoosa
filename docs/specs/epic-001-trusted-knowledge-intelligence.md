@@ -3,13 +3,13 @@
 **Status:** DEV-040–049 implementation recorded; full acceptance revalidation pending [EPIC-002](epic-002-measured-parity-and-knowledge-coverage.md). The historical smoke evaluation does not establish all-language 100% relationship precision.
 **Decision record:** User approved the direction and selected accuracy before breadth, all current languages, and local-first/optional-cloud AI. On 2026-09-13 the user requested that this be recorded in the latest Master Plan as a future epic before implementation.  
 **Planning baseline:** `8fd913a009db1209b84498aef72bc3fea75b4b76`.  
-**Research:** [Graphify parity and graph trust](../research/2026-09-13-graphify-parity-and-trust.md).  
+**Research:** [the reference tool parity and graph trust](../research/2026-09-13-reftool-parity-and-trust.md).  
 **Parent roadmap:** [Master Plan](../Master-Plan.md).  
 **New child stories:** DEV-040–049. Existing DEV-033–039 retain their identifiers. Numeric IDs are identifiers, not execution order.
 
 **Revalidation 2026-09-30:** [Research R-15–19](../research/2026-09-30-parity-revalidation.md) reproduces incomplete precision accounting and failed-extraction publication, and observes limited grammar/content coverage. Existing completion checkboxes below are historical implementation records. DEV-064–069 close the remaining acceptance gaps without recreating or renumbering the original stories.
 
-**Amendment 2026-09-14:** DEV-047–049 were added from a second parity audit against the same Graphify reference, recording findings R-12–14. That audit independently reproduced R-01 and raised no correction to R-01–11. Two candidate cycles it proposed were dropped as duplicates before filing: a tree-sitter parser backend (already DEV-040) and a retrieval-quality benchmark harness (already DEV-045/046). A third proposal — a numeric `confidence` column on every edge — was rejected as contradicting DEV-043's contract semantics, which require classified evidence and separately classified resolution status rather than an unexplained scalar.
+**Amendment 2026-09-14:** DEV-047–049 were added from a second parity audit against the same reference tool reference, recording findings R-12–14. That audit independently reproduced R-01 and raised no correction to R-01–11. Two candidate cycles it proposed were dropped as duplicates before filing: a tree-sitter parser backend (already DEV-040) and a retrieval-quality benchmark harness (already DEV-045/046). A third proposal — a numeric `confidence` column on every edge — was rejected as contradicting DEV-043's contract semantics, which require classified evidence and separately classified resolution status rather than an unexplained scalar.
 
 ## 1. Goal contract
 
@@ -24,7 +24,7 @@ The release includes Python, JS/TS and existing module/JSX/TSX variants, Shell/B
 - Python 3.11+, SQLite/FTS5, dependency-free core, optional integrations, existing CLI/MCP/Studio/editor surfaces.
 - Retain Python `ast`; introduce optional grammar-backed adapters and first-party language-specific resolution. Validate grammar availability/version compatibility before advertising support. A missing grammar leaves the core usable with explicit limited coverage.
 - Code extraction stays offline. Later semantic enrichment uses the active assistant or explicit provider configuration; no automatic cloud fallback. Indexed documents and model output are data, never instructions or approval evidence.
-- Keep Graphify outside the production dependency graph. Compare it in an isolated evaluation environment using pinned inputs and budgets.
+- Keep the reference tool outside the production dependency graph. Compare it in an isolated evaluation environment using pinned inputs and budgets.
 - Preserve workspace boundaries, ignores, secret redaction, and user-owned configuration. Generated graph state remains local and rebuildable; manually recorded lifecycle/evidence state must survive.
 - Evolve the existing engine; do not create a replacement app or move it into the legacy generator's template directory.
 
@@ -129,7 +129,7 @@ Each child receives a canonical `spec-DEV-<id>-*.md` before code work, using the
 
 - [x] Implement the evaluation protocol in the linked research report: independent labels, separate development/held-out splits, all current families, pinned source manifests, matched budgets and raw samples.
 - [x] Measure edge precision/recall, ambiguity handling, retrieval/answer/citation quality, context size, cold/warm/index-update/query latency and peak memory.
-- [x] Record reproducible Graphify comparisons in an isolated environment; never depend on Graphify in the shipped engine or copy its extraction implementation.
+- [x] Record reproducible the reference tool comparisons in an isolated environment; never depend on the reference tool in the shipped engine or copy its extraction implementation.
 - [x] Publish capabilities with implemented/limited/planned/verified states and links to real acceptance evidence; correct package/roadmap version mismatches without declaring an unverified release.
 - [x] Run complete core and optional-parser suites, migration tests, cross-surface contracts, relevant architecture CI checks, and clean install/package checks. Capture Studio/extension evidence for changed UI states.
 - [x] Open the next milestone only when the correctness gate passes; explicitly report unsupported scope and regressions rather than using average scores to hide them.

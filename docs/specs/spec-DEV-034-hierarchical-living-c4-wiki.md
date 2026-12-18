@@ -12,7 +12,7 @@
 ## 1. Requirements & Goal Contract
 
 ### Goal Contract
-DEV-034 synthesizes a living, cross-linked, browsable codebase architecture wiki powered by first-party modularity community detection and Robert C. Martin package metrics. While tools like Graphify generate flat, disconnected markdown summaries, DEV-034 builds an interconnected knowledge wiki in `.agtoosa/wiki/` with Obsidian `[[wikilinks]]`, auto-generated dynamic C4 container/component diagrams for each detected subsystem, and mathematical package architecture metrics ($C_a, C_e, I, A, D$).
+DEV-034 synthesizes a living, cross-linked, browsable codebase architecture wiki powered by first-party modularity community detection and Robert C. Martin package metrics. While tools like the reference tool generate flat, disconnected markdown summaries, DEV-034 builds an interconnected knowledge wiki in `.agtoosa/wiki/` with Obsidian `[[wikilinks]]`, auto-generated dynamic C4 container/component diagrams for each detected subsystem, and mathematical package architecture metrics ($C_a, C_e, I, A, D$).
 
 ### User Stories
 - **US-1**: As a software architect, I want to run `agtoosa wiki build` to generate an interconnected wiki for my repository with Obsidian-compatible `[[wikilinks]]` and embedded Mermaid C4 architecture diagrams.

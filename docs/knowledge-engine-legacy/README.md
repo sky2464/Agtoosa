@@ -7,7 +7,7 @@
 
 ## Outcome and confirmed direction
 
-Build an AgToosa-owned knowledge engine that maps implementation, documents and delivery decisions into a persistent, queryable graph. Existing workflows consult it automatically; developers can invoke `/agtoosa-graph` directly. AgToosa implements extraction rules, graph semantics, entity resolution, incremental updates and user experience. Established parsing/graph primitives are dependencies; Graphify is a capability reference, never an engine dependency or copied implementation.
+Build an AgToosa-owned knowledge engine that maps implementation, documents and delivery decisions into a persistent, queryable graph. Existing workflows consult it automatically; developers can invoke `/agtoosa-graph` directly. AgToosa implements extraction rules, graph semantics, entity resolution, incremental updates and user experience. Established parsing/graph primitives are dependencies; the reference tool is a capability reference, never an engine dependency or copied implementation.
 
 The user supplied the nine-stage roadmap, selected the knowledge-engine track over the saved DEV-152 route, and selected **automatic setup during /agtoosa-init**. This overrides the proposed explicit-setup default. Manual `/agtoosa-graph setup` remains available for retry, repair and offline preparation.
 

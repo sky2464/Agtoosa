@@ -4,13 +4,13 @@
 **Initial upstream:** `c53f3df`; `git fetch origin` and `git pull --ff-only origin main` reported the checkout up to date. HEAD advanced concurrently to `b8dd70dd4b5cdb2da2722322d2ff358f5150a999` (README documentation change).  
 **Inspected state:** Working tree, including pre-existing Studio/feature-lens changes. Runtime probes used temporary workspaces and databases; no application source was changed by this review.  
 **Follow-up:** [EPIC-002 — Measured Parity and Complete Knowledge Coverage](../specs/epic-002-measured-parity-and-knowledge-coverage.md).  
-**Earlier research:** [2026-09-13 baseline](2026-09-13-graphify-parity-and-trust.md).
+**Earlier research:** [2026-09-13 baseline](2026-09-13-reftool-parity-and-trust.md).
 
 ## 1. Why revalidate
 
-EPIC-001 and DEV-033–049 now have implementation records and child specifications. The next work should close observable acceptance gaps instead of recreating those records. Completed development cycles and test-file existence do not establish all-language accuracy, full content coverage, or a paired Graphify comparison.
+EPIC-001 and DEV-033–049 now have implementation records and child specifications. The next work should close observable acceptance gaps instead of recreating those records. Completed development cycles and test-file existence do not establish all-language accuracy, full content coverage, or a paired reference tool comparison.
 
-The live [Graphify README](https://github.com/Graphify-Labs/graphify#what-it-does), inspected on this date, still describes grammar-based multilingual code extraction, document/media inputs, provenance, communities, query tools, exports, hooks, MCP, and several agent integrations. `git ls-remote` resolved `v8` to `1cd9a36c0c57a661d2d2234bc3207e887e1ba104`; use that immutable commit for the new evaluation cohort. The original `fe66389` cohort remains historical. Documentation is capability evidence; no Graphify execution or paired performance comparison was performed during this update.
+The live [the reference tool README](https://github.com/the reference tool-Labs/reftool#what-it-does), inspected on this date, still describes grammar-based multilingual code extraction, document/media inputs, provenance, communities, query tools, exports, hooks, MCP, and several agent integrations. `git ls-remote` resolved `v8` to `1cd9a36c0c57a661d2d2234bc3207e887e1ba104`; use that immutable commit for the new evaluation cohort. The original `fe66389` cohort remains historical. Documentation is capability evidence; no the reference tool execution or paired performance comparison was performed during this update.
 
 ## 2. Findings and scope
 

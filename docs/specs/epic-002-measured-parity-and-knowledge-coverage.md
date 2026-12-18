@@ -11,7 +11,7 @@
 
 Developers and coding assistants should receive accurate relationships and cited answers across their code and project knowledge, with visible uncertainty and measurable comparison evidence. Close the original foundation's remaining acceptance gaps before broadening ingestion or increasing automation.
 
-The user selected accuracy before breadth, all current languages, local-first with optional cloud AI, and first-party ownership. This epic records future development under the user's request to extend the latest Master Plan with detailed research. It does not authorize a new app, a production Graphify dependency, or a bypass of lifecycle gates.
+The user selected accuracy before breadth, all current languages, local-first with optional cloud AI, and first-party ownership. This epic records future development under the user's request to extend the latest Master Plan with detailed research. It does not authorize a new app, a production the reference tool dependency, or a bypass of lifecycle gates.
 
 Current languages: Python; JS/TS and existing module/JSX/TSX variants; Shell/Bash/Zsh; Go; Rust; Java/Kotlin; C/C++; C#; SQL; Dockerfile; Prisma. Every family needs declared dialect/construct coverage and tests. Unsupported dynamic behavior stays unknown; syntax grammars cannot prove arbitrary runtime dispatch.
 
@@ -103,7 +103,7 @@ Preserve the CLI, MCP, Studio and extension surfaces. Keep the dependency-free c
 
 **Research:** R-19. **Dependencies:** DEV-064–068.
 
-- [ ] Freeze Agtoosa2 and Graphify commits, install profiles, corpus hashes, ignore rules, model/provider configuration, hardware and budgets. Use Graphify `1cd9a36c0c57a661d2d2234bc3207e887e1ba104` for this cohort.
+- [ ] Freeze Agtoosa2 and the reference tool commits, install profiles, corpus hashes, ignore rules, model/provider configuration, hardware and budgets. Use the reference tool `1cd9a36c0c57a661d2d2234bc3207e887e1ba104` for this cohort.
 - [ ] Run paired node/edge/retrieval/answer/citation evaluations, then cold/warm index, update/query latency, memory, context-token and cost measurements. Publish raw samples and workload-specific limits.
 - [ ] Check stale-patch refusal, reindex-after-repair, required project checks, rollback reconciliation and non-synthetic benchmark evidence against the new foundation. File regressions in existing owning stories before release acceptance.
 - [x] Maintain a capability ledger with implementation-present, limited, planned and acceptance-verified states. Every parity/superiority claim links to the exact run and scoped metric. *`agtoosa ledger`; paired comparison runs are pending.*

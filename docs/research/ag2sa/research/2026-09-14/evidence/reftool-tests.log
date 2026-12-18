@@ -20,31 +20,31 @@ E     Use -v to get more diff
 ______ test_extract_no_cluster_incremental_noop_preserves_existing_graph _______
 tests/test_incremental.py:86: in test_extract_no_cluster_incremental_noop_preserves_existing_graph
     assert first.returncode == 0, first.stderr
-E   AssertionError: /Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python: No module named graphify
+E   AssertionError: /Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/reftool-venv/bin/python: No module named reftool
 E     
 E   assert 1 == 0
-E    +  where 1 = CompletedProcess(args=['/Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python', ...sers/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python: No module named graphify\n').returncode
+E    +  where 1 = CompletedProcess(args=['/Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/reftool-venv/bin/python', ...sers/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/reftool-venv/bin/python: No module named reftool\n').returncode
 __ test_extract_no_cluster_incremental_changed_file_preserves_unchanged_files __
 tests/test_incremental.py:126: in test_extract_no_cluster_incremental_changed_file_preserves_unchanged_files
     assert first.returncode == 0, first.stderr
-E   AssertionError: /Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python: No module named graphify
+E   AssertionError: /Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/reftool-venv/bin/python: No module named reftool
 E     
 E   assert 1 == 0
-E    +  where 1 = CompletedProcess(args=['/Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python', ...sers/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python: No module named graphify\n').returncode
+E    +  where 1 = CompletedProcess(args=['/Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/reftool-venv/bin/python', ...sers/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/reftool-venv/bin/python: No module named reftool\n').returncode
 ______ test_extract_no_cluster_incremental_code_only_preserves_doc_nodes _______
 tests/test_incremental.py:180: in test_extract_no_cluster_incremental_code_only_preserves_doc_nodes
     assert first.returncode == 0, first.stderr
-E   AssertionError: /Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python: No module named graphify
+E   AssertionError: /Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/reftool-venv/bin/python: No module named reftool
 E     
 E   assert 1 == 0
-E    +  where 1 = CompletedProcess(args=['/Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python', ...sers/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python: No module named graphify\n').returncode
+E    +  where 1 = CompletedProcess(args=['/Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/reftool-venv/bin/python', ...sers/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/reftool-venv/bin/python: No module named reftool\n').returncode
 __________________ test_update_prunes_a_removed_imports_edge ___________________
 tests/test_incremental.py:323: in test_update_prunes_a_removed_imports_edge
     assert r1.returncode == 0, r1.stderr
-E   AssertionError: /Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python: No module named graphify
+E   AssertionError: /Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/reftool-venv/bin/python: No module named reftool
 E     
 E   assert 1 == 0
-E    +  where 1 = CompletedProcess(args=['/Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python', ...sers/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv/bin/python: No module named graphify\n').returncode
+E    +  where 1 = CompletedProcess(args=['/Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/reftool-venv/bin/python', ...sers/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/reftool-venv/bin/python: No module named reftool\n').returncode
 =========================== short test summary info ============================
 FAILED tests/test_cache.py::test_warm_cache_from_another_root_does_not_leak_that_root
 FAILED tests/test_incremental.py::test_extract_no_cluster_incremental_noop_preserves_existing_graph

@@ -78,7 +78,7 @@ def build_ledger(capabilities: list[dict], evaluation: dict | None, runs: list[d
         "state": "pending" if not recorded else "recorded",
         "runs": recorded,
         "rejected_runs": rejected,
-        "note": "No paired Graphify comparison run is recorded; no parity or superiority claim is supported."
+        "note": "No paired comparison run is recorded; no parity or superiority claim is supported."
                 if not recorded else "Claims must cite the exact run and scoped metric.",
     }
     unmeasured = [r["capability"] for r in rows if r["kind"] == "language" and r["measured"] is None]

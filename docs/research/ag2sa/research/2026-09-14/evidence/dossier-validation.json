@@ -6,7 +6,7 @@
     "README.md",
     "reviews/agtoosa2.md",
     "reviews/agtoosa.md",
-    "reviews/graphify.md",
+    "reviews/reftool.md",
     "reviews/spec-kit.md"
   ],
   "local_links": 64,
@@ -15,7 +15,7 @@
     "agtoosa2": "clean",
     "agtoosa": "clean",
     "spec-kit": "clean",
-    "graphify": "clean"
+    "reftool": "clean"
   },
   "errors": []
 }

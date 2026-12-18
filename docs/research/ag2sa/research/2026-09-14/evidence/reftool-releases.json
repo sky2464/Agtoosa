@@ -1,9 +1,9 @@
 [
   {
-    "url": "https://api.github.com/repos/Graphify-Labs/graphify/releases/387708180",
-    "assets_url": "https://api.github.com/repos/Graphify-Labs/graphify/releases/387708180/assets",
-    "upload_url": "https://uploads.github.com/repos/Graphify-Labs/graphify/releases/387708180/assets{?name,label}",
-    "html_url": "https://github.com/Graphify-Labs/graphify/releases/tag/v0.9.61",
+    "url": "https://api.github.com/repos/the reference tool-Labs/reftool/releases/387708180",
+    "assets_url": "https://api.github.com/repos/the reference tool-Labs/reftool/releases/387708180/assets",
+    "upload_url": "https://uploads.github.com/repos/the reference tool-Labs/reftool/releases/387708180/assets{?name,label}",
+    "html_url": "https://github.com/the reference tool-Labs/reftool/releases/tag/v0.9.61",
     "id": 387708180,
     "author": {
       "login": "safishamsi",
@@ -38,10 +38,10 @@
     "published_at": "2026-09-12T21:24:20Z",
     "assets": [
       {
-        "url": "https://api.github.com/repos/Graphify-Labs/graphify/releases/assets/559983966",
+        "url": "https://api.github.com/repos/the reference tool-Labs/reftool/releases/assets/559983966",
         "id": 559983966,
         "node_id": "RA_kwDOR4-pD84hYK1e",
-        "name": "graphify-self-graph.tar.gz",
+        "name": "reftool-self-graph.tar.gz",
         "label": "",
         "uploader": {
           "login": "github-actions[bot]",
@@ -71,14 +71,14 @@
         "download_count": 47,
         "created_at": "2026-09-12T21:24:37Z",
         "updated_at": "2026-09-12T21:24:38Z",
-        "browser_download_url": "https://github.com/Graphify-Labs/graphify/releases/download/v0.9.61/graphify-self-graph.tar.gz"
+        "browser_download_url": "https://github.com/the reference tool-Labs/reftool/releases/download/v0.9.61/reftool-self-graph.tar.gz"
       }
     ],
-    "tarball_url": "https://api.github.com/repos/Graphify-Labs/graphify/tarball/v0.9.61",
-    "zipball_url": "https://api.github.com/repos/Graphify-Labs/graphify/zipball/v0.9.61",
-    "body": "- Fix: `graphify.serve` now imports cleanly on Python 3.12 and 3.13. The `chinese` extra pins `jieba-py` from 3.12 onward (0.9.60 mistakenly kept the old `jieba` until 3.14, and its invalid regex escapes are a hard error on 3.12+), and the jieba import now suppresses the tokenizer's `SyntaxWarning` regardless of message or line so it never escalates under `-W error`.\n- Fix: the git hook's rebuild-root guard now rejects a symlink-loop or dangling `.graphify_root` on Python 3.13, whose `Path.resolve()` no longer raises on a loop \u2014 the saved root must resolve to a real directory inside the repo before it is adopted.\n",
+    "tarball_url": "https://api.github.com/repos/the reference tool-Labs/reftool/tarball/v0.9.61",
+    "zipball_url": "https://api.github.com/repos/the reference tool-Labs/reftool/zipball/v0.9.61",
+    "body": "- Fix: `reftool.serve` now imports cleanly on Python 3.12 and 3.13. The `chinese` extra pins `jieba-py` from 3.12 onward (0.9.60 mistakenly kept the old `jieba` until 3.14, and its invalid regex escapes are a hard error on 3.12+), and the jieba import now suppresses the tokenizer's `SyntaxWarning` regardless of message or line so it never escalates under `-W error`.\n- Fix: the git hook's rebuild-root guard now rejects a symlink-loop or dangling `.reftool` on Python 3.13, whose `Path.resolve()` no longer raises on a loop \u2014 the saved root must resolve to a real directory inside the repo before it is adopted.\n",
     "reactions": {
-      "url": "https://api.github.com/repos/Graphify-Labs/graphify/releases/387708180/reactions",
+      "url": "https://api.github.com/repos/the reference tool-Labs/reftool/releases/387708180/reactions",
       "total_count": 2,
       "+1": 2,
       "-1": 0,
@@ -91,10 +91,10 @@
     }
   },
   {
-    "url": "https://api.github.com/repos/Graphify-Labs/graphify/releases/387703062",
-    "assets_url": "https://api.github.com/repos/Graphify-Labs/graphify/releases/387703062/assets",
-    "upload_url": "https://uploads.github.com/repos/Graphify-Labs/graphify/releases/387703062/assets{?name,label}",
-    "html_url": "https://github.com/Graphify-Labs/graphify/releases/tag/v0.9.60",
+    "url": "https://api.github.com/repos/the reference tool-Labs/reftool/releases/387703062",
+    "assets_url": "https://api.github.com/repos/the reference tool-Labs/reftool/releases/387703062/assets",
+    "upload_url": "https://uploads.github.com/repos/the reference tool-Labs/reftool/releases/387703062/assets{?name,label}",
+    "html_url": "https://github.com/the reference tool-Labs/reftool/releases/tag/v0.9.60",
     "id": 387703062,
     "author": {
       "login": "safishamsi",
@@ -129,10 +129,10 @@
     "published_at": "2026-09-12T21:03:26Z",
     "assets": [
       {
-        "url": "https://api.github.com/repos/Graphify-Labs/graphify/releases/assets/559953925",
+        "url": "https://api.github.com/repos/the reference tool-Labs/reftool/releases/assets/559953925",
         "id": 559953925,
         "node_id": "RA_kwDOR4-pD84hYDgF",
-        "name": "graphify-self-graph.tar.gz",
+        "name": "reftool-self-graph.tar.gz",
         "label": "",
         "uploader": {
           "login": "github-actions[bot]",
@@ -162,14 +162,14 @@
         "download_count": 7,
         "created_at": "2026-09-12T21:03:46Z",
         "updated_at": "2026-09-12T21:03:46Z",
-        "browser_download_url": "https://github.com/Graphify-Labs/graphify/releases/download/v0.9.60/graphify-self-graph.tar.gz"
+        "browser_download_url": "https://github.com/the reference tool-Labs/reftool/releases/download/v0.9.60/reftool-self-graph.tar.gz"
       }
     ],
-    "tarball_url": "https://api.github.com/repos/Graphify-Labs/graphify/tarball/v0.9.60",
-    "zipball_url": "https://api.github.com/repos/Graphify-Labs/graphify/zipball/v0.9.60",
-    "body": "- Fix: atomic writes now fall back correctly on Windows `WinError 17` (cannot move to a different drive), not just `PermissionError` \u2014 a shared `os_replace_with_fallback` copies through a temp in the target directory and restores the original if the swap fails, keeping install/export/cache writes crash-safe (#3508, thanks @ayushcodes10).\n- Fix: files that could not be classified into any language or type are now surfaced (a count and top extensions in the console and GRAPH_REPORT) instead of vanishing from a \"successful\" run; noise and ignored paths are unaffected (#3511, thanks @ayushcodes10).\n- Fix: a C or C++ header with no trailing newline no longer trips a tree-sitter syntax error \u2014 a newline is appended before parsing when the source lacks one (#3513, thanks @imanolpg).\n- Fix: Office and Workspace document sidecars converted into `graphify-out/converted/` are no longer dropped when `graphify-out/` is gitignored \u2014 the tool stops ignoring its own output (#3504, thanks @ayushcodes10).\n- Fix: a call inside an exported function (`export function f(){ g() }`, `export const f = () => g()`) now resolves, including calls to aliased imports (`import { x as y }; y()`) (#3346, thanks @abhay-codes07).\n- Fix: a package.json `exports` map is now resolved by importer platform with the runtime condition preferred over `types`, so cross-package edges no longer drop to a non-existent `.d.ts` (#3487, thanks @dajiaohuang).\n- Feature: Python 3.14 is now supported \u2014 optional dependencies without 3.14 wheels are gated to drop-in replacements (`jieba` to `jieba-py`, `graspologic` to `graspologic-native`) by interpreter version, and vulnerable dependency floors (setuptools, pypdf, yt-dlp) were raised (#3490, thanks @taazbro).\n",
+    "tarball_url": "https://api.github.com/repos/the reference tool-Labs/reftool/tarball/v0.9.60",
+    "zipball_url": "https://api.github.com/repos/the reference tool-Labs/reftool/zipball/v0.9.60",
+    "body": "- Fix: atomic writes now fall back correctly on Windows `WinError 17` (cannot move to a different drive), not just `PermissionError` \u2014 a shared `os_replace_with_fallback` copies through a temp in the target directory and restores the original if the swap fails, keeping install/export/cache writes crash-safe (#3508, thanks @ayushcodes10).\n- Fix: files that could not be classified into any language or type are now surfaced (a count and top extensions in the console and GRAPH_REPORT) instead of vanishing from a \"successful\" run; noise and ignored paths are unaffected (#3511, thanks @ayushcodes10).\n- Fix: a C or C++ header with no trailing newline no longer trips a tree-sitter syntax error \u2014 a newline is appended before parsing when the source lacks one (#3513, thanks @imanolpg).\n- Fix: Office and Workspace document sidecars converted into `reftool-out/converted/` are no longer dropped when `reftool-out/` is gitignored \u2014 the tool stops ignoring its own output (#3504, thanks @ayushcodes10).\n- Fix: a call inside an exported function (`export function f(){ g() }`, `export const f = () => g()`) now resolves, including calls to aliased imports (`import { x as y }; y()`) (#3346, thanks @abhay-codes07).\n- Fix: a package.json `exports` map is now resolved by importer platform with the runtime condition preferred over `types`, so cross-package edges no longer drop to a non-existent `.d.ts` (#3487, thanks @dajiaohuang).\n- Feature: Python 3.14 is now supported \u2014 optional dependencies without 3.14 wheels are gated to drop-in replacements (`jieba` to `jieba-py`, `graspologic` to `graspologic-native`) by interpreter version, and vulnerable dependency floors (setuptools, pypdf, yt-dlp) were raised (#3490, thanks @taazbro).\n",
     "reactions": {
-      "url": "https://api.github.com/repos/Graphify-Labs/graphify/releases/387703062/reactions",
+      "url": "https://api.github.com/repos/the reference tool-Labs/reftool/releases/387703062/reactions",
       "total_count": 1,
       "+1": 1,
       "-1": 0,
@@ -183,10 +183,10 @@
     "mentions_count": 5
   },
   {
-    "url": "https://api.github.com/repos/Graphify-Labs/graphify/releases/387598472",
-    "assets_url": "https://api.github.com/repos/Graphify-Labs/graphify/releases/387598472/assets",
-    "upload_url": "https://uploads.github.com/repos/Graphify-Labs/graphify/releases/387598472/assets{?name,label}",
-    "html_url": "https://github.com/Graphify-Labs/graphify/releases/tag/v0.9.59",
+    "url": "https://api.github.com/repos/the reference tool-Labs/reftool/releases/387598472",
+    "assets_url": "https://api.github.com/repos/the reference tool-Labs/reftool/releases/387598472/assets",
+    "upload_url": "https://uploads.github.com/repos/the reference tool-Labs/reftool/releases/387598472/assets{?name,label}",
+    "html_url": "https://github.com/the reference tool-Labs/reftool/releases/tag/v0.9.59",
     "id": 387598472,
     "author": {
       "login": "safishamsi",
@@ -221,10 +221,10 @@
     "published_at": "2026-09-12T14:36:27Z",
     "assets": [
       {
-        "url": "https://api.github.com/repos/Graphify-Labs/graphify/releases/assets/559406806",
+        "url": "https://api.github.com/repos/the reference tool-Labs/reftool/releases/assets/559406806",
         "id": 559406806,
         "node_id": "RA_kwDOR4-pD84hV97W",
-        "name": "graphify-self-graph.tar.gz",
+        "name": "reftool-self-graph.tar.gz",
         "label": "",
         "uploader": {
           "login": "github-actions[bot]",
@@ -254,14 +254,14 @@
         "download_count": 15,
         "created_at": "2026-09-12T14:36:48Z",
         "updated_at": "2026-09-12T14:36:48Z",
-        "browser_download_url": "https://github.com/Graphify-Labs/graphify/releases/download/v0.9.59/graphify-self-graph.tar.gz"
+        "browser_download_url": "https://github.com/the reference tool-Labs/reftool/releases/download/v0.9.59/reftool-self-graph.tar.gz"
       }
     ],
-    "tarball_url": "https://api.github.com/repos/Graphify-Labs/graphify/tarball/v0.9.59",
-    "zipball_url": "https://api.github.com/repos/Graphify-Labs/graphify/zipball/v0.9.59",
-    "body": "- Fix: an incremental rebuild no longer drops cross-file `concept` nodes from files it didn't touch \u2014 global dedup during a merge now protects existing nodes from untouched files instead of collapsing same-labeled ones across them (#3477, thanks @hopstreax).\n- Fix: extraction now falls back to sequential in-process work when the process pool cannot start (e.g. POSIX semaphore exhaustion), instead of aborting the whole run (#3497, thanks @curtismu7).\n- Performance: Python symbol resolution is roughly 47% faster \u2014 path resolution is memoized, each file parses once across both resolution passes, and the tree walk is iterative rather than recursive; extraction output is unchanged (#3500 / #3501 / #3502, thanks @abhay-codes07).\n- Fix: `graphify explain` now accepts a `path::Symbol` form to disambiguate a symbol that shares its name with its file, and the ambiguity hint now shows a form the resolver actually accepts (#3485, thanks @ayushcodes10).\n- Fix: the git hook now keeps its rebuild root inside the repository \u2014 a committed `.graphify_root` pointing outside the worktree is ignored and falls back to the repo top, so a checked-in marker can't steer the hook to scan or write outside the tree (#3265, thanks @ayushcodes10).\n",
+    "tarball_url": "https://api.github.com/repos/the reference tool-Labs/reftool/tarball/v0.9.59",
+    "zipball_url": "https://api.github.com/repos/the reference tool-Labs/reftool/zipball/v0.9.59",
+    "body": "- Fix: an incremental rebuild no longer drops cross-file `concept` nodes from files it didn't touch \u2014 global dedup during a merge now protects existing nodes from untouched files instead of collapsing same-labeled ones across them (#3477, thanks @hopstreax).\n- Fix: extraction now falls back to sequential in-process work when the process pool cannot start (e.g. POSIX semaphore exhaustion), instead of aborting the whole run (#3497, thanks @curtismu7).\n- Performance: Python symbol resolution is roughly 47% faster \u2014 path resolution is memoized, each file parses once across both resolution passes, and the tree walk is iterative rather than recursive; extraction output is unchanged (#3500 / #3501 / #3502, thanks @abhay-codes07).\n- Fix: `reftool explain` now accepts a `path::Symbol` form to disambiguate a symbol that shares its name with its file, and the ambiguity hint now shows a form the resolver actually accepts (#3485, thanks @ayushcodes10).\n- Fix: the git hook now keeps its rebuild root inside the repository \u2014 a committed `.reftool` pointing outside the worktree is ignored and falls back to the repo top, so a checked-in marker can't steer the hook to scan or write outside the tree (#3265, thanks @ayushcodes10).\n",
     "reactions": {
-      "url": "https://api.github.com/repos/Graphify-Labs/graphify/releases/387598472/reactions",
+      "url": "https://api.github.com/repos/the reference tool-Labs/reftool/releases/387598472/reactions",
       "total_count": 1,
       "+1": 1,
       "-1": 0,
@@ -275,10 +275,10 @@
     "mentions_count": 4
   },
   {
-    "url": "https://api.github.com/repos/Graphify-Labs/graphify/releases/386667724",
-    "assets_url": "https://api.github.com/repos/Graphify-Labs/graphify/releases/386667724/assets",
-    "upload_url": "https://uploads.github.com/repos/Graphify-Labs/graphify/releases/386667724/assets{?name,label}",
-    "html_url": "https://github.com/Graphify-Labs/graphify/releases/tag/v0.9.58",
+    "url": "https://api.github.com/repos/the reference tool-Labs/reftool/releases/386667724",
+    "assets_url": "https://api.github.com/repos/the reference tool-Labs/reftool/releases/386667724/assets",
+    "upload_url": "https://uploads.github.com/repos/the reference tool-Labs/reftool/releases/386667724/assets{?name,label}",
+    "html_url": "https://github.com/the reference tool-Labs/reftool/releases/tag/v0.9.58",
     "id": 386667724,
     "author": {
       "login": "safishamsi",
@@ -313,10 +313,10 @@
     "published_at": "2026-09-10T22:35:09Z",
     "assets": [
       {
-        "url": "https://api.github.com/repos/Graphify-Labs/graphify/releases/assets/555952489",
+        "url": "https://api.github.com/repos/the reference tool-Labs/reftool/releases/assets/555952489",
         "id": 555952489,
         "node_id": "RA_kwDOR4-pD84hIylp",
-        "name": "graphify-self-graph.tar.gz",
+        "name": "reftool-self-graph.tar.gz",
         "label": "",
         "uploader": {
           "login": "github-actions[bot]",
@@ -346,14 +346,14 @@
         "download_count": 61,
         "created_at": "2026-09-10T22:35:32Z",
         "updated_at": "2026-09-10T22:35:33Z",
-        "browser_download_url": "https://github.com/Graphify-Labs/graphify/releases/download/v0.9.58/graphify-self-graph.tar.gz"
+        "browser_download_url": "https://github.com/the reference tool-Labs/reftool/releases/download/v0.9.58/reftool-self-graph.tar.gz"
       }
     ],
-    "tarball_url": "https://api.github.com/repos/Graphify-Labs/graphify/tarball/v0.9.58",
-    "zipball_url": "https://api.github.com/repos/Graphify-Labs/graphify/zipball/v0.9.58",
-    "body": "- Fix: a call to a Python function defined nested inside another function now resolves to that inner definition per lexical scope, instead of leaking to a same-named function elsewhere; direct recursion is preserved as a self-loop (#3410, thanks @hopstreax).\n- Fix: submodule imports inside a PEP 420 namespace package (a directory with no `__init__.py`) now resolve to the target module instead of being dropped (#3429, thanks @flaukowski).\n- Fix: a bare-name import of a module sitting next to the importing file (a flat script dir with no package) now resolves to that sibling \u2014 matching CPython's `sys.path[0]` behavior \u2014 without over-resolving a genuine third-party name (#3430, thanks @hopstreax).\n- Fix: a PHP `use Foo\\Bar as Baz;` import keys its local binding on the alias, so later `Baz` references resolve to the real class, and distinct aliased same-named classes stay separate (#3421, thanks @ayushcodes10).\n- Fix: a directory literally named `out` is skipped as build output only when there is build-output evidence, so a real source `out/` is no longer silently dropped (#3347, thanks @abhay-codes07).\n- Fix: a shell script invoked in exec position through a variable path (`\"$SCRIPT_DIR/foo.sh\"`) now resolves to the target when the variable holds a constant, matching the existing `source` handling (#3416, thanks @edwardselby).\n- Fix: added the missing `Iterable` import in build.py so its type annotations resolve (they were an undefined name) (#3462, thanks @xiongjianxu).\n- Fix: `graphify global add` no longer infers an empty repo tag for a path like `/tmp/graph.json`; it degrades to a sensible non-empty tag via the same helper `merge-graphs` uses (#3464, thanks @xiongjianxu).\n- Feature: SQL extraction now emits index nodes for `CREATE [UNIQUE] INDEX`, linked to the table they index (#3467, thanks @L4XB).\n- Fix: a TypeScript `export *` re-export no longer resolves a name to a same-named interface *method* \u2014 only module-level exports are candidates (#3436, thanks @L4XB).\n- Feature: Rust module-level `static` and `const` declarations are now extracted as nodes (#3471, thanks @L4XB).\n- Fix: an incremental rebuild no longer drops a node's `rationale`/`summary` when a semantic node's absolute `source_file` collides with its AST twin's relative path during dedup \u2014 source paths are normalized first (#3472, thanks @hopstreax).\n- Fix: `graphify install` no longer aborts when the always-on registration target is unwritable (read-only or symlinked config); it skips that step with an actionable warning and still installs the skill (#3474, thanks @dajiaohuang).\n- Fix: community labelling falls back to an installed `claude` CLI resolved at run time instead of pinning a path that expires (e.g. under snap/nvm), so labelling keeps working across updates (#3475, thanks @ktsang622).\n- Fix: the `all` extra now includes `psycopg[binary]`, so `pip install 'graphifyy[all]'` provides the postgres driver (#3482, thanks @L4XB).\n",
+    "tarball_url": "https://api.github.com/repos/the reference tool-Labs/reftool/tarball/v0.9.58",
+    "zipball_url": "https://api.github.com/repos/the reference tool-Labs/reftool/zipball/v0.9.58",
+    "body": "- Fix: a call to a Python function defined nested inside another function now resolves to that inner definition per lexical scope, instead of leaking to a same-named function elsewhere; direct recursion is preserved as a self-loop (#3410, thanks @hopstreax).\n- Fix: submodule imports inside a PEP 420 namespace package (a directory with no `__init__.py`) now resolve to the target module instead of being dropped (#3429, thanks @flaukowski).\n- Fix: a bare-name import of a module sitting next to the importing file (a flat script dir with no package) now resolves to that sibling \u2014 matching CPython's `sys.path[0]` behavior \u2014 without over-resolving a genuine third-party name (#3430, thanks @hopstreax).\n- Fix: a PHP `use Foo\\Bar as Baz;` import keys its local binding on the alias, so later `Baz` references resolve to the real class, and distinct aliased same-named classes stay separate (#3421, thanks @ayushcodes10).\n- Fix: a directory literally named `out` is skipped as build output only when there is build-output evidence, so a real source `out/` is no longer silently dropped (#3347, thanks @abhay-codes07).\n- Fix: a shell script invoked in exec position through a variable path (`\"$SCRIPT_DIR/foo.sh\"`) now resolves to the target when the variable holds a constant, matching the existing `source` handling (#3416, thanks @edwardselby).\n- Fix: added the missing `Iterable` import in build.py so its type annotations resolve (they were an undefined name) (#3462, thanks @xiongjianxu).\n- Fix: `reftool global add` no longer infers an empty repo tag for a path like `/tmp/graph.json`; it degrades to a sensible non-empty tag via the same helper `merge-graphs` uses (#3464, thanks @xiongjianxu).\n- Feature: SQL extraction now emits index nodes for `CREATE [UNIQUE] INDEX`, linked to the table they index (#3467, thanks @L4XB).\n- Fix: a TypeScript `export *` re-export no longer resolves a name to a same-named interface *method* \u2014 only module-level exports are candidates (#3436, thanks @L4XB).\n- Feature: Rust module-level `static` and `const` declarations are now extracted as nodes (#3471, thanks @L4XB).\n- Fix: an incremental rebuild no longer drops a node's `rationale`/`summary` when a semantic node's absolute `source_file` collides with its AST twin's relative path during dedup \u2014 source paths are normalized first (#3472, thanks @hopstreax).\n- Fix: `reftool install` no longer aborts when the always-on registration target is unwritable (read-only or symlinked config); it skips that step with an actionable warning and still installs the skill (#3474, thanks @dajiaohuang).\n- Fix: community labelling falls back to an installed `claude` CLI resolved at run time instead of pinning a path that expires (e.g. under snap/nvm), so labelling keeps working across updates (#3475, thanks @ktsang622).\n- Fix: the `all` extra now includes `psycopg[binary]`, so `pip install 'reftool[all]'` provides the postgres driver (#3482, thanks @L4XB).\n",
     "reactions": {
-      "url": "https://api.github.com/repos/Graphify-Labs/graphify/releases/386667724/reactions",
+      "url": "https://api.github.com/repos/the reference tool-Labs/reftool/releases/386667724/reactions",
       "total_count": 4,
       "+1": 4,
       "-1": 0,
@@ -367,10 +367,10 @@
     "mentions_count": 9
   },
   {
-    "url": "https://api.github.com/repos/Graphify-Labs/graphify/releases/385565045",
-    "assets_url": "https://api.github.com/repos/Graphify-Labs/graphify/releases/385565045/assets",
-    "upload_url": "https://uploads.github.com/repos/Graphify-Labs/graphify/releases/385565045/assets{?name,label}",
-    "html_url": "https://github.com/Graphify-Labs/graphify/releases/tag/v0.9.57",
+    "url": "https://api.github.com/repos/the reference tool-Labs/reftool/releases/385565045",
+    "assets_url": "https://api.github.com/repos/the reference tool-Labs/reftool/releases/385565045/assets",
+    "upload_url": "https://uploads.github.com/repos/the reference tool-Labs/reftool/releases/385565045/assets{?name,label}",
+    "html_url": "https://github.com/the reference tool-Labs/reftool/releases/tag/v0.9.57",
     "id": 385565045,
     "author": {
       "login": "safishamsi",
@@ -405,10 +405,10 @@
     "published_at": "2026-09-09T13:58:48Z",
     "assets": [
       {
-        "url": "https://api.github.com/repos/Graphify-Labs/graphify/releases/assets/552876849",
+        "url": "https://api.github.com/repos/the reference tool-Labs/reftool/releases/assets/552876849",
         "id": 552876849,
         "node_id": "RA_kwDOR4-pD84g9Dsx",
-        "name": "graphify-self-graph.tar.gz",
+        "name": "reftool-self-graph.tar.gz",
         "label": "",
         "uploader": {
           "login": "github-actions[bot]",
@@ -438,14 +438,14 @@
         "download_count": 46,
         "created_at": "2026-09-09T13:59:12Z",
         "updated_at": "2026-09-09T13:59:12Z",
-        "browser_download_url": "https://github.com/Graphify-Labs/graphify/releases/download/v0.9.57/graphify-self-graph.tar.gz"
+        "browser_download_url": "https://github.com/the reference tool-Labs/reftool/releases/download/v0.9.57/reftool-self-graph.tar.gz"
       }
     ],
-    "tarball_url": "https://api.github.com/repos/Graphify-Labs/graphify/tarball/v0.9.57",
-    "zipball_url": "https://api.github.com/repos/Graphify-Labs/graphify/zipball/v0.9.57",
+    "tarball_url": "https://api.github.com/repos/the reference tool-Labs/reftool/tarball/v0.9.57",
+    "zipball_url": "https://api.github.com/repos/the reference tool-Labs/reftool/zipball/v0.9.57",
     "body": "- Fix: an incremental rebuild no longer wipes cross-file project AST nodes \u2014 re-extracting one `.csproj`/`.sln` was dropping package/framework nodes of a *referenced* project (whose stub carried the referenced file's `source_file`); the AST-replacement set is now derived from the files actually extracted (#3411, thanks @hopstreax).\n- Fix: when duplicate nodes merge, the richer (more complete) node is now kept as the survivor and the losers' non-empty fields are folded in, instead of a shorter-id passing mention winning and dropping content (#3372, thanks @abhay-codes07).\n- Fix: a C# generic call site with explicit type arguments \u2014 `Get<int>(...)`, unqualified or through `this` \u2014 now resolves to the method definition instead of capturing `Get<int>` as the callee and failing to match (#3406, thanks @abhay-codes07).\n- Fix: `this.X = function` / `this.X = () => \u2026` members are now captured in every enclosing-function form (function expressions, arrows, IIFEs, callbacks), not just function declarations (#3408, thanks @abhay-codes07).\n",
     "reactions": {
-      "url": "https://api.github.com/repos/Graphify-Labs/graphify/releases/385565045/reactions",
+      "url": "https://api.github.com/repos/the reference tool-Labs/reftool/releases/385565045/reactions",
       "total_count": 4,
       "+1": 0,
       "-1": 0,
