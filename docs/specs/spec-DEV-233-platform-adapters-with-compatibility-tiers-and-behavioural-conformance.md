@@ -13,7 +13,7 @@
 
 Claiming support for a tool is cheap; proving it is not. The legacy repo defined three tiers (install-tested, render-tested, scenario-tested) and fixed proof tasks per platform.
 
-**Source:** AgToosa-legacy adapters for Claude Code, Cursor, Windsurf, Gemini CLI, Copilot, Codex, OpenCode; Compatibility Contract; Behavioral Conformance Lab.
+**Source:** AgToosa-legacy adapters for Claude Code, Cursor, Windsurf, Gemini CLI, Copilot, Codex, OpenCode; [docs/AgToosa_Compatibility_Contract.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Compatibility_Contract.md); [docs/AgToosa_Behavioral_Conformance.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Behavioral_Conformance.md).
 
 **Already in AgToosa (not to be duplicated):** `agtoosa skill install` covers Claude, Antigravity and Cursor; `agent-init` writes AGENTS.md, CLAUDE.md and rules for Cursor, Windsurf, Copilot.
 

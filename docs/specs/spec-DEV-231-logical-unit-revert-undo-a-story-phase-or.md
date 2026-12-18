@@ -13,7 +13,7 @@
 
 Agents work in logical units. Reverting should target a story, phase or task, resolve it to commits, show the plan, and only then act.
 
-**Source:** AgToosa-legacy `/agtoosa-revert`; conductor's git-aware revert.
+**Source:** AgToosa-legacy [docs/AgToosa_Revert.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Revert.md); conductor's git-aware revert.
 
 **Already in AgToosa (not to be duplicated):** `agtoosa refactor` has rollback for its own patches only.
 

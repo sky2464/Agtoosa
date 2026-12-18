@@ -13,7 +13,7 @@
 
 Domain knowledge should be installable: curated packs and presets, discovered through a catalog, installed with preview, consent and checksum verification.
 
-**Source:** AgToosa-legacy Registry, Catalog, official packs (api, infra, react, security, web), community registry index.
+**Source:** AgToosa-legacy [docs/AgToosa_Registry.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Registry.md), [docs/AgToosa_Catalog.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Catalog.md), [packs/official-api/manifest.json](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/packs/official-api/manifest.json); official packs api, infra, react, security and web; community registry index.
 
 **Already in AgToosa (not to be duplicated):** The public `agtoosa-registry` index and Homebrew tap exist; the Python CLI has no `registry` or `catalog` commands.
 

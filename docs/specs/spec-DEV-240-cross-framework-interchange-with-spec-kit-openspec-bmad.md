@@ -13,7 +13,7 @@
 
 Specs should move between ecosystems with an explicit loss report instead of silent data loss.
 
-**Source:** AgToosa-legacy Cross-Framework Interchange; SecToosa Kiro integration.
+**Source:** AgToosa-legacy [docs/AgToosa_Cross_Framework_Interchange.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Cross_Framework_Interchange.md); SecToosa Kiro integration.
 
 **Already in AgToosa (not to be duplicated):** None. #68 covers only a Kiro platform adapter.
 

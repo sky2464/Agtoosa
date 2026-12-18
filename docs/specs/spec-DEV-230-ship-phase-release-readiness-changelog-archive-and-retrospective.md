@@ -13,7 +13,7 @@
 
 Shipping is more than proof: readiness gates, changelog, archiving finished specs, and a retrospective that records Keep/Stop/Start and proposes (never applies) follow-ups.
 
-**Source:** AgToosa-legacy `/agtoosa-ship`, Retro and Readiness docs.
+**Source:** AgToosa-legacy [docs/AgToosa_Ship.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Ship.md), [docs/AgToosa_Retro.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Retro.md), [docs/AgToosa_Readiness.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Readiness.md).
 
 **Already in AgToosa (not to be duplicated):** `agtoosa ship [story]` verifies the proof graph and the release gate.
 

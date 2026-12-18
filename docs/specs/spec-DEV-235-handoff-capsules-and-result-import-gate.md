@@ -13,7 +13,7 @@
 
 Work handed to another agent or machine needs scope, owned files, budget and verification commands, and what comes back must be reviewed against the acceptance criteria before a task closes.
 
-**Source:** AgToosa-legacy Handoff, Guarded Portable Execution capsules, `/agtoosa-import`.
+**Source:** AgToosa-legacy [docs/AgToosa_Handoff.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Handoff.md), [docs/AgToosa_Guarded_Portable_Execution.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Guarded_Portable_Execution.md), [docs/AgToosa_Import.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Import.md).
 
 **Already in AgToosa (not to be duplicated):** Context packs and `--output` export exist; no capsule format, return envelope or import review.
 

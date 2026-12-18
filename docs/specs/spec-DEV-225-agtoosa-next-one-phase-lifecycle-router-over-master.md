@@ -13,7 +13,7 @@
 
 The legacy generator is driven by one command: after init, the user repeats `next` and it specs, builds, tests, reviews, fixes and ships, one phase per call. The Python AgToosa has the verbs (`spec`, `review`, `ship verify`) but nothing that picks the right one.
 
-**Source:** AgToosa-legacy `/agtoosa-next` (the command ~90% of users repeat).
+**Source:** AgToosa-legacy [docs/AgToosa_Next.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Next.md) (legacy `/agtoosa-next`, the command ~90% of users repeat).
 
 **Already in AgToosa (not to be duplicated):** `agtoosa spec` and `ship` read stories from `docs/specs/` and `docs/Master-Plan.md`; there is no router and no concept of an active phase.
 

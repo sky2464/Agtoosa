@@ -13,7 +13,7 @@
 
 Teams live in a tracker. AgToosa keeps `docs/Master-Plan.md` authoritative, mirrors stories out, and only proposes changes coming in.
 
-**Source:** AgToosa-legacy Tracker Sync and GitHub issue discovery/sync scripts.
+**Source:** AgToosa-legacy [docs/AgToosa_TrackerSync.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_TrackerSync.md), [docs/agtoosa-tracker-sync.schema.json](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/agtoosa-tracker-sync.schema.json), [lib/github-issues.sh](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/lib/github-issues.sh), [lib/github-issues-discover.sh](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/lib/github-issues-discover.sh), [lib/github-issues-sync.sh](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/lib/github-issues-sync.sh).
 
 **Already in AgToosa (not to be duplicated):** No tracker integration. The open issues on this repo already use the mirror format, so the format is proven by hand.
 

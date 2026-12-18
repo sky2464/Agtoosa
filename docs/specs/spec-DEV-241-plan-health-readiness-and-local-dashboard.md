@@ -13,7 +13,7 @@
 
 Users want one answer to "how healthy is this plan": parsing, orphan detection, readiness, a health score.
 
-**Source:** AgToosa-legacy `/agtoosa-status`, Dashboard, Status guide.
+**Source:** AgToosa-legacy [docs/AgToosa_Status.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Status.md), [docs/AgToosa_Dashboard.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Dashboard.md), [docs/AgToosa_StatusGuide.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_StatusGuide.md).
 
 **Already in AgToosa (not to be duplicated):** `agtoosa status` shows graph health only. Studio shows architecture, not plan state.
 

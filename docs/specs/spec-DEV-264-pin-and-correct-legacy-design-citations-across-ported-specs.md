@@ -29,7 +29,7 @@ Twenty-nine specs under `docs/specs/` still carry a stale note claiming the lega
 ## 4. Tasks
 
 - [x] **Task 1.1**: Replace the stale note in all 29 affected spec files with a pinned legacy link or a tracker-issue-intake note. — _Requirements: AC-1, AC-2, AC-6_
-- [ ] **Task 1.2**: Normalize the `**Source:**` lines in specs DEV-225 to DEV-242 to pinned legacy links with exact paths. — _Requirements: AC-2_
+- [x] **Task 1.2**: Normalize the `**Source:**` lines in specs DEV-225 to DEV-242 to pinned legacy links with exact paths. — _Requirements: AC-2_
 - [ ] **Task 1.3**: Correct the DEV-233 source line, tier names and platform list. — _Requirements: AC-3_
 - [ ] **Task 1.4**: Pin or remove the conductor, SecToosa and agent-skills external references. — _Requirements: AC-4_
 - [ ] **Task 1.5**: Add a citation test that scans all spec files. — _Requirements: AC-5_
@@ -46,3 +46,4 @@ DEV-262 defines the pinned legacy format in the Master-Plan reference section.
 ## Evidence
 
 - 2026-12-18 Task 1.1: `.venv/bin/python -c "from pathlib import Path; specs=list(Path(\"docs/specs\").glob(\"*.md\")); assert not any((\"private \"+\"repository\") in p.read_text() or (\"original \"+\"legacy spec\") in p.read_text() for p in specs); base=\"https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a\"; assert all(f\"docs/archived/spec-DEV-{n}.md\" in next(Path(\"docs/specs\").glob(f\"spec-DEV-{n}-*.md\")).read_text() and base in next(Path(\"docs/specs\").glob(f\"spec-DEV-{n}-*.md\")).read_text() for n in range(180,197)); assert all(\"no spec file for this story\" in next(Path(\"docs/specs\").glob(f\"spec-DEV-{n}-*.md\")).read_text() for n in range(202,225))"` passed (exit 0)
+- 2026-12-18 Task 1.2: `.venv/bin/python -c "from pathlib import Path; base=\"https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/\"; assert all(base in next(l for l in next(Path(\"docs/specs\").glob(f\"spec-DEV-{n}-*.md\")).read_text().splitlines() if l.startswith(\"**Source:**\")) for n in range(225,243))"` passed (exit 0)

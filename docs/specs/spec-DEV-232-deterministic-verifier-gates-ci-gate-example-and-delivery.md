@@ -13,7 +13,7 @@
 
 A deterministic verifier turns claims into checks: docs match plan, evidence files still match recorded fingerprints, profiles declare how much assurance each change class needs.
 
-**Source:** AgToosa-legacy `agtoosa-verify`, evidence profiles, proof-graph provenance, `agtoosa-gate.yml.example`.
+**Source:** AgToosa-legacy [docs/agtoosa-verify.sh](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/agtoosa-verify.sh), [docs/AgToosa_Evidence_Provenance.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Evidence_Provenance.md), [docs/agtoosa-gate.yml.example](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/agtoosa-gate.yml.example); evidence profiles.
 
 **Already in AgToosa (not to be duplicated):** `ship verify` proves story to test to evidence. No profile config, no fingerprinted evidence ledger, no CI example for the gate suite.
 

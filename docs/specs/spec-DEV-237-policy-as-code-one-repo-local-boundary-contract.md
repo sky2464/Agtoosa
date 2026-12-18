@@ -13,7 +13,7 @@
 
 One versioned file should say what agents may touch, run, reach and approve, so spec, build, review, handoff and import all consult the same boundaries.
 
-**Source:** AgToosa-legacy Governance Policy-as-Code and Hook Automation Pack.
+**Source:** AgToosa-legacy [docs/AgToosa_GovernancePolicy.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_GovernancePolicy.md), [docs/AgToosa_Hooks.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Hooks.md), [docs/AgToosa_Governance.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Governance.md).
 
 **Already in AgToosa (not to be duplicated):** Workspace-boundary checks and secret redaction are hard-coded in the engine; guardrails are prose in AGENTS.md.
 

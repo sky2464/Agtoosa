@@ -13,7 +13,7 @@
 
 Retiring the Bash generator requires that every project it scaffolded can move without losing its Master-Plan, specs, context files or customisations.
 
-**Source:** AgToosa-legacy migrate/update/lock/transaction libraries; projects scaffolded with it (a Flutter app, a security console, a maintainer routine, a purple-team platform).
+**Source:** AgToosa-legacy [lib/migrate.sh](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/lib/migrate.sh), [lib/update.sh](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/lib/update.sh), [lib/lock.sh](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/lib/lock.sh), [lib/transaction.sh](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/lib/transaction.sh) and projects scaffolded with the legacy generator.
 
 **Already in AgToosa (not to be duplicated):** None. Epic #82 lists this as a checkbox without a story.
 

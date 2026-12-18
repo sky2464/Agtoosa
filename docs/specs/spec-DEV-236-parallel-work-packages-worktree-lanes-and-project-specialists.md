@@ -13,7 +13,7 @@
 
 Parallel agents need lanes, owners and a merge order, plus a safe fallback to sequential when the host cannot delegate.
 
-**Source:** AgToosa-legacy Orchestration, Specialists, optional Worktree isolation, work-package DAG.
+**Source:** AgToosa-legacy [docs/AgToosa_Orchestration.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Orchestration.md), [docs/AgToosa_Specialists.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Specialists.md), [docs/AgToosa_Worktree.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Worktree.md), [docs/SPEC-FORMAT.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/SPEC-FORMAT.md); work-package DAG.
 
 **Already in AgToosa (not to be duplicated):** Role agents and model routing exist as an issue (#39); there is no DAG, lane or worktree support.
 

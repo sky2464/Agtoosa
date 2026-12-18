@@ -13,7 +13,7 @@
 
 Test depth should adapt to what changed: freeze an allowlist baseline, report drift impact, suggest more or less rigor before build, never block by default.
 
-**Source:** AgToosa-legacy Change-Aware Adaptive Delivery.
+**Source:** AgToosa-legacy [docs/AgToosa_Change_Aware_Delivery.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Change_Aware_Delivery.md).
 
 **Already in AgToosa (not to be duplicated):** Graph drift alarms and blast radius exist; no frozen baseline or rigor suggestion.
 
