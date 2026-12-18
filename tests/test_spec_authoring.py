@@ -67,6 +67,26 @@ def test_approve_then_amend_is_recorded_and_needs_reapproval(tmp_path):
     assert (tmp_path / res["path"]).read_text().count("approved by navid") == 2
 
 
+def test_approve_updates_master_plan_row_to_build_ready(tmp_path):
+    res = make(tmp_path)
+    plan = tmp_path / "docs/Master-Plan.md"
+    row = lambda: next(line for line in plan.read_text().splitlines() if line.startswith(f"| {res['story']} |"))
+    assert "| Planned |" in row()
+    out = sa.approve(tmp_path, res["story"], "navid")
+    assert out["plan_updated"] is True and "| Build-ready |" in row()
+
+
+def test_reapproval_keeps_existing_plan_progress(tmp_path):
+    res = make(tmp_path)
+    plan = tmp_path / "docs/Master-Plan.md"
+    sa.approve(tmp_path, res["story"], "navid")
+    plan.write_text(plan.read_text().replace("| Build-ready |", "| In progress (1/1) |"))
+    sa.amend(tmp_path, res["story"], "adjust wording")
+    out = sa.approve(tmp_path, res["story"], "navid")
+    assert out["plan_updated"] is False
+    assert "| In progress (1/1) |" in plan.read_text()
+
+
 def test_quick_spec_is_approvable_as_is(tmp_path):
     res = sa.create(tmp_path, "Fix typo", quick=True)
     assert sa.quality_problems(tmp_path, res["story"]) == []
@@ -90,3 +110,37 @@ def test_cli_flow_and_existing_query_still_work(tmp_path, capsys):
     assert main(root + ["spec", sid, "--json"]) == 0
     assert sid in capsys.readouterr().out
     assert main(root + ["spec", sid, "extra"]) == 2
+
+
+def test_cli_approve_without_by_uses_default_approver_and_does_not_prompt(tmp_path, capsys):
+    root = ["-C", str(tmp_path)]
+    assert main(root + ["spec", "new", "Add", "export", "--goal", "g", "--proof", "p",
+                        "--criterion", "c", "--task", "t", "--json"]) == 0
+    sid = json.loads(capsys.readouterr().out)["story"]
+    assert main(root + ["spec", "approve", sid, "--json"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["story"] == sid and out["approved_by"]
+    assert main(root + ["spec", "verify", sid]) == 0
+    capsys.readouterr()
+
+
+def test_cli_approve_with_bare_by_uses_default_approver(tmp_path, capsys):
+    root = ["-C", str(tmp_path)]
+    assert main(root + ["spec", "new", "Add", "export", "--goal", "g", "--proof", "p",
+                        "--criterion", "c", "--task", "t", "--json"]) == 0
+    sid = json.loads(capsys.readouterr().out)["story"]
+    assert main(root + ["spec", "approve", sid, "--by", "--json"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["approved_by"]
+    assert main(root + ["spec", "verify", sid]) == 0
+
+
+def test_spec_checklist_exit_code_counts_only_failed_must_fix_items(tmp_path, capsys):
+    root = ["-C", str(tmp_path)]
+    assert main(root + ["spec", "new", "Add", "export", "--goal", "g", "--proof", "p",
+                        "--criterion", "export returns a CSV file", "--task", "write CSV", "--json"]) == 0
+    sid = json.loads(capsys.readouterr().out)["story"]
+    assert main(root + ["spec", "checklist", sid, "--json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["blocking"] == 0
+    assert all(item["pass"] for item in payload["items"] if item["severity"] == "must-fix")

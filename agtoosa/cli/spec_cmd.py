@@ -39,14 +39,14 @@ def cmd_spec_authoring(args: Any, workspace_root: Path) -> int:
                 criteria = criteria or _ask_many("Acceptance criteria")
                 tasks = tasks or _ask_many("Tasks, as thin slices")
             result = sa.create(workspace_root, title, goal or "", proof or "", criteria, tasks, quick=action == "quick")
-            message = f"✅ {result['story']} written to {result['path']}\n   Next: agtoosa spec approve {result['story']} --by <you>"
+            message = f"✅ {result['story']} written to {result['path']}\n   Next: agtoosa spec approve {result['story']}"
         elif action == "approve":
             result = sa.approve(workspace_root, subject, args.by or "")
             message = f"✅ {result['story']} approved and build-ready"
         elif action in ("clarify", "checklist", "analyze"):
             from agtoosa.workflow import spec_quality as sq
             items = getattr(sq, action)(workspace_root, subject)
-            blocking = [i for i in items if i.get("severity") == "must-fix" or i.get("pass") is False and i.get("severity") == "must-fix"]
+            blocking = [i for i in items if i.get("severity") == "must-fix" and i.get("pass", False) is False]
             if args.json:
                 print(json.dumps({"story": subject, "action": action, "items": items, "blocking": len(blocking)}, indent=2))
             else:

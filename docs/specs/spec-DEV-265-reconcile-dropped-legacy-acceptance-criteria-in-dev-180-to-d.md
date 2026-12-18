@@ -34,7 +34,7 @@ The ported specs DEV-180 to DEV-196 say Done, but comparison with the legacy spe
 - [x] **Task 1.3**: Restore the dropped safety and parity criteria in DEV-192, DEV-195 and DEV-190 as new `AC-n` items linked from tasks. — _Requirements: AC-3, AC-4_
 - [x] **Task 1.4**: Resolve the DEV-193 notes path contradiction and update the spec. — _Requirements: AC-5_
 - [x] **Task 1.5**: Add a test that checks every legacy criterion has a restored or waived disposition. — _Requirements: AC-6_
-- [ ] **Task 1.6**: Run `spec clarify`, `spec checklist` and `spec analyze` for all 17 specs and clear must-fix findings. — _Requirements: AC-7_
+- [x] **Task 1.6**: Run `spec clarify`, `spec checklist` and `spec analyze` for all 17 specs and clear must-fix findings. — _Requirements: AC-7_
 - [ ] **Task 1.7**: Update affected spec status or delivered notes to reflect the restored criteria. — _Requirements: AC-3_
 
 ## 5. Dependencies
@@ -52,3 +52,4 @@ DEV-264 pins the legacy citations used to compare criteria. DEV-267 keeps the sp
 - 2026-12-18 Task 1.3: `.venv/bin/python -c "import json; from pathlib import Path; d=json.loads(Path(\"tests/fixtures/legacy_acceptance_criteria.json\").read_text()); total=0 for sid in d: t=next(Path(\"docs/specs\").glob(\"spec-\"+sid+\"-*.md\")).read_text(); total += len([l for l in t.splitlines() if l.startswith(\"- **AC-\") and \"restored from legacy\" in l]) assert total==62; assert \"/agtoosa-\" not in \"\".join(next(Path(\"docs/specs\").glob(f\"spec-{sid}-*.md\")).read_text() for sid in d) t193=next(Path(\"docs/specs\").glob(\"spec-DEV-193-*.md\")).read_text(); assert \".agtoosa/\" not in t193"` passed (exit 0)
 - 2026-12-18 Task 1.4: `.venv/bin/python -c "from pathlib import Path; t=next(Path(\"docs/specs\").glob(\"spec-DEV-193-*.md\")).read_text(); assert \"Notes location decision\" in t and \"docs/notes\" in t and \".agtoosa/\" not in t"` passed (exit 0)
 - 2026-12-18 Task 1.5: `.venv/bin/python -m pytest tests/test_legacy_delta.py -q` passed (exit 0)
+- 2026-12-18 Task 1.6: `.venv/bin/python -m pytest tests/test_spec_authoring.py tests/test_legacy_delta.py -q` passed (exit 0)
