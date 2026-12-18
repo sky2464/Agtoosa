@@ -114,6 +114,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/parser/multimodal/diagram_parser.py` — Zero-dependency visual architecture diagram parser for Mermaid, PlantUML, and Excalidraw (DEV-033).
 - `agtoosa/parser/multimodal/doc_ingester.py` — Multimodal document and web ingester (DEV-033).
 - `agtoosa/parser/multimodal/office_reader.py` — Content-bearing readers with source-bound citations (DEV-067).
+- `agtoosa/parser/multimodal/optional_adapters.py` — Optional content adapters (PDF, image OCR, audio) with truthful availability (DEV-067).
 
 ## agtoosa/parser
 

@@ -33,3 +33,7 @@ until a run is recorded, and a full-scope parity claim is reported as not allowe
 ## Not done
 Grammar-backed adapters (DEV-065), PDF/image/audio adapters, development/held-out partitions and larger corpora, a
 single-transaction publication, concurrent-reader tests, learned semantic retrieval and paired comparison runs.
+
+## Optional adapters (PDF, OCR, audio)
+
+Install only what you need: `pip install 'agtoosa[pdf]'`, `'agtoosa[ocr]'` (also needs the `tesseract` binary), `'agtoosa[audio]'`, or `'agtoosa[grammars]'` (tree-sitter, adapters not yet built). `agtoosa content --adapters` reports what is importable right now. Without an adapter, `agtoosa content` returns `unsupported` and names the extra. Scanned PDF pages with no text layer are reported `partial`, and OCR/transcription output is labelled as machine-generated. The PDF path is exercised by a test against pypdf; the OCR and audio adapters are written but not verified against real files in CI (no tesseract or Whisper model there).

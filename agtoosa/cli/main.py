@@ -601,7 +601,8 @@ def main(argv=None) -> int:
     trk_p.add_argument("--json", action="store_true")
 
     cnt_p = subparsers.add_parser("content", help="Read a document (md, docx, xlsx, pptx) into cited sections")
-    cnt_p.add_argument("file")
+    cnt_p.add_argument("file", nargs="?")
+    cnt_p.add_argument("--adapters", action="store_true", help="Show which optional adapters (pdf, ocr, audio) are installed")
     cnt_p.add_argument("--json", action="store_true")
     cnt_p.add_argument("--limit", type=int, default=20)
 

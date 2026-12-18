@@ -55,7 +55,9 @@ def test_xlsx_cells_with_shared_strings(tmp_path):
     assert res.sections[1].citation.endswith("#sheet=Data&cell=A2")
 
 
-def test_unsupported_error_and_limits_are_explicit_never_empty_success(tmp_path):
+def test_unsupported_error_and_limits_are_explicit_never_empty_success(tmp_path, monkeypatch):
+    from agtoosa.parser.multimodal import optional_adapters
+    monkeypatch.setattr(optional_adapters, "_importable", lambda m: False)
     pdf = tmp_path / "a.pdf"
     pdf.write_bytes(b"%PDF-1.4")
     r = orr.read_content(pdf)
