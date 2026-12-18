@@ -9,6 +9,7 @@ capability ledger never claims a grammar backend that is not installed.
 from __future__ import annotations
 
 import importlib
+from dataclasses import dataclass
 from typing import Any
 
 from agtoosa.core.model import Edge, EdgeType, Node, NodeType
@@ -229,3 +230,155 @@ def parse_js_ts_declarations(content: str, rel_path: str, file_node_id: str, suf
 
     walk(root, None)
     return nodes, edges
+
+
+@dataclass
+class JsTsModuleScan:
+    nodes: list
+    edges: list
+    syntax_error_lines: list
+    dynamic_imports: list  # line numbers of require(expr) / import(expr) with a non-literal argument
+
+
+def _string_value(node: Any, src: bytes) -> str | None:
+    if node is None or node.type not in ("string", "template_string"):
+        return None
+    if node.type == "template_string" and any(c.type == "template_substitution" for c in node.children):
+        return None
+    return _text(node, src).strip("`'\"")
+
+
+def _callee_name(fn: Any, src: bytes, cls: str | None, declared: set[str], rel_path: str) -> str | None:
+    """Call target we can name without guessing the receiver type.
+
+    Bare ``f()`` becomes a name reference; ``this.m()`` binds to ``Class.m`` only when that method is
+    declared in this file. ``obj.m()`` is skipped: its receiver type is unknown, and name matching it
+    to any method called ``m`` produces false edges and false cycles.
+    """
+    if fn.type == "identifier":
+        return f"func_call:{_text(fn, src)}"
+    if fn.type == "member_expression" and cls:
+        obj, prop = fn.child_by_field_name("object"), fn.child_by_field_name("property")
+        if obj is not None and obj.type == "this" and prop is not None:
+            target = f"func:{rel_path}:{cls}.{_text(prop, src)}"
+            return target if target in declared else None
+    return None
+
+
+def scan_js_ts_module(content: str, rel_path: str, file_node_id: str, suffix: str) -> JsTsModuleScan | None:
+    """Imports, dynamic imports, call edges and syntax errors from the tree; None if unavailable.
+
+    Imports in comments and strings are never produced. ``require(expr)``/``import(expr)`` with a
+    non-literal argument yield a ``<dynamic>`` import marked unresolved. Calls made from inside a
+    callback argument are tagged ``deferred`` (they run later, so they are not synchronous edges
+    for cycle reasoning) and are attributed to the nearest enclosing named function.
+    """
+    key = "tsx" if suffix == ".tsx" else "typescript" if suffix in (".ts", ".mts", ".cts") else "javascript"
+    parser = _parser_for(key)
+    if parser is None:
+        return None
+    src = content.encode("utf-8")
+    root = parser.parse(src).root_node
+    decl = parse_js_ts_declarations(content, rel_path, file_node_id, suffix)
+    declared = {n.id for n in decl[0]} if decl else set()
+    nodes: list[Node] = []
+    edges: list[Edge] = []
+    errors: list[int] = []
+    dynamic: list[int] = []
+    seen_imports: set[tuple[str, str]] = set()
+    seen_calls: set[tuple[str, str, bool]] = set()
+
+    def add_import(module: str, line: int, type_only: bool = False, dynamic_call: bool = False) -> None:
+        etype = EdgeType.TYPE_DEPENDS_ON if type_only else EdgeType.IMPORTS
+        if (module, etype.value) in seen_imports:
+            return
+        seen_imports.add((module, etype.value))
+        iid = f"import:{rel_path}:{module}"
+        if not any(n.id == iid for n in nodes):
+            nodes.append(Node(id=iid, name=module, node_type=NodeType.IMPORT, path=rel_path, start_line=line,
+                              metadata={"is_type_only": type_only, "backend": "tree_sitter",
+                                        **({"dynamic": True} if dynamic_call else {})}))
+        edges.append(Edge(source_id=file_node_id, target_id=iid, edge_type=etype,
+                          metadata={"type_only": type_only, **({"dynamic": True} if dynamic_call else {})}))
+
+    def add_dynamic_unresolved(line: int) -> None:
+        dynamic.append(line)
+        iid = f"import:{rel_path}:<dynamic>@L{line}#{len(dynamic)}"
+        nodes.append(Node(id=iid, name="<dynamic>", node_type=NodeType.IMPORT, path=rel_path, start_line=line,
+                          metadata={"dynamic": True, "unresolved": True, "backend": "tree_sitter"}))
+        edges.append(Edge(source_id=file_node_id, target_id=iid, edge_type=EdgeType.IMPORTS,
+                          metadata={"dynamic": True, "unresolved": True}))
+
+    def walk(node: Any, owner: str | None, cls: str | None, deferred: bool) -> None:
+        t = node.type
+        line = node.start_point[0] + 1
+        if t == "ERROR" or node.is_missing:
+            errors.append(line)
+        if t in ("import_statement", "export_statement"):
+            source = node.child_by_field_name("source")
+            mod = _string_value(source, src)
+            if mod is not None:
+                type_only = any(c.type == "type" for c in node.children)
+                add_import(mod, line, type_only)
+        elif t == "call_expression":
+            fn = node.child_by_field_name("function")
+            args = node.child_by_field_name("arguments")
+            first = args.named_children[0] if args is not None and args.named_children else None
+            is_require = fn is not None and fn.type == "identifier" and _text(fn, src) == "require"
+            is_dyn_import = fn is not None and fn.type == "import"
+            if is_require or is_dyn_import:
+                mod = _string_value(first, src)
+                if mod is not None:
+                    add_import(mod, line, dynamic_call=is_dyn_import)
+                else:
+                    add_dynamic_unresolved(line)
+            elif owner and fn is not None:
+                name = _callee_name(fn, src, cls, declared, rel_path)
+                if name and (owner, name, deferred) not in seen_calls:
+                    seen_calls.add((owner, name, deferred))
+                    edges.append(Edge(source_id=owner, target_id=name, edge_type=EdgeType.CALLS,
+                                      metadata={"deferred": True} if deferred else {}))
+            # arguments that are function literals run later: descend with deferred=True
+            for child in node.children:
+                if args is not None and child == args:
+                    for a in args.children:
+                        walk(a, owner, cls, deferred or a.type in _FUNC_VALUES)
+                else:
+                    walk(child, owner, cls, deferred)
+            return
+        elif t in ("class_declaration", "abstract_class_declaration"):
+            ident = node.child_by_field_name("name")
+            cname = _text(ident, src) if ident is not None else None
+            for child in node.children:
+                walk(child, owner, cname or cls, deferred)
+            return
+        elif t == "method_definition" and cls:
+            ident = node.child_by_field_name("name")
+            if ident is not None:
+                for child in node.children:
+                    walk(child, f"func:{rel_path}:{cls}.{_text(ident, src)}", cls, False)
+                return
+        elif t in ("function_declaration", "generator_function_declaration"):
+            ident = node.child_by_field_name("name")
+            if ident is not None:
+                for child in node.children:
+                    walk(child, f"func:{rel_path}:{_text(ident, src)}", cls, False)
+                return
+        elif t == "variable_declarator":
+            ident, value = node.child_by_field_name("name"), node.child_by_field_name("value")
+            if ident is not None and ident.type == "identifier" and value is not None and value.type in _FUNC_VALUES:
+                fid = f"func:{rel_path}:{_text(ident, src)}"
+                for child in node.children:
+                    if child == value:  # the named function body itself is synchronous code of fid
+                        for grand in child.children:
+                            walk(grand, fid, cls, False)
+                    else:
+                        walk(child, fid, cls, False)
+                return
+        elif t in _FUNC_VALUES:
+            deferred = True  # anonymous callbacks and handlers run later
+        for child in node.children:
+            walk(child, owner, cls, deferred)
+
+    walk(root, None, None, False)
+    return JsTsModuleScan(nodes, edges, sorted(set(errors))[:50], dynamic)
