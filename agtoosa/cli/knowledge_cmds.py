@@ -79,9 +79,19 @@ def _evaluation(fixtures_name: str = "trusted_graph") -> dict | None:
     return mod.run_evaluation(fixtures) if fixtures.is_dir() else None
 
 
+def _recorded_runs(root: Path) -> list[dict]:
+    path = root / "docs" / "evidence" / "paired-runs.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    runs = data.get("runs") if isinstance(data, dict) else None
+    return [r for r in runs if isinstance(r, dict)] if isinstance(runs, list) else []
+
+
 def cmd_ledger(args: Any, root: Path) -> int:
     caps = [{"family": c.family_id, "tier": c.coverage_tier.value, "backend": c.active_backend.value,
              "limitations": c.limitations} for c in CAPABILITY_REGISTRY.list_all()]
-    ledger = cl.build_ledger(caps, _evaluation(), held_out=_evaluation("heldout_graph"))
+    ledger = cl.build_ledger(caps, _evaluation(), runs=_recorded_runs(root), held_out=_evaluation("heldout_graph"))
     print(json.dumps(ledger, indent=2) if args.json else cl.render_markdown(ledger))
     return 0
