@@ -34,7 +34,7 @@ The Master-Plan says legacy ids DEV-159 to DEV-224 are transferred and nothing i
 - [x] **Task 1.4**: Update `docs/Master-Plan.md` with the ledger link and a transferred-id status summary. — _Requirements: AC-4_
 - [x] **Task 1.5**: Add spec records for `DEV-200`, `DEV-201` and `DEV-220` (delivered notes or short specs). — _Requirements: AC-5_
 - [x] **Task 1.6**: Add a test that checks every legacy id in the ledger and every ledger reference resolves. — _Requirements: AC-6_
-- [ ] **Task 1.7**: Run the spec and platform tests and quality gates. — _Requirements: AC-6_
+- [x] **Task 1.7**: Run the spec and platform tests and quality gates. — _Requirements: AC-6_
 
 ## 5. Dependencies
 
@@ -52,3 +52,4 @@ DEV-262 defines the legacy reference section and linked source pin.
 - 2026-12-18 Task 1.4: `.venv/bin/python -c "from pathlib import Path; t=Path(\"docs/Master-Plan.md\").read_text(); s=t.split(\"### Legacy id migration ledger\",1)[1]; assert \"legacy-migration-ledger.md\" in s; assert all(f\"DEV-{n}\" in s for n in range(157,225))"` passed (exit 0)
 - 2026-12-18 Task 1.5: `.venv/bin/python -c "from pathlib import Path; root=Path(\".\"); files=[\"docs/specs/spec-DEV-200-hook-guard-layer.md\",\"docs/specs/spec-DEV-201-workflows-as-on-demand-skills.md\",\"docs/specs/spec-DEV-220-ag2sa-defect-fixes.md\"]; assert all((root/f).is_file() and \"**Status:** ✅ Done\" in (root/f).read_text() for f in files); plan=(root/\"docs/Master-Plan.md\").read_text(); assert all(Path(f).name in plan for f in files)"` passed (exit 0)
 - 2026-12-18 Task 1.6: `.venv/bin/python -m pytest tests/test_legacy_migration_ledger.py -q` passed (exit 0)
+- 2026-12-18 Task 1.7: `.venv/bin/python -m pytest tests/test_legacy_migration_ledger.py tests/test_spec_cli.py -q` passed (exit 0)

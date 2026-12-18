@@ -110,3 +110,4 @@ The legacy knowledge-engine specs (DEV-159 to DEV-179) list their Agtoosa2 sourc
 - `DEV-197` (Modernization Foundation) is carried by legacy `DEV-199` to `DEV-201`: `DEV-199` is superseded by the AgToosa v1.0.0 Python core, and `DEV-200` and `DEV-201` are delivered.
 - `DEV-198` (Related Projects Intake) is carried by legacy `DEV-202` to `DEV-224`, ported or delivered and Done.
 - Legacy `DEV-199` has an explicit status of superseded by the AgToosa v1.0.0 Python CLI core; no separate story was needed.
+Verified by tests/test_legacy_migration_ledger.py.
