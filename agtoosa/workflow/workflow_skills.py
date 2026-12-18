@@ -62,8 +62,8 @@ Say the one next step in a sentence, then do it. Do not start a second step in t
 2. Small bug or chore with no spec needed: `agtoosa task "<what>"`, then stop.
 3. Otherwise: `agtoosa spec new "<title>"`. Ask at most two questions, only if the goal or the proof is unclear.
 4. Fill in acceptance criteria that can be checked, and tasks small enough for one sitting.
-5. `agtoosa spec verify <DEV-id>` must pass. Then stop and ask the person to approve.
-6. Approval is theirs: `agtoosa spec approve <DEV-id>` is run by a person, never by you.
+5. Run `agtoosa spec clarify <DEV-id>`, `agtoosa spec checklist <DEV-id>` and `agtoosa spec analyze <DEV-id>` until there are no must-fix gaps.
+6. Approve with `agtoosa spec approve <DEV-id>` (defaults to git user.name or the OS user; optional `--by NAME`); `agtoosa spec verify <DEV-id>` confirms the signed approval.
 
 Do not start building before the spec is approved.
 """,
@@ -115,7 +115,7 @@ Say what shipped and what the follow-ups are in a few lines.
         """# Agtoosa internal: what is next?
 
 0. Run `agtoosa track --request engine`. If it says the track is not engine or this is not the Agtoosa repository, say these skills are for developing Agtoosa itself and stop.
-1. Read the engine rules it prints and `docs/specs/epic-002-measured-parity-and-knowledge-coverage.md` for what is open.
+1. Read the engine rules it prints, use `agtoosa next dry` to show the next engine step, and read `docs/specs/epic-002-measured-parity-and-knowledge-coverage.md` for what is open.
 2. `docs/knowledge-coverage.md` lists what is measured and what is not. Pick the item with a measurable claim.
 3. Name the one next step: `agi-plan` if no spec covers it, `agi-build` if a spec has open tasks, `agi-ship` if done.
 """,
@@ -128,7 +128,7 @@ Say what shipped and what the follow-ups are in a few lines.
 0. Run `agtoosa track --request engine`. If it says the track is not engine or this is not the Agtoosa repository, say these skills are for developing Agtoosa itself and stop.
 1. State the claim as a number or a failing case (for example a gold-label recall) before any code.
 2. `agtoosa spec new "<title>"` naming the engine modules touched; criteria must be checkable by a test or by `scripts/evaluate_graph_quality.py`.
-3. `agtoosa spec verify <DEV-id>` must pass, then stop for a person's approval.
+3. Run `agtoosa spec analyze <DEV-id>` until there are no must-fix gaps, then approve with `agtoosa spec approve <DEV-id>`; `agtoosa spec verify <DEV-id>` confirms the signed approval.
 """,
     ),
     WorkflowSkill(
@@ -249,18 +249,30 @@ def validate(skills: Tuple[WorkflowSkill, ...] = WORKFLOWS) -> List[str]:
     return problems
 
 
-_HOST_DIRS = {"claude": (".claude", "skills"), "antigravity": (".agents", "skills"), "gemini": (".agents", "skills")}
+# Generic, host-neutral locations first; named hosts are compatibility targets.
+_HOST_DIRS = {
+    "agents": (".agents", "skills"),      # portable Agent Skills directory
+    "opencode": (".opencode", "skills"),  # OpenCode project skills
+    "claude": (".claude", "skills"),      # compatibility alias
+    "antigravity": (".agents", "skills"),
+    "gemini": (".agents", "skills"),
+}
+ALL_HOSTS = ("agents", "opencode", "claude")
 
 
 def install_workflows(workspace_root: Path, target: str = "all") -> Dict[str, Any]:
     """Write one SKILL.md per workflow. Never overwrite a skill file the user wrote themselves."""
-    hosts = ["claude", "antigravity"] if target == "all" else [target]
+    hosts = list(ALL_HOSTS) if target == "all" else [target]
     installed: List[str] = []
     skipped: List[str] = []
+    seen = set()
     for host in hosts:
         if host not in _HOST_DIRS:
             continue
         base = workspace_root.joinpath(*_HOST_DIRS[host])
+        if base in seen:
+            continue
+        seen.add(base)
         for w in WORKFLOWS:
             path = base / w.name / "SKILL.md"
             if path.exists() and MANAGED_MARKER not in path.read_text(encoding="utf-8", errors="ignore"):
