@@ -13,6 +13,10 @@ manifest fail the run if a measured value regresses.
 A file whose parser raises keeps its previous nodes, edges and fingerprint, is listed in `parse_failures`, and is
 retried on the next run. Tests cover injected failure, manual records through clean rebuilds, and incremental
 versus clean equality across a mutation sequence.
+Each incremental run publishes removals, new nodes/edges, fingerprints, run metadata and cross-file
+resolution in a single transaction (`GraphStore.publish_index_run`), so a failure rolls back to the previous
+complete snapshot and concurrent readers never see a mixed one (tested with threaded readers). A changed
+parser set, `ParserEngine.PARSER_VERSION` or path-alias configuration re-indexes files whose bytes are unchanged.
 
 ## Content readers (DEV-067)
 `agtoosa content FILE [--json]` reads Markdown/text (line citations, repeated headings get distinct ids) and
@@ -31,8 +35,7 @@ measured, with scored numbers where a gold corpus exists. The paired comparison 
 until a run is recorded, and a full-scope parity claim is reported as not allowed.
 
 ## Not done
-Grammar-backed adapters (DEV-065), PDF/image/audio adapters, development/held-out partitions and larger corpora, a
-single-transaction publication, concurrent-reader tests, learned semantic retrieval and paired comparison runs.
+Grammar-backed adapters (DEV-065), OCR/audio verification on real files, development/held-out partitions and larger corpora, learned semantic retrieval and paired comparison runs.
 
 ## Optional adapters (PDF, OCR, audio)
 

@@ -498,55 +498,97 @@ class GraphStore:
     def insert_batch(self, nodes: List[Node], edges: List[Edge]) -> None:
         """Insert a batch of nodes and edges transactionally."""
         with self._get_connection() as conn:
-            # Insert nodes first
-            node_rows = [
-                (
-                    n.id,
-                    n.name,
-                    n.node_type.value,
-                    n.path,
-                    n.start_line,
-                    n.end_line,
-                    redact_secrets(n.docstring),
-                    json.dumps(n.metadata)
-                )
-                for n in nodes
-            ]
-            conn.executemany(
-                """
-                INSERT OR REPLACE INTO nodes 
-                (id, name, node_type, path, start_line, end_line, docstring, metadata_json)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?);
-                """,
-                node_rows
-            )
+            self._insert_rows(conn, nodes, edges)
 
-            # Insert edges
-            edge_rows = [
-                (
-                    e.source_id,
-                    e.target_id,
-                    e.edge_type.value if hasattr(e.edge_type, "value") else str(e.edge_type),
-                    e.provenance,
-                    json.dumps(e.metadata)
-                )
-                for e in edges
-            ]
-            conn.executemany(
-                """
-                INSERT INTO edges 
-                (source_id, target_id, edge_type, provenance, metadata_json)
-                VALUES (?, ?, ?, ?, ?);
-                """,
-                edge_rows
+    @staticmethod
+    def _insert_rows(conn, nodes: List[Node], edges: List[Edge]) -> None:
+        node_rows = [
+            (
+                n.id,
+                n.name,
+                n.node_type.value,
+                n.path,
+                n.start_line,
+                n.end_line,
+                redact_secrets(n.docstring),
+                json.dumps(n.metadata)
             )
+            for n in nodes
+        ]
+        conn.executemany(
+            """
+            INSERT OR REPLACE INTO nodes
+            (id, name, node_type, path, start_line, end_line, docstring, metadata_json)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+            """,
+            node_rows
+        )
+        edge_rows = [
+            (
+                e.source_id,
+                e.target_id,
+                e.edge_type.value if hasattr(e.edge_type, "value") else str(e.edge_type),
+                e.provenance,
+                json.dumps(e.metadata)
+            )
+            for e in edges
+        ]
+        conn.executemany(
+            """
+            INSERT INTO edges
+            (source_id, target_id, edge_type, provenance, metadata_json)
+            VALUES (?, ?, ?, ?, ?);
+            """,
+            edge_rows
+        )
+        now = datetime.now(timezone.utc).isoformat()
+        conn.execute(
+            "INSERT OR REPLACE INTO metadata (key, value) VALUES ('last_indexed_at', ?);",
+            (now,)
+        )
 
-            # Record timestamp
-            now = datetime.now(timezone.utc).isoformat()
-            conn.execute(
-                "INSERT OR REPLACE INTO metadata (key, value) VALUES ('last_indexed_at', ?);",
-                (now,)
-            )
+    @staticmethod
+    def _delete_file_rows(conn, rel_path: str) -> None:
+        conn.execute("DELETE FROM file_fingerprints WHERE path = ?;", (rel_path,))
+        node_ids = [r[0] for r in conn.execute("SELECT id FROM nodes WHERE path = ?;", (rel_path,)).fetchall()]
+        if node_ids:
+            placeholders = ",".join("?" for _ in node_ids)
+            conn.execute(f"DELETE FROM edges WHERE source_id IN ({placeholders}) OR target_id IN ({placeholders});", node_ids + node_ids)
+            conn.execute(f"DELETE FROM node_embeddings WHERE node_id IN ({placeholders});", node_ids)
+            conn.execute("DELETE FROM nodes WHERE path = ?;", (rel_path,))
+
+    def publish_index_run(
+        self,
+        replaced_paths: List[str],
+        deleted_paths: List[str],
+        nodes: List[Node],
+        edges: List[Edge],
+        fingerprints: Dict[str, Tuple[str, float]],
+        metadata: Dict[str, str],
+        post_publish: Optional[Any] = None,
+    ) -> None:
+        """Publish one incremental index run in a SINGLE transaction (DEV-066).
+
+        Removes the replaced and deleted files, inserts the staged nodes and edges, records
+        fingerprints and run metadata, then runs ``post_publish(conn)`` (cross-file
+        resolution) on the same connection. A concurrent reader sees the complete previous
+        snapshot or the complete new one, never a mix; any exception rolls everything back.
+        """
+        with self._get_connection() as conn:
+            conn.execute("BEGIN IMMEDIATE;")
+            for rel_path in list(replaced_paths) + list(deleted_paths):
+                self._delete_file_rows(conn, rel_path)
+            if nodes or edges:
+                self._insert_rows(conn, nodes, edges)
+            if fingerprints:
+                conn.executemany(
+                    "INSERT OR REPLACE INTO file_fingerprints (path, content_hash, mtime) VALUES (?, ?, ?);",
+                    [(p, h, m) for p, (h, m) in fingerprints.items()]
+                )
+            for key, value in metadata.items():
+                conn.execute("INSERT OR REPLACE INTO metadata (key, value) VALUES (?, ?);", (key, str(value)))
+            if post_publish is not None and (nodes or edges):
+                post_publish(conn)
 
     def query_fts(self, query_str: str, limit: int = 20) -> List[Dict[str, Any]]:
         """Search nodes using SQLite FTS5."""

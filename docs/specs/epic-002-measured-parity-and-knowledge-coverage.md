@@ -55,11 +55,11 @@ Preserve the CLI, MCP, Studio and extension surfaces. Keep the dependency-free c
 
 **Research:** R-17. **Dependencies:** DEV-064; consume DEV-065 parser envelopes.
 
-- [x] Stage changed-file extraction and resolution before deleting any published nodes. Commit nodes, edges, original reference facts, fingerprints and snapshot metadata in one publication transaction. *Delivered for per-file extraction failures; a single multi-table publication transaction is not done.*
+- [x] Stage changed-file extraction and resolution before deleting any published nodes. Commit nodes, edges, original reference facts, fingerprints and snapshot metadata in one publication transaction. *Delivered: per-file extraction failures retained, and one publication transaction for removals, rows, fingerprints, metadata and resolution.*
 - [x] On parser/publication failure, retain the old complete snapshot, report the failure and mark freshness correctly. Never advance a successful fingerprint for failed extraction.
-- [ ] Re-resolve unchanged callers after target edits/deletions/renames. Parser/configuration changes invalidate fingerprints even if source bytes are unchanged.
+- [x] Re-resolve unchanged callers after target edits/deletions/renames. Parser/configuration changes invalidate fingerprints even if source bytes are unchanged. *Parser set, version and path-alias signature stored per run.*
 - [ ] Preserve manual lifecycle/evidence records and user-owned configuration through clean rebuilds and backed-up migrations.
-- [x] Test injected extraction/write failures, mid-index source changes, concurrent readers and clean/incremental equivalence after mutation/branch-switch sequences. *Extraction failure, manual-record survival and incremental-versus-clean equivalence are tested; concurrent readers are not.*
+- [x] Test injected extraction/write failures, mid-index source changes, concurrent readers and clean/incremental equivalence after mutation/branch-switch sequences. *Extraction failure, manual-record survival and incremental-versus-clean equivalence are tested; concurrent readers are tested with threaded readers.*
 
 **Touchpoints:** parser orchestration, `agtoosa/graph/store.py`, original reference persistence, watcher and migration tests.
 
