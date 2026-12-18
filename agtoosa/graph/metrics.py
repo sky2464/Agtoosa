@@ -35,7 +35,9 @@ class MetricsEngine:
             if src in node_map and tgt in node_map:
                 adj_out[src].append(tgt)
                 adj_in[tgt].append(src)
-                if e.get("edge_type") in ("calls", "imports", "depends_on", "routes_to", "inherits"):
+                deferred = isinstance(e.get("metadata"), dict) and e["metadata"].get("deferred")
+                # Calls made from callbacks run later, so they are not synchronous cycle edges.
+                if not deferred and e.get("edge_type") in ("calls", "imports", "depends_on", "routes_to", "inherits"):
                     adj_out_dep[src].append(tgt)
 
         # 1. PageRank & Hub Centrality
@@ -143,7 +145,8 @@ class MetricsEngine:
         node_map = {n["id"]: n for n in nodes}
         adj_out: Dict[str, List[str]] = defaultdict(list)
         for e in edges:
-            if e.get("edge_type") in ("calls", "imports", "depends_on", "routes_to", "inherits"):
+            deferred = isinstance(e.get("metadata"), dict) and e["metadata"].get("deferred")
+            if not deferred and e.get("edge_type") in ("calls", "imports", "depends_on", "routes_to", "inherits"):
                 adj_out[e["source_id"]].append(e["target_id"])
 
         raw_cycles = self._detect_cycles(nodes, adj_out, node_map, max_cycles=max_cycles)

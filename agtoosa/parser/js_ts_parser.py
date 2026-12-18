@@ -67,8 +67,20 @@ class JavaScriptTypeScriptParser(BaseParser):
             )
         )
 
-        # 1. Extract ESM Imports
-        for match in self.IMPORT_ESM_REGEX.finditer(content):
+        from agtoosa.parser import grammar_adapters
+        scan = grammar_adapters.scan_js_ts_module(content, rel_path, file_node_id, file_path.suffix.lower())
+        if scan is not None:  # grammar path: imports, dynamic imports, calls and syntax errors from the tree
+            nodes.extend(scan.nodes)
+            edges.extend(scan.edges)
+            if scan.syntax_error_lines:
+                nodes[0].metadata["syntax_error_lines"] = scan.syntax_error_lines
+            if scan.dynamic_imports:
+                nodes[0].metadata["dynamic_import_lines"] = scan.dynamic_imports
+            nodes[0].metadata["backend"] = "tree_sitter"
+        regex_text = content if scan is None else ""
+
+        # 1. Extract ESM Imports (regex fallback)
+        for match in self.IMPORT_ESM_REGEX.finditer(regex_text):
             is_type = bool(match.group(1)) or match.group(0).startswith("import type")
             target_module = match.group(2)
             import_id = f"import:{rel_path}:{target_module}"
@@ -93,7 +105,7 @@ class JavaScriptTypeScriptParser(BaseParser):
             )
 
         # 2. Extract CommonJS Imports
-        for match in self.IMPORT_CJS_REGEX.finditer(content):
+        for match in self.IMPORT_CJS_REGEX.finditer(regex_text):
             target_module = match.group(1)
             import_id = f"import:{rel_path}:{target_module}"
             line_idx = content[: match.start()].count("\n") + 1

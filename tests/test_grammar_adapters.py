@@ -90,3 +90,73 @@ def test_js_and_tsx_parse_with_matching_grammar():
     assert {n.id for n in js[0]} == {"class:a.js:A", "func:a.js:A.go", "func:a.js:f"}
     tsx = ga.parse_js_ts_declarations("const C = () => <div/>;", "a.tsx", "file:a.tsx", ".tsx")
     assert {n.id for n in tsx[0]} == {"func:a.tsx:C"}
+
+
+MOD = '''import type { A } from "a";
+import b from 'b';
+export * from "c";
+const x = require("d");
+const y = require(name);
+import("e");
+import(mod);
+// import z from "zzz"
+const s = "import q from 'qqq'";
+function top() { foo.bar(1); items.forEach((i) => { baz(i); }); setTimeout(() => { top(); }, 0); }
+class K { m() { top(); } }
+function ( {
+'''
+
+
+def test_module_scan_imports_dynamic_calls_and_errors():
+    pytest.importorskip("tree_sitter_typescript")
+    scan = ga.scan_js_ts_module(MOD, "a.ts", "file:a.ts", ".ts")
+    imports = {n.name for n in scan.nodes if n.node_type.value == "import"}
+    assert {"a", "b", "c", "d", "e"} <= imports
+    assert not {"zzz", "qqq"} & imports, "comments and strings never create imports"
+    assert len(scan.dynamic_imports) == 2  # require(name) and import(mod)
+    assert scan.syntax_error_lines, "syntax errors are flagged"
+    calls = {(e.source_id.split(":")[-1], e.target_id.split(":")[-1], bool(e.metadata.get("deferred")))
+             for e in scan.edges if e.edge_type.value == "calls"}
+    assert ("K.m", "top", False) in calls and ("top", "forEach", False) not in calls
+    assert ("top", "baz", True) in calls, "callback calls are tagged deferred"
+    assert ("top", "setTimeout", False) in calls
+
+
+def test_member_calls_on_unknown_receivers_are_not_guessed():
+    pytest.importorskip("tree_sitter_typescript")
+    scan = ga.scan_js_ts_module(
+        "class C { find() { return lookup(this.items, 1); } run() { this.find(); items.find(1); } }\n"
+        "function lookup(items, id) { return items.find(id); }", "a.ts", "file:a.ts", ".ts")
+    pairs = {(e.source_id.split(":")[-1], e.target_id.split(":")[-1]) for e in scan.edges if e.edge_type.value == "calls"}
+    assert ("C.find", "lookup") in pairs and ("C.run", "C.find") in pairs
+    assert ("lookup", "find") not in pairs and ("C.run", "find") not in pairs
+
+
+def test_type_only_import_is_type_edge():
+    pytest.importorskip("tree_sitter_typescript")
+    scan = ga.scan_js_ts_module('import type { A } from "a";', "a.ts", "file:a.ts", ".ts")
+    assert scan.edges[0].edge_type.value == "type_depends_on"
+
+
+def test_deferred_calls_do_not_form_cycles(tmp_path):
+    pytest.importorskip("tree_sitter_typescript")
+    from agtoosa.graph.metrics import MetricsEngine
+    from agtoosa.graph.store import GraphStore
+    from agtoosa.parser import ParserEngine
+    (tmp_path / "a.ts").write_text(
+        "function a() { b(); }\nfunction b() { setTimeout(() => { a(); }, 1); }\n")
+    store = GraphStore(tmp_path / "g.db")
+    ParserEngine().index_workspace(tmp_path, store)
+    assert MetricsEngine(store).detect_cycles() == []
+    (tmp_path / "a.ts").write_text("function a() { b(); }\nfunction b() { a(); }\n")
+    ParserEngine().index_workspace(tmp_path, store)
+    assert MetricsEngine(store).detect_cycles(), "synchronous mutual calls are still a cycle"
+
+
+def test_regex_fallback_still_reports_imports_without_grammar(monkeypatch, tmp_path):
+    monkeypatch.setattr(ga, "_PARSERS", {"javascript": None, "typescript": None, "tsx": None})
+    from agtoosa.parser.js_ts_parser import JavaScriptTypeScriptParser
+    f = tmp_path / "a.ts"
+    f.write_text('import b from "b";\n')
+    nodes, _ = JavaScriptTypeScriptParser().parse(f, tmp_path)
+    assert any(n.name == "b" for n in nodes)
