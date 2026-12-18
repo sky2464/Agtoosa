@@ -143,3 +143,26 @@ def test_epics_are_not_routable(tmp_path):
     d.mkdir(parents=True)
     (d / "epic-001-x.md").write_text("# EPIC-001: Big thing\n\n> **Status:** Planned\n\n- **AC-1**: x\n")
     assert next_router.decide(tmp_path).phase == "idle"
+
+
+@pytest.mark.parametrize("tributary", ["fix", "test", "docs"])
+def test_tributary_routes_to_its_phase(tmp_path, capsys, tributary):
+    spec(tmp_path, "DEV-996", "Tributary work", tasks=[False])
+    plan(tmp_path, [("DEV-996", "Tributary work")])
+    assert next_router.decide(tmp_path, tributary=tributary).phase == tributary
+    assert main(["-C", str(tmp_path), "next", tributary, "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["phase"] == tributary and data["story"] == "DEV-996"
+    assert main(["-C", str(tmp_path), "next", tributary]) == 0
+    output = capsys.readouterr().out
+    assert tributary.upper() in output and "DEV-996" in output
+
+
+def test_dry_prints_right_story_and_phase_for_three_stories(tmp_path, capsys):
+    spec(tmp_path, "DEV-901", "Finished work", status="Completed", tasks=[True])
+    spec(tmp_path, "DEV-902", "Half built", tasks=[True, False])
+    spec(tmp_path, "DEV-903", "Not started", tasks=[False])
+    plan(tmp_path, [("DEV-903", "Not started"), ("DEV-902", "Half built")])
+    assert main(["-C", str(tmp_path), "next", "dry", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert (data["story"], data["phase"], data["dry"]) == ("DEV-902", "build", True)
