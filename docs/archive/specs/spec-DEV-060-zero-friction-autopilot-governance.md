@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-060
 > **Milestone:** Milestone 19 (v0.9.10)
-> **Status:** Completed (shipped in `85e8d93`; this spec backfills spec-driven governance)
+> **Status:** ✅ Shipped  
 > **Type:** CLI / Agent Governance / Git Hooks
 > **Issue:** [#8](https://github.com/sky2464/Agtoosa/issues/8) — spec drift for shipped `autopilot` command
 
@@ -61,3 +61,7 @@ The command's purpose is **zero-friction agent governance**: a single invocation
 ## Evidence
 
 - 2026-12-18 **Task 60.7 (follow-up)**: Wire `install_git_hooks` into `cmd_agent_init` so the CLI honors `--no-git-hooks` and reports hook status (D-1).: `python -m pytest tests/test_agent_rules.py -q` passed (exit 0)
+
+## Approval
+
+- 2026-12-18: approved by Navid (spec 792e9b33054f)
