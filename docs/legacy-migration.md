@@ -22,3 +22,5 @@ Both `Docs/` and `docs/` source roots are recognised; destinations use the lower
 * `agtoosa migrate list` shows recorded migrations.
 
 Verified against a fixture built from the AgToosa-legacy template layout in `tests/test_platform_tools.py`; the four external legacy projects were not available in this workspace.
+
+Verification command: `.venv/bin/python -m pytest tests/test_platform_tools.py -q`.

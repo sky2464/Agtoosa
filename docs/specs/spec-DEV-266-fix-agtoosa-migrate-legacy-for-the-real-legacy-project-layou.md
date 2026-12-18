@@ -35,7 +35,7 @@
 - [x] **Task 1.3**: Add a `Docs/Context` and helper-script destination rule with the workspace-root path check. — _Requirements: AC-5_
 - [x] **Task 1.4**: Replace the synthetic test fixture with a legacy-template fixture and add round-trip byte-exact tests. — _Requirements: AC-6_
 - [x] **Task 1.5**: Update `docs/legacy-migration.md` and the DEV-242 spec Delivered section. — _Requirements: AC-7, AC-8_
-- [ ] **Task 1.6**: Run the migration tests and platform tool tests. — _Requirements: AC-6_
+- [x] **Task 1.6**: Run the migration tests and platform tool tests. — _Requirements: AC-6_
 
 ## 5. Dependencies
 
@@ -56,3 +56,4 @@ Legacy generated projects write `Docs/` (capital D) and the legacy advisory says
 - 2026-12-18 Task 1.3: `.venv/bin/python -c "import tempfile, pathlib, os; from agtoosa.workflow import legacy_migrate as lm with tempfile.TemporaryDirectory() as d: r=pathlib.Path(d); (r/\"Docs/Context\").mkdir(parents=True); (r/\"Docs/Context/product.md\").write_text(\"c\"); (r/\"Docs/agtoosa-verify.sh\").write_text(\"v\") ops={o[\"src\"]:o[\"dst\"] for o in lm.plan(r)} assert ops.get(\"Docs/Context/product.md\") in (None, \"docs/context/product.md\") assert ops.get(\"Docs/agtoosa-verify.sh\")==\"docs/tools/agtoosa-verify.sh\" with tempfile.TemporaryDirectory() as d2, tempfile.TemporaryDirectory() as outside: r2=pathlib.Path(d2); (r2/\"Docs\").mkdir(); (pathlib.Path(outside)/\"x.md\").write_text(\"x\"); os.symlink(pathlib.Path(outside)/\"x.md\", r2/\"Docs/AgToosa_Spec.md\") try: lm.plan(r2); raise SystemExit(\"expected MigrateError\") except lm.MigrateError as e: assert \"outside workspace root\" in str(e)"` passed (exit 0)
 - 2026-12-18 Task 1.4: `.venv/bin/python -m pytest tests/test_platform_tools.py -q` passed (exit 0)
 - 2026-12-18 Task 1.5: `.venv/bin/python -c "from pathlib import Path; t=Path(\"docs/legacy-migration.md\").read_text(); assert \"Docs/Master-Plan.md\" in t and \"Docs/archived/spec-DEV-*.md\" in t and \"Docs/archived/testplans/AgToosa_TestPlan-*.md\" in t and \"Docs/Context/**\" in t and \"Docs/agtoosa-*.sh\" in t and \"never\" not in t and \"inferred\" not in t; s=next(Path(\"docs/specs\").glob(\"spec-DEV-242-*.md\")).read_text(); assert \"AC-1 status\" in s and \"zero data loss\" in s"` passed (exit 0)
+- 2026-12-18 Task 1.6: `.venv/bin/python -m pytest tests/test_platform_tools.py -q` passed (exit 0)
