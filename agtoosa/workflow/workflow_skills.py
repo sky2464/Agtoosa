@@ -47,6 +47,7 @@ WORKFLOWS: Tuple[WorkflowSkill, ...] = (
 4. An approved spec with open tasks: use `ag-build`.
 5. All tasks done: use `ag-ship`.
 6. Not sure where things are: `agtoosa hello` for a calm summary, or `agtoosa-explore` to look at the code.
+7. Pausing or clearing the chat: use `ag-handoff` to write a local handoff file.
 
 Say the one next step in a sentence, then do it. Do not start a second step in the same turn.
 """,
@@ -94,6 +95,18 @@ If a test fails twice, stop and say what you tried. Do not edit the spec to pass
 4. Deploying (`--deploy`) is only for a person at a terminal. Never run it yourself.
 
 Say what shipped and what the follow-ups are in a few lines.
+""",
+    ),
+    WorkflowSkill(
+        "ag-handoff",
+        "Save a local session handoff so a fresh AI session knows what is done, what is next and what only this chat knew.",
+        """# Hand off this session
+
+0. `agtoosa track` first: follow the plan, build and ship rules it prints for the current track.
+1. `agtoosa handoff --session` writes `docs/handoffs/SESSION.md` with the next lifecycle decision, active story, recent commits, uncommitted files and plan state.
+2. Add what only this session knows with repeated `--note "..."` options: decisions made, failed attempts, files touched, next command. Never include secrets, tokens, private URLs or raw transcripts.
+3. Read the handoff back once and confirm it names one next step and no stale claims; the Master-Plan and spec files remain the source of truth for done work.
+4. Say the handoff path and the single next command to run in a fresh session. Suggest committing `docs/handoffs/SESSION.md` when the person wants it shared.
 """,
     ),
     WorkflowSkill(

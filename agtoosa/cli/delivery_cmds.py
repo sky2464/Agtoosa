@@ -39,6 +39,16 @@ def guarded(fn):
 
 @guarded
 def cmd_handoff(args: Any, root: Path) -> int:
+    if getattr(args, "session", False):
+        from agtoosa.workflow import session_handoff as sh
+        res = sh.write(root, notes=getattr(args, "note", None), story=getattr(args, "story", None))
+        if getattr(args, "json", False):
+            print(json.dumps(res, indent=2, sort_keys=True))
+        else:
+            print(f"✅ Session handoff written to {res['path']}\n   Next: {res['next_step']}")
+        return 0
+    if not args.story:
+        return _fail("give a story id (agtoosa handoff DEV-n) or use --session")
     cap = ho.build(root, args.story, args.files or None, args.max_files, args.max_minutes)
     text = json.dumps(cap, indent=2, sort_keys=True) + "\n"
     out = Path(args.output) if args.output else root / ho.DIR / f"{args.story}-{cap['capsule_id']}.json"

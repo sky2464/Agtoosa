@@ -1,6 +1,6 @@
 # The simple flow: plan, build, ship
 
-Three steps and one entry point, installed as skills with `agtoosa skill install` (Claude Code shows each as a slash command).
+Three steps and one entry point, installed as skills with `agtoosa skill install` (Claude Code shows each as a slash command). `/ag-handoff` saves local state between sessions.
 
 | Skill | What it does | CLI underneath |
 |---|---|---|
@@ -8,6 +8,7 @@ Three steps and one entry point, installed as skills with `agtoosa skill install
 | `ag-plan` | Request to approved spec; sets the project up the first time; quick bugs become tasks | `init`, `spec new/verify`, `task` |
 | `ag-build` | Builds one task, runs the test, ticks it, runs the architecture review | `build --done --test`, `review --strict`, `checkpoint` |
 | `ag-ship` | Readiness check, then release and retro | `ship --readiness`, `--release`, `ship retro` |
+| `ag-handoff` | Writes `docs/handoffs/SESSION.md` so a fresh AI session knows what is done and what is next | `handoff --session` |
 
 Review is a step inside build and the guard hooks, not a separate command. Approving a spec, confirming a checkpoint and deploying stay with a person; the skills say so and the CLI enforces it. The router (`agtoosa skill route "<phrase>"`) maps plain phrases such as "plan this", "build the next task", "ship it" or "what next" to these skills. The earlier `agtoosa-spec`, `agtoosa-review`, `agtoosa-explore`, `agtoosa-refactor` and `agtoosa-architecture` skills remain.
 
@@ -23,7 +24,7 @@ Inside the Agtoosa repository the same `/ag` skills serve two kinds of work, and
 - `agtoosa track engine`, `agtoosa track product` or `agtoosa track auto` sets it for this working copy (stored in `.agtoosa/track.json`, not committed).
 - One request can override it: words like "engine", "internal" or "logic" in the request select `engine` without changing the setting. `agtoosa track --request <words>` shows what would apply.
 - Outside the Agtoosa repository the track is always `product` and the command refuses to set one.
-- `/ag`, `/ag-plan` and `/ag-build` run `agtoosa track` first and follow the rules it prints.
+- `/ag`, `/ag-plan`, `/ag-build` and `/ag-handoff` run `agtoosa track` first and follow the rules it prints.
 
 ### Always-internal shortcuts: `/agi`, `/agi-plan`, `/agi-build`, `/agi-ship`
 

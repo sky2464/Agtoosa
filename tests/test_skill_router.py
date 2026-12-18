@@ -79,6 +79,8 @@ def test_plain_phrases_route_to_the_simple_flow(tmp_path):
         "start a project": "ag-plan",
         "build the next task": "ag-build",
         "ship it": "ag-ship",
+        "save a handoff for the next session": "ag-handoff",
+        "clear context and end this session": "ag-handoff",
         "what next": "ag",
         "where is the parser": "agtoosa-explore",
     }

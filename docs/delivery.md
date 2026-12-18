@@ -7,6 +7,9 @@ Network matrix: everything below is **offline** except `registry --online` (an h
 The agent returns an envelope: `{"capsule_id", "changed_files", "evidence": [{"ac", "proof"}], "commands": [{"cmd", "exit_code"}]}`.
 `agtoosa import check CAPSULE RESULT` reports tampering, edits outside the owned files, too many files, ACs without evidence, verify commands not run or failing, and secrets. `import run` records acceptance only when the check is clean.
 
+## Session handoff (`/ag-handoff`)
+`agtoosa handoff --session [--note "..."]` writes a local markdown snapshot at `docs/handoffs/SESSION.md` for clearing AI sessions: current lifecycle decision from the Master-Plan/specs, active story and open tasks, evidence summary, recent git commits, uncommitted changes and session-only notes. Notes are secret-redacted and written through `safe_write`; rerunning replaces the file with current state.
+
 ## Work packages and lanes (DEV-236)
 Add a `## Work packages` section to a spec: `- **WP-1**: Title | files: src/api/** | depends: WP-2`. Overlapping ownership between unordered packages is rejected at plan time. `agtoosa lane plan|create|status|merge DEV-n` wraps git worktrees under `.agtoosa/lanes/` and merges in dependency order; it refuses a dirty tree and aborts a conflicting merge. When worktrees are unavailable (or `AGTOOSA_LANES=off`) the plan falls back to sequential and logs why in `.agtoosa/lanes/log.jsonl`.
 

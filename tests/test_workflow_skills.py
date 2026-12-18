@@ -91,14 +91,18 @@ def test_cli_list_and_install(capsys):
 
 def test_simple_flow_skills_exist_and_install(tmp_path):
     names = {w.name for w in ws.WORKFLOWS}
-    assert {"ag", "ag-plan", "ag-build", "ag-ship"} <= names
+    assert {"ag", "ag-plan", "ag-build", "ag-ship", "ag-handoff"} <= names
     ws.install_workflows(tmp_path)
     assert (tmp_path / ".claude/skills/ag/SKILL.md").exists()
     assert (tmp_path / ".claude/skills/ag-ship/SKILL.md").exists()
+    assert (tmp_path / ".claude/skills/ag-handoff/SKILL.md").exists()
     ship = next(w for w in ws.WORKFLOWS if w.name == "ag-ship")
     assert "never run it yourself" in ship.body.lower()
     plan = next(w for w in ws.WORKFLOWS if w.name == "ag-plan")
     assert "never by you" in plan.body
+    handoff = next(w for w in ws.WORKFLOWS if w.name == "ag-handoff")
+    assert "agtoosa handoff --session" in handoff.body
+    assert "Never include secrets" in handoff.body
 
 
 def test_internal_agi_skills_force_the_engine_track_and_refuse_elsewhere(tmp_path):

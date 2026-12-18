@@ -486,12 +486,15 @@ def main(argv=None) -> int:
     integ_p = subparsers.add_parser("integrity", help="Plan integrity: detect stories dropped since a git ref")
     integ_p.add_argument("--since", default="HEAD~1", help="Git ref to compare with (default HEAD~1)")
 
-    ho_p = subparsers.add_parser("handoff", help="Export a handoff capsule for a story")
-    ho_p.add_argument("story")
+    ho_p = subparsers.add_parser("handoff", help="Export a handoff capsule for a story, or write a session handoff (--session)")
+    ho_p.add_argument("story", nargs="?")
+    ho_p.add_argument("--session", action="store_true", help="Write docs/handoffs/SESSION.md so a fresh AI session can resume")
+    ho_p.add_argument("--note", action="append", help="With --session: a session-only note; repeat for more")
     ho_p.add_argument("--files", action="append", help="Owned file or glob (default: from the spec's work packages)")
     ho_p.add_argument("--max-files", type=int, default=50)
     ho_p.add_argument("--max-minutes", type=int, default=60)
     ho_p.add_argument("-o", "--output", type=str)
+    ho_p.add_argument("--json", action="store_true", help="With --session: output the handoff summary as JSON")
 
     imp_p = subparsers.add_parser("import", help="Check or accept a handed-off result against its capsule")
     imp_p.add_argument("import_action", choices=["check", "run"])
