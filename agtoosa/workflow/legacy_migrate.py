@@ -80,6 +80,16 @@ def _same_file(a: Path, b: Path) -> bool:
         return False
 
 
+def _assert_inside(root: Path, path: Path) -> None:
+    try:
+        root_resolved = root.resolve()
+        resolved = path.resolve()
+    except OSError as exc:
+        raise MigrateError(f"cannot resolve migration path: {path}") from exc
+    if resolved != root_resolved and root_resolved not in resolved.parents:
+        raise MigrateError(f"refusing path outside workspace root: {path}")
+
+
 def _docs_target(rel_from_docs: Path, root: Path, src: Path, dest) -> Optional[str]:
     parts = rel_from_docs.parts
     name = rel_from_docs.name
@@ -134,6 +144,7 @@ def plan(root: Path) -> List[Dict[str, str]]:
     if found["legacy_docs"]:
         docs = root / found["legacy_docs"]
         for src in sorted(p for p in docs.rglob("*") if p.is_file()):
+            _assert_inside(root, src)
             rel = src.relative_to(root)
             target = _docs_target(src.relative_to(docs), root, src, dest)
             if target is None or target == str(rel) or _same_file(src, root / target):
@@ -143,6 +154,7 @@ def plan(root: Path) -> List[Dict[str, str]]:
             ops.append({"op": "move", "src": str(rel), "dst": target})
     for cmd in found["legacy_commands"]:
         cmd_path = Path(cmd)
+        _assert_inside(root, root / cmd_path)
         platform_root = next(r for r in LEGACY_PLATFORM_ROOTS if cmd_path.as_posix().startswith(r + "/"))
         sub = cmd_path.relative_to(platform_root)
         ops.append({"op": "move", "src": cmd, "dst": dest(f"{platform_root}/legacy-agtoosa/{sub.as_posix()}")})
@@ -188,6 +200,8 @@ def apply(root: Path) -> Dict[str, Any]:
     for op in ops:
         rec = dict(op)
         if op["op"] == "move":
+            _assert_inside(root, root / op["src"])
+            _assert_inside(root, root / op["dst"])
             save_original(op["src"])
             rec["sha"] = _sha(root / op["src"])
             ensure_dir((root / op["dst"]).parent)
