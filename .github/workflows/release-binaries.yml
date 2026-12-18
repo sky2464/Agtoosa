@@ -1,125 +1,144 @@
-name: Release Multi-Platform Binaries & PyPI
+name: Release (PyPI, binaries, Homebrew formula)
 
+# Push a tag like v1.0.1 to publish. A manual run builds everything but publishes nothing (dry run).
 on:
   push:
     tags:
       - 'v*'
   workflow_dispatch:
-    inputs:
-      version:
-        description: 'Release version tag (e.g. v0.2.1)'
-        required: true
-        default: 'v0.2.1'
 
 permissions:
-  contents: write
-  packages: write
-  id-token: write
+  contents: read
 
 jobs:
+  verify-version:
+    name: Tag matches package version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compare tag, pyproject.toml and agtoosa.__version__
+        run: |
+          python - <<'PY'
+          import os, re, sys, tomllib
+          toml = tomllib.load(open("pyproject.toml", "rb"))["project"]["version"]
+          init = re.search(r'__version__ = "([^"]+)"', open("agtoosa/__init__.py").read()).group(1)
+          ref = os.environ["GITHUB_REF"]
+          tag = ref.removeprefix("refs/tags/v") if ref.startswith("refs/tags/") else toml
+          print(f"tag={tag} pyproject={toml} package={init}")
+          sys.exit(0 if tag == toml == init else "version mismatch: refusing to release")
+          PY
+
+  build-pypi:
+    name: Build wheel and sdist, then smoke-test the wheel
+    needs: verify-version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - name: Build
+        run: uv build --out-dir pypi_dist
+      - name: Check metadata
+        run: uvx twine check pypi_dist/*
+      - name: Install the wheel into a clean environment and run it
+        run: |
+          uv venv /tmp/smoke
+          uv pip install --python /tmp/smoke/bin/python pypi_dist/*.whl
+          cd /tmp && /tmp/smoke/bin/agtoosa version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pypi-dist
+          path: pypi_dist/*
+          retention-days: 2
+
   build-binaries:
-    name: Build Binary (${{ matrix.os }} - ${{ matrix.arch }})
+    name: Binary (${{ matrix.target }})
+    needs: verify-version
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: macos-latest
-            arch: arm64
             target: darwin-arm64
-          - os: macos-13
-            arch: x86_64
+          - os: macos-15-intel
             target: darwin-x86_64
           - os: ubuntu-latest
-            arch: x86_64
             target: linux-x86_64
           - os: windows-latest
-            arch: x86_64
             target: windows-x86_64
-
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - name: Install Packaging Dependencies
+      - name: Install packaging dependencies
         shell: bash
         run: |
           python -m pip install --upgrade pip
           pip install pyinstaller
           pip install -e .
-
-      - name: Compile Standalone Executable & Archive
+      - name: Compile standalone executable and archive
+        shell: bash
+        run: python scripts/build_standalone.py --dist-dir release_dist
+      - name: Smoke-test the binary
         shell: bash
         run: |
-          python scripts/build_standalone.py --dist-dir release_dist
-
-      - name: Upload Binary Artifact
-        uses: actions/upload-artifact@v4
+          if [ -f release_dist/agtoosa.exe ]; then release_dist/agtoosa.exe version; else release_dist/agtoosa version; fi
+      - uses: actions/upload-artifact@v4
         with:
           name: binary-${{ matrix.target }}
-          path: release_dist/*
+          path: |
+            release_dist/*.tar.gz
+            release_dist/*.zip
+            release_dist/*.sha256
           retention-days: 2
 
-  build-pypi:
-    name: Build PyPI Distribution (Wheel & sdist)
+  publish-pypi:
+    name: Publish to PyPI (trusted publishing)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-pypi, build-binaries]
     runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/agtoosa/
+    permissions:
+      id-token: write
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v4
-
-      - name: Build Wheel and Source Distribution
-        run: |
-          uv build --out-dir pypi_dist
-
-      - name: Upload PyPI Artifacts
-        uses: actions/upload-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           name: pypi-dist
-          path: pypi_dist/*
-          retention-days: 2
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
 
   publish-release:
-    name: Publish GitHub Release Assets & Update Homebrew
-    needs: [build-binaries, build-pypi]
+    name: GitHub Release assets and Homebrew formula
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [publish-pypi]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - name: Download All Artifacts
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           path: all_artifacts
-
-      - name: Organize Release Directory
+      - name: Collect assets
         run: |
           mkdir -p final_assets
           find all_artifacts -type f -exec cp {} final_assets/ \;
           ls -la final_assets/
-
-      - name: Generate Homebrew Formula
+      - name: Generate Homebrew formula with checksums
         run: |
-          VERSION="${{ github.ref_name }}"
-          VERSION="${VERSION#v}"
+          VERSION="${GITHUB_REF_NAME#v}"
           python scripts/generate_homebrew_formula.py --version "$VERSION" --dist-dir final_assets --output Formula/agtoosa.rb
           cat Formula/agtoosa.rb
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/')
+      - uses: softprops/action-gh-release@v2
         with:
           files: |
             final_assets/*
