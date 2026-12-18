@@ -733,10 +733,10 @@ def main(argv=None) -> int:
     # agtoosa skill ... (DEV-037)
     skill_p = subparsers.add_parser("skill", help="Universal multi-host agent skill installation")
     skill_sub = skill_p.add_subparsers(dest="skill_action", required=True)
-    skill_inst_p = skill_sub.add_parser("install", help="Install skill files for Claude, Antigravity, or Cursor")
-    skill_inst_p.add_argument("-t", "--target", type=str, default="all", choices=["all", "claude", "cursor", "gemini", "antigravity"], help="Agent host target (default: all)")
+    skill_inst_p = skill_sub.add_parser("install", help="Install skill files for any supported agent host")
+    skill_inst_p.add_argument("-t", "--target", type=str, default="all", choices=["all", "agents", "opencode", "claude", "cursor", "gemini", "antigravity"], help="Target location (default: all; agents = portable .agents/skills, opencode = .opencode/skills; host names are compatibility aliases)")
     skill_inst_p.add_argument("-p", "--path", type=str, help="Custom output directory or file path")
-    skill_inst_p.add_argument("--workflows", action="store_true", help="Install the on-demand workflow skills (agtoosa-explore, -review, -spec, -refactor, -architecture) instead of the single bundle")
+    skill_inst_p.add_argument("--workflows", action="store_true", help="Install the on-demand workflow skills (/ag-*, /agi-*, agtoosa-*) instead of the single bundle")
     skill_inst_p.add_argument("--json", action="store_true", help="Output installation summary as JSON")
     skill_list_p = skill_sub.add_parser("list", help="List workflow skills and their up-front context cost")
     skill_list_p.add_argument("--json", action="store_true", help="Output as JSON")
@@ -972,7 +972,8 @@ def main(argv=None) -> int:
     spec_parser.add_argument("--proof", type=str, help="new/quick: how success is shown")
     spec_parser.add_argument("--criterion", action="append", help="new/quick: acceptance criterion; repeat")
     spec_parser.add_argument("--task", action="append", help="new/quick: task slice; repeat")
-    spec_parser.add_argument("--by", type=str, help="approve: who is approving")
+    spec_parser.add_argument("--by", nargs="?", const="", default=None, type=str,
+                             help="approve: who is approving (optional; defaults to git user.name or the OS user, bare --by uses the default)")
     spec_parser.add_argument("--note", type=str, help="amend: what changed and why")
     spec_parser.add_argument("--json", action="store_true", help="Output as JSON")
 
@@ -990,7 +991,8 @@ def main(argv=None) -> int:
 
     # agtoosa next ... (DEV-225)
     next_p = subparsers.add_parser("next", help="Pick the active story and run exactly one lifecycle phase (spec, build, review, fix, ship)")
-    next_p.add_argument("mode", nargs="?", choices=["dry", "pick"], help="dry: show the decision without running it; pick: list backlog candidates")
+    next_p.add_argument("mode", nargs="?", choices=["dry", "pick", "fix", "test", "docs"],
+                        help="dry: show the decision without running it; pick: list backlog candidates; fix, test, docs: tributary routing")
     next_p.add_argument("--story", type=str, help="Route a specific story instead of the highest-priority one")
     next_p.add_argument("--limit", type=int, default=10, help="Candidates to list with 'pick' (default: 10)")
     next_p.add_argument("--json", action="store_true", help="Output the decision as JSON")

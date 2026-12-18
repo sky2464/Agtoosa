@@ -16,6 +16,7 @@ def _open_store(workspace_root: Path):
 
 def cmd_next(args: Any, workspace_root: Path, run: Callable[[List[str]], int]) -> int:
     mode = getattr(args, "mode", None) or "run"
+    tributary = mode if mode in ("fix", "test", "docs") else None
     as_json = getattr(args, "json", False)
     store = _open_store(workspace_root)
 
@@ -36,7 +37,10 @@ def cmd_next(args: Any, workspace_root: Path, run: Callable[[List[str]], int]) -
             print()
         return 0
 
-    decision = next_router.decide(workspace_root, store, story_id=getattr(args, "story", None))
+    if tributary:
+        decision = next_router.decide(workspace_root, store, story_id=getattr(args, "story", None), tributary=tributary)
+    else:
+        decision = next_router.decide(workspace_root, store, story_id=getattr(args, "story", None))
 
     if as_json:
         print(json.dumps({**decision.to_dict(), "dry": mode == "dry"}, indent=2))
