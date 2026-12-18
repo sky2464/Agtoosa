@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   publish-extension:
@@ -37,16 +37,50 @@ jobs:
           name: agtoosa-vscode-vsix
           path: dist/*.vsix
 
-      - name: Publish to VS Code Marketplace
-        if: env.VSCE_PAT != ''
+      - name: Check marketplace credentials
+        id: credentials
         env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: |
-          npx -y @vscode/vsce publish --packagePath dist/*.vsix -p "$VSCE_PAT" || echo "VSCE publish skipped or token not configured"
-
-      - name: Publish to Open VSX Registry
-        if: env.OVSX_PAT != ''
-        env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
         run: |
-          npx -y ovsx publish dist/*.vsix -p "$OVSX_PAT" || echo "Open VSX publish skipped or token not configured"
+          if [ "$EVENT_NAME" = "push" ] && [[ "$REF" == refs/tags/v* ]]; then
+            publish="true"
+            if [ -z "$VSCE_PAT" ]; then
+              vsce="skipped: VSCE_PAT secret is not configured"
+            else
+              vsce="configured"
+            fi
+            if [ -z "$OVSX_PAT" ]; then
+              ovsx="skipped: OVSX_PAT secret is not configured"
+            else
+              ovsx="configured"
+            fi
+          else
+            publish="false"
+            vsce="skipped: manual run publishes nothing"
+            ovsx="skipped: manual run publishes nothing"
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "vsce=$vsce" >> "$GITHUB_OUTPUT"
+          echo "ovsx=$ovsx" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Extension marketplace release"
+            echo "- VS Code Marketplace: $vsce"
+            echo "- Open VSX: $ovsx"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "VS Code Marketplace: $vsce"
+          echo "Open VSX: $ovsx"
+
+      - name: Publish to VS Code Marketplace
+        if: steps.credentials.outputs.publish == 'true' && steps.credentials.outputs.vsce == 'configured'
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: npx -y @vscode/vsce publish --packagePath dist/*.vsix -p "$VSCE_PAT"
+
+      - name: Publish to Open VSX Registry
+        if: steps.credentials.outputs.publish == 'true' && steps.credentials.outputs.ovsx == 'configured'
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: npx -y ovsx publish dist/*.vsix -p "$OVSX_PAT"

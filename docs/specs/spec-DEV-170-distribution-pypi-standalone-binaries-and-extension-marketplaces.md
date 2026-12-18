@@ -34,7 +34,7 @@ Release workflows write version-check results, artifact names, checksums and pub
 ## 4. Tasks
 
 - [x] **Task 1.1**: Audit `.github/workflows/release-binaries.yml` against AC-1 to AC-3; close gaps in tag/version checks, manual-run no-publish behavior, wheel smoke install, binary smoke runs or release asset attachment.
-- [ ] **Task 1.2**: Audit `.github/workflows/marketplace-release.yml` against AC-4; make missing-token outcomes explicit and cover token-gated publishing with tests.
+- [x] **Task 1.2**: Audit `.github/workflows/marketplace-release.yml` against AC-4; make missing-token outcomes explicit and cover token-gated publishing with tests.
 - [ ] **Task 1.3**: Update `tests/test_release_workflow.py` for AC-1 to AC-5: version mismatch, manual-run no publish, release asset list, marketplace token guards and version parity.
 - [ ] **Task 1.4**: Update `docs/releasing.md` and README install paths to match verified workflows and list owner-gated steps for PyPI, VS Code and Open VSX.
 - [ ] **Task 1.5 (owner-gated)**: After the owner configures PyPI trusted publishing and marketplace tokens and pushes a release tag, verify published artifacts and record evidence for AC-1 to AC-4.
@@ -46,3 +46,4 @@ Release workflows write version-check results, artifact names, checksums and pub
 ## Evidence
 
 - 2026-12-18 Task 1.1: `python -m pytest tests/test_release_workflow.py -q` passed (exit 0)
+- 2026-12-18 Task 1.2: `.venv/bin/python -m pytest tests/test_release_workflow.py -q` passed (exit 0)
