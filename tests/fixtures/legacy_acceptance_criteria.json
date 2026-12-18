@@ -1,0 +1,351 @@
+{
+  "DEV-180": [
+    {
+      "legacy_ac": "AC-001",
+      "text": "WHEN a session starts with a greeting or bare `/agtoosa` THE SYSTEM SHALL show the welcome once and not repeat it later in the session",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-002",
+      "text": "WHILE no project is picked THE SYSTEM SHALL not read project files beyond the project list",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-003",
+      "text": "THE SYSTEM SHALL record prompts-to-build-ready-spec for the first-15 scenario before and after, and the after count SHALL be lower",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-004",
+      "text": "WHEN the welcome shows THE SYSTEM SHALL report update status honestly (current, available, or unknown-offline)",
+      "priority": "Should"
+    },
+    {
+      "legacy_ac": "AC-005",
+      "text": "THE SYSTEM SHALL ask only blocking questions before building and state defaults for the rest",
+      "priority": "Should"
+    }
+  ],
+  "DEV-181": [
+    {
+      "legacy_ac": "AC-001",
+      "text": "THE SYSTEM SHALL provide a reproducible measurement of first-start and per-slice tokens and record baseline and after values in evidence",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-002",
+      "text": "WHEN a session starts THE SYSTEM SHALL load only the entry file and Project Intake Protocol, deferring sub-workflow docs until invoked",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-003",
+      "text": "THE SYSTEM SHALL reduce first-start tokens by at least 25% from the recorded baseline",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-004",
+      "text": "WHEN `/agtoosa-build` starts a slice THE SYSTEM SHALL use a compact per-slice brief instead of whole docs",
+      "priority": "Should"
+    }
+  ],
+  "DEV-182": [
+    {
+      "legacy_ac": "AC-001",
+      "text": "WHEN `/agtoosa-init` runs on a platform with agent files THE SYSTEM SHALL offer to install research, plan, build and check role agents",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-002",
+      "text": "THE SYSTEM SHALL read model routing from project config so it can be overridden without editing templates",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-003",
+      "text": "THE SYSTEM SHALL never route the main session to the smallest model tier",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-004",
+      "text": "WHEN the platform cannot route automatically THE SYSTEM SHALL suggest a model per job in plain text",
+      "priority": "Should"
+    }
+  ],
+  "DEV-183": [
+    {
+      "legacy_ac": "AC-001",
+      "text": "WHEN local transcripts are available THE SYSTEM SHALL report tokens and estimated cost by model per story",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-002",
+      "text": "THE SYSTEM SHALL read transcripts locally only and send nothing anywhere",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-003",
+      "text": "THE SYSTEM SHALL label costs as estimates and show the price table date used",
+      "priority": "Must"
+    }
+  ],
+  "DEV-184": [
+    {
+      "legacy_ac": "AC-001",
+      "text": "WHEN `/agtoosa-build tdd` plans tests THE SYSTEM SHALL size them to the change and every Must AC",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-002",
+      "text": "WHILE a slice is in progress THE SYSTEM SHALL run the affected test file first and the full suite once before review",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-003",
+      "text": "WHEN `/agtoosa-review` finds missing tests for non-Must behaviour the user didn't ask to test THE SYSTEM SHALL note it without blocking",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-004",
+      "text": "THE SYSTEM SHALL record full-suite runs per story before and after in evidence",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-005",
+      "text": "THE SYSTEM SHALL require the first slice to be a real end-to-end tested path",
+      "priority": "Should"
+    }
+  ],
+  "DEV-185": [
+    {
+      "legacy_ac": "AC-001",
+      "text": "WHILE maintenance mode is off WHEN an agent edits an AgToosa-owned file in a generated project THE SYSTEM SHALL block the edit and name maintenance mode as the way through",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-002",
+      "text": "WHEN a message starts with `MM:` or the user turns maintenance mode on THE SYSTEM SHALL allow framework edits and show the mode in status",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-003",
+      "text": "THE SYSTEM SHALL expire maintenance mode after a set idle time and never turn it on implicitly",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-004",
+      "text": "THE SYSTEM SHALL enforce the same rule through Claude Code hooks and Cursor hooks",
+      "priority": "Should"
+    }
+  ],
+  "DEV-186": [
+    {
+      "legacy_ac": "AC-001",
+      "text": "WHEN `AGTOOSA_HOME` test mode is set THE SYSTEM SHALL read and write config only under that home",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-002",
+      "text": "THE SYSTEM SHALL provide a sync command that refreshes the test copy from main",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-003",
+      "text": "THE SYSTEM SHALL show a visible marker when running from a test home",
+      "priority": "Should"
+    }
+  ],
+  "DEV-187": [
+    {
+      "legacy_ac": "AC-001",
+      "text": "WHEN an update fails midway THE SYSTEM SHALL roll back to the pre-update state via the transaction journal",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-002",
+      "text": "WHEN an update completes THE SYSTEM SHALL run a health check that reports drift such as unindexed archive or unmapped modules",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-003",
+      "text": "WHEN a clean install is checked THE SYSTEM SHALL report zero drift",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-004",
+      "text": "THE SYSTEM SHALL run versioned migrations in order and record which ran",
+      "priority": "Should"
+    }
+  ],
+  "DEV-188": [
+    {
+      "legacy_ac": "AC-001",
+      "text": "THE SYSTEM SHALL keep a local registry of projects with add, list and remove commands",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-002",
+      "text": "WHEN an existing repo is adopted THE SYSTEM SHALL write the platform instruction files through the normal install path",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-003",
+      "text": "WHEN AgToosa updates THE SYSTEM SHALL offer per-app updates for every registered app",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-004",
+      "text": "WHEN an app session closes THE SYSTEM SHALL write a lean close-out log entry",
+      "priority": "Should"
+    }
+  ],
+  "DEV-189": [
+    {
+      "legacy_ac": "AC-001",
+      "text": "WHEN a Done or Shipped row disappears from Master-Plan without an archive entry THE SYSTEM SHALL fail the check",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-002",
+      "text": "THE SYSTEM SHALL flag the drift patterns from #140 and #166 via fixtures",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-003",
+      "text": "THE SYSTEM SHALL require a single findings/parking-lot section",
+      "priority": "Should"
+    },
+    {
+      "legacy_ac": "AC-004",
+      "text": "WHEN a story is marked ready THE SYSTEM SHALL verify the ready-for-build checklist",
+      "priority": "Should"
+    }
+  ],
+  "DEV-190": [
+    {
+      "legacy_ac": "AC-001",
+      "text": "WHEN staged changes contain a secret-shaped string THE SYSTEM SHALL block the commit in `/agtoosa-ship` and name the file and line",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-002",
+      "text": "WHEN a file-writing generator command is killed midway THE SYSTEM SHALL leave no partial files after recovery",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-003",
+      "text": "THE SYSTEM SHALL include tool-use hygiene rules in agent entry files",
+      "priority": "Should"
+    }
+  ],
+  "DEV-191": [
+    {
+      "legacy_ac": "AC-001",
+      "text": "THE SYSTEM SHALL keep declared connectors and add-ons unloaded at session start",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-002",
+      "text": "WHEN a workflow needs a connector THE SYSTEM SHALL load only that one",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-003",
+      "text": "THE SYSTEM SHALL keep startup tokens flat as connector count grows (measured with DEV-181 tooling)",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-004",
+      "text": "THE SYSTEM SHALL say in the welcome how many connectors are held back",
+      "priority": "Should"
+    }
+  ],
+  "DEV-192": [
+    {
+      "legacy_ac": "AC-001",
+      "text": "THE SYSTEM SHALL publish a parity table of welcome, guard and routing per platform",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-002",
+      "text": "THE SYSTEM SHALL back every 'supported' cell with a bats or pester test",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-003",
+      "text": "WHEN a platform cannot support a feature THE SYSTEM SHALL document the fallback in that platform's entry file",
+      "priority": "Should"
+    }
+  ],
+  "DEV-193": [
+    {
+      "legacy_ac": "AC-001",
+      "text": "WHEN the project has no Node manifest THE SYSTEM SHALL not run npm checks",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-002",
+      "text": "THE SYSTEM SHALL detect stacks from manifests and choose checks from that list",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-003",
+      "text": "THE SYSTEM SHALL write workspace notes under `.agtoosa/` not app source folders",
+      "priority": "Should"
+    }
+  ],
+  "DEV-194": [
+    {
+      "legacy_ac": "AC-001",
+      "text": "WHEN a new `lib/*.sh` module exists without a map entry THE SYSTEM SHALL fail the check",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-002",
+      "text": "WHEN a map entry points to a missing file THE SYSTEM SHALL fail the check",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-003",
+      "text": "IF the engine is installed THEN THE SYSTEM SHALL generate the map from the graph",
+      "priority": "Should"
+    }
+  ],
+  "DEV-195": [
+    {
+      "legacy_ac": "AC-001",
+      "text": "WHILE the hook is off THE SYSTEM SHALL make no network calls (test)",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-002",
+      "text": "THE SYSTEM SHALL never let hook output override a gate result",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-003",
+      "text": "WHEN enterprise mode is set THE SYSTEM SHALL force the hook off",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-004",
+      "text": "THE SYSTEM SHALL read the service key from the environment only",
+      "priority": "Must"
+    }
+  ],
+  "DEV-196": [
+    {
+      "legacy_ac": "AC-001",
+      "text": "WHEN `--awake on` runs on macOS THE SYSTEM SHALL start `caffeinate` tied to the session and `status` SHALL report it",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-002",
+      "text": "WHEN the session ends or `--awake off` runs THE SYSTEM SHALL stop the helper",
+      "priority": "Must"
+    },
+    {
+      "legacy_ac": "AC-003",
+      "text": "WHEN run on a non-macOS host THE SYSTEM SHALL report that it is a no-op",
+      "priority": "Must"
+    }
+  ]
+}
