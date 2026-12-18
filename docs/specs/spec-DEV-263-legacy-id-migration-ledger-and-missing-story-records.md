@@ -30,7 +30,7 @@ The Master-Plan says legacy ids DEV-159 to DEV-224 are transferred and nothing i
 
 - [x] **Task 1.1**: Create `docs/legacy-migration-ledger.md` with one row per legacy id from the legacy epic and backlog tables. — _Requirements: AC-1_
 - [x] **Task 1.2**: Copy the knowledge-engine source-story mappings from the legacy specs into ledger rows for legacy ids 159 to 179. — _Requirements: AC-2_
-- [ ] **Task 1.3**: Add rows for the four legacy epics and for legacy `DEV-199`. — _Requirements: AC-1, AC-3_
+- [x] **Task 1.3**: Add rows for the four legacy epics and for legacy `DEV-199`. — _Requirements: AC-1, AC-3_
 - [ ] **Task 1.4**: Update `docs/Master-Plan.md` with the ledger link and a transferred-id status summary. — _Requirements: AC-4_
 - [ ] **Task 1.5**: Add spec records for `DEV-200`, `DEV-201` and `DEV-220` (delivered notes or short specs). — _Requirements: AC-5_
 - [ ] **Task 1.6**: Add a test that checks every legacy id in the ledger and every ledger reference resolves. — _Requirements: AC-6_
@@ -48,3 +48,4 @@ DEV-262 defines the legacy reference section and linked source pin.
 
 - 2026-12-18 Task 1.1: `.venv/bin/python -c "from pathlib import Path; t=Path(\"docs/legacy-migration-ledger.md\").read_text(); rows=[l for l in t.splitlines() if l.startswith(\"| DEV-\")]; assert len(rows)==68; ids={r.split(\"|\")[1].strip() for r in rows}; assert {f\"DEV-{n}\" for n in range(157,225)} <= ids"` passed (exit 0)
 - 2026-12-18 Task 1.2: `.venv/bin/python -c "from pathlib import Path; t=Path(\"docs/legacy-migration-ledger.md\").read_text(); s=t.split(\"## Knowledge-engine source-story map\",1)[1]; assert \"| DEV-159 | DEV-001,\" in s and \"| DEV-179 |\" in s; assert sum(1 for l in s.splitlines() if l.startswith(\"| DEV-\"))==21"` passed (exit 0)
+- 2026-12-18 Task 1.3: `.venv/bin/python -c "from pathlib import Path; t=Path(\"docs/legacy-migration-ledger.md\").read_text(); assert all(x in t for x in (\"DEV-157\",\"DEV-158\",\"DEV-197\",\"DEV-198\",\"DEV-199\")); assert \"superseded by the AgToosa v1.0.0 Python\" in t"` passed (exit 0)

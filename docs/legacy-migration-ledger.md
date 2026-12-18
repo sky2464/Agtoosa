@@ -102,3 +102,11 @@ The legacy knowledge-engine specs (DEV-159 to DEV-179) list their Agtoosa2 sourc
 | DEV-177 | DEV-038 |
 | DEV-178 | DEV-039 |
 | DEV-179 | DEV-037, DEV-050, DEV-058, DEV-060 |
+
+## Epic and modernization status
+
+- `DEV-157` (Knowledge Engine) is carried by legacy `DEV-159` to `DEV-179`, which map to the delivered Agtoosa2 source stories.
+- `DEV-158` (Flight Control Fold-In) is carried by legacy `DEV-180` to `DEV-196`, ported under the same ids and Done.
+- `DEV-197` (Modernization Foundation) is carried by legacy `DEV-199` to `DEV-201`: `DEV-199` is superseded by the AgToosa v1.0.0 Python core, and `DEV-200` and `DEV-201` are delivered.
+- `DEV-198` (Related Projects Intake) is carried by legacy `DEV-202` to `DEV-224`, ported or delivered and Done.
+- Legacy `DEV-199` has an explicit status of superseded by the AgToosa v1.0.0 Python CLI core; no separate story was needed.
