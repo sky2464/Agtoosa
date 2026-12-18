@@ -83,7 +83,7 @@ Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa sw
 
 ## Legacy workflow migration and design reference
 
-The legacy workflow pack is pinned to `sky2464/AgToosa-legacy` release `v0.3.64` at commit `3f0ea7a` (https://github.com/sky2464/AgToosa-legacy/tree/3f0ea7a). Its ideas are ported into this repo's CLI, skills and specs; source citations in `docs/specs/` use that same commit.
+The legacy workflow pack is pinned to `sky2464/AgToosa-legacy` release `v0.3.64` at commit `3f0ea7a` (https://github.com/sky2464/AgToosa-legacy/tree/3f0ea7a). Its ideas are ported into this repo's CLI, skills and specs; source citations in `docs/specs/` use that same commit. Verified by `tests/test_master_plan_reference.py`.
 
 ### Legacy workflow document map
 
