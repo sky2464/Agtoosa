@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-226  
 > **Wave:** 1 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** high  
 > **Tracker:** [sky2464/Agtoosa#90](https://github.com/sky2464/Agtoosa/issues/90) — Epic #82 — port the legacy workflow pack  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -40,3 +40,7 @@ Every project needs the same three truths before agents work: what the product i
 ## 4. Dependencies
 
 DEV-225. Context files are consumed by #38 lean context.
+
+## 5. Delivered
+
+Docs: docs/simple-flow.md. Tests: tests/test_intake.py.

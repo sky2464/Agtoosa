@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-227  
 > **Wave:** 1 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** high  
 > **Tracker:** [sky2464/Agtoosa#91](https://github.com/sky2464/Agtoosa/issues/91) — Epic #82 — port the legacy workflow pack  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -40,3 +40,7 @@ The Python repo consumes specs but cannot author them. The legacy flow turns an 
 ## 4. Dependencies
 
 DEV-225, #71 spec quality gates, #69 constitution.
+
+## 5. Delivered
+
+Docs: docs/simple-flow.md. Tests: tests/test_spec_authoring.py.

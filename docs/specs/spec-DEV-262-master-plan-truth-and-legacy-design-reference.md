@@ -35,7 +35,7 @@
 - [x] **Task 1.2**: Correct the wave status line and Wave 3 queue row for DEV-170. — _Requirements: AC-2_
 - [x] **Task 1.3**: Add the Legacy workflow migration and design reference section with the pinned legacy source, document map and command rename map. — _Requirements: AC-3, AC-4, AC-5_
 - [x] **Task 1.4**: Add the approval divergence and legacy project-management schema delta to that section. — _Requirements: AC-6, AC-7_
-- [ ] **Task 1.5**: Update the DEV-225 to DEV-228 spec status headers and Delivered sections. — _Requirements: AC-8_
+- [x] **Task 1.5**: Update the DEV-225 to DEV-228 spec status headers and Delivered sections. — _Requirements: AC-8_
 - [ ] **Task 1.6**: Add a test for the charter fields, legacy commit pin and rename-map strings. — _Requirements: AC-9_
 - [ ] **Task 1.7**: Run the spec tests, architecture review and quality gates. — _Requirements: AC-9_
 
@@ -62,3 +62,4 @@ The legacy docs are pinned at `sky2464/AgToosa-legacy` commit `3f0ea7a` (v0.3.64
 - 2026-12-18 Task 1.2: `.venv/bin/python -c "from pathlib import Path; t=Path(\"docs/Master-Plan.md\").read_text(); line=next(l for l in t.splitlines() if l.startswith(\"**Status (\")); assert \"Wave 3 'DEV-170'\" in line and \"#27\" in line and \"open\" in line.lower()"` passed (exit 0)
 - 2026-12-18 Task 1.3: `.venv/bin/python -c "from pathlib import Path; t=Path(\"docs/Master-Plan.md\").read_text(); s=t.split(\"## Legacy workflow migration and design reference\",1)[1]; assert \"sky2464/AgToosa-legacy\" in s and \"v0.3.64\" in s and \"3f0ea7a\" in s and \"/ag-*\" in s and \"/agi-*\" in s and all(x in s for x in (\"AgToosa_Next.md\",\"AgToosa_Spec.md\",\"SPEC-FORMAT.md\",\"AgToosa_Build.md\",\"AgToosa_Ship.md\"))"` passed (exit 0)
 - 2026-12-18 Task 1.4: `.venv/bin/python -c "from pathlib import Path; t=Path(\"docs/Master-Plan.md\").read_text(); s=t.split(\"## Legacy workflow migration and design reference\",1)[1]; assert \"agtoosa spec approve\" in s and \"git 'user.name'\" in s and \"Sequential Approval Contract\" in s and \"human-only\" in s and \"docs/plan/plan.json\" in s and \"docs/specs/\" in s and \"Active Cycle\" in s"` passed (exit 0)
+- 2026-12-18 Task 1.5: `.venv/bin/python -c "from pathlib import Path; fs=list(Path(\"docs/specs\").glob(\"spec-DEV-22[5-8]-*.md\")); assert len(fs)==4; assert all(\"**Status:** ✅ Done\" in p.read_text() and \"Delivered\" in p.read_text() for p in fs)"` passed (exit 0)

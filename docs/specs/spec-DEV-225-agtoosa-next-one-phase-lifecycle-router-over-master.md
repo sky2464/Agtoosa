@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-225  
 > **Wave:** 1 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** high  
 > **Tracker:** [sky2464/Agtoosa#89](https://github.com/sky2464/Agtoosa/issues/89) — Epic #82 — port the legacy workflow pack  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -42,3 +42,7 @@ The legacy generator is driven by one command: after init, the user repeats `nex
 ## 4. Dependencies
 
 #55 hooks (phase guard), #56 on-demand skills. Feeds DEV-226 to DEV-230.
+
+## 5. Delivered
+
+Docs: docs/simple-flow.md. Tests: tests/test_next_router.py.

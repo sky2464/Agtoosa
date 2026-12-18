@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-228  
 > **Wave:** 1 (see Master-Plan queue)  
-> **Status:** Planned  
+> **Status:** ✅ Done  
 > **Priority:** high  
 > **Tracker:** [sky2464/Agtoosa#92](https://github.com/sky2464/Agtoosa/issues/92) — Epic #82 — port the legacy workflow pack  
 > **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
@@ -40,3 +40,7 @@ Building should proceed in thin slices with a test first, one commit per task, a
 ## 4. Dependencies
 
 DEV-227, #41.
+
+## 5. Delivered
+
+Docs: docs/simple-flow.md. Tests: tests/test_build_loop.py.
