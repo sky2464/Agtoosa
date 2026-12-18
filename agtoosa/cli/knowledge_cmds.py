@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from agtoosa.parser.multimodal.optional_adapters import adapter_status
 from agtoosa.parser.capabilities import CAPABILITY_REGISTRY
 from agtoosa.parser.multimodal.office_reader import read_content
 from agtoosa.workflow import capability_ledger as cl
@@ -21,6 +22,14 @@ def _store(root: Path):
 
 
 def cmd_content(args: Any, root: Path) -> int:
+    if getattr(args, "adapters", False) or not args.file:
+        status = adapter_status()
+        if args.json:
+            print(json.dumps(status, indent=2))
+        else:
+            for a in status:
+                print(f"{a['adapter']:6} {'installed' if a['installed'] else 'missing  '} {' '.join(a['extensions'])} {a['install_hint']}".rstrip())
+        return 0
     target = Path(args.file)
     path = target if target.is_absolute() else root / target
     res = read_content(path, args.file)

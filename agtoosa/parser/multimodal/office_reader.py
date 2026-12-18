@@ -15,12 +15,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+from agtoosa.parser.multimodal import optional_adapters
+
 MAX_ARCHIVE_BYTES = 50 * 1024 * 1024   # uncompressed size limit across entries
 MAX_MEMBER_BYTES = 10 * 1024 * 1024
 MAX_SECTIONS = 5000
 
 UNSUPPORTED = {
-    ".pdf": "PDF text extraction needs an optional adapter that is not installed",
+    ".pdf": "PDF text extraction needs the optional pdf adapter: pip install 'agtoosa[pdf]'",
     ".png": "image OCR needs an optional adapter that is not installed",
     ".jpg": "image OCR needs an optional adapter that is not installed",
     ".jpeg": "image OCR needs an optional adapter that is not installed",
@@ -61,6 +63,14 @@ def read_content(path: Path, display: str | None = None) -> ContentResult:
     """Read one file into cited sections, or say precisely why it cannot be read."""
     shown = display or str(path)
     ext = path.suffix.lower()
+    spec = optional_adapters.adapter_for(ext)
+    if spec is not None and path.is_file():
+        if not optional_adapters.adapter_available(spec):
+            return ContentResult(shown, ext.lstrip("."), "unsupported", diagnostics=[optional_adapters.missing_message(spec)])
+        try:
+            return optional_adapters.READERS[spec.name](path, shown, _make_result, ContentSection)
+        except Exception as exc:  # third-party parsers raise many types; report, never crash
+            return ContentResult(shown, ext.lstrip("."), "error", diagnostics=[f"{spec.name} adapter failed: {type(exc).__name__}: {exc}"])
     if ext in UNSUPPORTED:
         return ContentResult(shown, ext.lstrip("."), "unsupported", diagnostics=[UNSUPPORTED[ext]])
     if not path.is_file():
@@ -73,6 +83,10 @@ def read_content(path: Path, display: str | None = None) -> ContentResult:
     except (zipfile.BadZipFile, ET.ParseError, OSError, ValueError, KeyError) as exc:
         return ContentResult(shown, ext.lstrip("."), "error", diagnostics=[f"{type(exc).__name__}: {exc}"])
     return ContentResult(shown, ext.lstrip("."), "unsupported", diagnostics=[f"no reader for {ext or 'this file type'}"])
+
+
+def _make_result(shown: str, fmt: str, status: str, sections: list, diagnostics: list) -> ContentResult:
+    return ContentResult(shown, fmt, status, list(sections), list(diagnostics))
 
 
 def _slug(text: str) -> str:
