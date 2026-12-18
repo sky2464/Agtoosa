@@ -18,11 +18,15 @@
 - **AC-2**: The helper is optional and never required by another command.
 - **AC-3**: The wrapped command's exit code is returned.
 
+- **AC-4**: WHEN `--awake on` runs on macOS THE SYSTEM SHALL start `caffeinate` tied to the session and `status` SHALL report it (restored from legacy AC-001, Must)
+- **AC-5**: WHEN the session ends or `--awake off` runs THE SYSTEM SHALL stop the helper (restored from legacy AC-002, Must)
+- **AC-6**: WHEN run on a non-macOS host THE SYSTEM SHALL report that it is a no-op (restored from legacy AC-003, Must)
+
 ## 3. Tasks
 
 - [x] **Task 196.1**: Build the platform wrapper with a usability probe
 - [x] **Task 196.2**: Add the command
-- [x] **Task 196.3**: Tests
+- [x] **Task 196.3**: Tests — _Requirements: AC-4, AC-5, AC-6_
 
 ---
 

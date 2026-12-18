@@ -18,11 +18,15 @@
 - **AC-2**: `init --update` keeps existing descriptions.
 - **AC-3**: The repository's own map passes in the test suite.
 
+- **AC-4**: WHEN a new `lib/*.sh` module exists without a map entry THE SYSTEM SHALL fail the check (restored from legacy AC-001, Must)
+- **AC-5**: WHEN a map entry points to a missing file THE SYSTEM SHALL fail the check (restored from legacy AC-002, Must)
+- **AC-6**: IF the engine is installed THEN THE SYSTEM SHALL generate the map from the graph (restored from legacy AC-003, Should)
+
 ## 3. Tasks
 
 - [x] **Task 194.1**: Generate and parse the map
 - [x] **Task 194.2**: Check for drift
-- [x] **Task 194.3**: Tests including the repository's own map
+- [x] **Task 194.3**: Tests including the repository's own map — _Requirements: AC-4, AC-5, AC-6_
 
 ---
 

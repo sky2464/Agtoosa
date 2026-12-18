@@ -17,10 +17,15 @@
 - **AC-3**: The window file and the undo journal are protected state agents cannot edit.
 - **AC-4**: A damaged window file counts as closed.
 
+- **AC-5**: WHILE maintenance mode is off WHEN an agent edits an AgToosa-owned file in a generated project THE SYSTEM SHALL block the edit and name maintenance mode as the way through (restored from legacy AC-001, Must)
+- **AC-6**: WHEN a message starts with `MM:` or the user turns maintenance mode on THE SYSTEM SHALL allow framework edits and show the mode in status (restored from legacy AC-002, Must)
+- **AC-7**: THE SYSTEM SHALL expire maintenance mode after a set idle time and never turn it on implicitly (restored from legacy AC-003, Must)
+- **AC-8**: THE SYSTEM SHALL enforce the same rule through Claude Code hooks and Cursor hooks (restored from legacy AC-004, Should)
+
 ## 3. Tasks
 
 - [x] **Task 1.1**: Window state and framework globs (`agtoosa/security/maintenance.py`)
-- [x] **Task 1.2**: Hook guard enforcement and `agtoosa maintenance on|off|status`
+- [x] **Task 1.2**: Hook guard enforcement and `agtoosa maintenance on|off|status` — _Requirements: AC-5, AC-6, AC-7, AC-8_
 
 > **Note:** Legacy source spec: [docs/archived/spec-DEV-185.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/archived/spec-DEV-185.md).
 

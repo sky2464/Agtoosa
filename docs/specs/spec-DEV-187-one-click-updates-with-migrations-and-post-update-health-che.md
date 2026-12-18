@@ -18,11 +18,16 @@
 - **AC-2**: Unversioned state is stamped with a backup.
 - **AC-3**: The health check runs right after migration.
 
+- **AC-4**: WHEN an update fails midway THE SYSTEM SHALL roll back to the pre-update state via the transaction journal (restored from legacy AC-001, Must)
+- **AC-5**: WHEN an update completes THE SYSTEM SHALL run a health check that reports drift such as unindexed archive or unmapped modules (restored from legacy AC-002, Must)
+- **AC-6**: WHEN a clean install is checked THE SYSTEM SHALL report zero drift (restored from legacy AC-003, Must)
+- **AC-7**: THE SYSTEM SHALL run versioned migrations in order and record which ran (restored from legacy AC-004, Should)
+
 ## 3. Tasks
 
 - [x] **Task 187.1**: Register JSON state files with supported versions
 - [x] **Task 187.2**: Stamp old files and refuse newer ones
-- [x] **Task 187.3**: Tests
+- [x] **Task 187.3**: Tests — _Requirements: AC-4, AC-5, AC-6, AC-7_
 
 ---
 

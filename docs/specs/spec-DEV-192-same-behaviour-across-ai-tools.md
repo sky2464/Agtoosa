@@ -18,11 +18,15 @@
 - **AC-2**: Files without a managed block are reported.
 - **AC-3**: Consistent installs exit 0.
 
+- **AC-4**: THE SYSTEM SHALL publish a parity table of welcome, guard and routing per platform (restored from legacy AC-001, Must)
+- **AC-5**: THE SYSTEM SHALL back every 'supported' cell with a bats or pester test (restored from legacy AC-002, Must)
+- **AC-6**: WHEN a platform cannot support a feature THE SYSTEM SHALL document the fallback in that platform's entry file (restored from legacy AC-003, Should)
+
 ## 3. Tasks
 
 - [x] **Task 192.1**: Hash the managed block per adapter
 - [x] **Task 192.2**: Command
-- [x] **Task 192.3**: Tests
+- [x] **Task 192.3**: Tests — _Requirements: AC-4, AC-5, AC-6_
 
 ---
 

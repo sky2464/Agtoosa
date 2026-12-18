@@ -18,11 +18,15 @@
 - **AC-2**: Turns without a model are grouped as unknown.
 - **AC-3**: The per-model costs add up to the total.
 
+- **AC-4**: WHEN local transcripts are available THE SYSTEM SHALL report tokens and estimated cost by model per story (restored from legacy AC-001, Must)
+- **AC-5**: THE SYSTEM SHALL read transcripts locally only and send nothing anywhere (restored from legacy AC-002, Must)
+- **AC-6**: THE SYSTEM SHALL label costs as estimates and show the price table date used (restored from legacy AC-003, Must)
+
 ## 3. Tasks
 
 - [x] **Task 183.1**: Read the model from transcripts
 - [x] **Task 183.2**: Per-model rollup
-- [x] **Task 183.3**: Tests
+- [x] **Task 183.3**: Tests — _Requirements: AC-4, AC-5, AC-6_
 
 ---
 

@@ -18,11 +18,16 @@
 - **AC-2**: The command is a list, never a shell string.
 - **AC-3**: A missing tool is reported as skipped, not as a failure.
 
+- **AC-4**: WHILE the hook is off THE SYSTEM SHALL make no network calls (test) (restored from legacy AC-001, Must)
+- **AC-5**: THE SYSTEM SHALL never let hook output override a gate result (restored from legacy AC-002, Must)
+- **AC-6**: WHEN enterprise mode is set THE SYSTEM SHALL force the hook off (restored from legacy AC-003, Must)
+- **AC-7**: THE SYSTEM SHALL read the service key from the environment only (restored from legacy AC-004, Must)
+
 ## 3. Tasks
 
 - [x] **Task 195.1**: Config and runner
 - [x] **Task 195.2**: Command
-- [x] **Task 195.3**: Tests
+- [x] **Task 195.3**: Tests — _Requirements: AC-4, AC-5, AC-6, AC-7_
 
 ---
 

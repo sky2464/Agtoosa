@@ -16,10 +16,14 @@
 - **AC-2**: Each write is journaled in `.agtoosa/undo` (newest 50) and undo restores or removes the file.
 - **AC-3**: Undo refuses if the file was edited since or written again by a later command, unless `--force`.
 
+- **AC-4**: WHEN staged changes contain a secret-shaped string THE SYSTEM SHALL block the commit in `/ag-ship` and name the file and line (restored from legacy AC-001, Must)
+- **AC-5**: WHEN a file-writing generator command is killed midway THE SYSTEM SHALL leave no partial files after recovery (restored from legacy AC-002, Must)
+- **AC-6**: THE SYSTEM SHALL include tool-use hygiene rules in agent entry files (restored from legacy AC-003, Should)
+
 ## 3. Tasks
 
 - [x] **Task 1.1**: Safe write and undo journal (`agtoosa/core/safe_write.py`)
-- [x] **Task 1.2**: Wire into agent-init, adapters, skill install and spec commands; `agtoosa undo`
+- [x] **Task 1.2**: Wire into agent-init, adapters, skill install and spec commands; `agtoosa undo` — _Requirements: AC-4, AC-5, AC-6_
 
 > **Note:** Legacy source spec: [docs/archived/spec-DEV-190.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/archived/spec-DEV-190.md).
 

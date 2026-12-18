@@ -18,11 +18,15 @@
 - **AC-2**: Credential-looking environment variables are removed.
 - **AC-3**: The temporary home is deleted afterwards.
 
+- **AC-4**: WHEN `AGTOOSA_HOME` test mode is set THE SYSTEM SHALL read and write config only under that home (restored from legacy AC-001, Must)
+- **AC-5**: THE SYSTEM SHALL provide a sync command that refreshes the test copy from main (restored from legacy AC-002, Must)
+- **AC-6**: THE SYSTEM SHALL show a visible marker when running from a test home (restored from legacy AC-003, Should)
+
 ## 3. Tasks
 
 - [x] **Task 186.1**: Build the isolated environment
 - [x] **Task 186.2**: Add the command
-- [x] **Task 186.3**: Tests
+- [x] **Task 186.3**: Tests — _Requirements: AC-4, AC-5, AC-6_
 
 ---
 

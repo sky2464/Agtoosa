@@ -18,12 +18,17 @@
 - **AC-2**: Unknown jobs fall back to the builder and say so.
 - **AC-3**: Invalid role names or tiers are refused.
 
+- **AC-4**: WHEN `/ag-plan` runs on a platform with agent files THE SYSTEM SHALL offer to install research, plan, build and check role agents (restored from legacy AC-001, Must)
+- **AC-5**: THE SYSTEM SHALL read model routing from project config so it can be overridden without editing templates (restored from legacy AC-002, Must)
+- **AC-6**: THE SYSTEM SHALL never route the main session to the smallest model tier (restored from legacy AC-003, Must)
+- **AC-7**: WHEN the platform cannot route automatically THE SYSTEM SHALL suggest a model per job in plain text (restored from legacy AC-004, Should)
+
 ## 3. Tasks
 
 - [x] **Task 182.1**: Role table and config
 - [x] **Task 182.2**: Routing
 - [x] **Task 182.3**: Command
-- [x] **Task 182.4**: Tests
+- [x] **Task 182.4**: Tests — _Requirements: AC-4, AC-5, AC-6, AC-7_
 
 ---
 

@@ -18,11 +18,16 @@
 - **AC-2**: An invalid manifest is a clear error.
 - **AC-3**: With no manifest nothing loads.
 
+- **AC-4**: THE SYSTEM SHALL keep declared connectors and add-ons unloaded at session start (restored from legacy AC-001, Must)
+- **AC-5**: WHEN a workflow needs a connector THE SYSTEM SHALL load only that one (restored from legacy AC-002, Must)
+- **AC-6**: THE SYSTEM SHALL keep startup tokens flat as connector count grows (measured with DEV-181 tooling) (restored from legacy AC-003, Must)
+- **AC-7**: THE SYSTEM SHALL say in the welcome how many connectors are held back (restored from legacy AC-004, Should)
+
 ## 3. Tasks
 
 - [x] **Task 191.1**: Manifest format and resolver
 - [x] **Task 191.2**: Command
-- [x] **Task 191.3**: Tests
+- [x] **Task 191.3**: Tests — _Requirements: AC-4, AC-5, AC-6, AC-7_
 
 ---
 

@@ -18,11 +18,14 @@
 - **AC-2**: Notes at the repository root are reported with a suggested home under docs/notes.
 - **AC-3**: A clean repository reports nothing.
 
+- **AC-4**: WHEN the project has no Node manifest THE SYSTEM SHALL not run npm checks (restored from legacy AC-001, Must)
+- **AC-5**: THE SYSTEM SHALL detect stacks from manifests and choose checks from that list (restored from legacy AC-002, Must)
+
 ## 3. Tasks
 
 - [x] **Task 193.1**: Detect JavaScript, Python, Go and Rust manifests and lockfiles
 - [x] **Task 193.2**: Notes placement rule
-- [x] **Task 193.3**: Tests
+- [x] **Task 193.3**: Tests — _Requirements: AC-4, AC-5_
 
 ---
 
