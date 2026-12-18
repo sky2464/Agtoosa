@@ -1,6 +1,6 @@
 # Agtoosa2 — Capability Matrix & Parity Definition
 
-> **Reference Benchmark:** Graphify Open-Source Capabilities & Enterprise Graph OS.  
+> **Reference Benchmark:** the reference tool Open-Source Capabilities & Enterprise Graph OS.  
 > **Status:** All 56 Stages Delivered & Verified (`v0.9.11`) — 100% Automated Test Pass Rate (346/346 tests passing).  
 > **Milestone 14:** Stages 33–37 Delivered: Multimodal Ingestion, Living C4 Architecture Wiki, Zero-Trust Semantic Extraction, Socratic Audit, and Universal Slash Command Skill.  
 > **Milestone 15:** Stages 38–39 Delivered: Zero-Knowledge Architecture Cryptographic Attestation and Autonomous Polyglot Microservice Synthesis.  
@@ -69,7 +69,7 @@
 
 ## Foundation Gate — EPIC-001 (DEV-040–049)
 
-These stories establish that indexed relationships are accurate before the matrix above can claim parity. Full detail in [EPIC-001](specs/epic-001-trusted-knowledge-intelligence.md); findings in [research R-01–14](research/2026-09-13-graphify-parity-and-trust.md).
+These stories establish that indexed relationships are accurate before the matrix above can claim parity. Full detail in [EPIC-001](specs/epic-001-trusted-knowledge-intelligence.md); findings in [research R-01–14](research/2026-09-13-reftool-parity-and-trust.md).
 
 | Capability | Story | Finding | Verified evidence |
 |---|---|---|---|
@@ -110,4 +110,4 @@ Historical checked rows above describe implementation records; the table below i
 | Atomic publication of an index run | R-17: old symbol lost after injected parse failure | DEV-066 | Pending failure/retention/equivalence evidence |
 | Content-bearing documents and media | R-18: diagram/Markdown/URL routes; other formats unsupported | DEV-067 | Limited; pending content and page/region/time citations |
 | Cited answers and continuously current knowledge | Depends on validated snapshots and content | DEV-068 | Pending grounded-answer and shared-surface evidence |
-| Graphify parity/superiority claims | R-19: no paired comparison performed in this review | DEV-069 | Pending pinned runs with identical inputs and budgets |
+| the reference tool parity/superiority claims | R-19: no paired comparison performed in this review | DEV-069 | Pending pinned runs with identical inputs and budgets |

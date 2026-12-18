@@ -18,7 +18,7 @@
 
 ## Next Development Epic: Milestone 21 — Measured Parity and Complete Knowledge Coverage
 
-**Future specification:** [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md). **Research:** [2026-09-30 parity revalidation](research/2026-09-30-parity-revalidation.md). **Status:** Planned; acceptance evidence pending. Existing release/stage labels above are historical development records, not evidence of all-language Graphify parity.
+**Future specification:** [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md). **Research:** [2026-09-30 parity revalidation](research/2026-09-30-parity-revalidation.md). **Status:** Planned; acceptance evidence pending. Existing release/stage labels above are historical development records, not evidence of all-language the reference tool parity.
 
 The latest source review and temporary probes show that the current evaluator assigns a precision constant over three fixture families, most non-Python parsers remain limited regex implementations, failed extraction can replace valid indexed symbols, and multimodal ingestion does not yet provide all advertised content formats. Preserve DEV-033–063 and the ongoing Studio work; close these acceptance gaps before broader intelligence claims.
 
@@ -29,7 +29,7 @@ The latest source review and temporary probes show that the current evaluator as
 | 2 | **DEV-066** | Atomic index-run publication, invalidation, incremental equivalence and manual-record preservation | DEV-064; DEV-065 parser envelopes |
 | 3 | **DEV-067** | General document content, then optional PDF/Office/image/audio/video adapters with citations | DEV-064–066 acceptance |
 | 4 | **DEV-068** | Cited investigation, contradictions, current wiki/context and shared interface semantics | DEV-067 |
-| 5 | **DEV-069** | Pinned paired Graphify evaluation, verified-action regression checks and release evidence ledger | DEV-064–068 |
+| 5 | **DEV-069** | Pinned paired reference tool evaluation, verified-action regression checks and release evidence ledger | DEV-064–068 |
 
 Release numbering follows acceptance. Accuracy before breadth, all current languages, offline code indexing, optional configured cloud enrichment and first-party ownership remain the governing decisions.
 

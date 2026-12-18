@@ -93,7 +93,7 @@ The metrics kit explicitly collects nothing and is documentary. Executable stats
 
 Preserve repository ownership, scope/spec discipline, acceptance-to-evidence links, explicit enforcement labels, Product Truth contracts, project-document preservation, plan-before-apply, and rollback concepts. Preserve a clear distinction between derived knowledge and authoritative approvals/evidence.
 
-Build the successor as a separate product with a first-party core, small project config, thin adapters and optional integrations. A knowledge graph should be first-party: Graphify is a capability reference, not a dependency or copied engine. Freshness/coverage should be visible; missing graph data should fall back to direct source inspection rather than block ordinary work.
+Build the successor as a separate product with a first-party core, small project config, thin adapters and optional integrations. A knowledge graph should be first-party: the reference tool is a capability reference, not a dependency or copied engine. Freshness/coverage should be visible; missing graph data should fall back to direct source inspection rather than block ordinary work.
 
 The strongest first milestone is reliable clean install → project/task creation → evidence-bound execution → status/update across one adapter, followed by a second adapter demonstrating genuine portability. Advanced graph and statistical modules should earn their complexity through measured usefulness.
 

@@ -8,7 +8,7 @@ I would start a new product core in this workspace, with selective migration fro
 
 The product promise should be: **“Help your coding agent choose the next useful change, understand its impact, and show reliable evidence that it worked.”** Developers should install one product and work in their existing editor. Complexity belongs behind explicit capability boundaries, with useful defaults and progressively revealed controls.
 
-AgToosa contributes workflow discipline and project ownership. Agtoosa2 contributes an integrated local engine direction. Spec Kit contributes a clear specification methodology and mature composition/adapter ideas. Graphify contributes a serious code-intelligence reference. None supplies, by itself, the reliable combination of simple onboarding, project state, graph correctness and scientific evidence requested here. That conclusion is an architectural judgment based on the reviews, not a benchmark ranking.
+AgToosa contributes workflow discipline and project ownership. Agtoosa2 contributes an integrated local engine direction. Spec Kit contributes a clear specification methodology and mature composition/adapter ideas. the reference tool contributes a serious code-intelligence reference. None supplies, by itself, the reliable combination of simple onboarding, project state, graph correctness and scientific evidence requested here. That conclusion is an architectural judgment based on the reviews, not a benchmark ranking.
 
 **What the research changed**
 
@@ -17,16 +17,16 @@ AgToosa contributes workflow discipline and project ownership. Agtoosa2 contribu
 | [AgToosa](reviews/agtoosa.md) | Repository-owned planning, portable adapters, evidence discipline, reversible installation concepts | A clean one-platform install adds 124 files; an installed proof helper fails because dependencies are absent; several checks validate markers rather than execution |
 | [Agtoosa2](reviews/agtoosa2.md) | Python/SQLite engine joining code, tasks, CLI/MCP and UI | All 258 tests pass, yet a callee-only edit loses a call edge, normal indexing bypasses its atomic-snapshot API, and ship can pass with no tests/evidence |
 | [Spec Kit](reviews/spec-kit.md) | Structured feature workflow; actual resumable engine, manifests, integrations, extensions and bundles | Semantic checks still depend heavily on agent behavior; a process exit or gate verdict does not establish current artifact correctness; bundle and task-ID contracts need care |
-| [Graphify](reviews/graphify.md) | Broad extraction, provenance, graph navigation and incremental maintenance experience | Reproduced lock/queue races and a Dart false extraction; benchmark configurations and small samples do not establish universal accuracy or developer benefit |
+| [the reference tool](reviews/reftool.md) | Broad extraction, provenance, graph navigation and incremental maintenance experience | Reproduced lock/queue races and a Dart false extraction; benchmark configurations and small samples do not establish universal accuracy or developer benefit |
 
-These are different product categories. A test count, feature count or star count cannot compare them fairly. Current Spec Kit is more than templates, Graphify is more than visualization, and AgToosa has executable controls. Likewise, a repository's use of “verified” does not tell us what was verified.
+These are different product categories. A test count, feature count or star count cannot compare them fairly. Current Spec Kit is more than templates, the reference tool is more than visualization, and AgToosa has executable controls. Likewise, a repository's use of “verified” does not tell us what was verified.
 
 **Three possible approaches**
 
 | Approach | Advantage | Tradeoff | My choice |
 |---|---|---|---|
 | Consolidate Agtoosa2 in place | Reuses the most existing integrated code and UI | Existing broad public surface and weak contracts remain migration constraints | Reasonable if short-term repair and compatibility dominate |
-| Package Spec Kit plus Graphify | Fastest demonstration of the combined experience | Multiple runtimes/state models and upstream release contracts; Graphify runtime dependency conflicts with the previously chosen first-party engine boundary | Useful as a benchmark comparison, not the recommended product |
+| Package Spec Kit plus the reference tool | Fastest demonstration of the combined experience | Multiple runtimes/state models and upstream release contracts; the reference tool runtime dependency conflicts with the previously chosen first-party engine boundary | Useful as a benchmark comparison, not the recommended product |
 | New small core with selective ports and importers | Clear ownership, one install and coherent state/evidence contracts | Requires deliberate replacement of foundations and a migration period | **Recommended for the stated clean-start objective** |
 
 I would retain the old systems until a pilot can perform real work better with the successor. The new repository is an opportunity to simplify the contract, not a reason to discard every tested algorithm. If the vertical slice fails to improve onboarding or delivery reliability, continue consolidating Agtoosa2 rather than fund a broad rewrite.
@@ -103,11 +103,11 @@ Graph consultation should be automatic at useful workflow points and available t
 
 For context compilation, optimize successful answers and edits under a budget. Include the task, constraints, relevant source, citations and uncertainty. Measure real model tokens where supported; use labeled estimates elsewhere. Compare against competent lexical search and direct file reads, not an inflated “read the whole repository” baseline.
 
-**How Spec Kit and Graphify fit**
+**How Spec Kit and the reference tool fit**
 
 For Spec Kit, I would ship a versioned importer/exporter for a declared subset of constitution/spec/plan/tasks, preserving original IDs, provenance and unmapped fields. Offer an optional upstream extension for teams already using `specify`. Round-trip and upgrade conformance tests should define compatibility. This lets developers retain their existing workflow while the new core owns project and evidence state. A pinned upstream bundle is a faster disposable pilot if speed matters more than independence; keep that tradeoff explicit.
 
-For Graphify, keep the established preference: **first-party engine, no Graphify dependency or copied engine**. Use its feature coverage, failure cases and evaluation ideas as reference material. Reuse mature third-party primitives under their own terms. Do not promise a drop-in Graphify replacement or universal parity until the corresponding inputs, queries and operational cases are tested. Graphify's current license is Apache-2.0 with historical MIT portions; Spec Kit and AgToosa identify MIT, while Agtoosa2 lacks a root license file despite declaring MIT in metadata. Keep a dependency/notice inventory for any actual implementation reuse; this research does not establish a redistribution decision.
+For the reference tool, keep the established preference: **first-party engine, no the reference tool dependency or copied engine**. Use its feature coverage, failure cases and evaluation ideas as reference material. Reuse mature third-party primitives under their own terms. Do not promise a drop-in the reference tool replacement or universal parity until the corresponding inputs, queries and operational cases are tested. the reference tool's current license is Apache-2.0 with historical MIT portions; Spec Kit and AgToosa identify MIT, while Agtoosa2 lacks a root license file despite declaring MIT in metadata. Keep a dependency/notice inventory for any actual implementation reuse; this research does not establish a redistribution decision.
 
 Earlier project research recorded a preference to retain all currently recognized language families in the accuracy milestone. I would preserve their files and publish honest capability tiers. For a new product, I would certify a small set first—Python and JS/TS are practical defaults, with Dart/Flutter considered for the user's existing projects—while clearly labeling other backends experimental. This is a proposed change to release scope, not a claim that the earlier all-language accuracy requirement was satisfied or silently withdrawn. If all-language certification remains mandatory, expand the first milestone's evaluation effort accordingly.
 
@@ -137,6 +137,6 @@ Defer autonomous code deletion/repair, broad media ingestion, cross-repository f
 
 Candidate UX targets: first useful local result within five minutes on a declared reference project/machine; successful clean installation without developer runtime setup; everyday queries within an agreed interactive latency budget; user files unchanged after a canceled update. These are proposed acceptance targets, not achieved measurements. Do not publish a universal token-saving percentage before evaluation.
 
-Measure the successor against plain agent+search, Spec Kit, Graphify-assisted work, and the current Agtoosa2 workflow under matched tasks/models/budgets. Compare task success, escaped regressions, review time, latency and cost per successful task. Use an initial usability pilot to discover friction; do not treat a handful of tasks as statistical proof. Expand and preregister evaluation before making general benefit claims.
+Measure the successor against plain agent+search, Spec Kit, the reference tool-assisted work, and the current Agtoosa2 workflow under matched tasks/models/budgets. Compare task success, escaped regressions, review time, latency and cost per successful task. Use an initial usability pilot to discover friction; do not treat a handful of tasks as statistical proof. Expand and preregister evaluation before making general benefit claims.
 
 The decision to build should therefore be an approval of a **small, testable first product**: one install, one coherent work model, useful source intelligence, and evidence-backed completion. The existing work supplies lessons and reusable pieces; the successor earns its name by making that journey reliable and easy.

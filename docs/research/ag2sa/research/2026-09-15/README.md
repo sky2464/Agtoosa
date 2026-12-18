@@ -16,7 +16,7 @@ Start with the [revised plan](PLAN.md). It replaces broad feature-led sequencing
 | [Validation](evidence/validation.json) | Local links, model replay and research-file integrity checks |
 | [File manifest](evidence/file-manifest.json) | SHA-256 records for the revision's research artifacts |
 
-The [first dossier](../2026-09-14/README.md) retains source snapshots, repository findings, commands and limitations for Agtoosa2, AgToosa, Spec Kit and Graphify. This revision does not refresh their heads or reinterpret historical test results as current upstream behavior.
+The [first dossier](../2026-09-14/README.md) retains source snapshots, repository findings, commands and limitations for Agtoosa2, AgToosa, Spec Kit and the reference tool. This revision does not refresh their heads or reinterpret historical test results as current upstream behavior.
 
 Reproduce the illustrative model from the workspace root:
 

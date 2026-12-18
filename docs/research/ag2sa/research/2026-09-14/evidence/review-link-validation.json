@@ -204,7 +204,7 @@
     },
     {
       "review": "agtoosa2.md",
-      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/docs/research/2026-09-13-graphify-parity-and-trust.md",
+      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/docs/research/2026-09-13-reftool-parity-and-trust.md",
       "type": "pinned-source"
     },
     {
@@ -323,168 +323,168 @@
       "type": "local"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool",
       "type": "unvalidated-external-or-anchor"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/extract.py#L6336-L6408",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/extract.py#L6336-L6408",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/extract.py#L7385-L7486",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/extract.py#L7385-L7486",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/extract.py#L7515-L7557",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/extract.py#L7515-L7557",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/skills/codex/references/extraction-spec.md#L20-L28",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/skills/codex/references/extraction-spec.md#L20-L28",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/serve.py#L510-L680",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/serve.py#L510-L680",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/serve.py#L979-L1007",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/serve.py#L979-L1007",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/serve.py#L1242-L1344",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/serve.py#L1242-L1344",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/cluster.py#L105-L180",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/cluster.py#L105-L180",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/cluster.py#L232-L279",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/cluster.py#L232-L279",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/analyze.py#L109-L145",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/analyze.py#L109-L145",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/reflect.py#L1-L52",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/reflect.py#L1-L52",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "../evidence/graphify-probes.py",
+      "review": "reftool.md",
+      "target": "../evidence/reftool-probes.py",
       "type": "local"
     },
     {
-      "review": "graphify.md",
-      "target": "../evidence/graphify-probes.log",
+      "review": "reftool.md",
+      "target": "../evidence/reftool-probes.log",
       "type": "local"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/watch.py#L162-L218",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/watch.py#L162-L218",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/watch.py#L22-L74",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/watch.py#L22-L74",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/extractors/dart.py#L10-L37",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/extractors/dart.py#L10-L37",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/extractors/dart.py#L75-L83",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/extractors/dart.py#L75-L83",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/extractors/dart.py#L152-L163",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/extractors/dart.py#L152-L163",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/cache.py#L965-L1068",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/cache.py#L965-L1068",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/cache.py#L1122-L1140",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/cache.py#L1122-L1140",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/scip_ingest.py#L1-L30",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/scip_ingest.py#L1-L30",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/BENCHMARKS.md#L35-L139",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/BENCHMARKS.md#L35-L139",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/BENCHMARKS.md#L141-L187",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/BENCHMARKS.md#L141-L187",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/graphify/benchmark.py#L33-L133",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/benchmark.py#L33-L133",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/README.md#L162-L217",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/README.md#L162-L217",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/pyproject.toml#L13-L122",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/pyproject.toml#L13-L122",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/pyproject.toml#L5-L13",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/pyproject.toml#L5-L13",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/NOTICE#L1-L8",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/NOTICE#L1-L8",
       "type": "pinned-source"
     },
     {
-      "review": "graphify.md",
-      "target": "../evidence/graphify-tests.log",
+      "review": "reftool.md",
+      "target": "../evidence/reftool-tests.log",
       "type": "local"
     },
     {
-      "review": "graphify.md",
-      "target": "../evidence/graphify-tests-corrected.log",
+      "review": "reftool.md",
+      "target": "../evidence/reftool-tests-corrected.log",
       "type": "local"
     },
     {
-      "review": "graphify.md",
-      "target": "../evidence/graphify-install.log",
+      "review": "reftool.md",
+      "target": "../evidence/reftool-install.log",
       "type": "local"
     },
     {
-      "review": "graphify.md",
-      "target": "https://github.com/Graphify-Labs/graphify/blob/fe66389083369c3159aa391117185c8f58b4d07c/.github/workflows/ci.yml#L48-L106",
+      "review": "reftool.md",
+      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/.github/workflows/ci.yml#L48-L106",
       "type": "pinned-source"
     },
     {
@@ -714,7 +714,7 @@
     "test_claims_match_logs": {
       "agtoosa": "Fast checks and 40 selected generator tests, explicitly not full suite",
       "agtoosa2": "258 passed in 7.45s",
-      "graphify": "Corrected run 157 passed, 2 skipped in 10.85s; initial failures explicitly disclosed",
+      "reftool": "Corrected run 157 passed, 2 skipped in 10.85s; initial failures explicitly disclosed",
       "spec-kit": "Scoped 1343 passed in 14.89s"
     },
     "fixes_applied": [],

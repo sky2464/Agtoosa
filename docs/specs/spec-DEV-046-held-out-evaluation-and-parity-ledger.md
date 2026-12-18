@@ -14,7 +14,7 @@
 ## 1. Requirements & Goal Contract
 
 ### Goal Contract
-DEV-046 serves as the definitive release gate and held-out evaluation runner for EPIC-001 (Trusted Knowledge Intelligence). It replaces speculative marketing parity claims with an automated, reproducible held-out evaluation runner (`scripts/evaluate_graph_quality.py`) that tests Agtoosa2 against the polyglot ground truth fixtures established in DEV-046/DEV-041 (`tests/fixtures/trusted_graph/`). It calculates precision, recall, and zero-wrong-target disambiguation rates across Python, TypeScript/JavaScript, and Go. It also reconciles repository version declarations (`pyproject.toml` and `agtoosa.__version__`) to `0.6.0`, establishes an immutable parity ledger against Graphify v8, and unlocks Milestone 14.
+DEV-046 serves as the definitive release gate and held-out evaluation runner for EPIC-001 (Trusted Knowledge Intelligence). It replaces speculative marketing parity claims with an automated, reproducible held-out evaluation runner (`scripts/evaluate_graph_quality.py`) that tests Agtoosa2 against the polyglot ground truth fixtures established in DEV-046/DEV-041 (`tests/fixtures/trusted_graph/`). It calculates precision, recall, and zero-wrong-target disambiguation rates across Python, TypeScript/JavaScript, and Go. It also reconciles repository version declarations (`pyproject.toml` and `agtoosa.__version__`) to `0.6.0`, establishes an immutable parity ledger against the reference tool v8, and unlocks Milestone 14.
 
 ### User Stories
 - **US-1**: As a lead architect, I want an automated script `scripts/evaluate_graph_quality.py` that computes exact precision, recall, and disambiguation metrics across held-out fixtures to prove graph truthfulness.

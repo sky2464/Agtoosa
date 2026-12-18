@@ -1,10 +1,10 @@
 # Native Knowledge Engine — Capability Matrix
 
 > **Baseline date:** 2026-10-03
-> **Reference snapshot:** Graphify open-source `v8` at commit `0b60d47e6cd9338c51143f39f35b6c45c8453385`, read 2026-10-02.
-> **Reference:** [Pinned README](https://github.com/Graphify-Labs/graphify/blob/0b60d47e6cd9338c51143f39f35b6c45c8453385/README.md).
+> **Reference snapshot:** the reference tool open-source `v8` at commit `0b60d47e6cd9338c51143f39f35b6c45c8453385`, read 2026-10-02.
+> **Reference:** [Pinned README](https://github.com/the reference tool-Labs/reftool/blob/0b60d47e6cd9338c51143f39f35b6c45c8453385/README.md).
 > **Current AgToosa implementation coverage:** none of the engine capabilities below is implemented or acceptance-tested.
-> **Parity definition:** functional outcomes on the listed inputs through AgToosa's own commands and supported target set. No Graphify dependency, copied engine, identical CLI flags, matching community partitions, third-party benchmark transfer or commercial-platform parity.
+> **Parity definition:** functional outcomes on the listed inputs through AgToosa's own commands and supported target set. No the reference tool dependency, copied engine, identical CLI flags, matching community partitions, third-party benchmark transfer or commercial-platform parity.
 
 ## Capability-to-Command-to-Evidence Map
 
@@ -79,8 +79,8 @@ AgToosa additionally proposes package.json and PPTX ingestion. These are extensi
 ## Boundaries and Completion Policy
 
 - This matrix freezes the cited open-source capability surface. New reference releases require a new dated matrix revision and explicit stage scope review; they do not silently expand approved work.
-- Graphify's commercial/enterprise service, platform count, vendor-specific headless API flags/model catalogs and published benchmark figures are outside this functional parity baseline. Provider primitives are active-assistant analysis plus explicitly configured local/OpenAI-compatible adapters, with an extensible first-party interface.
-- Algorithm choice can differ: AgToosa's seeded Louvain community outcomes must be measured; no claim of identical Leiden communities or Graphify heuristics.
+- the reference tool's commercial/enterprise service, platform count, vendor-specific headless API flags/model catalogs and published benchmark figures are outside this functional parity baseline. Provider primitives are active-assistant analysis plus explicitly configured local/OpenAI-compatible adapters, with an extensible first-party interface.
+- Algorithm choice can differ: AgToosa's seeded Louvain community outcomes must be measured; no claim of identical Leiden communities or the reference tool heuristics.
 - A row becomes Implemented only with reviewed source and fixture evidence; Verified additionally requires its acceptance evidence, supported-platform conditions and citation checks. Complete parity requires every in-scope row to be Verified, with limitations recorded; planned rows cannot count.
 - Preserve relative paths and snapshot/provenance when exporting or merging. Imported relationships and generated lessons remain derived and cannot establish approval or delivery proof.
 - Install command inventory becomes 21 across six governed targets only after DEV-156 implementation. Static target presence and actual host recognition are separate evidence classes.

@@ -11,7 +11,7 @@ AgToosa is a Bash/PowerShell framework generator. The requested native knowledge
 
 ## Decision
 
-1. Ship AgToosa-owned Python 3.11+ source from `template/.agtoosa/engine/graph/` into the same project-local path through existing releases/installers. Tree-sitter, SQLite/FTS5, NetworkX and bundled Cytoscape.js supply primitives; no Graphify package or copied engine is allowed.
+1. Ship AgToosa-owned Python 3.11+ source from `template/.agtoosa/engine/graph/` into the same project-local path through existing releases/installers. Tree-sitter, SQLite/FTS5, NetworkX and bundled Cytoscape.js supply primitives; no the reference tool package or copied engine is allowed.
 2. Bash, native PowerShell, installed launchers and assistant adapters dispatch one engine. Bootstrap/setup/status preflights use the standard library and lazy optional imports.
 3. The user selected automatic isolated dependency setup during writable `/agtoosa-init`; establish a structural baseline on success. Manual setup supports later retry/repair and an explicit offline wheelhouse.
 4. Keep dependency environments outside the source ownership subtree, at stable final paths keyed by validated locks. Activate only a tested environment; preserve the previous selection on failure. Never change system Python or elevate.
@@ -43,7 +43,7 @@ Official metadata shows NetworkX 3.7 requires Python >=3.12; 3.6.1 is the initia
 
 | Option | Rejected because |
 |--------|------------------|
-| Depend on Graphify or fork/copy its engine | Conflicts with first-party ownership and the confirmed no-dependency/no-copied-engine boundary. |
+| Depend on the reference tool or fork/copy its engine | Conflicts with first-party ownership and the confirmed no-dependency/no-copied-engine boundary. |
 | Reimplement all parsing/graph primitives in shell | Duplicates mature primitives and increases platform divergence. |
 | Rewrite the Bash/PowerShell generator in Python | Expands scope and breaks the agreed generator boundary. |
 | Global/user-wide pip environment | Violates isolated project ownership and safe update behavior. |

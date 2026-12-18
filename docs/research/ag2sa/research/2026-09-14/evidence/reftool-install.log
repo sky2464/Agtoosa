@@ -1,4 +1,4 @@
-Using Python 3.12.14 environment at: /Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv
+Using Python 3.12.14 environment at: /Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/reftool-venv
 Resolved 12 packages in 440ms
 Downloading numpy (5.2MiB)
 Downloading rapidfuzz (1.2MiB)
@@ -18,7 +18,7 @@ Installed 12 packages in 89ms
  + tree-sitter-javascript==0.25.0
  + tree-sitter-python==0.25.0
  + tree-sitter-typescript==0.23.2
-Using Python 3.12.14 environment at: /Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/graphify-venv
+Using Python 3.12.14 environment at: /Users/chicademy/Documents/Code/Ag2sa/research/2026-09-14/evidence/reftool-venv
 Resolved 2 packages in 169ms
 Installed 2 packages in 4ms
  + tree-sitter-bash==0.25.1

@@ -10,7 +10,7 @@ The Python package has a standard-library core, optional NetworkX and Tree-sitte
 
 SQLite holds typed nodes/edges, FTS, fingerprints, embeddings and newer snapshot tables. CLI commands expose graph building, querying, impact, reports, exports, review and lifecycle operations. There are MCP, an HTML Studio, VS Code/Cursor extension sources, GitHub Action sources, PyInstaller packaging, and a Homebrew formula generator. These are substantive implementations, but repository presence is a different milestone from reliable installation and validated cross-platform behavior.
 
-The existing [trust research](https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/docs/research/2026-09-13-graphify-parity-and-trust.md) already identifies many important weaknesses. That report concerns an older baseline. This review rechecked current code rather than repeating its findings as current facts: for example, synthetic benchmark substitution has been removed, candidate resolution and snapshot APIs have been added, and manual-type preservation exists. The remaining question is whether normal workflows actually use these improvements correctly.
+The existing [trust research](https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/docs/research/2026-09-13-reftool-parity-and-trust.md) already identifies many important weaknesses. That report concerns an older baseline. This review rechecked current code rather than repeating its findings as current facts: for example, synthetic benchmark substitution has been removed, candidate resolution and snapshot APIs have been added, and manual-type preservation exists. The remaining question is whether normal workflows actually use these improvements correctly.
 
 **Priority findings**
 
@@ -32,7 +32,7 @@ The existing [trust research](https://github.com/sky2464/Agtoosa2/blob/a358dd965
 
 **What I would keep**
 
-Keep local SQLite/FTS, a portable Python core, typed domain entities, explicit parser capabilities, source citations, CLI/MCP symmetry, optional dependencies, and the existing temporary-workspace test approach. Reuse well-isolated routines after verifying their contracts. Preserve the decision that the graph engine is first-party and Graphify is a capability reference. The old trust research is a useful acceptance backlog, not a basis for declaring the backlog complete.
+Keep local SQLite/FTS, a portable Python core, typed domain entities, explicit parser capabilities, source citations, CLI/MCP symmetry, optional dependencies, and the existing temporary-workspace test approach. Reuse well-isolated routines after verifying their contracts. Preserve the decision that the graph engine is first-party and the reference tool is a capability reference. The old trust research is a useful acceptance backlog, not a basis for declaring the backlog complete.
 
 **What I would replace first**
 

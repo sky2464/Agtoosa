@@ -52,7 +52,7 @@ def test_ledger_reports_held_out_beside_development():
 
 
 def _run(**over):
-    base = {"run_id": "r1", "date": "2027-01-01", "competitor": "graphify",
+    base = {"run_id": "r1", "date": "2027-01-01", "competitor": "reftool",
             "competitor_version": "1cd9a36c0c57a661d2d2234bc3207e887e1ba104", "agtoosa_version": "x",
             "corpus": "heldout_graph", "corpus_split": "held_out", "metric": "node_recall", "scope": "python",
             "agtoosa_result": 1.0, "competitor_result": 0.9, "command": "run.sh", "environment": "linux"}
