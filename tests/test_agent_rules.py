@@ -98,6 +98,47 @@ class TestAgentWorkflowEnforcer(unittest.TestCase):
             finally:
                 os.chdir(orig_cwd)
 
+    def test_cli_agent_init_installs_git_hooks_and_honors_no_git_hooks(self):
+        import io
+        import os
+        from contextlib import redirect_stdout
+
+        def run(root: Path, *argv: str):
+            orig_cwd = os.getcwd()
+            try:
+                os.chdir(root)
+                out = io.StringIO()
+                with redirect_stdout(out):
+                    ret = main(list(argv))
+                return ret, out.getvalue()
+            finally:
+                os.chdir(orig_cwd)
+
+        expected = {"pre-commit", "pre-push", "post-merge", "post-checkout"}
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / ".git").mkdir()
+            ret, out = run(root, "autopilot", "--json")
+            self.assertEqual(ret, 0)
+            data = json.loads(out)
+            self.assertEqual(set(data["git_hooks_installed"]), expected)
+            self.assertTrue(all(data["git_hooks_installed"].values()))
+            for hook in expected:
+                self.assertTrue((root / ".git" / "hooks" / hook).is_file())
+
+            ret, out = run(root, "setup")
+            self.assertEqual(ret, 0)
+            self.assertIn("Git Pre-Push & Review Hooks:", out)
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / ".git").mkdir()
+            ret, out = run(root, "autopilot", "--no-git-hooks", "--json")
+            self.assertEqual(ret, 0)
+            data = json.loads(out)
+            self.assertFalse(data.get("git_hooks_installed"))
+            self.assertFalse((root / ".git" / "hooks" / "pre-commit").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

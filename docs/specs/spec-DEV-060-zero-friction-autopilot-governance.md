@@ -46,9 +46,13 @@ The command's purpose is **zero-friction agent governance**: a single invocation
 - [x] **Task 60.4**: `POST /api/agent/enforce` in `agtoosa/graph/server.py` wiring enforcer + hook installer for the Studio 1-click path.
 - [x] **Task 60.5**: Test coverage in `tests/test_agent_rules.py` (fresh install, non-destructive re-run, CLI dispatch for all three aliases).
 - [x] **Task 60.6**: Backfill this spec (`docs/specs/spec-DEV-060-zero-friction-autopilot-governance.md`) and register DEV-060 in `docs/Master-Plan.md` (closes #8's autopilot drift item).
-- [ ] **Task 60.7 (follow-up)**: Wire `install_git_hooks` into `cmd_agent_init` so the CLI honors `--no-git-hooks` and reports hook status (D-1).
+- [x] **Task 60.7 (follow-up)**: Wire `install_git_hooks` into `cmd_agent_init` so the CLI honors `--no-git-hooks` and reports hook status (D-1).
 
 ## 5. Verification
 
 - `python -m unittest tests.test_agent_rules` — green (fresh install, idempotent re-run, alias dispatch).
 - `python -m unittest tests.test_cli` — green (parser registration for `update`/`upgrade` unaffected).
+
+## Evidence
+
+- 2026-12-18 **Task 60.7 (follow-up)**: Wire `install_git_hooks` into `cmd_agent_init` so the CLI honors `--no-git-hooks` and reports hook status (D-1).: `python -m pytest tests/test_agent_rules.py -q` passed (exit 0)

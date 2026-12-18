@@ -913,6 +913,10 @@ def cmd_agent_init(args: Any, workspace_root: Path) -> int:
 
     enforcer = AgentWorkflowEnforcer(workspace_root)
     res = enforcer.install_all(targets=targets, with_git_hooks=with_hooks)
+    res["git_hooks_installed"] = {}
+    if with_hooks:
+        from agtoosa.watcher.hooks import install_git_hooks
+        res["git_hooks_installed"] = install_git_hooks(workspace_root)
     res["claude_hook_installed"] = False
     if target in ("all", "claude"):
         from agtoosa.workflow.hook_guard import install_claude_hooks
