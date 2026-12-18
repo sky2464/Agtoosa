@@ -102,6 +102,11 @@ The legacy workflow pack is pinned to `sky2464/AgToosa-legacy` release `v0.3.64`
 
 Legacy `/agtoosa-*` slash commands are renamed to `/ag-*` product skills and `/agi-*` engine-track skills. For example: `/agtoosa-next` → `/ag` and `/agi`; `/agtoosa-spec` → `/ag-plan` and `/agi-plan`; `/agtoosa-build` → `/ag-build` and `/agi-build`; `/agtoosa-ship` → `/ag-ship` and `/agi-ship`; `/agtoosa-handoff` → `/ag-handoff`. New docs use only `/ag-*` and `/agi-*` names; legacy names appear only in historical mapping notes like this one.
 
+### Approval and project-management deltas
+
+- **Approval:** Legacy `AgToosa_Next.md` let an `/agtoosa-next` invocation count as approval at phase gates (Sequential Approval Contract). This repo replaces it with a signed approval record written by `agtoosa spec approve` (approver defaults to git `user.name` or the OS user, optional `--by NAME`, verified by `agtoosa spec verify`). Deploy and maintenance actions remain human-only.
+- **Plan schema:** Legacy `template/Docs/Master-Plan.md` used Project Charter, Active Cycle, Active Tasks, Manual/Deferred Tasks, Blocked, Backlog, Epics, Completed This Cycle and Update Log sections with status emoji, Cycle state, capacity and T-shirt estimates. This repo keeps the Project Charter, uses the `## Next Development Queue` wave tables here for ordering, puts story detail and tasks in `docs/specs/spec-DEV-*.md`, and uses `docs/plan/plan.json` (via `agtoosa plan`) for dependencies, scheduling, capacity and board, list and timeline views. The remaining historical sections in this file are archive records.
+
 ---
 
 ## Active Frontier: Milestone 15 (v0.9.0) — Delivered & Shipped
