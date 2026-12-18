@@ -12,6 +12,7 @@ license = { text = "MIT" }
 authors = [
     { name = "Agtoosa Team" }
 ]
+keywords = ["knowledge-graph", "code-intelligence", "ai-agents", "spec-driven", "architecture"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",
@@ -20,6 +21,11 @@ classifiers = [
 ]
 
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/sky2464/Agtoosa"
+Source = "https://github.com/sky2464/Agtoosa"
+Issues = "https://github.com/sky2464/Agtoosa/issues"
 
 [project.optional-dependencies]
 full = [

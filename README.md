@@ -18,6 +18,14 @@
 
 ### 1. Install Agtoosa
 
+**Fastest, no clone (from PyPI, once a release is published):**
+```bash
+uvx agtoosa init           # run once without installing
+uv tool install agtoosa    # or install it
+pipx install agtoosa       # or with pipx
+```
+Standalone binaries (no Python needed) for macOS, Linux and Windows, with SHA-256 checksums, are attached to each [GitHub Release](https://github.com/sky2464/Agtoosa/releases). Until the first PyPI release is out, use the `git+https` commands below.
+
 **One-Line Automated Install:**
 
 *macOS & Linux:*
