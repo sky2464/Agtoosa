@@ -107,6 +107,17 @@ Legacy `/agtoosa-*` slash commands are renamed to `/ag-*` product skills and `/a
 - **Approval:** Legacy `AgToosa_Next.md` let an `/agtoosa-next` invocation count as approval at phase gates (Sequential Approval Contract). This repo replaces it with a signed approval record written by `agtoosa spec approve` (approver defaults to git `user.name` or the OS user, optional `--by NAME`, verified by `agtoosa spec verify`). Deploy and maintenance actions remain human-only.
 - **Plan schema:** Legacy `template/Docs/Master-Plan.md` used Project Charter, Active Cycle, Active Tasks, Manual/Deferred Tasks, Blocked, Backlog, Epics, Completed This Cycle and Update Log sections with status emoji, Cycle state, capacity and T-shirt estimates. This repo keeps the Project Charter, uses the `## Next Development Queue` wave tables here for ordering, puts story detail and tasks in `docs/specs/spec-DEV-*.md`, and uses `docs/plan/plan.json` (via `agtoosa plan`) for dependencies, scheduling, capacity and board, list and timeline views. The remaining historical sections in this file are archive records.
 
+### Legacy id migration ledger
+
+The [legacy migration ledger](legacy-migration-ledger.md) maps every legacy id from `DEV-157` to `DEV-224` to its disposition.
+
+- Epics carried by their story ranges: `DEV-157`, `DEV-158`, `DEV-197`, `DEV-198`.
+- Delivered through the Agtoosa2 source stories: `DEV-159`, `DEV-160`, `DEV-161`, `DEV-162`, `DEV-163`, `DEV-164`, `DEV-165`, `DEV-166`, `DEV-167`, `DEV-168`, `DEV-169`, `DEV-171`, `DEV-172`, `DEV-173`, `DEV-174`, `DEV-175`, `DEV-176`, `DEV-177`, `DEV-178`, `DEV-179`.
+- Ported and open: `DEV-170` (issue #27).
+- Ported and Done: `DEV-180`, `DEV-181`, `DEV-182`, `DEV-183`, `DEV-184`, `DEV-185`, `DEV-186`, `DEV-187`, `DEV-188`, `DEV-189`, `DEV-190`, `DEV-191`, `DEV-192`, `DEV-193`, `DEV-194`, `DEV-195`, `DEV-196`, `DEV-202`, `DEV-203`, `DEV-204`, `DEV-205`, `DEV-206`, `DEV-207`, `DEV-208`, `DEV-209`, `DEV-210`, `DEV-211`, `DEV-212`, `DEV-213`, `DEV-214`, `DEV-215`, `DEV-216`, `DEV-217`, `DEV-218`, `DEV-219`, `DEV-221`, `DEV-222`, `DEV-223`, `DEV-224`.
+- Superseded by the AgToosa v1.0.0 Python core: `DEV-199`.
+- Delivered with spec records: `DEV-200`, `DEV-201`, `DEV-220`.
+
 ---
 
 ## Active Frontier: Milestone 15 (v0.9.0) — Delivered & Shipped
