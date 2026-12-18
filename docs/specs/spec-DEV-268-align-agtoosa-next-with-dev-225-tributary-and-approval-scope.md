@@ -30,7 +30,7 @@ The DEV-225 spec promises tributary routing for `fix`, `test` and `docs`, and sa
 ## 4. Tasks
 
 - [x] **Task 1.1**: Add tributary argument parsing for `fix`, `test` and `docs` in the CLI parser and `next_cmd`. — _Requirements: AC-1_
-- [ ] **Task 1.2**: Implement tributary decisions in `next_router` and keep blocked review on `fix`. — _Requirements: AC-1, AC-2_
+- [x] **Task 1.2**: Implement tributary decisions in `next_router` and keep blocked review on `fix`. — _Requirements: AC-1, AC-2_
 - [ ] **Task 1.3**: Add tests for dry-run no-write, story/phase selection, blocked review and every tributary. — _Requirements: AC-2, AC-3, AC-4_
 - [ ] **Task 1.4**: Update `docs/simple-flow.md` and the DEV-225 spec with the approval divergence. — _Requirements: AC-5_
 - [ ] **Task 1.5**: Check the skill docs for legacy `/agtoosa-*` names and replace them with the `/ag-*` and `/agi-*` mapping. — _Requirements: AC-6_
@@ -52,3 +52,4 @@ Legacy `/agtoosa-next` (AgToosa-legacy `AgToosa_Next.md`) has tributary intents 
 ## Evidence
 
 - 2026-12-18 Task 1.1: `.venv/bin/python -m pytest tests/test_next_router.py -q` passed (exit 0)
+- 2026-12-18 Task 1.2: `.venv/bin/python -m pytest tests/test_next_router.py -q` passed (exit 0)

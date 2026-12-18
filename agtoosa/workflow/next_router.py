@@ -4,7 +4,8 @@ Reads ``docs/specs/`` and the queue in ``docs/Master-Plan.md`` (no network, no t
 which story is active and which single phase it is in, and says what to run. The decision is a
 pure function of the files and the graph metadata, so ``next dry`` is trivially side-effect free.
 
-Phases: spec, build, review, fix, ship, graph, idle.
+Phases: spec, build, review, fix, ship, graph, idle. Tributary phases fix, test and docs route
+small work outside the main lifecycle.
 A phase never chains into the next: ship is only offered after a review the graph recorded as
 APPROVED, and a review that reported findings routes to ``fix``.
 """
@@ -18,6 +19,12 @@ from agtoosa.core.model import NodeType
 from agtoosa.parser.doc_parser import MarkdownDocParser
 
 DONE_PREFIXES = ("done", "completed", "complete", "implemented", "shipped", "delivered")
+TRIBUTARIES = ("fix", "test", "docs")
+TRIBUTARY_REASONS = {
+    "fix": "Fix tributary: use `agtoosa build --expedite` for the active story or `agtoosa spec quick` for a new small fix.",
+    "test": "Test tributary: map and run acceptance checks with `agtoosa qa plan` and `agtoosa qa run`.",
+    "docs": "Docs tributary: update the changelog and retrospective with `agtoosa ship retro`.",
+}
 QUEUE_HEADING = re.compile(r"^##\s+Next Development Queue", re.IGNORECASE)
 WAVE_HEADING = re.compile(r"^###\s+Wave\s+(\d+)", re.IGNORECASE)
 QUEUE_ROW = re.compile(r"^\|\s*\d+\s*\|\s*\**((?:DEV|EPIC)-\d+)\**\s*\|\s*([^|]+?)\s*\|")
@@ -154,7 +161,8 @@ def _review_state(store: Any) -> Dict[str, Any]:
     return {"verdict": verdict, "findings": int(findings) if findings and findings.isdigit() else None}
 
 
-def decide(workspace_root: Path, store: Any = None, story_id: Optional[str] = None) -> Decision:
+def decide(workspace_root: Path, store: Any = None, story_id: Optional[str] = None,
+           tributary: Optional[str] = None) -> Decision:
     """Pick the active story and the one phase it needs next."""
     stories = load_stories(workspace_root)
     if story_id:
@@ -166,6 +174,9 @@ def decide(workspace_root: Path, store: Any = None, story_id: Optional[str] = No
         if not candidates:
             return Decision("idle", "No open stories. Everything in docs/specs is recorded as done.")
         story = candidates[0]
+
+    if tributary in TRIBUTARIES:
+        return Decision(tributary, TRIBUTARY_REASONS[tributary], story)
 
     if not story.has_spec:
         return Decision("spec", "Queued but tracker-only: write its spec "
