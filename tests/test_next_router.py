@@ -166,3 +166,16 @@ def test_dry_prints_right_story_and_phase_for_three_stories(tmp_path, capsys):
     assert main(["-C", str(tmp_path), "next", "dry", "--json"]) == 0
     data = json.loads(capsys.readouterr().out)
     assert (data["story"], data["phase"], data["dry"]) == ("DEV-902", "build", True)
+
+
+def test_pick_lists_wave_and_has_spec_fields(tmp_path, capsys):
+    spec(tmp_path, "DEV-991", "Spec story", tasks=[False])
+    plan(tmp_path, [("DEV-991", "Spec story"), ("DEV-992", "Only in queue")])
+    assert main(["-C", str(tmp_path), "next", "pick", "--json"]) == 0
+    candidates = json.loads(capsys.readouterr().out)["candidates"]
+    by_id = {row["story"]: row for row in candidates}
+    assert by_id["DEV-991"]["wave"] == 1 and by_id["DEV-991"]["has_spec"] is True
+    assert by_id["DEV-992"]["wave"] == 1 and by_id["DEV-992"]["has_spec"] is False
+    assert main(["-C", str(tmp_path), "next", "pick"]) == 0
+    output = capsys.readouterr().out
+    assert "wave 1" in output and "no spec yet" in output
