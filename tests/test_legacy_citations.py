@@ -52,3 +52,11 @@ def test_external_references_are_removed_or_pinned():
         assert "sectoosa" not in text.lower()
         if "agent-skills" in text:
             assert pinned in text
+
+
+def test_no_spec_contains_the_stale_legacy_note():
+    for path in SPECS.glob("spec-DEV-*.md"):
+        text = path.read_text(encoding="utf-8")
+        assert "private repository" not in text
+        assert "not available" not in text
+        assert "original legacy spec" not in text
