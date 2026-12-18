@@ -197,8 +197,13 @@ def test_wheel_is_smoke_tested_and_metadata_is_publishable():
 def test_readme_and_release_doc_describe_the_no_clone_install():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "uvx agtoosa" in readme and "pipx install agtoosa" in readme
+    assert "python -m pip install agtoosa" in readme
+    assert "agtoosa.agtoosa-vscode" in readme and "docs/releasing.md" in readme
     doc = (ROOT / "docs" / "releasing.md").read_text(encoding="utf-8")
     assert "release-binaries.yml" in doc and "Environment name: `pypi`" in doc
+    for needle in ("marketplace-release.yml", "VSCE_PAT", "OVSX_PAT", "Open VSX",
+                   "workflow_dispatch", "owner-gated", "Formula/agtoosa.rb"):
+        assert needle in doc, needle
 
 
 def test_version_strings_are_aligned_across_release_surfaces():

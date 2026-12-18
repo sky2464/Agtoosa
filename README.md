@@ -23,8 +23,12 @@
 uvx agtoosa init           # run once without installing
 uv tool install agtoosa    # or install it
 pipx install agtoosa       # or with pipx
+python -m pip install agtoosa   # or with pip inside a virtual environment
 ```
-Standalone binaries (no Python needed) for macOS, Linux and Windows, with SHA-256 checksums, are attached to each [GitHub Release](https://github.com/sky2464/Agtoosa/releases). Until the first PyPI release is out, use the `git+https` commands below.
+Standalone binaries (no Python needed) for macOS, Linux and Windows, with SHA-256 checksums, are attached to each [GitHub Release](https://github.com/sky2464/Agtoosa/releases). Releases are cut by pushing a `vX.Y.Z` tag; owner-gated PyPI and marketplace setup and the exact asset list are in [docs/releasing.md](docs/releasing.md). Until the first PyPI release is out, use the `git+https` commands below.
+
+**VS Code / Cursor extension (once a marketplace release is published):**
+Install `agtoosa.agtoosa-vscode` from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=agtoosa.agtoosa-vscode) or [Open VSX](https://open-vsx.org/extension/agtoosa/agtoosa-vscode). Marketplace publishing is owner-gated on `VSCE_PAT` / `OVSX_PAT` secrets; `python scripts/build_extension.py` builds the VSIX locally, and manual `workflow_dispatch` runs upload the VSIX artifact without publishing.
 
 **One-Line Automated Install:**
 
