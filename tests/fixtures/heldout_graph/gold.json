@@ -1,0 +1,195 @@
+{
+ "schema": 1,
+ "split": "held_out",
+ "scope_note": "Held-out partition: fixtures written after parser tuning on the development corpus, never used to adjust a parser. Three families, 17 gold nodes. Gold is hand-labelled from source (qualified method names are the true symbols). Small corpus; one author wrote both splits, so independence is limited.",
+ "families": {
+  "python": {
+   "root": "python",
+   "edge_types": [
+    "contains",
+    "calls",
+    "inherits"
+   ],
+   "nodes": [
+    "class:python/inventory.py:Item",
+    "class:python/inventory.py:Perishable",
+    "func:python/inventory.py:audited",
+    "func:python/inventory.py:audited.wrapper",
+    "func:python/inventory.py:Item.__init__",
+    "func:python/inventory.py:Perishable.expire",
+    "func:python/inventory.py:normalize"
+   ],
+   "negative_nodes": [
+    "class:python/inventory.py:FakeItem",
+    "func:python/inventory.py:FakeItem.not_real"
+   ],
+   "edges": [
+    [
+     "file:python/inventory.py",
+     "contains",
+     "func:python/inventory.py:audited"
+    ],
+    [
+     "func:python/inventory.py:audited",
+     "contains",
+     "func:python/inventory.py:audited.wrapper"
+    ],
+    [
+     "file:python/inventory.py",
+     "contains",
+     "class:python/inventory.py:Item"
+    ],
+    [
+     "class:python/inventory.py:Item",
+     "contains",
+     "func:python/inventory.py:Item.__init__"
+    ],
+    [
+     "file:python/inventory.py",
+     "contains",
+     "class:python/inventory.py:Perishable"
+    ],
+    [
+     "class:python/inventory.py:Perishable",
+     "inherits",
+     "type:Item"
+    ],
+    [
+     "class:python/inventory.py:Perishable",
+     "contains",
+     "func:python/inventory.py:Perishable.expire"
+    ],
+    [
+     "func:python/inventory.py:Perishable.expire",
+     "calls",
+     "func:python/inventory.py:normalize"
+    ],
+    [
+     "file:python/inventory.py",
+     "contains",
+     "func:python/inventory.py:normalize"
+    ],
+    [
+     "func:python/inventory.py:normalize",
+     "calls",
+     "func_call:strip"
+    ],
+    [
+     "func:python/inventory.py:normalize",
+     "calls",
+     "func_call:upper"
+    ],
+    [
+     "func:python/inventory.py:audited",
+     "calls",
+     "func_call:wraps"
+    ],
+    [
+     "func:python/inventory.py:audited.wrapper",
+     "calls",
+     "func_call:fn"
+    ]
+   ],
+   "negative_edges": []
+  },
+  "typescript": {
+   "root": "ts_js",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:ts_js/catalog.ts:Catalog",
+    "func:ts_js/catalog.ts:Catalog.add",
+    "func:ts_js/catalog.ts:Catalog.find",
+    "func:ts_js/catalog.ts:lookup"
+   ],
+   "negative_nodes": [],
+   "edges": [
+    [
+     "file:ts_js/catalog.ts",
+     "contains",
+     "class:ts_js/catalog.ts:Catalog"
+    ],
+    [
+     "class:ts_js/catalog.ts:Catalog",
+     "contains",
+     "func:ts_js/catalog.ts:Catalog.add"
+    ],
+    [
+     "class:ts_js/catalog.ts:Catalog",
+     "contains",
+     "func:ts_js/catalog.ts:Catalog.find"
+    ],
+    [
+     "file:ts_js/catalog.ts",
+     "contains",
+     "func:ts_js/catalog.ts:lookup"
+    ]
+   ],
+   "negative_edges": []
+  },
+  "go": {
+   "root": "go",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:go/store.go:Shelf",
+    "class:go/store.go:Bin",
+    "func:go/store.go:NewShelf",
+    "func:go/store.go:Shelf.Add",
+    "func:go/store.go:Bin.Name"
+   ],
+   "negative_nodes": [],
+   "edges": [
+    [
+     "file:go/store.go",
+     "contains",
+     "class:go/store.go:Shelf"
+    ],
+    [
+     "file:go/store.go",
+     "contains",
+     "class:go/store.go:Bin"
+    ],
+    [
+     "file:go/store.go",
+     "contains",
+     "func:go/store.go:NewShelf"
+    ],
+    [
+     "class:go/store.go:Shelf",
+     "contains",
+     "func:go/store.go:Shelf.Add"
+    ],
+    [
+     "class:go/store.go:Bin",
+     "contains",
+     "func:go/store.go:Bin.Name"
+    ]
+   ],
+   "negative_edges": []
+  }
+ },
+ "ambiguity": [],
+ "floors": {
+  "python": {
+   "node_precision": 1.0,
+   "node_recall": 1.0,
+   "edge_precision": 0.86,
+   "edge_recall": 1.0
+  },
+  "typescript": {
+   "node_precision": 1.0,
+   "node_recall": 0.5,
+   "edge_precision": 1.0,
+   "edge_recall": 0.5
+  },
+  "go": {
+   "node_precision": 0.6,
+   "node_recall": 0.6,
+   "edge_precision": 0.6,
+   "edge_recall": 0.6
+  }
+ }
+}

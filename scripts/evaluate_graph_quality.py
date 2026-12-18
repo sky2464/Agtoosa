@@ -150,6 +150,7 @@ def run_evaluation(fixtures_dir: Path, manifest_path: Path | None = None) -> dic
     passed = not regressions and not hard_ambiguity_fail and not blocking_wrong
     return {
         "verdict": "PASSED" if passed else "FAILED",
+        "split": manifest.get("split", "development"),
         "scope": manifest.get("scope_note", ""),
         "families": families,
         "ambiguity": ambiguity,
@@ -165,12 +166,16 @@ def main() -> None:
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--fixtures", type=Path,
                         default=Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "trusted_graph")
+    parser.add_argument("--heldout", action="store_true",
+                        help="Score the held-out partition (tests/fixtures/heldout_graph). Never tune parsers against it.")
     args = parser.parse_args()
+    if args.heldout:
+        args.fixtures = args.fixtures.parent / "heldout_graph"
     results = run_evaluation(args.fixtures)
     if args.json:
         print(json.dumps(results, indent=2))
     else:
-        print(f"Verdict: {results['verdict']}")
+        print(f"Verdict: {results['verdict']} (split: {results.get('split', 'development')})")
         print(f"Scope: {results.get('scope', '')}")
         for p in results["problems"]:
             print(f" ! {p}")

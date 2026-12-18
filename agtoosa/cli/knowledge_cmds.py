@@ -68,20 +68,20 @@ def cmd_investigate(args: Any, root: Path) -> int:
     return 0 if ans.status == "grounded" else 1
 
 
-def _evaluation() -> dict | None:
+def _evaluation(fixtures_name: str = "trusted_graph") -> dict | None:
     script = Path(__file__).resolve().parents[2] / "scripts" / "evaluate_graph_quality.py"
     if not script.is_file():
         return None
     spec = importlib.util.spec_from_file_location("evaluate_graph_quality", script)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    fixtures = script.parent.parent / "tests" / "fixtures" / "trusted_graph"
+    fixtures = script.parent.parent / "tests" / "fixtures" / fixtures_name
     return mod.run_evaluation(fixtures) if fixtures.is_dir() else None
 
 
 def cmd_ledger(args: Any, root: Path) -> int:
     caps = [{"family": c.family_id, "tier": c.coverage_tier.value, "backend": c.active_backend.value,
              "limitations": c.limitations} for c in CAPABILITY_REGISTRY.list_all()]
-    ledger = cl.build_ledger(caps, _evaluation())
+    ledger = cl.build_ledger(caps, _evaluation(), held_out=_evaluation("heldout_graph"))
     print(json.dumps(ledger, indent=2) if args.json else cl.render_markdown(ledger))
     return 0

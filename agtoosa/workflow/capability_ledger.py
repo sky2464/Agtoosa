@@ -24,10 +24,12 @@ CONTENT_FORMATS = {
 }
 
 
-def build_ledger(capabilities: list[dict], evaluation: dict | None, runs: list[dict] | None = None) -> dict[str, Any]:
+def build_ledger(capabilities: list[dict], evaluation: dict | None, runs: list[dict] | None = None,
+                 held_out: dict | None = None) -> dict[str, Any]:
     """capabilities: dicts with family/tier/backend/limitations; evaluation: evaluator output or None."""
     rows = []
     families = (evaluation or {}).get("families", {})
+    held = (held_out or {}).get("families", {})
     for cap in capabilities:
         name = cap["family"]
         state = "limited" if cap["tier"] in ("limited_fallback", "planned") else "implementation-present"
@@ -41,6 +43,8 @@ def build_ledger(capabilities: list[dict], evaluation: dict | None, runs: list[d
             measured["scope"] = "smoke corpus (tests/fixtures/trusted_graph)"
             measured["counts"] = {"nodes": {k: fam["nodes"][k] for k in ("tp", "fp", "fn")},
                                   "edges": {k: fam["edges"][k] for k in ("tp", "fp", "fn")}}
+            if key in held:
+                measured["held_out"] = {m: held[key][m] for m in ("node_precision", "node_recall", "edge_precision", "edge_recall")}
             state = "measured" if state != "planned" else state
         rows.append({"capability": name, "kind": "language", "state": state, "backend": cap["backend"],
                      "tier": cap["tier"], "limitations": cap["limitations"], "measured": measured})
@@ -67,6 +71,10 @@ def render_markdown(ledger: dict) -> str:
         if m:
             ev = (f"nodes P={m['node_precision']} R={m['node_recall']}, edges P={m['edge_precision']} "
                   f"R={m['edge_recall']} ({m['scope']}); " + ev)
+            h = m.get("held_out")
+            if h:
+                ev = (f"held-out nodes P={h['node_precision']} R={h['node_recall']}, edges P={h['edge_precision']} "
+                      f"R={h['edge_recall']}; " + ev)
         out.append(f"| {r['capability']} | {r['kind']} | {r['state']} | {ev} |")
     c = ledger["comparison"]
     out += ["", f"**Paired comparison:** {c['state']}. {c['note']}", ""]
