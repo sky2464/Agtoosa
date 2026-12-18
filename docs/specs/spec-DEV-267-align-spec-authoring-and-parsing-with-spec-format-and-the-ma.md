@@ -35,7 +35,7 @@
 - [x] **Task 1.4**: Update `spec_model.read` package parsing and add parser tests for criteria, tasks and package entries. — _Requirements: AC-4_
 - [x] **Task 1.5**: Write `docs/spec-format-delta.md` mapping every legacy SPEC-FORMAT section to kept or dropped with a reason. — _Requirements: AC-5_
 - [x] **Task 1.6**: Add queue-copy tests for `spec new`, `spec approve` and the quality commands. — _Requirements: AC-6, AC-7_
-- [ ] **Task 1.7**: Fix the spec quality command exit logic so it blocks only failed must-fix checks and exits 0 when all must-fix checks pass. — _Requirements: AC-7_
+- [x] **Task 1.7**: Fix the spec quality command exit logic so it blocks only failed must-fix checks and exits 0 when all must-fix checks pass. — _Requirements: AC-7_
 - [ ] **Task 1.8**: Run the spec authoring, spec quality and parser tests. — _Requirements: AC-6_
 
 ## 5. Dependencies
@@ -58,3 +58,4 @@ Legacy `SPEC-FORMAT.md` (AgToosa-legacy commit `3f0ea7a`) defines the 8-field Go
 - 2026-12-18 Task 1.4: `.venv/bin/python -m pytest tests/test_spec_format.py tests/test_delivery.py -q` passed (exit 0)
 - 2026-12-18 Task 1.5: `.venv/bin/python -c "from pathlib import Path; t=Path(\"docs/spec-format-delta.md\").read_text(); assert all(x in t for x in (\"8 fields\", \"EARS\", \"MoSCoW\", \"Wave Plan\", \"Work Package DAG\", \"Approval\", \"PKG-*\", \"kept\", \"dropped\", \"changed\"))"` passed (exit 0)
 - 2026-12-18 Task 1.6: `.venv/bin/python -m pytest tests/test_spec_authoring.py tests/test_spec_format.py -q` passed (exit 0)
+- 2026-12-18 Task 1.7: `.venv/bin/python -m pytest tests/test_spec_authoring.py tests/test_spec_format.py tests/test_spec_cli.py tests/test_spec_gates.py -q` passed (exit 0)

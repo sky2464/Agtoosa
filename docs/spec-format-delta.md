@@ -21,3 +21,5 @@ This records how the current spec format relates to the legacy `docs/SPEC-FORMAT
 | File location `docs/archived/spec-[story-id].md` | changed | Current specs live at `docs/specs/spec-DEV-nnn-<slug>.md`; finished specs may archive under `docs/archive/specs/`. |
 
 The current `agtoosa spec approve <DEV-id>` records the signed approval with the approver resolved from git `user.name` or the OS user (optional `--by NAME`) and leaves the five-column `## Next Development Queue` rows in `docs/Master-Plan.md` unchanged.
+
+Quality command exit logic: `spec_cmd` counts only failed must-fix items, so `spec clarify`, `spec checklist` and `spec analyze` exit 0 when all must-fix checks pass; covered by `tests/test_spec_authoring.py`.
