@@ -8,7 +8,7 @@ from agtoosa.workflow import spec_authoring as sa
 
 AC = re.compile(r"^- (?:\[[ xX]\] )?\*{0,2}(AC-\d+)\*{0,2}[:\s]\s*(.+)$")
 TASK = re.compile(r"^- \[([ xX])\] \*\*Task ([\w.]+)\*\*:\s*(.+)$")
-WP = re.compile(r"^- \*\*(WP-\d+)\*\*:\s*(.+)$")
+WP = re.compile(r"^- \*\*(WP-[\w.-]+)\*\*:\s*(.+)$")
 CMD = re.compile(r"`([^`]+)`")
 
 
@@ -46,6 +46,6 @@ def _package(pid: str, rest: str) -> Dict[str, Any]:
         items = [x.strip() for x in val.split(",") if x.strip()]
         if key.strip().lower() == "files":
             pkg["files"] = items
-        elif key.strip().lower() in ("depends", "depends on"):
+        elif key.strip().lower() in ("depends", "depends on", "depends_on"):
             pkg["depends"] = items
     return pkg
