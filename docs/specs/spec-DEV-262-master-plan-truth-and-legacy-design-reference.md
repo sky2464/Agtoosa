@@ -32,7 +32,7 @@
 ## 4. Tasks
 
 - [x] **Task 1.1**: Update the Project Charter version, milestone and product branding in `docs/Master-Plan.md`. — _Requirements: AC-1_
-- [ ] **Task 1.2**: Correct the wave status line and Wave 3 queue row for DEV-170. — _Requirements: AC-2_
+- [x] **Task 1.2**: Correct the wave status line and Wave 3 queue row for DEV-170. — _Requirements: AC-2_
 - [ ] **Task 1.3**: Add the Legacy workflow migration and design reference section with the pinned legacy source, document map and command rename map. — _Requirements: AC-3, AC-4, AC-5_
 - [ ] **Task 1.4**: Add the approval divergence and legacy project-management schema delta to that section. — _Requirements: AC-6, AC-7_
 - [ ] **Task 1.5**: Update the DEV-225 to DEV-228 spec status headers and Delivered sections. — _Requirements: AC-8_
@@ -59,3 +59,4 @@ The legacy docs are pinned at `sky2464/AgToosa-legacy` commit `3f0ea7a` (v0.3.64
 ## Evidence
 
 - 2026-12-18 Task 1.1: `.venv/bin/python -c "from pathlib import Path; t=Path(\"docs/Master-Plan.md\").read_text(); assert \"Product | 'AgToosa'\" in t and \"Version | '1.0.0'\" in t"` passed (exit 0)
+- 2026-12-18 Task 1.2: `.venv/bin/python -c "from pathlib import Path; t=Path(\"docs/Master-Plan.md\").read_text(); line=next(l for l in t.splitlines() if l.startswith(\"**Status (\")); assert \"Wave 3 'DEV-170'\" in line and \"#27\" in line and \"open\" in line.lower()"` passed (exit 0)
