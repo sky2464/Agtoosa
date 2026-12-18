@@ -32,7 +32,7 @@ Twenty-nine specs under `docs/specs/` still carry a stale note claiming the lega
 - [x] **Task 1.2**: Normalize the `**Source:**` lines in specs DEV-225 to DEV-242 to pinned legacy links with exact paths. — _Requirements: AC-2_
 - [x] **Task 1.3**: Correct the DEV-233 source line, tier names and platform list. — _Requirements: AC-3_
 - [x] **Task 1.4**: Pin or remove the conductor, SecToosa and agent-skills external references. — _Requirements: AC-4_
-- [ ] **Task 1.5**: Add a citation test that scans all spec files. — _Requirements: AC-5_
+- [x] **Task 1.5**: Add a citation test that scans all spec files. — _Requirements: AC-5_
 - [ ] **Task 1.6**: Run the spec tests and quality gates. — _Requirements: AC-5_
 
 ## 5. Dependencies
@@ -49,3 +49,4 @@ DEV-262 defines the pinned legacy format in the Master-Plan reference section.
 - 2026-12-18 Task 1.2: `.venv/bin/python -c "from pathlib import Path; base=\"https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/\"; assert all(base in next(l for l in next(Path(\"docs/specs\").glob(f\"spec-DEV-{n}-*.md\")).read_text().splitlines() if l.startswith(\"**Source:**\")) for n in range(225,243))"` passed (exit 0)
 - 2026-12-18 Task 1.3: `.venv/bin/python -c "from pathlib import Path; t=next(Path(\"docs/specs\").glob(\"spec-DEV-233-*.md\")).read_text(); assert all(x in t for x in (\"Install-tested\",\"Render-tested\",\"Scenario-tested\",\"Cursor\",\"Claude Code\",\"Codex / OpenCode\",\"GitHub Copilot\",\"VS Code\",\"Windsurf\",\"Gemini\")); assert \"plus OpenCode\" not in t"` passed (exit 0)
 - 2026-12-18 Task 1.4: `.venv/bin/python -c "from pathlib import Path; specs=[p for p in Path(\"docs/specs\").glob(\"*.md\") if not p.name.startswith(\"spec-DEV-264-\")]; text=\"\n\".join(p.read_text() for p in specs); assert \"conductor\" not in text.lower() and \"sectoosa\" not in text.lower(); assert \"agent-skills\" not in text or \"github.com/addyosmani/agent-skills/tree/1f66d57a5e1b041b11e49a8cdca275aa472f0131\" in text; assert all(\"agent-skills\" not in p.read_text() or \"github.com/addyosmani/agent-skills/tree/1f66d57a5e1b041b11e49a8cdca275aa472f0131\" in p.read_text() for p in specs if p.name != \"spec-DEV-264-pin-and-correct-legacy-design-citations-across-ported-specs.md\")"` passed (exit 0)
+- 2026-12-18 Task 1.5: `.venv/bin/python -m pytest tests/test_legacy_citations.py -q` passed (exit 0)
