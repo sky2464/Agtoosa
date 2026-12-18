@@ -35,8 +35,11 @@ measured, with scored numbers where a gold corpus exists. The paired comparison 
 until a run is recorded, and a full-scope parity claim is reported as not allowed.
 
 ## Not done
-Grammar-backed adapters (DEV-065), OCR/audio verification on real files, development/held-out partitions and larger corpora, learned semantic retrieval and paired comparison runs.
+Grammar-backed adapters (DEV-065), OCR/audio verification on real files, larger and independently authored corpora, held-out gold for the other eight families, learned semantic retrieval and paired comparison runs.
 
 ## Optional adapters (PDF, OCR, audio)
 
 Install only what you need: `pip install 'agtoosa[pdf]'`, `'agtoosa[ocr]'` (also needs the `tesseract` binary), `'agtoosa[audio]'`, or `'agtoosa[grammars]'` (tree-sitter, adapters not yet built). `agtoosa content --adapters` reports what is importable right now. Without an adapter, `agtoosa content` returns `unsupported` and names the extra. Scanned PDF pages with no text layer are reported `partial`, and OCR/transcription output is labelled as machine-generated. The PDF path is exercised by a test against pypdf; the OCR and audio adapters are written but not verified against real files in CI (no tesseract or Whisper model there).
+
+## Held-out partition
+`tests/fixtures/heldout_graph/` holds fixtures and gold labels (python, typescript, go) written after the development corpus, with a content pin in `heldout.lock`. Parsers are never to be tuned against them; run `python scripts/evaluate_graph_quality.py --heldout`. Measured: python nodes 1.0/1.0, python edges P 0.87; TypeScript class methods are missed (recall 0.5); Go receiver methods are unqualified (P/R 0.6). These match the gaps found on the development corpus, which is the point of a held-out check. The same author wrote both splits, so independence is limited, and three families with 17 gold nodes is small. `agtoosa ledger` shows held-out numbers beside the development numbers.
