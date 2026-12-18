@@ -1,16 +1,16 @@
 # The simple flow: plan, build, ship
 
-Three steps and one entry point, installed as skills with `agtoosa skill install` (Claude Code shows each as a slash command). `/ag-handoff` saves local state between sessions.
+Three steps and one entry point, installed as portable `SKILL.md` skills with `python -m agtoosa skill install --workflows` (default writes `.agents/skills`, `.opencode/skills` and compatibility host folders; `-t agents` writes only the portable `.agents/skills` location). `/ag-handoff` saves local state between sessions.
 
 | Skill | What it does | CLI underneath |
 |---|---|---|
 | `ag` | Looks at the project and names the one next step | `next dry`, `hello` |
-| `ag-plan` | Request to approved spec; sets the project up the first time; quick bugs become tasks | `init`, `spec new/verify`, `task` |
+| `ag-plan` | Request to approved spec; sets the project up the first time; quick bugs become tasks | `init`, `spec new/analyze`, `spec approve`, `task` |
 | `ag-build` | Builds one task, runs the test, ticks it, runs the architecture review | `build --done --test`, `review --strict`, `checkpoint` |
 | `ag-ship` | Readiness check, then release and retro | `ship --readiness`, `--release`, `ship retro` |
 | `ag-handoff` | Writes `docs/handoffs/SESSION.md` so a fresh AI session knows what is done and what is next | `handoff --session` |
 
-Review is a step inside build and the guard hooks, not a separate command. Approving a spec, confirming a checkpoint and deploying stay with a person; the skills say so and the CLI enforces it. The router (`agtoosa skill route "<phrase>"`) maps plain phrases such as "plan this", "build the next task", "ship it" or "what next" to these skills. The earlier `agtoosa-spec`, `agtoosa-review`, `agtoosa-explore`, `agtoosa-refactor` and `agtoosa-architecture` skills remain.
+Review is a step inside build and the guard hooks, not a separate command. Spec approval records a signed approval record with `agtoosa spec approve <DEV-id>` (defaulting the approver to git user.name or the OS user); this replaces the legacy `/agtoosa-next` sequential approval contract. Confirming a checkpoint, deploying and maintenance stay with a person. The router (`agtoosa skill route "<phrase>"`) maps plain phrases such as "plan this", "build the next task", "ship it" or "what next" to these skills. The earlier `agtoosa-spec`, `agtoosa-review`, `agtoosa-explore`, `agtoosa-refactor` and `agtoosa-architecture` skills remain.
 
 ## Developing Agtoosa with its own commands (dogfood)
 

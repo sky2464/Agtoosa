@@ -46,3 +46,5 @@ The legacy generator is driven by one command: after init, the user repeats `nex
 ## 5. Delivered
 
 Docs: docs/simple-flow.md. Tests: tests/test_next_router.py.
+
+Approval divergence (DEV-268): the legacy `/agtoosa-next` sequential approval contract is replaced by the signed approval record written by `agtoosa spec approve` (approver defaults to git user.name or the OS user); deploy and maintenance stay human-only.
