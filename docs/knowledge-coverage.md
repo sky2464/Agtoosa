@@ -35,7 +35,7 @@ measured, with scored numbers where a gold corpus exists. The paired comparison 
 until a run is recorded, and a full-scope parity claim is reported as not allowed.
 
 ## Not done
-Grammar-backed adapters (DEV-065), OCR/audio verification on real files, larger and independently authored corpora, held-out gold for the other eight families, learned semantic retrieval and paired comparison runs.
+Grammar-backed adapters (DEV-065), OCR/audio verification on real files, larger and independently authored corpora, held-out gold for the other eight families, learned semantic retrieval and paired comparison runs (protocol and validated record store exist in `docs/evidence/`; no run is recorded).
 
 ## Optional adapters (PDF, OCR, audio)
 

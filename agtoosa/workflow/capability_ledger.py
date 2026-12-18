@@ -24,6 +24,29 @@ CONTENT_FORMATS = {
 }
 
 
+REQUIRED_RUN_FIELDS = ("run_id", "date", "competitor", "competitor_version", "agtoosa_version", "corpus",
+                       "corpus_split", "metric", "scope", "agtoosa_result", "competitor_result", "command", "environment")
+PINNED_COMPETITOR = "1cd9a36c0c57a661d2d2234bc3207e887e1ba104"
+
+
+def validate_run(run: dict) -> list[str]:
+    """Problems that stop a comparison record from counting as evidence."""
+    problems = [f"missing '{k}'" for k in REQUIRED_RUN_FIELDS if run.get(k) in (None, "", {}, [])]
+    if not problems and run["competitor_version"] != PINNED_COMPETITOR:
+        problems.append("competitor_version is not the pinned commit")
+    if not problems and run["corpus_split"] not in ("development", "held_out"):
+        problems.append("corpus_split must be development or held_out")
+    return problems
+
+
+def split_runs(runs: list[dict] | None) -> tuple[list[dict], list[dict]]:
+    valid, invalid = [], []
+    for r in runs or []:
+        probs = validate_run(r)
+        (invalid if probs else valid).append({**r, "problems": probs} if probs else r)
+    return valid, invalid
+
+
 def build_ledger(capabilities: list[dict], evaluation: dict | None, runs: list[dict] | None = None,
                  held_out: dict | None = None) -> dict[str, Any]:
     """capabilities: dicts with family/tier/backend/limitations; evaluation: evaluator output or None."""
@@ -50,10 +73,11 @@ def build_ledger(capabilities: list[dict], evaluation: dict | None, runs: list[d
                      "tier": cap["tier"], "limitations": cap["limitations"], "measured": measured})
     for fmt, (state, note) in CONTENT_FORMATS.items():
         rows.append({"capability": fmt, "kind": "content", "state": state, "limitations": [note], "measured": None})
-    recorded = runs or []
+    recorded, rejected = split_runs(runs)
     comparison = {
         "state": "pending" if not recorded else "recorded",
         "runs": recorded,
+        "rejected_runs": rejected,
         "note": "No paired Graphify comparison run is recorded; no parity or superiority claim is supported."
                 if not recorded else "Claims must cite the exact run and scoped metric.",
     }

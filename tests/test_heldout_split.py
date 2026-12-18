@@ -49,3 +49,25 @@ def test_ledger_reports_held_out_beside_development():
     row = cl.build_ledger(caps, dev, held_out=held)["rows"][0]
     assert row["measured"]["held_out"]["node_recall"] == held["families"]["python"]["node_recall"]
     assert "held-out" in cl.render_markdown(cl.build_ledger(caps, dev, held_out=held))
+
+
+def _run(**over):
+    base = {"run_id": "r1", "date": "2027-01-01", "competitor": "graphify",
+            "competitor_version": "1cd9a36c0c57a661d2d2234bc3207e887e1ba104", "agtoosa_version": "x",
+            "corpus": "heldout_graph", "corpus_split": "held_out", "metric": "node_recall", "scope": "python",
+            "agtoosa_result": 1.0, "competitor_result": 0.9, "command": "run.sh", "environment": "linux"}
+    base.update(over)
+    return base
+
+
+def test_only_complete_pinned_runs_count_as_evidence():
+    from agtoosa.workflow import capability_ledger as cl
+    led = cl.build_ledger([], None, runs=[_run(), _run(run_id="r2", competitor_version="abc"), _run(run_id="r3", command="")])
+    assert led["comparison"]["state"] == "recorded" and len(led["comparison"]["runs"]) == 1
+    assert len(led["comparison"]["rejected_runs"]) == 2
+    assert cl.build_ledger([], None, runs=[_run(corpus_split="other")])["comparison"]["state"] == "pending"
+
+
+def test_repository_has_no_recorded_run_yet():
+    data = json.loads((ROOT / "docs" / "evidence" / "paired-runs.json").read_text())
+    assert data["runs"] == []  # replace with real records; the ledger validates them
