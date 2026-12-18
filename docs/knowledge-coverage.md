@@ -35,7 +35,7 @@ measured, with scored numbers where a gold corpus exists. The paired comparison 
 until a run is recorded, and a full-scope parity claim is reported as not allowed.
 
 ## Not done
-Grammar-backed adapters for languages other than Go (DEV-065), OCR/audio verification on real files, larger and independently authored corpora, held-out gold for the other eight families, learned semantic retrieval and paired comparison runs (protocol and validated record store exist in `docs/evidence/`; no run is recorded).
+Grammar-backed adapters for languages other than Go, TypeScript and JavaScript (DEV-065), OCR/audio verification on real files, larger and independently authored corpora, held-out gold for the other eight families, learned semantic retrieval and paired comparison runs (protocol and validated record store exist in `docs/evidence/`; no run is recorded).
 
 ## Optional adapters (PDF, OCR, audio)
 
@@ -46,3 +46,6 @@ Install only what you need: `pip install 'agtoosa[pdf]'`, `'agtoosa[ocr]'` (also
 
 ## Grammar-backed Go (DEV-065, first adapter)
 With `pip install 'agtoosa[grammars]'` Go is parsed by tree-sitter: receiver methods become `Type.Method`, owned by their type. Measured with the grammar installed: Go nodes and edges P/R 1.0 on both the development and held-out fixtures (regex fallback: 0.6). Without the grammar the regex parser runs and the numbers stay at 0.6, so the committed floors are the regex floors. `agtoosa ledger` reports `tree_sitter / grammar_backed` only when the grammar is importable. CI runs the suite twice, with and without the grammar. Other languages still use regex or stdlib parsers.
+
+## Grammar-backed JavaScript and TypeScript
+With `agtoosa[grammars]` classes, methods (`Class.method`, owned by the class), functions and function-valued consts come from tree-sitter, so comments and string literals can no longer create symbols and nested functions are owned by their enclosing function. Measured with grammars installed: TypeScript nodes and edges P/R 1.0 on the development corpus (6 nodes, 6 edges) and the held-out corpus (4/4). Regex fallback: dev precision 0.66, held-out recall 0.5. A nested-function edge was added to the development gold after the fact, so the dev number is tuned and the held-out number is the one to trust. Imports, Express/NestJS framework semantics and call edges still use the regex extractors in both modes.

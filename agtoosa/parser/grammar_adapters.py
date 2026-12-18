@@ -14,7 +14,15 @@ from typing import Any
 from agtoosa.core.model import Edge, EdgeType, Node, NodeType
 
 _PARSERS: dict[str, Any] = {}
-_GRAMMAR_MODULES = {"go": "tree_sitter_go"}
+# language key -> (module, attribute returning the grammar capsule)
+_GRAMMAR_MODULES = {
+    "go": ("tree_sitter_go", "language"),
+    "javascript": ("tree_sitter_javascript", "language"),
+    "typescript": ("tree_sitter_typescript", "language_typescript"),
+    "tsx": ("tree_sitter_typescript", "language_tsx"),
+}
+# Capability family -> grammar keys that must all be importable for the grammar backend to be reported.
+FAMILY_GRAMMARS = {"go": ("go",), "javascript_typescript": ("javascript", "typescript", "tsx")}
 
 
 def _parser_for(lang: str) -> Any | None:
@@ -25,16 +33,17 @@ def _parser_for(lang: str) -> Any | None:
     if mod:
         try:
             ts = importlib.import_module("tree_sitter")
-            grammar = importlib.import_module(mod)
-            parser = ts.Parser(ts.Language(grammar.language()))
+            grammar = importlib.import_module(mod[0])
+            parser = ts.Parser(ts.Language(getattr(grammar, mod[1])()))
         except Exception:  # missing package or ABI mismatch: fall back, never crash indexing
             parser = None
     _PARSERS[lang] = parser
     return parser
 
 
-def available(lang: str) -> bool:
-    return _parser_for(lang) is not None
+def available(family: str) -> bool:
+    keys = FAMILY_GRAMMARS.get(family, ())
+    return bool(keys) and all(_parser_for(k) is not None for k in keys)
 
 
 def active_backend(lang: str) -> str:
@@ -43,7 +52,7 @@ def active_backend(lang: str) -> str:
 
 
 def installed_grammars() -> list[str]:
-    return sorted(lang for lang in _GRAMMAR_MODULES if available(lang))
+    return sorted(f for f in FAMILY_GRAMMARS if available(f))
 
 
 def _first(node: Any, kind: str) -> Any | None:
@@ -138,3 +147,85 @@ def _iter(node: Any, kind: str):
             yield child
         else:
             yield from _iter(child, kind)
+
+
+_FUNC_VALUES = ("arrow_function", "function_expression", "function", "generator_function")
+
+
+def parse_js_ts_declarations(content: str, rel_path: str, file_node_id: str, suffix: str):
+    """Classes, methods, functions and function-valued consts via tree-sitter, or None.
+
+    Comments and string literals can never produce symbols. Methods are ``Class.method`` and
+    owned by their class. Imports and framework semantics stay with the regex extractors.
+    """
+    key = "tsx" if suffix in (".tsx",) else "typescript" if suffix in (".ts", ".mts", ".cts") else "javascript"
+    parser = _parser_for(key)
+    if parser is None:
+        return None
+    src = content.encode("utf-8")
+    root = parser.parse(src).root_node
+    nodes: list[Node] = []
+    edges: list[Edge] = []
+    seen: set[str] = set()
+
+    def add(node_id: str, name: str, ntype: Any, line: int, owner: str, meta: dict | None = None) -> None:
+        if node_id in seen:
+            return
+        seen.add(node_id)
+        nodes.append(Node(id=node_id, name=name, node_type=ntype, path=rel_path, start_line=line,
+                          metadata={**(meta or {}), "backend": "tree_sitter"}))
+        edges.append(Edge(source_id=owner, target_id=node_id, edge_type=EdgeType.CONTAINS))
+
+    def walk(node: Any, cls: str | None, fn: str | None = None) -> None:
+        line = node.start_point[0] + 1
+        t = node.type
+        if t in ("class_declaration", "abstract_class_declaration"):
+            ident = node.child_by_field_name("name")
+            if ident is not None:
+                name = _text(ident, src)
+                cid = f"class:{rel_path}:{name}"
+                meta = {}
+                heritage = _first(node, "class_heritage")
+                ext = _first(heritage, "extends_clause") if heritage is not None else None
+                base = None
+                if ext is not None:
+                    value = ext.child_by_field_name("value") or _first(ext, "identifier")
+                    base = _text(value, src) if value is not None else None
+                elif heritage is not None:  # javascript grammar: heritage holds the expression directly
+                    value = _first(heritage, "identifier")
+                    base = _text(value, src) if value is not None else None
+                if base:
+                    meta["extends"] = base
+                add(cid, name, NodeType.CLASS, line, file_node_id, meta)
+                if base:
+                    edges.append(Edge(source_id=cid, target_id=f"type:{base}", edge_type=EdgeType.INHERITS,
+                                      provenance="inferred"))
+                body = node.child_by_field_name("body")
+                for child in (body.children if body is not None else []):
+                    walk(child, name, fn)
+                return
+        elif t == "method_definition" and cls:
+            ident = node.child_by_field_name("name")
+            if ident is not None:
+                mname = _text(ident, src)
+                add(f"func:{rel_path}:{cls}.{mname}", mname, NodeType.FUNCTION, line, f"class:{rel_path}:{cls}",
+                    {"class": cls})
+        elif t == "function_declaration" or t == "generator_function_declaration":
+            ident = node.child_by_field_name("name")
+            if ident is not None:
+                fname = _text(ident, src)
+                fid = f"func:{rel_path}:{fname}"
+                add(fid, fname, NodeType.FUNCTION, line, fn or file_node_id)
+                fn = fid  # nested functions are owned by their enclosing function
+        elif t == "variable_declarator":
+            ident, value = node.child_by_field_name("name"), node.child_by_field_name("value")
+            if ident is not None and ident.type == "identifier" and value is not None and value.type in _FUNC_VALUES:
+                fname = _text(ident, src)
+                fid = f"func:{rel_path}:{fname}"
+                add(fid, fname, NodeType.FUNCTION, line, fn or file_node_id, {"style": "arrow"})
+                fn = fid
+        for child in node.children:
+            walk(child, cls, fn)
+
+    walk(root, None)
+    return nodes, edges
