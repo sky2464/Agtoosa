@@ -94,7 +94,8 @@ def create(
         f"## 1. Goal Contract\n\n- Outcome: {_line(goal) or '[TODO: what will be true when done]'}\n"
         f"- Success proof: {_line(proof) or '[TODO: how it will be shown]'}\n\n"
         f"## 2. Acceptance Criteria\n\n{ac}\n\n"
-        f"## 3. Tasks\n\n{todo}\n"
+        f"## 3. Tasks\n\n{todo}\n\n"
+        f"## 4. Dependencies\n\n- None recorded.\n"
     )
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x", encoding="utf-8") as fh:  # never overwrite
