@@ -83,10 +83,22 @@ jobs:
       - name: Compile standalone executable and archive
         shell: bash
         run: python scripts/build_standalone.py --dist-dir release_dist
-      - name: Smoke-test the binary
+      - name: Smoke-test the binary and verify its checksum
         shell: bash
         run: |
           if [ -f release_dist/agtoosa.exe ]; then release_dist/agtoosa.exe version; else release_dist/agtoosa version; fi
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          checksums = sorted(Path("release_dist").glob("*.sha256"))
+          if not checksums:
+              raise SystemExit("no .sha256 file was produced")
+          for checksum in checksums:
+              digest, name = checksum.read_text(encoding="utf-8").strip().split(None, 1)
+              target = Path("release_dist") / name.strip()
+              if not target.is_file() or hashlib.sha256(target.read_bytes()).hexdigest() != digest:
+                  raise SystemExit(f"checksum mismatch for {name.strip()}")
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: binary-${{ matrix.target }}
@@ -98,8 +110,8 @@ jobs:
 
   publish-pypi:
     name: Publish to PyPI (trusted publishing)
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build-pypi, build-binaries]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [verify-version, build-pypi, build-binaries]
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -115,8 +127,8 @@ jobs:
 
   publish-release:
     name: GitHub Release assets and Homebrew formula
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [publish-pypi]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [verify-version, publish-pypi]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -133,10 +145,44 @@ jobs:
           mkdir -p final_assets
           find all_artifacts -type f -exec cp {} final_assets/ \;
           ls -la final_assets/
+      - name: Verify release archives and checksums
+        run: |
+          python - <<'PY'
+          import hashlib, os
+          from pathlib import Path
+          version = os.environ["GITHUB_REF_NAME"].lstrip("v")
+          assets = Path("final_assets")
+          expected = [
+              f"agtoosa-v{version}-darwin-arm64.tar.gz",
+              f"agtoosa-v{version}-darwin-x86_64.tar.gz",
+              f"agtoosa-v{version}-linux-x86_64.tar.gz",
+              f"agtoosa-v{version}-windows-x86_64.zip",
+          ]
+          missing = [name for name in expected if not (assets / name).is_file()]
+          wheels = sorted(assets.glob("agtoosa-*.whl"))
+          sdists = [p for p in sorted(assets.glob("agtoosa-*.tar.gz")) if not p.name.startswith("agtoosa-v")]
+          if not wheels or not sdists:
+              missing.extend(["wheel", "sdist"])
+          if missing:
+              raise SystemExit("missing release assets: " + ", ".join(missing))
+          for archive in [assets / name for name in expected] + wheels + sdists:
+              checksum = Path(str(archive) + ".sha256")
+              digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+              if checksum.is_file():
+                  recorded = checksum.read_text(encoding="utf-8").strip().split()[0]
+                  if recorded != digest:
+                      raise SystemExit(f"checksum mismatch for {archive.name}")
+              else:
+                  checksum.write_text(f"{digest}  {archive.name}\n", encoding="utf-8")
+          PY
       - name: Generate Homebrew formula with checksums
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           python scripts/generate_homebrew_formula.py --version "$VERSION" --dist-dir final_assets --output Formula/agtoosa.rb
+          if grep -q "PLACEHOLDER_" Formula/agtoosa.rb; then
+            echo "Homebrew formula is missing a release checksum" >&2
+            exit 1
+          fi
           cat Formula/agtoosa.rb
       - uses: softprops/action-gh-release@v2
         with:

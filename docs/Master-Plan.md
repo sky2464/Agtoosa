@@ -58,7 +58,7 @@ Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DE
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
-| 22 | DEV-170 | Distribution — PyPI, standalone binaries and extension marketplaces | [#27](https://github.com/sky2464/Agtoosa/issues/27) | tracker only (spec authored when picked) |
+| 22 | DEV-170 | Distribution — PyPI, standalone binaries and extension marketplaces | [#27](https://github.com/sky2464/Agtoosa/issues/27) | [spec](specs/spec-DEV-170-distribution-pypi-standalone-binaries-and-extension-marketplaces.md) |
 
 ### Wave 4 — planning views and long tail
 
