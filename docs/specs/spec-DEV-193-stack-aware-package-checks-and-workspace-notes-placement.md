@@ -35,6 +35,8 @@ Docs: docs/framework-tools.md. Tests: tests/test_devtools.py.
 
 ## 6. Legacy delta
 
+Notes location decision: workspace notes live under `docs/notes`; no other notes path is used.
+
 | Legacy AC | Disposition | Reason |
 |---|---|---|
 | AC-001 | restored | Restored as AC-4 (Must) |
