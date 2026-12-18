@@ -35,7 +35,7 @@ The DEV-225 spec promises tributary routing for `fix`, `test` and `docs`, and sa
 - [x] **Task 1.4**: Update `docs/simple-flow.md` and the DEV-225 spec with the approval divergence. — _Requirements: AC-5_
 - [x] **Task 1.5**: Check the skill docs for legacy `/agtoosa-*` names and replace them with the `/ag-*` and `/agi-*` mapping. — _Requirements: AC-6_
 - [x] **Task 1.6**: Add or update `next pick` tests for the wave and has-spec fields. — _Requirements: AC-7_
-- [ ] **Task 1.7**: Run the next-router, workflow-skill and spec tests. — _Requirements: AC-2, AC-4, AC-7_
+- [x] **Task 1.7**: Run the next-router, workflow-skill and spec tests. — _Requirements: AC-2, AC-4, AC-7_
 
 ## 5. Dependencies
 
@@ -57,3 +57,4 @@ Legacy `/agtoosa-next` (AgToosa-legacy `AgToosa_Next.md`) has tributary intents 
 - 2026-12-18 Task 1.4: `.venv/bin/python -c "from pathlib import Path; f=Path(\"docs/simple-flow.md\").read_text(); s=next(Path(\"docs/specs\").glob(\"spec-DEV-225-*.md\")).read_text(); assert \"sequential approval contract\" in f and \"signed approval\" in f and \"human-only\" in f or \"stay with a person\" in f; assert \"sequential approval contract\" in s and \"agtoosa spec approve\" in s and \"human-only\" in s"` passed (exit 0)
 - 2026-12-18 Task 1.5: `.venv/bin/python -c "from pathlib import Path; from agtoosa.workflow import workflow_skills as ws; bodies={w.name:w.body for w in ws.WORKFLOWS}; assert \"/agtoosa-\" not in \"\".join(bodies.values()); assert \"agtoosa next\" in bodies[\"ag\"] and \"agtoosa track\" in bodies[\"ag\"] and \"agtoosa next\" in bodies[\"agi\"] and \"agtoosa track\" in bodies[\"agi\"]; files=[p for d in (\".opencode/skills\",\".agents/skills\",\".claude/skills\") for p in Path(d).glob(\"*/SKILL.md\") if p.parent.name.startswith((\"ag-\",\"agi\")) or p.parent.name in (\"ag\",\"agi\")]; assert files and not any(\"/agtoosa-\" in p.read_text() for p in files)"` passed (exit 0)
 - 2026-12-18 Task 1.6: `.venv/bin/python -m pytest tests/test_next_router.py -q` passed (exit 0)
+- 2026-12-18 Task 1.7: `.venv/bin/python -m pytest tests/test_next_router.py tests/test_workflow_skills.py tests/test_spec_authoring.py tests/test_spec_format.py -q` passed (exit 0)

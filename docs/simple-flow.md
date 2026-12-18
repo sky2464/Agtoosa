@@ -29,3 +29,5 @@ Inside the Agtoosa repository the same `/ag` skills serve two kinds of work, and
 ### Always-internal shortcuts: `/agi`, `/agi-plan`, `/agi-build`, `/agi-ship`
 
 The `i` is for internal. These four skills always use the engine track, whatever `agtoosa track` is set to, so you can say `/agi-build` without any setup. Each starts by running `agtoosa track --request engine`; outside the Agtoosa repository that does not report the engine track, and the skill stops and says it is for developing Agtoosa itself. Use `/ag-*` for product specs and `/agi-*` for engine work.
+
+Verification: `tests/test_next_router.py`, `tests/test_workflow_skills.py` and `tests/test_spec_authoring.py` cover the `agtoosa next` router and `/ag-*` / `/agi-*` skill naming.
