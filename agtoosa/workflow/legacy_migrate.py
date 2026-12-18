@@ -28,6 +28,7 @@ from agtoosa.workflow import adapters
 
 MIGRATIONS = Path(".agtoosa") / "migrations"
 CONTEXT_PLATFORMS = ["claude-code", "codex"]
+LEGACY_PLATFORM_ROOTS = (".claude", ".cursor", ".gemini", ".github/prompts", ".windsurf/workflows", ".codex")
 
 
 class MigrateError(ValueError):
@@ -49,9 +50,18 @@ def _legacy_docs_dir(root: Path) -> Optional[Path]:
 
 def _legacy_command_files(root: Path) -> List[Path]:
     commands: List[Path] = []
-    commands_dir = root / ".claude" / "commands"
-    if commands_dir.is_dir():
-        commands.extend(sorted(commands_dir.glob("agtoosa-*.md")))
+    for platform_root in LEGACY_PLATFORM_ROOTS:
+        base = root / platform_root
+        if not base.is_dir():
+            continue
+        for path in sorted(base.rglob("*")):
+            if not path.is_file():
+                continue
+            rel = path.relative_to(base)
+            if "legacy-agtoosa" in rel.parts:
+                continue
+            if any(part.startswith("agtoosa-") for part in rel.parts):
+                commands.append(path)
     return commands
 
 
@@ -132,7 +142,10 @@ def plan(root: Path) -> List[Dict[str, str]]:
                 taken.add(target)
             ops.append({"op": "move", "src": str(rel), "dst": target})
     for cmd in found["legacy_commands"]:
-        ops.append({"op": "move", "src": cmd, "dst": dest(".claude/commands/legacy-agtoosa/" + Path(cmd).name)})
+        cmd_path = Path(cmd)
+        platform_root = next(r for r in LEGACY_PLATFORM_ROOTS if cmd_path.as_posix().startswith(r + "/"))
+        sub = cmd_path.relative_to(platform_root)
+        ops.append({"op": "move", "src": cmd, "dst": dest(f"{platform_root}/legacy-agtoosa/{sub.as_posix()}")})
     for pid in CONTEXT_PLATFORMS:
         f = adapters.PLATFORMS[pid]["file"]
         if not any(o["op"] == "modify" and o["dst"] == f for o in ops):

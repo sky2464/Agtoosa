@@ -31,7 +31,7 @@
 ## 4. Tasks
 
 - [x] **Task 1.1**: Rewrite `detect` and `plan` in `agtoosa/workflow/legacy_migrate.py` for the verified legacy paths. — _Requirements: AC-1, AC-2, AC-3, AC-5_
-- [ ] **Task 1.2**: Add platform command handling for all supported adapter directories while preserving user edits in the backup. — _Requirements: AC-4_
+- [x] **Task 1.2**: Add platform command handling for all supported adapter directories while preserving user edits in the backup. — _Requirements: AC-4_
 - [ ] **Task 1.3**: Add a `Docs/Context` and helper-script destination rule with the workspace-root path check. — _Requirements: AC-5_
 - [ ] **Task 1.4**: Replace the synthetic test fixture with a legacy-template fixture and add round-trip byte-exact tests. — _Requirements: AC-6_
 - [ ] **Task 1.5**: Update `docs/legacy-migration.md` and the DEV-242 spec Delivered section. — _Requirements: AC-7, AC-8_
@@ -52,3 +52,4 @@ Legacy generated projects write `Docs/` (capital D) and the legacy advisory says
 ## Evidence
 
 - 2026-12-18 Task 1.1: `.venv/bin/python -c "import tempfile, pathlib; from agtoosa.workflow import legacy_migrate as lm with tempfile.TemporaryDirectory() as d: r=pathlib.Path(d); (r/\"Docs/archived/testplans\").mkdir(parents=True); (r/\"Docs/Master-Plan.md\").write_text(\"p\"); (r/\"Docs/archived/spec-DEV-1.md\").write_text(\"s\"); (r/\"Docs/archived/testplans/AgToosa_TestPlan-DEV-1.md\").write_text(\"t\"); (r/\"Docs/AgToosa_Spec.md\").write_text(\"w\") ops={o[\"src\"]:o[\"dst\"] for o in lm.plan(r)} assert ops.get(\"Docs/AgToosa_Spec.md\")==\"docs/legacy/AgToosa_Spec.md\" assert ops.get(\"Docs/Master-Plan.md\") in (None, \"docs/Master-Plan.md\") assert ops.get(\"Docs/archived/spec-DEV-1.md\")==\"docs/specs/spec-DEV-1.md\" assert ops.get(\"Docs/archived/testplans/AgToosa_TestPlan-DEV-1.md\")==\"docs/specs/testplans/AgToosa_TestPlan-DEV-1.md\""` passed (exit 0)
+- 2026-12-18 Task 1.2: `.venv/bin/python -c "import tempfile, pathlib; from agtoosa.workflow import legacy_migrate as lm with tempfile.TemporaryDirectory() as d: r=pathlib.Path(d); files=[\".claude/commands/agtoosa-run.md\",\".cursor/commands/agtoosa-run.md\",\".gemini/commands/agtoosa-run.toml\",\".github/prompts/agtoosa-run.prompt.md\",\".windsurf/workflows/agtoosa-run.md\",\".codex/prompts/agtoosa-run.md\"] for f in files: p=r/f; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(\"legacy\") ops={o[\"src\"]:o[\"dst\"] for o in lm.plan(r)} assert all(f in ops and \"/legacy-agtoosa/\" in ops[f] for f in files)"` passed (exit 0)
