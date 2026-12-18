@@ -1,21 +1,25 @@
-"""Move a project scaffolded by AgToosa-legacy onto AgToosa (DEV-242).
+"""Move a project scaffolded by AgToosa-legacy onto AgToosa (DEV-242, DEV-266).
 
 Dry-run first, then a transaction: every file that will move or change is backed up under
 ``.agtoosa/migrations/<id>/backup`` with a manifest, so ``revert`` restores the original tree
-byte for byte. Nothing is deleted without a copy: user-edited legacy command files are kept in
-``.claude/commands/legacy-agtoosa/`` and the Master-Plan and specs move (not copy) with their content intact.
+byte for byte. Nothing is deleted without a copy: legacy command files move under a
+``legacy-agtoosa/`` folder and the Master-Plan and specs move (not copy) with their content intact.
 
-Recognised legacy layout (assumption, documented in docs/legacy-migration.md):
-  Docs/AgToosa_*Plan*.md           -> docs/Master-Plan.md
-  Docs/AgToosa_Specs/** or Docs/AgToosa_*Spec*.md -> docs/specs/
-  Docs/AgToosa_* (anything else)   -> docs/legacy/
-  .claude/commands/agtoosa-*.md    -> .claude/commands/legacy-agtoosa/
-  agent context files              -> kept; AgToosa adapter blocks are appended
+Recognised legacy layout (verified against the AgToosa-legacy template and archived specs):
+  Docs/Master-Plan.md                        -> docs/Master-Plan.md
+  Docs/archived/spec-DEV-*.md                -> docs/specs/
+  Docs/archived/testplans/AgToosa_TestPlan-* -> docs/specs/testplans/
+  Docs/Context/**                            -> docs/context/
+  Docs/agtoosa-*.sh                           -> docs/tools/
+  Docs/AgToosa_*.md and other Docs files      -> docs/legacy/
+  platform agtoosa-* command files            -> <platform>/legacy-agtoosa/
+  agent context files                         -> kept; AgToosa adapter blocks are appended
 """
 
 import datetime
 import hashlib
 import json
+import os
 import shutil
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -36,24 +40,76 @@ def _sha(path: Path) -> str:
 
 def _legacy_docs_dir(root: Path) -> Optional[Path]:
     for child in root.iterdir():
-        if child.is_dir() and child.name.lower() == "docs" and any(c.name.lower().startswith("agtoosa_") for c in child.iterdir()):
-            return child
+        if child.is_dir() and child.name.lower() == "docs":
+            names = {c.name.lower() for c in child.iterdir()}
+            if any(name.startswith("agtoosa_") for name in names) or names & {"master-plan.md", "archived", "context"}:
+                return child
     return None
+
+
+def _legacy_command_files(root: Path) -> List[Path]:
+    commands: List[Path] = []
+    commands_dir = root / ".claude" / "commands"
+    if commands_dir.is_dir():
+        commands.extend(sorted(commands_dir.glob("agtoosa-*.md")))
+    return commands
 
 
 def detect(root: Path) -> Dict[str, Any]:
     docs = _legacy_docs_dir(root)
-    commands = sorted((root / ".claude" / "commands").glob("agtoosa-*.md")) if (root / ".claude" / "commands").is_dir() else []
+    commands = _legacy_command_files(root)
     return {"legacy_docs": str(docs.relative_to(root)) if docs else None,
             "legacy_commands": [str(c.relative_to(root)) for c in commands],
             "is_legacy": bool(docs or commands)}
+
+
+def _same_file(a: Path, b: Path) -> bool:
+    try:
+        return a.exists() and b.exists() and os.path.samefile(a, b)
+    except OSError:
+        return False
+
+
+def _docs_target(rel_from_docs: Path, root: Path, src: Path, dest) -> Optional[str]:
+    parts = rel_from_docs.parts
+    name = rel_from_docs.name
+    low = name.lower()
+    top = parts[0].lower()
+
+    def place(target: str, fallback: str) -> str:
+        return target if _same_file(src, root / target) else dest(fallback)
+
+    if top == "archived":
+        rest = Path(*parts[1:])
+        if len(parts) >= 3 and parts[1].lower() == "testplans" and low.endswith(".md"):
+            target = "docs/specs/testplans/" + name
+            return place(target, target)
+        if len(parts) == 2 and low.startswith("spec-") and low.endswith(".md"):
+            target = "docs/specs/" + name
+            return place(target, target)
+        target = "docs/legacy/archived/" + str(rest)
+        return place(target, target)
+    if len(parts) == 1 and low == "master-plan.md":
+        target = "docs/Master-Plan.md"
+        if (root / target).exists() and not _same_file(src, root / target):
+            return dest("docs/legacy/" + name)
+        return target
+    if top == "context":
+        rest = Path(*parts[1:])
+        target = "docs/context/" + str(rest)
+        return place(target, target)
+    if low.startswith("agtoosa-") and low.endswith(".sh"):
+        target = "docs/tools/" + name
+        return place(target, target)
+    target = "docs/legacy/" + str(rel_from_docs)
+    return place(target, target)
 
 
 def plan(root: Path) -> List[Dict[str, str]]:
     """Ordered operations: move src -> dst, or modify path (adapter block injection)."""
     found = detect(root)
     if not found["is_legacy"]:
-        raise MigrateError("no AgToosa-legacy files found (Docs/AgToosa_*, .claude/commands/agtoosa-*.md)")
+        raise MigrateError("no AgToosa-legacy files found (Docs/AgToosa_*, Docs/Master-Plan.md, platform agtoosa-* commands)")
     ops: List[Dict[str, str]] = []
     taken = set()
 
@@ -69,18 +125,11 @@ def plan(root: Path) -> List[Dict[str, str]]:
         docs = root / found["legacy_docs"]
         for src in sorted(p for p in docs.rglob("*") if p.is_file()):
             rel = src.relative_to(root)
-            top = src.relative_to(docs).parts[0].lower()
-            name = src.name.lower()
-            if "plan" in name and top.startswith("agtoosa_") and src.parent == docs and src.suffix == ".md":
-                target = "docs/Master-Plan.md"
-                if (root / target).exists() or target in taken:
-                    target = dest("docs/legacy/" + src.name)  # never overwrite an existing plan
-                else:
-                    taken.add(target)
-            elif top.startswith("agtoosa_") and ("spec" in top or "spec" in name) and src.suffix == ".md":
-                target = dest("docs/specs/" + src.name)
-            else:
-                target = dest("docs/legacy/" + str(src.relative_to(docs)))
+            target = _docs_target(src.relative_to(docs), root, src, dest)
+            if target is None or target == str(rel) or _same_file(src, root / target):
+                continue
+            if target == "docs/Master-Plan.md":
+                taken.add(target)
             ops.append({"op": "move", "src": str(rel), "dst": target})
     for cmd in found["legacy_commands"]:
         ops.append({"op": "move", "src": cmd, "dst": dest(".claude/commands/legacy-agtoosa/" + Path(cmd).name)})
