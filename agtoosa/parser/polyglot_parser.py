@@ -153,6 +153,10 @@ class PolyglotParser(BaseParser):
         return content[:index].count("\n") + 1
 
     def _parse_go(self, content: str, rel_path: str, file_node_id: str) -> Tuple[List[Node], List[Edge]]:
+        from agtoosa.parser import grammar_adapters
+        adapted = grammar_adapters.parse_go(content, rel_path, file_node_id)
+        if adapted is not None:
+            return adapted
         nodes: List[Node] = []
         edges: List[Edge] = []
 

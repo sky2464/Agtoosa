@@ -107,6 +107,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/parser/doc_parser.py` — Parser for Agtoosa specifications, ADRs, and lifecycle markdown artifacts.
 - `agtoosa/parser/event_lineage.py` — Event Lineage and Message Queue extractors for AgToosa.
 - `agtoosa/parser/frameworks.py` — Framework Semantic Extractors (DEV-025 / Stage 25).
+- `agtoosa/parser/grammar_adapters.py` — Optional tree-sitter grammar adapters (DEV-065).
 - `agtoosa/parser/js_ts_parser.py` — Lightweight AST extractor for JavaScript and TypeScript files.
 
 ## agtoosa/parser/multimodal

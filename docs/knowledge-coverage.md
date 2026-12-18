@@ -35,7 +35,7 @@ measured, with scored numbers where a gold corpus exists. The paired comparison 
 until a run is recorded, and a full-scope parity claim is reported as not allowed.
 
 ## Not done
-Grammar-backed adapters (DEV-065), OCR/audio verification on real files, larger and independently authored corpora, held-out gold for the other eight families, learned semantic retrieval and paired comparison runs (protocol and validated record store exist in `docs/evidence/`; no run is recorded).
+Grammar-backed adapters for languages other than Go (DEV-065), OCR/audio verification on real files, larger and independently authored corpora, held-out gold for the other eight families, learned semantic retrieval and paired comparison runs (protocol and validated record store exist in `docs/evidence/`; no run is recorded).
 
 ## Optional adapters (PDF, OCR, audio)
 
@@ -43,3 +43,6 @@ Install only what you need: `pip install 'agtoosa[pdf]'`, `'agtoosa[ocr]'` (also
 
 ## Held-out partition
 `tests/fixtures/heldout_graph/` holds fixtures and gold labels (python, typescript, go) written after the development corpus, with a content pin in `heldout.lock`. Parsers are never to be tuned against them; run `python scripts/evaluate_graph_quality.py --heldout`. Measured: python nodes 1.0/1.0, python edges P 0.87; TypeScript class methods are missed (recall 0.5); Go receiver methods are unqualified (P/R 0.6). These match the gaps found on the development corpus, which is the point of a held-out check. The same author wrote both splits, so independence is limited, and three families with 17 gold nodes is small. `agtoosa ledger` shows held-out numbers beside the development numbers.
+
+## Grammar-backed Go (DEV-065, first adapter)
+With `pip install 'agtoosa[grammars]'` Go is parsed by tree-sitter: receiver methods become `Type.Method`, owned by their type. Measured with the grammar installed: Go nodes and edges P/R 1.0 on both the development and held-out fixtures (regex fallback: 0.6). Without the grammar the regex parser runs and the numbers stay at 0.6, so the committed floors are the regex floors. `agtoosa ledger` reports `tree_sitter / grammar_backed` only when the grammar is importable. CI runs the suite twice, with and without the grammar. Other languages still use regex or stdlib parsers.

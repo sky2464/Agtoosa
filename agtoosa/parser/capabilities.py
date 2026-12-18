@@ -288,6 +288,14 @@ class ParserCapabilityRegistry:
     def list_all(self) -> List[LanguageCapability]:
         return list(self._capabilities.values())
 
+    def effective(self, family_id: str) -> tuple[str, str]:
+        """(backend, tier) that will really run now: a grammar adapter only counts when installed."""
+        cap = self._capabilities[family_id]
+        from agtoosa.parser import grammar_adapters
+        if grammar_adapters.available(family_id):
+            return ParserBackend.TREE_SITTER.value, CoverageTier.GRAMMAR_BACKED.value
+        return cap.active_backend.value, cap.coverage_tier.value
+
     def get_summary(self) -> Dict[str, Any]:
         """Generate human and machine-readable capability audit."""
         tier_counts = {}
@@ -302,8 +310,8 @@ class ParserCapabilityRegistry:
                 fid: {
                     "display_name": cap.display_name,
                     "extensions": cap.file_extensions,
-                    "backend": cap.active_backend.value,
-                    "tier": cap.coverage_tier.value,
+                    "backend": self.effective(fid)[0],
+                    "tier": self.effective(fid)[1],
                     "supports_nested": cap.supports_nested_functions,
                     "supports_rationale": cap.supports_rationale_markers,
                     "limitations_count": len(cap.limitations)

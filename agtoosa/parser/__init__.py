@@ -137,6 +137,8 @@ class ParserEngine:
         from agtoosa.parser.resolver import load_path_aliases
         parts = [str(self.PARSER_VERSION)] + sorted(type(p).__name__ for p in self.parsers)
         parts.append(json.dumps(load_path_aliases(workspace_root), sort_keys=True))
+        from agtoosa.parser import grammar_adapters
+        parts.append("grammars=" + ",".join(grammar_adapters.installed_grammars()))
         return hashlib.sha256("|".join(parts).encode()).hexdigest()[:16]
 
     @staticmethod
