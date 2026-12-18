@@ -185,11 +185,13 @@ def is_approved(text: str) -> bool:
 
 
 def _mark_plan_build_ready(root: Path, story_id: str) -> bool:
-    """Move the story's Master-Plan row from Planned to Build-ready without regressing progress."""
+    """Update a legacy status row if one exists; never touch the five-column queue tables."""
     plan = root / "docs" / "Master-Plan.md"
     if not plan.is_file():
         return False
     old = plan.read_text(encoding="utf-8")
+    if not re.search(rf"^\| *{re.escape(story_id)} *\|", old, re.MULTILINE):
+        return False
     keep_progress = ("in progress", "tasks complete", "shipped", "done", "delivered")
 
     def swap(match: re.Match) -> str:
