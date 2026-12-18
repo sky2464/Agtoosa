@@ -23,3 +23,5 @@ This records how the current spec format relates to the legacy `docs/SPEC-FORMAT
 The current `agtoosa spec approve <DEV-id>` records the signed approval with the approver resolved from git `user.name` or the OS user (optional `--by NAME`) and leaves the five-column `## Next Development Queue` rows in `docs/Master-Plan.md` unchanged.
 
 Quality command exit logic: `spec_cmd` counts only failed must-fix items, so `spec clarify`, `spec checklist` and `spec analyze` exit 0 when all must-fix checks pass; covered by `tests/test_spec_authoring.py`.
+
+Verification command: `.venv/bin/python -m pytest tests/test_spec_authoring.py tests/test_spec_format.py tests/test_spec_cli.py tests/test_spec_gates.py tests/test_delivery.py -q`.
