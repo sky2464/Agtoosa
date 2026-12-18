@@ -74,3 +74,31 @@ Maps every legacy story and epic id in the `DEV-157` to `DEV-224` range from the
 | DEV-222 | Feature: Out-of-repo mode — keep AgToosa state outside the code folder | ported | DEV-222 (Done) | [source](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/updates/issue-intake-2026-12-14.md) |
 | DEV-223 | Feature: Proposes, you approve — logged overrides of security and architecture concerns | ported | DEV-223 (Done) | [source](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/updates/issue-intake-2026-12-14.md) |
 | DEV-224 | Feature: Detect installed AI CLIs and install only their adapters | ported | DEV-224 (Done) | [source](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/updates/issue-intake-2026-12-14.md) |
+
+## Knowledge-engine source-story map
+
+The legacy knowledge-engine specs (DEV-159 to DEV-179) list their Agtoosa2 source stories in their Context section. Those ids now name the delivered stories in this repo.
+
+| Legacy ID | New-repo source stories |
+|---|---|
+| DEV-159 | DEV-001, DEV-002, DEV-008, DEV-040, DEV-041, DEV-042, DEV-043, DEV-057 |
+| DEV-160 | DEV-002, DEV-009, DEV-024 |
+| DEV-161 | DEV-003, DEV-014, DEV-053 |
+| DEV-162 | DEV-004, DEV-009 |
+| DEV-163 | DEV-006, DEV-025, DEV-026, DEV-040 |
+| DEV-164 | DEV-007, DEV-035, DEV-047, DEV-049 |
+| DEV-165 | DEV-005, DEV-021, DEV-023, DEV-028, DEV-034, DEV-056 |
+| DEV-166 | DEV-033 |
+| DEV-167 | DEV-010, DEV-029, DEV-036 |
+| DEV-168 | DEV-015, DEV-016 |
+| DEV-169 | DEV-011 |
+| DEV-170 | DEV-012, DEV-061 |
+| DEV-171 | DEV-013, DEV-027 |
+| DEV-172 | DEV-017, DEV-018, DEV-030 |
+| DEV-173 | DEV-019, DEV-020, DEV-022, DEV-044, DEV-051 |
+| DEV-174 | DEV-031 |
+| DEV-175 | DEV-032, DEV-045, DEV-046 |
+| DEV-176 | DEV-048, DEV-052, DEV-054, DEV-055, DEV-059 |
+| DEV-177 | DEV-038 |
+| DEV-178 | DEV-039 |
+| DEV-179 | DEV-037, DEV-050, DEV-058, DEV-060 |
