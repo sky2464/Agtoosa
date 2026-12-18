@@ -11,9 +11,9 @@
 
 ## 1. Problem Statement
 
-Every project needs the same three truths before agents work: what the product is, the stack, and how the team works. Conductor and the legacy generator both treat these as managed context files, and both separate new projects from existing ones.
+Every project needs the same three truths before agents work: what the product is, the stack, and how the team works. The legacy generator treats these as managed context files and separates new projects from existing ones.
 
-**Source:** AgToosa-legacy [docs/AgToosa_Init.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Init.md), [template/Docs/AgToosa_Goal.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/template/Docs/AgToosa_Goal.md), [docs/AgToosa_Readiness.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Readiness.md); conductor's product / tech-stack / workflow context files and greenfield vs brownfield setup.
+**Source:** AgToosa-legacy [docs/AgToosa_Init.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Init.md), [template/Docs/AgToosa_Goal.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/template/Docs/AgToosa_Goal.md), [docs/AgToosa_Readiness.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Readiness.md); greenfield vs brownfield setup.
 
 **Already in AgToosa (not to be duplicated):** `agtoosa setup` installs guardrails and `graph build` maps code. Nothing captures project goal, charter, epics or context files, and nothing audits readiness.
 

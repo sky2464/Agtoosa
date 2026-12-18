@@ -13,7 +13,7 @@
 
 The Python repo consumes specs but cannot author them. The legacy flow turns an idea into a spec with goal contract, numbered acceptance criteria, a wave plan and a work-package DAG, and gates approval.
 
-**Source:** AgToosa-legacy [docs/AgToosa_Spec.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Spec.md), [docs/SPEC-FORMAT.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/SPEC-FORMAT.md); agent-skills spec-driven-development.
+**Source:** AgToosa-legacy [docs/AgToosa_Spec.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Spec.md), [docs/SPEC-FORMAT.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/SPEC-FORMAT.md); [agent-skills](https://github.com/addyosmani/agent-skills/tree/1f66d57a5e1b041b11e49a8cdca275aa472f0131) spec-driven-development at commit `1f66d57`.
 
 **Already in AgToosa (not to be duplicated):** Spec files under `docs/specs/` are parsed into story nodes; no authoring, amend or approve commands.
 

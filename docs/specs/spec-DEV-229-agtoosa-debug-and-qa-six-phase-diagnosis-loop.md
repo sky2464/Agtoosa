@@ -13,7 +13,7 @@
 
 Debugging goes faster with a fixed loop (build a feedback loop, reproduce, minimise, hypothesise, fix, regression-test). QA is stronger when every acceptance criterion maps to a test id and a smoke set.
 
-**Source:** AgToosa-legacy [docs/AgToosa_Debug.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Debug.md), [docs/AgToosa_QA.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_QA.md); agent-skills debugging-and-error-recovery.
+**Source:** AgToosa-legacy [docs/AgToosa_Debug.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Debug.md), [docs/AgToosa_QA.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_QA.md); [agent-skills](https://github.com/addyosmani/agent-skills/tree/1f66d57a5e1b041b11e49a8cdca275aa472f0131) debugging-and-error-recovery at commit `1f66d57`.
 
 **Already in AgToosa (not to be duplicated):** `ship verify` proves story to test to evidence; no guided debug or QA plan.
 

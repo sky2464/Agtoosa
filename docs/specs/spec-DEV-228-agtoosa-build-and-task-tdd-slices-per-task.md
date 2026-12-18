@@ -13,7 +13,7 @@
 
 Building should proceed in thin slices with a test first, one commit per task, and a cheap path to capture bugs found mid-build without writing a full spec.
 
-**Source:** AgToosa-legacy [docs/AgToosa_Build.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Build.md), [docs/AgToosa_Task.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Task.md); agent-skills incremental-implementation and test-driven-development.
+**Source:** AgToosa-legacy [docs/AgToosa_Build.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Build.md), [docs/AgToosa_Task.md](https://github.com/sky2464/AgToosa-legacy/blob/3f0ea7a/docs/AgToosa_Task.md); [agent-skills](https://github.com/addyosmani/agent-skills/tree/1f66d57a5e1b041b11e49a8cdca275aa472f0131) incremental-implementation and test-driven-development at commit `1f66d57`.
 
 **Already in AgToosa (not to be duplicated):** Context packs per story exist (`context compile`); no build loop, no task capture.
 
