@@ -30,6 +30,8 @@ class ShellScriptParser(BaseParser):
             return nodes, edges
 
         lines = content.splitlines()
+        from agtoosa.parser import grammar_adapters
+        adapted = grammar_adapters.parse_shell(content, rel_path, file_node_id)
 
         # File Node
         nodes.append(
@@ -71,7 +73,9 @@ class ShellScriptParser(BaseParser):
                 )
                 continue
 
-            # Check for function definition
+            # Check for function definition (the grammar adapter owns symbols when available)
+            if adapted is not None:
+                continue
             func_match = self.FUNC_REGEX.match(line_str)
             if func_match:
                 func_name = func_match.group(1)
@@ -93,5 +97,9 @@ class ShellScriptParser(BaseParser):
                         edge_type=EdgeType.CONTAINS
                     )
                 )
+
+        if adapted is not None:
+            nodes.extend(adapted[0])
+            edges.extend(adapted[1])
 
         return nodes, edges

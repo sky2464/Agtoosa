@@ -50,7 +50,8 @@ grammars = [
     "tree-sitter-rust>=0.21",
     "tree-sitter-java>=0.21",
     "tree-sitter-c-sharp>=0.21",
-    "tree-sitter-cpp>=0.21"
+    "tree-sitter-cpp>=0.21",
+    "tree-sitter-bash>=0.21"
 ]
 dev = [
     "pytest>=7.0"

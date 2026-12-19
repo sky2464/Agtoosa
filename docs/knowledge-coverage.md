@@ -35,11 +35,11 @@ measured, with scored numbers where a gold corpus exists. The paired comparison 
 until a run is recorded, and a full-scope parity claim is reported as not allowed.
 
 ## Not done
-Grammar-backed adapters for shell, SQL, Dockerfile, Prisma and Kotlin (DEV-065; regex parsers are the only backend there), OCR/audio verification on real files, larger and independently authored corpora, held-out gold for the other eight families, learned semantic retrieval and paired comparison runs (protocol and validated record store exist in `docs/evidence/`; no run is recorded).
+Grammar-backed adapters for SQL, Dockerfile, Prisma and Kotlin (DEV-065; regex parsers are the only backend there), OCR/audio verification on real files, larger and independently authored corpora, held-out gold for the other eight families, learned semantic retrieval and paired comparison runs (protocol and validated record store exist in `docs/evidence/`; no run is recorded).
 
 ## Optional adapters (PDF, OCR, audio)
 
-Install only what you need: `pip install 'agtoosa[pdf]'`, `'agtoosa[ocr]'` (also needs the `tesseract` binary), `'agtoosa[audio]'`, or `'agtoosa[grammars]'` (tree-sitter, adapters not yet built). `agtoosa content --adapters` reports what is importable right now. Without an adapter, `agtoosa content` returns `unsupported` and names the extra. Scanned PDF pages with no text layer are reported `partial`, and OCR/transcription output is labelled as machine-generated. The PDF path is exercised by a test against pypdf; the OCR and audio adapters are written but not verified against real files in CI (no tesseract or Whisper model there).
+Install only what you need: `pip install 'agtoosa[pdf]'`, `'agtoosa[ocr]'` (also needs the `tesseract` binary), `'agtoosa[audio]'`, or `'agtoosa[grammars]'` (tree-sitter, optional grammar-backed parsers). `agtoosa content --adapters` reports what is importable right now. Without an adapter, `agtoosa content` returns `unsupported` and names the extra. Scanned PDF pages with no text layer are reported `partial`, and OCR/transcription output is labelled as machine-generated. The PDF path is exercised by a test against pypdf; the OCR and audio adapters are written but not verified against real files in CI (no tesseract or Whisper model there).
 
 ## Held-out partition
 `tests/fixtures/heldout_graph/` holds fixtures and gold labels (python, typescript, go) written after the development corpus, with a content pin in `heldout.lock`. Parsers are never to be tuned against them; run `python scripts/evaluate_graph_quality.py --heldout`. Measured: python nodes 1.0/1.0, python edges P 0.87; TypeScript class methods are missed (recall 0.5); Go receiver methods are unqualified (P/R 0.6). These match the gaps found on the development corpus, which is the point of a held-out check. The same author wrote both splits, so independence is limited, and three families with 17 gold nodes is small. `agtoosa ledger` shows held-out numbers beside the development numbers.
@@ -56,6 +56,13 @@ With the JS/TS grammars installed the tree now also supplies: imports (comments 
 With `agtoosa[grammars]`, classes/structs/traits/interfaces and methods (`Type.method`) come from tree-sitter for Rust (`impl` blocks qualify methods by their type), Java, C# and C++ (out-of-class `Type::method` definitions qualify too). Nested types are owned by their outer type. Comments and string literals cannot create symbols. Imports stay regex. Kotlin is still regex, so the `jvm` family reports `java=tree_sitter` and not a full grammar backend.
 
 Measured with grammars, held-out corpus (now seven families, 40 gold nodes): rust nodes/edges R 0.86, jvm, csharp and cpp 1.0. The one miss is a Rust trait method signature (`trait Priced { fn price(&self); }`), which the adapter does not extract; I left it unfixed because fixing it after seeing the held-out result would tune on the held-out set. Regex fallback on the same corpus: P/R roughly 0.3 to 0.75 (floors are set to those values). Development corpus with grammars: 1.0 for all four, which is tuned.
+
+## Grammar-backed shell
+With `agtoosa[grammars]`, shell functions come from `tree-sitter-bash`, covering both `name() { ... }`
+and `function name { ... }`. Comments and string literals cannot create symbols; `source`/`.` imports
+stay with the regex extractor. Measured held-out shell nodes/edges R 1.0 with the grammar (regex
+fallback: R 0.67, missing `function restore { ... }`), so the committed floors stay at the regex
+values. Dynamic variable expansion in source paths (`$DIR/lib.sh`) is still unresolved.
 
 ## SQL, Prisma and held-out coverage of all eleven families
 SQL comments and string literals no longer create tables or views (fixed on the development corpus, then confirmed on an unseen held-out fixture), and Prisma now reports enums, ignores commented models, and its model-to-model `@relation` edges are scored (the evaluator attributes edges by their source node's path, because Prisma table ids carry no path). The held-out corpus now has one fixture for each of the eleven families. Measured held-out gaps left unfixed on purpose: shell `function name {` without parentheses (recall 0.67) and Rust trait method signatures. The Dockerfile and shell parsers are regex only; no grammar adapter exists for shell, SQL, Dockerfile, Prisma or Kotlin.

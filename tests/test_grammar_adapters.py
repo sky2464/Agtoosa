@@ -196,6 +196,45 @@ def test_class_like_unavailable_falls_back(lang, family, monkeypatch):
     assert "tree_sitter" not in CAPABILITY_REGISTRY.effective(family)[0]
 
 
+SHELL = '''#!/bin/sh
+# fake() { :; }
+source env.sh
+backup() { tar cf out; }
+function restore { tar xf out; }
+msg="cleanup() { :; }"
+'''
+
+
+def test_shell_unavailable_falls_back_and_reports_regex(monkeypatch):
+    monkeypatch.setattr(ga, "_PARSERS", {"shell": None})
+    assert ga.parse_shell(SHELL, "ops.sh", "file:ops.sh") is None
+    assert ga.active_backend("shell") == "regex_fallback"
+    assert CAPABILITY_REGISTRY.effective("shell")[0] == "regex_fallback"
+
+
+def test_shell_grammar_ignores_comments_strings_and_reads_bare_function():
+    pytest.importorskip("tree_sitter_bash")
+    nodes, edges = ga.parse_shell(SHELL, "ops.sh", "file:ops.sh")
+    assert {n.id for n in nodes} == {"func:ops.sh:backup", "func:ops.sh:restore"}
+    assert all(n.metadata.get("backend") == "tree_sitter" for n in nodes)
+    assert {(e.source_id, e.target_id) for e in edges} == {
+        ("file:ops.sh", "func:ops.sh:backup"),
+        ("file:ops.sh", "func:ops.sh:restore"),
+    }
+    assert CAPABILITY_REGISTRY.effective("shell") == ("tree_sitter", "grammar_backed")
+
+
+def test_shell_parser_keeps_source_imports_with_grammar(tmp_path):
+    pytest.importorskip("tree_sitter_bash")
+    from agtoosa.parser.shell_parser import ShellScriptParser
+    path = tmp_path / "ops.sh"
+    path.write_text(SHELL, encoding="utf-8")
+    nodes, _ = ShellScriptParser().parse(path, tmp_path)
+    names = {n.name for n in nodes}
+    assert {"backup", "restore", "env.sh"} <= names
+    assert not {"fake", "cleanup"} & names
+
+
 def test_jvm_reports_partial_grammar_coverage_not_full():
     pytest.importorskip("tree_sitter_java")
     backend, tier = CAPABILITY_REGISTRY.effective("jvm")

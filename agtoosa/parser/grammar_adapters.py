@@ -25,10 +25,11 @@ _GRAMMAR_MODULES = {
     "java": ("tree_sitter_java", "language"),
     "csharp": ("tree_sitter_c_sharp", "language"),
     "cpp": ("tree_sitter_cpp", "language"),
+    "shell": ("tree_sitter_bash", "language"),
 }
 # Capability family -> grammar keys that must all be importable for the grammar backend to be reported.
 FAMILY_GRAMMARS = {"go": ("go",), "javascript_typescript": ("javascript", "typescript", "tsx"),
-                   "rust": ("rust",), "csharp": ("csharp",), "cpp": ("cpp",)}
+                   "rust": ("rust",), "csharp": ("csharp",), "cpp": ("cpp",), "shell": ("shell",)}
 # Families where the grammar covers only part of the family (jvm also holds Kotlin, which stays regex).
 PARTIAL_FAMILIES = {"jvm": ("java", "java")}  # family -> (grammar key, covered sub-language label)
 
@@ -152,6 +153,40 @@ def parse_go(content: str, rel_path: str, file_node_id: str) -> tuple[list[Node]
                           metadata={"package": package, "receiver": recv, "backend": "tree_sitter"}))
         owner = types.get(recv)
         edges.append(Edge(source_id=owner or file_node_id, target_id=fid, edge_type=EdgeType.CONTAINS))
+    return nodes, edges
+
+
+def parse_shell(content: str, rel_path: str, file_node_id: str) -> tuple[list[Node], list[Edge]] | None:
+    """Shell function definitions via tree-sitter; None when unavailable.
+
+    Both ``name() { ... }`` and ``function name { ... }`` are function_definition nodes. Comments
+    and string literals never produce symbols. Source imports stay with the regex extractor.
+    """
+    parser = _parser_for("shell")
+    if parser is None:
+        return None
+    src = content.encode("utf-8")
+    root = parser.parse(src).root_node
+    nodes: list[Node] = []
+    edges: list[Edge] = []
+    seen: set[str] = set()
+
+    def walk(node: Any) -> None:
+        if node.type == "function_definition":
+            ident = node.child_by_field_name("name")
+            if ident is not None:
+                name = _text(ident, src)
+                fid = f"func:{rel_path}:{name}"
+                if name and fid not in seen:
+                    seen.add(fid)
+                    nodes.append(Node(id=fid, name=name, node_type=NodeType.FUNCTION, path=rel_path,
+                                      start_line=node.start_point[0] + 1,
+                                      metadata={"language": "shell", "backend": "tree_sitter"}))
+                    edges.append(Edge(source_id=file_node_id, target_id=fid, edge_type=EdgeType.CONTAINS))
+        for child in node.children:
+            walk(child)
+
+    walk(root)
     return nodes, edges
 
 
