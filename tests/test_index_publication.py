@@ -99,7 +99,7 @@ def test_parser_signature_change_reindexes_unchanged_files(tmp_path, monkeypatch
     ParserEngine().index_workspace(tmp_path, store)
     assert parsed == [], "unchanged bytes and unchanged parsers must not re-parse"
 
-    monkeypatch.setattr(ParserEngine, "PARSER_VERSION", 2)
+    monkeypatch.setattr(ParserEngine, "PARSER_VERSION", ParserEngine.PARSER_VERSION + 1)
     ParserEngine().index_workspace(tmp_path, store)
     assert parsed == ["a.py"], "a parser version change must invalidate fingerprints"
 
@@ -109,7 +109,7 @@ def test_deleted_file_is_removed_even_when_signature_changes(tmp_path, monkeypat
     store = GraphStore(tmp_path / "g.db")
     ParserEngine().index_workspace(tmp_path, store)
     (tmp_path / "b.py").unlink()
-    monkeypatch.setattr(ParserEngine, "PARSER_VERSION", 3)
+    monkeypatch.setattr(ParserEngine, "PARSER_VERSION", ParserEngine.PARSER_VERSION + 1)
     ParserEngine().index_workspace(tmp_path, store)
     assert "b.py" not in store.get_fingerprints()
     assert store.get_node("func:b.py:other_one") is None

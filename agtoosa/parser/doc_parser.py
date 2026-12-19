@@ -2,7 +2,8 @@
 
 import re
 from pathlib import Path
-from typing import List, Tuple
+from typing import List, Optional, Tuple
+from urllib.parse import unquote, urlparse
 
 from agtoosa.core.model import Node, Edge, NodeType, EdgeType
 from agtoosa.parser.base import BaseParser
@@ -24,6 +25,52 @@ class MarkdownDocParser(BaseParser):
         re.IGNORECASE | re.MULTILINE
     )
     MILESTONE_REGEX = re.compile(r"(?:>|\n>)\s*\*\*Milestone:\*\*\s*([^\n]+)", re.IGNORECASE)
+    MARKDOWN_LINK_REGEX = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+    URL_REGEX = re.compile(r"https?://[^\s<>)\]\"'`]+")
+    PATH_TOKEN_REGEX = re.compile(
+        r"(?<![A-Za-z0-9_./-])(?:\.{1,2}/)?(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.[A-Za-z][A-Za-z0-9]{0,9}(?![A-Za-z0-9_./-])"
+    )
+
+    @staticmethod
+    def _resolve_workspace_file(raw_target: str, file_path: Path, workspace_root: Path,
+                                allow_suffix: bool = False) -> Optional[str]:
+        """Resolve a documented path to an existing workspace-relative file.
+
+        Local paths are resolved relative to the document directory and workspace root. Remote
+        links and remote-layout paths try workspace-relative suffixes from longest to shortest,
+        so a link ending in ``main/install.sh`` can bind to the workspace's ``install.sh``.
+        """
+        cleaned = unquote(raw_target.strip().strip("`\"'<>").rstrip(".,;:!?)]}"))
+        if not cleaned or cleaned.startswith(("mailto:", "#")):
+            return None
+        is_remote = cleaned.startswith(("http://", "https://"))
+        if is_remote:
+            cleaned = urlparse(cleaned).path.lstrip("/")
+        cleaned = cleaned.split("#", 1)[0].split("?", 1)[0].strip()
+        if not cleaned:
+            return None
+        while cleaned.startswith("./"):
+            cleaned = cleaned[2:]
+        if cleaned.startswith("/"):
+            return None
+
+        root = workspace_root.resolve()
+        doc_dir = file_path.parent.resolve()
+        if allow_suffix or is_remote:
+            parts = [part for part in cleaned.split("/") if part not in ("", ".")]
+            candidates = [root / "/".join(parts[i:]) for i in range(len(parts))]
+        else:
+            candidates = [doc_dir / cleaned, root / cleaned]
+
+        for candidate in candidates:
+            try:
+                resolved = candidate.resolve()
+            except (OSError, RuntimeError):
+                continue
+            if not resolved.is_relative_to(root) or not resolved.is_file():
+                continue
+            return resolved.relative_to(root).as_posix()
+        return None
 
     def can_parse(self, file_path: Path) -> bool:
         return file_path.suffix.lower() in (".md", ".markdown")
@@ -209,32 +256,48 @@ class MarkdownDocParser(BaseParser):
                 )
             )
 
-        # 3. Extract Document References [text](target_link)
-        link_regex = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+        # 3. Extract Document References to existing workspace files.
         seen_targets = set()
-        for m in link_regex.finditer(content):
-            raw_target = m.group(2).strip()
-            if raw_target.startswith(("http://", "https://", "mailto:", "#")):
+
+        def add_reference(target_rel: Optional[str], provenance: str) -> None:
+            if not target_rel or target_rel == rel_path or target_rel in seen_targets:
+                return
+            seen_targets.add(target_rel)
+            edges.append(
+                Edge(
+                    source_id=file_node_id,
+                    target_id=f"file:{target_rel}",
+                    edge_type=EdgeType.REFERENCES,
+                    provenance=provenance
+                )
+            )
+
+        # Explicit Markdown links: [text](target).
+        for m in self.MARKDOWN_LINK_REGEX.finditer(content):
+            raw_target = m.group(2).strip().split()[0] if m.group(2).strip() else ""
+            if raw_target.startswith(("mailto:", "#")):
                 continue
-            target_path_part = raw_target.split("#")[0].strip()
-            if not target_path_part:
+            is_remote = raw_target.startswith(("http://", "https://"))
+            add_reference(
+                self._resolve_workspace_file(raw_target, file_path, workspace_root, allow_suffix=is_remote),
+                "doc_markdown_link"
+            )
+
+        # Remote links embedded in plain text (for example curl instructions).
+        for m in self.URL_REGEX.finditer(content):
+            add_reference(
+                self._resolve_workspace_file(m.group(0), file_path, workspace_root, allow_suffix=True),
+                "doc_markdown_link"
+            )
+
+        # Plain, backticked and path-like mentions of existing workspace files.
+        for m in self.PATH_TOKEN_REGEX.finditer(content):
+            token = m.group(0)
+            if token.startswith(("http://", "https://")):
                 continue
-            doc_dir = file_path.parent
-            try:
-                target_file = (doc_dir / target_path_part).resolve()
-                if target_file.is_relative_to(workspace_root):
-                    target_rel = str(target_file.relative_to(workspace_root))
-                    if target_rel not in seen_targets and target_rel != rel_path:
-                        seen_targets.add(target_rel)
-                        edges.append(
-                            Edge(
-                                source_id=file_node_id,
-                                target_id=f"file:{target_rel}",
-                                edge_type=EdgeType.REFERENCES,
-                                provenance="doc_markdown_link"
-                            )
-                        )
-            except (ValueError, OSError, RuntimeError):
-                pass
+            add_reference(
+                self._resolve_workspace_file(token, file_path, workspace_root),
+                "doc_path_mention"
+            )
 
         return nodes, edges
