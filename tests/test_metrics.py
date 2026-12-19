@@ -169,6 +169,27 @@ class TestMetrics(unittest.TestCase):
         self.assertEqual(health["grade"], "B")
         self.assertTrue(any("test verification" in w.lower() for w in health["warnings"]))
 
+    def test_health_scorecard_counts_only_unreferenced_executable_files(self):
+        nodes = [
+            Node(id="file:README.md", name="README.md", node_type=NodeType.DOC, path="README.md"),
+            Node(id="file:install.sh", name="install.sh", node_type=NodeType.FILE, path="install.sh"),
+            Node(id="file:scripts/check.py", name="check.py", node_type=NodeType.FILE, path="scripts/check.py"),
+            Node(id="file:orphan.py", name="orphan.py", node_type=NodeType.FILE, path="orphan.py"),
+        ]
+        edges = [
+            Edge(source_id="file:README.md", target_id="file:install.sh", edge_type=EdgeType.REFERENCES),
+            Edge(source_id="file:README.md", target_id="file:scripts/check.py", edge_type=EdgeType.REFERENCES),
+        ]
+        self.store.insert_batch(nodes, edges)
+
+        report = MetricsEngine(self.store).compute_all()
+        health = report["health_scorecard"]
+
+        self.assertEqual(health["isolated_count"], 1)
+        self.assertEqual(health["score"], 98)
+        self.assertEqual(health["grade"], "A+")
+        self.assertTrue(any("disconnected/isolated" in w.lower() for w in health["warnings"]))
+
     def test_metadata_persistence_and_delta_tracking(self):
         self.assertIsNone(self.store.get_metadata("baseline_health_score"))
         self.store.set_metadata("baseline_health_score", "90")
