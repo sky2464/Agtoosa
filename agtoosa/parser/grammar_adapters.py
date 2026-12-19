@@ -21,9 +21,16 @@ _GRAMMAR_MODULES = {
     "javascript": ("tree_sitter_javascript", "language"),
     "typescript": ("tree_sitter_typescript", "language_typescript"),
     "tsx": ("tree_sitter_typescript", "language_tsx"),
+    "rust": ("tree_sitter_rust", "language"),
+    "java": ("tree_sitter_java", "language"),
+    "csharp": ("tree_sitter_c_sharp", "language"),
+    "cpp": ("tree_sitter_cpp", "language"),
 }
 # Capability family -> grammar keys that must all be importable for the grammar backend to be reported.
-FAMILY_GRAMMARS = {"go": ("go",), "javascript_typescript": ("javascript", "typescript", "tsx")}
+FAMILY_GRAMMARS = {"go": ("go",), "javascript_typescript": ("javascript", "typescript", "tsx"),
+                   "rust": ("rust",), "csharp": ("csharp",), "cpp": ("cpp",)}
+# Families where the grammar covers only part of the family (jvm also holds Kotlin, which stays regex).
+PARTIAL_FAMILIES = {"jvm": ("java", "java")}  # family -> (grammar key, covered sub-language label)
 
 
 def _parser_for(lang: str) -> Any | None:
@@ -52,8 +59,14 @@ def active_backend(lang: str) -> str:
     return "tree_sitter" if available(lang) else "regex_fallback"
 
 
+def partial_coverage(family: str) -> str | None:
+    """Label of the sub-language handled by a grammar when the family is only partly covered."""
+    entry = PARTIAL_FAMILIES.get(family)
+    return entry[1] if entry and _parser_for(entry[0]) is not None else None
+
+
 def installed_grammars() -> list[str]:
-    return sorted(f for f in FAMILY_GRAMMARS if available(f))
+    return sorted([f for f in FAMILY_GRAMMARS if available(f)] + [f for f in PARTIAL_FAMILIES if partial_coverage(f)])
 
 
 def _first(node: Any, kind: str) -> Any | None:
@@ -382,3 +395,105 @@ def scan_js_ts_module(content: str, rel_path: str, file_node_id: str, suffix: st
 
     walk(root, None, None, False)
     return JsTsModuleScan(nodes, edges, sorted(set(errors))[:50], dynamic)
+
+
+# (type-like node kinds, function-like node kinds) per language key.
+_CLASSLIKE = {
+    "rust": (("struct_item", "enum_item", "trait_item"), ("function_item",)),
+    "java": (("class_declaration", "interface_declaration", "enum_declaration", "record_declaration"),
+             ("method_declaration", "constructor_declaration")),
+    "csharp": (("class_declaration", "struct_declaration", "interface_declaration", "record_declaration",
+                "enum_declaration"), ("method_declaration", "constructor_declaration")),
+    "cpp": (("class_specifier", "struct_specifier"), ("function_definition",)),
+}
+
+
+_KIND_LABEL = {"struct_item": "struct", "struct_specifier": "struct", "struct_declaration": "struct",
+               "enum_item": "enum", "enum_declaration": "enum", "trait_item": "trait",
+               "interface_declaration": "interface", "record_declaration": "record"}
+
+
+def _cpp_function_name(node: Any, src: bytes) -> tuple[str | None, str | None]:
+    """(owner class from `Class::name`, function name) for a C++ function_definition."""
+    decl = node.child_by_field_name("declarator")
+    while decl is not None and decl.type in ("pointer_declarator", "reference_declarator", "parenthesized_declarator"):
+        decl = decl.child_by_field_name("declarator") or next((c for c in decl.children if c.is_named), None)
+    if decl is not None and decl.type == "function_declarator":
+        decl = decl.child_by_field_name("declarator")
+    if decl is None:
+        return None, None
+    if decl.type == "qualified_identifier":
+        scope, name = decl.child_by_field_name("scope"), decl.child_by_field_name("name")
+        return (_text(scope, src) if scope is not None else None), (_text(name, src) if name is not None else None)
+    if decl.type in ("identifier", "field_identifier", "operator_name", "destructor_name"):
+        return None, _text(decl, src)
+    return None, None
+
+
+def parse_class_like(lang: str, content: str, rel_path: str, file_node_id: str):
+    """Classes/structs/traits and methods (``Type.method``) via tree-sitter for Rust, Java, C#, C++.
+
+    Comments and string literals cannot create symbols. Rust ``impl X`` methods are qualified by ``X``;
+    C++ out-of-class ``X::m`` definitions are qualified by ``X``. Returns None when the grammar is missing.
+    """
+    parser = _parser_for(lang)
+    if parser is None or lang not in _CLASSLIKE:
+        return None
+    type_kinds, func_kinds = _CLASSLIKE[lang]
+    src = content.encode("utf-8")
+    root = parser.parse(src).root_node
+    nodes: list[Node] = []
+    edges: list[Edge] = []
+    classes: dict[str, str] = {}
+    methods: list[tuple[str | None, str, int]] = []
+
+    def walk(node: Any, cls: str | None) -> None:
+        t, line = node.type, node.start_point[0] + 1
+        if t in type_kinds:
+            body = node.child_by_field_name("body") or next(
+                (c for c in node.children if c.type in ("field_declaration_list", "declaration_list", "class_body")), None)
+            ident = node.child_by_field_name("name")
+            if ident is not None and (lang != "cpp" or body is not None):
+                name = _text(ident, src)
+                cid = f"class:{rel_path}:{name}"
+                if cid not in classes.values():
+                    classes[name] = cid
+                    nodes.append(Node(id=cid, name=name, node_type=NodeType.CLASS, path=rel_path, start_line=line,
+                                      metadata={"kind": _KIND_LABEL.get(t, "class"), "backend": "tree_sitter"}))
+                    owner_id = classes.get(cls, file_node_id) if cls else file_node_id  # nested types belong to the outer type
+                    edges.append(Edge(source_id=owner_id, target_id=cid, edge_type=EdgeType.CONTAINS))
+                for child in node.children:
+                    walk(child, name)
+                return
+        elif lang == "rust" and t == "impl_item":
+            typ = node.child_by_field_name("type")
+            owner = _find_type_name(typ, src) if typ is not None else None
+            for child in node.children:
+                walk(child, owner or cls)
+            return
+        elif t in func_kinds:
+            if lang == "cpp":
+                scope, name = _cpp_function_name(node, src)
+                owner = (scope.split("::")[-1] if scope else None) or cls
+            else:
+                ident = node.child_by_field_name("name")
+                name = _text(ident, src) if ident is not None else None
+                owner = cls
+            if name:
+                methods.append((owner, name, line))
+            return  # nested functions/lambdas are not separate symbols
+        for child in node.children:
+            walk(child, cls)
+
+    walk(root, None)
+    seen: set[str] = set()
+    for owner, name, line in methods:
+        qualified = f"{owner}.{name}" if owner else name
+        fid = f"func:{rel_path}:{qualified}"
+        if fid in seen:
+            continue
+        seen.add(fid)
+        nodes.append(Node(id=fid, name=name, node_type=NodeType.FUNCTION, path=rel_path, start_line=line,
+                          metadata={"class": owner, "backend": "tree_sitter"} if owner else {"backend": "tree_sitter"}))
+        edges.append(Edge(source_id=classes.get(owner or "", file_node_id), target_id=fid, edge_type=EdgeType.CONTAINS))
+    return nodes, edges

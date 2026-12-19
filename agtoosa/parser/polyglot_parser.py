@@ -144,6 +144,20 @@ class PolyglotParser(BaseParser):
         handler = dispatch.get(lang)
         if handler:
             n, e = handler(content, rel_path, file_node_id)
+            from agtoosa.parser import grammar_adapters
+            grammar_key = {"rust": "rust", "java": "java", "csharp": "csharp", "c_cpp": "cpp"}.get(lang)
+            adapted = grammar_adapters.parse_class_like(grammar_key, content, rel_path, file_node_id) if grammar_key else None
+            if adapted is not None:
+                # The grammar decides which classes and functions exist and who contains whom; regex facts
+                # for symbols it confirms (kind, extends/implements edges) and imports are kept.
+                a_ids = {x.id for x in adapted[0]}
+                decl = {x.id for x in n if x.node_type in (NodeType.CLASS, NodeType.FUNCTION)}
+                stale = decl - a_ids
+                n = [x for x in n if x.id not in stale]
+                e = [x for x in e if x.edge_type != EdgeType.CONTAINS and x.source_id not in stale and x.target_id not in stale]
+                kept = {x.id for x in n}
+                n = n + [x for x in adapted[0] if x.id not in kept]
+                e = e + adapted[1]
             nodes.extend(n)
             edges.extend(e)
 
