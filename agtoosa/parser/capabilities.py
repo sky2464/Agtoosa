@@ -294,6 +294,9 @@ class ParserCapabilityRegistry:
         from agtoosa.parser import grammar_adapters
         if grammar_adapters.available(family_id):
             return ParserBackend.TREE_SITTER.value, CoverageTier.GRAMMAR_BACKED.value
+        part = grammar_adapters.partial_coverage(family_id)
+        if part:
+            return f"{cap.active_backend.value}; {part}=tree_sitter", cap.coverage_tier.value
         return cap.active_backend.value, cap.coverage_tier.value
 
     def get_summary(self) -> Dict[str, Any]:

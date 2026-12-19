@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "split": "held_out",
- "scope_note": "Held-out partition: fixtures written after parser tuning on the development corpus, never used to adjust a parser. Three families, 17 gold nodes. Gold is hand-labelled from source (qualified method names are the true symbols). Small corpus; one author wrote both splits, so independence is limited.",
+ "scope_note": "Held-out partition: fixtures written after parser tuning on the development corpus, never used to adjust a parser. Seven families (python, typescript, go, rust, jvm, csharp, cpp). Gold is hand-labelled from source (qualified method names are the true symbols; nested types are owned by their outer type). Small corpus; one author wrote both splits, so independence is limited.",
  "families": {
   "python": {
    "root": "python",
@@ -169,6 +169,225 @@
     ]
    ],
    "negative_edges": []
+  },
+  "rust": {
+   "root": "rust",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:rust/cargo_box.rs:Priced",
+    "class:rust/cargo_box.rs:Crate",
+    "func:rust/cargo_box.rs:Priced.price",
+    "func:rust/cargo_box.rs:Crate.new",
+    "func:rust/cargo_box.rs:Crate.weigh",
+    "func:rust/cargo_box.rs:Crate.price",
+    "func:rust/cargo_box.rs:ship"
+   ],
+   "negative_nodes": [
+    "func:rust/cargo_box.rs:fake_in_string",
+    "func:rust/cargo_box.rs:commented_out"
+   ],
+   "edges": [
+    [
+     "file:rust/cargo_box.rs",
+     "contains",
+     "class:rust/cargo_box.rs:Priced"
+    ],
+    [
+     "file:rust/cargo_box.rs",
+     "contains",
+     "class:rust/cargo_box.rs:Crate"
+    ],
+    [
+     "class:rust/cargo_box.rs:Priced",
+     "contains",
+     "func:rust/cargo_box.rs:Priced.price"
+    ],
+    [
+     "class:rust/cargo_box.rs:Crate",
+     "contains",
+     "func:rust/cargo_box.rs:Crate.new"
+    ],
+    [
+     "class:rust/cargo_box.rs:Crate",
+     "contains",
+     "func:rust/cargo_box.rs:Crate.weigh"
+    ],
+    [
+     "class:rust/cargo_box.rs:Crate",
+     "contains",
+     "func:rust/cargo_box.rs:Crate.price"
+    ],
+    [
+     "file:rust/cargo_box.rs",
+     "contains",
+     "func:rust/cargo_box.rs:ship"
+    ]
+   ],
+   "negative_edges": []
+  },
+  "jvm": {
+   "root": "java",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:java/Shapes.java:Shape",
+    "class:java/Shapes.java:Circle",
+    "class:java/Shapes.java:Helper",
+    "func:java/Shapes.java:Shape.area",
+    "func:java/Shapes.java:Circle.Circle",
+    "func:java/Shapes.java:Circle.area",
+    "func:java/Shapes.java:Helper.assist"
+   ],
+   "negative_nodes": [
+    "func:java/Shapes.java:commentedOut"
+   ],
+   "edges": [
+    [
+     "file:java/Shapes.java",
+     "contains",
+     "class:java/Shapes.java:Shape"
+    ],
+    [
+     "file:java/Shapes.java",
+     "contains",
+     "class:java/Shapes.java:Circle"
+    ],
+    [
+     "class:java/Shapes.java:Circle",
+     "contains",
+     "class:java/Shapes.java:Helper"
+    ],
+    [
+     "class:java/Shapes.java:Shape",
+     "contains",
+     "func:java/Shapes.java:Shape.area"
+    ],
+    [
+     "class:java/Shapes.java:Circle",
+     "contains",
+     "func:java/Shapes.java:Circle.Circle"
+    ],
+    [
+     "class:java/Shapes.java:Circle",
+     "contains",
+     "func:java/Shapes.java:Circle.area"
+    ],
+    [
+     "class:java/Shapes.java:Helper",
+     "contains",
+     "func:java/Shapes.java:Helper.assist"
+    ]
+   ],
+   "negative_edges": []
+  },
+  "csharp": {
+   "root": "csharp",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:csharp/Shop.cs:IPriced",
+    "class:csharp/Shop.cs:Cart",
+    "class:csharp/Shop.cs:Point",
+    "func:csharp/Shop.cs:IPriced.Price",
+    "func:csharp/Shop.cs:Cart.Cart",
+    "func:csharp/Shop.cs:Cart.Price",
+    "func:csharp/Shop.cs:Point.Move"
+   ],
+   "negative_nodes": [
+    "func:csharp/Shop.cs:CommentedOut"
+   ],
+   "edges": [
+    [
+     "file:csharp/Shop.cs",
+     "contains",
+     "class:csharp/Shop.cs:IPriced"
+    ],
+    [
+     "file:csharp/Shop.cs",
+     "contains",
+     "class:csharp/Shop.cs:Cart"
+    ],
+    [
+     "file:csharp/Shop.cs",
+     "contains",
+     "class:csharp/Shop.cs:Point"
+    ],
+    [
+     "class:csharp/Shop.cs:IPriced",
+     "contains",
+     "func:csharp/Shop.cs:IPriced.Price"
+    ],
+    [
+     "class:csharp/Shop.cs:Cart",
+     "contains",
+     "func:csharp/Shop.cs:Cart.Cart"
+    ],
+    [
+     "class:csharp/Shop.cs:Cart",
+     "contains",
+     "func:csharp/Shop.cs:Cart.Price"
+    ],
+    [
+     "class:csharp/Shop.cs:Point",
+     "contains",
+     "func:csharp/Shop.cs:Point.Move"
+    ]
+   ],
+   "negative_edges": []
+  },
+  "cpp": {
+   "root": "cpp",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:cpp/rack.cpp:Bin",
+    "class:cpp/rack.cpp:Rack",
+    "func:cpp/rack.cpp:Bin.count",
+    "func:cpp/rack.cpp:Rack.Rack",
+    "func:cpp/rack.cpp:Rack.slots",
+    "func:cpp/rack.cpp:tally"
+   ],
+   "negative_nodes": [
+    "func:cpp/rack.cpp:commented_out"
+   ],
+   "edges": [
+    [
+     "file:cpp/rack.cpp",
+     "contains",
+     "class:cpp/rack.cpp:Bin"
+    ],
+    [
+     "file:cpp/rack.cpp",
+     "contains",
+     "class:cpp/rack.cpp:Rack"
+    ],
+    [
+     "class:cpp/rack.cpp:Bin",
+     "contains",
+     "func:cpp/rack.cpp:Bin.count"
+    ],
+    [
+     "class:cpp/rack.cpp:Rack",
+     "contains",
+     "func:cpp/rack.cpp:Rack.Rack"
+    ],
+    [
+     "class:cpp/rack.cpp:Rack",
+     "contains",
+     "func:cpp/rack.cpp:Rack.slots"
+    ],
+    [
+     "file:cpp/rack.cpp",
+     "contains",
+     "func:cpp/rack.cpp:tally"
+    ]
+   ],
+   "negative_edges": []
   }
  },
  "ambiguity": [],
@@ -190,6 +409,30 @@
    "node_recall": 0.6,
    "edge_precision": 0.6,
    "edge_recall": 0.6
+  },
+  "rust": {
+   "node_precision": 0.5,
+   "node_recall": 0.42,
+   "edge_precision": 0.5,
+   "edge_recall": 0.42
+  },
+  "jvm": {
+   "node_precision": 0.5,
+   "node_recall": 0.42,
+   "edge_precision": 0.33,
+   "edge_recall": 0.28
+  },
+  "csharp": {
+   "node_precision": 0.5,
+   "node_recall": 0.42,
+   "edge_precision": 0.5,
+   "edge_recall": 0.42
+  },
+  "cpp": {
+   "node_precision": 0.75,
+   "node_recall": 0.5,
+   "edge_precision": 0.75,
+   "edge_recall": 0.5
   }
  }
 }
