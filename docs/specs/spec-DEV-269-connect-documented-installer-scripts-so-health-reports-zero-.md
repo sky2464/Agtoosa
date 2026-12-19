@@ -27,7 +27,7 @@
 ## 3. Tasks
 
 - [x] **Task 1.1**: Extract existing workspace file paths from Markdown text in agtoosa/parser/doc_parser.py, including filename suffixes inside remote raw-file links, and emit references edges only when the target file exists in the workspace.
-- [ ] **Task 1.2**: Add parser regression tests in tests/test_parser.py for plain paths, backticked paths, remote-layout links ending in install.sh, and missing paths that must not create edges.
+- [x] **Task 1.2**: Add parser regression tests in tests/test_parser.py for plain paths, backticked paths, remote-layout links ending in install.sh, and missing paths that must not create edges.
 - [ ] **Task 1.3**: Add scorecard regression coverage in tests/test_metrics.py for referenced and unreferenced executable files.
 - [ ] **Task 1.4**: Run agtoosa graph build and agtoosa graph report, then record zero isolated nodes and the 4-point score change in the delivered section.
 
@@ -42,3 +42,4 @@
 ## Evidence
 
 - 2026-12-18 Task 1.1: `python -m pytest tests/test_spec_cli.py tests/test_lifecycle.py tests/test_parser.py tests/test_index_publication.py -q` passed (exit 0)
+- 2026-12-18 Task 1.2: `python -m pytest tests/test_parser.py -q` passed (exit 0)

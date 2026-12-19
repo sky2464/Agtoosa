@@ -13,6 +13,7 @@ if str(repo_root) not in sys.path:
 from agtoosa.core.model import NodeType, EdgeType
 from agtoosa.parser.python_parser import PythonASTParser
 from agtoosa.parser.shell_parser import ShellScriptParser
+from agtoosa.parser.doc_parser import MarkdownDocParser
 
 
 class TestParsers(unittest.TestCase):
@@ -137,6 +138,42 @@ function helper() {
         self.assertIn(EdgeType.IMPORTS, edge_types)
         self.assertIn(EdgeType.CONTAINS, edge_types)
         self.assertIn(EdgeType.INHERITS, edge_types)
+
+    def test_markdown_doc_references_existing_workspace_files(self):
+        (self.root / "install.sh").write_text("#!/usr/bin/env bash\n", encoding="utf-8")
+        (self.root / "scripts").mkdir()
+        (self.root / "scripts" / "check.py").write_text("print('ok')\n", encoding="utf-8")
+        (self.root / "docs").mkdir()
+        runbook = self.root / "docs" / "runbook.md"
+        runbook.write_text("# Runbook\n", encoding="utf-8")
+        readme = self.root / "README.md"
+        readme.write_text(
+            "# Install\n"
+            "Plain mention: install.sh\n"
+            "Backticked mention: `scripts/check.py`\n"
+            "Relative link: [runbook](docs/runbook.md)\n"
+            "Remote layout link: [install](https://raw.githubusercontent.com/org/repo/main/install.sh)\n"
+            "Missing path: `missing/not-there.sh`\n",
+            encoding="utf-8",
+        )
+
+        parser = MarkdownDocParser()
+        self.assertTrue(parser.can_parse(readme))
+        _nodes, edges = parser.parse(readme, self.root)
+
+        refs = {
+            (edge.target_id, edge.provenance)
+            for edge in edges
+            if edge.edge_type == EdgeType.REFERENCES
+        }
+        targets = {target_id for target_id, _provenance in refs}
+        self.assertIn("file:install.sh", targets)
+        self.assertIn("file:scripts/check.py", targets)
+        self.assertIn("file:docs/runbook.md", targets)
+        self.assertNotIn("file:README.md", targets)
+        self.assertFalse(any("not-there.sh" in target_id for target_id in targets))
+        self.assertTrue(any(target_id == "file:install.sh" and provenance == "doc_markdown_link"
+                            for target_id, provenance in refs))
 
 
 if __name__ == "__main__":
