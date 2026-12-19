@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "split": "held_out",
- "scope_note": "Held-out partition: fixtures written after parser tuning on the development corpus, never used to adjust a parser. Seven families (python, typescript, go, rust, jvm, csharp, cpp). Gold is hand-labelled from source (qualified method names are the true symbols; nested types are owned by their outer type). Small corpus; one author wrote both splits, so independence is limited.",
+ "scope_note": "Held-out partition: fixtures written after parser tuning on the development corpus, never used to adjust a parser. All eleven families are covered by one small fixture each. Gold is hand-labelled from source (qualified method names are the true symbols; nested types are owned by their outer type). Small corpus (about 55 gold nodes); one author wrote both splits, so independence is limited.",
  "families": {
   "python": {
    "root": "python",
@@ -388,6 +388,154 @@
     ]
    ],
    "negative_edges": []
+  },
+  "sql": {
+   "root": "sql",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:sql/shop.sql:items",
+    "class:sql/shop.sql:stock",
+    "class:sql/shop.sql:low_stock"
+   ],
+   "negative_nodes": [
+    "class:sql/shop.sql:ghost_block",
+    "class:sql/shop.sql:fake_string"
+   ],
+   "edges": [
+    [
+     "file:sql/shop.sql",
+     "contains",
+     "class:sql/shop.sql:items"
+    ],
+    [
+     "file:sql/shop.sql",
+     "contains",
+     "class:sql/shop.sql:stock"
+    ],
+    [
+     "file:sql/shop.sql",
+     "contains",
+     "class:sql/shop.sql:low_stock"
+    ]
+   ],
+   "negative_edges": []
+  },
+  "prisma": {
+   "root": "prisma",
+   "edge_types": [
+    "contains",
+    "references"
+   ],
+   "nodes": [
+    "table:Order",
+    "table:Line",
+    "table:Tag",
+    "enum:Status"
+   ],
+   "negative_nodes": [
+    "table:Phantom"
+   ],
+   "edges": [
+    [
+     "file:prisma/shop.prisma",
+     "contains",
+     "table:Order"
+    ],
+    [
+     "file:prisma/shop.prisma",
+     "contains",
+     "table:Line"
+    ],
+    [
+     "file:prisma/shop.prisma",
+     "contains",
+     "table:Tag"
+    ],
+    [
+     "file:prisma/shop.prisma",
+     "contains",
+     "enum:Status"
+    ],
+    [
+     "table:Line",
+     "references",
+     "table:Order"
+    ]
+   ],
+   "negative_edges": []
+  },
+  "shell": {
+   "root": "shell",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "func:shell/ops.sh:backup",
+    "func:shell/ops.sh:restore",
+    "func:shell/ops.sh:main"
+   ],
+   "negative_nodes": [
+    "func:shell/ops.sh:fake",
+    "func:shell/ops.sh:cleanup"
+   ],
+   "edges": [
+    [
+     "file:shell/ops.sh",
+     "contains",
+     "func:shell/ops.sh:backup"
+    ],
+    [
+     "file:shell/ops.sh",
+     "contains",
+     "func:shell/ops.sh:restore"
+    ],
+    [
+     "file:shell/ops.sh",
+     "contains",
+     "func:shell/ops.sh:main"
+    ]
+   ],
+   "negative_edges": []
+  },
+  "dockerfile": {
+   "root": "dockerfile",
+   "edge_types": [
+    "contains",
+    "imports"
+   ],
+   "nodes": [
+    "class:dockerfile/web.dockerfile:build",
+    "class:dockerfile/web.dockerfile:serve"
+   ],
+   "negative_nodes": [
+    "class:dockerfile/web.dockerfile:phantom",
+    "class:dockerfile/web.dockerfile:inner"
+   ],
+   "edges": [
+    [
+     "file:dockerfile/web.dockerfile",
+     "contains",
+     "class:dockerfile/web.dockerfile:build"
+    ],
+    [
+     "file:dockerfile/web.dockerfile",
+     "contains",
+     "class:dockerfile/web.dockerfile:serve"
+    ],
+    [
+     "file:dockerfile/web.dockerfile",
+     "imports",
+     "import:dockerfile/web.dockerfile:node:20"
+    ],
+    [
+     "file:dockerfile/web.dockerfile",
+     "imports",
+     "import:dockerfile/web.dockerfile:nginx:1.27"
+    ]
+   ],
+   "negative_edges": []
   }
  },
  "ambiguity": [],
@@ -433,6 +581,30 @@
    "node_recall": 0.5,
    "edge_precision": 0.75,
    "edge_recall": 0.5
+  },
+  "sql": {
+   "node_precision": 1.0,
+   "node_recall": 1.0,
+   "edge_precision": 1.0,
+   "edge_recall": 1.0
+  },
+  "prisma": {
+   "node_precision": 1.0,
+   "node_recall": 1.0,
+   "edge_precision": 1.0,
+   "edge_recall": 1.0
+  },
+  "shell": {
+   "node_precision": 1.0,
+   "node_recall": 0.66,
+   "edge_precision": 1.0,
+   "edge_recall": 0.66
+  },
+  "dockerfile": {
+   "node_precision": 1.0,
+   "node_recall": 1.0,
+   "edge_precision": 1.0,
+   "edge_recall": 1.0
   }
  }
 }

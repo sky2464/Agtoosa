@@ -368,6 +368,7 @@ class PrismaSchemaParser:
     """Parses Prisma schema files (schema.prisma) into database Table nodes and relational edges."""
 
     MODEL_REGEX = re.compile(r"""model\s+([a-zA-Z0-9_]+)\s*\{([^}]*)\}""", re.MULTILINE)
+    ENUM_REGEX = re.compile(r"""enum\s+([a-zA-Z0-9_]+)\s*\{[^}]*\}""", re.MULTILINE)
     FIELD_RELATION_REGEX = re.compile(r"""^\s*([a-zA-Z0-9_]+)\s+([a-zA-Z0-9_]+)(?:\[\]|\?)?\s+@relation""", re.MULTILINE)
 
     @classmethod
@@ -391,6 +392,16 @@ class PrismaSchemaParser:
                 metadata={"format": "prisma"}
             )
         )
+
+        # Commented-out models must not become tables: blank `//` comments, keeping offsets.
+        content = re.sub(r"//[^\n]*", lambda m: " " * len(m.group(0)), content)
+
+        for enum_match in cls.ENUM_REGEX.finditer(content):
+            enum_name = enum_match.group(1)
+            enum_id = f"enum:{enum_name}"
+            nodes.append(Node(id=enum_id, name=enum_name, node_type=NodeType.CLASS, path=rel_path,
+                              metadata={"orm": "prisma", "kind": "enum"}))
+            edges.append(Edge(source_id=file_node_id, target_id=enum_id, edge_type=EdgeType.CONTAINS))
 
         for match in cls.MODEL_REGEX.finditer(content):
             model_name = match.group(1)
