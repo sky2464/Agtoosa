@@ -412,9 +412,16 @@ class PolyglotParser(BaseParser):
 
         return nodes, edges
 
+    @staticmethod
+    def _blank_sql_comments_and_strings(content: str) -> str:
+        """Replace comments and string literals with spaces (same length) so DDL inside them is not parsed."""
+        return re.sub(r"--[^\n]*|/\*.*?\*/|'(?:[^']|'')*'",
+                      lambda m: re.sub(r"[^\n]", " ", m.group(0)), content, flags=re.DOTALL)
+
     def _parse_sql(self, content: str, rel_path: str, file_node_id: str) -> Tuple[List[Node], List[Edge]]:
         nodes: List[Node] = []
         edges: List[Edge] = []
+        content = self._blank_sql_comments_and_strings(content)
 
         # Tables
         for m in self.SQL_CREATE_TABLE_REGEX.finditer(content):

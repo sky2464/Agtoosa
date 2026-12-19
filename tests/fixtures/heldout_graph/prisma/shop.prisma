@@ -1,0 +1,22 @@
+// Held-out fixture: not used for tuning parsers.
+// model Phantom { id Int }
+enum Status {
+  OPEN
+  CLOSED
+}
+
+model Order {
+  id     Int    @id
+  lines  Line[]
+  status Status
+}
+
+model Line {
+  id      Int   @id
+  orderId Int
+  order   Order @relation(fields: [orderId], references: [id])
+}
+
+model Tag {
+  id Int @id
+}

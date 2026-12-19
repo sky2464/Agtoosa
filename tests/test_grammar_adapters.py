@@ -200,3 +200,21 @@ def test_jvm_reports_partial_grammar_coverage_not_full():
     pytest.importorskip("tree_sitter_java")
     backend, tier = CAPABILITY_REGISTRY.effective("jvm")
     assert backend.endswith("java=tree_sitter") and tier != "grammar_backed", "Kotlin is still regex"
+
+
+def test_sql_comments_and_strings_never_create_tables():
+    nodes, _ = PolyglotParser()._parse_sql(
+        "-- CREATE TABLE a (x INT);\n/* CREATE TABLE b (x INT); */\nCREATE TABLE c (x INT);\n"
+        "INSERT INTO c VALUES ('CREATE TABLE d (x INT)');", "s.sql", "file:s.sql")
+    assert {n.name for n in nodes} == {"c"}
+
+
+def test_prisma_enum_relation_and_commented_model(tmp_path):
+    from agtoosa.parser.frameworks import PrismaSchemaParser
+    f = tmp_path / "s.prisma"
+    f.write_text("// model Ghost { id Int }\nenum Role { A B }\nmodel U { id Int @id }\n"
+                 "model P { id Int @id\n  u U @relation(fields: [id], references: [id]) }\n")
+    nodes, edges = PrismaSchemaParser.parse(f, tmp_path)
+    ids = {n.id for n in nodes}
+    assert {"table:U", "table:P", "enum:Role"} <= ids and "table:Ghost" not in ids
+    assert ("table:P", "table:U") in {(e.source_id, e.target_id) for e in edges}
