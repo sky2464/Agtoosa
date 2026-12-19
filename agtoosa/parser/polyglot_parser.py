@@ -145,7 +145,8 @@ class PolyglotParser(BaseParser):
         if handler:
             n, e = handler(content, rel_path, file_node_id)
             from agtoosa.parser import grammar_adapters
-            grammar_key = {"rust": "rust", "java": "java", "csharp": "csharp", "c_cpp": "cpp"}.get(lang)
+            grammar_key = {"rust": "rust", "java": "java", "csharp": "csharp", "c_cpp": "cpp",
+                           "kotlin": "kotlin"}.get(lang)
             adapted = grammar_adapters.parse_class_like(grammar_key, content, rel_path, file_node_id) if grammar_key else None
             if adapted is not None:
                 # The grammar decides which classes and functions exist and who contains whom; regex facts

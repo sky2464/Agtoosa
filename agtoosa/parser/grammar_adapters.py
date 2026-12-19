@@ -26,12 +26,14 @@ _GRAMMAR_MODULES = {
     "csharp": ("tree_sitter_c_sharp", "language"),
     "cpp": ("tree_sitter_cpp", "language"),
     "shell": ("tree_sitter_bash", "language"),
+    "kotlin": ("tree_sitter_kotlin", "language"),
 }
 # Capability family -> grammar keys that must all be importable for the grammar backend to be reported.
 FAMILY_GRAMMARS = {"go": ("go",), "javascript_typescript": ("javascript", "typescript", "tsx"),
-                   "rust": ("rust",), "csharp": ("csharp",), "cpp": ("cpp",), "shell": ("shell",)}
-# Families where the grammar covers only part of the family (jvm also holds Kotlin, which stays regex).
-PARTIAL_FAMILIES = {"jvm": ("java", "java")}  # family -> (grammar key, covered sub-language label)
+                   "rust": ("rust",), "csharp": ("csharp",), "cpp": ("cpp",), "shell": ("shell",),
+                   "jvm": ("java", "kotlin")}
+# Families where one grammar covers only part of the family. jvm is full when both Java and Kotlin import.
+PARTIAL_FAMILIES = {"jvm": (("java", "java"), ("kotlin", "kotlin"))}  # family -> ((grammar key, label), ...)
 
 
 def _parser_for(lang: str) -> Any | None:
@@ -57,13 +59,20 @@ def available(family: str) -> bool:
 
 def active_backend(lang: str) -> str:
     """The backend that will actually parse this language right now."""
-    return "tree_sitter" if available(lang) else "regex_fallback"
+    if lang in FAMILY_GRAMMARS:
+        return "tree_sitter" if available(lang) else "regex_fallback"
+    return "tree_sitter" if _parser_for(lang) is not None else "regex_fallback"
 
 
 def partial_coverage(family: str) -> str | None:
     """Label of the sub-language handled by a grammar when the family is only partly covered."""
-    entry = PARTIAL_FAMILIES.get(family)
-    return entry[1] if entry and _parser_for(entry[0]) is not None else None
+    entries = PARTIAL_FAMILIES.get(family)
+    if not entries or available(family):
+        return None
+    for key, label in entries:
+        if _parser_for(key) is not None:
+            return label
+    return None
 
 
 def installed_grammars() -> list[str]:
@@ -440,12 +449,14 @@ _CLASSLIKE = {
     "csharp": (("class_declaration", "struct_declaration", "interface_declaration", "record_declaration",
                 "enum_declaration"), ("method_declaration", "constructor_declaration")),
     "cpp": (("class_specifier", "struct_specifier"), ("function_definition",)),
+    "kotlin": (("class_declaration", "object_declaration"), ("function_declaration",)),
 }
 
 
 _KIND_LABEL = {"struct_item": "struct", "struct_specifier": "struct", "struct_declaration": "struct",
                "enum_item": "enum", "enum_declaration": "enum", "trait_item": "trait",
-               "interface_declaration": "interface", "record_declaration": "record"}
+               "interface_declaration": "interface", "record_declaration": "record",
+               "object_declaration": "object"}
 
 
 def _cpp_function_name(node: Any, src: bytes) -> tuple[str | None, str | None]:
@@ -466,10 +477,11 @@ def _cpp_function_name(node: Any, src: bytes) -> tuple[str | None, str | None]:
 
 
 def parse_class_like(lang: str, content: str, rel_path: str, file_node_id: str):
-    """Classes/structs/traits and methods (``Type.method``) via tree-sitter for Rust, Java, C#, C++.
+    """Classes/structs/traits/objects and methods (``Type.method``) via tree-sitter for Rust, Java, C#, C++, Kotlin.
 
     Comments and string literals cannot create symbols. Rust ``impl X`` methods are qualified by ``X``;
-    C++ out-of-class ``X::m`` definitions are qualified by ``X``. Returns None when the grammar is missing.
+    C++ out-of-class ``X::m`` definitions are qualified by ``X``. Kotlin companion-object methods stay
+    owned by their enclosing class. Returns None when the grammar is missing.
     """
     parser = _parser_for(lang)
     if parser is None or lang not in _CLASSLIKE:
@@ -493,8 +505,11 @@ def parse_class_like(lang: str, content: str, rel_path: str, file_node_id: str):
                 cid = f"class:{rel_path}:{name}"
                 if cid not in classes.values():
                     classes[name] = cid
+                    kind = _KIND_LABEL.get(t, "class")
+                    if lang == "kotlin" and any(c.type == "interface" for c in node.children):
+                        kind = "interface"
                     nodes.append(Node(id=cid, name=name, node_type=NodeType.CLASS, path=rel_path, start_line=line,
-                                      metadata={"kind": _KIND_LABEL.get(t, "class"), "backend": "tree_sitter"}))
+                                      metadata={"kind": kind, "backend": "tree_sitter"}))
                     owner_id = classes.get(cls, file_node_id) if cls else file_node_id  # nested types belong to the outer type
                     edges.append(Edge(source_id=owner_id, target_id=cid, edge_type=EdgeType.CONTAINS))
                 for child in node.children:

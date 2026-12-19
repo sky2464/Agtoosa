@@ -111,11 +111,11 @@ def test_every_current_family_is_labelled_and_reported_separately():
 
 
 def test_known_ghost_and_qualification_gaps_are_reported():
+    from agtoosa.parser.capabilities import CAPABILITY_REGISTRY
     res = ev.run_evaluation(FIXTURES)
     assert not res["families"]["sql"]["nodes"]["false_positives"], "SQL comment ghosts were fixed"
     assert res["families"]["prisma"]["node_recall"] == 1.0, "Prisma enums and relations are extracted"
-    from agtoosa.parser import grammar_adapters
-    if grammar_adapters.partial_coverage("jvm"):  # Java grammar qualifies methods
+    if "tree_sitter" in CAPABILITY_REGISTRY.effective("jvm")[0]:  # Java or Kotlin grammar qualifies methods
         assert res["families"]["jvm"]["node_recall"] == 1.0
     else:
         assert any("OrderService.validate" in x for x in res["families"]["jvm"]["nodes"]["missed"])

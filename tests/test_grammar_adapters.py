@@ -191,7 +191,10 @@ def test_nested_type_is_owned_by_outer_type():
 
 @pytest.mark.parametrize("lang,family", [("rust", "rust"), ("java", "jvm"), ("csharp", "csharp"), ("cpp", "cpp")])
 def test_class_like_unavailable_falls_back(lang, family, monkeypatch):
-    monkeypatch.setattr(ga, "_PARSERS", {lang: None})
+    absent = {lang: None}
+    if family == "jvm":
+        absent["kotlin"] = None
+    monkeypatch.setattr(ga, "_PARSERS", absent)
     assert ga.parse_class_like(lang, "class A {}", "a", "file:a") is None
     assert "tree_sitter" not in CAPABILITY_REGISTRY.effective(family)[0]
 
@@ -235,10 +238,84 @@ def test_shell_parser_keeps_source_imports_with_grammar(tmp_path):
     assert not {"fake", "cleanup"} & names
 
 
-def test_jvm_reports_partial_grammar_coverage_not_full():
+def test_jvm_reports_partial_grammar_coverage_when_only_java_is_installed(monkeypatch):
     pytest.importorskip("tree_sitter_java")
+    monkeypatch.setattr(ga, "_PARSERS", {"java": ga._parser_for("java"), "kotlin": None})
     backend, tier = CAPABILITY_REGISTRY.effective("jvm")
     assert backend.endswith("java=tree_sitter") and tier != "grammar_backed", "Kotlin is still regex"
+
+
+KOTLIN = '''// fun commentedOut() {}
+package demo
+import kotlin.math.max
+
+val text = "class Ghost { fun gone() {} }"
+
+interface Shape {
+    fun area(): Double
+}
+
+class Circle(val r: Double) : Shape {
+    override fun area(): Double = 3.14 * r * r
+
+    companion object {
+        fun unit(): Circle = Circle(1.0)
+    }
+
+    class Helper {
+        fun assist() {}
+    }
+}
+
+object Util {
+    fun help(): Int {
+        return 1
+    }
+}
+
+fun top() {}
+'''
+
+
+def test_kotlin_grammar_qualifies_nested_companion_and_ignores_ghosts():
+    pytest.importorskip("tree_sitter_kotlin")
+    nodes, edges = ga.parse_class_like("kotlin", KOTLIN, "demo.kt", "file:demo.kt")
+    ids = {n.id for n in nodes}
+    assert {"class:demo.kt:Shape", "class:demo.kt:Circle", "class:demo.kt:Helper",
+            "class:demo.kt:Util", "func:demo.kt:Shape.area", "func:demo.kt:Circle.area",
+            "func:demo.kt:Circle.unit", "func:demo.kt:Helper.assist",
+            "func:demo.kt:Util.help", "func:demo.kt:top"} == ids
+    assert not any("commentedOut" in i or "Ghost" in i or "gone" in i for i in ids)
+    pairs = {(e.source_id, e.target_id) for e in edges}
+    assert ("file:demo.kt", "class:demo.kt:Circle") in pairs
+    assert ("class:demo.kt:Circle", "class:demo.kt:Helper") in pairs
+    assert ("class:demo.kt:Circle", "func:demo.kt:Circle.area") in pairs
+    assert ("class:demo.kt:Circle", "func:demo.kt:Circle.unit") in pairs
+    assert ("class:demo.kt:Helper", "func:demo.kt:Helper.assist") in pairs
+    assert ("file:demo.kt", "func:demo.kt:top") in pairs
+
+
+def test_jvm_reports_full_grammar_backend_with_java_and_kotlin():
+    pytest.importorskip("tree_sitter_java")
+    pytest.importorskip("tree_sitter_kotlin")
+    assert ga.available("jvm")
+    assert CAPABILITY_REGISTRY.effective("jvm") == ("tree_sitter", "grammar_backed")
+
+
+def test_kotlin_unavailable_falls_back(monkeypatch):
+    monkeypatch.setattr(ga, "_PARSERS", {"kotlin": None})
+    assert ga.parse_class_like("kotlin", KOTLIN, "demo.kt", "file:demo.kt") is None
+
+
+def test_kotlin_parser_keeps_imports_and_uses_grammar_symbols(tmp_path):
+    pytest.importorskip("tree_sitter_kotlin")
+    path = tmp_path / "demo.kt"
+    path.write_text(KOTLIN, encoding="utf-8")
+    nodes, _ = PolyglotParser().parse(path, tmp_path)
+    ids = {n.id for n in nodes}
+    assert {"import:demo.kt:kotlin.math.max", "class:demo.kt:Circle",
+            "func:demo.kt:Circle.area", "func:demo.kt:top"} <= ids
+    assert not any("commentedOut" in i or "Ghost" in i or "func:demo.kt:area" in i for i in ids)
 
 
 def test_sql_comments_and_strings_never_create_tables():
