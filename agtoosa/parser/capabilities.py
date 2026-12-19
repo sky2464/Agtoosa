@@ -21,6 +21,7 @@ class ParserBackend(str, Enum):
 
 class CoverageTier(str, Enum):
     FULL_AST = "full_ast"
+    SPECIALIZED = "specialized"
     LIMITED_FALLBACK = "limited_fallback"
     GRAMMAR_BACKED = "grammar_backed"
     PLANNED = "planned"
@@ -243,13 +244,13 @@ class ParserCapabilityRegistry:
             display_name="Prisma Schema",
             file_extensions=[".prisma"],
             active_backend=ParserBackend.SPECIALIZED,
-            coverage_tier=CoverageTier.LIMITED_FALLBACK,
+            coverage_tier=CoverageTier.SPECIALIZED,
             extracted_node_types=["file", "class"],
             extracted_edge_types=["defines", "references"],
             supports_nested_functions=False,
             supports_type_signatures=True,
             supports_rationale_markers=False,
-            limitations=["Extracts models, enums, @relation fields; client generator unindexed"]
+            limitations=["Extracts models, enums and @relation references through a dedicated tokenizer; client generator unindexed"]
         ))
 
         # 12. Markdown Documentation
@@ -258,7 +259,7 @@ class ParserCapabilityRegistry:
             display_name="Markdown Specs & Docs",
             file_extensions=[".md", ".markdown"],
             active_backend=ParserBackend.MARKDOWN_PROSE,
-            coverage_tier=CoverageTier.SPECIALIZED if hasattr(CoverageTier, 'SPECIALIZED') else CoverageTier.FULL_AST,
+            coverage_tier=CoverageTier.SPECIALIZED,
             extracted_node_types=["document", "story", "criterion", "task"],
             extracted_edge_types=["implements", "verifies", "evidenced_by", "references"],
             supports_nested_functions=False,
@@ -300,7 +301,8 @@ class ParserCapabilityRegistry:
         return cap.active_backend.value, cap.coverage_tier.value
 
     def get_summary(self) -> Dict[str, Any]:
-        """Generate human and machine-readable capability audit."""
+        """Generate human and machine-readable capability audit from live adapter selection."""
+        from agtoosa.parser import grammar_adapters
         tier_counts = {}
         for cap in self._capabilities.values():
             tier = cap.coverage_tier.value
@@ -309,12 +311,14 @@ class ParserCapabilityRegistry:
         return {
             "total_families": len(self._capabilities),
             "tier_distribution": tier_counts,
+            "grammar_versions": grammar_adapters.grammar_versions(),
             "families": {
                 fid: {
                     "display_name": cap.display_name,
                     "extensions": cap.file_extensions,
                     "backend": self.effective(fid)[0],
                     "tier": self.effective(fid)[1],
+                    "grammars": grammar_adapters.grammar_details(fid),
                     "supports_nested": cap.supports_nested_functions,
                     "supports_rationale": cap.supports_rationale_markers,
                     "limitations_count": len(cap.limitations)

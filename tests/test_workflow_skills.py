@@ -58,10 +58,11 @@ def test_install_writes_one_skill_per_workflow_for_each_host():
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         res = ws.install_workflows(root)
-        assert len(res["installed_files"]) == 2 * len(ws.WORKFLOWS)
+        assert len(res["installed_files"]) == 3 * len(ws.WORKFLOWS)
         text = (root / ".claude/skills/agtoosa-review/SKILL.md").read_text()
         assert text.startswith("---\nname: agtoosa-review\ndescription: ")
         assert (root / ".agents/skills/agtoosa-spec/SKILL.md").exists()
+        assert (root / ".opencode/skills/agtoosa-review/SKILL.md").exists()
 
 
 def test_install_is_idempotent_and_keeps_user_files():
@@ -84,25 +85,39 @@ def test_cli_list_and_install(capsys):
         assert main(["--workspace", d, "skill", "list", "--json"]) == 0
         data = json.loads(capsys.readouterr().out)
         assert len(data["skills"]) == len(ws.WORKFLOWS)
-        assert main(["--workspace", d, "skill", "install", "--workflows", "-t", "claude", "--json"]) == 0
+        assert main(["--workspace", d, "skill", "install", "--workflows", "-t", "agents", "--json"]) == 0
         out = json.loads(capsys.readouterr().out)
         assert len(out["installed_files"]) == len(ws.WORKFLOWS)
+        assert (Path(d) / ".agents/skills/ag-handoff/SKILL.md").exists()
+        assert not (Path(d) / ".claude/skills/ag-handoff/SKILL.md").exists()
+        assert main(["--workspace", d, "skill", "install", "--workflows", "--json"]) == 0
+        out = json.loads(capsys.readouterr().out)
+        assert len(out["installed_files"]) == 3 * len(ws.WORKFLOWS)
 
 
 def test_simple_flow_skills_exist_and_install(tmp_path):
     names = {w.name for w in ws.WORKFLOWS}
     assert {"ag", "ag-plan", "ag-build", "ag-ship", "ag-handoff"} <= names
     ws.install_workflows(tmp_path)
+    assert (tmp_path / ".agents/skills/ag/SKILL.md").exists()
+    assert (tmp_path / ".opencode/skills/ag/SKILL.md").exists()
     assert (tmp_path / ".claude/skills/ag/SKILL.md").exists()
-    assert (tmp_path / ".claude/skills/ag-ship/SKILL.md").exists()
-    assert (tmp_path / ".claude/skills/ag-handoff/SKILL.md").exists()
+    assert (tmp_path / ".agents/skills/ag-handoff/SKILL.md").exists()
     ship = next(w for w in ws.WORKFLOWS if w.name == "ag-ship")
     assert "never run it yourself" in ship.body.lower()
     plan = next(w for w in ws.WORKFLOWS if w.name == "ag-plan")
-    assert "never by you" in plan.body
+    assert "spec approve" in plan.body and "never by you" not in plan.body
     handoff = next(w for w in ws.WORKFLOWS if w.name == "ag-handoff")
     assert "agtoosa handoff --session" in handoff.body
     assert "Never include secrets" in handoff.body
+
+
+def test_plan_skills_check_quality_before_approval_and_verify_after():
+    plan = next(w for w in ws.WORKFLOWS if w.name == "ag-plan")
+    assert "spec clarify" in plan.body and "spec checklist" in plan.body and "spec analyze" in plan.body
+    assert plan.body.index("spec analyze") < plan.body.index("spec approve") < plan.body.index("spec verify")
+    internal = next(w for w in ws.WORKFLOWS if w.name == "agi-plan")
+    assert internal.body.index("spec analyze") < internal.body.index("spec approve") < internal.body.index("spec verify")
 
 
 def test_internal_agi_skills_force_the_engine_track_and_refuse_elsewhere(tmp_path):

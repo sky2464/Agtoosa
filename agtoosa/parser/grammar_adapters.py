@@ -9,6 +9,7 @@ capability ledger never claims a grammar backend that is not installed.
 from __future__ import annotations
 
 import importlib
+import warnings
 from dataclasses import dataclass
 from typing import Any
 
@@ -27,11 +28,13 @@ _GRAMMAR_MODULES = {
     "cpp": ("tree_sitter_cpp", "language"),
     "shell": ("tree_sitter_bash", "language"),
     "kotlin": ("tree_sitter_kotlin", "language"),
+    "sql": ("tree_sitter_sql", "language"),
+    "dockerfile": ("tree_sitter_dockerfile", "language"),
 }
 # Capability family -> grammar keys that must all be importable for the grammar backend to be reported.
 FAMILY_GRAMMARS = {"go": ("go",), "javascript_typescript": ("javascript", "typescript", "tsx"),
                    "rust": ("rust",), "csharp": ("csharp",), "cpp": ("cpp",), "shell": ("shell",),
-                   "jvm": ("java", "kotlin")}
+                   "jvm": ("java", "kotlin"), "sql": ("sql",), "dockerfile": ("dockerfile",)}
 # Families where one grammar covers only part of the family. jvm is full when both Java and Kotlin import.
 PARTIAL_FAMILIES = {"jvm": (("java", "java"), ("kotlin", "kotlin"))}  # family -> ((grammar key, label), ...)
 
@@ -45,7 +48,9 @@ def _parser_for(lang: str) -> Any | None:
         try:
             ts = importlib.import_module("tree_sitter")
             grammar = importlib.import_module(mod[0])
-            parser = ts.Parser(ts.Language(getattr(grammar, mod[1])()))
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", DeprecationWarning)  # old grammars return an int ABI pointer
+                parser = ts.Parser(ts.Language(getattr(grammar, mod[1])()))
         except Exception:  # missing package or ABI mismatch: fall back, never crash indexing
             parser = None
     _PARSERS[lang] = parser
@@ -77,6 +82,41 @@ def partial_coverage(family: str) -> str | None:
 
 def installed_grammars() -> list[str]:
     return sorted([f for f in FAMILY_GRAMMARS if available(f)] + [f for f in PARTIAL_FAMILIES if partial_coverage(f)])
+
+
+def grammar_versions() -> dict[str, str | None]:
+    """Installed tree-sitter core and grammar versions, with None for missing modules."""
+    from importlib import metadata
+    out: dict[str, str | None] = {}
+    try:
+        out["tree-sitter"] = metadata.version("tree-sitter")
+    except Exception:
+        out["tree-sitter"] = None
+    for key, (module, _) in sorted(_GRAMMAR_MODULES.items()):
+        if _parser_for(key) is None:
+            out[key] = None
+            continue
+        try:
+            out[key] = metadata.version(module.replace("_", "-"))
+        except Exception:
+            out[key] = "unknown"
+    return out
+
+
+def grammar_details(family: str) -> list[dict[str, Any]]:
+    """Per-family grammar selection: which modules are installed and at what version."""
+    keys = FAMILY_GRAMMARS.get(family) or tuple(k for k, _ in PARTIAL_FAMILIES.get(family, ()))
+    versions = grammar_versions()
+    details = []
+    for key in keys:
+        module = _GRAMMAR_MODULES.get(key, (None, None))[0]
+        details.append({
+            "language": key,
+            "module": module,
+            "installed": _parser_for(key) is not None,
+            "version": versions.get(key),
+        })
+    return details
 
 
 def _first(node: Any, kind: str) -> Any | None:
@@ -165,6 +205,98 @@ def parse_go(content: str, rel_path: str, file_node_id: str) -> tuple[list[Node]
     return nodes, edges
 
 
+def _sql_object_name(node: Any, src: bytes) -> tuple[str, str]:
+    """(name, schema) from an object_reference, stripping identifier quotes."""
+    parts = [p.strip('`"[]') for p in _text(node, src).split(".")]
+    return parts[-1], (parts[-2] if len(parts) > 1 else "")
+
+
+def parse_sql(content: str, rel_path: str, file_node_id: str) -> tuple[list[Node], list[Edge]] | None:
+    """SQL tables, views and REFERENCES edges via tree-sitter; None when unavailable.
+
+    Comments and string literals never create objects. Schema metadata comes from qualified names.
+    Unsupported DDL leaves grammar ERROR nodes but the rest of the file is still extracted.
+    """
+    parser = _parser_for("sql")
+    if parser is None:
+        return None
+    src = content.encode("utf-8")
+    root = parser.parse(src).root_node
+    nodes: list[Node] = []
+    edges: list[Edge] = []
+    seen: set[str] = set()
+    refs: set[str] = set()
+
+    def walk(node: Any) -> None:
+        if node.type in ("create_table", "create_view", "create_materialized_view"):
+            ref = next((c for c in node.children if c.type == "object_reference"), None)
+            if ref is not None:
+                name, schema = _sql_object_name(ref, src)
+                kind = "table" if node.type == "create_table" else "view"
+                nid = f"class:{rel_path}:{name}"
+                if name and nid not in seen:
+                    seen.add(nid)
+                    nodes.append(Node(id=nid, name=name, node_type=NodeType.CLASS, path=rel_path,
+                                      start_line=node.start_point[0] + 1,
+                                      metadata={"kind": kind, "schema": schema or "public", "backend": "tree_sitter"}))
+                    edges.append(Edge(source_id=file_node_id, target_id=nid, edge_type=EdgeType.CONTAINS))
+        elif node.type == "keyword_references":
+            sib = node.next_named_sibling
+            while sib is not None and sib.type != "object_reference":
+                sib = sib.next_named_sibling
+            if sib is not None:
+                target, _ = _sql_object_name(sib, src)
+                if target and target not in refs:
+                    refs.add(target)
+                    edges.append(Edge(source_id=file_node_id, target_id=f"class:{target}",
+                                      edge_type=EdgeType.REFERENCES, provenance="unresolved"))
+        for child in node.children:
+            walk(child)
+
+    walk(root)
+    return nodes, edges
+
+
+def parse_dockerfile(content: str, rel_path: str, file_node_id: str) -> tuple[list[Node], list[Edge]] | None:
+    """Dockerfile stages and base-image imports via tree-sitter; None when unavailable.
+
+    Only FROM instructions create imports/stages; comments, RUN strings and ARG values cannot.
+    """
+    parser = _parser_for("dockerfile")
+    if parser is None:
+        return None
+    src = content.encode("utf-8")
+    root = parser.parse(src).root_node
+    nodes: list[Node] = []
+    edges: list[Edge] = []
+    seen: set[str] = set()
+    for instr in root.children:
+        if instr.type != "from_instruction":
+            continue
+        image = next((c for c in instr.children if c.type == "image_spec"), None)
+        alias = next((c for c in instr.children if c.type == "image_alias"), None)
+        if image is None:
+            continue
+        base = _text(image, src).strip()
+        line = instr.start_point[0] + 1
+        imp_id = f"import:{rel_path}:{base}"
+        stage = _text(alias, src).strip() if alias is not None else None
+        if imp_id not in seen:
+            seen.add(imp_id)
+            nodes.append(Node(id=imp_id, name=base, node_type=NodeType.IMPORT, path=rel_path, start_line=line,
+                              metadata={"stage": stage or "base", "backend": "tree_sitter"}))
+            edges.append(Edge(source_id=file_node_id, target_id=imp_id, edge_type=EdgeType.IMPORTS))
+        if stage:
+            stage_id = f"class:{rel_path}:{stage}"
+            if stage_id not in seen:
+                seen.add(stage_id)
+                nodes.append(Node(id=stage_id, name=stage, node_type=NodeType.CLASS, path=rel_path,
+                                  start_line=line,
+                                  metadata={"kind": "build_stage", "backend": "tree_sitter"}))
+                edges.append(Edge(source_id=file_node_id, target_id=stage_id, edge_type=EdgeType.CONTAINS))
+    return nodes, edges
+
+
 def parse_shell(content: str, rel_path: str, file_node_id: str) -> tuple[list[Node], list[Edge]] | None:
     """Shell function definitions via tree-sitter; None when unavailable.
 
@@ -197,6 +329,24 @@ def parse_shell(content: str, rel_path: str, file_node_id: str) -> tuple[list[No
 
     walk(root)
     return nodes, edges
+
+
+def syntax_error_lines(content: str, lang: str) -> list[int]:
+    """Line numbers of ERROR/missing nodes in the grammar parse tree (empty when unavailable)."""
+    parser = _parser_for(lang)
+    if parser is None:
+        return []
+    root = parser.parse(content.encode("utf-8")).root_node
+    lines: set[int] = set()
+
+    def walk(node: Any) -> None:
+        if node.type == "ERROR" or node.is_missing:
+            lines.add(node.start_point[0] + 1)
+        for child in node.children:
+            walk(child)
+
+    walk(root)
+    return sorted(lines)[:50]
 
 
 def _iter(node: Any, kind: str):
@@ -536,14 +686,18 @@ def parse_class_like(lang: str, content: str, rel_path: str, file_node_id: str):
             walk(child, cls)
 
     walk(root, None)
-    seen: set[str] = set()
+    counts: dict[str, int] = {}
     for owner, name, line in methods:
         qualified = f"{owner}.{name}" if owner else name
-        fid = f"func:{rel_path}:{qualified}"
-        if fid in seen:
-            continue
-        seen.add(fid)
+        base_id = f"func:{rel_path}:{qualified}"
+        counts[base_id] = counts.get(base_id, 0) + 1
+        fid = base_id if counts[base_id] == 1 else f"{base_id}#{counts[base_id]}"
+        meta: dict[str, Any] = {"backend": "tree_sitter"}
+        if owner:
+            meta["class"] = owner
+        if counts[base_id] > 1:
+            meta["overload"] = counts[base_id]
         nodes.append(Node(id=fid, name=name, node_type=NodeType.FUNCTION, path=rel_path, start_line=line,
-                          metadata={"class": owner, "backend": "tree_sitter"} if owner else {"backend": "tree_sitter"}))
+                          metadata=meta))
         edges.append(Edge(source_id=classes.get(owner or "", file_node_id), target_id=fid, edge_type=EdgeType.CONTAINS))
     return nodes, edges

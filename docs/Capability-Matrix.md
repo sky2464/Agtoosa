@@ -106,7 +106,7 @@ Historical checked rows above describe implementation records; the table below i
 | Capability | Current research finding | Future owner | Acceptance status |
 |---|---|---|---|
 | Measured multilingual node/relationship quality | R-15/19: assigned precision constant; three fixture families | DEV-064 | Pending gold corpus, raw counts and metric tests |
-| All-current-language syntax coverage | R-16: most backends remain regex fallbacks | DEV-065 | Limited; pending optional grammar-backed adapters |
+| All-current-language syntax coverage | R-16: most backends remain regex fallbacks | DEV-065 | Optional grammar adapters for all code families, specialized Prisma parser, explicit regex fallbacks; unresolved scope/overload rules pending |
 | Atomic publication of an index run | R-17: old symbol lost after injected parse failure | DEV-066 | Pending failure/retention/equivalence evidence |
 | Content-bearing documents and media | R-18: diagram/Markdown/URL routes; other formats unsupported | DEV-067 | Limited; pending content and page/region/time citations |
 | Cited answers and continuously current knowledge | Depends on validated snapshots and content | DEV-068 | Pending grounded-answer and shared-surface evidence |

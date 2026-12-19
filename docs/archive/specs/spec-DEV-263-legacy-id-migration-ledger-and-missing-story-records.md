@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-263  
 > **Wave:** 5 (see Master-Plan queue)  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Priority:** high  
 > **Type:** story
 

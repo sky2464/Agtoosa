@@ -44,3 +44,5 @@ AtoBots found its owner-only rules rested on an environment variable and databas
 ## 5. Delivered
 
 See [threat-model-approvals.md](../threat-model-approvals.md). Tests: `tests/test_approvals.py`.
+
+> **Update (2026-12-18):** Spec approval no longer requires a human at a TTY. `agtoosa spec approve` records a signed, content-bound approval and defaults the approver to git user.name or the OS user. Deploy, maintenance, checkpoint, override and protected memory gates keep the human-only check. See the updated threat model.

@@ -3,3 +3,11 @@
 ## Unreleased
 
 - DEV-060: Zero-Friction Autopilot Governance (`docs/archive/specs/spec-DEV-060-zero-friction-autopilot-governance.md`)
+- DEV-262: Master-Plan truth and legacy design reference (`docs/archive/specs/spec-DEV-262-master-plan-truth-and-legacy-design-reference.md`)
+- DEV-263: Legacy ID migration ledger and missing story records (`docs/archive/specs/spec-DEV-263-legacy-id-migration-ledger-and-missing-story-records.md`)
+- DEV-264: Pin and correct legacy design citations across ported specs (`docs/archive/specs/spec-DEV-264-pin-and-correct-legacy-design-citations-across-ported-specs.md`)
+- DEV-267: Align spec authoring and parsing with SPEC-FORMAT and the Master-Plan queue (`docs/archive/specs/spec-DEV-267-align-spec-authoring-and-parsing-with-spec-format-and-the-ma.md`)
+- DEV-265: Reconcile dropped legacy acceptance criteria in DEV-180 to DEV-196 (`docs/archive/specs/spec-DEV-265-reconcile-dropped-legacy-acceptance-criteria-in-dev-180-to-d.md`)
+- DEV-266: Fix agtoosa migrate legacy for the real legacy project layout (`docs/archive/specs/spec-DEV-266-fix-agtoosa-migrate-legacy-for-the-real-legacy-project-layou.md`)
+- DEV-268: Align agtoosa next with DEV-225 tributary and approval scope (`docs/archive/specs/spec-DEV-268-align-agtoosa-next-with-dev-225-tributary-and-approval-scope.md`)
+- DEV-269: Connect documented installer scripts so health reports zero isolated nodes (`docs/archive/specs/spec-DEV-269-connect-documented-installer-scripts-so-health-reports-zero-.md`)

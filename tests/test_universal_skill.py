@@ -55,14 +55,16 @@ def test_skill_installer(skill_store):
     installer = SkillInstaller(root)
 
     res = installer.install(target="all")
-    assert len(res["installed_files"]) == 3
+    assert len(res["installed_files"]) == 4
 
     claude_skill = root / ".claude" / "skills" / "agtoosa" / "SKILL.md"
     agent_skill = root / ".agents" / "skills" / "agtoosa" / "SKILL.md"
+    opencode_skill = root / ".opencode" / "skills" / "agtoosa" / "SKILL.md"
     cursor_rule = root / ".cursor" / "rules" / "agtoosa.mdc"
 
     assert claude_skill.exists()
     assert agent_skill.exists()
+    assert opencode_skill.exists()
     assert cursor_rule.exists()
 
     claude_text = claude_skill.read_text(encoding="utf-8")

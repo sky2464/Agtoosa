@@ -4,11 +4,18 @@ An approval is a signed record in `.agtoosa/approvals/<story>.<phase>.json`. It 
 phase, the SHA-256 of the approvable spec text, the approver and a timestamp, and is signed with an
 HMAC key kept in `~/.config/agtoosa/approval.key` (mode 0600, outside the workspace).
 
+**Rule change (2026-12-18):** spec approval no longer requires a person on a TTY. The CLI can create a
+signed spec approval for any caller and resolves the approver name from git user.name or the OS user by
+default (`--by NAME` overrides it). The signature and content binding still reject hand-written,
+replayed or stale approvals. Deploy, maintenance, checkpoint, override and protected-memory actions
+still require a person.
+
 ## What is enforced
 
 | Attack | Result |
 |---|---|
-| Agent runs `agtoosa spec approve` | Refused: caller must be a person on an interactive TTY with no agent-host marker in the environment. The Claude Code hook also blocks the command with `approval_is_human_only`. |
+| Agent runs `agtoosa spec approve` | Allowed by design: creates a signed record bound to the spec content; the approver defaults to git user.name or the OS user. The Claude Code hook no longer blocks this command. |
+| Agent runs `agtoosa maintenance on`, `deploy`, checkpoint confirm or override approve | Refused: caller must be a person on an interactive TTY with no agent-host marker in the environment. |
 | Agent sets or unsets an environment variable | No effect for promotion. Variables can only mark a caller as an agent, never as a human. |
 | Agent writes an approval file by hand | Rejected on read (`bad_signature`); the hook blocks writes to `.agtoosa/approvals/` with `protected_state`. |
 | Agent edits `**Status:**` to `Build-ready` | `build` still demands a valid signed record (`no_approval`). |

@@ -1,7 +1,7 @@
 # DEV-269: Connect documented installer scripts so health reports zero isolated nodes
 
 > **Cycle:** DEV-269  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Type:** story
 
 ---

@@ -45,4 +45,4 @@ DEV-226, DEV-233. Gate for archiving AgToosa-legacy.
 
 Docs: docs/legacy-migration.md. Tests: tests/test_platform_tools.py.
 
-DEV-266 update: verified against a legacy-template fixture with docs/Master-Plan.md, docs/specs, docs/specs/testplans, docs/context, docs/tools and all platform legacy-agtoosa folders; apply reported zero data loss and revert restored the tree byte for byte. AC-1 status: verified on the template fixture; the four external projects were not available in this workspace.
+DEV-266 update: verified against a legacy-template fixture with docs/Master-Plan.md, docs/specs, docs/specs/testplans, docs/context, docs/tools and all platform legacy-agtoosa folders; apply reported zero data loss and revert restored the tree byte for byte. AC-1 status: verified on the template fixture; the four external projects were unavailable in this workspace.

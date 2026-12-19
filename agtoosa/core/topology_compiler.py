@@ -203,10 +203,17 @@ Always use AgToosa to query symbol topology and verify architectural invariants 
             skill_file.write_text(self.CLAUDE_SKILL_TEMPLATE, encoding="utf-8")
             installed_files.append(str(skill_file))
 
-        if target in ("all", "antigravity", "gemini"):
+        if target in ("all", "agents", "antigravity", "gemini"):
             agent_dir = self.workspace_root / ".agents" / "skills" / "agtoosa"
             agent_dir.mkdir(parents=True, exist_ok=True)
             skill_file = agent_dir / "SKILL.md"
+            skill_file.write_text(self.CLAUDE_SKILL_TEMPLATE, encoding="utf-8")
+            installed_files.append(str(skill_file))
+
+        if target in ("all", "opencode"):
+            opencode_dir = self.workspace_root / ".opencode" / "skills" / "agtoosa"
+            opencode_dir.mkdir(parents=True, exist_ok=True)
+            skill_file = opencode_dir / "SKILL.md"
             skill_file.write_text(self.CLAUDE_SKILL_TEMPLATE, encoding="utf-8")
             installed_files.append(str(skill_file))
 

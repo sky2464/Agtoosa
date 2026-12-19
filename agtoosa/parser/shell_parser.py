@@ -43,6 +43,11 @@ class ShellScriptParser(BaseParser):
                 metadata={"total_lines": len(lines), "language": "shell"}
             )
         )
+        if adapted is not None:
+            nodes[0].metadata["backend"] = "tree_sitter"
+            errors = grammar_adapters.syntax_error_lines(content, "shell")
+            if errors:
+                nodes[0].metadata["syntax_error_lines"] = errors
 
         for line_idx, line in enumerate(lines, start=1):
             line_str = line.strip()

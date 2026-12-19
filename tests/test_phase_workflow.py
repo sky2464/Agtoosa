@@ -73,6 +73,52 @@ def test_release_updates_changelog_archive_and_plan_in_one_run(repo):
         sp.release(root, story)  # already shipped
 
 
+def test_release_moves_product_queue_row_out_and_notes_delivered(repo):
+    root, story = repo
+    plan = root / "docs/Master-Plan.md"
+    spec_name = sa.find_spec(root, story).name
+    plan.write_text(
+        "# Master Plan\n\n## Next Development Queue\n\n### Wave 1\n\n| # | Story | Title | Issue | Spec |\n|---|---|---|---|---|\n"
+        + f"| 1 | {story} | Export | #1 | [spec](specs/{spec_name}) |\n"
+        + "| 2 | DEV-999 | Later | #2 | tracker only |\n"
+    )
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "add queue")
+    build_all(root, story)
+    ev.run(root, story, "AC-1", OK)
+    ev.run(root, story, "AC-2", OK)
+    res = sp.release(root, story, version="1.2.0")
+    text = plan.read_text()
+    queue = text.split("## Next Development Queue", 1)[1].split("\n## ", 1)[0]
+    assert res["plan_updated"] is True
+    assert story not in queue and "DEV-999" in queue
+    story_rows = [line for line in text.splitlines() if line.startswith(f"| {story} |")]
+    assert story_rows and "Shipped" in story_rows[0] and f"(archive/specs/{spec_name})" in story_rows[0]
+    from agtoosa.workflow import next_router
+    assert next_router.decide(root).story.id == "DEV-999"  # the shipped story is not routed again
+
+
+def test_release_adds_a_delivered_row_when_only_the_queue_row_existed(repo):
+    root, story = repo
+    plan = root / "docs/Master-Plan.md"
+    spec_name = sa.find_spec(root, story).name
+    plan.write_text(
+        "# Master Plan\n\n## Next Development Queue\n\n"
+        "| # | Story | Title | Issue | Spec |\n|---|---|---|---|---|\n"
+        + f"| 1 | {story} | Export | #1 | [spec](specs/{spec_name}) |\n"
+    )
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "queue only")
+    build_all(root, story)
+    ev.run(root, story, "AC-1", OK)
+    ev.run(root, story, "AC-2", OK)
+    sp.release(root, story)
+    text = plan.read_text()
+    queue = text.split("## Next Development Queue", 1)[1].split("\n## ", 1)[0]
+    assert story not in queue
+    assert f"| {story} | Export | Shipped" in text and f"(archive/specs/{spec_name})" in text
+
+
 def test_retro_writes_pending_proposals_and_changes_nothing_else(repo):
     root, story = repo
     build_all(root, story)

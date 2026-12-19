@@ -189,6 +189,15 @@ def test_nested_type_is_owned_by_outer_type():
     assert ("class:A.java:A", "class:A.java:In") in {(e.source_id, e.target_id) for e in edges}
 
 
+def test_overloaded_methods_keep_distinct_ids():
+    pytest.importorskip("tree_sitter_java")
+    src = "class Calc {\n  int add(int a, int b) { return a + b; }\n  double add(double a, double b) { return a + b; }\n}\n"
+    nodes, edges = ga.parse_class_like("java", src, "Calc.java", "file:Calc.java")
+    ids = {n.id for n in nodes}
+    assert {"class:Calc.java:Calc", "func:Calc.java:Calc.add", "func:Calc.java:Calc.add#2"} == ids
+    assert all(any(e.target_id == i for e in edges) for i in ids)
+
+
 @pytest.mark.parametrize("lang,family", [("rust", "rust"), ("java", "jvm"), ("csharp", "csharp"), ("cpp", "cpp")])
 def test_class_like_unavailable_falls_back(lang, family, monkeypatch):
     absent = {lang: None}
@@ -325,6 +334,73 @@ def test_sql_comments_and_strings_never_create_tables():
     assert {n.name for n in nodes} == {"c"}
 
 
+SQL = '''-- CREATE TABLE ghost_line (x INT);
+/* CREATE TABLE ghost_block (x INT); */
+CREATE TABLE IF NOT EXISTS public.users (id INT PRIMARY KEY);
+CREATE TABLE "orders" (id INT, user_id INT REFERENCES users(id));
+CREATE OR REPLACE VIEW active AS SELECT id FROM users;
+INSERT INTO users VALUES ('CREATE TABLE ghost_string (x INT)');
+'''
+
+
+def test_sql_grammar_extracts_tables_views_schemas_and_references():
+    pytest.importorskip("tree_sitter_sql")
+    nodes, edges = ga.parse_sql(SQL, "s.sql", "file:s.sql")
+    names = {n.name: n for n in nodes}
+    assert set(names) == {"users", "orders", "active"}
+    assert names["users"].metadata == {"kind": "table", "schema": "public", "backend": "tree_sitter"}
+    assert names["orders"].metadata["kind"] == "table"
+    assert names["active"].metadata["kind"] == "view"
+    pairs = {(e.source_id, e.edge_type.value, e.target_id) for e in edges}
+    assert ("file:s.sql", "contains", "class:s.sql:users") in pairs
+    assert ("file:s.sql", "references", "class:users") in pairs
+    assert CAPABILITY_REGISTRY.effective("sql") == ("tree_sitter", "grammar_backed")
+
+
+def test_sql_unavailable_falls_back_to_regex(monkeypatch):
+    monkeypatch.setattr(ga, "_PARSERS", {"sql": None})
+    assert ga.parse_sql(SQL, "s.sql", "file:s.sql") is None
+    assert CAPABILITY_REGISTRY.effective("sql") == ("regex_fallback", "limited_fallback")
+    nodes, _ = PolyglotParser()._parse_sql(SQL, "s.sql", "file:s.sql")
+    assert {"users", "orders", "active"} <= {n.name for n in nodes}
+
+
+DOCKERFILE = '''# FROM ghost AS phantom
+FROM node:20 AS build
+RUN echo "FROM fake AS inner"
+ARG VER=1
+FROM nginx:1.27 AS serve
+COPY --from=build /app /app
+'''
+
+
+def test_dockerfile_grammar_extracts_stages_and_base_imports():
+    pytest.importorskip("tree_sitter_dockerfile")
+    nodes, edges = ga.parse_dockerfile(DOCKERFILE, "Dockerfile", "file:Dockerfile")
+    names = {n.name: n for n in nodes}
+    assert set(names) == {"node:20", "nginx:1.27", "build", "serve"}
+    assert names["build"].metadata == {"kind": "build_stage", "backend": "tree_sitter"}
+    assert names["node:20"].metadata["stage"] == "build"
+    pairs = {(e.source_id, e.edge_type.value, e.target_id) for e in edges}
+    assert ("file:Dockerfile", "imports", "import:Dockerfile:node:20") in pairs
+    assert ("file:Dockerfile", "contains", "class:Dockerfile:serve") in pairs
+    assert "fake" not in names and "phantom" not in names
+    assert CAPABILITY_REGISTRY.effective("dockerfile") == ("tree_sitter", "grammar_backed")
+
+
+def test_dockerfile_unavailable_falls_back_to_regex(monkeypatch):
+    monkeypatch.setattr(ga, "_PARSERS", {"dockerfile": None})
+    assert ga.parse_dockerfile(DOCKERFILE, "Dockerfile", "file:Dockerfile") is None
+    assert CAPABILITY_REGISTRY.effective("dockerfile") == ("regex_fallback", "limited_fallback")
+
+
+def test_malformed_sql_and_dockerfile_do_not_crash():
+    pytest.importorskip("tree_sitter_sql")
+    pytest.importorskip("tree_sitter_dockerfile")
+    assert isinstance(ga.parse_sql("CREATE TABLE (", "bad.sql", "file:bad.sql")[0], list)
+    assert isinstance(ga.parse_dockerfile("FROM\n", "Dockerfile", "file:Dockerfile")[0], list)
+
+
 def test_prisma_enum_relation_and_commented_model(tmp_path):
     from agtoosa.parser.frameworks import PrismaSchemaParser
     f = tmp_path / "s.prisma"
@@ -334,3 +410,54 @@ def test_prisma_enum_relation_and_commented_model(tmp_path):
     ids = {n.id for n in nodes}
     assert {"table:U", "table:P", "enum:Role"} <= ids and "table:Ghost" not in ids
     assert ("table:P", "table:U") in {(e.source_id, e.target_id) for e in edges}
+
+
+def test_prisma_strings_and_wrapped_attributes_are_ignored_correctly(tmp_path):
+    from agtoosa.parser.frameworks import PrismaSchemaParser
+    f = tmp_path / "s.prisma"
+    f.write_text(
+        'datasource db {\n  url = "model Fake { id Int } // not a comment"\n}\n'
+        'model User {\n  id Int @id\n  team Team @relation(\n    fields: [teamId],\n    references: [id]\n  )\n}\n'
+        'model Team {\n  id Int @id\n  name String\n}\n')
+    nodes, edges = PrismaSchemaParser.parse(f, tmp_path)
+    ids = {n.id for n in nodes}
+    assert {"table:User", "table:Team"} <= ids and "table:Fake" not in ids
+    assert ("table:User", "table:Team") in {(e.source_id, e.target_id) for e in edges}
+
+
+def test_capability_summary_reports_live_grammar_versions_and_selection():
+    summary = CAPABILITY_REGISTRY.get_summary()
+    assert "grammar_versions" in summary and "tree-sitter" in summary["grammar_versions"]
+    sql = summary["families"]["sql"]
+    assert any(g["module"] == "tree_sitter_sql" for g in sql["grammars"])
+    prisma = CAPABILITY_REGISTRY.effective("prisma")
+    assert prisma == ("specialized", "specialized")
+
+
+def test_grammar_syntax_errors_are_recorded_on_file_nodes(tmp_path):
+    pytest.importorskip("tree_sitter_sql")
+    f = tmp_path / "bad.sql"
+    f.write_text("CREATE TABLE (\n", encoding="utf-8")
+    nodes, _ = PolyglotParser().parse(f, tmp_path)
+    assert nodes[0].metadata.get("backend") == "tree_sitter"
+    assert nodes[0].metadata.get("syntax_error_lines")
+
+
+def test_parser_signature_tracks_installed_grammar_versions(tmp_path, monkeypatch):
+    from agtoosa.parser import ParserEngine, grammar_adapters
+    (tmp_path / "a.py").write_text("def fn():\n    return 1\n", encoding="utf-8")
+    before = ParserEngine().parser_signature(tmp_path)
+    monkeypatch.setattr(grammar_adapters, "grammar_versions", lambda: {"tree-sitter": "0.0.0-test"})
+    after = ParserEngine().parser_signature(tmp_path)
+    assert before != after
+
+
+def test_all_language_families_declare_a_truthful_backend():
+    summary = CAPABILITY_REGISTRY.get_summary()["families"]
+    assert summary["python"]["backend"] == "python_ast"
+    assert summary["prisma"]["backend"] == "specialized"
+    assert summary["markdown"]["backend"] == "markdown_prose"
+    for family in ("sql", "dockerfile"):
+        backend = summary[family]["backend"]
+        assert backend in ("tree_sitter", "regex_fallback")
+        assert summary[family]["tier"] in ("grammar_backed", "limited_fallback")

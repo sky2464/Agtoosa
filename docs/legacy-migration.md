@@ -21,6 +21,6 @@ Both `Docs/` and `docs/` source roots are recognised; destinations use the lower
   It refuses if migrated files were edited since, unless `--force`.
 * `agtoosa migrate list` shows recorded migrations.
 
-Verified against a fixture built from the AgToosa-legacy template layout in `tests/test_platform_tools.py`; the four external legacy projects were not available in this workspace.
+Verified against a fixture built from the AgToosa-legacy template layout in `tests/test_platform_tools.py`; the four external legacy projects were outside this workspace.
 
 Verification command: `.venv/bin/python -m pytest tests/test_platform_tools.py -q`.

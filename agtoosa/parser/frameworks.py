@@ -370,6 +370,46 @@ class PrismaSchemaParser:
     MODEL_REGEX = re.compile(r"""model\s+([a-zA-Z0-9_]+)\s*\{([^}]*)\}""", re.MULTILINE)
     ENUM_REGEX = re.compile(r"""enum\s+([a-zA-Z0-9_]+)\s*\{[^}]*\}""", re.MULTILINE)
     FIELD_RELATION_REGEX = re.compile(r"""^\s*([a-zA-Z0-9_]+)\s+([a-zA-Z0-9_]+)(?:\[\]|\?)?\s+@relation""", re.MULTILINE)
+    _STRING_OR_COMMENT = re.compile(r'"(?:\\.|[^"\\])*"|//[^\n]*')
+    _BLOCK_HEADER = re.compile(r"\b(model|enum)\s+([A-Za-z_][A-Za-z0-9_]*)\s*\{")
+    _FIELD_START = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s+([A-Za-z_][A-Za-z0-9_]*)(?:\[\]|\?)?")
+
+    @classmethod
+    def _blank_comments_and_strings(cls, content: str) -> str:
+        """Blank comments and string literals while preserving offsets and newlines."""
+        return cls._STRING_OR_COMMENT.sub(
+            lambda m: re.sub(r"[^\n]", " ", m.group(0)), content)
+
+    @classmethod
+    def _blocks(cls, content: str):
+        """Yield (kind, name, body) blocks with brace matching over the blanked text."""
+        for match in cls._BLOCK_HEADER.finditer(content):
+            depth, idx = 1, match.end()
+            while idx < len(content) and depth:
+                if content[idx] == "{":
+                    depth += 1
+                elif content[idx] == "}":
+                    depth -= 1
+                idx += 1
+            body = content[match.end(): idx - 1 if depth == 0 else idx]
+            yield match.group(1), match.group(2), body
+
+    @classmethod
+    def _relation_targets(cls, body: str) -> List[str]:
+        """Model types carrying an @relation attribute, including attributes wrapped to following lines."""
+        targets: List[str] = []
+        current: Optional[tuple[str, list[str]]] = None
+        for line in body.splitlines():
+            field = cls._FIELD_START.match(line)
+            if field and not line.lstrip().startswith("@"):
+                if current and any("@relation" in part for part in current[1]):
+                    targets.append(current[0])
+                current = (field.group(2), [line])
+            elif current is not None:
+                current[1].append(line)
+        if current and any("@relation" in part for part in current[1]):
+            targets.append(current[0])
+        return targets
 
     @classmethod
     def parse(cls, file_path: Path, workspace_root: Path) -> Tuple[List[Node], List[Edge]]:
@@ -393,28 +433,24 @@ class PrismaSchemaParser:
             )
         )
 
-        # Commented-out models must not become tables: blank `//` comments, keeping offsets.
-        content = re.sub(r"//[^\n]*", lambda m: " " * len(m.group(0)), content)
+        # Comments and strings cannot declare models/enums or relations.
+        content = cls._blank_comments_and_strings(content)
 
-        for enum_match in cls.ENUM_REGEX.finditer(content):
-            enum_name = enum_match.group(1)
-            enum_id = f"enum:{enum_name}"
-            nodes.append(Node(id=enum_id, name=enum_name, node_type=NodeType.CLASS, path=rel_path,
-                              metadata={"orm": "prisma", "kind": "enum"}))
-            edges.append(Edge(source_id=file_node_id, target_id=enum_id, edge_type=EdgeType.CONTAINS))
-
-        for match in cls.MODEL_REGEX.finditer(content):
-            model_name = match.group(1)
-            body = match.group(2)
-            table_id = f"table:{model_name}"
-
+        for kind, name, body in cls._blocks(content):
+            if kind == "enum":
+                enum_id = f"enum:{name}"
+                nodes.append(Node(id=enum_id, name=name, node_type=NodeType.CLASS, path=rel_path,
+                                  metadata={"orm": "prisma", "kind": "enum", "backend": "specialized"}))
+                edges.append(Edge(source_id=file_node_id, target_id=enum_id, edge_type=EdgeType.CONTAINS))
+                continue
+            table_id = f"table:{name}"
             nodes.append(
                 Node(
                     id=table_id,
-                    name=model_name,
+                    name=name,
                     node_type=NodeType.TABLE,
                     path=rel_path,
-                    metadata={"orm": "prisma", "model": model_name}
+                    metadata={"orm": "prisma", "model": name, "backend": "specialized"}
                 )
             )
             edges.append(
@@ -424,10 +460,7 @@ class PrismaSchemaParser:
                     edge_type=EdgeType.CONTAINS
                 )
             )
-
-            # Detect @relation references to other models
-            for r_match in cls.FIELD_RELATION_REGEX.finditer(body):
-                target_model = r_match.group(2)
+            for target_model in cls._relation_targets(body):
                 edges.append(
                     Edge(
                         source_id=table_id,

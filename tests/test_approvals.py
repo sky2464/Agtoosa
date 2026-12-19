@@ -18,12 +18,13 @@ def as_agent(monkeypatch):
     monkeypatch.setattr(approvals, "caller_identity", lambda *, from_hook=False: approvals.AGENT)
 
 
-def test_agent_cannot_approve(tmp_path, monkeypatch):
+def test_agent_can_record_signed_spec_approval(tmp_path, monkeypatch):
     story = make(tmp_path)
     as_agent(monkeypatch)
-    with pytest.raises(sa.SpecError, match="agent"):
-        sa.approve(tmp_path, story, "bot")
-    assert not approvals.record_path(tmp_path, story, "spec").exists()
+    out = sa.approve(tmp_path, story, "bot")
+    assert out["approved_by"] == "bot"
+    assert approvals.record_path(tmp_path, story, "spec").is_file()
+    assert approvals.verify(tmp_path, story, "spec", sa.find_spec(tmp_path, story)).valid
 
 
 def test_env_var_cannot_promote_to_human(monkeypatch):
@@ -102,5 +103,6 @@ def test_hook_blocks_agent_writes_to_protected_state(tmp_path):
     bash = lambda c: hook_guard.evaluate({"tool_name": "Bash", "tool_input": {"command": c}}, tmp_path)
     assert bash("echo '{}' > .agtoosa/approvals/DEV-001.spec.json").reason == "protected_state"
     assert bash("cp x ~/.config/agtoosa/approval.key").reason == "protected_state"
-    assert bash("agtoosa spec approve DEV-001 --by me").reason == "approval_is_human_only"
+    assert bash("agtoosa spec approve DEV-001 --by me").allow
+    assert bash("agtoosa maintenance on because").reason == "approval_is_human_only"
     assert bash("cat .agtoosa/policy.yml").allow

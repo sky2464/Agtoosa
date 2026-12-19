@@ -138,7 +138,8 @@ class ParserEngine:
         parts = [str(self.PARSER_VERSION)] + sorted(type(p).__name__ for p in self.parsers)
         parts.append(json.dumps(load_path_aliases(workspace_root), sort_keys=True))
         from agtoosa.parser import grammar_adapters
-        parts.append("grammars=" + ",".join(grammar_adapters.installed_grammars()))
+        versions = grammar_adapters.grammar_versions()
+        parts.append("grammars=" + ",".join(f"{k}@{v}" for k, v in sorted(versions.items()) if v))
         return hashlib.sha256("|".join(parts).encode()).hexdigest()[:16]
 
     @staticmethod

@@ -147,6 +147,12 @@ class PolyglotParser(BaseParser):
             from agtoosa.parser import grammar_adapters
             grammar_key = {"rust": "rust", "java": "java", "csharp": "csharp", "c_cpp": "cpp",
                            "kotlin": "kotlin"}.get(lang)
+            diag_key = grammar_key or {"go": "go", "sql": "sql", "dockerfile": "dockerfile"}.get(lang)
+            if diag_key and grammar_adapters.active_backend(diag_key) == "tree_sitter":
+                nodes[0].metadata["backend"] = "tree_sitter"
+                errors = grammar_adapters.syntax_error_lines(content, diag_key)
+                if errors:
+                    nodes[0].metadata["syntax_error_lines"] = errors
             adapted = grammar_adapters.parse_class_like(grammar_key, content, rel_path, file_node_id) if grammar_key else None
             if adapted is not None:
                 # The grammar decides which classes and functions exist and who contains whom; regex facts
@@ -420,6 +426,10 @@ class PolyglotParser(BaseParser):
                       lambda m: re.sub(r"[^\n]", " ", m.group(0)), content, flags=re.DOTALL)
 
     def _parse_sql(self, content: str, rel_path: str, file_node_id: str) -> Tuple[List[Node], List[Edge]]:
+        from agtoosa.parser import grammar_adapters
+        adapted = grammar_adapters.parse_sql(content, rel_path, file_node_id)
+        if adapted is not None:
+            return adapted
         nodes: List[Node] = []
         edges: List[Edge] = []
         content = self._blank_sql_comments_and_strings(content)
@@ -453,6 +463,10 @@ class PolyglotParser(BaseParser):
         return nodes, edges
 
     def _parse_dockerfile(self, content: str, rel_path: str, file_node_id: str) -> Tuple[List[Node], List[Edge]]:
+        from agtoosa.parser import grammar_adapters
+        adapted = grammar_adapters.parse_dockerfile(content, rel_path, file_node_id)
+        if adapted is not None:
+            return adapted
         nodes: List[Node] = []
         edges: List[Edge] = []
 

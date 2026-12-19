@@ -1,8 +1,10 @@
-"""Tamper-resistant approval gates (DEV-243): an agent cannot approve its own work.
+"""Signed, content-bound approval records (DEV-243).
 
 An approval is a signed record bound to ``story``, ``phase`` and the SHA-256 of the content that
-was approved. It is only *created* when the caller is a human at an interactive terminal, and it
-is *verified* on every read, so a hand-written file, a copied record or an edited spec all fail.
+was approved, and it is *verified* on every read, so a hand-written file, a copied record or an
+edited spec all fail. The CLI records a spec approval for any caller (the approver name defaults
+to git user.name or the OS user); the human-only identity check still applies to deploy,
+maintenance, checkpoint, override and protected memory actions.
 
 Design rules:
 
@@ -126,10 +128,9 @@ def record_path(root: Path, story: str, phase: str) -> Path:
 
 
 def create(root: Path, story: str, phase: str, content_file: Path, approver: str) -> Dict[str, Any]:
-    """Write a signed approval. Raises unless the caller is a human."""
+    """Write a signed, content-bound approval record."""
     if phase not in PHASES:
         raise ApprovalError(f"unknown phase '{phase}' (expected one of {', '.join(PHASES)})")
-    require_human()
     approver = " ".join(str(approver or "").split())
     if not approver:
         raise ApprovalError("an approver name is required")

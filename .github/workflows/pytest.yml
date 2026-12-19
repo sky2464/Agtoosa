@@ -34,7 +34,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install with optional grammar extras
-        run: python -m pip install pytest networkx tree-sitter tree-sitter-go tree-sitter-javascript tree-sitter-typescript tree-sitter-rust tree-sitter-java tree-sitter-c-sharp tree-sitter-cpp tree-sitter-bash tree-sitter-kotlin
+        run: python -m pip install pytest networkx tree-sitter tree-sitter-go tree-sitter-javascript tree-sitter-typescript tree-sitter-rust tree-sitter-java tree-sitter-c-sharp tree-sitter-cpp tree-sitter-bash tree-sitter-kotlin tree-sitter-sql tree-sitter-dockerfile
       - name: Run pytest with tree-sitter grammars installed
         run: python -m pytest -q
 

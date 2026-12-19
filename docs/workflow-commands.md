@@ -6,8 +6,8 @@
   tampered evidence files, dead Master-Plan links) and warnings (uncommitted changes outside `docs/`).
 - `agtoosa ship DEV-n --release [--release-version 1.2.0]` refuses on any critical item and says why. Otherwise, in one run:
   adds a `CHANGELOG.md` entry (under `## Unreleased` or the given version), moves the spec to
-  `docs/archive/specs/` with status Shipped, and updates the Master-Plan status and links. Evidence and approvals stay
-  verifiable after archiving.
+  `docs/archive/specs/` with status Shipped, updates the Master-Plan status and links, and removes the story's row from
+  the Next Development Queue with a Shipped row noted. Evidence and approvals stay verifiable after archiving.
 - `agtoosa ship retro DEV-n` writes `docs/retros/<date>-<story>.md` (Keep / Stop / Start from the evidence ledger,
   amendment count and failed runs) and up to five follow-ups as `[PENDING]` items, also appended to
   `.agtoosa/proposals/pending.jsonl`. Nothing is added to specs or the plan until a person approves it.

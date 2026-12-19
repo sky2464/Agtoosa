@@ -69,18 +69,13 @@ Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DE
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
-| 23 | DEV-262 | Master-Plan truth and legacy design reference | — | [spec](specs/spec-DEV-262-master-plan-truth-and-legacy-design-reference.md) |
-| 24 | DEV-263 | Legacy ID migration ledger and missing story records | — | [spec](specs/spec-DEV-263-legacy-id-migration-ledger-and-missing-story-records.md) |
-| 25 | DEV-264 | Pin and correct legacy design citations across ported specs | — | [spec](specs/spec-DEV-264-pin-and-correct-legacy-design-citations-across-ported-specs.md) |
-| 26 | DEV-265 | Reconcile dropped legacy acceptance criteria in DEV-180 to DEV-196 | — | [spec](specs/spec-DEV-265-reconcile-dropped-legacy-acceptance-criteria-in-dev-180-to-d.md) |
-| 27 | DEV-266 | Fix agtoosa migrate legacy for the real legacy project layout | — | [spec](specs/spec-DEV-266-fix-agtoosa-migrate-legacy-for-the-real-legacy-project-layou.md) |
-| 28 | DEV-267 | Align spec authoring and parsing with SPEC-FORMAT and the Master-Plan queue | — | [spec](specs/spec-DEV-267-align-spec-authoring-and-parsing-with-spec-format-and-the-ma.md) |
-| 29 | DEV-268 | Align agtoosa next with DEV-225 tributary and approval scope | — | [spec](specs/spec-DEV-268-align-agtoosa-next-with-dev-225-tributary-and-approval-scope.md) |
+| 24 | DEV-270 | Resolve scoped test calls and imports into verifies proofs | — | [spec](specs/spec-DEV-270-resolve-scoped-test-calls-and-imports-into-verifies-proofs.md) |
+| 25 | DEV-271 | Add acceptance criteria to EPIC-002 so traceability reports full proof | — | [spec](specs/spec-DEV-271-add-acceptance-criteria-to-epic-002-so-traceability-reports-.md) |
+| 26 | DEV-272 | Raise verified code-unit ratio to the 80 percent target with direct test proof | — | [spec](specs/spec-DEV-272-raise-verified-code-unit-ratio-to-the-80-percent-target-with.md) |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
 ---
-
 ## Legacy workflow migration and design reference
 
 The legacy workflow pack is pinned to `sky2464/AgToosa-legacy` release `v0.3.64` at commit `3f0ea7a` (https://github.com/sky2464/AgToosa-legacy/tree/3f0ea7a). Its ideas are ported into this repo's CLI, skills and specs; source citations in `docs/specs/` use that same commit. Verified by `tests/test_master_plan_reference.py`.
@@ -242,3 +237,16 @@ flowchart LR
 | 🎖️ | **DEV-071** | Feature & User Story Slice Lens | **95 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Vertical Architecture Slicing**: Isolates Story ➔ Criteria ➔ Impl ➔ Tests ➔ Shared Kernel, reducing noise by >95% with 1-click Bounded Context Pack export. |
 
 > **Numbering note (2026-12-15):** this repo took over the AgToosa name. New stories start at **DEV-225** so they never collide with the legacy Bash series (DEV-001..224). DEV-001..071 in this file are the former Agtoosa2 series.
+
+## Delivered
+
+| Story | Title | Status | Spec |
+|---|---|---|---|
+| DEV-262 | Master-Plan truth and legacy design reference | Shipped 2026-12-18 | [spec](archive/specs/spec-DEV-262-master-plan-truth-and-legacy-design-reference.md) |
+| DEV-263 | Legacy ID migration ledger and missing story records | Shipped 2026-12-18 | [spec](archive/specs/spec-DEV-263-legacy-id-migration-ledger-and-missing-story-records.md) |
+| DEV-264 | Pin and correct legacy design citations across ported specs | Shipped 2026-12-18 | [spec](archive/specs/spec-DEV-264-pin-and-correct-legacy-design-citations-across-ported-specs.md) |
+| DEV-267 | Align spec authoring and parsing with SPEC-FORMAT and the Master-Plan queue | Shipped 2026-12-18 | [spec](archive/specs/spec-DEV-267-align-spec-authoring-and-parsing-with-spec-format-and-the-ma.md) |
+| DEV-265 | Reconcile dropped legacy acceptance criteria in DEV-180 to DEV-196 | Shipped 2026-12-18 | [spec](archive/specs/spec-DEV-265-reconcile-dropped-legacy-acceptance-criteria-in-dev-180-to-d.md) |
+| DEV-266 | Fix agtoosa migrate legacy for the real legacy project layout | Shipped 2026-12-18 | [spec](archive/specs/spec-DEV-266-fix-agtoosa-migrate-legacy-for-the-real-legacy-project-layou.md) |
+| DEV-268 | Align agtoosa next with DEV-225 tributary and approval scope | Shipped 2026-12-18 | [spec](archive/specs/spec-DEV-268-align-agtoosa-next-with-dev-225-tributary-and-approval-scope.md) |
+| DEV-269 | Connect documented installer scripts so health reports zero isolated nodes | Shipped 2026-12-18 | [spec](archive/specs/spec-DEV-269-connect-documented-installer-scripts-so-health-reports-zero-.md) |

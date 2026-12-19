@@ -26,7 +26,7 @@ DEFAULT_POLICY: Dict[str, Any] = {
     "commands": {"deny": []},
     "network": {"allow_hosts": []},
     "secrets": {"block_in_content": True},
-    "approvals": {"require_human": ["spec", "ship"]},
+    "approvals": {"require_human": ["ship"]},
 }
 
 ENFORCED = [
@@ -35,7 +35,7 @@ ENFORCED = [
     "commands.deny (Bash commands through the hook)",
     "network.allow_hosts (hosts named in Bash commands and fetch tools through the hook)",
     "secrets.block_in_content (writes containing secrets through the hook)",
-    "approvals.require_human (spec approval needs a person on a TTY; enforced by the CLI on every host)",
+    "approvals.require_human (deploy, maintenance, checkpoints, overrides and protected memory still need a person on a TTY; enforced by the CLI on every host)",
 ]
 ADVISORY = [
     "any rule on a host without a pre-tool hook (everything except Claude Code today): instructed only",

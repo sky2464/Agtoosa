@@ -23,6 +23,7 @@ from agtoosa.workflow import verify as vf
 STORY_ID = re.compile(r"^DEV-\d+$")
 OPEN_TASK = re.compile(r"^- \[ \] ", re.MULTILINE)
 TITLE = re.compile(r"^# (DEV-\d+): (.+)$", re.MULTILINE)
+QUEUE_HEADING = re.compile(r"^##\s+Next Development Queue\b", re.IGNORECASE)
 MAX_PROPOSALS = 5
 
 
@@ -84,6 +85,39 @@ def _title(text: str, story: str) -> str:
     return m.group(2).strip() if m else story
 
 
+def _drop_queue_rows(text: str, story: str) -> tuple[str, bool]:
+    """Remove the story's rows from the Next Development Queue section only."""
+    row = re.compile(rf"^\|\s*\d+\s*\|\s*\**{re.escape(story)}\**\s*\|")
+    kept, dropped, in_queue = [], False, False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            in_queue = bool(QUEUE_HEADING.match(line))
+        if in_queue and row.match(line):
+            dropped = True
+            continue
+        kept.append(line)
+    end = "\n" if text.endswith("\n") or not text else ""
+    return "\n".join(kept) + end, dropped
+
+
+def _ensure_delivered_row(text: str, story: str, title: str, day: str, spec_name: str) -> tuple[str, bool]:
+    """Make sure the plan carries a first-column Shipped row even when only a queue row existed."""
+    pattern = re.compile(rf"^\| *{re.escape(story)} *\|", re.MULTILINE)
+    if pattern.search(text):
+        return text, False
+    row = f"| {story} | {title.replace('|', '/')} | Shipped {day} | [spec](archive/specs/{spec_name}) |"
+    marker = "## Delivered\n"
+    header = "## Delivered\n\n| Story | Title | Status | Spec |\n|---|---|---|---|"
+    if marker in text:
+        start = text.index(marker)
+        end = text.find("\n## ", start + len(marker))
+        end = len(text) if end == -1 else end
+        section = text[start:end].rstrip("\n") + "\n" + row + "\n"
+        return text[:start] + section + text[end:], True
+    base = text.rstrip("\n")
+    return base + f"\n\n{header}\n{row}\n", True
+
+
 def release(root: Path, story: str, version: Optional[str] = None) -> Dict[str, Any]:
     """Part 1: changelog entry, spec archive and plan update, in one run."""
     path = _spec(root, story)
@@ -125,9 +159,11 @@ def release(root: Path, story: str, version: Optional[str] = None) -> Dict[str, 
     plan_updated = False
     if plan.is_file():
         old = plan.read_text(encoding="utf-8")
-        new = old.replace(f"(specs/{path.name})", f"(archive/specs/{path.name})")
+        new, _ = _drop_queue_rows(old, story)
+        new = new.replace(f"(specs/{path.name})", f"(archive/specs/{path.name})")
         new = re.sub(rf"^(\| *{story} *\|[^|\n]*\|)[^|\n]*(\|)", lambda m: f"{m.group(1)} Shipped {day} {m.group(2)}",
                      new, count=1, flags=re.MULTILINE)
+        new, _ = _ensure_delivered_row(new, story, title, day, path.name)
         if new != old:
             plan.write_text(new, encoding="utf-8")
             plan_updated = True

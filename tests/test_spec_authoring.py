@@ -95,14 +95,16 @@ def test_queue_copy_real_master_plan_new_approve_and_quality_commands(tmp_path, 
     root = ["-C", str(tmp_path)]
     (tmp_path / "docs").mkdir()
     source_plan = Path(__file__).resolve().parent.parent / "docs" / "Master-Plan.md"
-    (tmp_path / "docs" / "Master-Plan.md").write_text(source_plan.read_text(encoding="utf-8"), encoding="utf-8")
+    source_text = source_plan.read_text(encoding="utf-8")
+    (tmp_path / "docs" / "Master-Plan.md").write_text(source_text, encoding="utf-8")
+    stories_before = source_text.count("## Stories")
     assert main(root + ["spec", "new", "Queue fixture story", "--goal", "Queue row exists", "--proof", "row check passes",
                         "--criterion", "The row returns the spec filename in the Spec cell", "--task", "Write queue row", "--json"]) == 0
     payload = json.loads(capsys.readouterr().out)
     sid = payload["story"]
     plan = (tmp_path / "docs" / "Master-Plan.md").read_text(encoding="utf-8")
     row = next(line for line in plan.splitlines() if sid in line and "specs/" in line)
-    assert Path(payload["path"]).name in row and "## Stories" not in plan
+    assert Path(payload["path"]).name in row and plan.count("## Stories") == stories_before
     for action in ("clarify", "checklist", "analyze"):
         assert main(root + ["spec", action, sid, "--json"]) == 0
         capsys.readouterr()

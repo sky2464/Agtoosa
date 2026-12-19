@@ -52,7 +52,9 @@ grammars = [
     "tree-sitter-c-sharp>=0.21",
     "tree-sitter-cpp>=0.21",
     "tree-sitter-bash>=0.21",
-    "tree-sitter-kotlin>=1.0"
+    "tree-sitter-kotlin>=1.0",
+    "tree-sitter-sql>=0.3",
+    "tree-sitter-dockerfile>=0.2"
 ]
 dev = [
     "pytest>=7.0"

@@ -78,7 +78,7 @@ def complete_task(root: Path, story_id: str, test_command: str, expedite: bool =
         if not check.valid:
             raise BuildError(
                 f"{story_id} has no valid signed approval ({check.reason}); a person must run "
-                f"'agtoosa spec approve {story_id} --by <you>' or pass --expedite"
+                f"'agtoosa spec approve {story_id}' or pass --expedite"
             )
     argv = shlex.split(test_command or "")
     if not argv:

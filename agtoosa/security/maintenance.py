@@ -18,7 +18,9 @@ STATE = Path(".agtoosa") / "maintenance.json"
 DEFAULT_MINUTES = 60
 MAX_MINUTES = 8 * 60
 FRAMEWORK_GLOBS = [
-    ".claude/skills/agtoosa-*/**", ".agents/skills/agtoosa-*/**", ".claude/commands/agtoosa-*.md",
+    ".claude/skills/agtoosa-*/**", ".claude/skills/ag-*/**", ".claude/skills/agi-*/**", ".claude/commands/agtoosa-*.md",
+    ".agents/skills/agtoosa-*/**", ".agents/skills/ag-*/**", ".agents/skills/agi-*/**",
+    ".opencode/skills/agtoosa-*/**", ".opencode/skills/ag-*/**", ".opencode/skills/agi-*/**",
     ".cursor/rules/agtoosa.mdc", ".windsurfrules", ".github/copilot-instructions.md",
     ".claude/settings.json", ".claude/settings.local.json",
     ".agtoosa/hooks/**", ".agtoosa/structure.yml", ".agtoosa/skills.yml", ".agtoosa/evidence.yml", "docs/constitution.md",
