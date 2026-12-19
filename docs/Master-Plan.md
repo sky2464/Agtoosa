@@ -73,6 +73,16 @@ Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DE
 | 25 | DEV-271 | Add acceptance criteria to EPIC-002 so traceability reports full proof | — | [spec](specs/spec-DEV-271-add-acceptance-criteria-to-epic-002-so-traceability-reports-.md) |
 | 26 | DEV-272 | Raise verified code-unit ratio to the 80 percent target with direct test proof | — | [spec](specs/spec-DEV-272-raise-verified-code-unit-ratio-to-the-80-percent-target-with.md) |
 
+### Wave 6 — EPIC-003 trusted, current answers and complete content coverage (planned 2026-12-19)
+
+Order: Wave 5 first, then DEV-273, DEV-274, and DEV-275 last (needs frozen corpora and hardware). These close the remaining EPIC-002 acceptance boxes.
+
+| # | Story | Title | Issue | Spec |
+|---|---|---|---|---|
+| 27 | DEV-273 | Trusted, current answers | — | [spec](specs/spec-DEV-273-trusted-current-answers.md) |
+| 28 | DEV-274 | Complete content coverage: PDF, image, audio and manual-record preservation | — | [spec](specs/spec-DEV-274-complete-content-coverage.md) |
+| 29 | DEV-275 | Pinned paired evaluation and release evidence ledger | — | [spec](specs/spec-DEV-275-paired-evaluation-evidence-ledger.md) |
+
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
 ---
