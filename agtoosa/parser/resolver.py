@@ -214,6 +214,22 @@ def load_path_aliases(workspace_root: Optional[Path]) -> Dict[str, str]:
     return alias_map
 
 
+def _module_scope_matches(import_path: str, cand_path: str, cand_name: str) -> bool:
+    """True when a dotted/path import names ``cand_name`` inside the module at ``cand_path``."""
+    mod_key = cand_path.replace("\\", "/").rsplit(".", 1)[0]
+    wanted = f"{mod_key}/{cand_name}"
+    dotted = import_path.replace("\\", "/").replace(".", "/")
+    return dotted == wanted or dotted.endswith(f"/{wanted}")
+
+
+def _is_test_path(path: str, node_id: str = "") -> bool:
+    return (
+        path.startswith(("tests/", "test_"))
+        or "_test.py" in path
+        or node_id.startswith(("func:tests/", "class:tests/"))
+    )
+
+
 class SymbolResolver:
     """Resolves cross-file imports and function calls using scoped candidate sets."""
 
@@ -262,6 +278,20 @@ class SymbolResolver:
                     mod_key = path.replace("\\", "/").rsplit(".", 1)[0]
                     scoped_candidates[(mod_key, name)] = cand
 
+            # Map: (class_path, class_name) -> {method_name: [ResolutionCandidate]} (DEV-270)
+            class_names = {(c.path, c.name) for lst in candidates_by_name.values() for c in lst if c.node_type == "class"}
+            class_methods: Dict[Tuple[str, str], Dict[str, List[ResolutionCandidate]]] = defaultdict(lambda: defaultdict(list))
+            for lst in candidates_by_name.values():
+                for c in lst:
+                    if c.node_type != "function" or not c.path:
+                        continue
+                    prefix = f"func:{c.path}:"
+                    if not c.node_id.startswith(prefix):
+                        continue
+                    parts = c.node_id[len(prefix):].split(".")
+                    if len(parts) == 2 and (c.path, parts[0]) in class_names:
+                        class_methods[(c.path, parts[0])][c.name].append(c)
+
             # 2. Build import map per file: file_path -> {imported_name: target_module_or_name}
             import_rows = conn.execute(
                 "SELECT id, name, path FROM nodes WHERE node_type = 'import';"
@@ -297,6 +327,12 @@ class SymbolResolver:
                     ]
                     if len(filtered) == 1:
                         cands = filtered
+
+                if len(cands) > 1:
+                    # Module scope wins over global short-name matching (DEV-270)
+                    scoped_only = [c for c in cands if _module_scope_matches(resolved_import_path, c.path, c.name)]
+                    if len(scoped_only) == 1:
+                        cands = scoped_only
 
                 if len(cands) == 1:
                     target_id = cands[0].node_id
@@ -386,6 +422,44 @@ class SymbolResolver:
                         stats["ambiguous"] += 1
                         continue
 
+                # A name defined in the caller's own file binds there first (Python scoping)
+                if not resolved_cand and caller_path:
+                    same_file = [c for c in candidates_by_name.get(callee_name, []) if c.path == caller_path and c.node_id != src_id]
+                    if len(same_file) == 1:
+                        resolved_cand = same_file[0]
+
+                # Test caller: resolve a method call through classes the test file imports (DEV-270)
+                if not resolved_cand and _is_test_path(caller_path, src_id) and caller_path in file_imports:
+                    method_cands: List[ResolutionCandidate] = []
+                    for imported in file_imports[caller_path].values():
+                        for cls_cand in candidates_by_name.get(imported.split(".")[-1], []):
+                            if cls_cand.node_type != "class" or not _module_scope_matches(imported, cls_cand.path, cls_cand.name):
+                                continue
+                            for m in class_methods.get((cls_cand.path, cls_cand.name), {}).get(callee_name, []):
+                                if m not in method_cands:
+                                    method_cands.append(m)
+                    # Functions defined in a module the test file imports (module.fn(...) style)
+                    for imported in file_imports[caller_path].values():
+                        dotted = imported.replace("\\", "/").replace(".", "/")
+                        for fn_cand in candidates_by_name.get(callee_name, []):
+                            if fn_cand.node_type != "function" or not fn_cand.path or fn_cand in method_cands:
+                                continue
+                            mod_key = fn_cand.path.replace("\\", "/").rsplit(".", 1)[0]
+                            top_level = fn_cand.node_id == f"func:{fn_cand.path}:{fn_cand.name}"
+                            if top_level and (dotted == mod_key or dotted.endswith(f"/{mod_key}")):
+                                method_cands.append(fn_cand)
+                    if len(method_cands) == 1:
+                        resolved_cand = method_cands[0]
+                    elif len(method_cands) > 1:
+                        meta["resolution_status"] = "ambiguous"
+                        meta["candidates"] = [c.node_id for c in method_cands]
+                        conn.execute(
+                            "UPDATE edges SET provenance = 'ambiguous', metadata_json = ? WHERE rowid = ?;",
+                            (json.dumps(meta), rowid)
+                        )
+                        stats["ambiguous"] += 1
+                        continue
+
                 if not resolved_cand:
                     # Fallback to candidate list
                     cands = candidates_by_name.get(callee_name, [])
@@ -418,13 +492,12 @@ class SymbolResolver:
                 )
                 stats["resolved"] += 1
 
-                is_test_caller = (
-                    caller_path.startswith("tests/")
-                    or caller_path.startswith("test_")
-                    or "_test.py" in caller_path
-                    or src_id.startswith(("func:tests/", "class:tests/"))
-                )
-                if is_test_caller and resolved_cand.node_type in ("function", "class", "service", "endpoint"):
+                is_test_caller = _is_test_path(caller_path, src_id)
+                if (
+                    is_test_caller
+                    and not _is_test_path(resolved_cand.path)
+                    and resolved_cand.node_type in ("function", "class", "service", "endpoint")
+                ):
                     exists = conn.execute(
                         "SELECT 1 FROM edges WHERE source_id = ? AND target_id = ? AND edge_type = 'verifies';",
                         (src_id, resolved_cand.node_id)
