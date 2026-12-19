@@ -439,6 +439,11 @@
      "table:Post",
      "references",
      "table:User"
+    ],
+    [
+     "file:prisma/scope_fixture.prisma",
+     "contains",
+     "enum:Role"
     ]
    ],
    "negative_edges": [
@@ -515,9 +520,9 @@
    "edge_recall": 0.5
   },
   "sql": {
-   "node_precision": 0.75,
+   "node_precision": 1.0,
    "node_recall": 1.0,
-   "edge_precision": 0.75,
+   "edge_precision": 1.0,
    "edge_recall": 1.0
   },
   "dockerfile": {
@@ -527,10 +532,10 @@
    "edge_recall": 1.0
   },
   "prisma": {
-   "node_precision": 0.66,
-   "node_recall": 0.66,
-   "edge_precision": 0.66,
-   "edge_recall": 0.66
+   "node_precision": 1.0,
+   "node_recall": 1.0,
+   "edge_precision": 1.0,
+   "edge_recall": 1.0
   }
  }
 }

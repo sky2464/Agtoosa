@@ -112,6 +112,11 @@ def test_every_current_family_is_labelled_and_reported_separately():
 
 def test_known_ghost_and_qualification_gaps_are_reported():
     res = ev.run_evaluation(FIXTURES)
-    assert any("commented_out" in x for x in res["families"]["sql"]["nodes"]["false_positives"])
-    assert any("OrderService.validate" in x for x in res["families"]["jvm"]["nodes"]["missed"])
+    assert not res["families"]["sql"]["nodes"]["false_positives"], "SQL comment ghosts were fixed"
+    assert res["families"]["prisma"]["node_recall"] == 1.0, "Prisma enums and relations are extracted"
+    from agtoosa.parser import grammar_adapters
+    if grammar_adapters.partial_coverage("jvm"):  # Java grammar qualifies methods
+        assert res["families"]["jvm"]["node_recall"] == 1.0
+    else:
+        assert any("OrderService.validate" in x for x in res["families"]["jvm"]["nodes"]["missed"])
     assert res["families"]["shell"]["node_precision"] == 1.0

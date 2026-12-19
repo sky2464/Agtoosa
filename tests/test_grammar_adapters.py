@@ -160,3 +160,61 @@ def test_regex_fallback_still_reports_imports_without_grammar(monkeypatch, tmp_p
     f.write_text('import b from "b";\n')
     nodes, _ = JavaScriptTypeScriptParser().parse(f, tmp_path)
     assert any(n.name == "b" for n in nodes)
+
+
+CLASS_LIKE = {
+    "rust": ("a.rs", "pub struct A { n: u32 }\nimpl A { pub fn m(&self) {} }\nfn free() { let _s = \"fn fake() {}\"; }\n// fn gone() {}",
+             {"class:a.rs:A", "func:a.rs:A.m", "func:a.rs:free"}),
+    "java": ("A.java", "class A { A() {} void m() {} class In { void n() {} } }\n// void gone() {}",
+             {"class:A.java:A", "class:A.java:In", "func:A.java:A.A", "func:A.java:A.m", "func:A.java:In.n"}),
+    "csharp": ("A.cs", "namespace N { class A { public void M() {} } struct S { int F() { return 1; } } }\n// void Gone() {}",
+               {"class:A.cs:A", "class:A.cs:S", "func:A.cs:A.M", "func:A.cs:S.F"}),
+    "cpp": ("a.cpp", "class A { public: int m(); };\nint A::m() { return 1; }\nint free() { return 0; }\n// int gone() {}",
+            {"class:a.cpp:A", "func:a.cpp:A.m", "func:a.cpp:free"}),
+}
+
+
+@pytest.mark.parametrize("lang", sorted(CLASS_LIKE))
+def test_class_like_adapters_qualify_methods_and_ignore_comments(lang):
+    mod = {"rust": "tree_sitter_rust", "java": "tree_sitter_java", "csharp": "tree_sitter_c_sharp", "cpp": "tree_sitter_cpp"}[lang]
+    pytest.importorskip(mod)
+    name, src, want = CLASS_LIKE[lang]
+    nodes, edges = ga.parse_class_like(lang, src, name, f"file:{name}")
+    assert {n.id for n in nodes} == want
+
+
+def test_nested_type_is_owned_by_outer_type():
+    pytest.importorskip("tree_sitter_java")
+    nodes, edges = ga.parse_class_like("java", "class A { class In { } }", "A.java", "file:A.java")
+    assert ("class:A.java:A", "class:A.java:In") in {(e.source_id, e.target_id) for e in edges}
+
+
+@pytest.mark.parametrize("lang,family", [("rust", "rust"), ("java", "jvm"), ("csharp", "csharp"), ("cpp", "cpp")])
+def test_class_like_unavailable_falls_back(lang, family, monkeypatch):
+    monkeypatch.setattr(ga, "_PARSERS", {lang: None})
+    assert ga.parse_class_like(lang, "class A {}", "a", "file:a") is None
+    assert "tree_sitter" not in CAPABILITY_REGISTRY.effective(family)[0]
+
+
+def test_jvm_reports_partial_grammar_coverage_not_full():
+    pytest.importorskip("tree_sitter_java")
+    backend, tier = CAPABILITY_REGISTRY.effective("jvm")
+    assert backend.endswith("java=tree_sitter") and tier != "grammar_backed", "Kotlin is still regex"
+
+
+def test_sql_comments_and_strings_never_create_tables():
+    nodes, _ = PolyglotParser()._parse_sql(
+        "-- CREATE TABLE a (x INT);\n/* CREATE TABLE b (x INT); */\nCREATE TABLE c (x INT);\n"
+        "INSERT INTO c VALUES ('CREATE TABLE d (x INT)');", "s.sql", "file:s.sql")
+    assert {n.name for n in nodes} == {"c"}
+
+
+def test_prisma_enum_relation_and_commented_model(tmp_path):
+    from agtoosa.parser.frameworks import PrismaSchemaParser
+    f = tmp_path / "s.prisma"
+    f.write_text("// model Ghost { id Int }\nenum Role { A B }\nmodel U { id Int @id }\n"
+                 "model P { id Int @id\n  u U @relation(fields: [id], references: [id]) }\n")
+    nodes, edges = PrismaSchemaParser.parse(f, tmp_path)
+    ids = {n.id for n in nodes}
+    assert {"table:U", "table:P", "enum:Role"} <= ids and "table:Ghost" not in ids
+    assert ("table:P", "table:U") in {(e.source_id, e.target_id) for e in edges}

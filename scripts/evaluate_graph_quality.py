@@ -134,9 +134,13 @@ def run_evaluation(fixtures_dir: Path, manifest_path: Path | None = None) -> dic
             prefix = fam["root"].rstrip("/") + "/"
             pred_nodes = {n["id"] for n in nodes
                           if n["node_type"] in SCORED_NODE_TYPES and str(n["path"]).startswith(prefix)}
-            file_id = lambda i: i.startswith("file:" + prefix) or i.split(":", 1)[-1].startswith(prefix)
+            # An edge belongs to a family when its source is a file, or a node (e.g. a Prisma table
+            # whose id carries no path), located under the family root.
+            node_path = {n["id"]: str(n["path"]) for n in nodes}
+            in_family = lambda i: (i.startswith("file:" + prefix) or i.split(":", 1)[-1].startswith(prefix)
+                                   or node_path.get(i, "").startswith(prefix))
             pred_edges = {(e["source_id"], e["edge_type"], e["target_id"]) for e in edges
-                          if file_id(e["source_id"])}
+                          if in_family(e["source_id"])}
             families[name] = score_family(fam, pred_nodes, pred_edges)
         ambiguity = evaluate_ambiguity(store, manifest.get("ambiguity", []))
     finally:
