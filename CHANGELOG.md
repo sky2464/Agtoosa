@@ -11,3 +11,4 @@
 - DEV-266: Fix agtoosa migrate legacy for the real legacy project layout (`docs/archive/specs/spec-DEV-266-fix-agtoosa-migrate-legacy-for-the-real-legacy-project-layou.md`)
 - DEV-268: Align agtoosa next with DEV-225 tributary and approval scope (`docs/archive/specs/spec-DEV-268-align-agtoosa-next-with-dev-225-tributary-and-approval-scope.md`)
 - DEV-269: Connect documented installer scripts so health reports zero isolated nodes (`docs/archive/specs/spec-DEV-269-connect-documented-installer-scripts-so-health-reports-zero-.md`)
+- DEV-270: Resolve scoped test calls and imports into verifies proofs (`docs/archive/specs/spec-DEV-270-resolve-scoped-test-calls-and-imports-into-verifies-proofs.md`)

@@ -1,7 +1,7 @@
 # DEV-270: Resolve scoped test calls and imports into verifies proofs
 
 > **Cycle:** DEV-270  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Type:** story
 
 ---
