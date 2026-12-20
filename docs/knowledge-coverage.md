@@ -37,6 +37,14 @@ latest snapshot. Ambiguous names, unresolved links, unexamined files and missing
 - CLI, MCP (`agtoosa_investigate`), Studio (`/api/investigate`) and the extension (`agtoosa.investigate`) render one `surface` block: snapshot, freshness, coverage, citations (parity test).
 - Check and repair suggestions are `proposed` with no evidence and become `verified` only after their own check ran and exited 0 (`agtoosa/workflow/verified_actions.py`). Static relationships are labelled `static_relationship` and never causal.
 
+### Content coverage closure (DEV-274)
+- PDF results always state their limits (text layer only, page cap, no decryption); a missing `pypdf` returns `unsupported`.
+- OCR and transcription results record `provenance: adapter/provider/model/prompt-version`, cite regions (`#region=x,y,w,h`) or times (`#t=a-b`) and are cached under sha256(content) plus adapter, provider, model and prompt version (`.agtoosa/cache/content`). A non-local provider is refused unless the semantic gateway config enables egress for it.
+- `agtoosa/parser/multimodal/url_fetch.py` allows only http(s) without credentials, local or private hosts, re-validates every redirect (max 3), caps bodies at 500 KB and reports truncation. Nodes carry `content_status` (`fetched`, `metadata_only`, `error`) and `complete`; error placeholders never count as content. `agtoosa ingest` refuses paths outside the workspace.
+- Tests prove a full offline run (build, content on every format, investigate, ledger) opens no socket, and that error, unsupported and truncated reads are never complete.
+- `agtoosa/graph/migration.py` backs the old database up first, then carries manual records and `user.`/`config.` metadata into a new one. Clean rebuilds keep manual records already (DEV-042).
+- Not verified: the OCR and audio adapters against real tesseract or Whisper runs (tests use fakes); video is unsupported.
+
 ## Capability ledger (DEV-069)
 `agtoosa ledger [--json]` lists each language and content format as implementation-present, limited, planned or
 measured, with scored numbers where a gold corpus exists. The paired comparison with another tool is `pending`
