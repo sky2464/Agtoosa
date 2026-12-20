@@ -1,0 +1,3822 @@
+{
+  "profile": "grammars",
+  "commits": {
+    "agtoosa": "67b6bdde78fc0b023e9e38a3b32dce473015696a",
+    "reference": "1cd9a36c0c57a661d2d2234bc3207e887e1ba104"
+  },
+  "quality": {
+    "held_out": {
+      "agtoosa": {
+        "python": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 0.8667,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 13,
+            "fp": 2,
+            "fn": 0
+          }
+        },
+        "typescript": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "go": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "rust": {
+          "node_precision": 1.0,
+          "node_recall": 0.8571,
+          "edge_precision": 1.0,
+          "edge_recall": 0.8571,
+          "nodes": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 1
+          },
+          "edges": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 1
+          }
+        },
+        "jvm": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "csharp": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "cpp": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "sql": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "prisma": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "shell": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "dockerfile": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      "reference": {
+        "python": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 0.6154,
+          "nodes": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 8,
+            "fp": 0,
+            "fn": 5
+          }
+        },
+        "typescript": {
+          "node_precision": 0.8,
+          "node_recall": 1.0,
+          "edge_precision": 0.8,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 4,
+            "fp": 1,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 1,
+            "fn": 0
+          }
+        },
+        "go": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "rust": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "jvm": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "csharp": {
+          "node_precision": 1.0,
+          "node_recall": 0.8571,
+          "edge_precision": 1.0,
+          "edge_recall": 0.8571,
+          "nodes": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 1
+          },
+          "edges": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 1
+          }
+        },
+        "cpp": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 0.7143,
+          "edge_recall": 0.8333,
+          "nodes": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 5,
+            "fp": 2,
+            "fn": 1
+          }
+        },
+        "sql": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "prisma": {
+          "node_precision": null,
+          "node_recall": 0.0,
+          "edge_precision": null,
+          "edge_recall": 0.0,
+          "nodes": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          },
+          "edges": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 5
+          }
+        },
+        "shell": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "dockerfile": {
+          "node_precision": null,
+          "node_recall": 0.0,
+          "edge_precision": null,
+          "edge_recall": 0.0,
+          "nodes": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2
+          },
+          "edges": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          }
+        }
+      },
+      "reference_internal_edges": {
+        "python": {
+          "precision": 1.0,
+          "recall": 0.875,
+          "tp": 7,
+          "fp": 0,
+          "fn": 1
+        },
+        "typescript": {
+          "precision": 0.8,
+          "recall": 1.0,
+          "tp": 4,
+          "fp": 1,
+          "fn": 0
+        },
+        "go": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0
+        },
+        "rust": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 7,
+          "fp": 0,
+          "fn": 0
+        },
+        "jvm": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 7,
+          "fp": 0,
+          "fn": 0
+        },
+        "csharp": {
+          "precision": 1.0,
+          "recall": 0.8571,
+          "tp": 6,
+          "fp": 0,
+          "fn": 1
+        },
+        "cpp": {
+          "precision": 0.7143,
+          "recall": 0.8333,
+          "tp": 5,
+          "fp": 2,
+          "fn": 1
+        },
+        "sql": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "prisma": {
+          "precision": null,
+          "recall": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 5
+        },
+        "shell": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "dockerfile": {
+          "precision": null,
+          "recall": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 2
+        }
+      },
+      "reference_graph": {
+        "directed": false,
+        "multigraph": false,
+        "graph": {},
+        "nodes": [
+          {
+            "id": "python_inventory_item",
+            "label": "Item",
+            "_callable": true,
+            "_callable_class": true,
+            "_origin": "ast",
+            "community": 0,
+            "community_name": "inventory.py",
+            "file_type": "code",
+            "norm_label": "item",
+            "source_file": "python/inventory.py",
+            "source_location": "L12"
+          },
+          {
+            "id": "python_inventory_perishable",
+            "label": "Perishable",
+            "_callable": true,
+            "_callable_class": true,
+            "_origin": "ast",
+            "community": 0,
+            "community_name": "inventory.py",
+            "file_type": "code",
+            "norm_label": "perishable",
+            "source_file": "python/inventory.py",
+            "source_location": "L17"
+          },
+          {
+            "id": "csharp_shop_shop_cart",
+            "label": "Cart",
+            "_callable": true,
+            "_callable_class": true,
+            "_origin": "ast",
+            "community": 1,
+            "community_name": "Shop.cs",
+            "file_type": "code",
+            "metadata": {
+              "namespace": "Shop",
+              "scope_chain": [
+                "s50"
+              ]
+            },
+            "norm_label": "cart",
+            "source_file": "csharp/Shop.cs",
+            "source_location": "L9"
+          },
+          {
+            "id": "csharp_shop_shop_ipriced",
+            "label": "IPriced",
+            "_callable": true,
+            "_callable_class": true,
+            "_origin": "ast",
+            "community": 1,
+            "community_name": "Shop.cs",
+            "file_type": "code",
+            "metadata": {
+              "namespace": "Shop",
+              "scope_chain": [
+                "s50"
+              ]
+            },
+            "norm_label": "ipriced",
+            "source_file": "csharp/Shop.cs",
+            "source_location": "L4"
+          },
+          {
+            "id": "csharp_shop_shop_point",
+            "label": "Point",
+            "_callable": true,
+            "_callable_class": true,
+            "_origin": "ast",
+            "community": 1,
+            "community_name": "Shop.cs",
+            "file_type": "code",
+            "metadata": {
+              "namespace": "Shop",
+              "scope_chain": [
+                "s50"
+              ]
+            },
+            "norm_label": "point",
+            "source_file": "csharp/Shop.cs",
+            "source_location": "L15"
+          },
+          {
+            "id": "java_shapes_circle",
+            "label": "Circle",
+            "_callable": true,
+            "_callable_class": true,
+            "_origin": "ast",
+            "community": 2,
+            "community_name": "Circle",
+            "file_type": "code",
+            "norm_label": "circle",
+            "source_file": "java/Shapes.java",
+            "source_location": "L6"
+          },
+          {
+            "id": "java_shapes_helper",
+            "label": "Helper",
+            "_callable": true,
+            "_callable_class": true,
+            "_origin": "ast",
+            "community": 2,
+            "community_name": "Circle",
+            "file_type": "code",
+            "norm_label": "helper",
+            "source_file": "java/Shapes.java",
+            "source_location": "L17"
+          },
+          {
+            "id": "java_shapes_shape",
+            "label": "Shape",
+            "_callable": true,
+            "_callable_class": true,
+            "_origin": "ast",
+            "community": 2,
+            "community_name": "Circle",
+            "file_type": "code",
+            "norm_label": "shape",
+            "source_file": "java/Shapes.java",
+            "source_location": "L2"
+          },
+          {
+            "id": "cpp_rack_bin",
+            "label": "Bin",
+            "_callable": true,
+            "_callable_class": true,
+            "_origin": "ast",
+            "community": 4,
+            "community_name": "rack.cpp",
+            "file_type": "code",
+            "norm_label": "bin",
+            "source_file": "cpp/rack.cpp",
+            "source_location": "L4"
+          },
+          {
+            "id": "cpp_rack_rack",
+            "label": "Rack",
+            "_callable": true,
+            "_callable_class": true,
+            "_origin": "ast",
+            "community": 4,
+            "community_name": "rack.cpp",
+            "file_type": "code",
+            "norm_label": "rack",
+            "source_file": "cpp/rack.cpp",
+            "source_location": "L8"
+          },
+          {
+            "id": "ts_js_catalog_catalog",
+            "label": "Catalog",
+            "_callable": true,
+            "_callable_class": true,
+            "_origin": "ast",
+            "community": 6,
+            "community_name": "catalog.ts",
+            "file_type": "code",
+            "norm_label": "catalog",
+            "source_file": "ts_js/catalog.ts",
+            "source_location": "L6"
+          },
+          {
+            "id": "ts_js_catalog_product",
+            "label": "Product",
+            "_callable": true,
+            "_callable_class": true,
+            "_origin": "ast",
+            "community": 6,
+            "community_name": "catalog.ts",
+            "file_type": "code",
+            "norm_label": "product",
+            "source_file": "ts_js/catalog.ts",
+            "source_location": "L2"
+          },
+          {
+            "id": "python_inventory_audited",
+            "label": "audited()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 0,
+            "community_name": "inventory.py",
+            "file_type": "code",
+            "norm_label": "audited()",
+            "source_file": "python/inventory.py",
+            "source_location": "L5"
+          },
+          {
+            "id": "python_inventory_audited_wrapper",
+            "label": "wrapper()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 0,
+            "community_name": "inventory.py",
+            "file_type": "code",
+            "norm_label": "wrapper()",
+            "source_file": "python/inventory.py",
+            "source_location": "L7"
+          },
+          {
+            "id": "python_inventory_item_init",
+            "label": ".__init__()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 0,
+            "community_name": "inventory.py",
+            "file_type": "code",
+            "norm_label": ".__init__()",
+            "source_file": "python/inventory.py",
+            "source_location": "L13"
+          },
+          {
+            "id": "python_inventory_normalize",
+            "label": "normalize()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 0,
+            "community_name": "inventory.py",
+            "file_type": "code",
+            "norm_label": "normalize()",
+            "source_file": "python/inventory.py",
+            "source_location": "L23"
+          },
+          {
+            "id": "python_inventory_perishable_expire",
+            "label": ".expire()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 0,
+            "community_name": "inventory.py",
+            "file_type": "code",
+            "norm_label": ".expire()",
+            "source_file": "python/inventory.py",
+            "source_location": "L19"
+          },
+          {
+            "id": "csharp_shop_shop_cart_price",
+            "label": ".Price()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 1,
+            "community_name": "Shop.cs",
+            "file_type": "code",
+            "metadata": {
+              "namespace": "Shop",
+              "scope_chain": [
+                "s50"
+              ]
+            },
+            "norm_label": ".price()",
+            "source_file": "csharp/Shop.cs",
+            "source_location": "L12"
+          },
+          {
+            "id": "csharp_shop_shop_ipriced_price",
+            "label": ".Price()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 1,
+            "community_name": "Shop.cs",
+            "file_type": "code",
+            "metadata": {
+              "namespace": "Shop",
+              "scope_chain": [
+                "s50"
+              ]
+            },
+            "norm_label": ".price()",
+            "source_file": "csharp/Shop.cs",
+            "source_location": "L6"
+          },
+          {
+            "id": "csharp_shop_shop_point_move",
+            "label": ".Move()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 1,
+            "community_name": "Shop.cs",
+            "file_type": "code",
+            "metadata": {
+              "namespace": "Shop",
+              "scope_chain": [
+                "s50"
+              ]
+            },
+            "norm_label": ".move()",
+            "source_file": "csharp/Shop.cs",
+            "source_location": "L18"
+          },
+          {
+            "id": "java_shapes_circle_area",
+            "label": ".area()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 2,
+            "community_name": "Circle",
+            "file_type": "code",
+            "norm_label": ".area()",
+            "source_file": "java/Shapes.java",
+            "source_location": "L13"
+          },
+          {
+            "id": "java_shapes_circle_circle",
+            "label": ".Circle()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 2,
+            "community_name": "Circle",
+            "file_type": "code",
+            "norm_label": ".circle()",
+            "source_file": "java/Shapes.java",
+            "source_location": "L9"
+          },
+          {
+            "id": "java_shapes_helper_assist",
+            "label": ".assist()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 2,
+            "community_name": "Circle",
+            "file_type": "code",
+            "norm_label": ".assist()",
+            "source_file": "java/Shapes.java",
+            "source_location": "L18"
+          },
+          {
+            "id": "java_shapes_shape_area",
+            "label": ".area()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 2,
+            "community_name": "Circle",
+            "file_type": "code",
+            "norm_label": ".area()",
+            "source_file": "java/Shapes.java",
+            "source_location": "L3"
+          },
+          {
+            "id": "cpp_rack_bin_count",
+            "label": ".count()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 4,
+            "community_name": "rack.cpp",
+            "file_type": "code",
+            "norm_label": ".count()",
+            "source_file": "cpp/rack.cpp",
+            "source_location": "L5"
+          },
+          {
+            "id": "cpp_rack_rack_rack",
+            "label": "Rack::Rack()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 4,
+            "community_name": "rack.cpp",
+            "file_type": "code",
+            "norm_label": "rack::rack()",
+            "source_file": "cpp/rack.cpp",
+            "source_location": "L14"
+          },
+          {
+            "id": "cpp_rack_rack_slots",
+            "label": "slots",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 4,
+            "community_name": "rack.cpp",
+            "file_type": "code",
+            "norm_label": "slots",
+            "source_file": "cpp/rack.cpp",
+            "source_location": "L11"
+          },
+          {
+            "id": "cpp_rack_tally",
+            "label": "tally()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 4,
+            "community_name": "rack.cpp",
+            "file_type": "code",
+            "norm_label": "tally()",
+            "source_file": "cpp/rack.cpp",
+            "source_location": "L18"
+          },
+          {
+            "id": "ts_js_catalog_catalog_add",
+            "label": ".add()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 6,
+            "community_name": "catalog.ts",
+            "file_type": "code",
+            "norm_label": ".add()",
+            "source_file": "ts_js/catalog.ts",
+            "source_location": "L9"
+          },
+          {
+            "id": "ts_js_catalog_catalog_find",
+            "label": ".find()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 6,
+            "community_name": "catalog.ts",
+            "file_type": "code",
+            "norm_label": ".find()",
+            "source_file": "ts_js/catalog.ts",
+            "source_location": "L13"
+          },
+          {
+            "id": "ts_js_catalog_lookup",
+            "label": "lookup()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 6,
+            "community_name": "catalog.ts",
+            "file_type": "code",
+            "norm_label": "lookup()",
+            "source_file": "ts_js/catalog.ts",
+            "source_location": "L18"
+          },
+          {
+            "id": "rust_cargo_box_crate",
+            "label": "Crate",
+            "_origin": "ast",
+            "_rust_declaration_count": 1,
+            "community": 3,
+            "community_name": "Crate",
+            "file_type": "code",
+            "norm_label": "crate",
+            "source_file": "rust/cargo_box.rs",
+            "source_location": "L6"
+          },
+          {
+            "id": "rust_cargo_box_priced",
+            "label": "Priced",
+            "_origin": "ast",
+            "_rust_declaration_count": 1,
+            "community": 3,
+            "community_name": "Crate",
+            "file_type": "code",
+            "norm_label": "priced",
+            "source_file": "rust/cargo_box.rs",
+            "source_location": "L2"
+          },
+          {
+            "id": "python_inventory",
+            "label": "inventory.py",
+            "_origin": "ast",
+            "community": 0,
+            "community_name": "inventory.py",
+            "file_type": "code",
+            "norm_label": "inventory.py",
+            "source_file": "python/inventory.py",
+            "source_location": "L1"
+          },
+          {
+            "id": "python_inventory_rationale_1",
+            "label": "Held-out fixture: not used for tuning parsers.",
+            "_origin": "ast",
+            "community": 0,
+            "community_name": "inventory.py",
+            "file_type": "rationale",
+            "norm_label": "held-out fixture: not used for tuning parsers.",
+            "source_file": "python/inventory.py",
+            "source_location": "L1"
+          },
+          {
+            "id": "csharp_namespace:55de88709232ec03",
+            "label": "Shop",
+            "_origin": "ast",
+            "community": 1,
+            "community_name": "Shop.cs",
+            "file_type": "code",
+            "metadata": {
+              "kind": "csharp_namespace",
+              "namespace": "Shop"
+            },
+            "norm_label": "shop",
+            "source_file": "csharp/Shop.cs",
+            "source_location": "L2",
+            "type": "namespace"
+          },
+          {
+            "id": "csharp_shop",
+            "label": "Shop.cs",
+            "_origin": "ast",
+            "community": 1,
+            "community_name": "Shop.cs",
+            "file_type": "code",
+            "norm_label": "shop.cs",
+            "source_file": "csharp/Shop.cs",
+            "source_location": "L1"
+          },
+          {
+            "id": "java_shapes",
+            "label": "Shapes.java",
+            "_origin": "ast",
+            "community": 2,
+            "community_name": "Circle",
+            "file_type": "code",
+            "norm_label": "shapes.java",
+            "source_file": "java/Shapes.java",
+            "source_location": "L1"
+          },
+          {
+            "id": "rust_cargo_box",
+            "label": "cargo_box.rs",
+            "_origin": "ast",
+            "community": 3,
+            "community_name": "Crate",
+            "file_type": "code",
+            "norm_label": "cargo_box.rs",
+            "source_file": "rust/cargo_box.rs",
+            "source_location": "L1"
+          },
+          {
+            "id": "rust_cargo_box_crate_new",
+            "label": ".new()",
+            "_origin": "ast",
+            "community": 3,
+            "community_name": "Crate",
+            "file_type": "code",
+            "norm_label": ".new()",
+            "source_file": "rust/cargo_box.rs",
+            "source_location": "L11"
+          },
+          {
+            "id": "rust_cargo_box_crate_price",
+            "label": ".price()",
+            "_origin": "ast",
+            "community": 3,
+            "community_name": "Crate",
+            "file_type": "code",
+            "norm_label": ".price()",
+            "source_file": "rust/cargo_box.rs",
+            "source_location": "L20"
+          },
+          {
+            "id": "rust_cargo_box_crate_weigh",
+            "label": ".weigh()",
+            "_origin": "ast",
+            "community": 3,
+            "community_name": "Crate",
+            "file_type": "code",
+            "norm_label": ".weigh()",
+            "source_file": "rust/cargo_box.rs",
+            "source_location": "L14"
+          },
+          {
+            "id": "rust_cargo_box_priced_price",
+            "label": ".price()",
+            "_origin": "ast",
+            "community": 3,
+            "community_name": "Crate",
+            "file_type": "code",
+            "norm_label": ".price()",
+            "source_file": "rust/cargo_box.rs",
+            "source_location": "L3"
+          },
+          {
+            "id": "rust_cargo_box_ship",
+            "label": "ship()",
+            "_origin": "ast",
+            "community": 3,
+            "community_name": "Crate",
+            "file_type": "code",
+            "norm_label": "ship()",
+            "source_file": "rust/cargo_box.rs",
+            "source_location": "L25"
+          },
+          {
+            "id": "cpp_rack",
+            "label": "rack.cpp",
+            "_origin": "ast",
+            "community": 4,
+            "community_name": "rack.cpp",
+            "file_type": "code",
+            "norm_label": "rack.cpp",
+            "source_file": "cpp/rack.cpp",
+            "source_location": "L1"
+          },
+          {
+            "id": "go_bin",
+            "label": "Bin",
+            "_origin": "ast",
+            "community": 5,
+            "community_name": "Shelf",
+            "file_type": "code",
+            "norm_label": "bin",
+            "source_file": "go/store.go",
+            "source_location": "L8"
+          },
+          {
+            "id": "go_bin_name",
+            "label": ".Name()",
+            "_origin": "ast",
+            "community": 5,
+            "community_name": "Shelf",
+            "file_type": "code",
+            "norm_label": ".name()",
+            "source_file": "go/store.go",
+            "source_location": "L20"
+          },
+          {
+            "id": "go_shelf",
+            "label": "Shelf",
+            "_origin": "ast",
+            "community": 5,
+            "community_name": "Shelf",
+            "file_type": "code",
+            "norm_label": "shelf",
+            "source_file": "go/store.go",
+            "source_location": "L4"
+          },
+          {
+            "id": "go_shelf_add",
+            "label": ".Add()",
+            "_origin": "ast",
+            "community": 5,
+            "community_name": "Shelf",
+            "file_type": "code",
+            "norm_label": ".add()",
+            "source_file": "go/store.go",
+            "source_location": "L16"
+          },
+          {
+            "id": "go_store",
+            "label": "store.go",
+            "_origin": "ast",
+            "community": 5,
+            "community_name": "Shelf",
+            "file_type": "code",
+            "norm_label": "store.go",
+            "source_file": "go/store.go",
+            "source_location": "L1"
+          },
+          {
+            "id": "go_store_newshelf",
+            "label": "NewShelf()",
+            "_origin": "ast",
+            "community": 5,
+            "community_name": "Shelf",
+            "file_type": "code",
+            "norm_label": "newshelf()",
+            "source_file": "go/store.go",
+            "source_location": "L12"
+          },
+          {
+            "id": "ts_js_catalog",
+            "label": "catalog.ts",
+            "_origin": "ast",
+            "community": 6,
+            "community_name": "catalog.ts",
+            "file_type": "code",
+            "norm_label": "catalog.ts",
+            "source_file": "ts_js/catalog.ts",
+            "source_location": "L1"
+          },
+          {
+            "id": "shell_ops",
+            "label": "ops.sh",
+            "_origin": "ast",
+            "community": 7,
+            "community_name": "ops.sh",
+            "file_type": "code",
+            "metadata": {
+              "language": "bash",
+              "kind": "file"
+            },
+            "norm_label": "ops.sh",
+            "source_file": "shell/ops.sh",
+            "source_location": "L1"
+          },
+          {
+            "id": "shell_ops_backup",
+            "label": "backup()",
+            "_origin": "ast",
+            "community": 7,
+            "community_name": "ops.sh",
+            "file_type": "code",
+            "metadata": {
+              "language": "bash",
+              "kind": "bash_function"
+            },
+            "norm_label": "backup()",
+            "source_file": "shell/ops.sh",
+            "source_location": "L4"
+          },
+          {
+            "id": "shell_ops_main",
+            "label": "main()",
+            "_origin": "ast",
+            "community": 7,
+            "community_name": "ops.sh",
+            "file_type": "code",
+            "metadata": {
+              "language": "bash",
+              "kind": "bash_function"
+            },
+            "norm_label": "main()",
+            "source_file": "shell/ops.sh",
+            "source_location": "L7"
+          },
+          {
+            "id": "shell_ops_restore",
+            "label": "restore()",
+            "_origin": "ast",
+            "community": 7,
+            "community_name": "ops.sh",
+            "file_type": "code",
+            "metadata": {
+              "language": "bash",
+              "kind": "bash_function"
+            },
+            "norm_label": "restore()",
+            "source_file": "shell/ops.sh",
+            "source_location": "L5"
+          },
+          {
+            "id": "shell_ops_sh__entry",
+            "label": "ops.sh script",
+            "_origin": "ast",
+            "community": 7,
+            "community_name": "ops.sh",
+            "file_type": "code",
+            "metadata": {
+              "language": "bash",
+              "kind": "bash_entrypoint"
+            },
+            "norm_label": "ops.sh script",
+            "source_file": "shell/ops.sh",
+            "source_location": "L1"
+          },
+          {
+            "id": "sql_shop",
+            "label": "shop.sql",
+            "_origin": "ast",
+            "community": 8,
+            "community_name": "shop.sql",
+            "file_type": "code",
+            "norm_label": "shop.sql",
+            "source_file": "sql/shop.sql",
+            "source_location": null
+          },
+          {
+            "id": "sql_shop_low_stock",
+            "label": "low_stock",
+            "_origin": "ast",
+            "community": 8,
+            "community_name": "shop.sql",
+            "file_type": "code",
+            "norm_label": "low_stock",
+            "source_file": "sql/shop.sql",
+            "source_location": "L5"
+          },
+          {
+            "id": "sql_shop_public_items",
+            "label": "public.items",
+            "_origin": "ast",
+            "community": 8,
+            "community_name": "shop.sql",
+            "file_type": "code",
+            "norm_label": "public.items",
+            "source_file": "sql/shop.sql",
+            "source_location": "L3"
+          },
+          {
+            "id": "sql_shop_stock",
+            "label": "\"stock\"",
+            "_origin": "ast",
+            "community": 8,
+            "community_name": "shop.sql",
+            "file_type": "code",
+            "norm_label": "\"stock\"",
+            "source_file": "sql/shop.sql",
+            "source_location": "L4"
+          },
+          {
+            "id": "functools",
+            "label": "functools",
+            "community": 0,
+            "community_name": "inventory.py",
+            "external": true,
+            "file_type": "concept",
+            "norm_label": "functools",
+            "source_file": "",
+            "type": "external"
+          }
+        ],
+        "links": [
+          {
+            "source": "cpp_rack_tally",
+            "target": "cpp_rack_bin_count",
+            "relation": "calls",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "context": "call",
+            "source_file": "cpp/rack.cpp",
+            "source_location": "L18",
+            "weight": 1.0
+          },
+          {
+            "source": "python_inventory_perishable_expire",
+            "target": "python_inventory_normalize",
+            "relation": "calls",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "context": "call",
+            "source_file": "python/inventory.py",
+            "source_location": "L20",
+            "weight": 1.0
+          },
+          {
+            "source": "rust_cargo_box_ship",
+            "target": "rust_cargo_box_crate_price",
+            "relation": "calls",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "context": "call",
+            "source_file": "rust/cargo_box.rs",
+            "source_location": "L27",
+            "weight": 1.0
+          },
+          {
+            "source": "shell_ops_main",
+            "target": "shell_ops_backup",
+            "relation": "calls",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "context": "call",
+            "source_file": "shell/ops.sh",
+            "source_location": "L7",
+            "weight": 1.0
+          },
+          {
+            "source": "shell_ops_main",
+            "target": "shell_ops_restore",
+            "relation": "calls",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "context": "call",
+            "source_file": "shell/ops.sh",
+            "source_location": "L7",
+            "weight": 1.0
+          },
+          {
+            "source": "ts_js_catalog_catalog_find",
+            "target": "ts_js_catalog_lookup",
+            "relation": "calls",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "context": "call",
+            "source_file": "ts_js/catalog.ts",
+            "source_location": "L14",
+            "weight": 1.0
+          },
+          {
+            "source": "python_inventory_perishable_expire",
+            "target": "python_inventory_audited",
+            "relation": "references",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "context": "decorator",
+            "source_file": "python/inventory.py",
+            "source_location": "L18",
+            "weight": 1.0
+          },
+          {
+            "source": "cpp_rack_rack",
+            "target": "cpp_rack_rack_slots",
+            "relation": "defines",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "context": "field",
+            "source_file": "cpp/rack.cpp",
+            "source_location": "L11",
+            "weight": 1.0
+          },
+          {
+            "source": "python_inventory",
+            "target": "functools",
+            "relation": "imports",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "context": "import",
+            "source_file": "python/inventory.py",
+            "source_location": "L2",
+            "weight": 1.0
+          },
+          {
+            "source": "cpp_rack_tally",
+            "target": "cpp_rack_bin",
+            "relation": "references",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "context": "parameter_type",
+            "source_file": "cpp/rack.cpp",
+            "source_location": "L18",
+            "weight": 1.0
+          },
+          {
+            "source": "rust_cargo_box_ship",
+            "target": "rust_cargo_box_crate",
+            "relation": "references",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "context": "parameter_type",
+            "source_file": "rust/cargo_box.rs",
+            "source_location": "L25",
+            "weight": 1.0
+          },
+          {
+            "source": "go_store_newshelf",
+            "target": "go_shelf",
+            "relation": "references",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "context": "return_type",
+            "source_file": "go/store.go",
+            "source_location": "L12",
+            "weight": 1.0
+          },
+          {
+            "source": "csharp_shop_shop_cart",
+            "target": "csharp_shop_shop_ipriced",
+            "relation": "implements",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "metadata": {
+              "ref_token": "IPriced"
+            },
+            "source_file": "csharp/Shop.cs",
+            "source_location": "L9",
+            "weight": 1.0
+          },
+          {
+            "source": "cpp_rack",
+            "target": "cpp_rack_rack_rack",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "cpp/rack.cpp",
+            "source_location": "L14",
+            "weight": 1.0
+          },
+          {
+            "source": "cpp_rack",
+            "target": "cpp_rack_rack_slots",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "cpp/rack.cpp",
+            "source_location": "L16",
+            "weight": 1.0
+          },
+          {
+            "source": "cpp_rack",
+            "target": "cpp_rack_tally",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "cpp/rack.cpp",
+            "source_location": "L18",
+            "weight": 1.0
+          },
+          {
+            "source": "cpp_rack",
+            "target": "cpp_rack_bin",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "cpp/rack.cpp",
+            "source_location": "L4",
+            "weight": 1.0
+          },
+          {
+            "source": "cpp_rack",
+            "target": "cpp_rack_rack",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "cpp/rack.cpp",
+            "source_location": "L8",
+            "weight": 1.0
+          },
+          {
+            "source": "csharp_shop",
+            "target": "csharp_shop_shop_point",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "csharp/Shop.cs",
+            "source_location": "L15",
+            "weight": 1.0
+          },
+          {
+            "source": "csharp_shop",
+            "target": "csharp_namespace:55de88709232ec03",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "csharp/Shop.cs",
+            "source_location": "L2",
+            "weight": 1.0
+          },
+          {
+            "source": "csharp_shop",
+            "target": "csharp_shop_shop_ipriced",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "csharp/Shop.cs",
+            "source_location": "L4",
+            "weight": 1.0
+          },
+          {
+            "source": "csharp_shop",
+            "target": "csharp_shop_shop_cart",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "csharp/Shop.cs",
+            "source_location": "L9",
+            "weight": 1.0
+          },
+          {
+            "source": "go_store",
+            "target": "go_store_newshelf",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "go/store.go",
+            "source_location": "L12",
+            "weight": 1.0
+          },
+          {
+            "source": "go_store",
+            "target": "go_shelf",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "go/store.go",
+            "source_location": "L4",
+            "weight": 1.0
+          },
+          {
+            "source": "go_store",
+            "target": "go_bin",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "go/store.go",
+            "source_location": "L8",
+            "weight": 1.0
+          },
+          {
+            "source": "java_shapes",
+            "target": "java_shapes_shape",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "java/Shapes.java",
+            "source_location": "L2",
+            "weight": 1.0
+          },
+          {
+            "source": "java_shapes",
+            "target": "java_shapes_circle",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "java/Shapes.java",
+            "source_location": "L6",
+            "weight": 1.0
+          },
+          {
+            "source": "java_shapes_circle",
+            "target": "java_shapes_helper",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "java/Shapes.java",
+            "source_location": "L17",
+            "weight": 1.0
+          },
+          {
+            "source": "python_inventory",
+            "target": "python_inventory_item",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "python/inventory.py",
+            "source_location": "L12",
+            "weight": 1.0
+          },
+          {
+            "source": "python_inventory",
+            "target": "python_inventory_perishable",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "python/inventory.py",
+            "source_location": "L17",
+            "weight": 1.0
+          },
+          {
+            "source": "python_inventory",
+            "target": "python_inventory_normalize",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "python/inventory.py",
+            "source_location": "L23",
+            "weight": 1.0
+          },
+          {
+            "source": "python_inventory",
+            "target": "python_inventory_audited",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "python/inventory.py",
+            "source_location": "L5",
+            "weight": 1.0
+          },
+          {
+            "source": "rust_cargo_box",
+            "target": "rust_cargo_box_priced",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "rust/cargo_box.rs",
+            "source_location": "L2",
+            "weight": 1.0
+          },
+          {
+            "source": "rust_cargo_box",
+            "target": "rust_cargo_box_ship",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "rust/cargo_box.rs",
+            "source_location": "L25",
+            "weight": 1.0
+          },
+          {
+            "source": "rust_cargo_box",
+            "target": "rust_cargo_box_crate",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "rust/cargo_box.rs",
+            "source_location": "L6",
+            "weight": 1.0
+          },
+          {
+            "source": "shell_ops",
+            "target": "shell_ops_sh__entry",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "shell/ops.sh",
+            "source_location": "L1",
+            "weight": 1.0
+          },
+          {
+            "source": "sql_shop",
+            "target": "sql_shop_public_items",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "sql/shop.sql",
+            "source_location": "L3",
+            "weight": 1.0
+          },
+          {
+            "source": "sql_shop",
+            "target": "sql_shop_stock",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "sql/shop.sql",
+            "source_location": "L4",
+            "weight": 1.0
+          },
+          {
+            "source": "sql_shop",
+            "target": "sql_shop_low_stock",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "sql/shop.sql",
+            "source_location": "L5",
+            "weight": 1.0
+          },
+          {
+            "source": "ts_js_catalog",
+            "target": "ts_js_catalog_lookup",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "ts_js/catalog.ts",
+            "source_location": "L18",
+            "weight": 1.0
+          },
+          {
+            "source": "ts_js_catalog",
+            "target": "ts_js_catalog_product",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "ts_js/catalog.ts",
+            "source_location": "L2",
+            "weight": 1.0
+          },
+          {
+            "source": "ts_js_catalog",
+            "target": "ts_js_catalog_catalog",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "ts_js/catalog.ts",
+            "source_location": "L6",
+            "weight": 1.0
+          },
+          {
+            "source": "shell_ops",
+            "target": "shell_ops_backup",
+            "relation": "defines",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "shell/ops.sh",
+            "source_location": "L4",
+            "weight": 1.0
+          },
+          {
+            "source": "shell_ops",
+            "target": "shell_ops_restore",
+            "relation": "defines",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "shell/ops.sh",
+            "source_location": "L5",
+            "weight": 1.0
+          },
+          {
+            "source": "shell_ops",
+            "target": "shell_ops_main",
+            "relation": "defines",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "shell/ops.sh",
+            "source_location": "L7",
+            "weight": 1.0
+          },
+          {
+            "source": "java_shapes_circle",
+            "target": "java_shapes_shape",
+            "relation": "implements",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "java/Shapes.java",
+            "source_location": "L6",
+            "weight": 1.0
+          },
+          {
+            "source": "rust_cargo_box_crate",
+            "target": "rust_cargo_box_priced",
+            "relation": "implements",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "rust/cargo_box.rs",
+            "source_location": "L19",
+            "weight": 1.0
+          },
+          {
+            "source": "python_inventory_perishable",
+            "target": "python_inventory_item",
+            "relation": "inherits",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "python/inventory.py",
+            "source_location": "L17",
+            "weight": 1.0
+          },
+          {
+            "source": "cpp_rack_bin",
+            "target": "cpp_rack_bin_count",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "cpp/rack.cpp",
+            "source_location": "L5",
+            "weight": 1.0
+          },
+          {
+            "source": "csharp_shop_shop_cart",
+            "target": "csharp_shop_shop_cart_price",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "csharp/Shop.cs",
+            "source_location": "L12",
+            "weight": 1.0
+          },
+          {
+            "source": "csharp_shop_shop_ipriced",
+            "target": "csharp_shop_shop_ipriced_price",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "csharp/Shop.cs",
+            "source_location": "L6",
+            "weight": 1.0
+          },
+          {
+            "source": "csharp_shop_shop_point",
+            "target": "csharp_shop_shop_point_move",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "csharp/Shop.cs",
+            "source_location": "L18",
+            "weight": 1.0
+          },
+          {
+            "source": "go_bin",
+            "target": "go_bin_name",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "go/store.go",
+            "source_location": "L20",
+            "weight": 1.0
+          },
+          {
+            "source": "go_shelf",
+            "target": "go_shelf_add",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "go/store.go",
+            "source_location": "L16",
+            "weight": 1.0
+          },
+          {
+            "source": "java_shapes_circle",
+            "target": "java_shapes_circle_area",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "java/Shapes.java",
+            "source_location": "L13",
+            "weight": 1.0
+          },
+          {
+            "source": "java_shapes_circle",
+            "target": "java_shapes_circle_circle",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "java/Shapes.java",
+            "source_location": "L9",
+            "weight": 1.0
+          },
+          {
+            "source": "java_shapes_helper",
+            "target": "java_shapes_helper_assist",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "java/Shapes.java",
+            "source_location": "L18",
+            "weight": 1.0
+          },
+          {
+            "source": "java_shapes_shape",
+            "target": "java_shapes_shape_area",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "java/Shapes.java",
+            "source_location": "L3",
+            "weight": 1.0
+          },
+          {
+            "source": "python_inventory_item",
+            "target": "python_inventory_item_init",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "python/inventory.py",
+            "source_location": "L13",
+            "weight": 1.0
+          },
+          {
+            "source": "python_inventory_perishable",
+            "target": "python_inventory_perishable_expire",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "python/inventory.py",
+            "source_location": "L19",
+            "weight": 1.0
+          },
+          {
+            "source": "rust_cargo_box_crate",
+            "target": "rust_cargo_box_crate_new",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "rust/cargo_box.rs",
+            "source_location": "L11",
+            "weight": 1.0
+          },
+          {
+            "source": "rust_cargo_box_crate",
+            "target": "rust_cargo_box_crate_weigh",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "rust/cargo_box.rs",
+            "source_location": "L14",
+            "weight": 1.0
+          },
+          {
+            "source": "rust_cargo_box_crate",
+            "target": "rust_cargo_box_crate_price",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "rust/cargo_box.rs",
+            "source_location": "L20",
+            "weight": 1.0
+          },
+          {
+            "source": "rust_cargo_box_priced",
+            "target": "rust_cargo_box_priced_price",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "rust/cargo_box.rs",
+            "source_location": "L3",
+            "weight": 1.0
+          },
+          {
+            "source": "ts_js_catalog_catalog",
+            "target": "ts_js_catalog_catalog_find",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "ts_js/catalog.ts",
+            "source_location": "L13",
+            "weight": 1.0
+          },
+          {
+            "source": "ts_js_catalog_catalog",
+            "target": "ts_js_catalog_catalog_add",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "ts_js/catalog.ts",
+            "source_location": "L9",
+            "weight": 1.0
+          },
+          {
+            "source": "python_inventory_rationale_1",
+            "target": "python_inventory",
+            "relation": "rationale_for",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "python/inventory.py",
+            "source_location": "L1",
+            "weight": 1.0
+          },
+          {
+            "source": "sql_shop_low_stock",
+            "target": "sql_shop_stock",
+            "relation": "reads_from",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "sql/shop.sql",
+            "source_location": "L5",
+            "weight": 1.0
+          },
+          {
+            "source": "sql_shop_stock",
+            "target": "sql_shop_public_items",
+            "relation": "references",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "sql/shop.sql",
+            "source_location": "L4",
+            "weight": 1.0
+          },
+          {
+            "source": "python_inventory_audited",
+            "target": "python_inventory_audited_wrapper",
+            "relation": "indirect_call",
+            "_origin": "ast",
+            "confidence": "INFERRED",
+            "confidence_score": 0.85,
+            "context": "return",
+            "source_file": "python/inventory.py",
+            "source_location": "L9",
+            "weight": 1.0
+          },
+          {
+            "source": "csharp_shop_shop_ipriced_price",
+            "target": "csharp_shop_shop_cart_price",
+            "relation": "dispatches_to",
+            "_origin": "ast",
+            "confidence": "INFERRED",
+            "confidence_score": 0.9,
+            "context": "call",
+            "source_file": "csharp/Shop.cs",
+            "source_location": "L9",
+            "weight": 1.0
+          }
+        ],
+        "hyperedges": []
+      }
+    },
+    "development": {
+      "agtoosa": {
+        "python": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 8,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "typescript": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "go": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "shell": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "rust": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "jvm": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "cpp": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "csharp": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "sql": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "dockerfile": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "prisma": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      "reference": {
+        "python": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 0.625,
+          "nodes": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 3
+          }
+        },
+        "typescript": {
+          "node_precision": 1.0,
+          "node_recall": 0.8333,
+          "edge_precision": 1.0,
+          "edge_recall": 0.8333,
+          "nodes": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 1
+          },
+          "edges": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 1
+          }
+        },
+        "go": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "shell": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "rust": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "jvm": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "cpp": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "csharp": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "sql": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "dockerfile": {
+          "node_precision": null,
+          "node_recall": 0.0,
+          "edge_precision": null,
+          "edge_recall": 0.0,
+          "nodes": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2
+          },
+          "edges": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          }
+        },
+        "prisma": {
+          "node_precision": null,
+          "node_recall": 0.0,
+          "edge_precision": null,
+          "edge_recall": 0.0,
+          "nodes": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 3
+          },
+          "edges": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          }
+        }
+      },
+      "reference_internal_edges": {
+        "python": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0
+        },
+        "typescript": {
+          "precision": 1.0,
+          "recall": 0.8333,
+          "tp": 5,
+          "fp": 0,
+          "fn": 1
+        },
+        "go": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0
+        },
+        "shell": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        "rust": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "jvm": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0
+        },
+        "cpp": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "csharp": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0
+        },
+        "sql": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "dockerfile": {
+          "precision": null,
+          "recall": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 2
+        },
+        "prisma": {
+          "precision": null,
+          "recall": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 4
+        }
+      },
+      "reference_graph": {
+        "directed": false,
+        "multigraph": false,
+        "graph": {},
+        "nodes": [
+          {
+            "id": "python_scope_fixture_orderservice",
+            "label": "OrderService",
+            "_callable": true,
+            "_callable_class": true,
+            "_origin": "ast",
+            "community": 0,
+            "community_name": "scope_fixture.py",
+            "file_type": "code",
+            "norm_label": "orderservice",
+            "source_file": "python/scope_fixture.py",
+            "source_location": "L9"
+          },
+          {
+            "id": "python_scope_fixture_userservice",
+            "label": "UserService",
+            "_callable": true,
+            "_callable_class": true,
+            "_origin": "ast",
+            "community": 0,
+            "community_name": "scope_fixture.py",
+            "file_type": "code",
+            "norm_label": "userservice",
+            "source_file": "python/scope_fixture.py",
+            "source_location": "L3"
+          },
+          {
+            "id": "ts_js_scope_fixture_authservice",
+            "label": "AuthService",
+            "_callable": true,
+            "_callable_class": true,
+            "_origin": "ast",
+            "community": 1,
+            "community_name": "scope_fixture.ts",
+            "file_type": "code",
+            "norm_label": "authservice",
+            "source_file": "ts_js/scope_fixture.ts",
+            "source_location": "L3"
+          },
+          {
+            "id": "ts_js_scope_fixture_paymentgateway",
+            "label": "PaymentGateway",
+            "_callable": true,
+            "_callable_class": true,
+            "_origin": "ast",
+            "community": 1,
+            "community_name": "scope_fixture.ts",
+            "file_type": "code",
+            "norm_label": "paymentgateway",
+            "source_file": "ts_js/scope_fixture.ts",
+            "source_location": "L10"
+          },
+          {
+            "id": "csharp_scopefixture_invoice",
+            "label": "Invoice",
+            "_callable": true,
+            "_callable_class": true,
+            "_origin": "ast",
+            "community": 3,
+            "community_name": "ScopeFixture.cs",
+            "file_type": "code",
+            "norm_label": "invoice",
+            "source_file": "csharp/ScopeFixture.cs",
+            "source_location": "L2"
+          },
+          {
+            "id": "csharp_scopefixture_receipt",
+            "label": "Receipt",
+            "_callable": true,
+            "_callable_class": true,
+            "_origin": "ast",
+            "community": 3,
+            "community_name": "ScopeFixture.cs",
+            "file_type": "code",
+            "norm_label": "receipt",
+            "source_file": "csharp/ScopeFixture.cs",
+            "source_location": "L7"
+          },
+          {
+            "id": "java_scopefixture_orderservice",
+            "label": "OrderService",
+            "_callable": true,
+            "_callable_class": true,
+            "_origin": "ast",
+            "community": 4,
+            "community_name": "ScopeFixture.java",
+            "file_type": "code",
+            "norm_label": "orderservice",
+            "source_file": "java/ScopeFixture.java",
+            "source_location": "L2"
+          },
+          {
+            "id": "java_scopefixture_paymentservice",
+            "label": "PaymentService",
+            "_callable": true,
+            "_callable_class": true,
+            "_origin": "ast",
+            "community": 4,
+            "community_name": "ScopeFixture.java",
+            "file_type": "code",
+            "norm_label": "paymentservice",
+            "source_file": "java/ScopeFixture.java",
+            "source_location": "L6"
+          },
+          {
+            "id": "cpp_scope_fixture_widget",
+            "label": "Widget",
+            "_callable": true,
+            "_callable_class": true,
+            "_origin": "ast",
+            "community": 5,
+            "community_name": "scope_fixture.cpp",
+            "file_type": "code",
+            "norm_label": "widget",
+            "source_file": "cpp/scope_fixture.cpp",
+            "source_location": "L2"
+          },
+          {
+            "id": "python_scope_fixture_orderservice_validate",
+            "label": ".validate()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 0,
+            "community_name": "scope_fixture.py",
+            "file_type": "code",
+            "norm_label": ".validate()",
+            "source_file": "python/scope_fixture.py",
+            "source_location": "L11"
+          },
+          {
+            "id": "python_scope_fixture_userservice_validate",
+            "label": ".validate()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 0,
+            "community_name": "scope_fixture.py",
+            "file_type": "code",
+            "norm_label": ".validate()",
+            "source_file": "python/scope_fixture.py",
+            "source_location": "L5"
+          },
+          {
+            "id": "python_scope_fixture_validate",
+            "label": "validate()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 0,
+            "community_name": "scope_fixture.py",
+            "file_type": "code",
+            "norm_label": "validate()",
+            "source_file": "python/scope_fixture.py",
+            "source_location": "L15"
+          },
+          {
+            "id": "ts_js_scope_fixture_authservice_authenticate",
+            "label": ".authenticate()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 1,
+            "community_name": "scope_fixture.ts",
+            "file_type": "code",
+            "norm_label": ".authenticate()",
+            "source_file": "ts_js/scope_fixture.ts",
+            "source_location": "L5"
+          },
+          {
+            "id": "ts_js_scope_fixture_paymentgateway_authenticate",
+            "label": ".authenticate()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 1,
+            "community_name": "scope_fixture.ts",
+            "file_type": "code",
+            "norm_label": ".authenticate()",
+            "source_file": "ts_js/scope_fixture.ts",
+            "source_location": "L12"
+          },
+          {
+            "id": "ts_js_scope_fixture_processbatch",
+            "label": "processBatch()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 1,
+            "community_name": "scope_fixture.ts",
+            "file_type": "code",
+            "norm_label": "processbatch()",
+            "source_file": "ts_js/scope_fixture.ts",
+            "source_location": "L18"
+          },
+          {
+            "id": "csharp_scopefixture_invoice_total",
+            "label": ".Total()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 3,
+            "community_name": "ScopeFixture.cs",
+            "file_type": "code",
+            "norm_label": ".total()",
+            "source_file": "csharp/ScopeFixture.cs",
+            "source_location": "L4"
+          },
+          {
+            "id": "csharp_scopefixture_receipt_total",
+            "label": ".Total()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 3,
+            "community_name": "ScopeFixture.cs",
+            "file_type": "code",
+            "norm_label": ".total()",
+            "source_file": "csharp/ScopeFixture.cs",
+            "source_location": "L9"
+          },
+          {
+            "id": "java_scopefixture_orderservice_validate",
+            "label": ".validate()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 4,
+            "community_name": "ScopeFixture.java",
+            "file_type": "code",
+            "norm_label": ".validate()",
+            "source_file": "java/ScopeFixture.java",
+            "source_location": "L3"
+          },
+          {
+            "id": "java_scopefixture_paymentservice_validate",
+            "label": ".validate()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 4,
+            "community_name": "ScopeFixture.java",
+            "file_type": "code",
+            "norm_label": ".validate()",
+            "source_file": "java/ScopeFixture.java",
+            "source_location": "L7"
+          },
+          {
+            "id": "cpp_scope_fixture_compute",
+            "label": "compute()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 5,
+            "community_name": "scope_fixture.cpp",
+            "file_type": "code",
+            "norm_label": "compute()",
+            "source_file": "cpp/scope_fixture.cpp",
+            "source_location": "L7"
+          },
+          {
+            "id": "cpp_scope_fixture_widget_size",
+            "label": ".size()",
+            "_callable": true,
+            "_origin": "ast",
+            "community": 5,
+            "community_name": "scope_fixture.cpp",
+            "file_type": "code",
+            "norm_label": ".size()",
+            "source_file": "cpp/scope_fixture.cpp",
+            "source_location": "L4"
+          },
+          {
+            "id": "rust_scope_fixture_account",
+            "label": "Account",
+            "_origin": "ast",
+            "_rust_declaration_count": 1,
+            "community": 6,
+            "community_name": "Account",
+            "file_type": "code",
+            "norm_label": "account",
+            "source_file": "rust/scope_fixture.rs",
+            "source_location": "L2"
+          },
+          {
+            "id": "python_scope_fixture",
+            "label": "scope_fixture.py",
+            "_origin": "ast",
+            "community": 0,
+            "community_name": "scope_fixture.py",
+            "file_type": "code",
+            "norm_label": "scope_fixture.py",
+            "source_file": "python/scope_fixture.py",
+            "source_location": "L1"
+          },
+          {
+            "id": "python_scope_fixture_rationale_1",
+            "label": "# WHY: Test fixture for scoped symbol identity and ambiguity resolution\u2026",
+            "_origin": "ast",
+            "community": 0,
+            "community_name": "scope_fixture.py",
+            "file_type": "rationale",
+            "norm_label": "# why: test fixture for scoped symbol identity and ambiguity resolution...",
+            "source_file": "python/scope_fixture.py",
+            "source_location": "L1"
+          },
+          {
+            "id": "python_scope_fixture_rationale_10",
+            "label": "# NOTE: Validates order identity",
+            "_origin": "ast",
+            "community": 0,
+            "community_name": "scope_fixture.py",
+            "file_type": "rationale",
+            "norm_label": "# note: validates order identity",
+            "source_file": "python/scope_fixture.py",
+            "source_location": "L10"
+          },
+          {
+            "id": "python_scope_fixture_rationale_4",
+            "label": "# NOTE: Validates user identity per ADR-001",
+            "_origin": "ast",
+            "community": 0,
+            "community_name": "scope_fixture.py",
+            "file_type": "rationale",
+            "norm_label": "# note: validates user identity per adr-001",
+            "source_file": "python/scope_fixture.py",
+            "source_location": "L4"
+          },
+          {
+            "id": "ts_js_scope_fixture",
+            "label": "scope_fixture.ts",
+            "_origin": "ast",
+            "community": 1,
+            "community_name": "scope_fixture.ts",
+            "file_type": "code",
+            "norm_label": "scope_fixture.ts",
+            "source_file": "ts_js/scope_fixture.ts",
+            "source_location": "L1"
+          },
+          {
+            "id": "ts_js_scope_fixture_rationale_1",
+            "label": "WHY: Test fixture for TS scoped symbols, arrow callbacks, and export aliases\u2026",
+            "_origin": "ast",
+            "community": 1,
+            "community_name": "scope_fixture.ts",
+            "file_type": "rationale",
+            "norm_label": "why: test fixture for ts scoped symbols, arrow callbacks, and export aliases...",
+            "source_file": "ts_js/scope_fixture.ts",
+            "source_location": "L1"
+          },
+          {
+            "id": "ts_js_scope_fixture_rationale_4",
+            "label": "NOTE: Authenticate user",
+            "_origin": "ast",
+            "community": 1,
+            "community_name": "scope_fixture.ts",
+            "file_type": "rationale",
+            "norm_label": "note: authenticate user",
+            "source_file": "ts_js/scope_fixture.ts",
+            "source_location": "L4"
+          },
+          {
+            "id": "go_order",
+            "label": "Order",
+            "_origin": "ast",
+            "community": 2,
+            "community_name": "scope_fixture.go",
+            "file_type": "code",
+            "norm_label": "order",
+            "source_file": "go/scope_fixture.go",
+            "source_location": "L9"
+          },
+          {
+            "id": "go_order_getstatus",
+            "label": ".GetStatus()",
+            "_origin": "ast",
+            "community": 2,
+            "community_name": "scope_fixture.go",
+            "file_type": "code",
+            "norm_label": ".getstatus()",
+            "source_file": "go/scope_fixture.go",
+            "source_location": "L19"
+          },
+          {
+            "id": "go_scope_fixture",
+            "label": "scope_fixture.go",
+            "_origin": "ast",
+            "community": 2,
+            "community_name": "scope_fixture.go",
+            "file_type": "code",
+            "norm_label": "scope_fixture.go",
+            "source_file": "go/scope_fixture.go",
+            "source_location": "L1"
+          },
+          {
+            "id": "go_scope_fixture_getstatus",
+            "label": "GetStatus()",
+            "_origin": "ast",
+            "community": 2,
+            "community_name": "scope_fixture.go",
+            "file_type": "code",
+            "norm_label": "getstatus()",
+            "source_file": "go/scope_fixture.go",
+            "source_location": "L24"
+          },
+          {
+            "id": "go_user",
+            "label": "User",
+            "_origin": "ast",
+            "community": 2,
+            "community_name": "scope_fixture.go",
+            "file_type": "code",
+            "norm_label": "user",
+            "source_file": "go/scope_fixture.go",
+            "source_location": "L5"
+          },
+          {
+            "id": "go_user_getstatus",
+            "label": ".GetStatus()",
+            "_origin": "ast",
+            "community": 2,
+            "community_name": "scope_fixture.go",
+            "file_type": "code",
+            "norm_label": ".getstatus()",
+            "source_file": "go/scope_fixture.go",
+            "source_location": "L14"
+          },
+          {
+            "id": "csharp_scopefixture",
+            "label": "ScopeFixture.cs",
+            "_origin": "ast",
+            "community": 3,
+            "community_name": "ScopeFixture.cs",
+            "file_type": "code",
+            "norm_label": "scopefixture.cs",
+            "source_file": "csharp/ScopeFixture.cs",
+            "source_location": "L1"
+          },
+          {
+            "id": "java_scopefixture",
+            "label": "ScopeFixture.java",
+            "_origin": "ast",
+            "community": 4,
+            "community_name": "ScopeFixture.java",
+            "file_type": "code",
+            "norm_label": "scopefixture.java",
+            "source_file": "java/ScopeFixture.java",
+            "source_location": "L1"
+          },
+          {
+            "id": "cpp_scope_fixture",
+            "label": "scope_fixture.cpp",
+            "_origin": "ast",
+            "community": 5,
+            "community_name": "scope_fixture.cpp",
+            "file_type": "code",
+            "norm_label": "scope_fixture.cpp",
+            "source_file": "cpp/scope_fixture.cpp",
+            "source_location": "L1"
+          },
+          {
+            "id": "rust_scope_fixture",
+            "label": "scope_fixture.rs",
+            "_origin": "ast",
+            "community": 6,
+            "community_name": "Account",
+            "file_type": "code",
+            "norm_label": "scope_fixture.rs",
+            "source_file": "rust/scope_fixture.rs",
+            "source_location": "L1"
+          },
+          {
+            "id": "rust_scope_fixture_account_balance",
+            "label": ".balance()",
+            "_origin": "ast",
+            "community": 6,
+            "community_name": "Account",
+            "file_type": "code",
+            "norm_label": ".balance()",
+            "source_file": "rust/scope_fixture.rs",
+            "source_location": "L5"
+          },
+          {
+            "id": "rust_scope_fixture_open_account",
+            "label": "open_account()",
+            "_origin": "ast",
+            "community": 6,
+            "community_name": "Account",
+            "file_type": "code",
+            "norm_label": "open_account()",
+            "source_file": "rust/scope_fixture.rs",
+            "source_location": "L8"
+          },
+          {
+            "id": "shell_scope_fixture",
+            "label": "scope_fixture.sh",
+            "_origin": "ast",
+            "community": 7,
+            "community_name": "scope_fixture.sh",
+            "file_type": "code",
+            "metadata": {
+              "language": "bash",
+              "kind": "file"
+            },
+            "norm_label": "scope_fixture.sh",
+            "source_file": "shell/scope_fixture.sh",
+            "source_location": "L1"
+          },
+          {
+            "id": "shell_scope_fixture_build_image",
+            "label": "build_image()",
+            "_origin": "ast",
+            "community": 7,
+            "community_name": "scope_fixture.sh",
+            "file_type": "code",
+            "metadata": {
+              "language": "bash",
+              "kind": "bash_function"
+            },
+            "norm_label": "build_image()",
+            "source_file": "shell/scope_fixture.sh",
+            "source_location": "L7"
+          },
+          {
+            "id": "shell_scope_fixture_deploy",
+            "label": "deploy()",
+            "_origin": "ast",
+            "community": 7,
+            "community_name": "scope_fixture.sh",
+            "file_type": "code",
+            "metadata": {
+              "language": "bash",
+              "kind": "bash_function"
+            },
+            "norm_label": "deploy()",
+            "source_file": "shell/scope_fixture.sh",
+            "source_location": "L3"
+          },
+          {
+            "id": "shell_scope_fixture_sh__entry",
+            "label": "scope_fixture.sh script",
+            "_origin": "ast",
+            "community": 7,
+            "community_name": "scope_fixture.sh",
+            "file_type": "code",
+            "metadata": {
+              "language": "bash",
+              "kind": "bash_entrypoint"
+            },
+            "norm_label": "scope_fixture.sh script",
+            "source_file": "shell/scope_fixture.sh",
+            "source_location": "L1"
+          },
+          {
+            "id": "sql_scope_fixture",
+            "label": "scope_fixture.sql",
+            "_origin": "ast",
+            "community": 8,
+            "community_name": "scope_fixture.sql",
+            "file_type": "code",
+            "norm_label": "scope_fixture.sql",
+            "source_file": "sql/scope_fixture.sql",
+            "source_location": null
+          },
+          {
+            "id": "sql_scope_fixture_active_users",
+            "label": "active_users",
+            "_origin": "ast",
+            "community": 8,
+            "community_name": "scope_fixture.sql",
+            "file_type": "code",
+            "norm_label": "active_users",
+            "source_file": "sql/scope_fixture.sql",
+            "source_location": "L4"
+          },
+          {
+            "id": "sql_scope_fixture_orders",
+            "label": "orders",
+            "_origin": "ast",
+            "community": 8,
+            "community_name": "scope_fixture.sql",
+            "file_type": "code",
+            "norm_label": "orders",
+            "source_file": "sql/scope_fixture.sql",
+            "source_location": "L3"
+          },
+          {
+            "id": "sql_scope_fixture_users",
+            "label": "users",
+            "_origin": "ast",
+            "community": 8,
+            "community_name": "scope_fixture.sql",
+            "file_type": "code",
+            "norm_label": "users",
+            "source_file": "sql/scope_fixture.sql",
+            "source_location": "L2"
+          }
+        ],
+        "links": [
+          {
+            "source": "shell_scope_fixture_deploy",
+            "target": "shell_scope_fixture_build_image",
+            "relation": "calls",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "context": "call",
+            "source_file": "shell/scope_fixture.sh",
+            "source_location": "L5",
+            "weight": 1.0
+          },
+          {
+            "source": "shell_scope_fixture_sh__entry",
+            "target": "shell_scope_fixture_deploy",
+            "relation": "calls",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "context": "call",
+            "source_file": "shell/scope_fixture.sh",
+            "source_location": "L10",
+            "weight": 1.0
+          },
+          {
+            "source": "rust_scope_fixture_open_account",
+            "target": "rust_scope_fixture_account",
+            "relation": "references",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "context": "return_type",
+            "source_file": "rust/scope_fixture.rs",
+            "source_location": "L8",
+            "weight": 1.0
+          },
+          {
+            "source": "cpp_scope_fixture",
+            "target": "cpp_scope_fixture_widget",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "cpp/scope_fixture.cpp",
+            "source_location": "L2",
+            "weight": 1.0
+          },
+          {
+            "source": "cpp_scope_fixture",
+            "target": "cpp_scope_fixture_compute",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "cpp/scope_fixture.cpp",
+            "source_location": "L7",
+            "weight": 1.0
+          },
+          {
+            "source": "csharp_scopefixture",
+            "target": "csharp_scopefixture_invoice",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "csharp/ScopeFixture.cs",
+            "source_location": "L2",
+            "weight": 1.0
+          },
+          {
+            "source": "csharp_scopefixture",
+            "target": "csharp_scopefixture_receipt",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "csharp/ScopeFixture.cs",
+            "source_location": "L7",
+            "weight": 1.0
+          },
+          {
+            "source": "go_scope_fixture",
+            "target": "go_scope_fixture_getstatus",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "go/scope_fixture.go",
+            "source_location": "L24",
+            "weight": 1.0
+          },
+          {
+            "source": "go_scope_fixture",
+            "target": "go_user",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "go/scope_fixture.go",
+            "source_location": "L5",
+            "weight": 1.0
+          },
+          {
+            "source": "go_scope_fixture",
+            "target": "go_order",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "go/scope_fixture.go",
+            "source_location": "L9",
+            "weight": 1.0
+          },
+          {
+            "source": "java_scopefixture",
+            "target": "java_scopefixture_orderservice",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "java/ScopeFixture.java",
+            "source_location": "L2",
+            "weight": 1.0
+          },
+          {
+            "source": "java_scopefixture",
+            "target": "java_scopefixture_paymentservice",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "java/ScopeFixture.java",
+            "source_location": "L6",
+            "weight": 1.0
+          },
+          {
+            "source": "python_scope_fixture",
+            "target": "python_scope_fixture_validate",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "python/scope_fixture.py",
+            "source_location": "L15",
+            "weight": 1.0
+          },
+          {
+            "source": "python_scope_fixture",
+            "target": "python_scope_fixture_userservice",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "python/scope_fixture.py",
+            "source_location": "L3",
+            "weight": 1.0
+          },
+          {
+            "source": "python_scope_fixture",
+            "target": "python_scope_fixture_orderservice",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "python/scope_fixture.py",
+            "source_location": "L9",
+            "weight": 1.0
+          },
+          {
+            "source": "rust_scope_fixture",
+            "target": "rust_scope_fixture_account",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "rust/scope_fixture.rs",
+            "source_location": "L2",
+            "weight": 1.0
+          },
+          {
+            "source": "rust_scope_fixture",
+            "target": "rust_scope_fixture_open_account",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "rust/scope_fixture.rs",
+            "source_location": "L8",
+            "weight": 1.0
+          },
+          {
+            "source": "shell_scope_fixture",
+            "target": "shell_scope_fixture_sh__entry",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "shell/scope_fixture.sh",
+            "source_location": "L1",
+            "weight": 1.0
+          },
+          {
+            "source": "sql_scope_fixture",
+            "target": "sql_scope_fixture_users",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "sql/scope_fixture.sql",
+            "source_location": "L2",
+            "weight": 1.0
+          },
+          {
+            "source": "sql_scope_fixture",
+            "target": "sql_scope_fixture_orders",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "sql/scope_fixture.sql",
+            "source_location": "L3",
+            "weight": 1.0
+          },
+          {
+            "source": "sql_scope_fixture",
+            "target": "sql_scope_fixture_active_users",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "sql/scope_fixture.sql",
+            "source_location": "L4",
+            "weight": 1.0
+          },
+          {
+            "source": "ts_js_scope_fixture",
+            "target": "ts_js_scope_fixture_paymentgateway",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "ts_js/scope_fixture.ts",
+            "source_location": "L10",
+            "weight": 1.0
+          },
+          {
+            "source": "ts_js_scope_fixture",
+            "target": "ts_js_scope_fixture_processbatch",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "ts_js/scope_fixture.ts",
+            "source_location": "L18",
+            "weight": 1.0
+          },
+          {
+            "source": "ts_js_scope_fixture",
+            "target": "ts_js_scope_fixture_authservice",
+            "relation": "contains",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "ts_js/scope_fixture.ts",
+            "source_location": "L3",
+            "weight": 1.0
+          },
+          {
+            "source": "shell_scope_fixture",
+            "target": "shell_scope_fixture_deploy",
+            "relation": "defines",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "shell/scope_fixture.sh",
+            "source_location": "L3",
+            "weight": 1.0
+          },
+          {
+            "source": "shell_scope_fixture",
+            "target": "shell_scope_fixture_build_image",
+            "relation": "defines",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "shell/scope_fixture.sh",
+            "source_location": "L7",
+            "weight": 1.0
+          },
+          {
+            "source": "cpp_scope_fixture_widget",
+            "target": "cpp_scope_fixture_widget_size",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "cpp/scope_fixture.cpp",
+            "source_location": "L4",
+            "weight": 1.0
+          },
+          {
+            "source": "csharp_scopefixture_invoice",
+            "target": "csharp_scopefixture_invoice_total",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "csharp/ScopeFixture.cs",
+            "source_location": "L4",
+            "weight": 1.0
+          },
+          {
+            "source": "csharp_scopefixture_receipt",
+            "target": "csharp_scopefixture_receipt_total",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "csharp/ScopeFixture.cs",
+            "source_location": "L9",
+            "weight": 1.0
+          },
+          {
+            "source": "go_order",
+            "target": "go_order_getstatus",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "go/scope_fixture.go",
+            "source_location": "L19",
+            "weight": 1.0
+          },
+          {
+            "source": "go_user",
+            "target": "go_user_getstatus",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "go/scope_fixture.go",
+            "source_location": "L14",
+            "weight": 1.0
+          },
+          {
+            "source": "java_scopefixture_orderservice",
+            "target": "java_scopefixture_orderservice_validate",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "java/ScopeFixture.java",
+            "source_location": "L3",
+            "weight": 1.0
+          },
+          {
+            "source": "java_scopefixture_paymentservice",
+            "target": "java_scopefixture_paymentservice_validate",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "java/ScopeFixture.java",
+            "source_location": "L7",
+            "weight": 1.0
+          },
+          {
+            "source": "python_scope_fixture_orderservice",
+            "target": "python_scope_fixture_orderservice_validate",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "python/scope_fixture.py",
+            "source_location": "L11",
+            "weight": 1.0
+          },
+          {
+            "source": "python_scope_fixture_userservice",
+            "target": "python_scope_fixture_userservice_validate",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "python/scope_fixture.py",
+            "source_location": "L5",
+            "weight": 1.0
+          },
+          {
+            "source": "rust_scope_fixture_account",
+            "target": "rust_scope_fixture_account_balance",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "rust/scope_fixture.rs",
+            "source_location": "L5",
+            "weight": 1.0
+          },
+          {
+            "source": "ts_js_scope_fixture_authservice",
+            "target": "ts_js_scope_fixture_authservice_authenticate",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "ts_js/scope_fixture.ts",
+            "source_location": "L5",
+            "weight": 1.0
+          },
+          {
+            "source": "ts_js_scope_fixture_paymentgateway",
+            "target": "ts_js_scope_fixture_paymentgateway_authenticate",
+            "relation": "method",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "ts_js/scope_fixture.ts",
+            "source_location": "L12",
+            "weight": 1.0
+          },
+          {
+            "source": "python_scope_fixture_rationale_1",
+            "target": "python_scope_fixture",
+            "relation": "rationale_for",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "python/scope_fixture.py",
+            "source_location": "L1",
+            "weight": 1.0
+          },
+          {
+            "source": "python_scope_fixture_rationale_10",
+            "target": "python_scope_fixture",
+            "relation": "rationale_for",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "python/scope_fixture.py",
+            "source_location": "L10",
+            "weight": 1.0
+          },
+          {
+            "source": "python_scope_fixture_rationale_4",
+            "target": "python_scope_fixture",
+            "relation": "rationale_for",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "python/scope_fixture.py",
+            "source_location": "L4",
+            "weight": 1.0
+          },
+          {
+            "source": "ts_js_scope_fixture_rationale_1",
+            "target": "ts_js_scope_fixture",
+            "relation": "rationale_for",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "ts_js/scope_fixture.ts",
+            "source_location": "L1",
+            "weight": 1.0
+          },
+          {
+            "source": "ts_js_scope_fixture_rationale_4",
+            "target": "ts_js_scope_fixture",
+            "relation": "rationale_for",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "ts_js/scope_fixture.ts",
+            "source_location": "L4",
+            "weight": 1.0
+          },
+          {
+            "source": "sql_scope_fixture_active_users",
+            "target": "sql_scope_fixture_users",
+            "relation": "reads_from",
+            "_origin": "ast",
+            "confidence": "EXTRACTED",
+            "confidence_score": 1.0,
+            "source_file": "sql/scope_fixture.sql",
+            "source_location": "L4",
+            "weight": 1.0
+          }
+        ],
+        "hyperedges": []
+      }
+    }
+  },
+  "latency": {
+    "corpus": "held_out",
+    "repeats": 5,
+    "model_tokens": 0,
+    "cost_usd": 0,
+    "agtoosa": {
+      "cold_index": {
+        "samples": [
+          {
+            "ms": 77.905,
+            "max_rss_bytes": 38666240,
+            "stdout_chars": 624
+          },
+          {
+            "ms": 83.451,
+            "max_rss_bytes": 38600704,
+            "stdout_chars": 624
+          },
+          {
+            "ms": 75.533,
+            "max_rss_bytes": 38617088,
+            "stdout_chars": 624
+          },
+          {
+            "ms": 75.088,
+            "max_rss_bytes": 38469632,
+            "stdout_chars": 624
+          },
+          {
+            "ms": 78.333,
+            "max_rss_bytes": 38567936,
+            "stdout_chars": 624
+          }
+        ],
+        "median_ms": 77.905,
+        "max_rss_bytes": 38666240
+      },
+      "warm_index": {
+        "samples": [
+          {
+            "ms": 65.531,
+            "max_rss_bytes": 31555584,
+            "stdout_chars": 624
+          },
+          {
+            "ms": 69.062,
+            "max_rss_bytes": 31571968,
+            "stdout_chars": 624
+          },
+          {
+            "ms": 67.532,
+            "max_rss_bytes": 31506432,
+            "stdout_chars": 624
+          },
+          {
+            "ms": 66.812,
+            "max_rss_bytes": 31539200,
+            "stdout_chars": 624
+          },
+          {
+            "ms": 68.067,
+            "max_rss_bytes": 31457280,
+            "stdout_chars": 624
+          }
+        ],
+        "median_ms": 67.532,
+        "max_rss_bytes": 31571968
+      },
+      "update_index": {
+        "samples": [
+          {
+            "ms": 68.973,
+            "max_rss_bytes": 31997952,
+            "stdout_chars": 624
+          },
+          {
+            "ms": 68.117,
+            "max_rss_bytes": 32030720,
+            "stdout_chars": 624
+          },
+          {
+            "ms": 68.164,
+            "max_rss_bytes": 31768576,
+            "stdout_chars": 624
+          },
+          {
+            "ms": 67.89,
+            "max_rss_bytes": 31965184,
+            "stdout_chars": 624
+          },
+          {
+            "ms": 69.693,
+            "max_rss_bytes": 32079872,
+            "stdout_chars": 624
+          }
+        ],
+        "median_ms": 68.164,
+        "max_rss_bytes": 32079872
+      },
+      "query": {
+        "samples": [
+          {
+            "ms": 45.448,
+            "max_rss_bytes": 26722304,
+            "stdout_chars": 102
+          },
+          {
+            "ms": 46.267,
+            "max_rss_bytes": 26574848,
+            "stdout_chars": 102
+          },
+          {
+            "ms": 45.878,
+            "max_rss_bytes": 26574848,
+            "stdout_chars": 102
+          },
+          {
+            "ms": 46.184,
+            "max_rss_bytes": 26624000,
+            "stdout_chars": 102
+          },
+          {
+            "ms": 46.675,
+            "max_rss_bytes": 26755072,
+            "stdout_chars": 102
+          }
+        ],
+        "median_ms": 46.184,
+        "max_rss_bytes": 26755072
+      },
+      "query_output_tokens_estimate": 25
+    },
+    "reference": {
+      "cold_index": {
+        "samples": [
+          {
+            "ms": 194.985,
+            "max_rss_bytes": 55853056,
+            "stdout_chars": 483
+          },
+          {
+            "ms": 192.024,
+            "max_rss_bytes": 55934976,
+            "stdout_chars": 483
+          },
+          {
+            "ms": 213.148,
+            "max_rss_bytes": 55902208,
+            "stdout_chars": 483
+          },
+          {
+            "ms": 192.393,
+            "max_rss_bytes": 55918592,
+            "stdout_chars": 483
+          },
+          {
+            "ms": 191.246,
+            "max_rss_bytes": 55967744,
+            "stdout_chars": 483
+          }
+        ],
+        "median_ms": 192.393,
+        "max_rss_bytes": 55967744
+      },
+      "warm_index": {
+        "samples": [
+          {
+            "ms": 172.872,
+            "max_rss_bytes": 49922048,
+            "stdout_chars": 421
+          },
+          {
+            "ms": 180.857,
+            "max_rss_bytes": 49856512,
+            "stdout_chars": 421
+          },
+          {
+            "ms": 171.898,
+            "max_rss_bytes": 49709056,
+            "stdout_chars": 421
+          },
+          {
+            "ms": 168.177,
+            "max_rss_bytes": 49872896,
+            "stdout_chars": 421
+          },
+          {
+            "ms": 173.696,
+            "max_rss_bytes": 49856512,
+            "stdout_chars": 421
+          }
+        ],
+        "median_ms": 172.872,
+        "max_rss_bytes": 49922048
+      },
+      "update_index": {
+        "samples": [
+          {
+            "ms": 235.093,
+            "max_rss_bytes": 50364416,
+            "stdout_chars": 543
+          },
+          {
+            "ms": 198.807,
+            "max_rss_bytes": 50315264,
+            "stdout_chars": 543
+          },
+          {
+            "ms": 194.231,
+            "max_rss_bytes": 50298880,
+            "stdout_chars": 543
+          },
+          {
+            "ms": 195.923,
+            "max_rss_bytes": 50216960,
+            "stdout_chars": 543
+          },
+          {
+            "ms": 191.841,
+            "max_rss_bytes": 50331648,
+            "stdout_chars": 543
+          }
+        ],
+        "median_ms": 195.923,
+        "max_rss_bytes": 50364416
+      },
+      "query": {
+        "samples": [
+          {
+            "ms": 132.654,
+            "max_rss_bytes": 46022656,
+            "stdout_chars": 1743
+          },
+          {
+            "ms": 109.551,
+            "max_rss_bytes": 45957120,
+            "stdout_chars": 1743
+          },
+          {
+            "ms": 110.842,
+            "max_rss_bytes": 46104576,
+            "stdout_chars": 1743
+          },
+          {
+            "ms": 102.47,
+            "max_rss_bytes": 46039040,
+            "stdout_chars": 1743
+          },
+          {
+            "ms": 99.545,
+            "max_rss_bytes": 45924352,
+            "stdout_chars": 1743
+          }
+        ],
+        "median_ms": 109.551,
+        "max_rss_bytes": 46104576
+      },
+      "query_output_tokens_estimate": 435
+    }
+  }
+}

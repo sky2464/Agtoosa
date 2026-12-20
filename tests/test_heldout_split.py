@@ -68,6 +68,9 @@ def test_only_complete_pinned_runs_count_as_evidence():
     assert cl.build_ledger([], None, runs=[_run(corpus_split="other")])["comparison"]["state"] == "pending"
 
 
-def test_repository_has_no_recorded_run_yet():
+def test_repository_recorded_runs_are_all_valid_evidence():
+    from agtoosa.workflow import capability_ledger as cl
     data = json.loads((ROOT / "docs" / "evidence" / "paired-runs.json").read_text())
-    assert data["runs"] == []  # replace with real records; the ledger validates them
+    valid, rejected = cl.split_runs(data["runs"])
+    assert valid and not rejected
+    assert {r["corpus_split"] for r in valid} == {"development", "held_out"}

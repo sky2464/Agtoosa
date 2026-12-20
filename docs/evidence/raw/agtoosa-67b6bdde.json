@@ -1,0 +1,92 @@
+{
+  "cohort": {
+    "agtoosa": "67b6bdde78fc0b023e9e38a3b32dce473015696a",
+    "reference": "1cd9a36c0c57a661d2d2234bc3207e887e1ba104"
+  },
+  "result": {
+    "repeats": 5,
+    "phases": {
+      "cold_index": {
+        "samples": [
+          {
+            "ms": 22.414,
+            "peak_bytes": 137438
+          },
+          {
+            "ms": 24.266,
+            "peak_bytes": 128866
+          },
+          {
+            "ms": 22.603,
+            "peak_bytes": 135889
+          },
+          {
+            "ms": 24.337,
+            "peak_bytes": 121576
+          },
+          {
+            "ms": 22.922,
+            "peak_bytes": 133786
+          }
+        ],
+        "median_ms": 22.922,
+        "max_ms": 24.337,
+        "peak_bytes": 137438
+      },
+      "warm_index": {
+        "samples": [
+          {
+            "ms": 9.995,
+            "peak_bytes": 44449
+          },
+          {
+            "ms": 9.968,
+            "peak_bytes": 44497
+          },
+          {
+            "ms": 10.005,
+            "peak_bytes": 44409
+          },
+          {
+            "ms": 9.679,
+            "peak_bytes": 44305
+          },
+          {
+            "ms": 9.506,
+            "peak_bytes": 44217
+          }
+        ],
+        "median_ms": 9.968,
+        "max_ms": 10.005,
+        "peak_bytes": 44497
+      },
+      "query_fts": {
+        "samples": [
+          {
+            "ms": 0.469,
+            "peak_bytes": 3308
+          },
+          {
+            "ms": 0.407,
+            "peak_bytes": 3308
+          },
+          {
+            "ms": 0.43,
+            "peak_bytes": 3308
+          },
+          {
+            "ms": 0.41,
+            "peak_bytes": 3308
+          },
+          {
+            "ms": 0.407,
+            "peak_bytes": 3308
+          }
+        ],
+        "median_ms": 0.41,
+        "max_ms": 0.469,
+        "peak_bytes": 3308
+      }
+    }
+  }
+}

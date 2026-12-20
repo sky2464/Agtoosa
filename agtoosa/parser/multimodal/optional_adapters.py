@@ -109,7 +109,13 @@ def read_image(path: Path, shown: str, make_result: Callable, make_section: Call
 def read_audio(path: Path, shown: str, make_result: Callable, make_section: Callable):
     from faster_whisper import WhisperModel  # noqa: PLC0415
 
-    model = WhisperModel("tiny", device="cpu", compute_type="int8")
+    try:
+        # Never download weights implicitly: an install without a cached model must stay offline.
+        model = WhisperModel("tiny", device="cpu", compute_type="int8", local_files_only=True)
+    except Exception:  # noqa: BLE001 - the cache-miss error type belongs to huggingface_hub
+        return make_result(shown, path.suffix.lstrip("."), "unsupported", [],
+                           ["faster-whisper is installed but the 'tiny' model is not cached locally; "
+                            "download it once with faster_whisper.download_model('tiny')"])
     segments, _info = model.transcribe(str(path))
     sections = [make_section(f"audio:{shown}:{i}", f"{s.start:.1f}s-{s.end:.1f}s", s.text.strip(),
                              f"{shown}#t={s.start:.1f}-{s.end:.1f}")
