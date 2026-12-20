@@ -208,6 +208,8 @@ class PythonASTParser(BaseParser):
                             )
                         elif isinstance(child.func, ast.Attribute):
                             callee_name = child.func.attr
+                            receiver = ast.unparse(child.func.value) if hasattr(ast, "unparse") else ""
+                            call_meta = {"receiver": receiver} if receiver else {}
                             # If calling self.method() or cls.method() inside a class, emit direct AST edge
                             if isinstance(child.func.value, ast.Name) and child.func.value.id in ("self", "cls"):
                                 if self.current_parent_id and not self.current_parent_id.startswith("file:"):
@@ -226,7 +228,8 @@ class PythonASTParser(BaseParser):
                                     source_id=func_id,
                                     target_id=f"func_call:{callee_name}",
                                     edge_type=EdgeType.CALLS,
-                                    provenance="inferred"
+                                    provenance="inferred",
+                                    metadata=call_meta
                                 )
                             )
 
