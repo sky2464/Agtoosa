@@ -58,6 +58,9 @@ def cmd_investigate(args: Any, root: Path) -> int:
             if h["id"] not in seen:
                 seen.add(h["id"])
                 hits.append(h)
+    for h in hits:
+        full = store.get_node(h["id"]) or {}
+        h["metadata"] = full.get("metadata") or {}
     neighbors = {h["id"]: store.get_neighbors(h["id"]) for h in hits[:8]} if inv.is_impact_question(question) else {}
     try:
         unexamined = json.loads(store.get_metadata("parse_failures") or "[]")
