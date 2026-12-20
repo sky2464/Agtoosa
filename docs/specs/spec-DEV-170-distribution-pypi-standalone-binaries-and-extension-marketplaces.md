@@ -1,7 +1,7 @@
 # DEV-170: Distribution — PyPI, standalone binaries and extension marketplaces
 
 > **Cycle:** DEV-170
-> **Status:** Build-ready  
+> **Status:** Planned (not built yet; spec approvals are local signed records that CI cannot verify)  
 > **Type:** story
 
 ---

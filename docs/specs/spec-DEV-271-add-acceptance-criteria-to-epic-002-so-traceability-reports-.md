@@ -1,7 +1,7 @@
 # DEV-271: Add acceptance criteria to EPIC-002 so traceability reports full proof
 
 > **Cycle:** DEV-271  
-> **Status:** Build-ready  
+> **Status:** Planned (not built yet; spec approvals are local signed records that CI cannot verify)  
 > **Type:** story
 
 ---
