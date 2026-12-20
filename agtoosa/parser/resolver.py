@@ -261,8 +261,12 @@ def _module_matches_path(path: str, module_key: str) -> bool:
     )
 
 
-def _import_module_key(full_import_name: str, raw_meta: Any) -> str:
-    """Module scope for an import node: explicit metadata module, else dotted prefix."""
+def _import_module_key(
+    full_import_name: str,
+    raw_meta: Any,
+    production_module_keys: Optional[Set[str]] = None,
+) -> str:
+    """Module scope for an import node: explicit metadata module, else the dotted module path."""
     try:
         meta = json.loads(raw_meta) if raw_meta else {}
     except (TypeError, ValueError):
@@ -270,10 +274,21 @@ def _import_module_key(full_import_name: str, raw_meta: Any) -> str:
     if isinstance(meta, dict):
         module = meta.get("module")
         if module:
-            return str(module).strip(".").replace(".", "/").strip("/")
+            base = str(module).strip(".").replace(".", "/").strip("/")
+            name = meta.get("name")
+            if name:
+                combined = f"{base}/{name}".strip("/")
+                if production_module_keys and combined in production_module_keys:
+                    return combined
+            return base
+        if meta.get("name"):
+            cleaned = str(full_import_name or "").strip()
+            if cleaned and "." in cleaned and "/" not in cleaned:
+                return cleaned.rsplit(".", 1)[0].replace(".", "/").strip("/")
+            return ""
     cleaned = str(full_import_name or "").strip()
     if cleaned and "." in cleaned and "/" not in cleaned:
-        return cleaned.rsplit(".", 1)[0].replace(".", "/").strip("/")
+        return cleaned.replace(".", "/").strip("/")
     return ""
 
 
@@ -389,6 +404,46 @@ class SymbolResolver:
                             known.add(cand.node_id)
         return imported_classes, receiver_classes
 
+    def _collect_test_module_scopes(
+        self,
+        import_rows: List[Tuple[Any, ...]],
+        production_module_keys: Set[str],
+    ) -> Dict[str, Dict[str, str]]:
+        """Map test-file local module aliases to production module path keys."""
+        aliases: Dict[str, Dict[str, str]] = defaultdict(dict)
+        for _imp_id, full_import_name, imp_path, raw_meta in import_rows:
+            if not _is_test_file(imp_path):
+                continue
+            try:
+                meta = json.loads(raw_meta) if raw_meta else {}
+            except (TypeError, ValueError):
+                meta = {}
+            if not isinstance(meta, dict):
+                meta = {}
+            module = meta.get("module")
+            name = meta.get("name")
+            asname = meta.get("asname")
+            if module and name:
+                base_key = str(module).strip(".").replace(".", "/").strip("/")
+                module_key = f"{base_key}/{name}".strip("/") if base_key else str(name)
+                if module_key not in production_module_keys:
+                    suffix = [k for k in production_module_keys if k.endswith(f"/{module_key}")]
+                    module_key = suffix[0] if len(suffix) == 1 else ""
+                if not module_key:
+                    continue
+                aliases[imp_path][str(asname or name)] = module_key
+            elif not module and not name:
+                raw = str(full_import_name or "").strip().strip(".")
+                if not raw or "/" in raw:
+                    continue
+                key = raw.replace(".", "/").strip("/")
+                if key not in production_module_keys:
+                    continue
+                if asname:
+                    aliases[imp_path][str(asname)] = key
+                aliases[imp_path][raw] = key
+        return aliases
+
     def resolve_all_symbols(self, conn=None) -> Dict[str, int]:
         """Execute scoped cross-file symbol resolution against the SQLite graph store.
 
@@ -421,6 +476,12 @@ class SymbolResolver:
                 if path:
                     mod_key = path.replace("\\", "/").rsplit(".", 1)[0]
                     scoped_candidates[(mod_key, name)] = cand
+
+            production_module_keys: Set[str] = {
+                _module_key_from_path(cand.path)
+                for cand in list(class_candidates.values()) + list(function_candidates.values())
+                if cand.path and not _is_test_file(cand.path)
+            }
 
             # 2. Build import map per file: file_path -> {imported_name: target_module_or_name}
             import_rows = conn.execute(
@@ -460,7 +521,7 @@ class SymbolResolver:
 
                 # DEV-270 Task 1.3: prefer candidates in the imported module over global
                 # short-name matches before deciding whether the import is ambiguous.
-                module_key = _import_module_key(full_import_name, imp_meta)
+                module_key = _import_module_key(full_import_name, imp_meta, production_module_keys)
                 if module_key and len(cands) > 1:
                     module_scoped = [
                         c for c in cands if _module_matches_path(c.path, module_key)
@@ -497,6 +558,9 @@ class SymbolResolver:
             test_class_imports, test_receiver_classes = self._collect_test_class_scopes(
                 import_rows, production_classes_by_name
             )
+            test_module_aliases = self._collect_test_module_scopes(
+                import_rows, production_module_keys
+            )
 
             if resolution_edges:
                 conn.executemany(
@@ -526,6 +590,7 @@ class SymbolResolver:
                     or "_test.py" in caller_path
                     or src_id.startswith(("func:tests/", "class:tests/"))
                 )
+                receiver = str(meta.get("receiver") or "")
 
                 resolved_cand = None
                 if caller_path in file_imports and callee_name in file_imports[caller_path]:
@@ -554,13 +619,47 @@ class SymbolResolver:
                         stats["ambiguous"] += 1
                         continue
 
+                # Receiver-qualified test call through an imported module alias (e.g. ``sa.create``).
+                if not resolved_cand and is_test_caller and receiver:
+                    module_key = test_module_aliases.get(caller_path, {}).get(receiver)
+                    if module_key:
+                        module_cands = [
+                            cand for cand in candidates_by_name.get(callee_name, [])
+                            if not _is_test_file(cand.path)
+                            and _module_key_from_path(cand.path) == module_key
+                        ]
+                        if len(module_cands) == 1:
+                            resolved_cand = module_cands[0]
+                        elif len(module_cands) > 1:
+                            meta["resolution_status"] = "ambiguous"
+                            meta["candidates"] = [c.node_id for c in module_cands]
+                            conn.execute(
+                                "UPDATE edges SET provenance = 'ambiguous', metadata_json = ? WHERE rowid = ?;",
+                                (json.dumps(meta), rowid)
+                            )
+                            stats["ambiguous"] += 1
+                            continue
+                        else:
+                            meta["resolution_status"] = "unresolved"
+                            conn.execute(
+                                "UPDATE edges SET provenance = 'unresolved', metadata_json = ? WHERE rowid = ?;",
+                                (json.dumps(meta), rowid)
+                            )
+                            stats["unresolved"] += 1
+                            continue
+
                 # Scoped test call resolution (DEV-270 Task 1.2): only resolve a method call when
                 # the test's imported classes / assigned receivers yield exactly one method candidate.
                 if not resolved_cand and is_test_caller:
                     scoped_class_cands: List[ResolutionCandidate] = []
                     seen_class_ids: Set[str] = set()
-                    for class_list in list(test_class_imports.get(caller_path, {}).values()) + \
-                            list(test_receiver_classes.get(caller_path, {}).values()):
+                    receiver_class_cands = test_receiver_classes.get(caller_path, {}).get(receiver, []) if receiver else []
+                    if receiver_class_cands:
+                        class_lists = [receiver_class_cands]
+                    else:
+                        class_lists = list(test_class_imports.get(caller_path, {}).values()) + \
+                            list(test_receiver_classes.get(caller_path, {}).values())
+                    for class_list in class_lists:
                         for class_cand in class_list:
                             if class_cand.node_id not in seen_class_ids:
                                 seen_class_ids.add(class_cand.node_id)
