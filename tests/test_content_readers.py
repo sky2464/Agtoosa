@@ -72,3 +72,26 @@ def test_unsupported_error_and_limits_are_explicit_never_empty_success(tmp_path,
     empty = _zip(tmp_path / "empty.docx", {"word/document.xml": f'<w:document {W}><w:body/></w:document>'})
     r = orr.read_content(empty)
     assert r.diagnostics == ["no text content found"]
+
+
+def test_audio_without_a_cached_model_is_unsupported_and_never_downloads(tmp_path, monkeypatch):
+    import sys
+    import types
+
+    from agtoosa.parser.multimodal import optional_adapters
+    from agtoosa.parser.multimodal.office_reader import read_content
+
+    seen = {}
+
+    class UncachedModel:
+        def __init__(self, *args, **kwargs):
+            seen.update(kwargs)
+            raise OSError("model not found in local cache")
+
+    monkeypatch.setitem(sys.modules, "faster_whisper", types.SimpleNamespace(WhisperModel=UncachedModel))
+    monkeypatch.setattr(optional_adapters, "_importable", lambda m: True)
+    (tmp_path / "x.wav").write_bytes(b"x")
+    res = read_content(tmp_path / "x.wav")
+    assert seen["local_files_only"] is True
+    assert res.status == "unsupported" and not res.complete
+    assert "not cached" in res.diagnostics[0]

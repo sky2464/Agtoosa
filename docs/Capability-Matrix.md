@@ -110,4 +110,4 @@ Historical checked rows above describe implementation records; the table below i
 | Atomic publication of an index run | R-17: old symbol lost after injected parse failure | DEV-066 | Pending failure/retention/equivalence evidence |
 | Content-bearing documents and media | R-18: diagram/Markdown/URL routes; other formats unsupported | DEV-067 | Limited; pending content and page/region/time citations |
 | Cited answers and continuously current knowledge | Depends on validated snapshots and content | DEV-068 | Pending grounded-answer and shared-surface evidence |
-| the reference tool parity/superiority claims | R-19: no paired comparison performed in this review | DEV-069 | Pending pinned runs with identical inputs and budgets |
+| the reference tool parity/superiority claims | Node and edge runs recorded on 2026-12-20 (`evidence/paired-runs.json`); retrieval, answer and citation runs are not | DEV-069 | No overall parity or superiority claim until those runs exist |
