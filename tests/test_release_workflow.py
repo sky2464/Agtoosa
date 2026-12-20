@@ -96,6 +96,7 @@ def release_assets(version: str = "1.0.0") -> list[str]:
         f"agtoosa-v{version}-windows-x86_64.zip",
         f"agtoosa-{version}-py3-none-any.whl",
         f"agtoosa-{version}.tar.gz",
+        f"agtoosa-vscode-{version}.vsix",
     ]
 
 
@@ -141,13 +142,21 @@ def test_version_mismatch_fails_and_publishes_nothing(tmp_path):
     )
     # Publishing depends on the version gate, so a failed check cannot upload artifacts.
     assert "needs: [verify-version, build-pypi, build-binaries]" in job("publish-pypi")
-    assert "needs: [verify-version, publish-pypi]" in job("publish-release")
+    assert "needs: [verify-version, build-pypi, build-binaries, build-vsix]" in job("publish-release")
 
 
-def test_release_runs_after_pypi_and_builds_all_four_binaries():
-    assert "publish-pypi" in job("publish-release")
+def test_pypi_publishing_is_opt_in_via_repository_variable():
+    assert "vars.PUBLISH_PYPI == 'true'" in job("publish-pypi")
+
+
+def test_github_release_runs_without_pypi_and_attaches_all_four_binaries_and_vsix():
+    release = job("publish-release")
+    assert "publish-pypi" not in release
     for target in ("darwin-arm64", "darwin-x86_64", "linux-x86_64", "windows-x86_64"):
         assert target in job("build-binaries")
+    vsix = job("build-vsix")
+    assert "scripts/build_extension.py" in vsix and "dist/*.vsix" in vsix
+    assert "publish-release" not in job("build-vsix")
 
 
 def test_release_asset_list_and_checksums(tmp_path):

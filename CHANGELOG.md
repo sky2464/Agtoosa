@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.0.1 - 2026-12-19
+
+First GitHub-hosted release: wheel and sdist, macOS/Linux/Windows standalone binaries, VS Code/Cursor VSIX, checksums and a Homebrew formula attached to the GitHub Release. PyPI publishing is optional and off by default.
 
 - DEV-060: Zero-Friction Autopilot Governance (`docs/archive/specs/spec-DEV-060-zero-friction-autopilot-governance.md`)
 - DEV-262: Master-Plan truth and legacy design reference (`docs/archive/specs/spec-DEV-262-master-plan-truth-and-legacy-design-reference.md`)
