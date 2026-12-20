@@ -1,0 +1,16 @@
+{
+  "nodes": [
+    {"id": "f:login", "name": "login_handler", "type": "function", "path": "auth.py", "doc": "Authenticates user credentials and returns a session token."},
+    {"id": "f:verify", "name": "verify_auth_token", "type": "function", "path": "auth.py", "doc": "Validates the signature and expiration of a token."},
+    {"id": "f:render", "name": "render_canvas", "type": "function", "path": "ui.py", "doc": "Draws mesh triangles with the shader pipeline."},
+    {"id": "f:export", "name": "export_report", "type": "function", "path": "report.py", "doc": "Writes the quarterly report to a csv file."},
+    {"id": "f:retry", "name": "retry_backoff", "type": "function", "path": "net.py", "doc": "Retries a failed request with exponential delay."}
+  ],
+  "questions": [
+    {"question": "how are user credentials authenticated", "relevant": ["f:login"]},
+    {"question": "token signature expiration check", "relevant": ["f:verify"]},
+    {"question": "draw triangles with shader", "relevant": ["f:render"]},
+    {"question": "write report to csv", "relevant": ["f:export"]},
+    {"question": "exponential delay when request fails", "relevant": ["f:retry"]}
+  ]
+}

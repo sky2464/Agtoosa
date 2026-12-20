@@ -71,11 +71,11 @@ Preserve the CLI, MCP, Studio and extension surfaces. Keep the dependency-free c
 
 **Research:** R-18. **Dependencies:** DEV-064–066 foundation acceptance.
 
-- [x] Expand Markdown/text into content-bearing sections, stable repeated-heading identities, links, rationale and citation nodes; distinguish fetched bodies from URL metadata/error placeholders. *Sections, stable repeated-heading ids and line citations; fetched-body versus URL placeholder distinction not done.*
-- [x] Add manifests/configuration/schema content, then optional PDF/Office adapters with page/sheet/paragraph citations and explicit parsing limits. *Office part only: docx/xlsx/pptx via stdlib. PDF is reported unsupported.*
-- [ ] Add optional image/OCR/diagram and audio/video transcription adapters, preserving region/time citations and model/provider provenance.
-- [ ] Use the existing semantic gateway for enrichment. Cache by content hash, adapter/provider/model/prompt versions and configuration; invalidate stale enrichments independently of code.
-- [ ] Validate URL schemes, redirects, workspace paths, response sizes and processing limits. Missing tools/providers return unsupported diagnostics; partial/failed ingestion cannot count as complete.
+- [x] Expand Markdown/text into content-bearing sections, stable repeated-heading identities, links, rationale and citation nodes; distinguish fetched bodies from URL metadata/error placeholders. *Sections, stable repeated-heading ids and line citations; fetched bodies, URL metadata and error placeholders are distinct (`content_status`), DEV-274.*
+- [x] Add manifests/configuration/schema content, then optional PDF/Office adapters with page/sheet/paragraph citations and explicit parsing limits. *docx/xlsx/pptx via stdlib; PDF through the optional pypdf adapter with page citations and stated limits (DEV-274).*
+- [x] Add optional image/OCR/diagram and audio/video transcription adapters, preserving region/time citations and model/provider provenance. *Adapters record provenance and region/time citations; verified only with fakes, not real tesseract/Whisper runs. Video is unsupported.*
+- [x] Use the existing semantic gateway for enrichment. Cache by content hash, adapter/provider/model/prompt versions and configuration; invalidate stale enrichments independently of code.
+- [x] Validate URL schemes, redirects, workspace paths, response sizes and processing limits. Missing tools/providers return unsupported diagnostics; partial/failed ingestion cannot count as complete.
 
 **Touchpoints:** multimodal parsers, scanner policy, ingestion CLI/MCP, gateway and optional dependency packaging.
 
@@ -87,11 +87,11 @@ Preserve the CLI, MCP, Studio and extension surfaces. Keep the dependency-free c
 
 **Research:** original roadmap goals plus the foundations above. **Dependencies:** DEV-067.
 
-- [x] Reuse existing query/context/wiki infrastructure to answer why, impact and change questions with supporting directed paths, citations, contradictions, uncertainty and missing evidence. *`agtoosa investigate`: cited, snapshot-bound, with ambiguity, unresolved-link and coverage uncertainty. Contradiction detection beyond name ambiguity is not done.*
-- [ ] Separate lexical/hashed-feature retrieval from optional learned semantic providers and evaluate each variant on held-out questions.
-- [ ] Bind answers, community reports, wiki pages and context packs to a published snapshot; refresh affected outputs through the existing watcher and retain source-inspection fallback.
-- [ ] Render the same freshness/coverage/citation semantics in CLI, MCP, Studio and extension. Preserve current playbook, swimlane and feature-lens work.
-- [ ] Suggest relevant checks and repair previews through existing verified-action contracts; graph/semantic suggestions cannot fabricate passing test evidence or establish causality from an unlabelled static relationship.
+- [x] Reuse existing query/context/wiki infrastructure to answer why, impact and change questions with supporting directed paths, citations, contradictions, uncertainty and missing evidence. *`agtoosa investigate`: cited, snapshot-bound, with ambiguity, unresolved-link and coverage uncertainty. Contradictions with two cited sources are detected (DEV-273).*
+- [x] Separate lexical/hashed-feature retrieval from optional learned semantic providers and evaluate each variant on held-out questions.
+- [x] Bind answers, community reports, wiki pages and context packs to a published snapshot; refresh affected outputs through the existing watcher and retain source-inspection fallback.
+- [x] Render the same freshness/coverage/citation semantics in CLI, MCP, Studio and extension. Preserve current playbook, swimlane and feature-lens work.
+- [x] Suggest relevant checks and repair previews through existing verified-action contracts; graph/semantic suggestions cannot fabricate passing test evidence or establish causality from an unlabelled static relationship.
 
 **Touchpoints:** query/context compiler, semantic gateway, wiki/report generator, watcher and existing consumer surfaces.
 

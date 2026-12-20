@@ -11,6 +11,8 @@ from agtoosa.parser.capabilities import CAPABILITY_REGISTRY
 from agtoosa.parser.multimodal.office_reader import read_content
 from agtoosa.workflow import capability_ledger as cl
 from agtoosa.workflow import investigation as inv
+from agtoosa.workflow.answer_surface import run_investigation, surface_fields
+from agtoosa.workflow.output_binding import OutputLedger, bind_output
 
 
 def _store(root: Path):
@@ -32,7 +34,7 @@ def cmd_content(args: Any, root: Path) -> int:
         return 0
     target = Path(args.file)
     path = target if target.is_absolute() else root / target
-    res = read_content(path, args.file)
+    res = read_content(path, args.file, cache_dir=root / ".agtoosa" / "cache" / "content")
     if args.json:
         print(json.dumps({"path": res.path, "format": res.fmt, "status": res.status, "diagnostics": res.diagnostics,
                           "sections": [s.__dict__ for s in res.sections]}, indent=2))
@@ -51,20 +53,16 @@ def cmd_investigate(args: Any, root: Path) -> int:
         print("❌ No graph found. Run `agtoosa graph build` first.", file=sys.stderr)
         return 3
     question = " ".join(args.question)
-    terms = [t for t in question.replace("?", " ").split() if len(t) > 3]
-    hits, seen = [], set()
-    for term in terms[:6]:
-        for h in store.query_fts(term, limit=10):
-            if h["id"] not in seen:
-                seen.add(h["id"])
-                hits.append(h)
-    neighbors = {h["id"]: store.get_neighbors(h["id"]) for h in hits[:8]} if inv.is_impact_question(question) else {}
+    ans = run_investigation(store, question)
     try:
-        unexamined = json.loads(store.get_metadata("parse_failures") or "[]")
-    except ValueError:
-        unexamined = []
-    ans = inv.build_answer(question, hits, neighbors, store.get_latest_snapshot(), unexamined)
-    print(json.dumps(ans.as_dict(), indent=2) if args.json else inv.render(ans))
+        ledger = OutputLedger(root / ".agtoosa" / "outputs.json")
+        ledger.record_output(bind_output("answer", question, ans.snapshot, {c.path for c in ans.citations if c.path}))
+        ledger.save()
+    except OSError:
+        pass
+    payload = ans.as_dict()
+    payload["surface"] = surface_fields(ans)
+    print(json.dumps(payload, indent=2) if args.json else inv.render(ans))
     return 0 if ans.status == "grounded" else 1
 
 
