@@ -576,6 +576,20 @@ function activate(context) {
         }
     }));
 
+    context.subscriptions.push(vscode.commands.registerCommand('agtoosa.investigate', async () => {
+        const question = await vscode.window.showInputBox({ prompt: 'Ask a question about this codebase' });
+        if (!question) { return; }
+        const out = await runAgtoosaCli(['investigate', '--json', question], workspaceRoot).catch((e) => String(e.message));
+        let text = out;
+        try {
+            // Same contract as CLI, MCP and Studio: snapshot, freshness, coverage, citations.
+            const s = JSON.parse(out).surface;
+            text = [`snapshot: ${s.snapshot}`, `freshness: ${s.freshness}`, `coverage: ${s.coverage.level}`,
+                    ...s.citations.map((c) => `  - ${c}`)].join('\n');
+        } catch (e) { /* show raw output */ }
+        vscode.window.showInformationMessage(text, { modal: true });
+    }));
+
     context.subscriptions.push(vscode.commands.registerCommand('agtoosa.rememberRule', async () => {
         const rule = await vscode.window.showInputBox({
             prompt: 'Enter architectural invariant or rule to commit to institutional memory',

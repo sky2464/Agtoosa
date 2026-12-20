@@ -94,6 +94,15 @@ class MCPServer:
                 }
             },
             {
+                "name": "agtoosa_investigate",
+                "description": "Cited answer with contradictions, snapshot, freshness and coverage fields.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {"question": {"type": "string"}},
+                    "required": ["question"]
+                }
+            },
+            {
                 "name": "agtoosa_hybrid_search",
                 "description": "Hybrid semantic vector and full-text keyword search across codebase symbols using Reciprocal Rank Fusion (RRF).",
                 "inputSchema": {
@@ -396,6 +405,10 @@ class MCPServer:
             limit = args.get("limit", 10)
             results = self.store.query_fts(query, limit=limit)
             return json.dumps(results, indent=2)
+
+        elif name == "agtoosa_investigate":
+            from agtoosa.workflow.answer_surface import answer_payload
+            return json.dumps(answer_payload(self.store, args.get("question", "")), indent=2)
 
         elif name == "agtoosa_hybrid_search":
             from agtoosa.graph.query import hybrid_search

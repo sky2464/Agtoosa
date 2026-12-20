@@ -95,6 +95,11 @@
         "category": "Agtoosa"
       },
       {
+        "command": "agtoosa.investigate",
+        "title": "Agtoosa: Investigate a Question",
+        "category": "Agtoosa"
+      },
+      {
         "command": "agtoosa.rememberRule",
         "title": "Agtoosa: Remember Architectural Rule",
         "category": "Agtoosa",
