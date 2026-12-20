@@ -11,6 +11,7 @@ from agtoosa.parser.capabilities import CAPABILITY_REGISTRY
 from agtoosa.parser.multimodal.office_reader import read_content
 from agtoosa.workflow import capability_ledger as cl
 from agtoosa.workflow import investigation as inv
+from agtoosa.workflow.output_binding import OutputLedger, bind_output
 
 
 def _store(root: Path):
@@ -67,6 +68,12 @@ def cmd_investigate(args: Any, root: Path) -> int:
     except ValueError:
         unexamined = []
     ans = inv.build_answer(question, hits, neighbors, store.get_latest_snapshot(), unexamined)
+    try:
+        ledger = OutputLedger(root / ".agtoosa" / "outputs.json")
+        ledger.record_output(bind_output("answer", question, ans.snapshot, {c.path for c in ans.citations if c.path}))
+        ledger.save()
+    except OSError:
+        pass
     print(json.dumps(ans.as_dict(), indent=2) if args.json else inv.render(ans))
     return 0 if ans.status == "grounded" else 1
 

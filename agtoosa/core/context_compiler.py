@@ -27,6 +27,7 @@ class ContextCompiler:
     def compile_context(self, target_id: str, radius: int = 2, hybrid: bool = False) -> Optional[str]:
         """Compile a bounded prompt pack for a target task, story, or symbol."""
         self.last_items, self.last_excluded = [], []
+        self.snapshot_id = (self.store.get_latest_snapshot() or {}).get("id") or "unpublished"
         self._fingerprints = self.store.get_fingerprints()
         target_node = resolve_node(self.store, target_id)
         if not target_node:
