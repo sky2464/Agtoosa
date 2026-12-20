@@ -15,6 +15,11 @@ from pathlib import Path
 from typing import Callable
 
 MAX_PDF_PAGES = 2000
+PDF_LIMITS = ("PDF limits: text layer only (no OCR, layout, tables or images); "
+              f"at most {MAX_PDF_PAGES} pages; encrypted files are not decrypted")
+
+# Provenance of each adapter's engine; recorded with every derived result.
+ENGINES = {"ocr": ("local", "tesseract", "1"), "audio": ("local", "faster-whisper-tiny", "1")}
 
 
 @dataclass(frozen=True)
@@ -80,6 +85,7 @@ def read_pdf(path: Path, shown: str, make_result: Callable, make_section: Callab
         sections.append(make_section(f"page:{shown}:{n}", f"Page {n}", text, f"{shown}#page={n}"))
     if not sections and status == "complete":
         status = "partial"
+    diags.append(PDF_LIMITS)
     return make_result(shown, "pdf", status, sections, diags)
 
 
@@ -88,14 +94,16 @@ def read_image(path: Path, shown: str, make_result: Callable, make_section: Call
     import pytesseract  # noqa: PLC0415
 
     try:
-        text = pytesseract.image_to_string(Image.open(path)).strip()
+        img = Image.open(path)
+        width, height = img.size
+        text = pytesseract.image_to_string(img).strip()
     except pytesseract.TesseractNotFoundError:
         return make_result(shown, path.suffix.lstrip("."), "unsupported", [],
                            ["pytesseract is installed but the tesseract binary is not on PATH"])
     if not text:
         return make_result(shown, path.suffix.lstrip("."), "partial", [], ["OCR found no text"])
     return make_result(shown, path.suffix.lstrip("."), "complete",
-                       [make_section(f"image:{shown}", path.name, text, f"{shown}#ocr")], ["text is OCR output; may contain errors"])
+                       [make_section(f"image:{shown}", path.name, text, f"{shown}#region=0,0,{width},{height}")], ["text is OCR output; may contain errors"])
 
 
 def read_audio(path: Path, shown: str, make_result: Callable, make_section: Callable):

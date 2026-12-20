@@ -27,7 +27,7 @@ PDF is reported unsupported, image/OCR and audio/video adapters do not exist, fe
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Add the optional PDF adapter with page citations, limits and unsupported diagnostics.
+- [x] **Task 1.1**: Add the optional PDF adapter with page citations, limits and unsupported diagnostics.
 - [ ] **Task 1.2**: Add optional image/OCR and audio/video adapters through the semantic gateway with content-hash caching and provenance.
 - [ ] **Task 1.3**: Separate fetched bodies from URL placeholders and add URL, redirect, path and size validation.
 - [ ] **Task 1.4**: Add egress and error-path tests proving offline use and no partial-as-complete results.
@@ -37,3 +37,7 @@ PDF is reported unsupported, image/OCR and audio/video adapters do not exist, fe
 ## 4. Dependencies
 
 - DEV-273 not required; DEV-270 to DEV-272 recommended first.
+
+## Evidence
+
+- 2026-12-20 Task 1.1: `python -m pytest tests/test_derived_content.py -q` passed (exit 0)

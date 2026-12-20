@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from agtoosa.parser.multimodal import optional_adapters
+from agtoosa.parser.multimodal import derived, optional_adapters
 
 MAX_ARCHIVE_BYTES = 50 * 1024 * 1024   # uncompressed size limit across entries
 MAX_MEMBER_BYTES = 10 * 1024 * 1024
@@ -59,16 +59,46 @@ class ContentResult:
         return self.status == "complete"
 
 
-def read_content(path: Path, display: str | None = None) -> ContentResult:
-    """Read one file into cited sections, or say precisely why it cannot be read."""
+def _to_payload(res: "ContentResult") -> dict:
+    return {"fmt": res.fmt, "status": res.status, "diagnostics": res.diagnostics,
+            "sections": [s.__dict__ for s in res.sections]}
+
+
+def read_content(path: Path, display: str | None = None, cache_dir: Path | None = None,
+                 gateway_config=None, engines: dict | None = None) -> ContentResult:
+    """Read one file into cited sections, or say precisely why it cannot be read.
+
+    OCR and transcription results are cached by content hash plus adapter, provider,
+    model and prompt version, and carry that provenance in their diagnostics.
+    """
     shown = display or str(path)
     ext = path.suffix.lower()
     spec = optional_adapters.adapter_for(ext)
     if spec is not None and path.is_file():
         if not optional_adapters.adapter_available(spec):
             return ContentResult(shown, ext.lstrip("."), "unsupported", diagnostics=[optional_adapters.missing_message(spec)])
+        prov = None
+        if spec.name in optional_adapters.ENGINES or (engines and spec.name in engines):
+            provider, model, pv = (engines or {}).get(spec.name) or optional_adapters.ENGINES[spec.name]
+            prov = derived.Provenance(spec.name, provider, model, pv)
+            try:
+                derived.check_egress(prov, gateway_config)
+            except Exception as exc:
+                return ContentResult(shown, ext.lstrip("."), "error", diagnostics=[f"{type(exc).__name__}: {exc}"])
+            if cache_dir is not None:
+                key = derived.cache_key(path.read_bytes(), prov)
+                hit = derived.DerivedCache(cache_dir).fetch_derived(key)
+                if hit:
+                    res = ContentResult(shown, hit["fmt"], hit["status"], [ContentSection(**s) for s in hit["sections"]],
+                                        hit["diagnostics"] + ["served from content-hash cache"])
+                    return res
         try:
-            return optional_adapters.READERS[spec.name](path, shown, _make_result, ContentSection)
+            res = optional_adapters.READERS[spec.name](path, shown, _make_result, ContentSection)
+            if prov is not None:
+                res.diagnostics.append(f"provenance: {prov.label()}")
+                if cache_dir is not None and res.status in ("complete", "partial"):
+                    derived.DerivedCache(cache_dir).store_derived(key, _to_payload(res))
+            return res
         except Exception as exc:  # third-party parsers raise many types; report, never crash
             return ContentResult(shown, ext.lstrip("."), "error", diagnostics=[f"{spec.name} adapter failed: {type(exc).__name__}: {exc}"])
     if ext in UNSUPPORTED:
