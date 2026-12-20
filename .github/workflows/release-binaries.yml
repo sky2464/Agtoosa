@@ -58,6 +58,8 @@ jobs:
     name: Binary (${{ matrix.target }})
     needs: verify-version
     runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
     strategy:
       fail-fast: false
       matrix:
