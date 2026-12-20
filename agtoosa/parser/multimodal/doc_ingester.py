@@ -5,7 +5,6 @@ import hashlib
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
-import urllib.request
 
 from agtoosa.core.model import Node, Edge, NodeType, EdgeType
 
@@ -70,45 +69,30 @@ class DocumentIngester:
 
         return nodes, edges
 
-    def ingest_url(self, url: str) -> Tuple[List[Node], List[Edge]]:
-        """Fetch remote technical document and extract title and summary."""
-        nodes: List[Node] = []
-        edges: List[Edge] = []
+    def ingest_url(self, url: str, fetch: bool = True, opener=None) -> Tuple[List[Node], List[Edge]]:
+        """Record a URL as a document node, with fetched content kept apart from URL metadata.
 
-        try:
-            req = urllib.request.Request(
-                url,
-                headers={"User-Agent": "Agtoosa-Multimodal-Ingester/0.6.0"}
-            )
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                raw_bytes = resp.read(500_000)  # max 500KB preview
-                html = raw_bytes.decode("utf-8", errors="replace")
+        content_status is `fetched` only when a validated body was read; `metadata_only`
+        when no fetch was made; `error` for any failure. Only `fetched` bodies yield a title,
+        and a truncated body is flagged incomplete.
+        """
+        from agtoosa.parser.multimodal import url_fetch
 
-            # Simple regex title extraction
-            title_match = re.search(r"<title>(.*?)</title>", html, re.IGNORECASE | re.DOTALL)
-            title = title_match.group(1).strip() if title_match else url
-
-            url_hash = hashlib.sha256(url.encode("utf-8")).hexdigest()[:12]
-            node_id = f"url:{url_hash}"
-
-            doc_node = Node(
-                id=node_id,
-                name=title,
-                node_type=NodeType.DOC,
-                path=url,
-                metadata={"url": url, "source_type": "web_url"}
-            )
-            nodes.append(doc_node)
-        except Exception as ex:
-            # Fallback placeholder
-            url_hash = hashlib.sha256(url.encode("utf-8")).hexdigest()[:12]
-            doc_node = Node(
-                id=f"url:{url_hash}",
-                name=url,
-                node_type=NodeType.DOC,
-                path=url,
-                metadata={"url": url, "error": str(ex)}
-            )
-            nodes.append(doc_node)
-
-        return nodes, edges
+        url_hash = hashlib.sha256(url.encode("utf-8")).hexdigest()[:12]
+        node_id = f"url:{url_hash}"
+        meta: Dict[str, Any] = {"url": url, "source_type": "web_url"}
+        name = url
+        if not fetch:
+            meta.update(content_status=url_fetch.METADATA_ONLY, complete=False)
+        else:
+            out = url_fetch.fetch_url(url, opener=opener)
+            meta.update(content_status=out.status, complete=out.complete, final_url=out.final_url)
+            if out.diagnostics:
+                meta["diagnostics"] = out.diagnostics
+                if out.status == url_fetch.ERROR:
+                    meta["error"] = "; ".join(out.diagnostics)
+            if out.status == url_fetch.FETCHED:
+                m = re.search(r"<title>(.*?)</title>", out.body, re.IGNORECASE | re.DOTALL)
+                if m and m.group(1).strip():
+                    name = m.group(1).strip()
+        return [Node(id=node_id, name=name, node_type=NodeType.DOC, path=url, metadata=meta)], []

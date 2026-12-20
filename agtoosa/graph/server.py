@@ -103,6 +103,12 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
             self._send_json({"backups": backups})
             return
 
+        elif parsed.path == "/api/investigate":
+            from agtoosa.workflow.answer_surface import answer_payload
+            q = urllib.parse.parse_qs(parsed.query).get("q", [""])[0]
+            self._send_json(answer_payload(self.store, q))
+            return
+
         elif parsed.path == "/api/spectral":
             nodes = self.store.get_all_nodes()
             edges = self.store.get_all_edges()

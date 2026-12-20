@@ -85,6 +85,22 @@ class TestGenesisOnboarding(unittest.TestCase):
             self.assertNotIn("~74% Saved", html)
             self.assertIn("kpi-grade-delta", html)
 
+    def test_traceability_moves_from_partial_proof_to_ast_verified(self):
+        from agtoosa.core.model import Edge, EdgeType
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            store = GraphStore(root / ".agtoosa" / "graph.db")
+            store.insert_batch([Node(id="story:S1", node_type=NodeType.STORY, name="S1", path="docs/specs/s1.md"),
+                                Node(id="story:S2", node_type=NodeType.STORY, name="S2", path="docs/specs/s2.md"),
+                                Node(id="criterion:S1-AC1", node_type=NodeType.CRITERION, name="AC-1", path="docs/specs/s1.md")],
+                               [Edge(source_id="story:S1", target_id="criterion:S1-AC1", edge_type=EdgeType.CONTAINS)])
+            meta = VisualizerEngine(store, workspace_root=root).extract_graph_data()["workspaceMetadata"]
+            self.assertEqual(meta["traceabilityStatus"], "Partial Proof")
+            store.insert_batch([Node(id="criterion:S2-AC1", node_type=NodeType.CRITERION, name="AC-1", path="docs/specs/s2.md")],
+                               [Edge(source_id="story:S2", target_id="criterion:S2-AC1", edge_type=EdgeType.CONTAINS)])
+            meta = VisualizerEngine(store, workspace_root=root).extract_graph_data()["workspaceMetadata"]
+            self.assertEqual(meta["traceabilityStatus"], "AST Verified")
+
     def test_server_agent_enforce_endpoint(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
