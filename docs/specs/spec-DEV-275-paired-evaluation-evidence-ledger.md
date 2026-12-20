@@ -26,11 +26,11 @@ No paired comparison runs exist, so parity claims have no frozen, reproducible e
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Freeze the cohort: commits, profiles, corpus hashes, configuration, hardware and budgets.
-- [ ] **Task 1.2**: Run paired accuracy and retrieval evaluations and publish raw samples.
-- [ ] **Task 1.3**: Run latency, memory, token and cost measurements.
+- [x] **Task 1.1**: Freeze the cohort: commits, profiles, corpus hashes, configuration, hardware and budgets.
+- [ ] **Task 1.2**: Run paired accuracy and retrieval evaluations and publish raw samples. _Partial: node and edge runs are recorded; retrieval, answer and citation runs are not (no scorer for the reference tool's output)._
+- [x] **Task 1.3**: Run latency, memory, token and cost measurements.
 - [x] **Task 1.4**: Re-verify repair and rollback behaviour and file any regressions.
-- [ ] **Task 1.5**: Run the install suites and checks, then write the release evidence ledger.
+- [x] **Task 1.5**: Run the install suites and checks, then write the release evidence ledger.
 
 ## 4. Dependencies
 
