@@ -494,6 +494,12 @@ class SymbolResolver:
                 # Check if caller has an explicit import matching callee_name
                 caller_node = conn.execute("SELECT path FROM nodes WHERE id = ?;", (src_id,)).fetchone()
                 caller_path = caller_node[0] if caller_node else ""
+                is_test_caller = (
+                    caller_path.startswith("tests/")
+                    or caller_path.startswith("test_")
+                    or "_test.py" in caller_path
+                    or src_id.startswith(("func:tests/", "class:tests/"))
+                )
 
                 resolved_cand = None
                 if caller_path in file_imports and callee_name in file_imports[caller_path]:
@@ -515,6 +521,36 @@ class SymbolResolver:
                     elif len(matching_scoped) > 1:
                         meta["resolution_status"] = "ambiguous"
                         meta["candidates"] = [c.node_id for c in matching_scoped]
+                        conn.execute(
+                            "UPDATE edges SET provenance = 'ambiguous', metadata_json = ? WHERE rowid = ?;",
+                            (json.dumps(meta), rowid)
+                        )
+                        stats["ambiguous"] += 1
+                        continue
+
+                # Scoped test call resolution (DEV-270 Task 1.2): only resolve a method call when
+                # the test's imported classes / assigned receivers yield exactly one method candidate.
+                if not resolved_cand and is_test_caller:
+                    scoped_class_cands: List[ResolutionCandidate] = []
+                    seen_class_ids: Set[str] = set()
+                    for class_list in list(test_class_imports.get(caller_path, {}).values()) + \
+                            list(test_receiver_classes.get(caller_path, {}).values()):
+                        for class_cand in class_list:
+                            if class_cand.node_id not in seen_class_ids:
+                                seen_class_ids.add(class_cand.node_id)
+                                scoped_class_cands.append(class_cand)
+                    method_cands: List[ResolutionCandidate] = []
+                    seen_method_ids: Set[str] = set()
+                    for class_cand in scoped_class_cands:
+                        for method_cand in methods_by_class.get(class_cand.node_id, []):
+                            if method_cand.name == callee_name and method_cand.node_id not in seen_method_ids:
+                                seen_method_ids.add(method_cand.node_id)
+                                method_cands.append(method_cand)
+                    if len(method_cands) == 1:
+                        resolved_cand = method_cands[0]
+                    elif len(method_cands) > 1:
+                        meta["resolution_status"] = "ambiguous"
+                        meta["candidates"] = [c.node_id for c in method_cands]
                         conn.execute(
                             "UPDATE edges SET provenance = 'ambiguous', metadata_json = ? WHERE rowid = ?;",
                             (json.dumps(meta), rowid)
@@ -575,12 +611,6 @@ class SymbolResolver:
                 )
                 stats["resolved"] += 1
 
-                is_test_caller = (
-                    caller_path.startswith("tests/")
-                    or caller_path.startswith("test_")
-                    or "_test.py" in caller_path
-                    or src_id.startswith(("func:tests/", "class:tests/"))
-                )
                 if is_test_caller and resolved_cand.node_type in ("function", "class", "service", "endpoint"):
                     exists = conn.execute(
                         "SELECT 1 FROM edges WHERE source_id = ? AND target_id = ? AND edge_type = 'verifies';",
