@@ -69,7 +69,6 @@ Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DE
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
-| 24 | DEV-270 | Resolve scoped test calls and imports into verifies proofs | — | [spec](specs/spec-DEV-270-resolve-scoped-test-calls-and-imports-into-verifies-proofs.md) |
 | 25 | DEV-271 | Add acceptance criteria to EPIC-002 so traceability reports full proof | — | [spec](specs/spec-DEV-271-add-acceptance-criteria-to-epic-002-so-traceability-reports-.md) |
 | 26 | DEV-272 | Raise verified code-unit ratio to the 80 percent target with direct test proof | — | [spec](specs/spec-DEV-272-raise-verified-code-unit-ratio-to-the-80-percent-target-with.md) |
 
@@ -250,3 +249,4 @@ flowchart LR
 | DEV-266 | Fix agtoosa migrate legacy for the real legacy project layout | Shipped 2026-12-18 | [spec](archive/specs/spec-DEV-266-fix-agtoosa-migrate-legacy-for-the-real-legacy-project-layou.md) |
 | DEV-268 | Align agtoosa next with DEV-225 tributary and approval scope | Shipped 2026-12-18 | [spec](archive/specs/spec-DEV-268-align-agtoosa-next-with-dev-225-tributary-and-approval-scope.md) |
 | DEV-269 | Connect documented installer scripts so health reports zero isolated nodes | Shipped 2026-12-18 | [spec](archive/specs/spec-DEV-269-connect-documented-installer-scripts-so-health-reports-zero-.md) |
+| DEV-270 | Resolve scoped test calls and imports into verifies proofs | Shipped 2026-12-19 | [spec](archive/specs/spec-DEV-270-resolve-scoped-test-calls-and-imports-into-verifies-proofs.md) |
