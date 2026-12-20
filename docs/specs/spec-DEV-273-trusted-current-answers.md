@@ -32,7 +32,7 @@ Investigation answers detect only name ambiguity, retrieval variants are not eva
 - [x] **Task 1.3**: Bind answers, wiki pages and context packs to a snapshot id and refresh affected outputs through the watcher with source-inspection fallback.
 - [x] **Task 1.4**: Render snapshot, freshness, coverage and citation fields identically in CLI, MCP, Studio and the extension, with a parity test.
 - [x] **Task 1.5**: Route check and repair suggestions through verified-action contracts and add the no-fabrication test.
-- [ ] **Task 1.6**: Rebuild the graph, run the gate and record the per-variant scores in docs/knowledge-coverage.md.
+- [x] **Task 1.6**: Rebuild the graph, run the gate and record the per-variant scores in docs/knowledge-coverage.md.
 
 ## 4. Dependencies
 
@@ -45,3 +45,4 @@ Investigation answers detect only name ambiguity, retrieval variants are not eva
 - 2026-12-20 Task 1.3: `python -m pytest tests/test_output_binding.py -q` passed (exit 0)
 - 2026-12-20 Task 1.4: `python -m pytest tests/test_answer_surface_parity.py -q` passed (exit 0)
 - 2026-12-20 Task 1.5: `python -m pytest tests/test_verified_actions.py -q` passed (exit 0)
+- 2026-12-20 Task 1.6: `python -m pytest tests/test_output_binding.py -q` passed (exit 0)

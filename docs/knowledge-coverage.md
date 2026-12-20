@@ -29,6 +29,14 @@ Exit code 0 only for a complete read.
 latest snapshot. Ambiguous names, unresolved links, unexamined files and missing snapshots turn the status to
 `uncertain`; no match is `unknown`. Impact-style questions add directed paths. It does not claim causation.
 
+### Contradictions, retrieval variants and bound outputs (DEV-273)
+- `investigate` reports a contradiction only with two cited sources: a symbol defined in two files, or documentation whose `name(args)` disagrees with the code's arguments. Each source carries a citation.
+- Retrieval variants are separate in `agtoosa/graph/retrieval.py`: `lexical` (FTS), `hashed` (feature hashing, not a learned model) and `semantic` (optional embedder, reported `unavailable` when none is configured).
+- Held-out scores on `tests/fixtures/retrieval_heldout/questions.json` (5 questions, 5 nodes, k=3, written once and not tuned): lexical precision 0.40 / recall 0.40; hashed precision 0.33 / recall 1.00; semantic unavailable (no learned provider in CI). The set is tiny and written by the same author, so these are a regression check, not parity evidence.
+- Answers, wiki pages and context packs carry the snapshot id (`.agtoosa/outputs.json` binds each to its source paths); the watcher refreshes only outputs citing a changed path, and an output that cannot be refreshed is marked stale so consumers inspect the cited sources.
+- CLI, MCP (`agtoosa_investigate`), Studio (`/api/investigate`) and the extension (`agtoosa.investigate`) render one `surface` block: snapshot, freshness, coverage, citations (parity test).
+- Check and repair suggestions are `proposed` with no evidence and become `verified` only after their own check ran and exited 0 (`agtoosa/workflow/verified_actions.py`). Static relationships are labelled `static_relationship` and never causal.
+
 ## Capability ledger (DEV-069)
 `agtoosa ledger [--json]` lists each language and content format as implementation-present, limited, planned or
 measured, with scored numbers where a gold corpus exists. The paired comparison with another tool is `pending`
