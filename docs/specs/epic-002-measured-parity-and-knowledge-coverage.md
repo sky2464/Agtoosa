@@ -133,3 +133,9 @@ flowchart LR
 **Comparison gate:** AC-11/12 have paired run artifacts and verified-action regressions. "Better" is always scoped to measured metrics; a signature, a feature count, a smoke-test pass or a diagram alone cannot satisfy this gate.
 
 All checkboxes describe future work. Child implementation specifications must fix grammar/dependency versions, migrations, schemas and adapters before code changes. Existing completed records remain historical; this epic closes the revalidated acceptance gaps.
+
+## 4. Epic acceptance criteria
+
+- **AC-13**: Every one of the 11 current language families reports its actual grammar-backed or specialized adapter coverage and declared supported constructs, with 0 families passing as upgraded while using an undeclared or limited fallback and 0 wrong concrete targets across all designated ambiguity fixtures.
+- **AC-14**: Gold corpus parity holds when every current family publishes development and held-out partitions and 100% of reported metrics include raw true-positive, false-positive and false-negative counts against declared denominators, with unsupported cases reported explicitly.
+- **AC-15**: Paired comparison evidence identifies frozen versions, inputs, budgets and raw samples for every comparative claim, with 0 parity or superiority claims covering a missing format or language family and 0 acceptance-verified capability ledger entries lacking a linked run and scoped metric.

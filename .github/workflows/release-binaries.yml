@@ -1,6 +1,7 @@
 name: Release (PyPI, binaries, Homebrew formula)
 
-# Push a tag like v1.0.1 to publish. A manual run builds everything but publishes nothing (dry run).
+# Push a tag like v0.0.2 to publish a GitHub Release. PyPI stays skipped until the
+# PUBLISH_PYPI repository variable is 'true'. A manual run builds everything but publishes nothing.
 on:
   push:
     tags:
@@ -57,6 +58,8 @@ jobs:
     name: Binary (${{ matrix.target }})
     needs: verify-version
     runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
     strategy:
       fail-fast: false
       matrix:
@@ -108,9 +111,26 @@ jobs:
             release_dist/*.sha256
           retention-days: 2
 
+  build-vsix:
+    name: Build the VS Code / Cursor VSIX
+    needs: verify-version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Package extension
+        run: python scripts/build_extension.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vscode-vsix
+          path: dist/*.vsix
+          retention-days: 2
+
   publish-pypi:
-    name: Publish to PyPI (trusted publishing)
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    name: Publish to PyPI (trusted publishing, opt-in)
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && vars.PUBLISH_PYPI == 'true'
     needs: [verify-version, build-pypi, build-binaries]
     runs-on: ubuntu-latest
     environment:
@@ -128,7 +148,7 @@ jobs:
   publish-release:
     name: GitHub Release assets and Homebrew formula
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    needs: [verify-version, publish-pypi]
+    needs: [verify-version, build-pypi, build-binaries, build-vsix]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -161,11 +181,14 @@ jobs:
           missing = [name for name in expected if not (assets / name).is_file()]
           wheels = sorted(assets.glob("agtoosa-*.whl"))
           sdists = [p for p in sorted(assets.glob("agtoosa-*.tar.gz")) if not p.name.startswith("agtoosa-v")]
+          vsix = sorted(assets.glob("*.vsix"))
           if not wheels or not sdists:
               missing.extend(["wheel", "sdist"])
+          if not any(p.name == f"agtoosa-vscode-{version}.vsix" for p in vsix):
+              missing.append("vsix")
           if missing:
               raise SystemExit("missing release assets: " + ", ".join(missing))
-          for archive in [assets / name for name in expected] + wheels + sdists:
+          for archive in [assets / name for name in expected] + wheels + sdists + vsix:
               checksum = Path(str(archive) + ".sha256")
               digest = hashlib.sha256(archive.read_bytes()).hexdigest()
               if checksum.is_file():
