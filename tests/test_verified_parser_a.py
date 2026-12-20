@@ -148,24 +148,17 @@ def test_rationale_dataclass_and_diagram_parser(tmp_path):
     assert parser.parse_excalidraw("{bad", "d.excalidraw") == ([], [])
 
 
-def test_document_ingester_url(monkeypatch):
-    class Resp:
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *exc):
-            return False
-
-        def read(self, n):
-            return b"<html><title>My Doc</title><body>hello</body></html>"
-
+def test_document_ingester_url():
     ingester = DocumentIngester()
-    with mock.patch("urllib.request.urlopen", return_value=Resp()):
-        nodes, edges = ingester.ingest_url("https://example.com/doc")
+    nodes, _edges = ingester.ingest_url(
+        "https://example.com/doc", opener=lambda u, n: (200, None, b"<html><title>My Doc</title><body>hello</body></html>"))
     assert nodes and nodes[0].name == "My Doc"
-    with mock.patch("urllib.request.urlopen", side_effect=OSError("down")):
-        failed_nodes, _ = ingester.ingest_url("https://example.com/x")
-    assert failed_nodes[0].metadata["error"] == "down"
+
+    def down(u, n):
+        raise OSError("down")
+
+    failed_nodes, _ = ingester.ingest_url("https://example.com/x", opener=down)
+    assert failed_nodes[0].metadata["content_status"] == "error"
 
 
 def test_office_reader_helpers(tmp_path):
@@ -243,7 +236,7 @@ def test_optional_adapters(tmp_path):
     with mock.patch("importlib.import_module", return_value=fake_pypdf):
         assert optional_adapters.read_pdf(tmp_path / "a.pdf", "a.pdf", make_result, make_section)[0] == "error"
 
-    fake_pil = types.SimpleNamespace(Image=types.SimpleNamespace(open=lambda p: object()))
+    fake_pil = types.SimpleNamespace(Image=types.SimpleNamespace(open=lambda p: types.SimpleNamespace(size=(4, 3))))
     fake_tess = types.SimpleNamespace(image_to_string=lambda img: "  ocr text  ", TesseractNotFoundError=RuntimeError)
     with mock.patch.dict("sys.modules", {"PIL": fake_pil, "PIL.Image": fake_pil.Image, "pytesseract": fake_tess}):
         assert optional_adapters.read_image(tmp_path / "a.png", "a.png", make_result, make_section)[0] == "complete"
