@@ -27,7 +27,7 @@ The baseline graph report shows `Code Units Verified: 31%` and a High test verif
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: In agtoosa/parser/resolver.py, collect methods per production class and map test-file imported class names to their classes, including simple assignment of class constructor results.
+- [x] **Task 1.1**: In agtoosa/parser/resolver.py, collect methods per production class and map test-file imported class names to their classes, including simple assignment of class constructor results.
 - [ ] **Task 1.2**: Resolve a test call to a production method only when the imported class or assigned receiver yields one method candidate; keep conflicting candidates ambiguous with metadata and emit no verifies edge.
 - [ ] **Task 1.3**: Resolve test imports by module scope before global short-name matching and emit test_import_proof verifies edges only for unique matches.
 - [ ] **Task 1.4**: Add tests in tests/test_symbol_resolution.py for unique method resolution, conflicting classes, scoped import resolution and ambiguous rejection.
@@ -40,3 +40,7 @@ The baseline graph report shows `Code Units Verified: 31%` and a High test verif
 ## Approval
 
 - 2026-12-18: approved by Navid (spec b8883be0a48a)
+
+## Evidence
+
+- 2026-12-19 Task 1.1: `.venv/bin/python -m pytest tests/test_symbol_resolution.py tests/test_workspace_aliases.py tests/test_index_publication.py -q` passed (exit 0)
