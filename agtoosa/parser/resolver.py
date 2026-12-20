@@ -261,6 +261,22 @@ def _module_matches_path(path: str, module_key: str) -> bool:
     )
 
 
+def _import_module_key(full_import_name: str, raw_meta: Any) -> str:
+    """Module scope for an import node: explicit metadata module, else dotted prefix."""
+    try:
+        meta = json.loads(raw_meta) if raw_meta else {}
+    except (TypeError, ValueError):
+        meta = {}
+    if isinstance(meta, dict):
+        module = meta.get("module")
+        if module:
+            return str(module).strip(".").replace(".", "/").strip("/")
+    cleaned = str(full_import_name or "").strip()
+    if cleaned and "." in cleaned and "/" not in cleaned:
+        return cleaned.rsplit(".", 1)[0].replace(".", "/").strip("/")
+    return ""
+
+
 class SymbolResolver:
     """Resolves cross-file imports and function calls using scoped candidate sets."""
 
@@ -415,7 +431,7 @@ class SymbolResolver:
             file_package_imports: Dict[str, List[str]] = defaultdict(list)
             resolution_edges = []
 
-            for imp_id, full_import_name, imp_path, _imp_meta in import_rows:
+            for imp_id, full_import_name, imp_path, imp_meta in import_rows:
                 resolved_import_path = self.resolve_alias(full_import_name)
                 short_name = resolved_import_path.split(".")[-1]
                 file_imports[imp_path][short_name] = resolved_import_path
@@ -442,12 +458,22 @@ class SymbolResolver:
                     if len(filtered) == 1:
                         cands = filtered
 
+                # DEV-270 Task 1.3: prefer candidates in the imported module over global
+                # short-name matches before deciding whether the import is ambiguous.
+                module_key = _import_module_key(full_import_name, imp_meta)
+                if module_key and len(cands) > 1:
+                    module_scoped = [
+                        c for c in cands if _module_matches_path(c.path, module_key)
+                    ]
+                    if module_scoped:
+                        cands = module_scoped
+
                 if len(cands) == 1:
                     target_id = cands[0].node_id
                     if target_id != imp_id:
                         resolution_edges.append((imp_id, target_id, "references", "resolved", json.dumps({"resolution": "unambiguous"})))
                         stats["resolved"] += 1
-                        if imp_path.startswith(("tests/", "test_")) and cands[0].node_type in ("function", "class", "service", "endpoint"):
+                        if _is_test_file(imp_path) and cands[0].node_type in ("function", "class", "service", "endpoint"):
                             resolution_edges.append((imp_id, target_id, "verifies", "test_import_proof", json.dumps({"resolution": "unambiguous"})))
                 elif len(cands) > 1:
                     # Ambiguous import candidates
