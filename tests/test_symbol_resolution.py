@@ -1,5 +1,6 @@
 """Tests for DEV-041: Scoped identity and honest symbol resolution."""
 
+import json
 import tempfile
 from pathlib import Path
 from agtoosa.core.model import Node, Edge, NodeType, EdgeType
@@ -78,3 +79,155 @@ def test_cross_file_call_resolution_preserves_facts():
         neighbors = store.get_neighbors("func:main.py:run", direction="out")
         called_ids = [n["id"] for n in neighbors]
         assert "func:calc.py:add" in called_ids
+
+
+def _add_class_method(store, path, class_name, method_name):
+    class_id = f"class:{path}:{class_name}"
+    method_id = f"func:{path}:{class_name}.{method_name}"
+    store.insert_batch(
+        [
+            Node(id=class_id, name=class_name, node_type=NodeType.CLASS, path=path),
+            Node(id=method_id, name=method_name, node_type=NodeType.FUNCTION, path=path),
+        ],
+        [Edge(source_id=class_id, target_id=method_id, edge_type=EdgeType.CONTAINS)],
+    )
+    return class_id, method_id
+
+
+def _import_node(path, module, name):
+    return Node(
+        id=f"import:{path}:{module}.{name}",
+        name=f"{module}.{name}",
+        node_type=NodeType.IMPORT,
+        path=path,
+        metadata={"module": module, "name": name, "asname": None},
+    )
+
+
+def test_unique_imported_class_method_call_resolves_and_verifies():
+    """DEV-270 AC-1: a test call resolves to the one method on its imported class."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        store = GraphStore(Path(tmpdir) / "test.db")
+        _, method_id = _add_class_method(store, "app/service.py", "Service", "run")
+        imp = _import_node("tests/test_service.py", "app.service", "Service")
+        caller = Node(
+            id="func:tests/test_service.py:test_run", name="test_run",
+            node_type=NodeType.FUNCTION, path="tests/test_service.py",
+        )
+        call = Edge(source_id=caller.id, target_id="func_call:run", edge_type=EdgeType.CALLS, provenance="inferred")
+        store.insert_batch([imp, caller], [call])
+
+        SymbolResolver(store).resolve_all_symbols()
+
+        with store._get_connection() as conn:
+            call_row = conn.execute(
+                "SELECT target_id, provenance FROM edges WHERE source_id = ? AND edge_type = 'calls';",
+                (caller.id,),
+            ).fetchone()
+            verify_rows = conn.execute(
+                "SELECT target_id FROM edges WHERE source_id = ? AND edge_type = 'verifies';",
+                (caller.id,),
+            ).fetchall()
+        assert call_row["target_id"] == method_id
+        assert call_row["provenance"] == "resolved"
+        assert method_id in {row["target_id"] for row in verify_rows}
+
+
+def test_conflicting_imported_classes_keep_test_call_ambiguous_without_verifies():
+    """DEV-270 AC-2: two imported classes exposing the method leave the call ambiguous."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        store = GraphStore(Path(tmpdir) / "test.db")
+        _, method_a = _add_class_method(store, "app/a.py", "A", "run")
+        _, method_b = _add_class_method(store, "app/b.py", "B", "run")
+        imp_a = _import_node("tests/test_both.py", "app.a", "A")
+        imp_b = _import_node("tests/test_both.py", "app.b", "B")
+        caller = Node(
+            id="func:tests/test_both.py:test_run", name="test_run",
+            node_type=NodeType.FUNCTION, path="tests/test_both.py",
+        )
+        call = Edge(source_id=caller.id, target_id="func_call:run", edge_type=EdgeType.CALLS, provenance="inferred")
+        store.insert_batch([imp_a, imp_b, caller], [call])
+
+        SymbolResolver(store).resolve_all_symbols()
+
+        with store._get_connection() as conn:
+            call_row = conn.execute(
+                "SELECT target_id, provenance, metadata_json FROM edges WHERE source_id = ? AND edge_type = 'calls';",
+                (caller.id,),
+            ).fetchone()
+            verify_rows = conn.execute(
+                "SELECT target_id FROM edges WHERE source_id = ? AND edge_type = 'verifies';",
+                (caller.id,),
+            ).fetchall()
+        meta = json.loads(call_row["metadata_json"])
+        assert call_row["target_id"] == "func_call:run"
+        assert call_row["provenance"] == "ambiguous"
+        assert set(meta["candidates"]) == {method_a, method_b}
+        assert verify_rows == []
+
+
+def test_test_import_resolves_by_module_scope_over_global_short_name():
+    """DEV-270 AC-3: the imported module disambiguates a shared symbol short name."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        store = GraphStore(Path(tmpdir) / "test.db")
+        fn_a = Node(id="func:app/a.py:helper", name="helper", node_type=NodeType.FUNCTION, path="app/a.py")
+        fn_b = Node(id="func:app/b.py:helper", name="helper", node_type=NodeType.FUNCTION, path="app/b.py")
+        imp = _import_node("tests/test_scope.py", "app.a", "helper")
+        store.insert_batch([fn_a, fn_b, imp], [])
+
+        SymbolResolver(store).resolve_all_symbols()
+
+        with store._get_connection() as conn:
+            ref_rows = conn.execute(
+                "SELECT target_id, provenance FROM edges WHERE source_id = ? AND edge_type = 'references';",
+                (imp.id,),
+            ).fetchall()
+            verify_rows = conn.execute(
+                "SELECT target_id, provenance FROM edges WHERE source_id = ? AND edge_type = 'verifies';",
+                (imp.id,),
+            ).fetchall()
+        assert [(row["target_id"], row["provenance"]) for row in ref_rows] == [(fn_a.id, "resolved")]
+        assert [(row["target_id"], row["provenance"]) for row in verify_rows] == [(fn_a.id, "test_import_proof")]
+
+
+def test_ambiguous_test_calls_never_verify_while_unique_scoped_calls_do():
+    """DEV-270 AC-4: ambiguous calls emit no verifies edge; a unique scoped method does."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        store = GraphStore(Path(tmpdir) / "test.db")
+        _, method_a = _add_class_method(store, "app/a.py", "A", "run")
+        _, method_b = _add_class_method(store, "app/b.py", "B", "run")
+        _, method_c = _add_class_method(store, "app/c.py", "C", "stop")
+        imp_a = _import_node("tests/test_mixed.py", "app.a", "A")
+        imp_b = _import_node("tests/test_mixed.py", "app.b", "B")
+        imp_c = _import_node("tests/test_mixed.py", "app.c", "C")
+        caller = Node(
+            id="func:tests/test_mixed.py:test_mixed", name="test_mixed",
+            node_type=NodeType.FUNCTION, path="tests/test_mixed.py",
+        )
+        calls = [
+            Edge(source_id=caller.id, target_id="func_call:run", edge_type=EdgeType.CALLS, provenance="inferred"),
+            Edge(source_id=caller.id, target_id="func_call:stop", edge_type=EdgeType.CALLS, provenance="inferred"),
+        ]
+        store.insert_batch([imp_a, imp_b, imp_c, caller], calls)
+
+        SymbolResolver(store).resolve_all_symbols()
+
+        with store._get_connection() as conn:
+            call_rows = conn.execute(
+                "SELECT target_id, provenance, metadata_json FROM edges WHERE source_id = ? AND edge_type = 'calls';",
+                (caller.id,),
+            ).fetchall()
+            verify_targets = {
+                row["target_id"] for row in conn.execute(
+                    "SELECT target_id FROM edges WHERE source_id = ? AND edge_type = 'verifies';",
+                    (caller.id,),
+                ).fetchall()
+            }
+        ambiguous = [row for row in call_rows if row["provenance"] == "ambiguous"]
+        resolved = [row for row in call_rows if row["provenance"] == "resolved"]
+        assert len(ambiguous) == 1
+        assert ambiguous[0]["target_id"] == "func_call:run"
+        assert set(json.loads(ambiguous[0]["metadata_json"])["candidates"]) == {method_a, method_b}
+        assert len(resolved) == 1 and resolved[0]["target_id"] == method_c
+        assert method_a not in verify_targets and method_b not in verify_targets
+        assert method_c in verify_targets
