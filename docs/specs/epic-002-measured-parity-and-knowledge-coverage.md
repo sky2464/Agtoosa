@@ -87,11 +87,11 @@ Preserve the CLI, MCP, Studio and extension surfaces. Keep the dependency-free c
 
 **Research:** original roadmap goals plus the foundations above. **Dependencies:** DEV-067.
 
-- [x] Reuse existing query/context/wiki infrastructure to answer why, impact and change questions with supporting directed paths, citations, contradictions, uncertainty and missing evidence. *`agtoosa investigate`: cited, snapshot-bound, with ambiguity, unresolved-link and coverage uncertainty. Contradiction detection beyond name ambiguity is not done.*
-- [ ] Separate lexical/hashed-feature retrieval from optional learned semantic providers and evaluate each variant on held-out questions.
-- [ ] Bind answers, community reports, wiki pages and context packs to a published snapshot; refresh affected outputs through the existing watcher and retain source-inspection fallback.
-- [ ] Render the same freshness/coverage/citation semantics in CLI, MCP, Studio and extension. Preserve current playbook, swimlane and feature-lens work.
-- [ ] Suggest relevant checks and repair previews through existing verified-action contracts; graph/semantic suggestions cannot fabricate passing test evidence or establish causality from an unlabelled static relationship.
+- [x] Reuse existing query/context/wiki infrastructure to answer why, impact and change questions with supporting directed paths, citations, contradictions, uncertainty and missing evidence. *`agtoosa investigate`: cited, snapshot-bound, with ambiguity, unresolved-link and coverage uncertainty. Contradictions with two cited sources are detected (DEV-273).*
+- [x] Separate lexical/hashed-feature retrieval from optional learned semantic providers and evaluate each variant on held-out questions.
+- [x] Bind answers, community reports, wiki pages and context packs to a published snapshot; refresh affected outputs through the existing watcher and retain source-inspection fallback.
+- [x] Render the same freshness/coverage/citation semantics in CLI, MCP, Studio and extension. Preserve current playbook, swimlane and feature-lens work.
+- [x] Suggest relevant checks and repair previews through existing verified-action contracts; graph/semantic suggestions cannot fabricate passing test evidence or establish causality from an unlabelled static relationship.
 
 **Touchpoints:** query/context compiler, semantic gateway, wiki/report generator, watcher and existing consumer surfaces.
 
