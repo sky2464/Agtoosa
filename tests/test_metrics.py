@@ -169,6 +169,36 @@ class TestMetrics(unittest.TestCase):
         self.assertEqual(health["grade"], "B")
         self.assertTrue(any("test verification" in w.lower() for w in health["warnings"]))
 
+    def _scorecard_with_verified(self, verified: int, total: int = 10):
+        nodes = [
+            Node(id=f"func:app.py:f{i}", name=f"f{i}", node_type=NodeType.FUNCTION, path="app.py")
+            for i in range(total)
+        ]
+        nodes.append(Node(id="func:tests/test_app.py:test_all", name="test_all", node_type=NodeType.FUNCTION, path="tests/test_app.py"))
+        edges = [
+            Edge(source_id="func:tests/test_app.py:test_all", target_id=f"func:app.py:f{i}", edge_type=EdgeType.VERIFIES)
+            for i in range(verified)
+        ]
+        edges += [
+            Edge(source_id="func:app.py:f0", target_id=f"func:app.py:f{i}", edge_type=EdgeType.CALLS)
+            for i in range(verified, total)
+        ]
+        self.store.insert_batch(nodes, edges)
+        return MetricsEngine(self.store).compute_all()["health_scorecard"]
+
+    def test_verified_ratio_below_80_percent_band_is_deducted(self):
+        health = self._scorecard_with_verified(7)
+        self.assertEqual(health["verified_units_ratio"], 0.70)
+        self.assertEqual(health["score"], 95)
+        self.assertTrue(any("Minor test verification gap" in w for w in health["warnings"]))
+
+    def test_verified_ratio_at_or_above_80_percent_band_has_no_deduction(self):
+        health = self._scorecard_with_verified(8)
+        self.assertEqual(health["verified_units_ratio"], 0.80)
+        self.assertEqual(health["score"], 100)
+        self.assertEqual(health["grade"], "A+")
+        self.assertFalse(any("verification" in w.lower() for w in health["warnings"]))
+
     def test_health_scorecard_counts_only_unreferenced_executable_files(self):
         nodes = [
             Node(id="file:README.md", name="README.md", node_type=NodeType.DOC, path="README.md"),
