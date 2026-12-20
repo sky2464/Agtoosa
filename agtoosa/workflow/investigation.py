@@ -151,6 +151,7 @@ def build_answer(question: str, hits: list[dict], neighbors: dict[str, list[dict
                 src, dst = (nb["id"], h["id"]) if nb["direction"] == "in" else (h["id"], nb["id"])
                 unresolved = nb.get("provenance") == "unresolved"
                 ans.paths.append({"from": src, "edge": nb["edge_type"], "to": dst, "provenance": nb.get("provenance"),
+                                  "label": "causal" if nb.get("provenance") == "interventional" else "static_relationship",
                                   "path": nb.get("path", ""), "line": nb.get("start_line")})
                 if unresolved:
                     ans.uncertainty.append(f"link {src} -{nb['edge_type']}-> {dst} is unresolved and not proof of impact")

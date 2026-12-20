@@ -251,6 +251,11 @@ class PRAgentRepairEngine:
 
         return None
 
+    def propose_action(self, plan: RepairPlan, check_command: str = "python -m pytest -q"):
+        """Wrap a repair plan as a proposed action; it is verified only by a real check run."""
+        from agtoosa.workflow.verified_actions import propose_action
+        return propose_action("repair", ",".join(plan.issue.symbols), plan.description, check_command)
+
     def apply_and_verify(
         self,
         plan: RepairPlan,
