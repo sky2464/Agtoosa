@@ -13,3 +13,6 @@ Status: **no run recorded**. Until a valid record is in `paired-runs.json`, the 
 
 ## Not yet possible here
 The container used for development has no recorded reference-tool run and no frozen environment for it. Someone must run the protocol on a machine that can install the pinned commit, then add the record.
+
+## Tooling (DEV-275)
+`scripts/paired_eval.py freeze|measure|ledger` implements the freeze, the Agtoosa-side raw samples and the release gate. A run against an unfrozen cohort or a corpus that changed after the freeze is refused. See the owner steps in `docs/specs/spec-DEV-275-paired-evaluation-evidence-ledger.md`.

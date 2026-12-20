@@ -29,9 +29,20 @@ No paired comparison runs exist, so parity claims have no frozen, reproducible e
 - [ ] **Task 1.1**: Freeze the cohort: commits, profiles, corpus hashes, configuration, hardware and budgets.
 - [ ] **Task 1.2**: Run paired accuracy and retrieval evaluations and publish raw samples.
 - [ ] **Task 1.3**: Run latency, memory, token and cost measurements.
-- [ ] **Task 1.4**: Re-verify repair and rollback behaviour and file any regressions.
+- [x] **Task 1.4**: Re-verify repair and rollback behaviour and file any regressions.
 - [ ] **Task 1.5**: Run the install suites and checks, then write the release evidence ledger.
 
 ## 4. Dependencies
 
 - DEV-273, DEV-274; owner provides hardware freeze.
+
+## Offline delivery and owner steps
+
+Done here: `agtoosa/workflow/evidence_cohort.py` and `scripts/paired_eval.py` (freeze, raw-sample measurement, release ledger), tests, and Task 1.4 (stale-patch refusal, reindex-after-repair, required project check and rollback now covered by tests in `tests/test_repair_verification.py`; no regressions found).
+
+Still needs the owner (Tasks 1.1 to 1.3 and 1.5), on the machine that will be frozen:
+1. `python scripts/paired_eval.py freeze --reference-commit 1cd9a36c0c57a661d2d2234bc3207e887e1ba104` records commits, profiles, corpus hashes, hardware and budgets in `docs/evidence/cohort-freeze.json`.
+2. `python scripts/paired_eval.py measure` writes Agtoosa raw samples to `docs/evidence/raw/`.
+3. Install the pinned reference commit, convert its output with a committed adapter, and add a valid record to `docs/evidence/paired-runs.json`.
+4. Run the core and optional install suites and write `docs/evidence/install-checks.json` as `{"core": true, "optional": true, "architecture": true}`.
+5. `python scripts/paired_eval.py ledger` exits 0 only when a version may be assigned.
