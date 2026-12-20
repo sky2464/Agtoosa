@@ -29,7 +29,7 @@ PDF is reported unsupported, image/OCR and audio/video adapters do not exist, fe
 
 - [x] **Task 1.1**: Add the optional PDF adapter with page citations, limits and unsupported diagnostics.
 - [x] **Task 1.2**: Add optional image/OCR and audio/video adapters through the semantic gateway with content-hash caching and provenance.
-- [ ] **Task 1.3**: Separate fetched bodies from URL placeholders and add URL, redirect, path and size validation.
+- [x] **Task 1.3**: Separate fetched bodies from URL placeholders and add URL, redirect, path and size validation.
 - [ ] **Task 1.4**: Add egress and error-path tests proving offline use and no partial-as-complete results.
 - [ ] **Task 1.5**: Preserve manual records and configuration through clean rebuilds and backed-up migrations, with tests.
 - [ ] **Task 1.6**: Update docs/knowledge-coverage.md and tick the matching EPIC-002 boxes.
@@ -42,3 +42,4 @@ PDF is reported unsupported, image/OCR and audio/video adapters do not exist, fe
 
 - 2026-12-20 Task 1.1: `python -m pytest tests/test_derived_content.py -q` passed (exit 0)
 - 2026-12-20 Task 1.2: `python -m pytest tests/test_derived_content.py tests/test_knowledge.py -q` passed (exit 0)
+- 2026-12-20 Task 1.3: `python -m pytest tests/test_url_ingestion.py -q` passed (exit 0)
