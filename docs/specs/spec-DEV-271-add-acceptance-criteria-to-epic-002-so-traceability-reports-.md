@@ -28,7 +28,7 @@ The Studio reports `136 Stories` with `Partial Proof`. `EPIC-002` has no accepta
 
 - [x] **Task 1.1**: Add measurable acceptance criteria to docs/specs/epic-002-measured-parity-and-knowledge-coverage.md covering grammar-backed language coverage, gold corpus parity and paired comparison evidence.
 - [x] **Task 1.2**: Add a regression test in tests/test_genesis_onboarding.py for the Partial Proof to AST Verified traceability transition.
-- [ ] **Task 1.3**: Rebuild the graph and confirm EPIC-002 criterion count and workspace traceability status in the delivered section.
+- [x] **Task 1.3**: Rebuild the graph and confirm EPIC-002 criterion count and workspace traceability status in the delivered section.
 
 ## 4. Dependencies
 
@@ -42,3 +42,10 @@ The Studio reports `136 Stories` with `Partial Proof`. `EPIC-002` has no accepta
 
 - 2026-12-19 Task 1.1: `.venv/bin/python -m pytest tests/test_spec_cli.py tests/test_parser.py -q` passed (exit 0)
 - 2026-12-20 Task 1.2: `python -m pytest tests/test_genesis_onboarding.py -q` passed (exit 0)
+- 2026-12-20 Task 1.3: `python -m pytest tests/test_genesis_onboarding.py -q` passed (exit 0)
+
+## Delivered
+
+- After a clean `agtoosa graph build`, `story:EPIC-002` has 3 criterion edges (AC-1 to AC-3 in the epic spec).
+- Workspace metadata reports 143 stories, traceability `AST Verified`, "100% Mapped" (checked 2026-12-20).
+- `tests/test_genesis_onboarding.py::test_traceability_moves_from_partial_proof_to_ast_verified` covers the transition.
