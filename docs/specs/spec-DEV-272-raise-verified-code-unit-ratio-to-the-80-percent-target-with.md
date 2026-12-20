@@ -1,7 +1,7 @@
 # DEV-272: Raise verified code-unit ratio to the 80 percent target with direct test proof
 
 > **Cycle:** DEV-272  
-> **Status:** Build-ready  
+> **Status:** Planned (not built yet; spec approvals are local signed records that CI cannot verify)  
 > **Type:** story
 
 ---
