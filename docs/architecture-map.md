@@ -81,7 +81,9 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/graph/embeddings.py` — Zero-dependency hashed feature embedding engine and vector search for AgToosa.
 - `agtoosa/graph/export.py` — Multi-format graph export: JSON, Obsidian Vault, GraphML, Cypher, and Graphviz DOT.
 - `agtoosa/graph/metrics.py` — Graph intelligence, metrics, community detection, and architectural health scorecard.
+- `agtoosa/graph/migration.py` — Backed-up migration that keeps manual records and user configuration (DEV-274 AC-5).
 - `agtoosa/graph/query.py` — Graph investigation and traversal algorithms: explain, path, and impact.
+- `agtoosa/graph/retrieval.py` — Separate retrieval variants and held-out scoring (DEV-273 AC-2).
 - `agtoosa/graph/server.py` — Lightweight Interactive HTTP Server for Agtoosa Studio (Stage 23).
 - `agtoosa/graph/slice_engine.py` — Feature & User Story Vertical Slice Extractor (DEV-071).
 - `agtoosa/graph/spectral.py` — Spectral and algebraic graph theory engine for AgToosa.
@@ -112,10 +114,12 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 
 ## agtoosa/parser/multimodal
 
+- `agtoosa/parser/multimodal/derived.py` — Provenance and content-hash caching for derived content (OCR, transcription) (DEV-274 AC-2).
 - `agtoosa/parser/multimodal/diagram_parser.py` — Zero-dependency visual architecture diagram parser for Mermaid, PlantUML, and Excalidraw (DEV-033).
 - `agtoosa/parser/multimodal/doc_ingester.py` — Multimodal document and web ingester (DEV-033).
 - `agtoosa/parser/multimodal/office_reader.py` — Content-bearing readers with source-bound citations (DEV-067).
 - `agtoosa/parser/multimodal/optional_adapters.py` — Optional content adapters (PDF, image OCR, audio) with truthful availability (DEV-067).
+- `agtoosa/parser/multimodal/url_fetch.py` — Validated URL fetching that keeps fetched bodies apart from URL metadata (DEV-274 AC-3).
 
 ## agtoosa/parser
 
@@ -167,6 +171,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 
 - `agtoosa/workflow/adapters.py` — Platform adapters with compatibility tiers and conformance scenarios (DEV-233).
 - `agtoosa/workflow/agent_memory.py` — Agent identity layers and memory curation (DEV-252).
+- `agtoosa/workflow/answer_surface.py` — One investigation pipeline and one render contract for every surface (DEV-273 AC-4).
 - `agtoosa/workflow/baseline.py` — Frozen baseline, drift impact and adaptive rigor suggestion (DEV-239). Offline and deterministic.
 - `agtoosa/workflow/build_loop.py` — Build one thin slice at a time, and capture small tasks without a spec (DEV-228).
 - `agtoosa/workflow/capability_ledger.py` — Capability and evidence ledger (DEV-069).
@@ -195,6 +200,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/maintainer.py` — Scheduled maintainer routine: multi-repo review with a circuit breaker and cross-run memory (DEV-251).
 - `agtoosa/workflow/next_router.py` — One-phase lifecycle router behind ``agtoosa next`` (DEV-225).
 - `agtoosa/workflow/official_packs.py` — The five official packs. Plain markdown skills; no code is installed.
+- `agtoosa/workflow/output_binding.py` — Snapshot-bound outputs and targeted refresh (DEV-273 AC-3).
 - `agtoosa/workflow/overrides.py` — Proposes, you approve: logged overrides of security and architecture concerns (DEV-223).
 - `agtoosa/workflow/plan_advice.py` — Plan copilot: deterministic risk, optimization and insight suggestions with accept or ignore (DEV-205). No model, never edits the plan.
 - `agtoosa/workflow/plan_health.py` — Plan health, readiness and a local dashboard (DEV-241).
@@ -222,6 +228,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/structure_rules.py` — Configurable code-structure guardrails with enforcement levels (DEV-207).
 - `agtoosa/workflow/testing_scope.py` — Right-sized testing: tests only when needed or asked (DEV-184).
 - `agtoosa/workflow/tracker.py` — Tracker mirror: neutral export, GitHub issue payloads, idempotent sync plan and proposal-only import (DEV-238).
+- `agtoosa/workflow/verified_actions.py` — Verified-action contracts for check and repair suggestions (DEV-273 AC-5).
 - `agtoosa/workflow/verify.py` — Deterministic verifier gates (DEV-232): a numbered suite with stable exit codes.
 - `agtoosa/workflow/work_packages.py` — Work-package DAG, ownership checks and worktree lanes with sequential fallback (DEV-236).
 - `agtoosa/workflow/workflow_skills.py` — Workflows as on-demand skills (DEV-201).
