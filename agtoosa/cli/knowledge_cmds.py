@@ -34,7 +34,7 @@ def cmd_content(args: Any, root: Path) -> int:
         return 0
     target = Path(args.file)
     path = target if target.is_absolute() else root / target
-    res = read_content(path, args.file)
+    res = read_content(path, args.file, cache_dir=root / ".agtoosa" / "cache" / "content")
     if args.json:
         print(json.dumps({"path": res.path, "format": res.fmt, "status": res.status, "diagnostics": res.diagnostics,
                           "sections": [s.__dict__ for s in res.sections]}, indent=2))
