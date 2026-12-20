@@ -214,6 +214,53 @@ def load_path_aliases(workspace_root: Optional[Path]) -> Dict[str, str]:
     return alias_map
 
 
+_CONSTRUCTOR_ASSIGNMENT_RE = re.compile(
+    r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*(?::\s*[^=\n]+)?=\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(",
+    re.MULTILINE,
+)
+
+
+def _is_test_file(path: str) -> bool:
+    """Return True when a workspace path belongs to the test suite."""
+    norm = (path or "").replace("\\", "/")
+    if norm.startswith("./"):
+        norm = norm[2:]
+    if not norm:
+        return False
+    name = norm.rsplit("/", 1)[-1]
+    return (
+        norm.startswith(("tests/", "test_"))
+        or "/tests/" in norm
+        or name.startswith("test_")
+        or "_test." in name
+    )
+
+
+def _module_key_from_path(path: str) -> str:
+    """Normalize a source path to a slash-form module key (extension and package __init__ stripped)."""
+    norm = (path or "").replace("\\", "/")
+    head, sep, tail = norm.rpartition("/")
+    if "." in tail:
+        tail = tail.rsplit(".", 1)[0]
+    key = f"{head}{sep}{tail}" if sep else tail
+    if key.endswith("/__init__"):
+        key = key[: -len("/__init__")]
+    elif key == "__init__":
+        key = ""
+    return key
+
+
+def _module_matches_path(path: str, module_key: str) -> bool:
+    if not module_key:
+        return True
+    path_key = _module_key_from_path(path)
+    return (
+        path_key == module_key
+        or path_key.endswith(f"/{module_key}")
+        or module_key.endswith(f"/{path_key}")
+    )
+
+
 class SymbolResolver:
     """Resolves cross-file imports and function calls using scoped candidate sets."""
 
@@ -235,6 +282,97 @@ class SymbolResolver:
                 return f"{target.rstrip('/')}/{remainder}" if remainder else target
         return import_name
 
+    def _collect_methods_per_class(
+        self,
+        conn,
+        class_candidates: Dict[str, ResolutionCandidate],
+        function_candidates: Dict[str, ResolutionCandidate],
+    ) -> Dict[str, List[ResolutionCandidate]]:
+        """Map each production class node id to its directly contained method candidates."""
+        methods_by_class: Dict[str, List[ResolutionCandidate]] = defaultdict(list)
+        seen: Set[Tuple[str, str]] = set()
+
+        def add(class_id: str, method: ResolutionCandidate) -> None:
+            class_cand = class_candidates.get(class_id)
+            if class_cand is None or _is_test_file(class_cand.path):
+                return
+            key = (class_id, method.node_id)
+            if key in seen:
+                return
+            seen.add(key)
+            methods_by_class[class_id].append(method)
+
+        contains_rows = conn.execute(
+            "SELECT source_id, target_id FROM edges WHERE edge_type = 'contains';"
+        ).fetchall()
+        for source_id, target_id in contains_rows:
+            method_cand = function_candidates.get(target_id)
+            if method_cand is not None:
+                add(source_id, method_cand)
+
+        # Fallback for graphs without contains edges: ids encode ``func:<path>:<Class>.<method>``.
+        for method_cand in function_candidates.values():
+            parts = method_cand.node_id.split(":", 2)
+            if len(parts) != 3 or parts[0] != "func" or "." not in parts[2]:
+                continue
+            path_key, owner_and_name = parts[1], parts[2]
+            class_name = owner_and_name.split(".", 1)[0]
+            add(f"class:{path_key}:{class_name}", method_cand)
+        return methods_by_class
+
+    def _collect_test_class_scopes(
+        self,
+        import_rows: List[Tuple[Any, ...]],
+        production_classes_by_name: Dict[str, List[ResolutionCandidate]],
+    ) -> Tuple[Dict[str, Dict[str, List[ResolutionCandidate]]], Dict[str, Dict[str, List[ResolutionCandidate]]]]:
+        """Map test-file imported class names and constructor assignments to production classes."""
+        imported_classes: Dict[str, Dict[str, List[ResolutionCandidate]]] = defaultdict(dict)
+        receiver_classes: Dict[str, Dict[str, List[ResolutionCandidate]]] = defaultdict(dict)
+        for _imp_id, full_import_name, imp_path, raw_meta in import_rows:
+            if not _is_test_file(imp_path):
+                continue
+            try:
+                meta = json.loads(raw_meta) if raw_meta else {}
+            except (TypeError, ValueError):
+                meta = {}
+            if not isinstance(meta, dict):
+                meta = {}
+            imported_name = meta.get("name") or str(full_import_name).split(".")[-1]
+            local_name = meta.get("asname") or imported_name
+            module = meta.get("module")
+            module_key = str(module).strip(".").replace(".", "/").strip("/") if module else ""
+            matches = [
+                cand
+                for cand in production_classes_by_name.get(imported_name, [])
+                if _module_matches_path(cand.path, module_key)
+            ]
+            if not matches:
+                continue
+            bucket = imported_classes[imp_path].setdefault(local_name, [])
+            known = {cand.node_id for cand in bucket}
+            for cand in matches:
+                if cand.node_id not in known:
+                    bucket.append(cand)
+                    known.add(cand.node_id)
+
+        if self.workspace_root:
+            for imp_path, class_names in imported_classes.items():
+                try:
+                    source = (self.workspace_root / imp_path).read_text(encoding="utf-8", errors="replace")
+                except OSError:
+                    continue
+                for variable, constructor in _CONSTRUCTOR_ASSIGNMENT_RE.findall(source):
+                    class_candidates = class_names.get(constructor)
+                    if not class_candidates:
+                        continue
+                    bucket = receiver_classes[imp_path].setdefault(variable, [])
+                    known = {cand.node_id for cand in bucket}
+                    for cand in class_candidates:
+                        if cand.node_id not in known:
+                            bucket.append(cand)
+                            known.add(cand.node_id)
+        return imported_classes, receiver_classes
+
     def resolve_all_symbols(self, conn=None) -> Dict[str, int]:
         """Execute scoped cross-file symbol resolution against the SQLite graph store.
 
@@ -254,24 +392,30 @@ class SymbolResolver:
             candidates_by_name: Dict[str, List[ResolutionCandidate]] = defaultdict(list)
             # Map: (normalized_module_path, short_name) -> ResolutionCandidate
             scoped_candidates: Dict[Tuple[str, str], ResolutionCandidate] = {}
+            class_candidates: Dict[str, ResolutionCandidate] = {}
+            function_candidates: Dict[str, ResolutionCandidate] = {}
 
             for nid, name, ntype, path in symbol_rows:
                 cand = ResolutionCandidate(node_id=nid, name=name, node_type=ntype, path=path or "")
                 candidates_by_name[name].append(cand)
+                if ntype == "class":
+                    class_candidates[nid] = cand
+                elif ntype == "function":
+                    function_candidates[nid] = cand
                 if path:
                     mod_key = path.replace("\\", "/").rsplit(".", 1)[0]
                     scoped_candidates[(mod_key, name)] = cand
 
             # 2. Build import map per file: file_path -> {imported_name: target_module_or_name}
             import_rows = conn.execute(
-                "SELECT id, name, path FROM nodes WHERE node_type = 'import';"
+                "SELECT id, name, path, metadata_json FROM nodes WHERE node_type = 'import';"
             ).fetchall()
 
             file_imports: Dict[str, Dict[str, str]] = defaultdict(dict)
             file_package_imports: Dict[str, List[str]] = defaultdict(list)
             resolution_edges = []
 
-            for imp_id, full_import_name, imp_path in import_rows:
+            for imp_id, full_import_name, imp_path, _imp_meta in import_rows:
                 resolved_import_path = self.resolve_alias(full_import_name)
                 short_name = resolved_import_path.split(".")[-1]
                 file_imports[imp_path][short_name] = resolved_import_path
@@ -314,6 +458,19 @@ class SymbolResolver:
                     stats["ambiguous"] += 1
                 else:
                     stats["unresolved"] += 1
+
+            # DEV-270 Task 1.1: class-scoped maps for production methods, test-file imported
+            # classes and simple constructor-result assignments (``receiver = Class(...)``).
+            production_classes_by_name: Dict[str, List[ResolutionCandidate]] = defaultdict(list)
+            for class_cand in class_candidates.values():
+                if not _is_test_file(class_cand.path):
+                    production_classes_by_name[class_cand.name].append(class_cand)
+            methods_by_class = self._collect_methods_per_class(
+                conn, class_candidates, function_candidates
+            )
+            test_class_imports, test_receiver_classes = self._collect_test_class_scopes(
+                import_rows, production_classes_by_name
+            )
 
             if resolution_edges:
                 conn.executemany(
