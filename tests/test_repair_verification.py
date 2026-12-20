@@ -113,3 +113,46 @@ def test_verification_command_failure_triggers_rollback():
         assert result["verified"] is False
         # Content was restored
         assert test_file.read_text() == original_content
+
+
+def _plan_for(workspace, content, action):
+    import hashlib
+    return RepairPlan(
+        plan_id="plan-x",
+        issue=RepairIssue("iss-1", "dead_code", "WARNING", ["helper"], "Dead code", "prune"),
+        description="x", diff="diff", files_modified=["m.py"],
+        source_hashes={"m.py": hashlib.sha256(content.encode("utf-8")).hexdigest()},
+        underlying_plan=PatchPlan("patch-1", "p", [action]),
+    )
+
+
+def test_reindex_after_successful_repair_reflects_new_source(tmp_path):
+    """DEV-275 AC-3: after a verified repair the graph matches the repaired file."""
+    from agtoosa.parser import ParserEngine
+    db = tmp_path / ".agtoosa" / "graph.db"
+    db.parent.mkdir(parents=True)
+    store = GraphStore(db)
+    content = "def keeper():\n    return 1\n\n\ndef helper():\n    return 2\n"
+    (tmp_path / "m.py").write_text(content)
+    ParserEngine().index_workspace(tmp_path, store)
+    assert store.query_fts("helper")
+    plan = _plan_for(tmp_path, content, PatchAction("DELETE_SYMBOL", "m.py", "helper", 5, 6, ""))
+    result = PRAgentRepairEngine(store, tmp_path).apply_and_verify(plan, dry_run=False, verification_commands=[[sys.executable, "-c", "pass"]])
+    assert result["success"] is True and result["verified"] is True
+    assert "helper" not in (tmp_path / "m.py").read_text()
+    assert not [n for n in store.query_fts("helper") if n["name"] == "helper"]
+
+
+def test_required_project_check_failure_rolls_back_and_restores_graph(tmp_path):
+    from agtoosa.parser import ParserEngine
+    db = tmp_path / ".agtoosa" / "graph.db"
+    db.parent.mkdir(parents=True)
+    store = GraphStore(db)
+    content = "def keeper():\n    return 1\n\n\ndef helper():\n    return 2\n"
+    (tmp_path / "m.py").write_text(content)
+    ParserEngine().index_workspace(tmp_path, store)
+    plan = _plan_for(tmp_path, content, PatchAction("DELETE_SYMBOL", "m.py", "helper", 5, 6, ""))
+    result = PRAgentRepairEngine(store, tmp_path).apply_and_verify(plan, dry_run=False, verification_commands=[[sys.executable, "-c", "import sys; sys.exit(3)"]])
+    assert result["rolled_back"] is True and result["verified"] is False
+    assert (tmp_path / "m.py").read_text() == content
+    assert [n for n in store.query_fts("helper") if n["name"] == "helper"]
