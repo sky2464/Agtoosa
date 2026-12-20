@@ -1,0 +1,36 @@
+{
+  "commits": {
+    "agtoosa": "67b6bdde78fc0b023e9e38a3b32dce473015696a",
+    "reference": "1cd9a36c0c57a661d2d2234bc3207e887e1ba104"
+  },
+  "install_profiles": [
+    "core",
+    "grammars"
+  ],
+  "corpus_hashes": {
+    "development": "4688a85457114486856c4fbea684d8dd127587d2311db94326fac6591d607eb7",
+    "held_out": "9156a5f4eb06b2a71f6607a259760b85011f28758ed02c3fb2062f65b47903e6"
+  },
+  "corpus_paths": {
+    "development": "/private/tmp/claude-501/s/002681876523/scratchpad/agtoosa-evidence/tests/fixtures/trusted_graph",
+    "held_out": "/private/tmp/claude-501/s/002681876523/scratchpad/agtoosa-evidence/tests/fixtures/heldout_graph"
+  },
+  "ignore_rules": [
+    "default scanner ignores"
+  ],
+  "provider_config": {
+    "provider": "offline",
+    "allow_cloud_egress": false
+  },
+  "hardware": {
+    "machine": "arm64",
+    "system": "Darwin",
+    "python": "3.12.14",
+    "cpu_count": 10,
+    "memory_bytes": 17179869184
+  },
+  "budgets": {
+    "repeats": 5,
+    "max_cost_usd": 0
+  }
+}

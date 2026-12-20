@@ -1,1 +1,1481 @@
-{"schema": 1, "runs": []}
+{
+  "schema": 1,
+  "runs": [
+    {
+      "run_id": "DEV-275-held_out-core",
+      "date": "2026-12-20",
+      "competitor": "reference tool",
+      "competitor_version": "1cd9a36c0c57a661d2d2234bc3207e887e1ba104",
+      "agtoosa_version": "67b6bdde78fc0b023e9e38a3b32dce473015696a",
+      "corpus": "tests/fixtures/heldout_graph",
+      "corpus_split": "held_out",
+      "metric": "node and edge precision/recall per family",
+      "scope": "static code extraction only, Agtoosa 'core' install profile, offline; no retrieval, answer or citation evaluation",
+      "agtoosa_result": {
+        "python": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 0.8667,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 13,
+            "fp": 2,
+            "fn": 0
+          }
+        },
+        "typescript": {
+          "node_precision": 1.0,
+          "node_recall": 0.5,
+          "edge_precision": 1.0,
+          "edge_recall": 0.5,
+          "nodes": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 2
+          },
+          "edges": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 2
+          }
+        },
+        "go": {
+          "node_precision": 0.6,
+          "node_recall": 0.6,
+          "edge_precision": 0.6,
+          "edge_recall": 0.6,
+          "nodes": {
+            "tp": 3,
+            "fp": 2,
+            "fn": 2
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 2,
+            "fn": 2
+          }
+        },
+        "rust": {
+          "node_precision": 0.5,
+          "node_recall": 0.4286,
+          "edge_precision": 0.5,
+          "edge_recall": 0.4286,
+          "nodes": {
+            "tp": 3,
+            "fp": 3,
+            "fn": 4
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 3,
+            "fn": 4
+          }
+        },
+        "jvm": {
+          "node_precision": 0.5,
+          "node_recall": 0.4286,
+          "edge_precision": 0.3333,
+          "edge_recall": 0.2857,
+          "nodes": {
+            "tp": 3,
+            "fp": 3,
+            "fn": 4
+          },
+          "edges": {
+            "tp": 2,
+            "fp": 4,
+            "fn": 5
+          }
+        },
+        "csharp": {
+          "node_precision": 0.5,
+          "node_recall": 0.4286,
+          "edge_precision": 0.5,
+          "edge_recall": 0.4286,
+          "nodes": {
+            "tp": 3,
+            "fp": 3,
+            "fn": 4
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 3,
+            "fn": 4
+          }
+        },
+        "cpp": {
+          "node_precision": 0.75,
+          "node_recall": 0.5,
+          "edge_precision": 0.75,
+          "edge_recall": 0.5,
+          "nodes": {
+            "tp": 3,
+            "fp": 1,
+            "fn": 3
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 1,
+            "fn": 3
+          }
+        },
+        "sql": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "prisma": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "shell": {
+          "node_precision": 1.0,
+          "node_recall": 0.6667,
+          "edge_precision": 1.0,
+          "edge_recall": 0.6667,
+          "nodes": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 1
+          },
+          "edges": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 1
+          }
+        },
+        "dockerfile": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      "competitor_result": {
+        "python": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 0.6154,
+          "nodes": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 8,
+            "fp": 0,
+            "fn": 5
+          }
+        },
+        "typescript": {
+          "node_precision": 0.8,
+          "node_recall": 1.0,
+          "edge_precision": 0.8,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 4,
+            "fp": 1,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 1,
+            "fn": 0
+          }
+        },
+        "go": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "rust": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "jvm": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "csharp": {
+          "node_precision": 1.0,
+          "node_recall": 0.8571,
+          "edge_precision": 1.0,
+          "edge_recall": 0.8571,
+          "nodes": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 1
+          },
+          "edges": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 1
+          }
+        },
+        "cpp": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 0.7143,
+          "edge_recall": 0.8333,
+          "nodes": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 5,
+            "fp": 2,
+            "fn": 1
+          }
+        },
+        "sql": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "prisma": {
+          "node_precision": null,
+          "node_recall": 0.0,
+          "edge_precision": null,
+          "edge_recall": 0.0,
+          "nodes": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          },
+          "edges": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 5
+          }
+        },
+        "shell": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "dockerfile": {
+          "node_precision": null,
+          "node_recall": 0.0,
+          "edge_precision": null,
+          "edge_recall": 0.0,
+          "nodes": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2
+          },
+          "edges": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          }
+        }
+      },
+      "command": "python docs/evidence/reference_adapter.py --profile core --reference-bin <reference venv> --agtoosa-bin <agtoosa venv>",
+      "environment": "Darwin arm64, Python 3.12.14, 10 CPUs, 16 GiB"
+    },
+    {
+      "run_id": "DEV-275-development-core",
+      "date": "2026-12-20",
+      "competitor": "reference tool",
+      "competitor_version": "1cd9a36c0c57a661d2d2234bc3207e887e1ba104",
+      "agtoosa_version": "67b6bdde78fc0b023e9e38a3b32dce473015696a",
+      "corpus": "tests/fixtures/trusted_graph",
+      "corpus_split": "development",
+      "metric": "node and edge precision/recall per family",
+      "scope": "static code extraction only, Agtoosa 'core' install profile, offline; no retrieval, answer or citation evaluation",
+      "agtoosa_result": {
+        "python": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 8,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "typescript": {
+          "node_precision": 0.6667,
+          "node_recall": 0.6667,
+          "edge_precision": 0.5,
+          "edge_recall": 0.5,
+          "nodes": {
+            "tp": 4,
+            "fp": 2,
+            "fn": 2
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 3,
+            "fn": 3
+          }
+        },
+        "go": {
+          "node_precision": 1.0,
+          "node_recall": 0.6,
+          "edge_precision": 1.0,
+          "edge_recall": 0.6,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 2
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 2
+          }
+        },
+        "shell": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "rust": {
+          "node_precision": 0.6667,
+          "node_recall": 0.6667,
+          "edge_precision": 0.6667,
+          "edge_recall": 0.6667,
+          "nodes": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1
+          },
+          "edges": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1
+          }
+        },
+        "jvm": {
+          "node_precision": 0.6667,
+          "node_recall": 0.5,
+          "edge_precision": 0.6667,
+          "edge_recall": 0.5,
+          "nodes": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 2
+          },
+          "edges": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 2
+          }
+        },
+        "cpp": {
+          "node_precision": 0.6667,
+          "node_recall": 0.6667,
+          "edge_precision": 0.6667,
+          "edge_recall": 0.6667,
+          "nodes": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1
+          },
+          "edges": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1
+          }
+        },
+        "csharp": {
+          "node_precision": 0.6667,
+          "node_recall": 0.5,
+          "edge_precision": 0.6667,
+          "edge_recall": 0.5,
+          "nodes": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 2
+          },
+          "edges": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 2
+          }
+        },
+        "sql": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "dockerfile": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "prisma": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      "competitor_result": {
+        "python": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 0.625,
+          "nodes": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 3
+          }
+        },
+        "typescript": {
+          "node_precision": 1.0,
+          "node_recall": 0.8333,
+          "edge_precision": 1.0,
+          "edge_recall": 0.8333,
+          "nodes": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 1
+          },
+          "edges": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 1
+          }
+        },
+        "go": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "shell": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "rust": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "jvm": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "cpp": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "csharp": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "sql": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "dockerfile": {
+          "node_precision": null,
+          "node_recall": 0.0,
+          "edge_precision": null,
+          "edge_recall": 0.0,
+          "nodes": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2
+          },
+          "edges": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          }
+        },
+        "prisma": {
+          "node_precision": null,
+          "node_recall": 0.0,
+          "edge_precision": null,
+          "edge_recall": 0.0,
+          "nodes": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 3
+          },
+          "edges": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          }
+        }
+      },
+      "command": "python docs/evidence/reference_adapter.py --profile core --reference-bin <reference venv> --agtoosa-bin <agtoosa venv>",
+      "environment": "Darwin arm64, Python 3.12.14, 10 CPUs, 16 GiB"
+    },
+    {
+      "run_id": "DEV-275-held_out-grammars",
+      "date": "2026-12-20",
+      "competitor": "reference tool",
+      "competitor_version": "1cd9a36c0c57a661d2d2234bc3207e887e1ba104",
+      "agtoosa_version": "67b6bdde78fc0b023e9e38a3b32dce473015696a",
+      "corpus": "tests/fixtures/heldout_graph",
+      "corpus_split": "held_out",
+      "metric": "node and edge precision/recall per family",
+      "scope": "static code extraction only, Agtoosa 'grammars' install profile, offline; no retrieval, answer or citation evaluation",
+      "agtoosa_result": {
+        "python": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 0.8667,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 13,
+            "fp": 2,
+            "fn": 0
+          }
+        },
+        "typescript": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "go": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "rust": {
+          "node_precision": 1.0,
+          "node_recall": 0.8571,
+          "edge_precision": 1.0,
+          "edge_recall": 0.8571,
+          "nodes": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 1
+          },
+          "edges": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 1
+          }
+        },
+        "jvm": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "csharp": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "cpp": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "sql": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "prisma": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "shell": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "dockerfile": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      "competitor_result": {
+        "python": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 0.6154,
+          "nodes": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 8,
+            "fp": 0,
+            "fn": 5
+          }
+        },
+        "typescript": {
+          "node_precision": 0.8,
+          "node_recall": 1.0,
+          "edge_precision": 0.8,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 4,
+            "fp": 1,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 1,
+            "fn": 0
+          }
+        },
+        "go": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "rust": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "jvm": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "csharp": {
+          "node_precision": 1.0,
+          "node_recall": 0.8571,
+          "edge_precision": 1.0,
+          "edge_recall": 0.8571,
+          "nodes": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 1
+          },
+          "edges": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 1
+          }
+        },
+        "cpp": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 0.7143,
+          "edge_recall": 0.8333,
+          "nodes": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 5,
+            "fp": 2,
+            "fn": 1
+          }
+        },
+        "sql": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "prisma": {
+          "node_precision": null,
+          "node_recall": 0.0,
+          "edge_precision": null,
+          "edge_recall": 0.0,
+          "nodes": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          },
+          "edges": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 5
+          }
+        },
+        "shell": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "dockerfile": {
+          "node_precision": null,
+          "node_recall": 0.0,
+          "edge_precision": null,
+          "edge_recall": 0.0,
+          "nodes": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2
+          },
+          "edges": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          }
+        }
+      },
+      "command": "python docs/evidence/reference_adapter.py --profile grammars --reference-bin <reference venv> --agtoosa-bin <agtoosa venv>",
+      "environment": "Darwin arm64, Python 3.12.14, 10 CPUs, 16 GiB"
+    },
+    {
+      "run_id": "DEV-275-development-grammars",
+      "date": "2026-12-20",
+      "competitor": "reference tool",
+      "competitor_version": "1cd9a36c0c57a661d2d2234bc3207e887e1ba104",
+      "agtoosa_version": "67b6bdde78fc0b023e9e38a3b32dce473015696a",
+      "corpus": "tests/fixtures/trusted_graph",
+      "corpus_split": "development",
+      "metric": "node and edge precision/recall per family",
+      "scope": "static code extraction only, Agtoosa 'grammars' install profile, offline; no retrieval, answer or citation evaluation",
+      "agtoosa_result": {
+        "python": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 8,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "typescript": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "go": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "shell": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "rust": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "jvm": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "cpp": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "csharp": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "sql": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "dockerfile": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "prisma": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      },
+      "competitor_result": {
+        "python": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 0.625,
+          "nodes": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 3
+          }
+        },
+        "typescript": {
+          "node_precision": 1.0,
+          "node_recall": 0.8333,
+          "edge_precision": 1.0,
+          "edge_recall": 0.8333,
+          "nodes": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 1
+          },
+          "edges": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 1
+          }
+        },
+        "go": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "shell": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "rust": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "jvm": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "cpp": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "csharp": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "sql": {
+          "node_precision": 1.0,
+          "node_recall": 1.0,
+          "edge_precision": 1.0,
+          "edge_recall": 1.0,
+          "nodes": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "edges": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "dockerfile": {
+          "node_precision": null,
+          "node_recall": 0.0,
+          "edge_precision": null,
+          "edge_recall": 0.0,
+          "nodes": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2
+          },
+          "edges": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          }
+        },
+        "prisma": {
+          "node_precision": null,
+          "node_recall": 0.0,
+          "edge_precision": null,
+          "edge_recall": 0.0,
+          "nodes": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 3
+          },
+          "edges": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          }
+        }
+      },
+      "command": "python docs/evidence/reference_adapter.py --profile grammars --reference-bin <reference venv> --agtoosa-bin <agtoosa venv>",
+      "environment": "Darwin arm64, Python 3.12.14, 10 CPUs, 16 GiB"
+    }
+  ]
+}
