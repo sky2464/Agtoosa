@@ -1036,7 +1036,10 @@ def cmd_ingest(args: Any, workspace_root: Path) -> int:
         ingester = DocumentIngester()
         nodes, edges = ingester.ingest_url(target)
     else:
-        file_path = (workspace_root / target).resolve() if not Path(target).is_absolute() else Path(target)
+        file_path = (workspace_root / target).resolve() if not Path(target).is_absolute() else Path(target).resolve()
+        if not file_path.is_relative_to(workspace_root.resolve()):
+            print(f"❌ Refusing to ingest a path outside the workspace: {target}")
+            return 1
         if not file_path.exists():
             print(f"❌ Target not found: {target}")
             return 1

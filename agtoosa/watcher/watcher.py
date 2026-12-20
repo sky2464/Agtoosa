@@ -27,6 +27,14 @@ class WorkspaceWatcher:
         """Register a callback to be invoked when changes are processed."""
         self._callbacks.append(callback)
 
+    def attach_output_ledger(self, ledger, regenerators) -> None:
+        """Refresh only outputs citing a changed path after each re-index (DEV-273)."""
+        def _refresh(changed: List[str], _stats: GraphStats) -> None:
+            snap = (self.store.get_latest_snapshot() or {}).get("id") or "unpublished"
+            ledger.refresh_affected(changed, snap, regenerators)
+            ledger.save()
+        self.register_callback(_refresh)
+
     def _capture_mtime_snapshot(self) -> Dict[str, float]:
         """Capture mtime of all valid workspace source files."""
         snapshot: Dict[str, float] = {}
