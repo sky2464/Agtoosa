@@ -25,7 +25,7 @@ uv tool install agtoosa    # or install it
 pipx install agtoosa       # or with pipx
 python -m pip install agtoosa   # or with pip inside a virtual environment
 ```
-Standalone binaries (no Python needed) for macOS, Linux and Windows, with SHA-256 checksums, are attached to each [GitHub Release](https://github.com/sky2464/Agtoosa/releases). Releases are cut by pushing a `vX.Y.Z` tag; owner-gated PyPI and marketplace setup and the exact asset list are in [docs/releasing.md](docs/releasing.md). Until the first PyPI release is out, use the `git+https` commands below.
+Each [GitHub Release](https://github.com/sky2464/Agtoosa/releases) hosts the wheel and sdist, standalone binaries (no Python needed) for macOS, Linux and Windows, the VS Code/Cursor `.vsix`, SHA-256 checksums and `Formula/agtoosa.rb`. Releases are cut by pushing a `vX.Y.Z` tag; optional PyPI and marketplace setup and the exact asset list are in [docs/releasing.md](docs/releasing.md). Until PyPI publishing is enabled, use the `git+https` commands below or the release assets.
 
 **VS Code / Cursor extension (once a marketplace release is published):**
 Install `agtoosa.agtoosa-vscode` from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=agtoosa.agtoosa-vscode) or [Open VSX](https://open-vsx.org/extension/agtoosa/agtoosa-vscode). Marketplace publishing is owner-gated on `VSCE_PAT` / `OVSX_PAT` secrets; `python scripts/build_extension.py` builds the VSIX locally, and manual `workflow_dispatch` runs upload the VSIX artifact without publishing.
@@ -95,7 +95,8 @@ Navigate to **your project directory** (e.g. your Python, TypeScript, Go, or mul
 ```bash
 cd /path/to/your/project      # (or cd C:\path\to\your\project on Windows)
 
-# Turn on Autopilot (governs Claude, Cursor, Antigravity, Copilot and sets up git hooks)
+# Turn on Autopilot (agent rules for Claude, Cursor, OpenCode, Copilot and Antigravity,
+# git hooks, and the /ag-* workflow skills and OpenCode slash commands)
 agtoosa autopilot
 
 # Build the knowledge graph (creates .agtoosa/graph.db locally)
@@ -202,7 +203,7 @@ agtoosa review remember "services must never directly query sqlite tables withou
 
 ## 🤖 Works With Your AI Tools (Native MCP)
 
-Agtoosa runs a native **Model Context Protocol (MCP)** server so AI assistants in **Claude Code, Cursor, Windsurf, or Copilot** can query your codebase map directly.
+Agtoosa runs a native **Model Context Protocol (MCP)** server so AI assistants in **Claude Code, Cursor, Windsurf, Copilot, OpenCode, or Antigravity** can query your codebase map directly.
 
 ### Claude Desktop / Claude Code
 Add this to your `claude_desktop_config.json`:
@@ -225,13 +226,27 @@ Add this to your `claude_desktop_config.json`:
 - `agtoosa_query_impact` — Calculate blast radius before modifying code.
 - `agtoosa_compile_context` — Retrieve token-budgeted subgraphs.
 
+### Drive the plan → build → ship flow from your AI host
+`agtoosa autopilot` (or `agtoosa skill install --workflows`) installs portable `SKILL.md` workflow skills and, for OpenCode, one slash command per workflow in `.opencode/commands/`:
+
+- `/ag` — what is next: check the track and route to plan, build or ship.
+- `/ag-plan` — turn a request into an approved spec with acceptance criteria and tasks.
+- `/ag-build` — build one task test-first, tick it and run the architecture review.
+- `/ag-status` — read-only Master-Plan review: health score, findings with fixes, git activity and the one next step.
+- `/ag-ship` — readiness check, then changelog, spec archive, plan update and retro.
+- `/ag-handoff` — save local session state in `docs/handoffs/SESSION.md` between sessions.
+
+Plain phrases like "what next", "build the next task" or "ship it" route to the same skills with `agtoosa skill route "<phrase>"`. See [docs/simple-flow.md](docs/simple-flow.md).
+
 ---
 
 ## 🛠️ Essential Command Cheat Sheet
 
 | Command | What It Does |
 |---|---|
-| `agtoosa autopilot` | Turn on zero-friction architecture autopilot for AI agents (Claude, Cursor, Copilot) & git hooks |
+| `agtoosa autopilot` | Turn on architecture autopilot: agent rules (Claude, Cursor, OpenCode, Copilot), git hooks, workflow skills and OpenCode slash commands |
+| `agtoosa skill install --workflows` | Install the `/ag-*` workflow skills (and OpenCode slash commands in `.opencode/commands/`) |
+| `agtoosa status plan` | Score `docs/Master-Plan.md` health and list findings with fixes |
 | `agtoosa graph build [--clean]` | Index or re-index the project into local `.agtoosa/graph.db` |
 | `agtoosa graph status` | Check graph stats (files, nodes, connections, freshness) |
 | `agtoosa graph view --serve --open` | Launch the interactive visual web studio (port 8080 with auto-port fallback) |
@@ -295,7 +310,10 @@ flowchart TD
 - 🗺️ **[Master Plan](docs/Master-Plan.md):** Complete project roadmap, milestones, and delivery stages.
 - 🏛️ **[Master Architecture](docs/Master-Architecture.md):** Formal C4 diagrams, container boundaries, and schemas.
 - 📊 **[Capability Matrix](docs/Capability-Matrix.md):** Complete feature parity and reference capabilities.
+- 🧭 **[The Simple Flow](docs/simple-flow.md):** The `/ag` plan → build → ship workflow skills and slash commands.
 - 🛡️ **[EPIC-001: Trusted Knowledge Intelligence](docs/specs/epic-001-trusted-knowledge-intelligence.md):** Extraction precision and graph truth.
+- 🔬 **[EPIC-002: Measured Parity and Complete Knowledge Coverage](docs/specs/epic-002-measured-parity-and-knowledge-coverage.md):** Grammar-backed adapters, gold corpora and paired comparison evidence.
+- 📦 **[Releasing](docs/releasing.md):** Tag-based PyPI, binary and marketplace release process.
 - 🤝 **[Contributing Guidelines](AGENTS.md):** Code style, module organization, and testing workflows.
 
 ---

@@ -908,7 +908,8 @@ def cmd_agent_init(args: Any, workspace_root: Path) -> int:
     from agtoosa.core.agent_rules import AgentWorkflowEnforcer
 
     target = getattr(args, "target", "all")
-    targets = [target] if target != "all" else ["all"]
+    # OpenCode reads AGENTS.md, the same rules file as the portable agents target.
+    targets = ["agents"] if target == "opencode" else ([target] if target != "all" else ["all"])
     with_hooks = not getattr(args, "no_git_hooks", False)
 
     enforcer = AgentWorkflowEnforcer(workspace_root)
@@ -924,6 +925,16 @@ def cmd_agent_init(args: Any, workspace_root: Path) -> int:
             res["claude_hook_installed"] = True
             res["installed_files"].append(".claude/settings.json (PreToolUse guard hook)")
 
+    # Install workflow skills and OpenCode slash commands for the selected host(s).
+    res["workflow_files"] = []
+    res["slash_commands"] = []
+    workflow_target = target if target in ("agents", "opencode", "claude") else ("all" if target == "all" else None)
+    if workflow_target:
+        from agtoosa.workflow.workflow_skills import install_workflows
+        wf = install_workflows(workspace_root, target=workflow_target)
+        res["workflow_files"] = wf["installed_files"]
+        res["slash_commands"] = wf["installed_commands"]
+
     if getattr(args, "json", False):
         print(json.dumps(res, indent=2))
         return 0
@@ -933,6 +944,10 @@ def cmd_agent_init(args: Any, workspace_root: Path) -> int:
     print("   Installed & Updated Instructions:")
     for f in res["installed_files"]:
         print(f"   • ✅ {f}")
+    if res["workflow_files"]:
+        print(f"\n   Workflow skills: {len(res['workflow_files'])} file(s)")
+    if res["slash_commands"]:
+        print(f"   OpenCode slash commands: {len(res['slash_commands'])} file(s) in .opencode/commands/")
 
     if res.get("git_hooks_installed"):
         print("\n   Git Pre-Push & Review Hooks:")

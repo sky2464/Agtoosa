@@ -1312,9 +1312,12 @@ def cmd_skill_install(args: Any, workspace_root: Path) -> int:
         if getattr(args, "json", False):
             print(json.dumps(res, indent=2))
         else:
+            commands = res.get("installed_commands", [])
             print(f"\n📦 AgToosa workflow skills installed ({len(res['installed_files'])} files, "
-                  f"{res['upfront_chars']} chars loaded up front)")
+                  f"{len(commands)} OpenCode slash commands, {res['upfront_chars']} chars loaded up front)")
             for f in res["installed_files"]:
+                print(f"   • {f}")
+            for f in commands:
                 print(f"   • {f}")
             for f in res["skipped_user_files"]:
                 print(f"   • skipped (your own file): {f}")
@@ -1334,6 +1337,8 @@ def cmd_skill_install(args: Any, workspace_root: Path) -> int:
         print(f"\n📦 AgToosa Universal Agent Skills Installed ({res['target']})")
         print("=" * 75)
         for f in res["installed_files"]:
+            print(f"   • {f}")
+        for f in res.get("installed_commands", []):
             print(f"   • {f}")
         print("=" * 75 + "\n")
 
