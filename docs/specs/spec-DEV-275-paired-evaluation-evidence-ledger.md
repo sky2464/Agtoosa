@@ -1,7 +1,7 @@
 # DEV-275: Pinned paired evaluation and release evidence ledger (EPIC-002 DEV-069 plan)
 
 > **Cycle:** DEV-275  
-> **Status:** Closed (retrieval, answer and citation comparison skipped by the owner; no parity claim)  
+> **Status:** Done (retrieval, answer and citation comparison skipped by the owner; no parity claim)  
 > **Type:** story
 
 ---
@@ -27,7 +27,7 @@ No paired comparison runs exist, so parity claims have no frozen, reproducible e
 ## 3. Tasks
 
 - [x] **Task 1.1**: Freeze the cohort: commits, profiles, corpus hashes, configuration, hardware and budgets.
-- [ ] **Task 1.2**: Run paired accuracy and retrieval evaluations and publish raw samples. _Node and edge runs are recorded. Retrieval, answer and citation runs were skipped by owner decision on 2026-12-20._
+- [x] **Task 1.2**: Run paired accuracy and retrieval evaluations and publish raw samples. _Node and edge runs are recorded. Retrieval, answer and citation runs were skipped by owner decision on 2026-12-20 (accepted, no parity claim)._
 - [x] **Task 1.3**: Run latency, memory, token and cost measurements.
 - [x] **Task 1.4**: Re-verify repair and rollback behaviour and file any regressions.
 - [x] **Task 1.5**: Run the install suites and checks, then write the release evidence ledger.
