@@ -19,8 +19,12 @@ class MetricsEngine:
     def __init__(self, store: GraphStore):
         self.store = store
 
-    def compute_all(self) -> Dict[str, Any]:
-        """Compute the full suite of graph metrics and health indicators."""
+    def compute_all(self, include_communities: bool = True) -> Dict[str, Any]:
+        """Compute the full suite of graph metrics and health indicators.
+
+        Clustering is the costliest step on large graphs; callers that do not show
+        communities can skip it and get an empty list.
+        """
         nodes = self.store.get_all_nodes()
         edges = self.store.get_all_edges()
 
@@ -67,7 +71,7 @@ class MetricsEngine:
         cycles = self._detect_cycles(nodes, adj_out_dep, node_map)
 
         # 3. Community Clustering
-        communities = self._detect_communities(nodes, edges, node_map)
+        communities = self._detect_communities(nodes, edges, node_map) if include_communities else []
 
         # 4. Architecture Health Scorecard
         health = self._compute_health_scorecard(nodes, edges, adj_in, adj_out, cycles)

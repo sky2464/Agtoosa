@@ -18,18 +18,18 @@
 
 ## Next Development Epic: Milestone 21 — Measured Parity and Complete Knowledge Coverage
 
-**Future specification:** [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md). **Research:** [2026-09-30 parity revalidation](research/2026-09-30-parity-revalidation.md). **Status:** Planned; acceptance evidence pending. Existing release/stage labels above are historical development records, not evidence of all-language the reference tool parity.
+**Future specification:** [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md). **Research:** [2026-09-30 parity revalidation](research/2026-09-30-parity-revalidation.md). **Status:** Planned; acceptance evidence pending. Existing release/stage labels above are historical development records, not evidence of all-language ag-graph parity.
 
 The latest source review and temporary probes show that the current evaluator assigns a precision constant over three fixture families, most non-Python parsers remain limited regex implementations, failed extraction can replace valid indexed symbols, and multimodal ingestion does not yet provide all advertised content formats. Preserve DEV-033–063 and the ongoing Studio work; close these acceptance gaps before broader intelligence claims.
 
 | Order | Story | Future development | Acceptance dependency | Spec |
 |---|---|---|---|---|
-| 1 | **DEV-064** | Real node/typed-edge precision and recall, all-current-language gold corpus, honest gate accounting | First; replaces full-scope claims based on the smoke evaluator | [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
-| 2 | **DEV-065** | Optional grammar-backed adapters, scoped resolution and actual capability reporting | DEV-064 evaluation contract | [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
-| 2 | **DEV-066** | Atomic index-run publication, invalidation, incremental equivalence and manual-record preservation | DEV-064; DEV-065 parser envelopes | [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
-| 3 | **DEV-067** | General document content, then optional PDF/Office/image/audio/video adapters with citations | DEV-064–066 acceptance | [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
-| 4 | **DEV-068** | Cited investigation, contradictions, current wiki/context and shared interface semantics | DEV-067 | [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
-| 5 | **DEV-069** | Pinned paired reference tool evaluation, verified-action regression checks and release evidence ledger | DEV-064–068 | [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
+| 1 | **DEV-064** | Real node/typed-edge precision and recall, all-current-language gold corpus, honest gate accounting | First; replaces full-scope claims based on the smoke evaluator [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
+| 2 | **DEV-065** | Optional grammar-backed adapters, scoped resolution and actual capability reporting | DEV-064 evaluation contract [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
+| 2 | **DEV-066** | Atomic index-run publication, invalidation, incremental equivalence and manual-record preservation | DEV-064; DEV-065 parser envelopes [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
+| 3 | **DEV-067** | General document content, then optional PDF/Office/image/audio/video adapters with citations | DEV-064–066 acceptance [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
+| 4 | **DEV-068** | Cited investigation, contradictions, current wiki/context and shared interface semantics | DEV-067 [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
+| 5 | **DEV-069** | Pinned paired ag-graph evaluation, verified-action regression checks and release evidence ledger | DEV-064–068 [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
 
 Release numbering follows acceptance. Accuracy before breadth, all current languages, offline code indexing, optional configured cloud enrichment and first-party ownership remain the governing decisions.
 
@@ -41,7 +41,7 @@ Source of truth for **what to build next**. `agtoosa next` (DEV-225) reads this 
 
 **Track B (parallel, engine accuracy):** DEV-064 to DEV-069 from [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md), tracker [#87](https://github.com/sky2464/Agtoosa/issues/87). Umbrellas [#20](https://github.com/sky2464/Agtoosa/issues/20), [#23](https://github.com/sky2464/Agtoosa/issues/23), [#32](https://github.com/sky2464/Agtoosa/issues/32).
 
-**Status (2026-12-20):** Waves 1 and 2 are delivered and their issues closed (PRs #121 to #159). **Open:** Wave 3 `DEV-170` (publishing preparation; issue [#27](https://github.com/sky2464/Agtoosa/issues/27) is owner-gated), EPIC-002 remaining acceptance (grammar-backed adapters, PDF/image/audio adapters, gold corpora for other families, paired comparison runs; see [knowledge-coverage](knowledge-coverage.md)), and Wave 6 EPIC-003 stories `DEV-273`–`DEV-275` (planned; see Wave 6). The AFC fold-in (#54) is closed; the source AFC repository is archived.
+**Status (2026-12-20):** Waves 1 and 2 are delivered and their issues closed (PRs #121 to #159). **Open:** Wave 3 `DEV-170` (publishing preparation; issue [#27](https://github.com/sky2464/Agtoosa/issues/27) is owner-gated and parked in the backlog, so `agtoosa next` skips it), EPIC-002 remaining acceptance (grammar-backed adapters, PDF/image/audio adapters, gold corpora for other families, paired comparison runs; see [knowledge-coverage](knowledge-coverage.md)), Wave 6 EPIC-003 stories `DEV-273`–`DEV-276` (planned; see Wave 6), and owner-gated archiving of the source AFC repository (#54).
 
 ### Wave 1 — make AgToosa a complete workflow tool
 
@@ -81,6 +81,7 @@ Order: Wave 5 first, then DEV-273, DEV-274, and DEV-275 last (needs frozen corpo
 | 27 | DEV-273 | Trusted, current answers | — | [spec](specs/spec-DEV-273-trusted-current-answers.md) |
 | 28 | DEV-274 | Complete content coverage: PDF, image, audio and manual-record preservation | — | [spec](specs/spec-DEV-274-complete-content-coverage.md) |
 | 29 | DEV-275 | Pinned paired evaluation and release evidence ledger | — | [spec](specs/spec-DEV-275-paired-evaluation-evidence-ledger.md) |
+| 30 | DEV-276 | Gold corpora with development and held-out partitions | — | [spec](specs/spec-DEV-276-gold-corpora-dev-held-out-partitions.md) |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
@@ -117,7 +118,7 @@ The [legacy migration ledger](legacy-migration-ledger.md) maps every legacy id f
 
 - Epics carried by their story ranges: `DEV-157`, `DEV-158`, `DEV-197`, `DEV-198`.
 - Delivered through the Agtoosa2 source stories: `DEV-159`, `DEV-160`, `DEV-161`, `DEV-162`, `DEV-163`, `DEV-164`, `DEV-165`, `DEV-166`, `DEV-167`, `DEV-168`, `DEV-169`, `DEV-171`, `DEV-172`, `DEV-173`, `DEV-174`, `DEV-175`, `DEV-176`, `DEV-177`, `DEV-178`, `DEV-179`.
-- Ported and open: `DEV-170` (issue #27).
+- Ported and open (backlog, owner-gated): `DEV-170` (issue #27).
 - Ported and Done: `DEV-180`, `DEV-181`, `DEV-182`, `DEV-183`, `DEV-184`, `DEV-185`, `DEV-186`, `DEV-187`, `DEV-188`, `DEV-189`, `DEV-190`, `DEV-191`, `DEV-192`, `DEV-193`, `DEV-194`, `DEV-195`, `DEV-196`, `DEV-202`, `DEV-203`, `DEV-204`, `DEV-205`, `DEV-206`, `DEV-207`, `DEV-208`, `DEV-209`, `DEV-210`, `DEV-211`, `DEV-212`, `DEV-213`, `DEV-214`, `DEV-215`, `DEV-216`, `DEV-217`, `DEV-218`, `DEV-219`, `DEV-221`, `DEV-222`, `DEV-223`, `DEV-224`.
 - Superseded by the AgToosa v1.0.0 Python core: `DEV-199`.
 - Delivered with spec records: `DEV-200` ([spec](specs/spec-DEV-200-hook-guard-layer.md)), `DEV-201` ([spec](specs/spec-DEV-201-workflows-as-on-demand-skills.md)), `DEV-220` ([spec](specs/spec-DEV-220-ag2sa-defect-fixes.md)).
