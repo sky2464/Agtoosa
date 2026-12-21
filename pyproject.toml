@@ -5,12 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "agtoosa"
 version = "0.0.2"
-description = "AgToosa: Unified Graph-Native Engineering Operating System"
+description = "Graph-native engineering OS: a local code graph, blast-radius analysis and architecture gates for developers and AI agents"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [
-    { name = "Agtoosa Team" }
+    { name = "Navid" }
 ]
 keywords = ["knowledge-graph", "code-intelligence", "ai-agents", "spec-driven", "architecture"]
 classifiers = [
