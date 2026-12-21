@@ -1,7 +1,7 @@
 # DEV-273: Trusted, current answers (EPIC-002 DEV-068 remainder)
 
 > **Cycle:** DEV-273  
-> **Status:** Planned  
+> **Status:** ✅ Shipped  
 > **Type:** story
 
 ---
@@ -46,3 +46,7 @@ Investigation answers detect only name ambiguity, retrieval variants are not eva
 - 2026-12-20 Task 1.4: `python -m pytest tests/test_answer_surface_parity.py -q` passed (exit 0)
 - 2026-12-20 Task 1.5: `python -m pytest tests/test_verified_actions.py -q` passed (exit 0)
 - 2026-12-20 Task 1.6: `python -m pytest tests/test_output_binding.py -q` passed (exit 0)
+
+## Approval
+
+- 2026-12-21: approved by Navid (spec 80241f02b780)

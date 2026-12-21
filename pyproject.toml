@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agtoosa"
-version = "0.0.2"
+version = "0.0.3"
 description = "Graph-native engineering OS: a local code graph, blast-radius analysis and architecture gates for developers and AI agents"
 readme = "README.md"
 requires-python = ">=3.11"

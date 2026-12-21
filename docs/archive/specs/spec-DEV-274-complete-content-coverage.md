@@ -1,7 +1,7 @@
 # DEV-274: Complete content coverage: PDF, image, audio and manual-record preservation (EPIC-002 DEV-067/066 remainder)
 
 > **Cycle:** DEV-274  
-> **Status:** Planned  
+> **Status:** ✅ Shipped  
 > **Type:** story
 
 ---
@@ -46,3 +46,7 @@ PDF is reported unsupported, image/OCR and audio/video adapters do not exist, fe
 - 2026-12-20 Task 1.4: `python -m pytest tests/test_offline_egress.py -q` passed (exit 0)
 - 2026-12-20 Task 1.5: `python -m pytest tests/test_manual_preservation.py -q` passed (exit 0)
 - 2026-12-20 Task 1.6: `python -m pytest tests/test_offline_egress.py tests/test_manual_preservation.py -q` passed (exit 0)
+
+## Approval
+
+- 2026-12-21: approved by Navid (spec 26854ef73261)

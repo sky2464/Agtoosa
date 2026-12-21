@@ -679,6 +679,25 @@ def main(argv=None) -> int:
     init_p.add_argument("--no-input", action="store_true", help="Never prompt; unknown answers become [TODO] placeholders")
     init_p.add_argument("--json", action="store_true", help="Output as JSON")
 
+    # agtoosa onboard (0.0.3): one-command setup for a new or existing repository
+    onboard_p = subparsers.add_parser(
+        "onboard",
+        help="Set up AgToosa in a new or existing repo in one step: context, agent guardrails, hooks, MCP config and graph",
+    )
+    onboard_p.add_argument("-t", "--target", type=str, default="all", choices=["all", "agents", "opencode", "claude", "cursor", "windsurf", "copilot"], help="Target AI agent environment (default: all)")
+    onboard_p.add_argument("--name", type=str, help="Project name (default: folder name)")
+    onboard_p.add_argument("--goal", type=str, help="One-sentence project goal")
+    onboard_p.add_argument("--users", type=str, help="Who the project is for")
+    onboard_p.add_argument("--proof", type=str, help="How you will know it worked")
+    onboard_p.add_argument("--workflow", type=str, help="How work is tested, reviewed and shipped")
+    onboard_p.add_argument("--stack", type=str, help="Languages and runtime (greenfield; brownfield is detected)")
+    onboard_p.add_argument("--epic", action="append", help="Epic title; repeat for more than one")
+    onboard_p.add_argument("--no-git-hooks", action="store_true", help="Skip installing git hooks")
+    onboard_p.add_argument("--no-mcp", action="store_true", help="Do not create or update .mcp.json")
+    onboard_p.add_argument("--no-graph", action="store_true", help="Skip building the knowledge graph")
+    onboard_p.add_argument("--clean", action="store_true", help="Rebuild the knowledge graph from scratch")
+    onboard_p.add_argument("--json", action="store_true", help="Output the onboarding report as JSON")
+
     goal_p = subparsers.add_parser("goal", help="Write a Goal Contract (outcome and success proof)")
     goal_p.add_argument("kind", choices=["project", "story"])
     goal_p.add_argument("story", nargs="?", help="Story id, required for 'goal story' (e.g. DEV-012)")
@@ -1210,6 +1229,9 @@ def main(argv=None) -> int:
     elif args.command == "init":
         from agtoosa.cli.intake_cmd import cmd_init
         return cmd_init(args, workspace_root)
+    elif args.command == "onboard":
+        from agtoosa.cli.onboard_cmd import cmd_onboard
+        return cmd_onboard(args, workspace_root)
     elif args.command == "goal":
         from agtoosa.cli.intake_cmd import cmd_goal
         return cmd_goal(args, workspace_root)

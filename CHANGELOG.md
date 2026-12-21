@@ -1,15 +1,22 @@
 # Changelog
 
-## Unreleased
+## 0.0.3 - 2026-12-21
 
+Third GitHub-hosted release. PyPI and extension marketplace publishing stay off; assets are attached to the GitHub Release only.
+
+- `agtoosa onboard`: one-command setup for a new or existing repo. Creates missing context files, installs agent guardrails, workflow skills and git hooks, adds the agtoosa MCP server to `.mcp.json`, and builds `.agtoosa/graph.db`. Re-runnable and non-destructive; skip steps with `--no-git-hooks`, `--no-mcp` or `--no-graph`.
+- Installer scripts (`install.sh`, `install.ps1`) point new users at `agtoosa onboard`; the README documents the one-line install and new-repo setup.
 - DEV-271: Add acceptance criteria to EPIC-002 so traceability reports full proof (`docs/archive/specs/spec-DEV-271-add-acceptance-criteria-to-epic-002-so-traceability-reports-.md`)
+- DEV-273: Trusted, current answers (EPIC-002 DEV-068 remainder) (`docs/archive/specs/spec-DEV-273-trusted-current-answers.md`)
+- DEV-274: Complete content coverage: PDF, image, audio and manual-record preservation (EPIC-002 DEV-067/066 remainder) (`docs/archive/specs/spec-DEV-274-complete-content-coverage.md`)
+- DEV-277: One-command onboarding for a new or existing repository (`docs/specs/spec-DEV-277-one-command-new-repo-onboarding.md`)
 
 ## 0.0.2 - 2026-12-21
 
 Second GitHub-hosted release. PyPI and extension marketplace publishing stay off; assets are attached to the GitHub Release only.
 
-- DEV-271 to DEV-274: spec drift fixes, verified code-unit coverage (80%), trusted answers and content coverage.
-- DEV-275: offline evidence tooling, frozen cohort, paired node/edge runs and release ledger.
+- DEV-271 to DEV-274 — spec drift fixes, verified code-unit coverage (80%), trusted answers and content coverage.
+- DEV-275 — offline evidence tooling, frozen cohort, paired node/edge runs and release ledger.
 
 ## 0.0.1 - 2026-12-19
 

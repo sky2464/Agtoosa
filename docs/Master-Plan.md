@@ -77,8 +77,6 @@ Order: Wave 5 first, then DEV-273, DEV-274, and DEV-275 last (needs frozen corpo
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
-| 27 | DEV-273 | Trusted, current answers | — | [spec](specs/spec-DEV-273-trusted-current-answers.md) |
-| 28 | DEV-274 | Complete content coverage: PDF, image, audio and manual-record preservation | — | [spec](specs/spec-DEV-274-complete-content-coverage.md) |
 | 29 | DEV-275 | Pinned paired evaluation and release evidence ledger | — | [spec](specs/spec-DEV-275-paired-evaluation-evidence-ledger.md) |
 | 30 | DEV-276 | Gold corpora with development and held-out partitions | — | [spec](specs/spec-DEV-276-gold-corpora-dev-held-out-partitions.md) |
 
@@ -340,3 +338,6 @@ flowchart LR
 | DEV-260 | Opt-in rules on plan events | Done | [spec](specs/spec-DEV-260-opt-in-rules-on-plan-events.md) |
 | DEV-261 | Human verification checkpoint at the end of each build phase | Done | [spec](specs/spec-DEV-261-human-verification-checkpoint-at-the-end-of-each-build-phase.md) |
 | DEV-271 | Add acceptance criteria to EPIC-002 so traceability reports full proof | Shipped 2026-12-20 | [spec](archive/specs/spec-DEV-271-add-acceptance-criteria-to-epic-002-so-traceability-reports-.md) |
+| DEV-273 | Trusted, current answers (EPIC-002 DEV-068 remainder) | Shipped 2026-12-21 | [spec](archive/specs/spec-DEV-273-trusted-current-answers.md) |
+| DEV-274 | Complete content coverage: PDF, image, audio and manual-record preservation (EPIC-002 DEV-067/066 remainder) | Shipped 2026-12-21 | [spec](archive/specs/spec-DEV-274-complete-content-coverage.md) |
+| DEV-277 | One-command onboarding for a new or existing repository | Shipped 2026-12-21 | [spec](specs/spec-DEV-277-one-command-new-repo-onboarding.md) |

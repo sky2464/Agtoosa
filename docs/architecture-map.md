@@ -38,6 +38,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/cli/main.py` — Main command-line entrypoint for AgToosa.
 - `agtoosa/cli/next_cmd.py` — ``agtoosa next`` — run exactly one lifecycle phase (DEV-225).
 - `agtoosa/cli/observability_cmd.py` — CLI commands for runtime observability and telemetry heatmaps (DEV-017 / Stage 17).
+- `agtoosa/cli/onboard_cmd.py` — ``agtoosa onboard``: one-command setup for a new or existing repository (0.0.3).
 - `agtoosa/cli/ops_cmds.py` — Operations commands: economics, queue, live-status, maintainer, agent-memory (DEV-248 to DEV-252). All local, no network.
 - `agtoosa/cli/output.py` — Shared ``--format`` handling for commands that follow the exit-code contract (DEV-244, DEV-245).
 - `agtoosa/cli/phase_cmds.py` — ``ship --release|retro``, ``revert``, ``debug`` and ``qa`` (DEV-229, DEV-230, DEV-231).
@@ -201,6 +202,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/maintainer.py` — Scheduled maintainer routine: multi-repo review with a circuit breaker and cross-run memory (DEV-251).
 - `agtoosa/workflow/next_router.py` — One-phase lifecycle router behind ``agtoosa next`` (DEV-225).
 - `agtoosa/workflow/official_packs.py` — The five official packs. Plain markdown skills; no code is installed.
+- `agtoosa/workflow/onboard.py` — One-command onboarding for a new or existing repository (0.0.3).
 - `agtoosa/workflow/output_binding.py` — Snapshot-bound outputs and targeted refresh (DEV-273 AC-3).
 - `agtoosa/workflow/overrides.py` — Proposes, you approve: logged overrides of security and architecture concerns (DEV-223).
 - `agtoosa/workflow/plan_advice.py` — Plan copilot: deterministic risk, optimization and insight suggestions with accept or ignore (DEV-205). No model, never edits the plan.

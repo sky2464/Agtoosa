@@ -116,9 +116,10 @@ Write-Host "══════════════════════�
 Write-Host "✅ AgToosa installed successfully via $InstalledVia!" -ForegroundColor Green
 Write-Host "═══════════════════════════════════════════════════════════════════════════" -ForegroundColor Green
 Write-Host ""
-Write-Host "🚀 Get Started on Autopilot:"
-Write-Host "   1. cd C:\path\to\your\project"
-Write-Host "   2. agtoosa autopilot             # Turns on AI agent guardrails & git hooks"
-Write-Host "   3. agtoosa graph build           # Index symbols into .agtoosa\graph.db"
-Write-Host "   4. agtoosa graph view --serve    # Launch Studio in default browser"
+Write-Host "🚀 Set up your repo in one command:"
+Write-Host "   1. cd C:\path\to\your\repo"
+Write-Host "   2. agtoosa onboard               # Context, agent rules, hooks, .mcp.json and graph"
+Write-Host "   3. agtoosa graph view --serve    # Launch Studio in default browser"
+Write-Host ""
+Write-Host "   Re-run agtoosa onboard in any new or existing repo; it never overwrites your files."
 Write-Host ""

@@ -21,23 +21,39 @@
 
 ## Install
 
-Download a standalone binary (macOS, Linux, Windows) or the wheel from the [latest release](https://github.com/sky2464/Agtoosa/releases/latest), or install from source:
+Install the CLI with one command.
+
+macOS and Linux:
 
 ```bash
-uv tool install git+https://github.com/sky2464/Agtoosa.git
-# or
-pipx install git+https://github.com/sky2464/Agtoosa.git
+curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh | bash
 ```
 
-Installer scripts: `install.sh` (macOS and Linux) and `install.ps1` (Windows). Update with `agtoosa update`.
+Windows (PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.ps1 | iex
+```
+
+The installers prefer `uv`, then `pipx`, then an isolated `~/.agtoosa/venv`, so nothing is installed into your system Python. You can also install from source with `uv tool install git+https://github.com/sky2464/Agtoosa.git` or `pipx install git+https://github.com/sky2464/Agtoosa.git`, or download a standalone binary (macOS, Linux, Windows) or the wheel from the [latest release](https://github.com/sky2464/Agtoosa/releases/latest). Update with `agtoosa update`.
+
+## Set up a new repo
+
+After installing the CLI, run one command inside any new or existing project:
+
+```bash
+cd /path/to/your/repo
+agtoosa onboard
+```
+
+`agtoosa onboard` creates the missing project context files, installs agent rules, `/ag-*` workflow skills and git hooks, registers the Agtoosa MCP server in `.mcp.json`, and builds `.agtoosa/graph.db`. It is safe to re-run: existing files, your edits and other MCP servers are kept. Pass `--no-git-hooks`, `--no-mcp` or `--no-graph` to skip a step, or `-t opencode` / `claude` / `cursor` to target one agent environment.
 
 ## Quick start
 
 ```bash
-cd /path/to/your/project
-agtoosa graph build                # index into .agtoosa/graph.db
 agtoosa graph view --serve --open  # open Studio (port 8080, falls back if busy)
-agtoosa autopilot                  # optional: agent rules, workflow skills and git hooks
+agtoosa status readiness           # check the project context and setup
+agtoosa review                     # check architecture rules
 ```
 
 Index a project from anywhere with `agtoosa -C /path/to/project graph build`.
@@ -60,19 +76,20 @@ Index a project from anywhere with `agtoosa -C /path/to/project graph build`.
 
 ## Use with AI assistants (MCP)
 
+`agtoosa onboard` adds the server to `.mcp.json` in your repo:
+
 ```json
 {
   "mcpServers": {
     "agtoosa": {
       "command": "agtoosa",
-      "args": ["mcp"],
-      "cwd": "/path/to/your/project"
+      "args": ["mcp"]
     }
   }
 }
 ```
 
-Tools exposed: `agtoosa_search_graph`, `agtoosa_get_symbol`, `agtoosa_query_impact`, `agtoosa_compile_context`.
+For an assistant that reads a different config file, copy the same entry into its MCP settings. Tools exposed: `agtoosa_search_graph`, `agtoosa_get_symbol`, `agtoosa_query_impact`, `agtoosa_compile_context`.
 
 ### Workflow skills and slash commands
 
