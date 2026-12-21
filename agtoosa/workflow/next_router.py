@@ -18,6 +18,7 @@ from typing import Any, Dict, List, Optional
 from agtoosa.core.model import NodeType
 from agtoosa.parser.doc_parser import MarkdownDocParser
 
+BACKLOG_PREFIXES = ("backlog", "parked", "deferred")
 DONE_PREFIXES = ("done", "completed", "complete", "implemented", "shipped", "delivered")
 TRIBUTARIES = ("fix", "test", "docs")
 TRIBUTARY_REASONS = {
@@ -46,6 +47,11 @@ class Story:
     def done_status(self) -> bool:
         status = self.status.strip().lower().lstrip("✅✔ ").strip()
         return status.startswith(DONE_PREFIXES)
+
+    @property
+    def backlogged(self) -> bool:
+        """Parked on purpose (for example owner-gated): never picked automatically."""
+        return self.status.strip().lower().startswith(BACKLOG_PREFIXES)
 
     @property
     def open_tasks(self) -> List[Dict[str, Any]]:
@@ -146,7 +152,8 @@ def _number(story_id: str) -> int:
 
 
 def backlog(stories: Dict[str, Story]) -> List[Story]:
-    open_stories = [s for s in stories.values() if not s.done_status or s.open_tasks]
+    open_stories = [s for s in stories.values()
+                    if not s.backlogged and (not s.done_status or s.open_tasks)]
     return sorted(open_stories, key=_sort_key)
 
 
