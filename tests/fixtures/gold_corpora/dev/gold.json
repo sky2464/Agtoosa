@@ -1,0 +1,714 @@
+{
+ "schema": 2,
+ "split": "development",
+ "scope_note": "DEV-276 gold corpus, hand-labelled from the fixture sources.",
+ "families": {
+  "python": {
+   "root": "python",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:python/billing.py:Invoice",
+    "class:python/billing.py:Receipt",
+    "func:python/billing.py:Invoice.total",
+    "func:python/billing.py:Receipt.total",
+    "func:python/billing.py:render"
+   ],
+   "negative_nodes": [
+    "func:python/billing.py:commented_out",
+    "func:python/billing.py:fake_in_string"
+   ],
+   "edges": [
+    [
+     "file:python/billing.py",
+     "contains",
+     "class:python/billing.py:Invoice"
+    ],
+    [
+     "file:python/billing.py",
+     "contains",
+     "class:python/billing.py:Receipt"
+    ],
+    [
+     "class:python/billing.py:Invoice",
+     "contains",
+     "func:python/billing.py:Invoice.total"
+    ],
+    [
+     "class:python/billing.py:Receipt",
+     "contains",
+     "func:python/billing.py:Receipt.total"
+    ],
+    [
+     "file:python/billing.py",
+     "contains",
+     "func:python/billing.py:render"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:python/billing.py",
+     "contains",
+     "func:python/billing.py:commented_out"
+    ],
+    [
+     "file:python/billing.py",
+     "contains",
+     "func:python/billing.py:fake_in_string"
+    ]
+   ]
+  },
+  "typescript": {
+   "root": "ts_js",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:ts_js/sessions.ts:SessionStore",
+    "class:ts_js/sessions.ts:TokenStore",
+    "func:ts_js/sessions.ts:SessionStore.open",
+    "func:ts_js/sessions.ts:TokenStore.open",
+    "func:ts_js/sessions.ts:purge"
+   ],
+   "negative_nodes": [
+    "func:ts_js/sessions.ts:commentedOut"
+   ],
+   "edges": [
+    [
+     "file:ts_js/sessions.ts",
+     "contains",
+     "class:ts_js/sessions.ts:SessionStore"
+    ],
+    [
+     "file:ts_js/sessions.ts",
+     "contains",
+     "class:ts_js/sessions.ts:TokenStore"
+    ],
+    [
+     "class:ts_js/sessions.ts:SessionStore",
+     "contains",
+     "func:ts_js/sessions.ts:SessionStore.open"
+    ],
+    [
+     "class:ts_js/sessions.ts:TokenStore",
+     "contains",
+     "func:ts_js/sessions.ts:TokenStore.open"
+    ],
+    [
+     "file:ts_js/sessions.ts",
+     "contains",
+     "func:ts_js/sessions.ts:purge"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:ts_js/sessions.ts",
+     "contains",
+     "func:ts_js/sessions.ts:commentedOut"
+    ]
+   ]
+  },
+  "jvm": {
+   "root": "java",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:java/Ledger.java:Ledger",
+    "class:java/Ledger.java:Journal",
+    "func:java/Ledger.java:Ledger.balance",
+    "func:java/Ledger.java:Journal.balance"
+   ],
+   "negative_nodes": [
+    "func:java/Ledger.java:commentedOut"
+   ],
+   "edges": [
+    [
+     "file:java/Ledger.java",
+     "contains",
+     "class:java/Ledger.java:Ledger"
+    ],
+    [
+     "file:java/Ledger.java",
+     "contains",
+     "class:java/Ledger.java:Journal"
+    ],
+    [
+     "class:java/Ledger.java:Ledger",
+     "contains",
+     "func:java/Ledger.java:Ledger.balance"
+    ],
+    [
+     "class:java/Ledger.java:Journal",
+     "contains",
+     "func:java/Ledger.java:Journal.balance"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:java/Ledger.java",
+     "contains",
+     "func:java/Ledger.java:commentedOut"
+    ]
+   ]
+  },
+  "csharp": {
+   "root": "csharp",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:csharp/Orders.cs:Basket",
+    "class:csharp/Orders.cs:Wishlist",
+    "func:csharp/Orders.cs:Basket.Count",
+    "func:csharp/Orders.cs:Wishlist.Count"
+   ],
+   "negative_nodes": [
+    "func:csharp/Orders.cs:CommentedOut"
+   ],
+   "edges": [
+    [
+     "file:csharp/Orders.cs",
+     "contains",
+     "class:csharp/Orders.cs:Basket"
+    ],
+    [
+     "file:csharp/Orders.cs",
+     "contains",
+     "class:csharp/Orders.cs:Wishlist"
+    ],
+    [
+     "class:csharp/Orders.cs:Basket",
+     "contains",
+     "func:csharp/Orders.cs:Basket.Count"
+    ],
+    [
+     "class:csharp/Orders.cs:Wishlist",
+     "contains",
+     "func:csharp/Orders.cs:Wishlist.Count"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:csharp/Orders.cs",
+     "contains",
+     "func:csharp/Orders.cs:CommentedOut"
+    ]
+   ]
+  },
+  "rust": {
+   "root": "rust",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:rust/wallet.rs:Wallet",
+    "class:rust/wallet.rs:Purse",
+    "func:rust/wallet.rs:Wallet.amount",
+    "func:rust/wallet.rs:Purse.amount",
+    "func:rust/wallet.rs:spend"
+   ],
+   "negative_nodes": [
+    "func:rust/wallet.rs:commented_out",
+    "func:rust/wallet.rs:fake_in_string"
+   ],
+   "edges": [
+    [
+     "file:rust/wallet.rs",
+     "contains",
+     "class:rust/wallet.rs:Wallet"
+    ],
+    [
+     "file:rust/wallet.rs",
+     "contains",
+     "class:rust/wallet.rs:Purse"
+    ],
+    [
+     "class:rust/wallet.rs:Wallet",
+     "contains",
+     "func:rust/wallet.rs:Wallet.amount"
+    ],
+    [
+     "class:rust/wallet.rs:Purse",
+     "contains",
+     "func:rust/wallet.rs:Purse.amount"
+    ],
+    [
+     "file:rust/wallet.rs",
+     "contains",
+     "func:rust/wallet.rs:spend"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:rust/wallet.rs",
+     "contains",
+     "func:rust/wallet.rs:commented_out"
+    ],
+    [
+     "file:rust/wallet.rs",
+     "contains",
+     "func:rust/wallet.rs:fake_in_string"
+    ]
+   ]
+  },
+  "cpp": {
+   "root": "cpp",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:cpp/shapes.cpp:Circle",
+    "class:cpp/shapes.cpp:Square",
+    "func:cpp/shapes.cpp:Circle.area",
+    "func:cpp/shapes.cpp:Square.area",
+    "func:cpp/shapes.cpp:measure"
+   ],
+   "negative_nodes": [
+    "func:cpp/shapes.cpp:commented_out",
+    "func:cpp/shapes.cpp:fake_in_string"
+   ],
+   "edges": [
+    [
+     "file:cpp/shapes.cpp",
+     "contains",
+     "class:cpp/shapes.cpp:Circle"
+    ],
+    [
+     "file:cpp/shapes.cpp",
+     "contains",
+     "class:cpp/shapes.cpp:Square"
+    ],
+    [
+     "class:cpp/shapes.cpp:Circle",
+     "contains",
+     "func:cpp/shapes.cpp:Circle.area"
+    ],
+    [
+     "class:cpp/shapes.cpp:Square",
+     "contains",
+     "func:cpp/shapes.cpp:Square.area"
+    ],
+    [
+     "file:cpp/shapes.cpp",
+     "contains",
+     "func:cpp/shapes.cpp:measure"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:cpp/shapes.cpp",
+     "contains",
+     "func:cpp/shapes.cpp:commented_out"
+    ],
+    [
+     "file:cpp/shapes.cpp",
+     "contains",
+     "func:cpp/shapes.cpp:fake_in_string"
+    ]
+   ]
+  },
+  "go": {
+   "root": "go",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:go/accounts.go:Saver",
+    "class:go/accounts.go:Spender",
+    "func:go/accounts.go:Saver.Limit",
+    "func:go/accounts.go:Spender.Limit",
+    "func:go/accounts.go:Reset"
+   ],
+   "negative_nodes": [
+    "func:go/accounts.go:commentedOut"
+   ],
+   "edges": [
+    [
+     "file:go/accounts.go",
+     "contains",
+     "class:go/accounts.go:Saver"
+    ],
+    [
+     "file:go/accounts.go",
+     "contains",
+     "class:go/accounts.go:Spender"
+    ],
+    [
+     "class:go/accounts.go:Saver",
+     "contains",
+     "func:go/accounts.go:Saver.Limit"
+    ],
+    [
+     "class:go/accounts.go:Spender",
+     "contains",
+     "func:go/accounts.go:Spender.Limit"
+    ],
+    [
+     "file:go/accounts.go",
+     "contains",
+     "func:go/accounts.go:Reset"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:go/accounts.go",
+     "contains",
+     "func:go/accounts.go:commentedOut"
+    ]
+   ]
+  },
+  "shell": {
+   "root": "shell",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "func:shell/backup.sh:snapshot",
+    "func:shell/backup.sh:cleanup",
+    "func:shell/restore.sh:cleanup"
+   ],
+   "negative_nodes": [
+    "func:shell/backup.sh:commented_out",
+    "func:shell/backup.sh:fake_in_string"
+   ],
+   "edges": [
+    [
+     "file:shell/backup.sh",
+     "contains",
+     "func:shell/backup.sh:snapshot"
+    ],
+    [
+     "file:shell/backup.sh",
+     "contains",
+     "func:shell/backup.sh:cleanup"
+    ],
+    [
+     "file:shell/restore.sh",
+     "contains",
+     "func:shell/restore.sh:cleanup"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:shell/backup.sh",
+     "contains",
+     "func:shell/backup.sh:commented_out"
+    ],
+    [
+     "file:shell/backup.sh",
+     "contains",
+     "func:shell/backup.sh:fake_in_string"
+    ]
+   ]
+  },
+  "sql": {
+   "root": "sql",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:sql/crm.sql:leads",
+    "class:sql/crm.sql:audit",
+    "class:sql/crm.sql:open_leads",
+    "class:sql/ops.sql:audit"
+   ],
+   "negative_nodes": [
+    "class:sql/crm.sql:commented_out"
+   ],
+   "edges": [
+    [
+     "file:sql/crm.sql",
+     "contains",
+     "class:sql/crm.sql:leads"
+    ],
+    [
+     "file:sql/crm.sql",
+     "contains",
+     "class:sql/crm.sql:audit"
+    ],
+    [
+     "file:sql/crm.sql",
+     "contains",
+     "class:sql/crm.sql:open_leads"
+    ],
+    [
+     "file:sql/ops.sql",
+     "contains",
+     "class:sql/ops.sql:audit"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:sql/crm.sql",
+     "contains",
+     "class:sql/crm.sql:commented_out"
+    ]
+   ]
+  },
+  "prisma": {
+   "root": "prisma",
+   "edge_types": [
+    "contains",
+    "references"
+   ],
+   "nodes": [
+    "table:Author",
+    "table:Entry",
+    "enum:Status"
+   ],
+   "negative_nodes": [
+    "table:Ghost"
+   ],
+   "edges": [
+    [
+     "file:prisma/blog.prisma",
+     "contains",
+     "table:Author"
+    ],
+    [
+     "file:prisma/blog.prisma",
+     "contains",
+     "table:Entry"
+    ],
+    [
+     "table:Entry",
+     "references",
+     "table:Author"
+    ],
+    [
+     "file:prisma/blog.prisma",
+     "contains",
+     "enum:Status"
+    ],
+    [
+     "file:prisma/extra.prisma",
+     "contains",
+     "table:Entry"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:prisma/blog.prisma",
+     "contains",
+     "table:Ghost"
+    ]
+   ]
+  },
+  "dockerfile": {
+   "root": "dockerfile",
+   "edge_types": [
+    "contains",
+    "imports"
+   ],
+   "nodes": [
+    "class:dockerfile/api.dockerfile:builder",
+    "class:dockerfile/api.dockerfile:runtime",
+    "class:dockerfile/worker.dockerfile:builder"
+   ],
+   "negative_nodes": [
+    "class:dockerfile/api.dockerfile:ghost"
+   ],
+   "edges": [
+    [
+     "file:dockerfile/api.dockerfile",
+     "contains",
+     "class:dockerfile/api.dockerfile:builder"
+    ],
+    [
+     "file:dockerfile/api.dockerfile",
+     "contains",
+     "class:dockerfile/api.dockerfile:runtime"
+    ],
+    [
+     "file:dockerfile/worker.dockerfile",
+     "contains",
+     "class:dockerfile/worker.dockerfile:builder"
+    ],
+    [
+     "file:dockerfile/api.dockerfile",
+     "imports",
+     "import:dockerfile/api.dockerfile:node:20"
+    ],
+    [
+     "file:dockerfile/api.dockerfile",
+     "imports",
+     "import:dockerfile/api.dockerfile:node:20-slim"
+    ],
+    [
+     "file:dockerfile/worker.dockerfile",
+     "imports",
+     "import:dockerfile/worker.dockerfile:node:20"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:dockerfile/api.dockerfile",
+     "contains",
+     "class:dockerfile/api.dockerfile:ghost"
+    ]
+   ]
+  }
+ },
+ "ambiguity": [
+  {
+   "family": "python",
+   "query": "total",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": false
+  },
+  {
+   "family": "typescript",
+   "query": "open",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": true,
+   "gap_unless_grammar": "javascript_typescript",
+   "note": "Without the optional grammar adapter the regex backend does not extract methods per class, so the shared name is not ambiguous."
+  },
+  {
+   "family": "jvm",
+   "query": "balance",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": true,
+   "gap_unless_grammar": "jvm",
+   "note": "Without the optional grammar adapter the regex backend does not extract methods per class, so the shared name is not ambiguous."
+  },
+  {
+   "family": "csharp",
+   "query": "Count",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": true,
+   "gap_unless_grammar": "csharp",
+   "note": "Without the optional grammar adapter the regex backend does not extract methods per class, so the shared name is not ambiguous."
+  },
+  {
+   "family": "rust",
+   "query": "amount",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": true,
+   "gap_unless_grammar": "rust",
+   "note": "Without the optional grammar adapter the regex backend does not extract methods per class, so the shared name is not ambiguous."
+  },
+  {
+   "family": "cpp",
+   "query": "area",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": true,
+   "gap_unless_grammar": "cpp",
+   "note": "Without the optional grammar adapter the regex backend does not extract methods per class, so the shared name is not ambiguous."
+  },
+  {
+   "family": "go",
+   "query": "Limit",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": true,
+   "gap_unless_grammar": "go",
+   "note": "Without the optional grammar adapter the regex backend does not extract methods per class, so the shared name is not ambiguous."
+  },
+  {
+   "family": "shell",
+   "query": "cleanup",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": false
+  },
+  {
+   "family": "sql",
+   "query": "audit",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": false
+  },
+  {
+   "family": "prisma",
+   "query": "Entry",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": true,
+   "note": "Prisma node ids carry no path, so the same model name in two files is one node, not two candidates."
+  },
+  {
+   "family": "dockerfile",
+   "query": "builder",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": false
+  }
+ ],
+ "floors": {
+  "python": {
+   "node_precision": 1.0,
+   "node_recall": 1.0,
+   "edge_precision": 1.0,
+   "edge_recall": 1.0
+  },
+  "typescript": {
+   "node_precision": 0.75,
+   "node_recall": 0.6,
+   "edge_precision": 0.75,
+   "edge_recall": 0.6
+  },
+  "jvm": {
+   "node_precision": 0.66,
+   "node_recall": 0.5,
+   "edge_precision": 0.66,
+   "edge_recall": 0.5
+  },
+  "csharp": {
+   "node_precision": 0.66,
+   "node_recall": 0.5,
+   "edge_precision": 0.66,
+   "edge_recall": 0.5
+  },
+  "rust": {
+   "node_precision": 0.75,
+   "node_recall": 0.6,
+   "edge_precision": 0.75,
+   "edge_recall": 0.6
+  },
+  "cpp": {
+   "node_precision": 0.75,
+   "node_recall": 0.6,
+   "edge_precision": 0.75,
+   "edge_recall": 0.6
+  },
+  "go": {
+   "node_precision": 0.75,
+   "node_recall": 0.6,
+   "edge_precision": 0.75,
+   "edge_recall": 0.6
+  },
+  "shell": {
+   "node_precision": 1.0,
+   "node_recall": 1.0,
+   "edge_precision": 1.0,
+   "edge_recall": 1.0
+  },
+  "sql": {
+   "node_precision": 1.0,
+   "node_recall": 1.0,
+   "edge_precision": 1.0,
+   "edge_recall": 1.0
+  },
+  "prisma": {
+   "node_precision": 1.0,
+   "node_recall": 1.0,
+   "edge_precision": 1.0,
+   "edge_recall": 1.0
+  },
+  "dockerfile": {
+   "node_precision": 1.0,
+   "node_recall": 1.0,
+   "edge_precision": 1.0,
+   "edge_recall": 1.0
+  }
+ }
+}

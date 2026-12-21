@@ -5,7 +5,16 @@ Precision and recall are computed from real true-positive / false-positive /
 false-negative counts against a hand-labelled gold manifest
 (`tests/fixtures/trusted_graph/gold.json`), per language family, for symbol nodes
 and for directed typed edges. Raw counts and the declared denominators are
-reported. The corpus is a small smoke suite: three families only.
+reported.
+
+Two kinds of corpus are scored and never merged:
+
+* the smoke suites (`trusted_graph`, `heldout_graph`): one tiny fixture per family,
+  labelled with their limited scope;
+* the full-scope gold corpora (`gold_corpora/dev` and `gold_corpora/heldout`, DEV-276):
+  independently labelled development and held-out partitions for every current family, each
+  with ambiguity and negative (ghost-symbol) cases. A family missing either partition makes
+  the full-scope gate fail.
 """
 
 from __future__ import annotations
@@ -103,6 +112,17 @@ def _extract(fixtures_dir: Path) -> tuple[list[dict], list[dict], GraphStore, An
     return store.get_all_nodes(), store.get_all_edges(), store, tmp
 
 
+def _gap_applies(case: dict) -> bool:
+    """A declared gap holds unless the optional grammar adapter that fixes it is installed."""
+    if not case.get("known_gap"):
+        return False
+    family = case.get("gap_unless_grammar")
+    if family:
+        from agtoosa.parser import grammar_adapters
+        return not grammar_adapters.available(family)
+    return True
+
+
 def evaluate_ambiguity(store: GraphStore, cases: list[dict]) -> list[dict]:
     out = []
     for case in cases:
@@ -112,7 +132,8 @@ def evaluate_ambiguity(store: GraphStore, cases: list[dict]) -> list[dict]:
         out.append({
             "query": case["query"], "expected": case["expect"], "status": res.status.value,
             "candidates": len(res.candidates), "ok": ok, "wrong_concrete": wrong_concrete,
-            "known_gap": bool(case.get("known_gap")), "note": case.get("note", ""),
+            "known_gap": _gap_applies(case), "note": case.get("note", ""),
+            "family": case.get("family"),
         })
     return out
 
@@ -165,6 +186,83 @@ def run_evaluation(fixtures_dir: Path, manifest_path: Path | None = None) -> dic
     }
 
 
+PARTITIONS = ("dev", "heldout")
+FULL_SCOPE = "full-scope gold corpora (DEV-276)"
+
+
+def validate_partitions(manifests: dict[str, dict[str, Any]]) -> list[str]:
+    """Problems that make the full-scope corpus unusable: a family without both partitions,
+    or a partition without a negative (ghost) case or an ambiguity case for a family."""
+    problems: list[str] = []
+    names: set[str] = set()
+    for part in PARTITIONS:
+        names |= set((manifests.get(part) or {}).get("families", {}))
+    if not names:
+        return ["full-scope corpus has no families"]
+    for part in PARTITIONS:
+        manifest = manifests.get(part)
+        if not manifest:
+            problems.append(f"{part}: partition manifest missing")
+            continue
+        problems += [f"{part}: {p}" for p in validate_manifest(manifest)]
+        families = manifest.get("families", {})
+        amb_families = {c.get("family") for c in manifest.get("ambiguity", [])}
+        for name in sorted(names):
+            fam = families.get(name)
+            if fam is None:
+                problems.append(f"{name}: missing {part} partition")
+                continue
+            if not (fam.get("negative_nodes") or fam.get("negative_edges")):
+                problems.append(f"{name}: {part} has no negative (ghost-symbol) case")
+            if name not in amb_families:
+                problems.append(f"{name}: {part} has no ambiguity case")
+    return problems
+
+
+def run_partitioned(corpus_root: Path) -> dict[str, Any]:
+    """Score every family on its development and held-out partitions (full scope)."""
+    manifests: dict[str, dict[str, Any]] = {}
+    problems: list[str] = []
+    for part in PARTITIONS:
+        try:
+            manifests[part] = json.loads((corpus_root / part / "gold.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            problems.append(f"{part}: cannot read manifest: {exc}")
+    problems += validate_partitions(manifests)
+    result: dict[str, Any] = {"scope": FULL_SCOPE, "partitions": {}, "problems": problems, "regressions": []}
+    if problems:
+        result["verdict"] = "FAILED"
+        return result
+    for part in PARTITIONS:
+        res = run_evaluation(corpus_root / part)
+        res["scope_kind"] = "full"
+        for name, fam in res["families"].items():
+            fam["denominators"] = {
+                "nodes": fam["nodes"]["gold_total"], "edges": fam["edges"]["gold_total"],
+                "node_types": list(SCORED_NODE_TYPES), "edge_types": manifests[part]["families"][name]["edge_types"],
+            }
+            fam["unsupported"] = sorted(
+                a["query"] for a in res["ambiguity"] if a["family"] == name and a["known_gap"] and not a["ok"])
+        result["partitions"][part] = res
+        result["regressions"] += [f"{part}: {r}" for r in res["regressions"]]
+    result["verdict"] = "FAILED" if result["regressions"] else "PASSED"
+    return result
+
+
+def _print_families(res: dict[str, Any]) -> None:
+    for name, fam in res["families"].items():
+        for kind in ("nodes", "edges"):
+            s = fam[kind]
+            print(f" {name:<11} {kind:<5} P={s['precision']} R={s['recall']} "
+                  f"(TP={s['tp']} FP={s['fp']} FN={s['fn']}, gold={s['gold_total']})")
+            if s["false_positives"]:
+                print(f"     false positives: {', '.join(s['false_positives'])}")
+            if s["missed"]:
+                print(f"     missed: {', '.join(s['missed'])}")
+        if fam.get("unsupported"):
+            print(f"     unsupported: {', '.join(fam['unsupported'])}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="AgToosa measured graph-quality evaluation (DEV-064)")
     parser.add_argument("--json", action="store_true")
@@ -172,33 +270,41 @@ def main() -> None:
                         default=Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "trusted_graph")
     parser.add_argument("--heldout", action="store_true",
                         help="Score the held-out partition (tests/fixtures/heldout_graph). Never tune parsers against it.")
+    parser.add_argument("--smoke", action="store_true",
+                        help="Only the limited-scope smoke suite. Its numbers are never merged into full scope.")
     args = parser.parse_args()
     if args.heldout:
         args.fixtures = args.fixtures.parent / "heldout_graph"
-    results = run_evaluation(args.fixtures)
+    smoke = run_evaluation(args.fixtures)
+    smoke["scope_kind"] = "smoke"
+    full = None if (args.smoke or args.heldout) else run_partitioned(args.fixtures.parent / "gold_corpora")
+    verdicts = [smoke["verdict"]] + ([full["verdict"]] if full else [])
     if args.json:
-        print(json.dumps(results, indent=2))
+        print(json.dumps({"full_scope": full, "smoke": smoke}, indent=2))
     else:
-        print(f"Verdict: {results['verdict']} (split: {results.get('split', 'development')})")
-        print(f"Scope: {results.get('scope', '')}")
-        for p in results["problems"]:
+        if full:
+            print(f"Full scope: {full['verdict']} ({full['scope']})")
+            for p in full["problems"]:
+                print(f" ! {p}")
+            for part, res in full["partitions"].items():
+                print(f"== {part} partition: {res['verdict']} ==")
+                _print_families(res)
+                for a in res["ambiguity"]:
+                    tag = " (known gap)" if a["known_gap"] and not a["ok"] else ""
+                    print(f" ambiguity {a['family']}/{a['query']}: {a['status']} / {a['candidates']} candidates{tag}")
+            for r in full["regressions"]:
+                print(f" REGRESSION: {r}")
+        print(f"Smoke (limited scope, reported separately): {smoke['verdict']} (split: {smoke.get('split', 'development')})")
+        print(f"Scope: {smoke.get('scope', '')}")
+        for p in smoke["problems"]:
             print(f" ! {p}")
-        for name, fam in results["families"].items():
-            for kind in ("nodes", "edges"):
-                s = fam[kind]
-                print(f" {name:<11} {kind:<5} P={s['precision']} R={s['recall']} "
-                      f"(TP={s['tp']} FP={s['fp']} FN={s['fn']}, gold={s['gold_total']})")
-                if s["false_positives"]:
-                    print(f"     false positives: {', '.join(s['false_positives'])}")
-                if s["missed"]:
-                    print(f"     missed: {', '.join(s['missed'])}")
-        for a in results.get("ambiguity", []):
+        _print_families(smoke)
+        for a in smoke.get("ambiguity", []):
             tag = " (known gap)" if a["known_gap"] and not a["ok"] else ""
             print(f" ambiguity {a['query']}: {a['status']} / {a['candidates']} candidates{tag}")
-        for r in results["regressions"]:
+        for r in smoke["regressions"]:
             print(f" REGRESSION: {r}")
-    sys.exit(0 if results["verdict"] == "PASSED" else 1)
-
+    sys.exit(0 if all(v == "PASSED" for v in verdicts) else 1)
 
 if __name__ == "__main__":
     main()
