@@ -153,6 +153,7 @@ class VisualizerEngine:
         """Extract and structure all architectural graph datasets, metrics, hubs, and blueprints."""
         nodes = self.store.get_all_nodes()
         edges = self.store.get_all_edges()
+        all_nodes, all_edges = nodes, edges  # feature slices always span the whole graph
 
         if filter_type:
             ft = filter_type.lower()
@@ -164,7 +165,7 @@ class VisualizerEngine:
 
         # Compute architecture metrics & hubs
         metrics_engine = MetricsEngine(self.store)
-        metrics_report = metrics_engine.compute_all()
+        metrics_report = metrics_engine.compute_all(include_communities=False)
         health_scorecard = metrics_report["health_scorecard"]
         top_hubs = {h["id"]: h for h in metrics_report["top_hubs"]}
         cycles = metrics_report["cycles"]
@@ -323,7 +324,7 @@ class VisualizerEngine:
         try:
             from agtoosa.refactor.decoupler import CycleDecouplerEngine
             decoupler_engine = CycleDecouplerEngine(self.store)
-            decoupler_data = decoupler_engine.analyze_cycles().to_dict()
+            decoupler_data = decoupler_engine.analyze_cycles(cycles).to_dict()
         except Exception:
             decoupler_data = {"total_cycles_detected": 0, "strategies": []}
 
@@ -459,7 +460,8 @@ class VisualizerEngine:
         feature_slices = {}
         try:
             from agtoosa.graph.slice_engine import FeatureSliceExtractor
-            slice_extractor = FeatureSliceExtractor(self.store, workspace_root=workspace_root)
+            slice_extractor = FeatureSliceExtractor(
+                self.store, workspace_root=workspace_root, nodes=all_nodes, edges=all_edges)
             for s in stories:
                 s_meta_id = s.get("metadata", {}).get("story_id") or s["id"].replace("story:", "")
                 sl = slice_extractor.extract_slice(s_meta_id)

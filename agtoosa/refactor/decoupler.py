@@ -51,10 +51,13 @@ class CycleDecouplerEngine:
         self.workspace_root = workspace_root or Path.cwd()
         self.metrics_engine = MetricsEngine(store)
 
-    def analyze_cycles(self) -> DecouplingReport:
-        """Find all cyclic dependency loops and formulate decoupling strategies."""
-        metrics = self.metrics_engine.compute_all()
-        raw_cycles = metrics.get("cycles", [])
+    def analyze_cycles(self, raw_cycles: Optional[List[Any]] = None) -> DecouplingReport:
+        """Find all cyclic dependency loops and formulate decoupling strategies.
+
+        Callers that already ran MetricsEngine.compute_all can pass its "cycles".
+        """
+        if raw_cycles is None:
+            raw_cycles = self.metrics_engine.compute_all().get("cycles", [])
 
         strategies: List[DecouplingStrategy] = []
 

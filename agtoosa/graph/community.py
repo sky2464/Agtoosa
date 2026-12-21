@@ -7,6 +7,7 @@ question (modularity clustering vs reachability).
 
 from collections import defaultdict
 from typing import Dict, List, Set, Tuple, Any, Optional
+import heapq
 import math
 
 
@@ -145,59 +146,57 @@ def _pure_python_greedy_modularity(
     node_comm: Dict[str, int] = {nid: i for i, nid in enumerate(active_nodes)}
 
     # Track degree sums a_i = degree of community i
-    deg: Dict[int, int] = {i: len(adj[nid]) for i, nid in comm_members.items() for nid in comm_members[i]}
+    deg: Dict[int, int] = {i: len(adj[nid]) for i, nid in enumerate(active_nodes)}
 
-    # Track shared edges between communities: w_ij
-    shared_edges: Dict[Tuple[int, int], int] = defaultdict(int)
+    # Shared edge counts between neighbouring communities: shared[i][j] == shared[j][i] == w_ij
+    shared: Dict[int, Dict[int, int]] = {i: {} for i in comm_members}
     for u, v in edge_set:
         c_u = node_comm[u]
         c_v = node_comm[v]
         if c_u != c_v:
-            key = tuple(sorted([c_u, c_v]))
-            shared_edges[key] += 1
+            shared[c_u][c_v] = shared[c_u].get(c_v, 0) + 1
+            shared[c_v][c_u] = shared[c_u][c_v]
+
+    # Delta Q = 2 * (e_ij / m - (deg_i * deg_j) / (2 * m^2))
+    def merge_gain(c1: int, c2: int) -> float:
+        return (shared[c1][c2] / m) - ((deg[c1] * deg[c2]) / (2 * (m ** 2)))
+
+    # Max-heap of candidate merges; equal gains resolve to the lowest (c1, c2) pair.
+    # A queued gain may be out of date, but only ever too high: degrees only grow,
+    # and every pair whose edge count grows is queued again. So an out-of-date
+    # entry is simply re-scored when it surfaces.
+    candidates: List[Tuple[float, int, int]] = []
+
+    def queue_merge(c1: int, c2: int) -> None:
+        gain = merge_gain(c1, c2)
+        if gain > 0:
+            heapq.heappush(candidates, (-gain, min(c1, c2), max(c1, c2)))
+
+    for c1, neighbours in shared.items():
+        for c2 in neighbours:
+            if c1 < c2:
+                queue_merge(c1, c2)
 
     # Agglomerate while positive Delta Q exists
-    while True:
-        best_delta = 0.0
-        best_pair: Optional[Tuple[int, int]] = None
+    while candidates:
+        negated, c_target, c_source = heapq.heappop(candidates)
+        if c_target not in shared or c_source not in shared[c_target]:
+            continue  # one side was already merged away
+        if merge_gain(c_target, c_source) != -negated:
+            queue_merge(c_target, c_source)
+            continue
 
-        # Calculate Delta Q for each adjacent community pair:
-        # Delta Q = 2 * (e_ij / m - (deg_i * deg_j) / (2 * m^2))
-        for (c1, c2), w_12 in list(shared_edges.items()):
-            if w_12 <= 0:
-                continue
-            delta_q = (w_12 / m) - ((deg[c1] * deg[c2]) / (2 * (m ** 2)))
-            if delta_q > best_delta:
-                best_delta = delta_q
-                best_pair = (c1, c2)
-            elif delta_q == best_delta and best_pair is not None:
-                # Deterministic tie-breaking
-                if (c1, c2) < best_pair:
-                    best_pair = (c1, c2)
-
-        if not best_pair or best_delta <= 0:
-            break
-
-        c_target, c_source = best_pair
         # Merge c_source into c_target
-        comm_members[c_target].update(comm_members[c_source])
-        for nid in comm_members[c_source]:
-            node_comm[nid] = c_target
-        deg[c_target] += deg[c_source]
-        del comm_members[c_source]
-        del deg[c_source]
+        comm_members[c_target].update(comm_members.pop(c_source))
+        deg[c_target] += deg.pop(c_source)
 
-        # Update shared edges
-        new_shared = defaultdict(int)
-        for (c1, c2), w in shared_edges.items():
-            if c1 == c_source:
-                c1 = c_target
-            if c2 == c_source:
-                c2 = c_target
-            if c1 != c2:
-                key = tuple(sorted([c1, c2]))
-                new_shared[key] += w
-        shared_edges = new_shared
+        for other, weight in shared.pop(c_source).items():
+            del shared[other][c_source]
+            if other == c_target:
+                continue
+            shared[c_target][other] = shared[c_target].get(other, 0) + weight
+            shared[other][c_target] = shared[c_target][other]
+            queue_merge(c_target, other)
 
     partition = list(comm_members.values())
     if isolated_nodes:

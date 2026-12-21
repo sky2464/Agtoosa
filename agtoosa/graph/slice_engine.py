@@ -15,9 +15,14 @@ from agtoosa.core.model import NodeType, EdgeType
 class FeatureSliceExtractor:
     """Extracts bounded vertical subgraphs and generates context packs for user stories."""
 
-    def __init__(self, store, workspace_root: Optional[Path] = None):
+    def __init__(self, store, workspace_root: Optional[Path] = None,
+                 nodes: Optional[List[Dict[str, Any]]] = None,
+                 edges: Optional[List[Dict[str, Any]]] = None):
+        """Pass the whole graph as nodes/edges to reuse one load across many slices."""
         self.store = store
         self.workspace_root = workspace_root or Path.cwd()
+        self.nodes = nodes
+        self.edges = edges
 
     def extract_slice(self, story_id: str) -> Optional[Dict[str, Any]]:
         """Extract the vertical architectural slice for a story.
@@ -84,7 +89,7 @@ class FeatureSliceExtractor:
         test_files = {p for p in mentioned_paths if p.startswith("tests/")}
 
         # 3. Locate automated tests matching story ID
-        all_nodes = self.store.get_all_nodes()
+        all_nodes = self.nodes if self.nodes is not None else self.store.get_all_nodes()
         test_nodes_list = []
         for n in all_nodes:
             path = n.get("path") or ""
@@ -122,7 +127,7 @@ class FeatureSliceExtractor:
 
         # 5. Identify Shared Kernels (Foundational Hubs)
         impl_node_ids = {n["id"] for n in impl_nodes_list}
-        all_edges = self.store.get_all_edges()
+        all_edges = self.edges if self.edges is not None else self.store.get_all_edges()
         shared_kernel_ids: Set[str] = set()
 
         for e in all_edges:
