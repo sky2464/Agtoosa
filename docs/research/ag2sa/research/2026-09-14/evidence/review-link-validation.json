@@ -204,7 +204,7 @@
     },
     {
       "review": "agtoosa2.md",
-      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/docs/research/2026-09-13-reftool-parity-and-trust.md",
+      "target": "https://github.com/sky2464/Agtoosa2/blob/a358dd965747acd0b1aee0a85e3ca6cdab143d14/docs/research/2026-09-13-ag-graph-parity-and-trust.md",
       "type": "pinned-source"
     },
     {
@@ -323,168 +323,168 @@
       "type": "local"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid",
       "type": "unvalidated-external-or-anchor"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/extract.py#L6336-L6408",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/ag-graph/extract.py#L6336-L6408",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/extract.py#L7385-L7486",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/ag-graph/extract.py#L7385-L7486",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/extract.py#L7515-L7557",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/ag-graph/extract.py#L7515-L7557",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/skills/codex/references/extraction-spec.md#L20-L28",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/ag-graph/skills/codex/references/extraction-spec.md#L20-L28",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/serve.py#L510-L680",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/ag-graph/serve.py#L510-L680",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/serve.py#L979-L1007",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/ag-graph/serve.py#L979-L1007",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/serve.py#L1242-L1344",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/ag-graph/serve.py#L1242-L1344",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/cluster.py#L105-L180",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/ag-graph/cluster.py#L105-L180",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/cluster.py#L232-L279",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/ag-graph/cluster.py#L232-L279",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/analyze.py#L109-L145",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/ag-graph/analyze.py#L109-L145",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/reflect.py#L1-L52",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/ag-graph/reflect.py#L1-L52",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "../evidence/reftool-probes.py",
+      "review": "ag-graph.md",
+      "target": "../evidence/ag-graph-probes.py",
       "type": "local"
     },
     {
-      "review": "reftool.md",
-      "target": "../evidence/reftool-probes.log",
+      "review": "ag-graph.md",
+      "target": "../evidence/ag-graph-probes.log",
       "type": "local"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/watch.py#L162-L218",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/ag-graph/watch.py#L162-L218",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/watch.py#L22-L74",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/ag-graph/watch.py#L22-L74",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/extractors/dart.py#L10-L37",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/ag-graph/extractors/dart.py#L10-L37",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/extractors/dart.py#L75-L83",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/ag-graph/extractors/dart.py#L75-L83",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/extractors/dart.py#L152-L163",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/ag-graph/extractors/dart.py#L152-L163",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/cache.py#L965-L1068",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/ag-graph/cache.py#L965-L1068",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/cache.py#L1122-L1140",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/ag-graph/cache.py#L1122-L1140",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/scip_ingest.py#L1-L30",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/ag-graph/scip_ingest.py#L1-L30",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/BENCHMARKS.md#L35-L139",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/BENCHMARKS.md#L35-L139",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/BENCHMARKS.md#L141-L187",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/BENCHMARKS.md#L141-L187",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/reftool/benchmark.py#L33-L133",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/ag-graph/benchmark.py#L33-L133",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/README.md#L162-L217",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/README.md#L162-L217",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/pyproject.toml#L13-L122",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/pyproject.toml#L13-L122",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/pyproject.toml#L5-L13",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/pyproject.toml#L5-L13",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/NOTICE#L1-L8",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/NOTICE#L1-L8",
       "type": "pinned-source"
     },
     {
-      "review": "reftool.md",
-      "target": "../evidence/reftool-tests.log",
+      "review": "ag-graph.md",
+      "target": "../evidence/ag-graph-tests.log",
       "type": "local"
     },
     {
-      "review": "reftool.md",
-      "target": "../evidence/reftool-tests-corrected.log",
+      "review": "ag-graph.md",
+      "target": "../evidence/ag-graph-tests-corrected.log",
       "type": "local"
     },
     {
-      "review": "reftool.md",
-      "target": "../evidence/reftool-install.log",
+      "review": "ag-graph.md",
+      "target": "../evidence/ag-graph-install.log",
       "type": "local"
     },
     {
-      "review": "reftool.md",
-      "target": "https://github.com/the reference tool-Labs/reftool/blob/fe66389083369c3159aa391117185c8f58b4d07c/.github/workflows/ci.yml#L48-L106",
+      "review": "ag-graph.md",
+      "target": "https://ag-graph.invalid/blob/fe66389083369c3159aa391117185c8f58b4d07c/.github/workflows/ci.yml#L48-L106",
       "type": "pinned-source"
     },
     {
@@ -714,7 +714,7 @@
     "test_claims_match_logs": {
       "agtoosa": "Fast checks and 40 selected generator tests, explicitly not full suite",
       "agtoosa2": "258 passed in 7.45s",
-      "reftool": "Corrected run 157 passed, 2 skipped in 10.85s; initial failures explicitly disclosed",
+      "ag-graph": "Corrected run 157 passed, 2 skipped in 10.85s; initial failures explicitly disclosed",
       "spec-kit": "Scoped 1343 passed in 14.89s"
     },
     "fixes_applied": [],

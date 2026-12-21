@@ -4,7 +4,7 @@
     {
       "run_id": "DEV-275-held_out-core",
       "date": "2026-12-20",
-      "competitor": "reference tool",
+      "competitor": "ag-graph",
       "competitor_version": "1cd9a36c0c57a661d2d2234bc3207e887e1ba104",
       "agtoosa_version": "67b6bdde78fc0b023e9e38a3b32dce473015696a",
       "corpus": "tests/fixtures/heldout_graph",
@@ -373,7 +373,7 @@
     {
       "run_id": "DEV-275-development-core",
       "date": "2026-12-20",
-      "competitor": "reference tool",
+      "competitor": "ag-graph",
       "competitor_version": "1cd9a36c0c57a661d2d2234bc3207e887e1ba104",
       "agtoosa_version": "67b6bdde78fc0b023e9e38a3b32dce473015696a",
       "corpus": "tests/fixtures/trusted_graph",
@@ -742,7 +742,7 @@
     {
       "run_id": "DEV-275-held_out-grammars",
       "date": "2026-12-20",
-      "competitor": "reference tool",
+      "competitor": "ag-graph",
       "competitor_version": "1cd9a36c0c57a661d2d2234bc3207e887e1ba104",
       "agtoosa_version": "67b6bdde78fc0b023e9e38a3b32dce473015696a",
       "corpus": "tests/fixtures/heldout_graph",
@@ -1111,7 +1111,7 @@
     {
       "run_id": "DEV-275-development-grammars",
       "date": "2026-12-20",
-      "competitor": "reference tool",
+      "competitor": "ag-graph",
       "competitor_version": "1cd9a36c0c57a661d2d2234bc3207e887e1ba104",
       "agtoosa_version": "67b6bdde78fc0b023e9e38a3b32dce473015696a",
       "corpus": "tests/fixtures/trusted_graph",

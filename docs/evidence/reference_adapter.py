@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Paired run against the pinned reference tool (DEV-275, paired-comparison-protocol.md).
+"""Paired run against the pinned ag-graph (DEV-275, paired-comparison-protocol.md).
 
 Run once per Agtoosa install profile, with that profile's interpreter:
 
@@ -7,11 +7,11 @@ Run once per Agtoosa install profile, with that profile's interpreter:
       --reference-bin <venv>/bin/<reference cli> --agtoosa-bin <venv>/bin/agtoosa
 
 It indexes throwaway copies of both corpora with no provider keys in the environment, converts the
-reference tool's graph.json to the gold id format, scores both sides with the scoring functions of
+ag-graph's graph.json to the gold id format, scores both sides with the scoring functions of
 scripts/evaluate_graph_quality.py, times both command lines, and records the results in paired-runs.json
 and raw/.
 
-Conversion rules. They lean towards giving the reference tool credit:
+Conversion rules. They lean towards giving ag-graph credit:
 - `contains`, `method` and `defines` are all `contains`; `calls` and `inherits` keep their names.
 - A node is a function if its label ends in "()" or it is the target of `method` or `defines`,
   otherwise a class. Its owner comes from the `method` or `defines` edge.
@@ -198,7 +198,7 @@ def main() -> int:
         run_id = f"DEV-275-{split}-{a.profile}"
         records["runs"] = [r for r in records["runs"] if r.get("run_id") != run_id]
         records["runs"].append({
-            "run_id": run_id, "date": now, "competitor": "reference tool",
+            "run_id": run_id, "date": now, "competitor": "ag-graph",
             "competitor_version": cohort["commits"]["reference"], "agtoosa_version": head,
             "corpus": f"tests/fixtures/{folder}", "corpus_split": split,
             "metric": "node and edge precision/recall per family",
