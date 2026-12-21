@@ -1,7 +1,7 @@
 # DEV-271: Add acceptance criteria to EPIC-002 so traceability reports full proof
 
 > **Cycle:** DEV-271  
-> **Status:** Planned (not built yet; spec approvals are local signed records that CI cannot verify)  
+> **Status:** ✅ Shipped  
 > **Type:** story
 
 ---
@@ -37,6 +37,7 @@ The Studio reports `136 Stories` with `Partial Proof`. `EPIC-002` has no accepta
 ## Approval
 
 - 2026-12-18: approved by Navid (spec 2d655078811a)
+- 2026-12-20: approved by Navid (spec 05f442a5fa13)
 
 ## Evidence
 

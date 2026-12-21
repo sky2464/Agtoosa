@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- DEV-271: Add acceptance criteria to EPIC-002 so traceability reports full proof (`docs/archive/specs/spec-DEV-271-add-acceptance-criteria-to-epic-002-so-traceability-reports-.md`)
+
 ## 0.0.2 - 2026-12-21
 
 Second GitHub-hosted release. PyPI and extension marketplace publishing stay off; assets are attached to the GitHub Release only.

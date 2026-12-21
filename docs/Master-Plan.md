@@ -69,7 +69,6 @@ Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DE
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
-| 25 | DEV-271 | Add acceptance criteria to EPIC-002 so traceability reports full proof | — | [spec](specs/spec-DEV-271-add-acceptance-criteria-to-epic-002-so-traceability-reports-.md) |
 | 26 | DEV-272 | Raise verified code-unit ratio to the 80 percent target with direct test proof | — | [spec](specs/spec-DEV-272-raise-verified-code-unit-ratio-to-the-80-percent-target-with.md) |
 
 ### Wave 6 — EPIC-003 trusted, current answers and complete content coverage (planned 2026-12-19)
@@ -340,3 +339,4 @@ flowchart LR
 | DEV-259 | What-if analysis on the plan | Done | [spec](specs/spec-DEV-259-what-if-analysis-on-the-plan.md) |
 | DEV-260 | Opt-in rules on plan events | Done | [spec](specs/spec-DEV-260-opt-in-rules-on-plan-events.md) |
 | DEV-261 | Human verification checkpoint at the end of each build phase | Done | [spec](specs/spec-DEV-261-human-verification-checkpoint-at-the-end-of-each-build-phase.md) |
+| DEV-271 | Add acceptance criteria to EPIC-002 so traceability reports full proof | Shipped 2026-12-20 | [spec](archive/specs/spec-DEV-271-add-acceptance-criteria-to-epic-002-so-traceability-reports-.md) |
