@@ -39,7 +39,9 @@ ocr = [
     "pytesseract>=0.3.10"
 ]
 audio = [
-    "faster-whisper>=1.0"
+    "faster-whisper>=1.0",
+    # PyAV 19 removed the `metadata_errors` argument faster-whisper passes to av.open
+    "av<19"
 ]
 grammars = [
     "tree-sitter>=0.22",

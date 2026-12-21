@@ -56,6 +56,11 @@ def test_pdf_with_pypdf_gives_page_citations(tmp_path):
     assert any("no extractable text" in d for d in res.diagnostics)
 
 
+def test_audio_extra_excludes_incompatible_pyav():
+    # faster-whisper passes an argument that PyAV 19 removed, so every transcription failed.
+    assert '"av<19"' in (ROOT / "pyproject.toml").read_text()
+
+
 def test_extras_declared_in_pyproject():
     text = (ROOT / "pyproject.toml").read_text()
     for extra in ("pdf", "ocr", "audio", "grammars"):
