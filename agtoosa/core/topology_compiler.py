@@ -189,12 +189,32 @@ Always use AgToosa to query symbol topology and verify architectural invariants 
 - Run `agtoosa audit` to review God nodes and dependency cycles.
 """
 
+    OPENCODE_COMMAND_TEMPLATE = """---
+description: "Use AgToosa's graph-native workflow to explore symbols, trace dependencies and verify architecture."
+---
+
+<!-- agtoosa-managed-command -->
+# AgToosa Universal Agent Skill
+
+Use this skill whenever you need to explore code symbols, trace dependencies, verify architecture drift, or generate living C4 architecture wikis.
+
+## Available Commands & CLI Recipes:
+- **Topology Search**: `agtoosa query "<question>" --budget 1500`
+- **Living C4 Architecture Wiki**: `agtoosa wiki build`
+- **Architecture Coupling Metrics**: `agtoosa wiki metrics`
+- **Socratic Architecture Audit**: `agtoosa audit`
+- **Visual-to-AST Drift Check**: `agtoosa graph drift visual`
+- **Autonomous Cycle Decoupling**: `agtoosa refactor decouple`
+- **Multimodal Diagram Ingestion**: `agtoosa ingest <path_or_url>`
+"""
+
     def __init__(self, workspace_root: Optional[Path] = None):
         self.workspace_root = (workspace_root or Path.cwd()).resolve()
 
     def install(self, target: str = "all", custom_path: Optional[Path] = None) -> Dict[str, Any]:
         """Install skill bundles to specified agent hosts."""
         installed_files: List[str] = []
+        installed_commands: List[str] = []
 
         if target in ("all", "claude"):
             claude_dir = self.workspace_root / ".claude" / "skills" / "agtoosa"
@@ -217,6 +237,11 @@ Always use AgToosa to query symbol topology and verify architectural invariants 
             skill_file.write_text(self.CLAUDE_SKILL_TEMPLATE, encoding="utf-8")
             installed_files.append(str(skill_file))
 
+            command_file = self.workspace_root / ".opencode" / "commands" / "agtoosa.md"
+            command_file.parent.mkdir(parents=True, exist_ok=True)
+            command_file.write_text(self.OPENCODE_COMMAND_TEMPLATE, encoding="utf-8")
+            installed_commands.append(str(command_file))
+
         if target in ("all", "cursor"):
             cursor_dir = self.workspace_root / ".cursor" / "rules"
             cursor_dir.mkdir(parents=True, exist_ok=True)
@@ -231,5 +256,6 @@ Always use AgToosa to query symbol topology and verify architectural invariants 
 
         return {
             "target": target,
-            "installed_files": installed_files
+            "installed_files": installed_files,
+            "installed_commands": installed_commands,
         }

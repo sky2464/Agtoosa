@@ -15,7 +15,7 @@
 - **Blast radius.** See the callers, endpoints and tests affected before you edit a symbol.
 - **Token-budgeted context.** Compile the smallest relevant subgraph for an AI assistant under a hard token limit.
 - **Architecture gate.** Detect dependency cycles and layer violations from the CLI, a git hook or CI.
-- **MCP server.** Claude Code, Cursor, Windsurf and Copilot query the graph directly.
+- **MCP server.** Claude Code, Cursor, Windsurf, Copilot and OpenCode query the graph directly.
 - **Studio.** An interactive web UI for dependencies, clusters, hubs and drift.
 - **Delivery gate.** Trace each story from spec to code to passing tests before you ship.
 
@@ -37,7 +37,7 @@ Installer scripts: `install.sh` (macOS and Linux) and `install.ps1` (Windows). U
 cd /path/to/your/project
 agtoosa graph build                # index into .agtoosa/graph.db
 agtoosa graph view --serve --open  # open Studio (port 8080, falls back if busy)
-agtoosa autopilot                  # optional: agent rules and git hooks
+agtoosa autopilot                  # optional: agent rules, workflow skills and git hooks
 ```
 
 Index a project from anywhere with `agtoosa -C /path/to/project graph build`.
@@ -55,6 +55,7 @@ Index a project from anywhere with `agtoosa -C /path/to/project graph build`.
 | Store an architecture rule | `agtoosa review remember "<rule>"` |
 | Find and remove dead code | `agtoosa refactor dead-code --dry-run` |
 | Verify a story is ready to ship | `agtoosa ship <STORY_ID>` |
+| Score the Master-Plan | `agtoosa status plan` |
 | Graph health and freshness | `agtoosa graph status` |
 
 ## Use with AI assistants (MCP)
@@ -72,6 +73,10 @@ Index a project from anywhere with `agtoosa -C /path/to/project graph build`.
 ```
 
 Tools exposed: `agtoosa_search_graph`, `agtoosa_get_symbol`, `agtoosa_query_impact`, `agtoosa_compile_context`.
+
+### Workflow skills and slash commands
+
+`agtoosa autopilot` (or `agtoosa skill install --workflows`) installs the `/ag`, `/ag-plan`, `/ag-build`, `/ag-status`, `/ag-ship` and `/ag-handoff` workflow skills. OpenCode also gets one slash command per workflow in `.opencode/commands/`. See [docs/simple-flow.md](docs/simple-flow.md).
 
 ## Architecture gate in CI
 
@@ -99,6 +104,7 @@ Python is parsed with the standard-library AST. TypeScript, JavaScript, Go, Rust
 ## Documentation
 
 - [Master Plan](docs/Master-Plan.md): roadmap and delivery stages
+- [The Simple Flow](docs/simple-flow.md): `/ag` plan, build, ship workflow skills
 - [Master Architecture](docs/Master-Architecture.md): C4 diagrams and schemas
 - [Capability Matrix](docs/Capability-Matrix.md): supported features
 - [Releasing](docs/releasing.md): how releases are built
