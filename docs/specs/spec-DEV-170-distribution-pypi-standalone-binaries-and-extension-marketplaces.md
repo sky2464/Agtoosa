@@ -1,7 +1,7 @@
 # DEV-170: Distribution — PyPI, standalone binaries and extension marketplaces
 
 > **Cycle:** DEV-170
-> **Status:** Planned (not built yet; spec approvals are local signed records that CI cannot verify)  
+> **Status:** Backlog (owner-gated: PyPI, binaries and marketplaces are parked; Tasks 1.1 to 1.4 are built, Task 1.5 waits for the owner; spec approvals are local signed records that CI cannot verify)  
 > **Type:** story
 
 ---
