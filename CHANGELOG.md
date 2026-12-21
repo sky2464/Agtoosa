@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `install.sh --onboard` and `install.ps1 -Onboard`: one-line install plus `agtoosa onboard` for the current repo; README leads with the one-liners.
+
 ## 0.0.3 - 2026-12-21
 
 Third GitHub-hosted release. PyPI and extension marketplace publishing stay off; assets are attached to the GitHub Release only.

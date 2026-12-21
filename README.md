@@ -21,15 +21,25 @@
 
 ## Install
 
-Install the CLI with one command.
+One line installs Agtoosa **and** sets up the repo you are in. Run this from inside your repo (`cd /path/to/your/repo` first).
 
 macOS and Linux:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh | bash -s -- --onboard
 ```
 
 Windows (PowerShell):
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.ps1))) -Onboard
+```
+
+To install the CLI only, then set up any repo yourself with `agtoosa onboard`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh | bash
+```
 
 ```powershell
 irm https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.ps1 | iex
@@ -39,7 +49,7 @@ The installers prefer `uv`, then `pipx`, then an isolated `~/.agtoosa/venv`, so 
 
 ## Set up a new repo
 
-After installing the CLI, run one command inside any new or existing project:
+The one-liners above already run `agtoosa onboard` for you. To re-run setup or set up another repo later:
 
 ```bash
 cd /path/to/your/repo
