@@ -1,0 +1,16 @@
+// model BlockGhost { id Int }
+model Seller {
+  id    Int      @id
+  items Listing[]
+}
+
+model Listing {
+  id       Int    @id
+  sellerId Int
+  seller   Seller @relation(fields: [sellerId], references: [id])
+}
+
+enum Tier {
+  BASIC
+  PRO
+}

@@ -24,7 +24,7 @@ Preserve the CLI, MCP, Studio and extension surfaces. Keep the dependency-free c
 **Research:** R-15/19. **Dependencies:** none. **Priority:** first.
 
 - [x] Replace assigned precision constants with true/false-positive and false-negative counts over exhaustive gold labels. Score nodes and directed typed edges separately. *Delivered for all eleven current families with one tiny fixture each; no development/held-out split yet.*
-- [ ] Add independent labels, ambiguity/negative cases and development/held-out partitions for every current family. Publish denominators, unsupported cases and per-family metrics.
+- [x] Add independent labels, ambiguity/negative cases and development/held-out partitions for every current family. *Delivered by DEV-276 in `tests/fixtures/gold_corpora`.* Publish denominators, unsupported cases and per-family metrics.
 - [x] Reject incomplete manifests and empty corpora as invalid evaluations; a missing family cannot yield an all-language passing gate.
 - [x] Retain the old three-family fixtures as a smoke suite. Give their results a limited scope rather than calling them full precision evidence. *Reported with an explicit smoke-corpus scope.*
 - [x] Write evaluator mutation tests: extra predicted gold-negative node/edge lowers precision; a missing labelled relation lowers recall; a wrong concrete resolution fails the ambiguity gate.

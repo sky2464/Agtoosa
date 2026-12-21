@@ -1,7 +1,7 @@
 # DEV-276: Gold corpora with development and held-out partitions (EPIC-002 DEV-064 remainder)
 
 > **Cycle:** DEV-276  
-> **Status:** Planned  
+> **Status:** Delivered  
 > **Type:** story
 
 ---
@@ -28,12 +28,12 @@ The graph-quality evaluator scores all eleven current language families, but eac
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Extend the gold schema and validator with `dev` and `heldout` partitions; reject manifests that omit either for any family.
-- [ ] **Task 1.2**: Author independent dev and held-out corpora for python, ts_js and shell with ambiguity and negative cases.
-- [ ] **Task 1.3**: Author dev and held-out corpora for go, java, rust, csharp and cpp.
-- [ ] **Task 1.4**: Author dev and held-out corpora for sql, prisma and dockerfile.
-- [ ] **Task 1.5**: Report per-partition counts, denominators and unsupported cases; add the held-out isolation test and the partition mutation test.
-- [ ] **Task 1.6**: Update the claim ledger and docs, and tick the open DEV-064 box in EPIC-002.
+- [x] **Task 1.1**: Extend the gold schema and validator with `dev` and `heldout` partitions; reject manifests that omit either for any family.
+- [x] **Task 1.2**: Author independent dev and held-out corpora for python, ts_js and shell with ambiguity and negative cases.
+- [x] **Task 1.3**: Author dev and held-out corpora for go, java, rust, csharp and cpp.
+- [x] **Task 1.4**: Author dev and held-out corpora for sql, prisma and dockerfile.
+- [x] **Task 1.5**: Report per-partition counts, denominators and unsupported cases; add the held-out isolation test and the partition mutation test.
+- [x] **Task 1.6**: Update the claim ledger and docs, and tick the open DEV-064 box in EPIC-002.
 
 ## 4. Dependencies
 
@@ -43,3 +43,4 @@ The graph-quality evaluator scores all eleven current language families, but eac
 
 - Labels must be written from the fixture source by hand, not generated from parser output, so the corpus stays independent of the system under test.
 - Keep the evaluator offline and dependency-free.
+- Delivered layout: the new corpora live in `tests/fixtures/gold_corpora/{dev,heldout}`, each with its own `gold.json`, instead of extra partitions inside `trusted_graph/gold.json`. The existing `trusted_graph` and `heldout_graph` fixtures are the frozen smoke suites that `docs/evidence/cohort-freeze.json` hashes, so changing them would invalidate the recorded paired runs.
