@@ -1,11 +1,11 @@
 import json, tempfile, threading, fcntl
 from pathlib import Path
 from unittest.mock import patch
-from reftool.watch import _rebuild_lock, _queue_pending, _drain_pending
-from reftool.extract import extract
-from reftool.extractors.dart import extract_dart
+from ag_graph.watch import _rebuild_lock, _queue_pending, _drain_pending
+from ag_graph.extract import extract
+from ag_graph.extractors.dart import extract_dart
 
-with tempfile.TemporaryDirectory(prefix='reftool-review-') as td:
+with tempfile.TemporaryDirectory(prefix='ag-graph-review-') as td:
     root = Path(td)
     attempted, acquired, release = threading.Event(), threading.Event(), threading.Event()
     original_flock = fcntl.flock

@@ -3,7 +3,7 @@
 Offline parts of the paired evaluation. A cohort is valid only when commits, install
 profiles, corpus hashes, ignore rules, provider configuration, hardware and budgets are
 all recorded. Measurements refuse to run against an invalid cohort or a corpus that
-changed after the freeze. The reference-tool side is supplied by the owner.
+changed after the freeze. The ag-graph side is supplied by the owner.
 """
 
 from __future__ import annotations
@@ -58,7 +58,7 @@ def validate_cohort(cohort: Dict[str, Any]) -> List[str]:
         if not sha or sha == PENDING or len(str(sha)) < 7:
             problems.append(f"commit '{name}' is not frozen")
     if "reference" not in (cohort.get("commits") or {}):
-        problems.append("reference tool commit is missing")
+        problems.append("ag-graph commit is missing")
     return problems
 
 
