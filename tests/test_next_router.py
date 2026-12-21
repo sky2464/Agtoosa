@@ -138,6 +138,15 @@ def test_run_executes_exactly_one_phase(tmp_path, capsys):
     assert calls == [["-C", str(tmp_path), "ship", "DEV-995"]]
 
 
+def test_backlogged_story_is_never_picked_but_can_be_named(tmp_path):
+    spec(tmp_path, "DEV-961", "Parked", status="Backlog (owner-gated)", tasks=[True, False])
+    spec(tmp_path, "DEV-962", "Active", tasks=[False])
+    assert next_router.decide(tmp_path).story.id == "DEV-962"
+    assert next_router.decide(tmp_path, story_id="DEV-961").story.id == "DEV-961"
+    (tmp_path / "docs" / "specs" / "spec-DEV-962-active.md").unlink()
+    assert next_router.decide(tmp_path).phase == "idle"
+
+
 def test_epics_are_not_routable(tmp_path):
     d = tmp_path / "docs" / "specs"
     d.mkdir(parents=True)
