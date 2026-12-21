@@ -39,11 +39,11 @@ Preserve the CLI, MCP, Studio and extension surfaces. Keep the dependency-free c
 
 **Research:** R-16. **Dependencies:** DEV-064 evaluation contract.
 
-- [ ] Add optional grammar-backed adapters for non-Python families while retaining Python `ast` and explicitly labelled limited fallbacks.
-- [ ] Bind imports/aliases/exports, packages, lexical scopes, qualified names and overload identities through language-specific rules; preserve candidate sets and unresolved references.
-- [ ] Derive active backend/coverage reporting from actual adapter selection, installed dependency versions and parse diagnostics rather than a static promise.
-- [ ] Verify existing routes, DI, event lineage and schema relationships survive the backend change.
-- [ ] Test comments/string ghosts, multiline/nested syntax, shadowing, aliases, external references, malformed sources, missing dependencies and unresolvable dynamic constructs for each family.
+- [x] Add optional grammar-backed adapters for non-Python families while retaining Python `ast` and explicitly labelled limited fallbacks. *Delivered: Go, TypeScript/JavaScript, Rust, Java, Kotlin, C#, C++, shell, SQL and Dockerfile adapters with regex fallbacks; Prisma uses its specialized parser (`tests/test_grammar_adapters.py`).*
+- [x] Bind imports/aliases/exports, packages, lexical scopes, qualified names and overload identities through language-specific rules; preserve candidate sets and unresolved references. *Delivered for imports, type-only imports, qualified names, nested ownership and overload ids; unknown receivers stay unresolved (`tests/test_grammar_adapters.py`).*
+- [x] Derive active backend/coverage reporting from actual adapter selection, installed dependency versions and parse diagnostics rather than a static promise. *Delivered: live backend, grammar versions and parse diagnostics in `agtoosa graph capabilities` and the parser signature (`test_capability_summary_reports_live_grammar_versions_and_selection`, `test_grammar_syntax_errors_are_recorded_on_file_nodes`, `test_parser_signature_tracks_installed_grammar_versions`).*
+- [x] Verify existing routes, DI, event lineage and schema relationships survive the backend change. *Verified by `tests/test_event_lineage.py`, `tests/test_framework_semantics.py` and `tests/test_framework_safety.py` running in the grammar CI job.*
+- [x] Test comments/string ghosts, multiline/nested syntax, shadowing, aliases, external references, malformed sources, missing dependencies and unresolvable dynamic constructs for each family. *Delivered per family with the DEV-276 ghost and ambiguity corpora plus malformed and missing-dependency tests (`tests/test_grammar_adapters.py`, `tests/test_gold_corpora.py`).*
 
 **Touchpoints:** `agtoosa/parser/`, resolver/capability registry, optional dependency/package configuration and language fixtures.
 
