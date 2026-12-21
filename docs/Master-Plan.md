@@ -41,7 +41,7 @@ Source of truth for **what to build next**. `agtoosa next` (DEV-225) reads this 
 
 **Track B (parallel, engine accuracy):** DEV-064 to DEV-069 from [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md), tracker [#87](https://github.com/sky2464/Agtoosa/issues/87). Umbrellas [#20](https://github.com/sky2464/Agtoosa/issues/20), [#23](https://github.com/sky2464/Agtoosa/issues/23), [#32](https://github.com/sky2464/Agtoosa/issues/32).
 
-**Status (2026-12-20):** Waves 1 and 2 are delivered and their issues closed (PRs #121 to #159). **Open:** Wave 3 `DEV-170` (publishing preparation; issue [#27](https://github.com/sky2464/Agtoosa/issues/27) is owner-gated and parked in the backlog, so `agtoosa next` skips it), EPIC-002 remaining acceptance (grammar-backed adapters, PDF/image/audio adapters, gold corpora for other families, paired comparison runs; see [knowledge-coverage](knowledge-coverage.md)), Wave 6 EPIC-003 stories `DEV-273`–`DEV-276` (planned; see Wave 6), and owner-gated archiving of the source AFC repository (#54).
+**Status (2026-12-20):** Waves 1 and 2 are delivered and their issues closed (PRs #121 to #159). **Open:** Wave 3 `DEV-170` (publishing preparation; issue [#27](https://github.com/sky2464/Agtoosa/issues/27) is owner-gated and parked in the backlog, so `agtoosa next` skips it), EPIC-002 remaining acceptance (grammar-backed adapters, PDF/image/audio adapters, gold corpora for other families, paired comparison runs; see [knowledge-coverage](knowledge-coverage.md)), Wave 7 EPIC-004 stories `DEV-278`–`DEV-285` (planned; see Wave 7), and owner-gated archiving of the source AFC repository (#54).
 
 ### Wave 1 — make AgToosa a complete workflow tool
 
@@ -79,6 +79,21 @@ Order: Wave 5 first, then DEV-273, DEV-274, and DEV-275 last (needs frozen corpo
 |---|---|---|---|---|
 | 29 | DEV-275 | Pinned paired evaluation and release evidence ledger | — | [spec](specs/spec-DEV-275-paired-evaluation-evidence-ledger.md) |
 | 30 | DEV-276 | Gold corpora with development and held-out partitions | — | [spec](specs/spec-DEV-276-gold-corpora-dev-held-out-partitions.md) |
+
+### Wave 7 — EPIC-004 end-state knowledge OS (planned 2026-12-21)
+
+[EPIC-004](specs/epic-004-end-state-knowledge-os.md): one graph for the project, spec-driven enforcement, agentic project management, a measured coding optimizer, and a scanner that builds graphs for other projects. Order: DEV-278 and DEV-284 first, then DEV-279, DEV-282, DEV-283, then DEV-280, then DEV-281 and DEV-285.
+
+| # | Story | Title | Issue | Spec |
+|---|---|---|---|---|
+| 31 | DEV-278 | Unified project knowledge graph | — | [spec](specs/spec-DEV-278-unified-project-knowledge-graph.md) |
+| 32 | DEV-284 | Safe scanning of untrusted repositories | — | [spec](specs/spec-DEV-284-untrusted-repository-safety.md) |
+| 33 | DEV-279 | Spec-driven enforcement: spec-to-code drift gate | — | [spec](specs/spec-DEV-279-spec-code-drift-gate.md) |
+| 34 | DEV-282 | Measured agentic coding optimizer | — | [spec](specs/spec-DEV-282-measured-context-optimizer.md) |
+| 35 | DEV-283 | Scan any repository into a graph | — | [spec](specs/spec-DEV-283-scan-any-repository.md) |
+| 36 | DEV-280 | Agentic project manager | — | [spec](specs/spec-DEV-280-agentic-project-manager.md) |
+| 37 | DEV-281 | Agent run orchestration from specs | — | [spec](specs/spec-DEV-281-agent-run-orchestration.md) |
+| 38 | DEV-285 | Scan fleet, baselines and continuous rescan | — | [spec](specs/spec-DEV-285-scan-fleet-and-continuous-rescan.md) |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
