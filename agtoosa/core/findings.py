@@ -211,6 +211,8 @@ REVIEW_RULES = {
     "CYCLE": "Circular dependency", "LAYER_VIOLATION": "Layer boundary violation",
     "BLAST_RADIUS": "Large blast radius", "UNLINKED_CODE": "Code not linked to a story",
     "MISSING_DOC": "Missing documentation", "BOUNDARY_LEAK": "Boundary leak",
+    "STALE_GRAPH": "Knowledge graph does not match the code", "PARSE_FAILURE": "File could not be parsed",
+    "CHECK_FAILED": "A check could not run",
 }
 _SEVERITY = {"ERROR": "error", "WARNING": "warning", "INFO": "info"}
 

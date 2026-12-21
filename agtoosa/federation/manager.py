@@ -4,8 +4,10 @@ from __future__ import annotations
 import os
 from pathlib import Path
 import subprocess
-from typing import Any, Dict, List, Optional
+import tempfile
+from typing import Any, Dict, List, Optional, Tuple
 
+from agtoosa.core.model import Edge, EdgeType, Node, NodeType
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser import ParserEngine
 from agtoosa.federation.schema_parser import ContractSchemaParser
@@ -67,9 +69,6 @@ class FederationManager:
         if not repo:
             raise ValueError(f"Federated repository '{name}' not found.")
 
-        if clean:
-            self.store.remove_repo_nodes(name)
-
         local_dir = Path(repo["local_path"])
         repo_type = repo["repo_type"]
         uri = repo["uri"]
@@ -77,6 +76,11 @@ class FederationManager:
         # 1. Fetch remote git repository if needed
         if repo_type == "git_remote":
             self._fetch_or_update_git_repo(uri, local_dir)
+
+        # Each sync replaces this repository's nodes, so deleted symbols do not linger.
+        # A source that cannot be read keeps its last synced graph unless a clean sync was asked for.
+        if clean or local_dir.is_dir():
+            self.store.remove_repo_nodes(name)
 
         total_nodes = 0
         total_edges = 0
@@ -107,11 +111,12 @@ class FederationManager:
                         total_nodes += len(s_nodes)
                         total_edges += len(s_edges)
 
-            # Index code ASTs with repo prefix to isolate namespace
-            parser_engine = ParserEngine()
-            sub_stats = parser_engine.index_workspace(local_dir, self.store, clean=False)
-            total_nodes += sub_stats.total_nodes
-            total_edges += sub_stats.total_edges
+            # Index into a private graph first: indexing straight into the workspace store would
+            # treat every workspace file as deleted.
+            nodes, edges = self._index_namespaced(local_dir, name)
+            self.store.insert_batch(nodes, edges)
+            total_nodes += len(nodes)
+            total_edges += len(edges)
 
         # 4. Resolve cross-repository dependencies (consumers calling federated endpoints)
         cross_edges = self.linker.link_cross_repo_dependencies(self.workspace_root)
@@ -127,6 +132,32 @@ class FederationManager:
             "edges_indexed": total_edges,
             "cross_edges": len(cross_edges)
         }
+
+    def _index_namespaced(self, local_dir: Path, name: str) -> Tuple[List[Node], List[Edge]]:
+        """Index a repository on its own and return its graph with ids and paths prefixed by repo name."""
+        with tempfile.TemporaryDirectory() as tmp:
+            private = GraphStore(Path(tmp) / "repo.db")
+            ParserEngine().index_workspace(local_dir, private)
+            raw_nodes, raw_edges = private.get_all_nodes(), private.get_all_edges()
+
+        prefix = f"repo:{name}:"
+        ids = {n["id"] for n in raw_nodes}
+
+        def scoped(value: str) -> str:
+            return f"{prefix}{value}" if value in ids else value
+
+        nodes = [Node(id=prefix + n["id"], name=n["name"], node_type=NodeType(n["node_type"]),
+                      path=f"repo:{name}/{n['path']}", start_line=n["start_line"], end_line=n["end_line"],
+                      docstring=n["docstring"], metadata={**n["metadata"], "repo": name})
+                 for n in raw_nodes]
+        edges = []
+        for e in raw_edges:
+            metadata = dict(e["metadata"])
+            if isinstance(metadata.get("candidates"), list):
+                metadata["candidates"] = [scoped(c) for c in metadata["candidates"]]
+            edges.append(Edge(source_id=scoped(e["source_id"]), target_id=scoped(e["target_id"]),
+                              edge_type=EdgeType(e["edge_type"]), provenance=e["provenance"], metadata=metadata))
+        return nodes, edges
 
     def sync_all(self, clean: bool = False) -> Dict[str, Any]:
         """Sync all registered federated repositories."""

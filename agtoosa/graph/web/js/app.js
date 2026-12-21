@@ -54,12 +54,12 @@
       }
 
       searchDropdown.innerHTML = matches.map(m => `
-        <div class="search-item" onclick="selectSearchItem('${m.data.id}')">
+        <div class="search-item" onclick="selectSearchItem(${jsArg(m.data.id)})">
           <div class="search-item-left">
             <span class="search-item-name">${escapeHtml(m.data.name)}</span>
             <span class="search-item-path">${escapeHtml(m.data.path || '')}${m.data.start_line ? ':L' + m.data.start_line : ''}</span>
           </div>
-          <span class="badge" style="background: ${m.data.color || '#38bdf8'}25; color: ${m.data.color || '#38bdf8'}; font-size: 0.65rem;">${m.data.type}</span>
+          <span class="badge" style="background: ${m.data.color || '#38bdf8'}25; color: ${m.data.color || '#38bdf8'}; font-size: 0.65rem;">${escapeHtml(m.data.type)}</span>
         </div>
       `).join('');
       searchDropdown.classList.add("show");
@@ -157,7 +157,7 @@
         const sevClass = f.severity ? `severity-${f.severity}` : 'severity-info';
         const actionBtn = f.action_label ? `
           <div class="finding-action-col">
-            <button class="finding-action-btn" type="button" onclick="handleFindingAction('${escapeHtml(f.id)}')">
+            <button class="finding-action-btn" type="button" onclick="handleFindingAction(${jsArg(f.id)})">
               ${escapeHtml(f.action_label)}
             </button>
             ${f.action_hint ? `<span class="finding-hint">${escapeHtml(f.action_hint)}</span>` : ''}

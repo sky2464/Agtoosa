@@ -143,9 +143,11 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 ## agtoosa/review
 
 - `agtoosa/review/ci.py` — CI/CD Quality Gate: Automated GitHub PR comment generation and architectural invariant enforcement.
+- `agtoosa/review/freshness.py` — Whether the knowledge graph still describes the code on disk.
 - `agtoosa/review/guard.py` — Architectural Guard and Drift Linter Engine (DEV-024 / Stage 24).
 - `agtoosa/review/intelligence.py` — Review Intelligence: Architecture drift alarms, layer boundary enforcement, and PR diff analysis.
 - `agtoosa/review/memory.py` — Architectural Memory Bank: Storing team decisions, architectural lessons, and design rules.
+- `agtoosa/review/module_graph.py` — File-to-file import dependencies, resolved by module path.
 - `agtoosa/review/monorepo.py` — Monorepo Package Boundary Enforcement Engine (DEV-016 / Stage 16).
 - `agtoosa/review/pr_bot.py` — PR Blast Radius & Breaking Schema Review Bot (DEV-029).
 - `agtoosa/review/socratic_audit.py` — Socratic Architecture Audit & 1-Click God-Node Refactoring Blueprints (DEV-036).

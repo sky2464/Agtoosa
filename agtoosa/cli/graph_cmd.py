@@ -511,8 +511,7 @@ def cmd_graph_hooks(args: Any, workspace_root: Path) -> int:
             return 1
         print("🪝 Agtoosa Git Hooks Installed:")
         for hook, ok in res.items():
-            icon = "✅" if ok else "❌"
-            print(f"   {icon} {hook}")
+            print(f"   ✅ {hook}" if ok else f"   ❌ {hook} (not installed; an existing hook of yours is kept)")
         return 0
 
     elif action == "remove":

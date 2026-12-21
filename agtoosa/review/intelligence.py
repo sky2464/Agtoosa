@@ -1,6 +1,7 @@
 """Review Intelligence: Architecture drift alarms, layer boundary enforcement, and PR diff analysis."""
 
 from dataclasses import dataclass, field, asdict
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -10,12 +11,16 @@ from agtoosa.core.model import Node, Edge, NodeType
 from agtoosa.graph.store import GraphStore
 from agtoosa.graph.metrics import MetricsEngine
 from agtoosa.graph.query import compute_impact, resolve_node
+from agtoosa.parser.resolver import SymbolResolver, _is_test_file
+from agtoosa.review.freshness import stale_reason
+from agtoosa.review.module_graph import import_cycles, module_imports
 
 
 @dataclass
 class DriftFinding:
     severity: str  # "ERROR", "WARNING", "INFO"
-    category: str  # "CYCLE", "LAYER_VIOLATION", "BLAST_RADIUS", "UNLINKED_CODE", "MISSING_DOC"
+    category: str  # "CYCLE", "LAYER_VIOLATION", "BLAST_RADIUS", "UNLINKED_CODE", "MISSING_DOC",
+    #                "STALE_GRAPH", "PARSE_FAILURE", "CHECK_FAILED"
     message: str
     symbol_or_path: str
 
@@ -86,6 +91,34 @@ class ReviewIntelligenceEngine:
                 return self.DOMAIN_TIERS[part]
         return None
 
+    def _module_imports(self):
+        resolver = SymbolResolver(self.store, workspace_root=self.workspace_root)
+        return module_imports(self.store.get_all_nodes(), self.store.get_all_edges(), resolver.resolve_alias)
+
+    def check_graph_integrity(self) -> List[DriftFinding]:
+        """Refuse to vouch for code the graph has not examined: stale graph or unparsed files."""
+        findings: List[DriftFinding] = []
+        reason = stale_reason(self.store, self.workspace_root)
+        if reason:
+            findings.append(DriftFinding(
+                severity="ERROR",
+                category="STALE_GRAPH",
+                message=f"{reason} Run 'agtoosa graph build' before trusting a verdict.",
+                symbol_or_path=""
+            ))
+
+        failed = set(json.loads(self.store.get_metadata("parse_failures") or "[]"))
+        failed |= {n["path"] for n in self.store.get_all_nodes()
+                   if not n["id"].startswith("repo:") and n["metadata"].get("parse_warning")}
+        for path in sorted(failed):
+            findings.append(DriftFinding(
+                severity="WARNING" if _is_test_file(path) else "ERROR",
+                category="PARSE_FAILURE",
+                message=f"'{path}' could not be parsed, so none of its dependencies were checked.",
+                symbol_or_path=path
+            ))
+        return findings
+
     def check_layer_invariants(self) -> List[DriftFinding]:
         """Verify architectural tiers (e.g. low-level Graph Store must never import high-level CLI/MCP)."""
         findings: List[DriftFinding] = []
@@ -98,6 +131,9 @@ class ReviewIntelligenceEngine:
 
             src_id = edge["source_id"]
             tgt_id = edge["target_id"]
+            # Drift inside a federated repository belongs to that repository, not this workspace.
+            if src_id.startswith("repo:") and tgt_id.startswith("repo:"):
+                continue
 
             src_node = nodes_by_id.get(src_id)
             tgt_node = nodes_by_id.get(tgt_id)
@@ -118,6 +154,22 @@ class ReviewIntelligenceEngine:
                     symbol_or_path=src_node["path"]
                 ))
 
+        reported = set()
+        for item in self._module_imports():
+            src_tier = self._get_path_tier(item.source)
+            tgt_tier = self._get_path_tier(item.target)
+            if not (src_tier and tgt_tier and src_tier > tgt_tier) or _is_test_file(item.source):
+                continue
+            if (item.source, item.target) in reported:
+                continue
+            reported.add((item.source, item.target))
+            findings.append(DriftFinding(
+                severity="ERROR",
+                category="LAYER_VIOLATION",
+                message=f"Layer Boundary Violation: Tier {src_tier} file '{item.source}' imports Tier {tgt_tier} file '{item.target}' (line {item.line}). Lower tiers must never depend on higher tiers.",
+                symbol_or_path=item.source
+            ))
+
         return findings
 
     def check_cycles(self) -> List[DriftFinding]:
@@ -126,6 +178,8 @@ class ReviewIntelligenceEngine:
         cycles = self.metrics_engine.detect_cycles()
 
         for cycle in cycles:
+            if all(node["id"].startswith("repo:") for node in cycle["nodes"]):
+                continue
             cycle_str = " ➔ ".join(cycle["cycle_nodes"][:5])
             if len(cycle["cycle_nodes"]) > 5:
                 cycle_str += f" ... ({len(cycle['cycle_nodes'])} nodes)"
@@ -135,6 +189,15 @@ class ReviewIntelligenceEngine:
                 category="CYCLE",
                 message=f"Cyclic Dependency Detected ({cycle['length']} hops): {cycle_str}",
                 symbol_or_path=cycle["cycle_nodes"][0] if cycle["cycle_nodes"] else ""
+            ))
+
+        for group in import_cycles(self._module_imports()):
+            shown = ", ".join(group[:5]) + (f" ... ({len(group)} files)" if len(group) > 5 else "")
+            findings.append(DriftFinding(
+                severity="ERROR",
+                category="CYCLE",
+                message=f"Cyclic Import Detected between {len(group)} files: {shown}",
+                symbol_or_path=group[0]
             ))
 
         return findings
@@ -225,10 +288,16 @@ class ReviewIntelligenceEngine:
         except (subprocess.SubprocessError, FileNotFoundError):
             return []
 
+    def _inside_git_tree(self) -> bool:
+        probe = subprocess.run(["git", "rev-parse", "--is-inside-work-tree"],
+                               cwd=self.workspace_root, capture_output=True, text=True)
+        return probe.returncode == 0
+
     def diff_against_git(self, base_ref: str = "HEAD") -> Dict[str, Any]:
         """Map Git line diffs directly to graph symbols and blast radius."""
         modified_files: List[str] = []
         symbol_impacts: List[Dict[str, Any]] = []
+        error = ""
 
         try:
             # 1. Get changed files
@@ -238,6 +307,8 @@ class ReviewIntelligenceEngine:
                 capture_output=True,
                 text=True
             )
+            if res.returncode != 0 and self._inside_git_tree():
+                error = (res.stderr.strip().splitlines() or ["git diff failed"])[0]
             if res.returncode == 0:
                 modified_files = [line.strip() for line in res.stdout.splitlines() if line.strip()]
 
@@ -289,10 +360,11 @@ class ReviewIntelligenceEngine:
                                 "top_dependents": [imp["name"] for imp in (impact["impacted"][:3] if impact else [])]
                             })
 
-        except Exception:
-            pass
+        except Exception as exc:
+            error = f"{type(exc).__name__}: {exc}"
 
         return {
+            "error": error,
             "base_ref": base_ref,
             "modified_file_count": len(modified_files),
             "modified_files": modified_files,
@@ -305,7 +377,7 @@ class ReviewIntelligenceEngine:
         if modified_files is None:
             modified_files = self.get_git_modified_files()
 
-        findings: List[DriftFinding] = []
+        findings: List[DriftFinding] = self.check_graph_integrity()
 
         # 1. Layer boundary checks
         findings.extend(self.check_layer_invariants())
@@ -332,8 +404,13 @@ class ReviewIntelligenceEngine:
                         message=f"[{v.rule}] {v.message}",
                         symbol_or_path=v.source_file or v.source_package
                     ))
-        except Exception:
-            pass
+        except Exception as exc:
+            findings.append(DriftFinding(
+                severity="ERROR",
+                category="CHECK_FAILED",
+                message=f"The monorepo boundary check could not run ({type(exc).__name__}: {exc}).",
+                symbol_or_path=""
+            ))
 
         # 5. Affected stories
         affected_stories = set()
@@ -349,6 +426,13 @@ class ReviewIntelligenceEngine:
         pr_diff_summary = None
         if diff_base:
             pr_diff_summary = self.diff_against_git(diff_base)
+            if pr_diff_summary.get("error"):
+                findings.append(DriftFinding(
+                    severity="WARNING",
+                    category="CHECK_FAILED",
+                    message=f"The diff against '{diff_base}' could not be read: {pr_diff_summary['error']}",
+                    symbol_or_path=""
+                ))
 
         # Verdict calculation
         has_errors = any(f.severity == "ERROR" for f in findings)
