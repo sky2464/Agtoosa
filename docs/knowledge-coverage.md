@@ -4,7 +4,7 @@
 `PYTHONPATH=. python scripts/evaluate_graph_quality.py [--json]` scores extraction against the hand-labelled
 manifest `tests/fixtures/trusted_graph/gold.json`. Precision and recall come from real TP/FP/FN counts for
 symbol nodes and directed typed edges, per family, with the gold totals as denominators. Empty or incomplete
-manifests fail. All eleven current families (python, typescript, go, shell, rust, jvm, cpp, csharp, sql, dockerfile, prisma) have a labelled fixture, but each fixture is tiny and there is no separate development/held-out split, so this is a smoke corpus and not parity evidence.
+manifests fail. All eleven current families (python, typescript, go, shell, rust, jvm, cpp, csharp, sql, dockerfile, prisma) have a labelled fixture, but each fixture is tiny and there is no separate development/held-out split, so this is a smoke corpus and not parity evidence (see "Full-scope gold corpora" below for the DEV-276 development and held-out partitions).
 Known gaps are reported, not hidden. Comment and string ghosts are extracted by TypeScript and SQL; Rust, Java, C++ and C# methods are not qualified by their class (precision and recall both drop); Prisma enums and relations are missed. Also: TypeScript extracts symbols from a string and a comment, TS methods and Go
 receiver methods are missed, and the `GetStatus` query resolves to one candidate instead of three. Floors in the
 manifest fail the run if a measured value regresses.
@@ -104,3 +104,21 @@ signature includes installed grammar versions, so upgrading or installing a gram
 
 ## SQL, Prisma and held-out coverage of all eleven families
 SQL comments and string literals no longer create tables or views (fixed on the development corpus, then confirmed on an unseen held-out fixture), and Prisma now reports enums, ignores commented models, and its model-to-model `@relation` edges are scored (the evaluator attributes edges by their source node's path, because Prisma table ids carry no path). The held-out corpus now has one fixture for each of the eleven families. Measured held-out gaps left unfixed on purpose: shell `function name {` without parentheses on the regex path (recall 0.67, fixed when `tree-sitter-bash` is installed) and Rust trait method signatures. Python uses `ast`; Prisma uses its specialized parser; every other code family has an optional grammar adapter with an explicitly labelled regex fallback.
+
+## Full-scope gold corpora (DEV-276)
+`tests/fixtures/gold_corpora/dev` and `tests/fixtures/gold_corpora/heldout` each hold a `gold.json` and one
+hand-written fixture set for all eleven current families. Every family has a negative (ghost-symbol) case and an
+ambiguity case in each partition. Labels were written from the fixture source before any parser run. The two
+partitions share no file names or symbols, and `heldout.lock` pins the held-out content. A test fails if
+held-out paths appear anywhere in `agtoosa/` or other tests.
+
+`python scripts/evaluate_graph_quality.py` now prints the full-scope result first (per family and partition:
+TP/FP/FN, precision, recall, gold denominators and unsupported cases) and the old smoke suites after it,
+labelled as limited scope. The two are never merged. A family missing either partition, a partition without a
+ghost or ambiguity case, or a wrong concrete answer on an ambiguity case fails the full-scope gate.
+
+Measured with `agtoosa[grammars]` installed: node and edge precision and recall are 1.0 for all families on both
+partitions. Without grammars the regex floors apply (TypeScript, JVM, C#, Rust, C++ and Go
+fall to roughly 0.5 to 0.75). Prisma ambiguity is a declared unsupported case: table ids carry no path, so the
+same model name in two files is one node. Because the author labelled both partitions and the grammar
+adapters were tuned on the earlier smoke corpora, 1.0 here is a regression check, not parity evidence.
