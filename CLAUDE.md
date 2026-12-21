@@ -29,3 +29,4 @@ Agtoosa: a graph-native engineering OS (Python 3.11+, zero runtime dependencies)
 - Tests: `tests/test_*.py`, use temp workspaces/DBs, add regression tests incl. failure paths.
 - Commits: `feat:`, `fix:`, `docs:`, `test:`, `refactor:` (optional scope, e.g. `feat(DEV-004):`).
 - One PR per Epic or Spec, not many small PRs. Merge on green CI. Update architecture/spec docs when behavior changes.
+- Never add `Co-authored-by` or other AI attribution to commits or PRs, and never author commits as Claude. The only contributor is Navid.
