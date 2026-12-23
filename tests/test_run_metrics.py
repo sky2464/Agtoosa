@@ -170,3 +170,11 @@ def test_manual_task_completion_records_measured_and_unknown_values(tmp_path):
     assert row["model_tokens"] is None  # a CLI build cannot read model tokens: unknown, not zero
     assert row["changed_files"] == ["a.py"]
     assert row["pack_hit_share"] is None  # no pack was attached: unknown, not zero
+
+
+def test_recording_a_task_leaves_the_git_tree_clean(tmp_path):
+    subprocess.run(["git", "-C", str(tmp_path), "init", "-q"], check=True)
+    rm.record_task(tmp_path, "DEV-001", "Task 1.1")
+    status = subprocess.run(["git", "-C", str(tmp_path), "status", "--porcelain", "-uall"],
+                            capture_output=True, text=True, check=True)
+    assert status.stdout == ""

@@ -228,10 +228,12 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/plan_sync.py` — Maintain the plan from the specs and the Master-Plan (DEV-288 AC-1).
 - `agtoosa/workflow/planning.py` — Plan model: dependencies, scheduling, capacity, views, estimates, what-if (DEV-202, 203, 204, 258, 259).
 - `agtoosa/workflow/project_manager.py` — Agentic project manager: keep the plan true from git, PR and CI events (DEV-280).
+- `agtoosa/workflow/project_state.py` — One shared project snapshot for the CLI, MCP and Studio (DEV-289).
 - `agtoosa/workflow/receipts.py` — Coverage receipts (DEV-245): requested scope, analyzed set and what was not examined.
 - `agtoosa/workflow/registry.py` — Registry, catalog and verified install of packs (DEV-234). Offline by default.
 - `agtoosa/workflow/revert.py` — Logical-unit revert (DEV-231): undo a story, a phase or a task, not a commit hash.
 - `agtoosa/workflow/roles.py` — Role agents and per-job model routing (DEV-182). Tiers are fixed; model names come from the project's config.
+- `agtoosa/workflow/run_metrics.py` — Local task measurements: duration, model tokens, changed files and pack hit share (DEV-289).
 - `agtoosa/workflow/run_queue.py` — Usage-limit-aware run queue for unattended agent work (DEV-249).
 - `agtoosa/workflow/sbom.py` — CycloneDX software bill of materials from manifests and lockfiles (DEV-247).
 - `agtoosa/workflow/scaffold.py` — Architecture-first scaffolding and pattern validation (DEV-210). Python import direction only.
@@ -256,6 +258,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/tracker.py` — Tracker mirror: neutral export, GitHub issue payloads, idempotent sync plan and proposal-only import (DEV-238).
 - `agtoosa/workflow/verified_actions.py` — Verified-action contracts for check and repair suggestions (DEV-273 AC-5).
 - `agtoosa/workflow/verify.py` — Deterministic verifier gates (DEV-232): a numbered suite with stable exit codes.
+- `agtoosa/workflow/work_order.py` — One work order for the next task, assembled from the existing engines (DEV-289, AC-1).
 - `agtoosa/workflow/work_packages.py` — Work-package DAG, ownership checks and worktree lanes with sequential fallback (DEV-236).
 - `agtoosa/workflow/workflow_skills.py` — Workflows as on-demand skills (DEV-201).
 - `agtoosa/workflow/workspace.py` — Multi-project workspace: adopt apps and propagate updates (DEV-188). The home directory is a parameter.

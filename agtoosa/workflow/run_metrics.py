@@ -78,6 +78,9 @@ def record_task(root: Path, story: str, task: str, *, duration_seconds: Any = No
     }
     path = root / STORE
     path.parent.mkdir(parents=True, exist_ok=True)
+    ignore = path.parent / ".gitignore"
+    if not ignore.exists():  # local measurements must never dirty the user's tree
+        ignore.write_text("*\n", encoding="utf-8")
     with path.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(record, sort_keys=True) + "\n")
     return record
