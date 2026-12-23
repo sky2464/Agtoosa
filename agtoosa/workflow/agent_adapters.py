@@ -8,14 +8,16 @@ An adapter takes one :class:`AgentRequest` (a prompt, a worktree and the remaini
 four characters per token. The time budget is enforced by killing the process group. ``FakeAdapter`` is for tests.
 """
 
+import contextlib
 import json
 import os
 import signal
 import subprocess
 import tempfile
+import threading
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, Iterator, List, Optional
 
 CHARS_PER_TOKEN = 4
 
@@ -49,6 +51,22 @@ def estimate_tokens(*texts: str) -> int:
     return sum(len(t or "") for t in texts) // CHARS_PER_TOKEN
 
 
+_watch = threading.local()
+
+SpawnWatcher = Callable[[int, bool], None]
+
+
+@contextlib.contextmanager
+def watching_spawns(watcher: SpawnWatcher) -> Iterator[None]:
+    """Report each process group this thread starts (DEV-294): ``(pgid, True)``, then ``(pgid, False)`` once killed."""
+    previous = getattr(_watch, "watcher", None)
+    _watch.watcher = watcher
+    try:
+        yield
+    finally:
+        _watch.watcher = previous
+
+
 def bounded_run(argv: List[str], cwd: Path, env: Dict[str, str], timeout: float, stdin: str = "") -> "tuple[int, str, bool]":
     """Run without a shell in its own process group; the whole group is killed at the deadline and on return."""
     with tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace") as out, tempfile.TemporaryFile("w+", encoding="utf-8") as inp:
@@ -60,12 +78,17 @@ def bounded_run(argv: List[str], cwd: Path, env: Dict[str, str], timeout: float,
         except OSError as exc:
             return 127, f"{type(exc).__name__}: {exc}", False
         timed_out = False
+        watcher = getattr(_watch, "watcher", None)
         try:
+            if watcher:
+                watcher(proc.pid, True)
             code = proc.wait(timeout=max(timeout, 0.1))
         except subprocess.TimeoutExpired:
             timed_out, code = True, 124
         finally:
             _kill_group(proc)
+            if watcher:
+                watcher(proc.pid, False)
         out.seek(0)
         return code, out.read()[-200_000:], timed_out
 

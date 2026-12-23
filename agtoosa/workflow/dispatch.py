@@ -30,6 +30,7 @@ from agtoosa.security import approvals
 from agtoosa.security.maintenance import FRAMEWORK_GLOBS
 from agtoosa.workflow import agent_adapters as aa
 from agtoosa.workflow import build_loop as bl
+from agtoosa.workflow import dispatch_recovery as dr
 from agtoosa.workflow import live_status as ls
 from agtoosa.workflow import run_queue as rq
 from agtoosa.workflow import spec_model as sm
@@ -41,7 +42,7 @@ CONFIG = Path(".agtoosa") / "dispatch.json"
 RUNS = Path(".agtoosa") / "runs"
 ACTIVE = RUNS / "active.json"
 JOURNAL = Path(".agtoosa") / "runs.jsonl"
-LOCK = Path(".agtoosa") / "dispatch.lock"
+LOCK = dr.LOCK
 # Paths a run may never change: framework files, the plan and specs that record its own result, and gate settings.
 PROTECTED_GLOBS = FRAMEWORK_GLOBS + [
     ".agtoosa/**", ".git/**", "docs/specs/**", "docs/plan/**", "docs/Master-Plan.md", "docs/spec-drift.json",
@@ -259,6 +260,50 @@ def _local_settings(root: Path, worktree: Path) -> None:
             shutil.copy2(source, worktree / rel)
 
 
+# ---- recovery ------------------------------------------------------------------------------------
+
+def _decision_card(root: Path, story: str, stopped: List[Dict[str, Any]]) -> None:
+    path = root / PM_DIR / "pending" / f"dispatch-{story}.json"
+    if not stopped:
+        path.unlink(missing_ok=True)
+        return
+    why = "; ".join(f"{r['unit']} {r['status']}: {r['summary'].splitlines()[0]}" for r in stopped)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"action": "dispatch", "target": story, "question": f"{story} stopped. {why[:400]}",
+                                "options": ["Dispatch again", "Take over by hand"]}, indent=1) + "\n", encoding="utf-8")
+
+
+def _recover_locked(root: Path, reclaimed: str) -> Dict[str, Any]:
+    """Recovery proper, for a caller that holds the lock."""
+    recovery = dr.Recovery(root, _git, lambda: _git_settings(_git_dir(root)), wp.LANES)
+    report = recovery.run()
+    if recovery.records:  # the card first: a crash after it repeats recovery, which writes it again
+        _decision_card(root, report["story"], [{"unit": i["entry"]["unit"]["id"], "status": "interrupted",
+                                                "summary": i["summary"]} for i in recovery.records])
+    for item in recovery.records:
+        record = dr.write_interrupted(root, item)
+        report["recovered"].append(f"{record['unit']}: closed run {record['id']} as interrupted; "
+                                   f"diff {record['diff']}, note {record['handoff']}")
+    recovery.settle()
+    if reclaimed:
+        report["recovered"].insert(0, reclaimed)
+    return report
+
+
+def recover(root: Path) -> Dict[str, Any]:
+    """``--recover``: clean up after a dead dispatch and do nothing else (DEV-294)."""
+    root = root.resolve()
+    lock = dr.DispatchLock(root)
+    try:
+        lock.take()
+        try:
+            return _recover_locked(root, lock.reclaimed)
+        finally:
+            lock.release()
+    except dr.RecoveryError as exc:
+        raise DispatchError(str(exc)) from exc
+
+
 # ---- the dispatcher ------------------------------------------------------------------------------
 
 class Dispatcher:
@@ -270,6 +315,8 @@ class Dispatcher:
         self.story_branch = f"agtoosa/story/{story}"
         self.story_tree = self.root / wp.LANES / f"{story.lower()}-story"
         self.states: Dict[str, str] = {}
+        self.run_state: Optional[dr.RunState] = None
+        self.recovery: Dict[str, Any] = {"story": "", "recovered": [], "refused": []}
         self.stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M%S%f")
 
     # -- set up ----------------------------------------------------------------------------------
@@ -323,6 +370,13 @@ class Dispatcher:
         os.replace(tmp, path)
         ls.record(self.root, {"tool_name": "Task"})
 
+    def _tracking(self, unit: str):
+        """Note the process groups started for ``unit`` so a later dispatch can stop them."""
+        return aa.watching_spawns(lambda pgid, running: self.run_state and self.run_state.track_group(unit, pgid, running))
+
+    def _run_id(self, unit: Dict[str, Any]) -> str:
+        return f"{self.story}-{unit['id']}-{self.stamp}"
+
     # -- one unit --------------------------------------------------------------------------------
 
     def _lane(self, unit: Dict[str, Any]) -> Tuple[Path, str]:
@@ -356,16 +410,17 @@ class Dispatcher:
                       git_settings: Dict[str, str]) -> Outcome:
         """One broken run must not lose the records of the others."""
         try:
-            return self._run_unit(unit, spec, lane, branch, packet, git_settings)
+            with self._tracking(unit["id"]):
+                return self._run_unit(unit, spec, lane, branch, packet, git_settings)
         except Exception as exc:  # noqa: BLE001 - adapters are third-party code
-            return Outcome(unit, f"{self.story}-{unit['id']}-{self.stamp}", branch, attempts=1,
+            return Outcome(unit, self._run_id(unit), branch, attempts=1,
                            reason=redact_secrets(f"{type(exc).__name__}: {exc}")[:600],
                            started_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
 
     def _run_unit(self, unit: Dict[str, Any], spec: Dict[str, Any], lane: Path, branch: str, packet: str,
                   git_settings: Dict[str, str]) -> Outcome:
         cfg = self.settings
-        out = Outcome(unit, f"{self.story}-{unit['id']}-{self.stamp}", branch,
+        out = Outcome(unit, self._run_id(unit), branch,
                       started_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
         base = _must(lane, "rev-parse", "HEAD").strip()
         link = _digest(lane / ".git")
@@ -463,12 +518,17 @@ class Dispatcher:
         def undo(reason: str) -> List[str]:
             _git(self.story_tree, "merge", "--abort")
             _must(self.story_tree, "reset", "-q", "--hard", head)
+            self.run_state.integration(None)
             out.status, out.reason = "failed", reason
             return []
 
+        self.run_state.integration({"unit": unit["id"], "tree": self.story_tree.relative_to(self.root).as_posix(),
+                                    "commit": out.commit, "docs": {}})
         if _git(self.story_tree, "merge", "--no-ff", "--no-commit", out.commit).returncode != 0:
             return undo("merging into the story branch conflicted")
-        ok, detail = self._checks(self.story_tree, out.log)
+        self.run_state.integration_note("merged", _must(self.story_tree, "write-tree").strip())
+        with self._tracking(unit["id"]):
+            ok, detail = self._checks(self.story_tree, out.log)
         if not ok:
             return undo("checks failed after merging with earlier work\n" + detail)
 
@@ -483,19 +543,25 @@ class Dispatcher:
             line = (f"- {datetime.date.today().isoformat()} Task {task}: `{command}` and the architecture gate passed "
                     f"(run {out.run_id}, agent {self.adapter.name})")
             text = bl.tick_task(text, f"Task {task}", line)
-        path.write_text(text, encoding="utf-8")
         touched = [path.relative_to(self.story_tree).as_posix()]
+        docs = {touched[0]: hashlib.sha256(text.encode("utf-8")).hexdigest()}
+        self.run_state.integration_note("docs", docs)  # recorded before writing, so recovery knows its own edits
+        path.write_text(text, encoding="utf-8")
         plan = self.story_tree / "docs" / "Master-Plan.md"
         if ticked and plan.is_file():
             total = len(spec["tasks"])
             done = sum(1 for t in spec["tasks"] if t["done"]) + len(ticked)
-            plan.write_text(bl.plan_progress(plan.read_text(encoding="utf-8"), self.story, done, total), encoding="utf-8")
+            progress = bl.plan_progress(plan.read_text(encoding="utf-8"), self.story, done, total)
+            docs["docs/Master-Plan.md"] = hashlib.sha256(progress.encode("utf-8")).hexdigest()
+            self.run_state.integration_note("docs", docs)
+            plan.write_text(progress, encoding="utf-8")
             touched.append("docs/Master-Plan.md")
         _must(self.story_tree, "add", "--", *touched)
         trailer = f"Agtoosa-Unit: {self.story}:{unit['id']}"
         res = _git(self.story_tree, "commit", "--no-verify", "-m", f"{self.story}: {unit['title']}"[:72], "-m", trailer)
         if res.returncode != 0:
             return undo("git commit failed: " + (res.stderr or res.stdout).strip()[-300:])
+        self.run_state.integration(None)
         for task in spec["tasks"]:
             task["done"] = task["done"] or task["id"] in ticked
         return ticked
@@ -526,30 +592,35 @@ class Dispatcher:
                                      "ticked": task in ticked, "at": out.started_at}, sort_keys=True) + "\n")
         return record
 
-    def _decision_card(self, stopped: List[Dict[str, Any]]) -> None:
-        path = self.root / PM_DIR / "pending" / f"dispatch-{self.story}.json"
-        if not stopped:
-            path.unlink(missing_ok=True)
-            return
-        why = "; ".join(f"{r['unit']} {r['status']}: {r['summary'].splitlines()[0]}" for r in stopped)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"action": "dispatch", "target": self.story, "question": f"{self.story} stopped. {why[:400]}",
-                                    "options": ["Dispatch again", "Take over by hand"]}, indent=1) + "\n", encoding="utf-8")
-
     # -- the loop --------------------------------------------------------------------------------
 
     def run(self) -> Dict[str, Any]:
-        lock = self.root / LOCK
-        lock.parent.mkdir(parents=True, exist_ok=True)
+        lock = dr.DispatchLock(self.root)
         try:
-            os.mkdir(lock)
-        except FileExistsError:
-            raise DispatchError(f"another dispatch is running; if it is not, remove {LOCK.as_posix()}") from None
+            lock.take()
+        except dr.RecoveryError as exc:
+            raise DispatchError(str(exc)) from exc
         try:
-            return self._run_locked()
+            try:
+                self.recovery = _recover_locked(self.root, lock.reclaimed)
+            except dr.RecoveryError as exc:
+                raise DispatchError(str(exc)) from exc
+            if self.recovery["refused"]:
+                raise DispatchError("recovery of an earlier dispatch is incomplete: "
+                                    + "; ".join(self.recovery["refused"] + self.recovery["recovered"]))
+            try:
+                result = self._run_locked()
+            except DispatchError as exc:
+                if self.recovery["recovered"]:
+                    raise DispatchError(f"{exc} (first recovered: {'; '.join(self.recovery['recovered'])})") from exc
+                raise
+            result["recovered"] = self.recovery["recovered"]
+            return result
         finally:
             (self.root / ACTIVE).unlink(missing_ok=True)
-            os.rmdir(lock)
+            if self.run_state:
+                self.run_state.finish()
+            lock.release()
 
     def _run_locked(self) -> Dict[str, Any]:
         spec = self._preflight()
@@ -568,6 +639,11 @@ class Dispatcher:
             lanes = [self._lane(u) for u in ready]  # git bookkeeping stays on one thread
             packets = [self.context_for(self.story, u) if self.context_for else "" for u in ready]
             git_settings = _git_settings(_git_dir(self.root))
+            self.run_state = self.run_state or dr.RunState(self.root, self.story, self.adapter.name, git_settings)
+            self.run_state.data["git_settings"] = git_settings
+            for unit, (lane, branch) in zip(ready, lanes):  # recorded as started before its agent runs
+                self.run_state.open_unit(unit, self._run_id(unit), branch, lane.relative_to(self.root).as_posix(),
+                                         _must(lane, "rev-parse", "HEAD").strip(), _digest(lane / ".git"))
             before = _checkout_state(self.root)
             with ThreadPoolExecutor(max_workers=len(ready)) as pool:
                 outcomes = list(pool.map(lambda job: self._guarded_unit(job[0], spec, job[1][0], job[1][1], job[2], git_settings),
@@ -592,9 +668,10 @@ class Dispatcher:
                 halted = halted or out.status in ("violation", "paused")
                 self._set_state(out.unit["id"], out.status)
                 records.append(self._record(out, ticked))
+                self.run_state.close_unit(out.unit["id"])
                 pending = [u for u in pending if u["id"] != out.unit["id"]]
         stopped = [r for r in records if r["status"] != "passed"]
-        self._decision_card(stopped)
+        _decision_card(self.root, self.story, stopped)
         blocked = [u["id"] for u in pending]
         open_tasks = [t["id"] for t in spec["tasks"] if not t["done"]]
         return {"story": self.story, "branch": self.story_branch, "runs": records, "not_dispatched": blocked,
