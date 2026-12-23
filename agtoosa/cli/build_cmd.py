@@ -39,9 +39,11 @@ def cmd_dispatch(args: Any, workspace_root: Path) -> int:
         if args.recover:
             return _report_recovery(dp.recover(workspace_root), args.json)
         config = dp.load_config(workspace_root)
-        dispatcher = dp.Dispatcher(workspace_root, args.story, dp.adapter_from(config, args.agent),
+        adapter = dp.adapter_from(config, args.agent)
+        dispatcher = dp.Dispatcher(workspace_root, args.story, adapter,
                                    dp.settings_from(config, args.test or "", args.parallel),
-                                   context_for=_context_packets(workspace_root))
+                                   context_for=_context_packets(workspace_root),
+                                   fallbacks=dp.fallbacks_from(config, adapter.name))
         result = dispatcher.run()
     except (dp.DispatchError, bl.BuildError, OSError) as exc:
         print(json.dumps({"error": str(exc)}) if args.json else f"❌ {exc}")
@@ -52,9 +54,11 @@ def cmd_dispatch(args: Any, workspace_root: Path) -> int:
         for item in result["recovered"]:
             print(f"↻ {item}")
         for run in result["runs"]:
+            for switch in run.get("switches", []):
+                print(f"↪ {run['unit']}: {switch['from']} → {switch['to']} ({switch['reason']})")
             mark = "✅" if run["status"] == "passed" else "❌"
             print(f"{mark} {run['unit']}: {run['status']} after {run['attempts']} attempt(s), ~{run['tokens']} tokens"
-                  + ("" if run["status"] == "passed" else f"\n   {run['summary'].splitlines()[0]}\n   log: {run['log']}"))
+                  + ("" if run["status"] == "passed" else f"\n   {run['summary'].splitlines()[0]}\n   log: {run['log']}\n   handoff: {run['handoff']}"))
         if result["not_dispatched"]:
             print(f"Not dispatched (waiting on the above): {', '.join(result['not_dispatched'])}")
         if result["open_tasks"]:

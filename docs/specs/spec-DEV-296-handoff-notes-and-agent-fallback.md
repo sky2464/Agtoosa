@@ -1,7 +1,7 @@
 # DEV-296: Handoff notes and agent fallback
 
 > **Cycle:** DEV-296
-> **Status:** Planned
+> **Status:** Done
 > **Type:** story
 > **Epic:** [EPIC-005](epic-005-safe-visible-agent-runs.md)
 
@@ -29,10 +29,15 @@ When a dispatched run stops, Agtoosa leaves a decision card and a raw log. The n
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Note builder in `agtoosa/workflow/handoff.py`.
-- [ ] **Task 1.2**: Fallback list, switching and records in `agtoosa/workflow/dispatch.py`.
-- [ ] **Task 1.3**: Config and behaviour in `docs/agent-runs.md`.
-- [ ] **Task 1.4**: Tests in `tests/test_dispatch_handoff.py`.
+- [x] **Task 1.1**: Note builder in `agtoosa/workflow/handoff.py`.
+- [x] **Task 1.2**: Fallback list, switching and records in `agtoosa/workflow/dispatch.py`.
+- [x] **Task 1.3**: Config and behaviour in `docs/agent-runs.md`.
+- [x] **Task 1.4**: Tests in `tests/test_dispatch_handoff.py`.
+
+### Files
+
+- `agtoosa/workflow/handoff.py`
+- `agtoosa/workflow/dispatch.py`, `agtoosa/workflow/dispatch_recovery.py`, `agtoosa/cli/build_cmd.py`
 
 ## 4. Dependencies
 
@@ -41,3 +46,11 @@ DEV-281, DEV-284.
 ## 5. Notes
 
 Predicting how much usage an agent has left, and ranking models by task type, are out of scope.
+
+## 6. Evidence
+
+- 2026-12-23: `python -m pytest tests/test_dispatch_handoff.py` passed with stand-in agents: a note for each stop reason, a limited first agent handing over to a second, and every listed agent limited. No real agent was run.
+
+## Approval
+
+- 2026-12-23: approved by Navid (spec e44d84fa8ee2)

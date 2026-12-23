@@ -31,6 +31,7 @@ except ImportError:  # pragma: no cover - Windows: the lock directory alone arbi
     fcntl = None  # type: ignore[assignment]
 
 from agtoosa.core.security import is_sensitive_filename, redact_secrets
+from agtoosa.workflow import handoff as ho
 
 LOCK = Path(".agtoosa") / "dispatch.lock"
 GUARD = Path(".agtoosa") / "dispatch.guard"
@@ -271,6 +272,14 @@ class RunState:
             entry["groups"] = [g for g in entry["groups"] if g["pgid"] != pgid]
             if running:
                 entry["groups"].append({"pgid": pgid, "start": start_identity(pgid)})
+            self._save()
+
+    def switch(self, unit_id: str, switch: Dict[str, str]) -> None:
+        with self._mutex:
+            entry = self.data["units"].get(unit_id)
+            if entry is None:
+                return
+            entry.setdefault("switches", []).append(switch)
             self._save()
 
     def integration(self, info: Optional[Dict[str, Any]]) -> None:
@@ -520,7 +529,10 @@ class Recovery:
         summary = "the dispatch was interrupted " + (
             "after this work was committed to the story branch" if f"{story}:{unit_id}" in landed
             else "before this run finished")
-        self.records.append({"entry": entry, "story": story, "agent": str(self.state.get("agent", "")), "diff": diff,
+        switches = [s for s in entry.get("switches") or [] if isinstance(s, dict)]
+        agent = str((switches[-1].get("to") if switches else "") or self.state.get("agent", ""))
+        self.records.append({"entry": entry, "story": story, "agent": agent, "diff": diff, "switches": switches,
+                             "acceptance": self.state.get("acceptance") or [],
                              "files": files, "summary": summary, "landed": f"{story}:{unit_id}" in landed})
 
 
@@ -537,16 +549,17 @@ def write_interrupted(root: Path, item: Dict[str, Any]) -> Dict[str, Any]:
     unit, run_id = entry["unit"], entry["run_id"]
     runs = root / RUNS
     runs.mkdir(parents=True, exist_ok=True)
-    diff, note = RUNS / f"{run_id}.diff", RUNS / f"{run_id}.handoff.md"
+    diff = RUNS / f"{run_id}.diff"
     (root / diff).write_text(redact_secrets(item["diff"]), encoding="utf-8")
     tasks = unit.get("tasks", [])
-    text = [f"# {story} {unit['id']}: {unit.get('title', '')}", "", f"Run {run_id} stopped: {item['summary']}.", "",
-            "## Unproven", "- Nothing about this run's result was judged after the interruption.", "",
-            "## Changed files"] + ([f"- {f}" for f in item["files"][:50]] or ["- none"])
-    text += ["", "## Saved work", f"- Diff: {diff.as_posix()}", "", "## Next action",
-             "- Nothing to redo; check the story branch." if item["landed"]
-             else f"- Dispatch {story} again: this unit runs from the start on the story branch."]
-    (root / note).write_text(redact_secrets("\n".join(text))[:20_000] + "\n", encoding="utf-8")
+    acceptance = [a for a in item.get("acceptance", []) if isinstance(a, dict) and "id" in a and "text" in a]
+    next_action = ("Nothing to redo; check the story branch." if item["landed"]
+                   else f"Dispatch {story} again: this unit runs from the start on the story branch.")
+    saved = [f"Diff: {diff.as_posix()}"] + [f"Switched {s.get('from')} -> {s.get('to')}: {s.get('reason')}"
+                                            for s in item.get("switches", [])]
+    note = ho.save_note(root, run_id, ho.run_note(
+        story, unit, run_id, f"interrupted: {item['summary']}", acceptance,
+        ["Nothing about this run's result was judged after the interruption."], item["files"], "", next_action, saved))
     record = {
         "id": run_id, "agent": item["agent"], "status": "interrupted", "started_at": entry.get("started_at", ""),
         "summary": item["summary"], "stories": [story], "tasks": [f"task:{story}:Task_{t}" for t in tasks], "ticked": [],
@@ -554,6 +567,8 @@ def write_interrupted(root: Path, item: Dict[str, Any]) -> Dict[str, Any]:
         "branch": entry["branch"], "attempts": 1, "tokens": 0, "seconds": 0.0, "diff": diff.as_posix(), "log": "",
         "handoff": note.as_posix(),
     }
+    if item.get("switches"):
+        record["switches"] = item["switches"]
     with (root / ".agtoosa" / "runs.jsonl").open("a", encoding="utf-8") as fh:
         fh.write("\n" * _torn(root / ".agtoosa" / "runs.jsonl") + json.dumps(record, sort_keys=True) + "\n")
     ledger = root / ".agtoosa" / "evidence" / f"{story}.jsonl"

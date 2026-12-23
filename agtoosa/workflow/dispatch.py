@@ -5,6 +5,9 @@ Each unit (a work package, or an open task when the spec has none) runs in its o
 test command and the architecture gate pass; it is then merged into ``agtoosa/story/DEV-n``, checked again there,
 and only then ticked. Nothing is pushed and nothing is merged into the branch the person has checked out.
 
+A run that does not pass leaves a handoff note that the next attempt reads. Only a usage limit moves a unit to the
+next ``fallback`` adapter (DEV-296).
+
 The guards detect what a run did and refuse it. They are not a sandbox: an agent runs with this user's
 permissions, so a hostile one needs OS-level isolation around the adapter command.
 """
@@ -25,12 +28,13 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from agtoosa.core.security import is_sensitive_filename, redact_secrets
-from agtoosa.core.untrusted import CREDENTIAL_ENV
+from agtoosa.core.untrusted import CREDENTIAL_ENV, quote_for_prompt
 from agtoosa.security import approvals
 from agtoosa.security.maintenance import FRAMEWORK_GLOBS
 from agtoosa.workflow import agent_adapters as aa
 from agtoosa.workflow import build_loop as bl
 from agtoosa.workflow import dispatch_recovery as dr
+from agtoosa.workflow import handoff as ho
 from agtoosa.workflow import live_status as ls
 from agtoosa.workflow import run_queue as rq
 from agtoosa.workflow import spec_model as sm
@@ -53,6 +57,13 @@ GUARDED_DIRS = ("approvals", "overrides", "hooks")
 
 Checks = Callable[[Path, float], Tuple[bool, str]]
 ContextFor = Callable[[str, Dict[str, Any]], str]
+
+NEXT_ACTION = {
+    "paused": "Dispatch {story} again after the usage limit resets.",
+    "budget": "Raise the budget or make the unit smaller, then dispatch {story} again.",
+    "violation": "Review what the run did before dispatching {story} again.",
+    "failed": "Fix the cause shown above, then dispatch {story} again.",
+}
 
 
 class DispatchError(ValueError):
@@ -84,6 +95,8 @@ class Outcome:
     diff: str = ""
     started_at: str = ""
     commit: str = ""
+    agent: str = ""  # the adapter that did the latest work
+    switches: List[Dict[str, str]] = field(default_factory=list)
 
 
 # ---- configuration -------------------------------------------------------------------------------
@@ -126,6 +139,14 @@ def adapter_from(config: Dict[str, Any], name: Optional[str] = None) -> aa.Comma
         return aa.CommandAdapter(name, (adapters[name] or {}).get("argv") or [])
     except (aa.AdapterConfigError, AttributeError) as exc:
         raise DispatchError(str(exc)) from exc
+
+
+def fallbacks_from(config: Dict[str, Any], primary: str) -> List[aa.CommandAdapter]:
+    """The ``fallback`` adapters in the order listed, without the primary one or repeats."""
+    names = config.get("fallback", [])
+    if not isinstance(names, list) or not all(isinstance(n, str) and n for n in names):
+        raise DispatchError("fallback must be a list of adapter names")
+    return [adapter_from(config, n) for n in dict.fromkeys(names) if n != primary]
 
 
 def settings_from(config: Dict[str, Any], test_command: str = "", parallel: Optional[int] = None) -> Settings:
@@ -309,8 +330,9 @@ def recover(root: Path) -> Dict[str, Any]:
 class Dispatcher:
     def __init__(self, root: Path, story: str, adapter: Any, settings: Settings,
                  context_for: Optional[ContextFor] = None, gate: Checks = architecture_gate,
-                 clock: Callable[[], float] = time.monotonic):
+                 clock: Callable[[], float] = time.monotonic, fallbacks: Optional[List[Any]] = None):
         self.root, self.story, self.adapter, self.settings = root.resolve(), story, adapter, settings
+        self.adapters = [adapter] + list(fallbacks or [])
         self.context_for, self.gate, self.clock = context_for, gate, clock
         self.story_branch = f"agtoosa/story/{story}"
         self.story_tree = self.root / wp.LANES / f"{story.lower()}-story"
@@ -389,7 +411,8 @@ class Dispatcher:
         _must(self.root, "worktree", "add", "-B", branch, str(path), self.story_branch)
         return path, branch
 
-    def _prompt(self, unit: Dict[str, Any], spec: Dict[str, Any], packet: str, feedback: str) -> str:
+    def _prompt(self, unit: Dict[str, Any], spec: Dict[str, Any], packet: str, feedback: str,
+                note: str = "", same_tree: bool = False) -> str:
         tasks = {t["id"]: t["text"] for t in spec["tasks"]}
         lines = [f"# {self.story} {unit['id']}: {unit['title']}", "", "## Do"]
         lines += [f"- Task {t}: {tasks[t]}" for t in unit.get("tasks", [])] or [f"- {unit['title']}"]
@@ -402,88 +425,129 @@ class Dispatcher:
             lines.append(f"- Change only: {', '.join(unit['files'])} (and tests/).")
         if packet:
             lines += ["", "## Context", packet]
+        if note:
+            where = ("Its changes are already in this directory; continue from them." if same_tree
+                     else "Its changes are not in this directory; start from the files you see.")
+            lines += ["", "## Handoff note from an earlier run", where,
+                      quote_for_prompt("handoff-note", note, limit=ho.NOTE_LIMIT, origin="an earlier run")]
         if feedback:
             lines += ["", "## The previous attempt failed", feedback]
         return "\n".join(lines) + "\n"
 
     def _guarded_unit(self, unit: Dict[str, Any], spec: Dict[str, Any], lane: Path, branch: str, packet: str,
-                      git_settings: Dict[str, str]) -> Outcome:
+                      git_settings: Dict[str, str], note: str = "") -> Outcome:
         """One broken run must not lose the records of the others."""
+        out = Outcome(unit, self._run_id(unit), branch, agent=self.adapter.name,
+                      started_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
         try:
             with self._tracking(unit["id"]):
-                return self._run_unit(unit, spec, lane, branch, packet, git_settings)
+                self._run_unit(out, spec, lane, packet, git_settings, note)
         except Exception as exc:  # noqa: BLE001 - adapters are third-party code
-            return Outcome(unit, self._run_id(unit), branch, attempts=1,
-                           reason=redact_secrets(f"{type(exc).__name__}: {exc}")[:600],
-                           started_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
+            out.status, out.attempts = "failed", max(out.attempts, 1)
+            out.reason = redact_secrets(f"{type(exc).__name__}: {exc}")[:600]
+        return out
 
-    def _run_unit(self, unit: Dict[str, Any], spec: Dict[str, Any], lane: Path, branch: str, packet: str,
-                  git_settings: Dict[str, str]) -> Outcome:
-        cfg = self.settings
-        out = Outcome(unit, self._run_id(unit), branch,
-                      started_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
+    def _run_unit(self, out: Outcome, spec: Dict[str, Any], lane: Path, packet: str,
+                  git_settings: Dict[str, str], note: str) -> None:
+        cfg, unit, branch = self.settings, out.unit, out.branch
         base = _must(lane, "rev-parse", "HEAD").strip()
         link = _digest(lane / ".git")
-        feedback = ""
-        for attempt in range(1, cfg.max_attempts + 1):
+        feedback, same_tree = "", False
+        waiting = list(self.adapters)
+        adapter = waiting.pop(0)
+        failures = 0  # a run cut short by a usage limit does not spend an attempt
+        while failures < cfg.max_attempts:
             left_tokens, left_seconds = cfg.token_budget - out.tokens, cfg.time_budget_seconds - out.seconds
-            prompt = self._prompt(unit, spec, packet, feedback)
+            prompt = self._prompt(unit, spec, packet, feedback, note, same_tree)
             if left_seconds <= 0 or aa.estimate_tokens(prompt) >= left_tokens:
                 out.status, out.reason = "budget", "no time budget left" if left_seconds <= 0 else "the prompt does not fit the token budget"
-                return out
-            out.attempts = attempt
+                return
+            out.attempts += 1
+            attempt = out.attempts
             self._set_state(unit["id"], f"running attempt {attempt}")
             started = self.clock()
-            result = self.adapter.run(aa.AgentRequest(out.run_id, self.story, unit["id"], attempt, prompt, lane,
-                                                      left_tokens, left_seconds))
+            result = adapter.run(aa.AgentRequest(out.run_id, self.story, unit["id"], attempt, prompt, lane,
+                                                 left_tokens, left_seconds))
             spent = self.clock() - started
             out.seconds += spent
             out.tokens += result.tokens_used if result.tokens_used is not None else aa.estimate_tokens(prompt, result.output)
-            out.log.append(f"== attempt {attempt}: agent exit {result.exit_code}\n{_tail(result.output, 40)}")
+            out.log.append(f"== attempt {attempt}: {adapter.name} exit {result.exit_code}\n{_tail(result.output, 40)}")
 
             # Guard first: nothing below may run git against settings or a link the run rewrote.
             if _digest(lane / ".git") != link or _git_settings(_git_dir(self.root)) != git_settings:
                 out.status, out.reason = "violation", "the run changed git settings or hooks"
-                return out
+                return
             if _git(lane, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip() != branch:
                 out.status, out.reason = "violation", "the run switched branches"
-                return out
+                return
             refused = self._collect(lane, base, out, unit["files"])
             if refused:
                 out.status, out.reason = "violation", "; ".join(refused[:5])
-                return out
+                return
             if result.timed_out or spent > left_seconds:
                 out.status, out.reason = "budget", "time budget used up"
-                return out
+                return
             if out.tokens > cfg.token_budget:
                 out.status, out.reason = "budget", f"token budget used up ({out.tokens} of {cfg.token_budget})"
-                return out
+                return
             if result.exit_code != 0:
                 if rq.is_limit_error(result.output):
                     out.status, out.reason = "paused", "the agent hit a usage limit"
-                    return out
+                    if not waiting:
+                        if len(self.adapters) > 1:
+                            names = ", ".join(a.name for a in self.adapters)
+                            out.reason = f"every listed agent hit a usage limit ({names})"
+                        return
+                    adapter = self._switch(out, spec, adapter, waiting.pop(0))
+                    note, same_tree = self._note(out, spec), True
+                    ho.save_note(self.root, out.run_id, note)
+                    continue
+                failures += 1
                 feedback = out.reason = f"agent exited {result.exit_code}\n{_tail(result.output)}"
                 continue
             if not out.files:
+                failures += 1
                 feedback = out.reason = "the run changed no files"
                 continue
             self._set_state(unit["id"], "checking")
             staged = _must(lane, "write-tree").strip()
             ok, detail = self._checks(lane, out.log)
             if not ok:
+                failures += 1
                 feedback = out.reason = detail
                 continue
             # The tests ran the new code: commit only what was judged, under unchanged settings.
             if _digest(lane / ".git") != link or _git_settings(_git_dir(self.root)) != git_settings \
                     or _must(lane, "write-tree").strip() != staged:
                 out.status, out.reason = "violation", "the tests changed git settings or the staged files"
-                return out
+                return
             _must(lane, "commit", "--no-verify", "-m", f"{self.story}: {unit['title']}"[:72])
             out.commit = _must(lane, "rev-parse", "HEAD").strip()
             out.status, out.reason = "passed", ""
-            return out
+            return
         out.status = "failed"
-        return out
+
+    def _switch(self, out: Outcome, spec: Dict[str, Any], old: Any, new: Any) -> Any:
+        """Record the move to the next adapter before it runs, so that a crash does not lose it."""
+        switch = {"from": old.name, "to": new.name, "reason": out.reason,
+                  "at": datetime.datetime.now(datetime.timezone.utc).isoformat()}
+        out.switches.append(switch)
+        out.agent = new.name
+        out.log.append(f"== switch {old.name} -> {new.name}: {out.reason}")
+        if self.run_state:
+            self.run_state.switch(out.unit["id"], switch)
+        return new
+
+    def _note(self, out: Outcome, spec: Dict[str, Any]) -> str:
+        """The handoff note for ``out`` as it stands."""
+        tasks = {t["id"]: t for t in spec["tasks"]}
+        unproven = [f"Task {t} is not ticked: {tasks[t]['text']}" for t in out.unit.get("tasks", []) if not tasks[t]["done"]]
+        unproven.append("No acceptance criterion is proven by this run.")
+        checks = "\n".join(e for e in out.log if e.startswith(("== tests", "== gate")))
+        saved = [f"Diff: {(RUNS / f'{out.run_id}.diff').as_posix()}", f"Log: {(RUNS / f'{out.run_id}.log').as_posix()}"]
+        saved += [f"Switched {s['from']} -> {s['to']}: {s['reason']}" for s in out.switches]
+        return ho.run_note(self.story, out.unit, out.run_id, f"{out.status}: {out.reason}", spec["acs"], unproven,
+                           out.files, checks, NEXT_ACTION.get(out.status, NEXT_ACTION["failed"]).format(story=self.story), saved)
 
     def _collect(self, lane: Path, base: str, out: Outcome, owned: List[str]) -> List[str]:
         """Stage everything the run did on top of ``base`` (its own commits included) and judge the paths."""
@@ -541,7 +605,7 @@ class Dispatcher:
         for task in ticked:
             command = redact_secrets(" ".join(self.settings.test_command.split())).replace("`", "'")
             line = (f"- {datetime.date.today().isoformat()} Task {task}: `{command}` and the architecture gate passed "
-                    f"(run {out.run_id}, agent {self.adapter.name})")
+                    f"(run {out.run_id}, agent {out.agent})")
             text = bl.tick_task(text, f"Task {task}", line)
         touched = [path.relative_to(self.story_tree).as_posix()]
         docs = {touched[0]: hashlib.sha256(text.encode("utf-8")).hexdigest()}
@@ -568,20 +632,24 @@ class Dispatcher:
 
     # -- records ---------------------------------------------------------------------------------
 
-    def _record(self, out: Outcome, ticked: List[str]) -> Dict[str, Any]:
+    def _record(self, out: Outcome, spec: Dict[str, Any], ticked: List[str]) -> Dict[str, Any]:
         runs = self.root / RUNS
         runs.mkdir(parents=True, exist_ok=True)
         (runs / f"{out.run_id}.diff").write_text(redact_secrets(out.diff), encoding="utf-8")
         (runs / f"{out.run_id}.log").write_text("\n".join(out.log) + "\n", encoding="utf-8")
         tasks = out.unit.get("tasks", [])
         record = {
-            "id": out.run_id, "agent": self.adapter.name, "status": out.status, "started_at": out.started_at,
+            "id": out.run_id, "agent": out.agent, "status": out.status, "started_at": out.started_at,
             "summary": redact_secrets(out.reason or "tests and gate passed")[:600], "stories": [self.story],
             "tasks": [f"task:{self.story}:Task_{t}" for t in tasks], "ticked": ticked, "files": out.files,
             "tests": [f for f in out.files if f.startswith("tests/")], "unit": out.unit["id"], "branch": out.branch,
             "attempts": out.attempts, "tokens": out.tokens, "seconds": round(out.seconds, 1),
             "diff": (RUNS / f"{out.run_id}.diff").as_posix(), "log": (RUNS / f"{out.run_id}.log").as_posix(),
         }
+        if out.switches:
+            record["switches"] = out.switches
+        if out.status != "passed":
+            record["handoff"] = ho.save_note(self.root, out.run_id, self._note(out, spec)).as_posix()
         with (self.root / JOURNAL).open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(record, sort_keys=True) + "\n")
         ledger = self.root / ".agtoosa" / "evidence" / f"{self.story}.jsonl"
@@ -638,16 +706,19 @@ class Dispatcher:
                 break
             lanes = [self._lane(u) for u in ready]  # git bookkeeping stays on one thread
             packets = [self.context_for(self.story, u) if self.context_for else "" for u in ready]
+            notes = [ho.latest_note(self.root, self.story, u["id"]) for u in ready]
             git_settings = _git_settings(_git_dir(self.root))
             self.run_state = self.run_state or dr.RunState(self.root, self.story, self.adapter.name, git_settings)
             self.run_state.data["git_settings"] = git_settings
+            self.run_state.data["acceptance"] = spec["acs"]
             for unit, (lane, branch) in zip(ready, lanes):  # recorded as started before its agent runs
                 self.run_state.open_unit(unit, self._run_id(unit), branch, lane.relative_to(self.root).as_posix(),
                                          _must(lane, "rev-parse", "HEAD").strip(), _digest(lane / ".git"))
             before = _checkout_state(self.root)
             with ThreadPoolExecutor(max_workers=len(ready)) as pool:
-                outcomes = list(pool.map(lambda job: self._guarded_unit(job[0], spec, job[1][0], job[1][1], job[2], git_settings),
-                                         zip(ready, lanes, packets)))
+                outcomes = list(pool.map(lambda job: self._guarded_unit(job[0], spec, job[1][0], job[1][1], job[2], git_settings,
+                                                                        job[3]),
+                                         zip(ready, lanes, packets, notes)))
             # Settings are compared first so that no git command reads ones a run rewrote.
             if _git_settings(_git_dir(self.root)) != git_settings:
                 moved = ["git settings or hooks"]
@@ -667,7 +738,7 @@ class Dispatcher:
                     _git(self.root, "worktree", "remove", "--force", str(lane))
                 halted = halted or out.status in ("violation", "paused")
                 self._set_state(out.unit["id"], out.status)
-                records.append(self._record(out, ticked))
+                records.append(self._record(out, spec, ticked))
                 self.run_state.close_unit(out.unit["id"])
                 pending = [u for u in pending if u["id"] != out.unit["id"]]
         stopped = [r for r in records if r["status"] != "passed"]
