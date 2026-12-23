@@ -6,6 +6,7 @@ Fourth GitHub-hosted release. PyPI and extension marketplace publishing stay off
 
 - DEV-278: unified project knowledge graph.
 - DEV-279: spec-to-code drift gate (`agtoosa spec drift`).
+- DEV-280: agentic project manager.
 - DEV-282: measured context benchmark, feedback re-ranker, edit guard and claim ledger.
 - DEV-283: `agtoosa scan` for repositories you do not own.
 - DEV-284: safe scanning of untrusted repositories.
