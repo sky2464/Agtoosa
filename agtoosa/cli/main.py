@@ -432,6 +432,8 @@ def main(argv=None) -> int:
     maint_p.add_argument("maintainer_action", choices=["validate", "plan"])
     maint_p.add_argument("--facts", type=str, help="JSON {repo: {head_sha, open_prs}}")
     maint_p.add_argument("--findings", type=str, help="JSON {repo: [issue titles]}")
+    maint_p.add_argument("--events", type=str, help="JSON of commits, PRs and CI: also reconcile the plan and print the digest (DEV-280)")
+    maint_p.add_argument("--apply-plan", action="store_true", help="With --events: write the plan changes (default is a dry run)")
     maint_p.add_argument("--json", action="store_true")
 
     mem_p = subparsers.add_parser("agent-memory", help="Layered agent memory: soul, persona, memory")
@@ -442,7 +444,7 @@ def main(argv=None) -> int:
     mem_p.add_argument("--append", action="store_true")
 
     plan_p = subparsers.add_parser("plan", help="Plan: dependencies, schedule, capacity, views, estimates, what-if, import/export, report, rules, advice")
-    plan_p.add_argument("plan_action", choices=["init", "check", "schedule", "capacity", "view", "set", "import", "export", "estimate", "errors", "what-if", "report", "rules", "advise"])
+    plan_p.add_argument("plan_action", choices=["init", "check", "schedule", "capacity", "view", "set", "import", "export", "estimate", "errors", "what-if", "report", "rules", "advise", "reconcile", "act"])
     plan_p.add_argument("items", nargs="*", help="Story id, view name, file or key=value pairs, depending on the action")
     plan_p.add_argument("--start", type=str, help="Start date (default: today)")
     plan_p.add_argument("--end", type=str, help="End date for capacity")
@@ -457,6 +459,12 @@ def main(argv=None) -> int:
     plan_p.add_argument("--add", action="append", help="what-if: DEV-900=3d[:DEV-100]")
     plan_p.add_argument("--accept", type=str, help="advise: accept a suggestion id")
     plan_p.add_argument("--ignore", type=str, help="advise: ignore a suggestion id")
+    plan_p.add_argument("--events", type=str, help="reconcile and report --digest: JSON of commits, prs and ci (default: recent git commits)")
+    plan_p.add_argument("--apply", action="store_true", help="reconcile: write the plan changes (default is a dry run)")
+    plan_p.add_argument("--digest", action="store_true", help="report: blocked, stale, over-estimate and dependency-slip digest")
+    plan_p.add_argument("--weekly", action="store_true", help="report --digest: weekly instead of daily")
+    plan_p.add_argument("--approve", action="store_true", help="act: a person approves a gated action (needs an interactive terminal)")
+    plan_p.add_argument("--breaker-open", action="store_true", help="reconcile and act: a repo circuit breaker is open, so write nothing")
     plan_p.add_argument("--json", action="store_true")
 
     ka_p = subparsers.add_parser("keep-awake", help="Run a command with the system kept awake (optional, no-op if unsupported)")

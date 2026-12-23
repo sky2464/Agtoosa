@@ -4,6 +4,19 @@
 
 - DEV-286: `agtoosa query` ranks in linear time (a query stopped after 57 seconds now takes about 1 second) and selects through one optimizer shared with `context compile` and the MCP context tools. On 40 held-out past commits, packs of 1,500 tokens contain 47 of 107 changed files, up from 2.
 - DEV-286: `context compile`, `context explain` and `agtoosa_get_task_context` take a token budget (default 1,500) for the whole pack, and each pack states how close its coverage score is to the best possible. `agtoosa_submodular_context` returns `certified_ratio` instead of `approximation_ratio`, and `selected` is now a list of node ids.
+
+## 0.0.4 - 2026-12-23
+
+Fourth GitHub-hosted release. PyPI and extension marketplace publishing stay off; assets are attached to the GitHub Release only.
+
+- DEV-278: unified project knowledge graph.
+- DEV-279: spec-to-code drift gate (`agtoosa spec drift`).
+- DEV-280: agentic project manager.
+- DEV-282: measured context benchmark, feedback re-ranker, edit guard and claim ledger.
+- DEV-283: `agtoosa scan` for repositories you do not own.
+- DEV-284: safe scanning of untrusted repositories.
+- DEV-285: scan baselines, fleet scans, scheduled rescan and shareable reports.
+- New README header, explainer video, issue and PR templates and security policy.
 - `install.sh --onboard` and `install.ps1 -Onboard`: one-line install plus `agtoosa onboard` for the current repo; README leads with the one-liners.
 
 ## 0.0.3 - 2026-12-21
