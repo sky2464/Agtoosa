@@ -5,6 +5,7 @@
 Security and correctness fixes from a codebase review.
 
 - Studio: refuses cross-origin requests and unknown `Host` headers, requires `Content-Type: application/json` for changes, and accepts changes only from this machine. A forwarded or tunnelled address under another host name is now refused.
+- DEV-295: Studio changes need the link `graph view --serve` prints, which carries a new token each launch. Opened without it, Studio browses the graph only. Scripts that call the `POST` endpoints must send the token in `X-Agtoosa-Token`.
 - Refactor: patches and rollbacks can no longer reach outside the workspace or into `.git/` and `.agtoosa/`.
 - Studio: fixed the script error that stopped the tabs from working, and escaped repository text in every view.
 - Federation: `sync` no longer removes the workspace's own graph. Federated nodes are stored under `repo:<name>:` and stay out of symbol resolution and the workspace gate. Run `agtoosa graph build --clean`, then sync again, to repair a graph that was already affected.

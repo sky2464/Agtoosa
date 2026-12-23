@@ -1,7 +1,7 @@
 # DEV-295: Require a session token for Studio writes
 
 > **Cycle:** DEV-295
-> **Status:** Planned
+> **Status:** Done
 > **Type:** story
 > **Epic:** [EPIC-005](epic-005-safe-visible-agent-runs.md)
 
@@ -28,9 +28,9 @@ Studio checks the Host and Origin headers, which stops other web pages, but it h
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Token creation and checks in `agtoosa/graph/server.py`.
-- [ ] **Task 1.2**: A shared request helper in `agtoosa/graph/web/js/` and the launch link in `agtoosa/cli/graph_cmd.py`.
-- [ ] **Task 1.3**: Tests in `tests/test_studio_auth.py`, including wrong, missing and replayed-after-restart tokens.
+- [x] **Task 1.1**: Token creation and checks in `agtoosa/graph/server.py`.
+- [x] **Task 1.2**: A shared request helper in `agtoosa/graph/web/js/` and the launch link in `agtoosa/cli/graph_cmd.py`.
+- [x] **Task 1.3**: Tests in `tests/test_studio_auth.py`, including wrong, missing and replayed-after-restart tokens.
 
 ## 4. Dependencies
 
