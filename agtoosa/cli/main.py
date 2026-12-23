@@ -1146,7 +1146,11 @@ def main(argv=None) -> int:
 
     # agtoosa scan (DEV-283): read-only graph and report for a repository you do not own
     scan_p = subparsers.add_parser("scan", help="Scan a path or https git URL into a graph and report without modifying it")
-    scan_p.add_argument("target", nargs="?", help="Local directory or https/ssh git URL")
+    scan_p.add_argument("target", nargs="?", help="Local directory or https/ssh git URL, or one of: fleet <manifest>, rescan <manifest>, report <scan id>")
+    scan_p.add_argument("extra", nargs="?", help="Manifest for 'fleet' and 'rescan', scan id for 'report'")
+    scan_p.add_argument("--baseline", help="Compare with an earlier scan (id or directory): new and resolved cycles, hotspots, coverage")
+    scan_p.add_argument("--facts", help="'rescan': JSON of facts per repo ({name: {head_sha, open_prs}}) gathered by the scheduler")
+    scan_p.add_argument("--format", choices=["html", "md"], default="md", help="'report': shareable file format")
     scan_p.add_argument("--ref", help="Branch or tag to clone (git URLs only)")
     scan_p.add_argument("--out", help="Scan directory (default ~/.agtoosa/scans/<id>/); must be outside the target")
     scan_p.add_argument("--json", action="store_true", help="Print the report as JSON")
