@@ -425,11 +425,18 @@ class MCPServer:
         ]
 
 
+    def _refresh_before_read(self) -> None:
+        from agtoosa.workflow import auto_refresh
+        auto_refresh.refresh_for_read(self.workspace_root, self.store,
+                                      read_only=self.read_only, announce=False)
+
     def handle_tool_call(self, name: str, args: Dict[str, Any]) -> str:
         if self.read_only and name in self.WRITE_TOOLS:
             return json.dumps({"error": f"{name} is disabled: this server is read-only over a scan."})
         if self.read_only and name == "agtoosa_get_socratic_audit":
             args = {**args, "generate_blueprints": False}
+        if name not in self.WRITE_TOOLS:
+            self._refresh_before_read()
         if name == "agtoosa_search_graph":
             query = args.get("query", "")
             limit = args.get("limit", 10)
@@ -879,6 +886,8 @@ class MCPServer:
             return {"jsonrpc": "2.0", "id": msg_id, "result": {}}
         elif method == "resources/read":
             uri = params.get("uri")
+            if not self.read_only:
+                self._refresh_before_read()
             if uri == "agtoosa://graph/stats":
                 text = json.dumps(self.store.get_stats().to_dict(), indent=2)
             elif uri == "agtoosa://graph/review":

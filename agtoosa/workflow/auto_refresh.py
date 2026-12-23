@@ -218,14 +218,16 @@ def is_scan_graph(store: GraphStore) -> bool:
 
 
 def refresh_for_read(workspace_root: Path, store: GraphStore, *, no_refresh: bool = False,
-                     read_only: bool = False, json_output: bool = False) -> RefreshResult:
+                     read_only: bool = False, json_output: bool = False,
+                     announce: bool = True) -> RefreshResult:
     """Refresh before a CLI/MCP read answers; print stale and parse-failure labels when needed."""
-    if no_refresh or read_only or is_scan_graph(store):
+    if no_refresh or read_only or is_scan_graph(store) or not store.get_fingerprints():
         return RefreshResult()
     result = refresh_graph(workspace_root, store)
-    for label in (result.failure_label, result.stale_label):
-        if label:
-            print(label, file=sys.stderr if json_output else sys.stdout)
+    if announce:
+        for label in (result.failure_label, result.stale_label):
+            if label:
+                print(label, file=sys.stderr if json_output else sys.stdout)
     return result
 
 

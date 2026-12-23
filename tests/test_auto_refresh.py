@@ -361,3 +361,45 @@ def test_read_only_and_scan_graphs_never_refresh(tmp_path):
     (tmp_path / "later.py").write_text("def quail():\n    return 3\n", encoding="utf-8")
     result = auto_refresh.refresh_for_read(tmp_path, scan_store)
     assert not result.refreshed and symbols(scan_store) == before
+
+
+def test_mcp_read_tools_see_changed_symbol_without_a_build(tmp_path):
+    from agtoosa.mcp.server import MCPServer
+
+    build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
+    server = MCPServer(tmp_path)
+    (tmp_path / "calc.py").write_text("def total():\n    return 1\n\ndef omega():\n    return 2\n", encoding="utf-8")
+    results = json.loads(server.handle_tool_call("agtoosa_search_graph", {"query": "omega"}))
+    assert any(r["name"] == "omega" for r in results)
+    symbol = json.loads(server.handle_tool_call("agtoosa_get_symbol", {"symbol": "omega"}))
+    assert symbol.get("node", {}).get("name") == "omega"
+    impact = json.loads(server.handle_tool_call("agtoosa_query_impact", {"target": "omega"}))
+    assert impact.get("target", {}).get("name") == "omega"
+
+
+def test_mcp_scan_graph_never_refreshes(tmp_path):
+    from agtoosa.mcp.server import MCPServer
+
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "a.py").write_text("def alpha():\n    return 1\n", encoding="utf-8")
+    scan_dir = tmp_path / "scan"
+    scan_dir.mkdir()
+    scan_store = GraphStore(scan_dir / "graph.db")
+    ParserEngine().index_workspace(source, scan_store)
+    (scan_dir / "meta.json").write_text("{}", encoding="utf-8")
+    server = MCPServer(source, db_path=scan_dir / "graph.db", read_only=True)
+    before = server.store.get_fingerprints()
+    (source / "b.py").write_text("def beta():\n    return 2\n", encoding="utf-8")
+    results = json.loads(server.handle_tool_call("agtoosa_search_graph", {"query": "beta"}))
+    assert results == []
+    assert server.store.get_fingerprints() == before
+
+
+def test_mcp_without_a_graph_does_not_build_one(tmp_path):
+    from agtoosa.mcp.server import MCPServer
+
+    (tmp_path / "a.py").write_text("def alpha():\n    return 1\n", encoding="utf-8")
+    server = MCPServer(tmp_path)
+    assert json.loads(server.handle_tool_call("agtoosa_search_graph", {"query": "alpha"})) == []
+    assert server.store.get_fingerprints() == {}
