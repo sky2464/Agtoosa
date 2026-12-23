@@ -74,6 +74,16 @@ agtoosa onboard
 
 `agtoosa onboard` creates the missing project context files, installs agent rules, `/ag-*` workflow skills and git hooks, registers the Agtoosa MCP server in `.mcp.json`, and builds `.agtoosa/graph.db`. It is safe to re-run: existing files, your edits and other MCP servers are kept. Pass `--no-git-hooks`, `--no-mcp` or `--no-graph` to skip a step, or `-t opencode` / `claude` / `cursor` to target one agent environment.
 
+### Scan a repository you do not own
+
+```bash
+agtoosa scan ~/code/client-repo          # or an https git URL, with --ref for a branch or tag
+agtoosa scan <target> --serve            # read-only Studio on the scan graph
+agtoosa mcp --scan <id>                  # read-only MCP over a scan
+```
+
+`agtoosa scan` never writes into the target. The graph and a cited report (languages and coverage, frameworks, entrypoints, cycles, hotspots, dead-code candidates, test gaps, a suggested spec backlog) go to `~/.agtoosa/scans/<id>/`. `--adopt` runs `onboard` on a local path, only when you ask.
+
 ## Quick start
 
 ```bash
