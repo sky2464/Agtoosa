@@ -31,7 +31,7 @@ Scheduling, critical path, capacity, reconcile and digest are built, but they re
 ## 3. Tasks
 
 - [x] **Task 1.1**: Add plan sync from specs and the Master-Plan, with preservation and no-op tests (AC-1).
-- [ ] **Task 1.2**: Derive actual working days from dated evidence lines (AC-3).
+- [x] **Task 1.2**: Derive actual working days from dated evidence lines (AC-3).
 - [ ] **Task 1.3**: Trigger sync from approve, build, dispatch and ship, and test the failure path (AC-2).
 - [ ] **Task 1.4**: Add the seeded forecast and the insufficient-history result (AC-4, AC-5).
 - [ ] **Task 1.5**: Order stories inside a wave by dependent chain, with the cycle fallback (AC-6, AC-7).
@@ -73,3 +73,4 @@ Scheduling, critical path, capacity, reconcile and digest are built, but they re
 ## Evidence
 
 - 2026-12-23 Task 1.1: `.venv/bin/python -m pytest -q tests/test_plan_sync.py tests/test_plan.py` passed (exit 0)
+- 2026-12-23 Task 1.2: `.venv/bin/python -m pytest -q tests/test_plan_sync.py tests/test_plan.py tests/test_project_manager.py` passed (exit 0)

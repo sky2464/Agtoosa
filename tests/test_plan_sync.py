@@ -135,3 +135,64 @@ def test_cli_plan_sync_creates_and_reports_json(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "up to date" in out
     assert main(["-C", str(tmp_path), "plan", "check"]) == 0
+
+
+def test_finished_story_derives_actual_working_days_from_evidence(tmp_path):
+    write_master_plan(tmp_path, [("DEV-001", "Done one")])
+    evidence = "\n## Evidence\n\n- 2026-12-18 Task 1.1: green\n- 2026-12-22 Task 1.2: green\n"
+    write_spec(tmp_path, "DEV-001", "Done one", status="Done", extra=evidence)
+    plan_sync.sync(tmp_path)
+    story = pl.load(tmp_path)["stories"]["DEV-001"]
+    # Fri 18, Mon 21, Tue 22
+    assert story["actual"] == 3 and story["origins"]["actual"] == "derived"
+    # A plan holiday inside the span is not a working day.
+    plan = pl.load(tmp_path)
+    plan["holidays"] = ["2026-12-21"]
+    pl.save(tmp_path, plan)
+    plan_sync.sync(tmp_path)
+    assert pl.load(tmp_path)["stories"]["DEV-001"]["actual"] == 2
+
+
+def test_derived_actual_updates_with_evidence_but_person_value_wins(tmp_path):
+    evidence = "\n## Evidence\n\n- 2026-12-18 Task 1.1: green\n"
+    write_master_plan(tmp_path, [("DEV-001", "Done one")])
+    write_spec(tmp_path, "DEV-001", "Done one", status="Done", extra=evidence)
+    plan_sync.sync(tmp_path)
+    assert pl.load(tmp_path)["stories"]["DEV-001"]["actual"] == 1
+    evidence = "\n## Evidence\n\n- 2026-12-18 Task 1.1: green\n- 2026-12-22 Task 1.2: green\n"
+    write_spec(tmp_path, "DEV-001", "Done one", status="Done", extra=evidence)
+    plan_sync.sync(tmp_path)
+    assert pl.load(tmp_path)["stories"]["DEV-001"]["actual"] == 3
+    assert main(["-C", str(tmp_path), "plan", "set", "DEV-001", "actual=9"]) == 0
+    write_spec(tmp_path, "DEV-001", "Done one", status="Done", extra=evidence + "- 2026-12-24 Task 1.3: green\n")
+    plan_sync.sync(tmp_path)
+    story = pl.load(tmp_path)["stories"]["DEV-001"]
+    assert story["actual"] == 9 and story["origins"]["actual"] == "person"
+
+
+def test_direct_actual_edit_and_manual_plan_are_preserved(tmp_path):
+    evidence = "\n## Evidence\n\n- 2026-12-18 Task 1.1: green\n- 2026-12-22 Task 1.2: green\n"
+    write_master_plan(tmp_path, [("DEV-001", "Done one"), ("DEV-002", "Done two")])
+    write_spec(tmp_path, "DEV-001", "Done one", status="Done", extra=evidence)
+    write_spec(tmp_path, "DEV-002", "Done two", status="Done", extra=evidence)
+    plan = pl.empty()
+    plan["stories"]["DEV-002"] = {"title": "Done two", "status": "done", "actual": 8}
+    pl.save(tmp_path, plan)
+    plan_sync.sync(tmp_path)
+    stories = pl.load(tmp_path)["stories"]
+    assert stories["DEV-001"]["actual"] == 3 and stories["DEV-001"]["origins"]["actual"] == "derived"
+    assert stories["DEV-002"]["actual"] == 8 and stories["DEV-002"]["origins"]["actual"] == "person"
+    data = pl.load(tmp_path)
+    data["stories"]["DEV-001"]["actual"] = 7
+    pl.save(tmp_path, data)
+    plan_sync.sync(tmp_path)
+    story = pl.load(tmp_path)["stories"]["DEV-001"]
+    assert story["actual"] == 7 and story["origins"]["actual"] == "person"
+
+
+def test_open_story_gets_no_derived_actual(tmp_path):
+    write_master_plan(tmp_path, [("DEV-001", "Open")])
+    write_spec(tmp_path, "DEV-001", "Open", status="In Progress",
+               extra="\n## Evidence\n\n- 2026-12-18 Task 1.1: green\n")
+    plan_sync.sync(tmp_path)
+    assert "actual" not in pl.load(tmp_path)["stories"]["DEV-001"]

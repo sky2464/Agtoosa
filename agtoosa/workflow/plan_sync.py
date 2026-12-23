@@ -30,8 +30,13 @@ DEPENDENCIES_SECTION = re.compile(
     r"^##\s+(?:\d+\.\s*)?Dependencies\b[^\n]*\n(.*?)(?=^##\s+|\Z)",
     re.MULTILINE | re.DOTALL | re.IGNORECASE,
 )
+EVIDENCE_SECTION = re.compile(
+    r"^##\s+(?:\d+\.\s*)?Evidence\b[^\n]*\n(.*?)(?=^##\s+|\Z)",
+    re.MULTILINE | re.DOTALL | re.IGNORECASE,
+)
 TABLE_SEPARATOR = re.compile(r"^\|[\s:|-]+\|\s*$")
 NONE_WORDS = ("none", "no dependencies", "nothing", "n/a")
+EVIDENCE_DATE = re.compile(r"^\s*[-*]\s*(\d{4}-\d{2}-\d{2})\b", re.MULTILINE)
 
 
 def _extract_ids(text: str) -> List[str]:
@@ -106,11 +111,19 @@ def parse_spec(path: Path) -> Optional[Dict[str, Any]]:
         title = slug.replace("-", " ").strip()
     status_match = STATUS_LINE.search(text)
     status = normalize_status(status_match.group(1) if status_match else "")
+    evidence_dates: List[datetime.date] = []
+    section = EVIDENCE_SECTION.search(text)
+    for value in EVIDENCE_DATE.findall(section.group(1) if section else text):
+        try:
+            evidence_dates.append(datetime.date.fromisoformat(value))
+        except ValueError:
+            continue
     return {
         "id": sid,
         "title": untrusted.sanitize(title, 200),
         "status": status,
         "depends_on": _spec_dependencies(text),
+        "evidence_dates": sorted(set(evidence_dates)),
     }
 
 
@@ -189,18 +202,22 @@ def collect(root: Path) -> Dict[str, Dict[str, Any]]:
             "title": row.get("title", ""),
             "status": row.get("status", "backlog"),
             "depends_on": list(row.get("depends_on", [])),
+            "evidence_dates": [],
         }
     for path in _spec_paths(root):
         parsed = parse_spec(path)
         if not parsed:
             continue
         sid = parsed["id"]
-        entry = stories.setdefault(sid, {"id": sid, "title": "", "status": "backlog", "depends_on": []})
+        entry = stories.setdefault(sid, {"id": sid, "title": "", "status": "backlog", "depends_on": [],
+                                         "evidence_dates": []})
         if parsed["title"]:
             entry["title"] = parsed["title"]
         if parsed["status"]:
             entry["status"] = parsed["status"]
         entry["depends_on"] = sorted(set(entry.get("depends_on", [])) | set(parsed["depends_on"]))
+        if parsed["evidence_dates"]:
+            entry["evidence_dates"] = parsed["evidence_dates"]
     known = set(stories)
     for entry in stories.values():
         entry["depends_on"] = sorted(d for d in set(entry.get("depends_on", [])) if d in known and d != entry["id"])
@@ -243,6 +260,47 @@ def _apply_field(story: Dict[str, Any], origins: Dict[str, str], synced: Dict[st
     return False
 
 
+def _derived_actual(plan: Dict[str, Any], dates: List[datetime.date]) -> Optional[float]:
+    if not dates:
+        return None
+    return float(pl.workdays_between(plan, min(dates), max(dates)))
+
+
+def _apply_actual(plan: Dict[str, Any], story: Dict[str, Any], origins: Dict[str, str],
+                  synced: Dict[str, Any], dates: List[datetime.date]) -> bool:
+    """Derive actual working days for a finished story unless a person set or edited the value."""
+    if story.get("status") != "done":
+        return False
+    value = _derived_actual(plan, dates)
+    if value is None:
+        return False
+    origin = origins.get("actual")
+    if origin == "person":
+        return False
+    if "actual" not in story or story.get("actual") is None:
+        story["actual"] = value
+        origins["actual"] = "derived"
+        synced["actual"] = value
+        return True
+    current = story.get("actual")
+    last = synced.get("actual", object())
+    if origin == "derived":
+        if current != last and current != value:
+            origins["actual"] = "person"
+            return True
+        if current != value:
+            story["actual"] = value
+            synced["actual"] = value
+            return True
+        if last != value:
+            synced["actual"] = value
+            return True
+        return False
+    # A value already in the plan without an origin belongs to a person.
+    origins["actual"] = "person"
+    return True
+
+
 def sync(root: Path, trigger: str = "cli", write: bool = True) -> Dict[str, Any]:
     """Fill plan.json from specs and Master-Plan; preserve person-set values; no-op when current."""
     plan_path = root / pl.PLAN
@@ -272,6 +330,8 @@ def sync(root: Path, trigger: str = "cli", write: bool = True) -> Dict[str, Any]
         for field, value in values.items():
             if _apply_field(story, origins, synced, field, value):
                 story_changed = True
+        if _apply_actual(plan, story, origins, synced, doc.get("evidence_dates", [])):
+            story_changed = True
         if story_changed:
             changed.append(sid)
 
