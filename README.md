@@ -80,6 +80,10 @@ agtoosa onboard
 agtoosa scan ~/code/client-repo          # or an https git URL, with --ref for a branch or tag
 agtoosa scan <target> --serve            # read-only Studio on the scan graph
 agtoosa mcp --scan <id>                  # read-only MCP over a scan
+agtoosa scan <target> --baseline <id>    # new and resolved cycles, hotspots, coverage since an earlier scan
+agtoosa scan fleet fleet.yml             # many repos, per-repo limits, one federated graph with cross-repo calls
+agtoosa scan rescan fleet.yml            # scheduled rescan: breaker, per-repo diff, digest; read-only unless file_issues is set
+agtoosa scan report <id> --format html   # shareable static report
 ```
 
 `agtoosa scan` never writes into the target. The graph and a cited report (languages and coverage, frameworks, entrypoints, cycles, hotspots, dead-code candidates, test gaps, a suggested spec backlog) go to `~/.agtoosa/scans/<id>/`. `--adopt` runs `onboard` on a local path, only when you ask.

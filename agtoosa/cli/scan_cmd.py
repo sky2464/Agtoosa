@@ -7,6 +7,9 @@ from typing import Any
 
 from agtoosa.parser.scanner import ScanLimits
 from agtoosa.workflow import scan as sc
+from agtoosa.workflow import scan_diff as sd
+from agtoosa.workflow import scan_export as sx
+from agtoosa.workflow import scan_fleet as sf
 
 
 def _limits(args: Any) -> ScanLimits:
@@ -55,12 +58,21 @@ def cmd_scan(args: Any, workspace_root: Path) -> int:
             if not rows:
                 print("No scans yet. Run: agtoosa scan <path or https git url>")
         return 0
+    if getattr(args, "target", None) in ("fleet", "rescan", "report") and not Path(args.target).is_dir():
+        return _subcommand(args)
     if not getattr(args, "target", None):
         print("❌ Give a path or an https git URL: agtoosa scan <path or url>", file=sys.stderr)
         return 2
     if args.adopt and not Path(args.target).expanduser().is_dir():
         print("❌ --adopt sets up a local repository you own; give a local path.", file=sys.stderr)
         return 2
+    baseline = None
+    if getattr(args, "baseline", None):
+        try:
+            baseline = _load_report(args.baseline)  # read before the scan, which may overwrite the same scan directory
+        except sc.ScanError as exc:
+            print(f"❌ {exc}", file=sys.stderr)
+            return 1
     try:
         result = sc.run_scan(
             args.target, ref=args.ref, out_dir=Path(args.out) if args.out else None, limits=_limits(args),
@@ -75,13 +87,18 @@ def cmd_scan(args: Any, workspace_root: Path) -> int:
         from agtoosa.workflow import onboard as ob
         adopted = ob.onboard(Path(result["meta"]["root"]))
 
+    diff = sd.diff_reports(baseline, result["report"]) if baseline is not None else None
     if args.json:
         payload = {"meta": result["meta"], "report": result["report"]}
+        if diff is not None:
+            payload["baseline_diff"] = diff
         if adopted is not None:
             payload["adopt"] = adopted
         print(json.dumps(payload, indent=2))
     else:
         _print_summary(result)
+        if diff is not None:
+            print(sd.render_markdown(diff))
         if adopted is not None:
             print(f"✅ Adopted: onboarded {result['meta']['root']} (graph: {adopted['graph'].get('db')}).")
     if args.serve:
@@ -109,4 +126,55 @@ def _serve(args: Any, meta: dict) -> int:
     except KeyboardInterrupt:
         print("\n👋 Studio stopped.")
         server.server_close()
+    return 0
+
+
+def _load_report(ref: str) -> dict:
+    meta = sc.load_scan(ref)
+    try:
+        return json.loads(Path(meta["report_json"]).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise sc.ScanError(f"scan {ref!r} has no readable report ({exc})") from exc
+
+
+def _subcommand(args: Any) -> int:
+    if not args.extra:
+        print(f"❌ agtoosa scan {args.target} needs " + ("a scan id" if args.target == "report" else "a manifest file"), file=sys.stderr)
+        return 2
+    try:
+        if args.target == "report":
+            return _cmd_report(args)
+        out = Path(args.out) if args.out else None
+        if args.target == "fleet":
+            summary = sf.run_fleet(Path(args.extra), out_dir=out)
+            if args.json:
+                print(json.dumps(summary, indent=2))
+            else:
+                print((Path(summary["dir"]) / sf.FLEET_MD).read_text(encoding="utf-8"))
+                print(f"Graph: {summary['graph_db']}")
+            return 0 if summary["totals"]["ok"] else 1
+        facts = json.loads(Path(args.facts).read_text(encoding="utf-8")) if args.facts else {}
+        result = sf.run_rescan(Path(args.extra), out_dir=out, facts=facts)
+    except (sc.ScanError, OSError, ValueError) as exc:
+        print(f"❌ {exc}", file=sys.stderr)
+        return 1
+    if args.json:
+        print(json.dumps({k: v for k, v in result.items() if k != "digest"}, indent=2, default=str))
+    else:
+        print(result["digest"])
+    return 0
+
+
+def _cmd_report(args: Any) -> int:
+    meta = sc.load_scan(args.extra)
+    report = _load_report(args.extra)
+    diff = sd.diff_reports(_load_report(args.baseline), report) if args.baseline else None
+    text = sx.export_report(report, args.format, diff)
+    dest = Path(args.out).expanduser().resolve() if args.out else Path(meta["report_md"]).with_name(f"share.{args.format}")
+    root = Path(meta["root"]).resolve()
+    if dest == root or root in dest.parents:
+        raise sc.ScanError(f"{dest} is inside the scanned repository; a scan never writes into the repository it reads")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(text, encoding="utf-8")
+    print(f"✅ Shareable report: {dest}")
     return 0

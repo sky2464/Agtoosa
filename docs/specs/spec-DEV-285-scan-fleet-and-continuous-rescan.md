@@ -1,7 +1,7 @@
 # DEV-285: Scan fleet, baselines and continuous rescan
 
 > **Cycle:** DEV-285
-> **Status:** Planned
+> **Status:** Done
 > **Type:** story
 > **Epic:** [EPIC-004](epic-004-end-state-knowledge-os.md)
 
@@ -27,10 +27,10 @@ One scan is a snapshot. Teams with many repositories need to compare scans over 
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Add scan ids, baselines and diffing.
-- [ ] **Task 1.2**: Add the fleet manifest and federation wiring.
-- [ ] **Task 1.3**: Add the scheduled rescan, digest and static report export.
-- [ ] **Task 1.4**: Tests: baseline diff, fleet failure of one repo, no-write guarantee.
+- [x] **Task 1.1**: Add scan ids, baselines and diffing (`agtoosa/workflow/scan_diff.py`, `agtoosa scan --baseline`).
+- [x] **Task 1.2**: Add the fleet manifest and federation wiring (`agtoosa/workflow/scan_fleet.py`, `agtoosa scan fleet`).
+- [x] **Task 1.3**: Add the scheduled rescan, digest and static report export (`agtoosa scan rescan`, `agtoosa/workflow/scan_export.py`, `agtoosa/cli/scan_cmd.py`).
+- [x] **Task 1.4**: Tests (`tests/test_scan_fleet.py`): baseline diff, fleet failure of one repo, no-write guarantee.
 
 ## 4. Dependencies
 
@@ -38,4 +38,6 @@ DEV-283, DEV-284. Pillar: Pillar 5: AI scanner for other projects.
 
 ## 5. Evidence
 
-None yet.
+`tests/test_scan_fleet.py`: baseline diff (AC-1), fleet with a cross-repo edge and a failing repo (AC-2), rescan breaker, digest and no-write guarantee (AC-3), HTML and Markdown report without secrets (AC-4).
+
+The rescan reuses the DEV-251 maintainer planner. It never calls GitHub: a repository gets issue proposals only when its manifest entry sets `file_issues: true` and its open-PR cap is not reached; the scheduler decides whether to act on them.

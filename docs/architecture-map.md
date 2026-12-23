@@ -226,6 +226,9 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/sbom.py` — CycloneDX software bill of materials from manifests and lockfiles (DEV-247).
 - `agtoosa/workflow/scaffold.py` — Architecture-first scaffolding and pattern validation (DEV-210). Python import direction only.
 - `agtoosa/workflow/scan.py` — ``agtoosa scan``: read-only graph and report for a repository Agtoosa will not modify (DEV-283).
+- `agtoosa/workflow/scan_diff.py` — Baseline comparison between two scan reports (DEV-285).
+- `agtoosa/workflow/scan_export.py` — Shareable static report from a scan (DEV-285): one self-contained HTML or Markdown file.
+- `agtoosa/workflow/scan_fleet.py` — Scan many repositories together, and rescan them on a schedule (DEV-285).
 - `agtoosa/workflow/scan_report.py` — Report for ``agtoosa scan`` (DEV-283): findings over graph data, each with citations.
 - `agtoosa/workflow/session_handoff.py` — Local session handoff for clearing AI chat context between coding sessions.
 - `agtoosa/workflow/ship_phase.py` — Ship phase (DEV-230): readiness, changelog, archive, plan update and retrospective.
