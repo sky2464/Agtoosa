@@ -171,7 +171,7 @@ def extract_run_journal(rel_path: str, text: str, content_hash: str, known_ids: 
             path=rel_path, docstring=str(row.get("summary", "")),
             metadata=_stamp({"agent": str(row.get("agent", "")), "status": str(row.get("status", "")),
                              "started_at": str(row.get("started_at", ""))}, rel_path, content_hash, "manual")))
-        edges += _edges(node_id, EdgeType.RAN, resolve_refs(_listed(row, "stories", "files", "tests"), known_ids))
+        edges += _edges(node_id, EdgeType.RAN, resolve_refs(_listed(row, "stories", "tasks", "files", "tests"), known_ids))
     return nodes, edges
 
 

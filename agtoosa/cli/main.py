@@ -349,6 +349,9 @@ def main(argv=None) -> int:
     top_build_p.add_argument("--test", type=str, help="Story loop: test command that proves the slice")
     top_build_p.add_argument("--expedite", action="store_true", help="Story loop: skip the build-ready requirement for a small fix")
     top_build_p.add_argument("--json", action="store_true", help="Output as JSON")
+    top_build_p.add_argument("--dispatch", action="store_true", help="Story loop: run the approved spec as bounded agent runs on agtoosa/story/DEV-n")
+    top_build_p.add_argument("--agent", type=str, help="With --dispatch: adapter name from .agtoosa/dispatch.json")
+    top_build_p.add_argument("--parallel", type=int, help="With --dispatch: how many runs at once")
 
     # agtoosa task add (DEV-228)
     task_p = subparsers.add_parser("task", help="Capture a bug or chore without writing a spec")
@@ -1265,7 +1268,13 @@ def main(argv=None) -> int:
         if re.fullmatch(r"DEV-\d+", getattr(args, "target", "") or ""):
             from agtoosa.cli.build_cmd import cmd_build_story
             args.story = args.target
+            if args.dispatch:
+                from agtoosa.cli.build_cmd import cmd_dispatch
+                return cmd_dispatch(args, workspace_root)
             return cmd_build_story(args, workspace_root)
+        if args.dispatch:
+            print("❌ --dispatch needs a story id like DEV-012", file=sys.stderr)
+            return 1
         from agtoosa.cli.graph_cmd import cmd_graph_build
         return cmd_graph_build(args, workspace_root)
     elif args.command == "init":

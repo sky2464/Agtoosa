@@ -177,6 +177,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 ## agtoosa/workflow
 
 - `agtoosa/workflow/adapters.py` — Platform adapters with compatibility tiers and conformance scenarios (DEV-233).
+- `agtoosa/workflow/agent_adapters.py` — Adapter contract for dispatched agent runs (DEV-281).
 - `agtoosa/workflow/agent_memory.py` — Agent identity layers and memory curation (DEV-252).
 - `agtoosa/workflow/answer_surface.py` — One investigation pipeline and one render contract for every surface (DEV-273 AC-4).
 - `agtoosa/workflow/baseline.py` — Frozen baseline, drift impact and adaptive rigor suggestion (DEV-239). Offline and deterministic.
@@ -190,6 +191,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/decision_step.py` — Decision-focused next step: one decision, at most two options, one recommendation (DEV-219).
 - `agtoosa/workflow/deps.py` — Dependency freshness and vulnerability check across registries (DEV-206).
 - `agtoosa/workflow/devtools.py` — Small framework tools: keep-awake, isolated test home, stack checks, architecture map, type-check hook,
+- `agtoosa/workflow/dispatch.py` — Dispatch an approved spec as bounded agent runs (DEV-281).
 - `agtoosa/workflow/doctor.py` — ``agtoosa doctor`` (DEV-253): one health check for install, hooks, graph, adapters and state.
 - `agtoosa/workflow/dogfood.py` — Dogfood tracks: work on Agtoosa's own engine, or build its next product specs.
 - `agtoosa/workflow/economics.py` — Cache-aware session economics from local transcripts (DEV-248).

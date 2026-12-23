@@ -64,6 +64,27 @@ def next_task(root: Path, story_id: str) -> Dict[str, Any]:
             "open": len(remaining), "total": total, "status": status_of(text)}
 
 
+def tick_task(text: str, label: Optional[str], evidence: str) -> str:
+    """Tick one open task (``label`` like ``Task 1.2``, or the first one) and add its evidence line."""
+    match = next((m for m in OPEN_TASK.finditer(text) if label is None or " ".join((m.group(1) or "").split()) == label), None)
+    if match is None:
+        raise BuildError(f"no open task {label or ''}".rstrip())
+    text = text[: match.start()] + match.group(0).replace("- [ ]", "- [x]", 1) + text[match.end():]
+    heading = re.search(r"^## Evidence[ \t]*\n", text, re.MULTILINE)
+    if heading:
+        end = text.find("\n## ", heading.end())
+        end = len(text) if end == -1 else end
+        return text[:end].rstrip("\n") + "\n" + evidence + "\n" + text[end:]
+    return text.rstrip("\n") + f"\n\n## Evidence\n\n{evidence}\n"
+
+
+def plan_progress(plan_text: str, story_id: str, done: int, total: int) -> str:
+    """The Master-Plan text with this story's status cell showing task progress."""
+    progress = "Tasks complete" if done == total else f"In progress ({done}/{total})"
+    return re.sub(rf"^(\| *{story_id} *\|[^|\n]*\|)[^|\n]*(\|)", lambda m: f"{m.group(1)} {progress} {m.group(2)}",
+                  plan_text, count=1, flags=re.MULTILINE)
+
+
 def complete_task(root: Path, story_id: str, test_command: str, expedite: bool = False,
                   timeout: int = 900) -> Dict[str, Any]:
     """Run the test; only on success tick the next task and commit it with the staged slice."""
@@ -101,17 +122,9 @@ def complete_task(root: Path, story_id: str, test_command: str, expedite: bool =
         raise BuildError(f"tests are red (exit {run.returncode}); nothing was ticked or committed\n{tail}")
 
     original = path.read_text(encoding="utf-8")
-    match = OPEN_TASK.search(original)
-    text = original[: match.start()] + match.group(0).replace("- [ ]", "- [x]", 1) + original[match.end():]
     command = redact_secrets(_line(test_command)).replace("`", "'")
     evidence = f"- {datetime.date.today().isoformat()} {info['task']}: `{command}` passed (exit 0)"
-    if "\n## Evidence\n" in text:
-        start = text.index("\n## Evidence\n") + len("\n## Evidence\n")
-        end = text.find("\n## ", start)
-        end = len(text) if end == -1 else end
-        text = text[:end].rstrip("\n") + "\n" + evidence + "\n" + text[end:]
-    else:
-        text = text.rstrip("\n") + f"\n\n## Evidence\n\n{evidence}\n"
+    text = tick_task(original, None, evidence)
 
     done = info["total"] - info["open"] + 1
     plan = root / "docs" / "Master-Plan.md"
@@ -119,11 +132,7 @@ def complete_task(root: Path, story_id: str, test_command: str, expedite: bool =
     path.write_text(text, encoding="utf-8")
     touched = [path]
     if plan_original is not None:
-        progress = "Tasks complete" if done == info["total"] else f"In progress ({done}/{info['total']})"
-        updated = re.sub(
-            rf"^(\| *{story_id} *\|[^|\n]*\|)[^|\n]*(\|)", lambda m: f"{m.group(1)} {progress} {m.group(2)}",
-            plan_original, count=1, flags=re.MULTILINE,
-        )
+        updated = plan_progress(plan_original, story_id, done, info["total"])
         if updated != plan_original:
             plan.write_text(updated, encoding="utf-8")
             touched.append(plan)

@@ -73,6 +73,15 @@ def _webhook(root: Path, data: Dict[str, Any]) -> None:
     urllib.request.urlopen(req, timeout=2).close()  # noqa: S310
 
 
+def agent_runs(root: Path) -> Dict[str, Any]:
+    """Dispatched runs of the story being worked on (DEV-281). Local only; never sent to the webhook."""
+    try:
+        data = json.loads((root / ".agtoosa" / "runs" / "active.json").read_text(encoding="utf-8"))
+        return {"story": str(data["story"]), "runs": dict(data["runs"])}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+
+
 def read(root: Path, now: Optional[datetime.datetime] = None, stale_minutes: int = 10) -> Dict[str, Any]:
     now = now or datetime.datetime.now(datetime.timezone.utc)
     try:
