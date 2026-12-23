@@ -213,6 +213,7 @@ def main(argv=None) -> int:
     query_p.add_argument("query", type=str, help="Search query string")
     query_p.add_argument("-n", "--limit", type=int, default=15, help="Maximum results to return")
     query_p.add_argument("--hybrid", action="store_true", help="Perform hybrid search combining FTS5 lexical ranking and dense vector similarity")
+    query_p.add_argument("--no-refresh", action="store_true", help="Skip the changed-file check and answer from the stored snapshot")
 
     # agtoosa graph explain <target>
     explain_p = graph_sub.add_parser("explain", help="Inspect an entity's definition, callers, and callees")
@@ -231,6 +232,7 @@ def main(argv=None) -> int:
     impact_p.add_argument("--federated", action="store_true", help="Analyze blast radius across local and federated repositories")
     impact_p.add_argument("--production", action="store_true", help="Weight blast radius with runtime telemetry traffic and error rates")
     impact_p.add_argument("--json", action="store_true", help="Output as JSON")
+    impact_p.add_argument("--no-refresh", action="store_true", help="Skip the changed-file check and answer from the stored snapshot")
 
     # agtoosa graph symbols <file>
     symbols_p = graph_sub.add_parser("symbols", help="List all symbols in a file with line ranges, caller counts, and blast radius")
@@ -759,6 +761,7 @@ def main(argv=None) -> int:
     budget_query_p.add_argument("-b", "--budget", type=int, default=1500, help="Maximum token budget (default: 1500)")
     budget_query_p.add_argument("-s", "--strategy", type=str, default="hybrid", choices=["pagerank", "bfs", "dfs", "hybrid"], help="Traversal ranking strategy (default: hybrid)")
     budget_query_p.add_argument("--json", action="store_true", help="Output context pack as JSON")
+    budget_query_p.add_argument("--no-refresh", action="store_true", help="Skip the changed-file check and answer from the stored snapshot")
 
     # agtoosa skill ... (DEV-037)
     skill_p = subparsers.add_parser("skill", help="Universal multi-host agent skill installation")
@@ -893,6 +896,7 @@ def main(argv=None) -> int:
     compile_p.add_argument("-o", "--output", type=str, help="Write context pack to file")
     compile_p.add_argument("-b", "--budget", type=int, default=1500, help="Token budget for the whole pack (default: 1500)")
     compile_p.add_argument("--hybrid", action="store_true", help="Enable Hybrid GraphRAG v2 combining lexical FTS5, vector similarity, and structural graph traversal")
+    compile_p.add_argument("--no-refresh", action="store_true", help="Skip the changed-file check and answer from the stored snapshot")
 
     explain_p = context_sub.add_parser("explain", help="Show what a context pack included, excluded and why, with freshness and coverage")
     explain_p.add_argument("target", type=str, help="Target Story, Task, or Symbol name")
@@ -1039,6 +1043,7 @@ def main(argv=None) -> int:
     next_p.add_argument("--story", type=str, help="Route a specific story instead of the highest-priority one")
     next_p.add_argument("--limit", type=int, default=10, help="Candidates to list with 'pick' (default: 10)")
     next_p.add_argument("--json", action="store_true", help="Output the decision as JSON")
+    next_p.add_argument("--no-refresh", action="store_true", help="Skip the changed-file check and use the stored graph snapshot")
 
     # agtoosa telemetry ...
     telem_parser = subparsers.add_parser("telemetry", help="Runtime observability, OpenTelemetry ingestion, and heatmaps")

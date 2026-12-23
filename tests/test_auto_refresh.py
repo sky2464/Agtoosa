@@ -9,6 +9,7 @@ import time
 
 import pytest
 
+from agtoosa.cli.main import main
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser import ParserEngine
 from agtoosa.review import freshness
@@ -279,3 +280,84 @@ def test_failed_parse_keeps_previous_data_and_names_the_file(tmp_path):
     result = auto_refresh.refresh_graph(tmp_path, store)
     assert result.refreshed and result.failed == [] and result.failure_label is None
     assert ("fixed", "calc.py") in symbols(store) and ("old_fn", "calc.py") not in symbols(store)
+
+
+def test_cli_query_and_impact_see_added_and_edited_symbols_without_a_build(tmp_path, capsys):
+    store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
+    (tmp_path / "calc.py").write_text("def total():\n    return 1\n\ndef zeta():\n    return 2\n", encoding="utf-8")
+    assert main(["-C", str(tmp_path), "query", "zeta"]) == 0
+    assert "zeta" in capsys.readouterr().out
+    assert ("zeta", "calc.py") in symbols(store)
+    (tmp_path / "extra.py").write_text("def omega():\n    return 3\n", encoding="utf-8")
+    assert main(["-C", str(tmp_path), "graph", "impact", "omega"]) == 0
+    assert "omega" in capsys.readouterr().out
+    assert ("omega", "extra.py") in symbols(store)
+
+
+def test_cli_no_refresh_skips_the_check(tmp_path, capsys):
+    store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
+    (tmp_path / "extra.py").write_text("def zeta():\n    return 2\n", encoding="utf-8")
+    assert main(["-C", str(tmp_path), "query", "zeta", "--no-refresh"]) == 0
+    assert "extra.py" not in capsys.readouterr().out
+    assert ("zeta", "extra.py") not in symbols(store)
+    assert main(["-C", str(tmp_path), "query", "zeta"]) == 0
+    out = capsys.readouterr().out
+    assert "zeta" in out and "extra.py" in out
+
+
+def test_cli_context_compile_and_next_refresh(tmp_path, capsys):
+    store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
+    (tmp_path / "extra.py").write_text("def zebra():\n    return 2\n", encoding="utf-8")
+    assert main(["-C", str(tmp_path), "context", "compile", "zebra"]) == 0
+    assert "zebra" in capsys.readouterr().out
+    specs = tmp_path / "docs" / "specs"
+    specs.mkdir(parents=True)
+    (specs / "spec-DEV-901-demo.md").write_text(
+        "# DEV-901: Demo\n\n> **Status:** Build-ready\n\n## Acceptance Criteria\n\n- **AC-1**: works.\n\n## Tasks\n\n- [ ] **Task 1.1**: step\n",
+        encoding="utf-8")
+    (tmp_path / "next_extra.py").write_text("def yak():\n    return 3\n", encoding="utf-8")
+    assert main(["-C", str(tmp_path), "next"]) == 0
+    assert ("yak", "next_extra.py") in symbols(store)
+    assert "dry run" not in capsys.readouterr().out
+    (tmp_path / "last.py").write_text("def quail():\n    return 4\n", encoding="utf-8")
+    assert main(["-C", str(tmp_path), "next", "--no-refresh"]) == 0
+    assert ("quail", "last.py") not in symbols(store)
+
+
+def test_cli_without_graph_names_the_one_command_to_create_it(tmp_path, capsys):
+    (tmp_path / "a.py").write_text("def a():\n    return 1\n", encoding="utf-8")
+    assert main(["-C", str(tmp_path), "query", "a"]) == 1
+    assert "agtoosa graph build" in capsys.readouterr().out
+    assert main(["-C", str(tmp_path), "graph", "impact", "a"]) == 1
+    assert "agtoosa graph build" in capsys.readouterr().out
+    assert main(["-C", str(tmp_path), "context", "compile", "a"]) == 1
+    assert "agtoosa graph build" in capsys.readouterr().out
+
+
+def test_cli_query_prints_stale_count_when_over_the_file_cap(tmp_path, capsys, monkeypatch):
+    store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
+    (tmp_path / "extra.py").write_text("def zeta():\n    return 2\n", encoding="utf-8")
+    monkeypatch.setattr(auto_refresh, "MAX_CHANGED_FILES", 0)
+    assert main(["-C", str(tmp_path), "query", "total"]) == 0
+    out = capsys.readouterr().out
+    assert "1 stale file" in out and "total" in out
+    assert ("zeta", "extra.py") not in symbols(store)
+
+
+def test_read_only_and_scan_graphs_never_refresh(tmp_path):
+    from agtoosa.parser import ParserEngine as Engine
+
+    store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
+    (tmp_path / "extra.py").write_text("def zeta():\n    return 2\n", encoding="utf-8")
+    result = auto_refresh.refresh_for_read(tmp_path, store, read_only=True)
+    assert not result.refreshed and ("zeta", "extra.py") not in symbols(store)
+    # A scan graph sits beside its meta.json in the scan directory.
+    scan_dir = tmp_path.parent / (tmp_path.name + "-scan")
+    scan_dir.mkdir()
+    scan_store = GraphStore(scan_dir / "graph.db")
+    Engine().index_workspace(tmp_path, scan_store)
+    (scan_dir / "meta.json").write_text("{}", encoding="utf-8")
+    before = symbols(scan_store)
+    (tmp_path / "later.py").write_text("def quail():\n    return 3\n", encoding="utf-8")
+    result = auto_refresh.refresh_for_read(tmp_path, scan_store)
+    assert not result.refreshed and symbols(scan_store) == before

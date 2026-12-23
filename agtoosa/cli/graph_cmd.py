@@ -105,6 +105,9 @@ def cmd_graph_query(args: Any, workspace_root: Path) -> int:
     query_str = args.query
     limit = getattr(args, "limit", 15)
     store = GraphStore(db_path)
+    from agtoosa.workflow import auto_refresh
+    auto_refresh.refresh_for_read(workspace_root, store, no_refresh=getattr(args, "no_refresh", False),
+                                  json_output=getattr(args, "json", False))
 
     if getattr(args, "hybrid", False):
         from agtoosa.graph.query import hybrid_search
@@ -344,6 +347,9 @@ def cmd_graph_impact(args: Any, workspace_root: Path) -> int:
         return 1
 
     store = GraphStore(db_path)
+    from agtoosa.workflow import auto_refresh
+    auto_refresh.refresh_for_read(workspace_root, store, no_refresh=getattr(args, "no_refresh", False),
+                                  json_output=getattr(args, "json", False))
     depth = getattr(args, "depth", 3)
     federated = getattr(args, "federated", False)
     production = getattr(args, "production", False)
@@ -1259,10 +1265,13 @@ def cmd_budgeted_query(args: Any, workspace_root: Path) -> int:
     """Run token-budgeted topology query with AST skeleton extraction (DEV-037)."""
     db_path = get_default_db_path(workspace_root)
     if not db_path.exists():
-        print(f"❌ Knowledge graph database not found at {db_path}.")
+        print(f"❌ Knowledge graph database not found at {db_path}. Run 'agtoosa graph build' first.")
         return 1
 
     store = GraphStore(db_path)
+    from agtoosa.workflow import auto_refresh
+    auto_refresh.refresh_for_read(workspace_root, store, no_refresh=getattr(args, "no_refresh", False),
+                                  json_output=getattr(args, "json", False))
     raw_query = getattr(args, "query", "")
     parts = raw_query if isinstance(raw_query, list) else [raw_query]
     if len(parts) > 1 and parts[0] == "project":

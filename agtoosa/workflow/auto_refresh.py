@@ -209,6 +209,26 @@ def _log_refresh(store: GraphStore, result: RefreshResult) -> None:
         pass
 
 
+def is_scan_graph(store: GraphStore) -> bool:
+    """A scan graph lives in a scan directory beside its meta.json and is read-only."""
+    try:
+        return (store.db_path.parent / "meta.json").is_file()
+    except OSError:
+        return False
+
+
+def refresh_for_read(workspace_root: Path, store: GraphStore, *, no_refresh: bool = False,
+                     read_only: bool = False, json_output: bool = False) -> RefreshResult:
+    """Refresh before a CLI/MCP read answers; print stale and parse-failure labels when needed."""
+    if no_refresh or read_only or is_scan_graph(store):
+        return RefreshResult()
+    result = refresh_graph(workspace_root, store)
+    for label in (result.failure_label, result.stale_label):
+        if label:
+            print(label, file=sys.stderr if json_output else sys.stdout)
+    return result
+
+
 def _read_failures(store: GraphStore) -> List[str]:
     try:
         failures = json.loads(store.get_metadata("parse_failures") or "[]")

@@ -19,6 +19,10 @@ def cmd_next(args: Any, workspace_root: Path, run: Callable[[List[str]], int]) -
     tributary = mode if mode in ("fix", "test", "docs") else None
     as_json = getattr(args, "json", False)
     store = _open_store(workspace_root)
+    if store is not None and mode not in ("pick", "dry"):
+        from agtoosa.workflow import auto_refresh
+        auto_refresh.refresh_for_read(workspace_root, store, no_refresh=getattr(args, "no_refresh", False),
+                                      json_output=as_json)
 
     if mode == "pick":
         stories = next_router.backlog(next_router.load_stories(workspace_root))[: getattr(args, "limit", 10)]
