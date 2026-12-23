@@ -95,22 +95,25 @@ def load_gitignore_patterns(workspace_root: Path) -> List[str]:
 
 def matches_gitignore(rel_path_str: str, patterns: List[str]) -> bool:
     """Check if relative path matches any gitignore pattern."""
-    # Normalize path separators
     normalized = rel_path_str.replace("\\", "/")
     path_parts = normalized.split("/")
-
+    simple: List[str] = []
+    nested: List[str] = []
     for pattern in patterns:
         clean_pat = pattern.rstrip("/")
-        # Check direct match
-        if fnmatch.fnmatch(normalized, clean_pat):
-            return True
-        # Check basename match
-        if fnmatch.fnmatch(path_parts[-1], clean_pat):
-            return True
-        # Check directory prefix match
-        for i in range(len(path_parts)):
-            sub_path = "/".join(path_parts[:i + 1])
-            if fnmatch.fnmatch(sub_path, clean_pat):
-                return True
+        if "/" in clean_pat:
+            nested.append(clean_pat)
+        else:
+            simple.append(clean_pat)
 
+    for part in path_parts:
+        for clean_pat in simple:
+            if fnmatch.fnmatchcase(part, clean_pat):
+                return True
+    for clean_pat in nested:
+        if fnmatch.fnmatchcase(normalized, clean_pat):
+            return True
+        for i in range(len(path_parts)):
+            if fnmatch.fnmatchcase("/".join(path_parts[:i + 1]), clean_pat):
+                return True
     return False

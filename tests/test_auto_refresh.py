@@ -93,6 +93,19 @@ def test_unchanged_file_is_not_hashed_when_stat_matches(tmp_path, monkeypatch):
     assert seen == []
 
 
+def test_no_change_check_skips_binary_sniff_for_indexed_files(tmp_path, monkeypatch):
+    from agtoosa.parser import scanner
+
+    store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
+    sniffed = []
+    monkeypatch.setattr(scanner, "_looks_binary", lambda path: sniffed.append(Path(path).name) or False)
+    assert auto_refresh.changed_files(tmp_path, store) == []
+    assert sniffed == []
+    (tmp_path / "new.py").write_text("def added():\n    return 2\n", encoding="utf-8")
+    assert auto_refresh.changed_files(tmp_path, store) == ["new.py"]
+    assert sniffed == ["new.py"]
+
+
 def test_same_length_edit_is_detected_when_mtime_changes(tmp_path):
     store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
     path = tmp_path / "calc.py"

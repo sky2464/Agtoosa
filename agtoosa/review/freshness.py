@@ -92,7 +92,7 @@ def workspace_changes(
 ) -> WorkspaceChanges:
     """Compare scanned workspace files with the graph's stored fingerprints."""
     stored = stored_fingerprints(store)
-    on_disk: List[Path] = scan_workspace(root)
+    on_disk: List[Path] = scan_workspace(root, known_files=set(stored))
     if code_only:
         on_disk = [p for p in on_disk if p.suffix.lower() in CODE_SUFFIXES]
     ignored: Set[str] = set(ignore or ())
