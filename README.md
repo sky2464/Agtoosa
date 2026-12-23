@@ -7,7 +7,23 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
-![Agtoosa Studio](docs/assets/agtoosa-hero.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.png">
+  <img alt="Agtoosa: know what a change breaks before you make it" src="docs/assets/hero-light.png">
+</picture>
+
+## See it in 40 seconds
+
+[![Agtoosa explainer: knowledge graph, spec-driven work, automated project management and a coding optimizer](docs/assets/agtoosa-explainer.gif)](docs/assets/agtoosa-explainer.mp4)
+
+| | What it does |
+|---|---|
+| **Knowledge graph** | Maps how your code connects, so you see what a change will break first. |
+| **Spec-driven** | Every task starts as a plan with checks, and tests prove it is done. |
+| **Automated project management** | Agents plan, build and review in order. You approve what ships. |
+| **Coding optimizer** | Gives your AI agent a small, exact slice of the project instead of all of it. |
+
+The video is built with [Remotion](https://www.remotion.dev); its source is in [`video/`](video/README.md).
 
 ## Highlights
 
