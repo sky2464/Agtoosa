@@ -1,10 +1,11 @@
 # Agtoosa
 
-**A graph-native engineering OS.** Agtoosa indexes your codebase into a local SQLite graph, so you and your AI agents can see what a change will break, pull only the context that matters, and enforce architecture rules in CI.
+### Your AI writes code. Agtoosa makes sure it knows your project first.
+
+Agtoosa gives your AI coding assistant a **map of your project** and a simple **plan, build, ship** routine. It runs on your computer and sends your code nowhere.
 
 [![CI](https://github.com/sky2464/Agtoosa/actions/workflows/pytest.yml/badge.svg)](https://github.com/sky2464/Agtoosa/actions/workflows/pytest.yml)
-[![Release](https://img.shields.io/github/v/release/sky2464/Agtoosa)](https://github.com/sky2464/Agtoosa/releases)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
+[![Release](https://img.shields.io/github/v/release/sky2464/Agtoosa)](https://github.com/sky2464/Agtoosa/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
 <picture>
@@ -12,172 +13,115 @@
   <img alt="Agtoosa: know what a change breaks before you make it" src="docs/assets/hero-light.png">
 </picture>
 
-## See it in 40 seconds
+---
 
-[![Agtoosa explainer: knowledge graph, spec-driven work, automated project management and a coding optimizer](docs/assets/agtoosa-explainer.gif)](docs/assets/agtoosa-explainer.mp4)
+## 🚀 Pick your path
 
-| | What it does |
-|---|---|
-| **Knowledge graph** | Maps how your code connects, so you see what a change will break first. |
-| **Spec-driven** | Every task starts as a plan with checks, and tests prove it is done. |
-| **Automated project management** | Agents plan, build and review in order. You approve what ships. |
-| **Coding optimizer** | Gives your AI agent a small, exact slice of the project instead of all of it. |
+<img alt="Three paths: 1, start a new AI project. 2, add Agtoosa to an existing project. 3, keep Agtoosa updated." src="docs/assets/readme-paths.png">
 
-The video is built with [Remotion](https://www.remotion.dev); its source is in [`video/`](video/README.md).
+**Before you start:** you need [Python 3.11 or newer](https://www.python.org/downloads/) and [Git](https://git-scm.com/downloads).
 
-## Highlights
+## ✨ 1. New AI project
 
-- **Local and dependency-free.** Python standard library plus SQLite (FTS5). No daemons, no cloud, no code leaves your machine.
-- **Blast radius.** See the callers, endpoints and tests affected before you edit a symbol.
-- **Token-budgeted context.** Compile the smallest relevant subgraph for an AI assistant under a hard token limit. Measured on the pinned offline task set (simulated reading policy, 43 files): 2.3% fewer tokens [claim:context-token-savings-pct] and 9.3% fewer tool calls [claim:context-tool-call-savings-pct] than raw file reading, with the same task success. Reproduce with `agtoosa benchmark context --check-claims`; details in [docs/context-benchmark.md](docs/context-benchmark.md).
-- **Architecture gate.** Detect dependency cycles and layer violations from the CLI, a git hook or CI.
-- **MCP server.** Claude Code, Cursor, Windsurf, Copilot and OpenCode query the graph directly.
-- **Studio.** An interactive web UI for dependencies, clusters, hubs and drift.
-- **Delivery gate.** Trace each story from spec to code to passing tests before you ship.
+Make a folder, then run one line.
 
-## Install
-
-One line installs Agtoosa **and** sets up the repo you are in. Run this from inside your repo (`cd /path/to/your/repo` first).
-
-macOS and Linux:
+**macOS / Linux**
 
 ```bash
+mkdir my-app && cd my-app && git init
 curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh | bash -s -- --onboard
 ```
 
-Windows (PowerShell):
+**Windows (PowerShell)**
 
 ```powershell
+mkdir my-app; cd my-app; git init
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.ps1))) -Onboard
 ```
 
-To install the CLI only, then set up any repo yourself with `agtoosa onboard`:
+Open the folder in your AI assistant and type `/ag`. It tells you the next step.
+
+## 🧭 2. A project you are already building
+
+Go into your project folder, then run one line. Your files and your own edits are kept.
+
+**macOS / Linux**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh | bash
+cd path/to/your-project
+curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh | bash -s -- --onboard
 ```
+
+**Windows (PowerShell)**
 
 ```powershell
-irm https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.ps1 | iex
+cd path\to\your-project
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.ps1))) -Onboard
 ```
 
-The installers prefer `uv`, then `pipx`, then an isolated `~/.agtoosa/venv`, so nothing is installed into your system Python. You can also install from source with `uv tool install git+https://github.com/sky2464/Agtoosa.git` or `pipx install git+https://github.com/sky2464/Agtoosa.git`, or download a standalone binary (macOS, Linux, Windows) or the wheel from the [latest release](https://github.com/sky2464/Agtoosa/releases/latest). Update with `agtoosa update`.
-
-## Set up a new repo
-
-The one-liners above already run `agtoosa onboard` for you. To re-run setup or set up another repo later:
+Then see your project as a map:
 
 ```bash
-cd /path/to/your/repo
-agtoosa onboard
+agtoosa graph view --serve --open
 ```
 
-`agtoosa onboard` creates the missing project context files, installs agent rules, `/ag-*` workflow skills and git hooks, registers the Agtoosa MCP server in `.mcp.json`, and builds `.agtoosa/graph.db`. It is safe to re-run: existing files, your edits and other MCP servers are kept. Pass `--no-git-hooks`, `--no-mcp` or `--no-graph` to skip a step, or `-t opencode` / `claude` / `cursor` to target one agent environment.
-
-### Scan a repository you do not own
+## 🔄 3. Keep Agtoosa updated
 
 ```bash
-agtoosa scan ~/code/client-repo          # or an https git URL, with --ref for a branch or tag
-agtoosa scan <target> --serve            # read-only Studio on the scan graph
-agtoosa mcp --scan <id>                  # read-only MCP over a scan
-agtoosa scan <target> --baseline <id>    # new and resolved cycles, hotspots, coverage since an earlier scan
-agtoosa scan fleet fleet.yml             # many repos, per-repo limits, one federated graph with cross-repo calls
-agtoosa scan rescan fleet.yml            # scheduled rescan: breaker, per-repo diff, digest; read-only unless file_issues is set
-agtoosa scan report <id> --format html   # shareable static report
+agtoosa update     # get the newest version
+agtoosa onboard    # run inside each project to refresh its setup
 ```
 
-`agtoosa scan` never writes into the target. The graph and a cited report (languages and coverage, frameworks, entrypoints, cycles, hotspots, dead-code candidates, test gaps, a suggested spec backlog) go to `~/.agtoosa/scans/<id>/`. `--adopt` runs `onboard` on a local path, only when you ask.
+---
 
-## Quick start
+## 💬 Then just talk to your AI
+
+<img alt="Plan with /ag-plan, build with /ag-build, ship with /ag-ship." src="docs/assets/readme-flow.png">
+
+**Not sure what to do next? Type `/ag`.** Or use `/ag-next` (aliases `/Next`, `Naxt`, `ag-Next`, `Agtoosa Next`) to review the Master-Plan and hand off the next step to `/ag-plan`, `/ag-build` or `/ag-ship`. Slash commands work in Claude Code and OpenCode. In Cursor, Copilot and Windsurf, just ask in plain words.
+
+## 🎬 See it in 40 seconds
+
+[![Agtoosa explainer: knowledge graph, spec-driven work, automated project management and a coding optimizer](docs/assets/agtoosa-explainer.gif)](docs/assets/agtoosa-explainer.mp4)
+
+## 💡 Why people use it
+
+- **See what breaks before you change it.** Your code becomes a connected map.
+- **Your AI stays on track.** Every task starts with a plan you approve.
+- **Less noise for your AI.** It gets the parts that matter, not the whole project.
+- **Private by design.** Everything stays on your machine.
+
+## 🛟 Stuck?
+
+- **`agtoosa: command not found`**: open a new terminal. If it still fails, add `~/.local/bin` to your PATH.
+- **Something looks off**: run `agtoosa status readiness` for a checklist of what is missing.
+- **Still stuck**: [open an issue](https://github.com/sky2464/Agtoosa/issues).
+
+---
+
+## 🔧 For power users
+
+You do not need any of this to get started.
+
+<details>
+<summary><b>Other ways to install</b></summary>
+
+Install only the command, without setting up a project:
 
 ```bash
-agtoosa graph view --serve --open  # open Studio (port 8080, falls back if busy)
-agtoosa status readiness           # check the project context and setup
-agtoosa review                     # check architecture rules
+uv tool install git+https://github.com/sky2464/Agtoosa.git
+# or
+pipx install git+https://github.com/sky2464/Agtoosa.git
 ```
 
-Index a project from anywhere with `agtoosa -C /path/to/project graph build`.
+Standalone downloads for macOS, Linux and Windows are on the [latest release](https://github.com/sky2464/Agtoosa/releases/latest). Download the newest one there to update them.
 
-## Common tasks
+</details>
 
-| Goal | Command |
-|---|---|
-| What breaks if I change this? | `agtoosa graph impact <symbol>` |
-| Context for an AI assistant | `agtoosa query "<target>" --budget 1500` |
-| Explain a symbol | `agtoosa graph explain <symbol>` |
-| Trace a path between two components | `agtoosa graph path <source> <target>` |
-| Search symbols and concepts | `agtoosa graph query "<text>"` |
-| Check architecture rules | `agtoosa review [--diff main] [--strict]` |
-| Store an architecture rule | `agtoosa review remember "<rule>"` |
-| Find and remove dead code | `agtoosa refactor dead-code --dry-run` |
-| Verify a story is ready to ship | `agtoosa ship <STORY_ID>` |
-| Score the Master-Plan | `agtoosa status plan` |
-| Graph health and freshness | `agtoosa graph status` |
+- [Power user guide](docs/power-users.md): all commands, repository scanning, MCP, CI gate and how it works
+- [The Simple Flow](docs/simple-flow.md) · [Master Architecture](docs/Master-Architecture.md) · [Capability Matrix](docs/Capability-Matrix.md)
+- [Master Plan](docs/Master-Plan.md) · [Releasing](docs/releasing.md) · [Changelog](CHANGELOG.md)
 
-## Use with AI assistants (MCP)
+## 🤝 Contributing
 
-`agtoosa onboard` adds the server to `.mcp.json` in your repo:
-
-```json
-{
-  "mcpServers": {
-    "agtoosa": {
-      "command": "agtoosa",
-      "args": ["mcp"]
-    }
-  }
-}
-```
-
-For an assistant that reads a different config file, copy the same entry into its MCP settings. Tools exposed: `agtoosa_search_graph`, `agtoosa_get_symbol`, `agtoosa_query_impact`, `agtoosa_compile_context`.
-
-### Workflow skills and slash commands
-
-`agtoosa autopilot` (or `agtoosa skill install --workflows`) installs the `/ag`, `/ag-plan`, `/ag-build`, `/ag-status`, `/ag-ship` and `/ag-handoff` workflow skills. OpenCode also gets one slash command per workflow in `.opencode/commands/`. See [docs/simple-flow.md](docs/simple-flow.md).
-
-## Architecture gate in CI
-
-```bash
-agtoosa graph build
-agtoosa review --strict
-```
-
-A reusable GitHub Action is defined in [`action.yml`](action.yml). A VS Code and Cursor extension lives in [`extension/`](extension/README.md).
-
-## How it works
-
-```mermaid
-flowchart LR
-    SRC["Source, specs, tests"] --> P["Parsers"]
-    P --> DB[("SQLite + FTS5 graph")]
-    DB --> I["Impact and review"]
-    DB --> C["Context compiler"]
-    DB --> S["Studio"]
-    DB --> M["MCP server"]
-```
-
-Python is parsed with the standard-library AST. TypeScript, JavaScript, Go, Rust, Java, Kotlin, C/C++, C#, Shell, SQL and Dockerfile use dedicated extractors. Unchanged files are skipped by content hash, so re-indexing is incremental.
-
-## Documentation
-
-- [Master Plan](docs/Master-Plan.md): roadmap and delivery stages
-- [The Simple Flow](docs/simple-flow.md): `/ag` plan, build, ship workflow skills
-- [Master Architecture](docs/Master-Architecture.md): C4 diagrams and schemas
-- [Capability Matrix](docs/Capability-Matrix.md): supported features
-- [Releasing](docs/releasing.md): how releases are built
-- [Changelog](CHANGELOG.md)
-
-## Contributing
-
-```bash
-python3 -m venv .venv && source .venv/bin/activate
-python -m pip install -e '.[dev]'
-python -m pytest
-agtoosa graph build && agtoosa review --strict
-```
-
-Read [AGENTS.md](AGENTS.md) for code style, module layout and the PR process.
-
-## License
-
-[MIT](LICENSE)
+See [AGENTS.md](AGENTS.md). [MIT license](LICENSE).

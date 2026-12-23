@@ -63,6 +63,20 @@ Say the one next step in a sentence, then do it. Do not start a second step in t
 """,
     ),
     WorkflowSkill(
+        "ag-next",
+        "Review the Master-Plan (/ag-status) and suggest the next step for /ag-plan (spec), /ag-build or /ag-ship (aliases /Next, Naxt, ag-Next, Agtoosa Next).",
+        """# Agtoosa: review the plan and hand off the next step
+
+Aliases: `/Next`, "Naxt", "ag-Next", "Agtoosa Next".
+
+0. `agtoosa track` first: follow the rules it prints for the current track.
+1. `agtoosa status plan` reviews `docs/Master-Plan.md` read-only: health score, findings with fixes, stale work and plan/spec drift. `agtoosa status git` summarises story activity.
+2. `agtoosa next dry` names the one next step and why. Report the plan findings and the one next step in a short summary.
+3. Suggest which skill should take that step: `/ag-plan` when the story needs a spec, `/ag-build` when tasks are open, or `/ag-ship` when all tasks are done and the review is approved.
+4. Never edit the plan or start more than one step. Say the one next step and the skill it goes to, then do it.
+""",
+    ),
+    WorkflowSkill(
         "ag-plan",
         "Turn a request into an approved spec with acceptance criteria and tasks. Sets the project up on first use.",
         """# Plan the work
@@ -100,9 +114,11 @@ If a test fails twice, stop and say what you tried. Do not edit the spec to pass
         """# Ship a story
 
 1. `agtoosa ship <DEV-id> --readiness` lists blockers (open tasks, missing approval, unproven criteria). Report them and stop if any.
-2. With no blockers and the person's go-ahead: `agtoosa ship <DEV-id> --release`.
-3. `agtoosa ship retro <DEV-id>` writes a short retro and proposes follow-ups. They are proposals until a person approves them.
-4. Deploying (`--deploy`) is only for a person at a terminal. Never run it yourself.
+2. With no blockers, do the rest without asking for approval or showing a preview: running `ag-ship` is the go-ahead.
+3. `agtoosa ship <DEV-id> --release`, then `agtoosa ship retro <DEV-id>`. Retro follow-ups stay proposals until a person approves them.
+4. Commit the story's changes on a branch (create one if on `main`), push, open a pull request if there is none, wait for CI and merge it into `main` when green.
+5. Stop and report instead of merging if CI fails, there is a conflict or the merge is refused. Never force-push or bypass branch protection.
+6. Deploying (`--deploy`) is only for a person at a terminal. Never run it yourself.
 
 Say what shipped and what the follow-ups are in a few lines.
 """,
@@ -185,7 +201,8 @@ Say what shipped and what the follow-ups are in a few lines.
 0. Run `agtoosa track --request engine`. If it says the track is not engine or this is not the Agtoosa repository, say these skills are for developing Agtoosa itself and stop.
 1. `agtoosa ship <DEV-id> --readiness` and report blockers.
 2. Update `docs/knowledge-coverage.md` with the measured change and what is still unverified.
-3. With a person's go-ahead: `agtoosa ship <DEV-id> --release`.
+3. With no blockers, without asking for approval: `agtoosa ship <DEV-id> --release`.
+4. Commit on a branch, push, open a pull request if there is none and merge it into `main` when CI is green. Stop and report if CI fails or the merge is refused; never force-push or bypass branch protection.
 """,
     ),
     WorkflowSkill(
