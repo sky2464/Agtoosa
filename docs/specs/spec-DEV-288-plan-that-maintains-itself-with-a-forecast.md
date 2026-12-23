@@ -34,7 +34,7 @@ Scheduling, critical path, capacity, reconcile and digest are built, but they re
 - [x] **Task 1.2**: Derive actual working days from dated evidence lines (AC-3).
 - [x] **Task 1.3**: Trigger sync from approve, build, dispatch and ship, and test the failure path (AC-2).
 - [x] **Task 1.4**: Add the seeded forecast and the insufficient-history result (AC-4, AC-5).
-- [ ] **Task 1.5**: Order stories inside a wave by dependent chain, with the cycle fallback (AC-6, AC-7).
+- [x] **Task 1.5**: Order stories inside a wave by dependent chain, with the cycle fallback (AC-6, AC-7).
 - [ ] **Task 1.6**: Run sync on this repository and check in the generated plan (AC-1).
 
 ### Files
@@ -76,3 +76,4 @@ Scheduling, critical path, capacity, reconcile and digest are built, but they re
 - 2026-12-23 Task 1.2: `.venv/bin/python -m pytest -q tests/test_plan_sync.py tests/test_plan.py tests/test_project_manager.py` passed (exit 0)
 - 2026-12-23 Task 1.3: `.venv/bin/python -m pytest -q tests/test_plan_sync.py tests/test_spec_authoring.py tests/test_build_loop.py tests/test_phase_workflow.py tests/test_spec_cli.py tests/test_orchestration.py` passed (exit 0)
 - 2026-12-23 Task 1.4: `.venv/bin/python -m pytest -q tests/test_plan_forecast.py tests/test_plan.py tests/test_plan_sync.py` passed (exit 0)
+- 2026-12-23 Task 1.5: `.venv/bin/python -m pytest -q tests/test_plan_next.py tests/test_next_router.py tests/test_plan_sync.py tests/test_plan_forecast.py tests/test_verified_workflow_d.py` passed (exit 0)
