@@ -711,6 +711,8 @@ def main(argv=None) -> int:
     onboard_p.add_argument("--no-mcp", action="store_true", help="Do not create or update .mcp.json")
     onboard_p.add_argument("--no-graph", action="store_true", help="Skip building the knowledge graph")
     onboard_p.add_argument("--clean", action="store_true", help="Rebuild the knowledge graph from scratch")
+    onboard_p.add_argument("--dispatch-preset", type=str, default=None,
+                           help="Write the safe dispatch preset for a detected AI CLI tool (for example claude-code)")
     onboard_p.add_argument("--json", action="store_true", help="Output the onboarding report as JSON")
 
     goal_p = subparsers.add_parser("goal", help="Write a Goal Contract (outcome and success proof)")
@@ -1294,7 +1296,16 @@ def main(argv=None) -> int:
         return cmd_init(args, workspace_root)
     elif args.command == "onboard":
         from agtoosa.cli.onboard_cmd import cmd_onboard
-        return cmd_onboard(args, workspace_root)
+        from agtoosa.workflow import onboard as _ob
+        _ob._CLI_ACCEPT = getattr(args, "dispatch_preset", None)
+        try:
+            code = cmd_onboard(args, workspace_root)
+        finally:
+            _ob._CLI_ACCEPT = None
+        if code == 0 and not getattr(args, "json", False) and _ob.LAST_DISPATCH.get("offers"):
+            for offer in _ob.LAST_DISPATCH["offers"]:
+                print(f"   Dispatch preset:         {offer['tool']} detected; run `agtoosa onboard --dispatch-preset {offer['tool']}` to accept")
+        return code
     elif args.command == "goal":
         from agtoosa.cli.intake_cmd import cmd_goal
         return cmd_goal(args, workspace_root)
