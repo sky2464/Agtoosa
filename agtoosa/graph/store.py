@@ -458,19 +458,15 @@ class GraphStore:
 
     def remove_repo_nodes(self, repo_name: str) -> None:
         """Remove all nodes and edges belonging to a federated repository."""
-        prefix = f"repo:{repo_name}:%"
+        # Exact, case-sensitive matching: LIKE treats "_" and "%" in a repository name as wildcards.
+        # Subqueries avoid SQLite's limit on the number of bound ids for large repositories.
+        prefix = f"repo:{repo_name}:"
+        doomed = "SELECT id FROM nodes WHERE substr(id, 1, ?) = ? OR instr(metadata_json, ?) > 0"
+        params = (len(prefix), prefix, f'"repo": {json.dumps(repo_name)}')
         with self._get_connection() as conn:
-            # Find nodes with prefixed IDs or matching repo metadata
-            rows = conn.execute(
-                "SELECT id FROM nodes WHERE id LIKE ? OR metadata_json LIKE ?;",
-                (prefix, f'%"repo": "{repo_name}"%')
-            ).fetchall()
-            node_ids = [r[0] for r in rows]
-            if node_ids:
-                placeholders = ",".join("?" for _ in node_ids)
-                conn.execute(f"DELETE FROM edges WHERE source_id IN ({placeholders}) OR target_id IN ({placeholders});", node_ids + node_ids)
-                conn.execute(f"DELETE FROM node_embeddings WHERE node_id IN ({placeholders});", node_ids)
-                conn.execute(f"DELETE FROM nodes WHERE id IN ({placeholders});", node_ids)
+            conn.execute(f"DELETE FROM edges WHERE source_id IN ({doomed}) OR target_id IN ({doomed});", params * 2)
+            conn.execute(f"DELETE FROM node_embeddings WHERE node_id IN ({doomed});", params)
+            conn.execute(f"DELETE FROM nodes WHERE id IN ({doomed});", params)
 
     def save_telemetry_batch(self, records: List[Dict[str, Any]]) -> None:
         """Upsert a batch of runtime telemetry records."""

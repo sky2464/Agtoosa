@@ -1168,7 +1168,7 @@
     if (featureLensEngine) {
       featureLensEngine.init({
         nodes: simNodes,
-        edges: simEdges,
+        edges: netEdges,
         layoutMode: currentNetworkLayout,
         swimlaneEngine: swimlaneEngine,
         startNodePositionTransition: () => {

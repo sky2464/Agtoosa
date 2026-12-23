@@ -29,18 +29,18 @@
       const inList = inEdges.get(n.id) || [];
       document.getElementById("side-in-count").textContent = inList.length;
       document.getElementById("side-in-list").innerHTML = inList.map(e => `
-        <div class="conn-item" onclick="inspectEntity('${e.source.id}')">
-          <span style="color: #38bdf8; font-family: monospace;">${e.source.name}</span>
-          <span style="color: var(--text-muted); font-size: 0.72rem;">${e.type}</span>
+        <div class="conn-item" onclick="inspectEntity(${jsArg(e.source.id)})">
+          <span style="color: #38bdf8; font-family: monospace;">${escapeHtml(e.source.name)}</span>
+          <span style="color: var(--text-muted); font-size: 0.72rem;">${escapeHtml(e.type)}</span>
         </div>
       `).join('') || '<p style="color: var(--text-muted); font-size: 0.8rem;">No incoming callers</p>';
 
       const outList = outEdges.get(n.id) || [];
       document.getElementById("side-out-count").textContent = outList.length;
       document.getElementById("side-out-list").innerHTML = outList.map(e => `
-        <div class="conn-item" onclick="inspectEntity('${e.target.id}')">
-          <span style="color: #f59e0b; font-family: monospace;">${e.target.name}</span>
-          <span style="color: var(--text-muted); font-size: 0.72rem;">${e.type}</span>
+        <div class="conn-item" onclick="inspectEntity(${jsArg(e.target.id)})">
+          <span style="color: #f59e0b; font-family: monospace;">${escapeHtml(e.target.name)}</span>
+          <span style="color: var(--text-muted); font-size: 0.72rem;">${escapeHtml(e.type)}</span>
         </div>
       `).join('') || '<p style="color: var(--text-muted); font-size: 0.8rem;">No outgoing dependencies</p>';
     };
@@ -74,9 +74,9 @@
       const nodesInDom = domainNodes.get(domName) || [];
       document.getElementById("subsystem-items-count").textContent = nodesInDom.length;
       document.getElementById("subsystem-members-container").innerHTML = nodesInDom.slice(0, 40).map(n => `
-        <div class="conn-item" onclick="inspectEntity('${n.id}')">
-          <span style="color: #cbd5e1; font-family: monospace;">${n.name}</span>
-          <span class="badge" style="background: rgba(255, 255, 255, 0.06); font-size: 0.68rem;">${n.type}</span>
+        <div class="conn-item" onclick="inspectEntity(${jsArg(n.id)})">
+          <span style="color: #cbd5e1; font-family: monospace;">${escapeHtml(n.name)}</span>
+          <span class="badge" style="background: rgba(255, 255, 255, 0.06); font-size: 0.68rem;">${escapeHtml(n.type)}</span>
         </div>
       `).join('');
 
@@ -84,8 +84,8 @@
       const inConduits = conduitData.filter(c => c.target === domName);
       document.getElementById("side-in-count").textContent = inConduits.length;
       document.getElementById("side-in-list").innerHTML = inConduits.map(c => `
-        <div class="conn-item" onclick="inspectSubsystem('${c.source}')">
-          <span style="color: #38bdf8; font-weight: 700;">${c.source}</span>
+        <div class="conn-item" onclick="inspectSubsystem(${jsArg(c.source)})">
+          <span style="color: #38bdf8; font-weight: 700;">${escapeHtml(c.source)}</span>
           <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">${c.count} calls</span>
         </div>
       `).join('') || '<p style="color: var(--text-muted); font-size: 0.8rem;">No incoming cross-domain calls</p>';
@@ -93,8 +93,8 @@
       const outConduits = conduitData.filter(c => c.source === domName);
       document.getElementById("side-out-count").textContent = outConduits.length;
       document.getElementById("side-out-list").innerHTML = outConduits.map(c => `
-        <div class="conn-item" onclick="inspectSubsystem('${c.target}')">
-          <span style="color: #f59e0b; font-weight: 700;">${c.target}</span>
+        <div class="conn-item" onclick="inspectSubsystem(${jsArg(c.target)})">
+          <span style="color: #f59e0b; font-weight: 700;">${escapeHtml(c.target)}</span>
           <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">${c.count} calls</span>
         </div>
       `).join('') || '<p style="color: var(--text-muted); font-size: 0.8rem;">No outgoing cross-domain calls</p>';

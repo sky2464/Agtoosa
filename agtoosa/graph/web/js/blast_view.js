@@ -56,13 +56,13 @@
 
       document.getElementById("blast-target-box").innerHTML = `
         <div class="blast-item center-node">
-          <div style="font-size: 0.72rem; text-transform: uppercase; color: #38bdf8; font-weight: 800;">${target.type}</div>
-          <div style="font-size: 1.15rem; font-weight: 800; margin: 4px 0;">${target.name}</div>
-          <div style="font-size: 0.74rem; color: var(--text-muted); font-family: monospace;">${target.path}</div>
-          ${target.docstring ? `<p style="font-size: 0.78rem; color: #cbd5e1; margin-top: 8px; line-height: 1.4;">${target.docstring}</p>` : ''}
+          <div style="font-size: 0.72rem; text-transform: uppercase; color: #38bdf8; font-weight: 800;">${escapeHtml(target.type)}</div>
+          <div style="font-size: 1.15rem; font-weight: 800; margin: 4px 0;">${escapeHtml(target.name)}</div>
+          <div style="font-size: 0.74rem; color: var(--text-muted); font-family: monospace;">${escapeHtml(target.path)}</div>
+          ${target.docstring ? `<p style="font-size: 0.78rem; color: #cbd5e1; margin-top: 8px; line-height: 1.4;">${escapeHtml(target.docstring)}</p>` : ''}
           ${telemSummaryHtml}
           <div style="margin-top: 12px; display: flex; gap: 8px;">
-            <button class="primary" style="font-size: 0.75rem; padding: 5px 10px;" onclick="copyAiContext('${target.id}')">🤖 Copy AI Context</button>
+            <button class="primary" style="font-size: 0.75rem; padding: 5px 10px;" onclick="copyAiContext(${jsArg(target.id)})">🤖 Copy AI Context</button>
           </div>
         </div>
       `;
@@ -82,19 +82,19 @@
       }
 
       document.getElementById("blast-ingress-list").innerHTML = inList.map(e => `
-        <div class="blast-item" onclick="selectBlastNode('${e.source.id}')">
-          <div style="font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase;">${e.source.domain} • ${e.source.type}</div>
-          <div style="font-weight: 700; color: #38bdf8; margin: 2px 0;">${e.source.name}</div>
-          <div style="font-size: 0.7rem; color: var(--text-dim); font-family: monospace;">${e.type} ➔</div>
+        <div class="blast-item" onclick="selectBlastNode(${jsArg(e.source.id)})">
+          <div style="font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase;">${escapeHtml(e.source.domain)} • ${escapeHtml(e.source.type)}</div>
+          <div style="font-weight: 700; color: #38bdf8; margin: 2px 0;">${escapeHtml(e.source.name)}</div>
+          <div style="font-size: 0.7rem; color: var(--text-dim); font-family: monospace;">${escapeHtml(e.type)} ➔</div>
           ${formatTelemBadge(e.source.id)}
         </div>
       `).join('') || '<p style="color: var(--text-muted); font-size: 0.8rem;">No incoming callers.</p>';
 
       document.getElementById("blast-egress-list").innerHTML = outList.map(e => `
-        <div class="blast-item" onclick="selectBlastNode('${e.target.id}')">
-          <div style="font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase;">${e.target.domain} • ${e.target.type}</div>
-          <div style="font-weight: 700; color: #f59e0b; margin: 2px 0;">${e.target.name}</div>
-          <div style="font-size: 0.7rem; color: var(--text-dim); font-family: monospace;">➔ ${e.type}</div>
+        <div class="blast-item" onclick="selectBlastNode(${jsArg(e.target.id)})">
+          <div style="font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase;">${escapeHtml(e.target.domain)} • ${escapeHtml(e.target.type)}</div>
+          <div style="font-weight: 700; color: #f59e0b; margin: 2px 0;">${escapeHtml(e.target.name)}</div>
+          <div style="font-size: 0.7rem; color: var(--text-dim); font-family: monospace;">➔ ${escapeHtml(e.type)}</div>
           ${formatTelemBadge(e.target.id)}
         </div>
       `).join('') || '<p style="color: var(--text-muted); font-size: 0.8rem;">No outgoing dependencies.</p>';

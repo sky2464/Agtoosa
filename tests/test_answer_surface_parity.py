@@ -41,6 +41,7 @@ def test_all_surfaces_return_identical_surface_block(tmp_path):
     h = handler_cls.__new__(handler_cls)
     h.store, h.workspace_root = store, tmp_path
     h.path = "/api/investigate?q=where+is+load_config+defined"
+    h.headers = {"Host": "127.0.0.1:8080"}
     h._send_json = lambda d, *a, **k: sent.update(d)
     h.do_GET()
     assert sent["surface"] == cli

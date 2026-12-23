@@ -149,7 +149,11 @@ class ArchitecturalGuard:
         """Perform comprehensive architectural invariant audit."""
         start_time = time.perf_counter()
         modified_files = self._get_changed_files(base_ref)
-        findings: List[GuardFinding] = []
+        findings: List[GuardFinding] = [
+            GuardFinding(severity=f.severity, category=f.category, message=f.message, symbol_or_path=f.symbol_or_path,
+                         remediation="Run 'agtoosa graph build'." if f.category == "STALE_GRAPH" else "Fix the syntax error.")
+            for f in self.intel.check_graph_integrity()
+        ]
 
         # 1. Tarjan Circular Dependencies (Always ERROR)
         cycle_findings = self.intel.check_cycles()
@@ -243,6 +247,7 @@ class ArchitecturalGuard:
         on_tick: Optional[Callable[[GuardReport], None]] = None
     ) -> None:
         """Run continuous background monitoring daemon updating .agtoosa/guard_status.json."""
+        ParserEngine().index_workspace(self.workspace_root, self.store)
         watcher = WorkspaceWatcher(self.workspace_root, self.store, ParserEngine())
         ticks = 0
 

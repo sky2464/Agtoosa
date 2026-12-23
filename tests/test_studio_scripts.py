@@ -1,0 +1,82 @@
+"""The bundled Studio script loads cleanly and never turns repository text into markup or code."""
+
+from html.parser import HTMLParser
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from agtoosa.graph.store import GraphStore
+from agtoosa.graph.visualizer import VisualizerEngine
+from agtoosa.parser import ParserEngine
+
+NODE = shutil.which("node")
+STUB = Path(__file__).with_name("studio_dom_stub.js")
+pytestmark = pytest.mark.skipif(NODE is None or sys.platform == "win32", reason="needs node and POSIX file names")
+
+QUOTE = "q');pwn();('"
+TAG = '"><img src=x onerror=pwn()>'
+
+
+class Inspector(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.problems = []
+
+    def handle_starttag(self, tag, attrs):
+        for name, value in attrs:
+            if tag == "img" or name == "onerror":
+                self.problems.append(f"injected element: <{tag} {name}>")
+            # Hostile text may only appear inside a double-quoted JavaScript string.
+            if name.startswith("on") and "pwn" in re.sub(r'"(?:[^"\\]|\\.)*"', '""', value or ""):
+                self.problems.append(f"injected code: {name}={value}")
+
+
+def render(tmp_path, monkeypatch):
+    root = tmp_path / "ws"
+    (root / "docs" / "specs").mkdir(parents=True)
+    (root / "docs" / "specs" / "DEV-001.md").write_text(
+        f"# DEV-001: {TAG}\n\n## Acceptance Criteria\n- [ ] AC-1: {TAG}\n", encoding="utf-8")
+    for name in (QUOTE, TAG):
+        (root / f"{name}.py").write_text(f'def helper():\n    """{TAG}"""\n    return 1\n', encoding="utf-8")
+    store = GraphStore(tmp_path / "g.db")
+    ParserEngine().index_workspace(root, store)
+
+    original = VisualizerEngine.extract_graph_data
+
+    def hostile(self, filter_type=None):
+        data = original(self, filter_type)
+        data["cycleData"] = [[{"id": QUOTE, "name": TAG}]]
+        data["topHubsData"] = [{"id": QUOTE, "name": TAG, "type": TAG, "score": 1}]
+        data["deadCodeData"] = {"total_dead_candidates": 1, "zombies": [{
+            "node_id": QUOTE, "path": QUOTE, "name": QUOTE, "reason": TAG, "confidence": "high",
+            "start_line": 1, "end_line": 2, "estimated_lines": 2, "safe_to_delete": True}]}
+        return data
+
+    monkeypatch.setattr(VisualizerEngine, "extract_graph_data", hostile)
+    page = tmp_path / "studio.html"
+    page.write_text(VisualizerEngine(store, workspace_root=root).generate_html(), encoding="utf-8")
+    return page
+
+
+# DEV-292 AC-3: the script loads and repository text stays text
+def test_studio_script_loads_and_escapes_repository_text(tmp_path, monkeypatch):
+    page = render(tmp_path, monkeypatch)
+    run = subprocess.run([NODE, str(STUB), str(page)], capture_output=True, text=True, timeout=60)
+    assert run.returncode == 0, run.stderr[-2000:]
+    written = json.loads(run.stdout)
+    assert any("pwn" in chunk for chunk in written), "the hostile text never reached a view"
+    inspector = Inspector()
+    for chunk in written:
+        inspector.feed(chunk)
+    assert not inspector.problems, "\n".join(sorted(set(inspector.problems))[:12])
+
+
+def test_graph_data_cannot_close_the_script_element(tmp_path, monkeypatch):
+    html = render(tmp_path, monkeypatch).read_text(encoding="utf-8")
+    data_line = next(line for line in html.splitlines() if "window.GRAPH_DATA = " in line)
+    assert "<" not in data_line.split("window.GRAPH_DATA = ", 1)[1]

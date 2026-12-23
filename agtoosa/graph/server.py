@@ -11,8 +11,10 @@ Exposes two-way interactive studio actions:
 
 import errno
 from http.server import HTTPServer, ThreadingHTTPServer, BaseHTTPRequestHandler
+import ipaddress
 import json
 from pathlib import Path
+import re
 import sys
 from typing import Any, Dict, Optional
 import urllib.parse
@@ -22,10 +24,40 @@ from agtoosa.graph.visualizer import VisualizerEngine
 from agtoosa.refactor.engine import RefactorEngine, PatchPlan, PatchAction
 
 
+LOOPBACK_NAMES = {"127.0.0.1", "localhost", "::1"}
+ANY_ADDRESS = {"", "0.0.0.0", "::"}
+
+
+def _is_ip_literal(name: str) -> bool:
+    try:
+        ipaddress.ip_address(name)
+        return True
+    except ValueError:
+        return False
+
+
 class StudioHTTPHandler(BaseHTTPRequestHandler):
     store: GraphStore
     workspace_root: Path
     read_only: bool = False  # scan graphs: the target is not ours to change
+    bound_host: str = "127.0.0.1"
+
+    def _refusal(self, write: bool = False) -> Optional[str]:
+        """Why this request is refused, or None. Studio has no login, so it trusts only its own pages."""
+        host = self.headers.get("Host")
+        if host:
+            name = (urllib.parse.urlsplit("//" + host).hostname or "").lower()
+            trusted = name in LOOPBACK_NAMES or name == self.bound_host
+            # A bare IP address cannot be a DNS-rebinding name.
+            if not trusted and not (self.bound_host in ANY_ADDRESS and _is_ip_literal(name)):
+                return "untrusted Host header"
+        origin = self.headers.get("Origin")
+        if origin and (not host or urllib.parse.urlsplit(origin).netloc.lower() != host.lower()):
+            return "cross-origin request"
+        client = getattr(self, "client_address", None)
+        if write and client and not ipaddress.ip_address(client[0].split("%")[0]).is_loopback:
+            return "changes are only accepted from this machine"
+        return None
 
     def _send_json(self, data: Any, status: int = 200) -> None:
         payload = json.dumps(data).encode("utf-8")
@@ -33,33 +65,30 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
             self.send_response(status)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(payload)))
-            self.send_header("Access-Control-Allow-Origin", "*")
-            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS, HEAD")
-            self.send_header("Access-Control-Allow-Headers", "Content-Type")
             self.end_headers()
             self.wfile.write(payload)
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             pass
 
     def do_OPTIONS(self) -> None:
+        # No CORS headers: browsers then block every cross-origin preflight.
         self.send_response(204)
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS, HEAD")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
 
     def do_HEAD(self) -> None:
         parsed = urllib.parse.urlparse(self.path)
+        if self._refusal():
+            self.send_response(403)
+            self.end_headers()
+            return
         if parsed.path in ("/", "/graph_view.html"):
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Access-Control-Allow-Origin", "*")
             self.end_headers()
             return
         elif parsed.path in ("/api/graph", "/api/refactor/backups", "/api/spectral", "/api/curvature", "/api/agent/enforce"):
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Access-Control-Allow-Origin", "*")
             self.end_headers()
             return
         elif parsed.path == "/favicon.ico":
@@ -70,6 +99,10 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         parsed = urllib.parse.urlparse(self.path)
+        reason = self._refusal()
+        if reason:
+            self._send_json({"error": reason}, status=403)
+            return
 
         if parsed.path in ("/", "/graph_view.html"):
             try:
@@ -148,24 +181,37 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
         self.send_error(404, "Not Found")
 
     def do_POST(self) -> None:
-        parsed = urllib.parse.urlparse(self.path)
-        if self.read_only:
-            self._send_json({"error": "This Studio is read-only: it shows a scan and never writes to the scanned repository."}, status=403)
-            return
         content_len = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(content_len) if content_len > 0 else b"{}"
 
+        reason = self._refusal(write=True)
+        if reason:
+            self._send_json({"error": reason}, status=403)
+            return
+        if self.read_only:
+            self._send_json({"error": "This Studio is read-only: it shows a scan and never writes to the scanned repository."}, status=403)
+            return
+        # A JSON content type makes any cross-origin caller send a preflight, which fails.
+        if self.headers.get("Content-Type", "").split(";")[0].strip().lower() != "application/json":
+            self._send_json({"error": "Content-Type must be application/json"}, status=415)
+            return
         try:
-            req_data = json.loads(body.decode("utf-8")) if body else {}
-        except Exception:
-            req_data = {}
+            req_data = json.loads(body.decode("utf-8"))
+            if not isinstance(req_data, dict):
+                raise ValueError("the body must be a JSON object")
+            self._handle_post(req_data)
+        except (ValueError, TypeError) as exc:
+            self._send_json({"error": str(exc)}, status=400)
+
+    def _handle_post(self, req_data: Dict[str, Any]) -> None:
+        parsed = urllib.parse.urlparse(self.path)
 
         if parsed.path == "/api/refactor/prune":
             # Expects: { node_id, path, name, start_line, end_line, dry_run? }
             rel_path = req_data.get("path")
             name = req_data.get("name")
-            start_line = req_data.get("start_line", 1)
-            end_line = req_data.get("end_line", 1)
+            start_line = int(req_data.get("start_line", 1))
+            end_line = int(req_data.get("end_line", 1))
             dry_run = bool(req_data.get("dry_run", False))
 
             if not rel_path or not name:
@@ -181,7 +227,7 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
                 reason=f"Interactive Studio Safe Prune for symbol '{name}'"
             )
             plan = PatchPlan(
-                plan_id=f"prune_studio_{name}_{start_line}",
+                plan_id=f"prune_studio_{re.sub(r'[^A-Za-z0-9_.-]', '_', str(name))}_{start_line}",
                 description=f"Studio 1-click safe prune: {name}",
                 actions=[action]
             )
@@ -210,7 +256,7 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
                 reason="Interactive Studio Cycle Decoupling Interface Generation"
             )
             plan = PatchPlan(
-                plan_id=f"decouple_studio_{strategy_name}",
+                plan_id=f"decouple_studio_{re.sub(r'[^A-Za-z0-9_.-]', '_', str(strategy_name))}",
                 description=f"Studio 1-click cycle decoupler: {strategy_name}",
                 actions=[action]
             )
@@ -273,7 +319,7 @@ def run_studio_server(
     handler_cls = type(
         "ConfiguredStudioHandler",
         (StudioHTTPHandler,),
-        {"store": store, "workspace_root": workspace_root, "read_only": read_only}
+        {"store": store, "workspace_root": workspace_root, "bound_host": host, "read_only": read_only}
     )
 
     if port == 0:

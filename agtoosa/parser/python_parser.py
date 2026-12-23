@@ -55,6 +55,7 @@ class PythonASTParser(BaseParser):
                 self.current_parent_id = file_node_id
                 self.scope_prefix = rel_path.replace("/", ".").removesuffix(".py")
                 self.in_type_checking = False
+                self.function_depth = 0
 
             def visit_If(self, node: ast.If):
                 is_type_checking = False
@@ -89,7 +90,7 @@ class PythonASTParser(BaseParser):
                             source_id=file_node_id,
                             target_id=import_id,
                             edge_type=etype,
-                            metadata={"type_checking": self.in_type_checking}
+                            metadata={"type_checking": self.in_type_checking, "lazy": self.function_depth > 0}
                         )
                     )
                 self.generic_visit(node)
@@ -107,7 +108,8 @@ class PythonASTParser(BaseParser):
                             path=rel_path,
                             start_line=node.lineno,
                             end_line=getattr(node, "end_lineno", node.lineno),
-                            metadata={"module": mod, "name": alias.name, "asname": alias.asname, "type_checking": self.in_type_checking}
+                            metadata={"module": mod, "name": alias.name, "asname": alias.asname, "level": node.level,
+                                      "type_checking": self.in_type_checking}
                         )
                     )
                     etype = EdgeType.TYPE_DEPENDS_ON if self.in_type_checking else EdgeType.IMPORTS
@@ -116,7 +118,7 @@ class PythonASTParser(BaseParser):
                             source_id=file_node_id,
                             target_id=import_id,
                             edge_type=etype,
-                            metadata={"type_checking": self.in_type_checking}
+                            metadata={"type_checking": self.in_type_checking, "lazy": self.function_depth > 0}
                         )
                     )
                 self.generic_visit(node)
@@ -235,7 +237,9 @@ class PythonASTParser(BaseParser):
 
                 prev_parent = self.current_parent_id
                 self.current_parent_id = func_id
+                self.function_depth += 1
                 self.generic_visit(node)
+                self.function_depth -= 1
                 self.current_parent_id = prev_parent
 
         visitor = Visitor()
