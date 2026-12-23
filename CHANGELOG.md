@@ -4,6 +4,7 @@
 
 Security and correctness fixes from a codebase review.
 
+- DEV-300: `agtoosa version` and both installers name other AgToosa copies on PATH and broken pipx installs, with the command that removes each; nothing is removed for you. `Formula/agtoosa.rb` now names the 0.0.4 release with its real checksums.
 - Studio: refuses cross-origin requests and unknown `Host` headers, requires `Content-Type: application/json` for changes, and accepts changes only from this machine. A forwarded or tunnelled address under another host name is now refused.
 - Refactor: patches and rollbacks can no longer reach outside the workspace or into `.git/` and `.agtoosa/`.
 - Studio: fixed the script error that stopped the tabs from working, and escaped repository text in every view.

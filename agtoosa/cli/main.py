@@ -26,6 +26,7 @@ def cmd_version(args, workspace_root: Path) -> int:
     import platform
     import sqlite3
     from agtoosa.cli.graph_cmd import get_default_db_path
+    from agtoosa.workflow import other_copies
 
     is_frozen = getattr(sys, "frozen", False)
     mode = "Standalone Binary (PyInstaller)" if is_frozen else "Python Environment (Source/Package)"
@@ -67,6 +68,7 @@ def cmd_version(args, workspace_root: Path) -> int:
         "fts5_enabled": fts5_enabled,
         "workspace_root": str(workspace_root),
         "graph": graph_info,
+        "other_copies": other_copies.find_other_copies(),
     }
 
     if getattr(args, "json", False):
@@ -86,6 +88,9 @@ def cmd_version(args, workspace_root: Path) -> int:
         print(f"   • Knowledge Graph:   {db_path.name} ({kb_size:.1f} KB, {graph_info['node_count']} nodes, {graph_info['edge_count']} edges)")
     else:
         print(f"   • Knowledge Graph:   Not initialized (run 'agtoosa graph build' in '{workspace_root.name}')")
+
+    for line in other_copies.format_copy_warnings(diag_data["other_copies"]):
+        print(line)
 
     return 0
 
