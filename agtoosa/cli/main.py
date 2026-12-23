@@ -352,6 +352,7 @@ def main(argv=None) -> int:
     top_build_p.add_argument("--dispatch", action="store_true", help="Story loop: run the approved spec as bounded agent runs on agtoosa/story/DEV-n")
     top_build_p.add_argument("--agent", type=str, help="With --dispatch: adapter name from .agtoosa/dispatch.json")
     top_build_p.add_argument("--parallel", type=int, help="With --dispatch: how many runs at once")
+    top_build_p.add_argument("--recover", action="store_true", help="With --dispatch: only clean up after a dispatch that died")
 
     # agtoosa task add (DEV-228)
     task_p = subparsers.add_parser("task", help="Capture a bug or chore without writing a spec")
@@ -1273,8 +1274,11 @@ def main(argv=None) -> int:
             if args.dispatch:
                 from agtoosa.cli.build_cmd import cmd_dispatch
                 return cmd_dispatch(args, workspace_root)
+            if args.recover:
+                print("❌ --recover goes with --dispatch", file=sys.stderr)
+                return 1
             return cmd_build_story(args, workspace_root)
-        if args.dispatch:
+        if args.dispatch or args.recover:
             print("❌ --dispatch needs a story id like DEV-012", file=sys.stderr)
             return 1
         from agtoosa.cli.graph_cmd import cmd_graph_build

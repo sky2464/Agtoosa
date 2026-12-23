@@ -51,6 +51,21 @@ A unit that fails, exceeds a budget, breaks a rule or hits a usage limit stops a
 
 Each run is recorded in `.agtoosa/runs.jsonl` (an `agent_run` node linked to its task at the next `graph build`), with its diff and log in `.agtoosa/runs/`. `agtoosa live-status` lists runs in progress.
 
+## A dispatch that died
+
+```
+agtoosa build DEV-n --dispatch --recover
+```
+
+The lock (`.agtoosa/dispatch.lock/owner.json`) names its process, start identity, host and a heartbeat. The next dispatch reclaims it when that process is gone, and refuses, changing nothing, when the owner is alive, on another host or unreadable. Every dispatch then recovers first; `--recover` does only that and reports each item.
+
+- Recorded agent, test and gate process groups are stopped. If one cannot be confirmed stopped, nothing else happens.
+- Each unfinished run is closed as `interrupted`: its diff (secrets redacted, secret-named files left out) and a note go to `.agtoosa/runs/`, and a decision card is left. The unit runs again from the story branch; it does not resume.
+- A half-finished integration in the story worktree is saved as `<run-id>.integration.patch` and reset. A change the dead run did not record as its own is never discarded: dispatch stops and names the files.
+- If git config or hooks changed since the run died, recovery stops before running git there.
+
+A process that starts its own session leaves its process group and is not stopped. Liveness checks need macOS or Linux; on Windows a leftover lock is refused.
+
 ## Guards, and their limit
 
 A result is refused, without retry, if the run changed: framework or agent instruction files, specs, the plan, `.agtoosa/`, secret-named files, symbolic links, files outside its package, other branches or tags, your checkout, or git config and hooks. Agent processes get `GIT_ALLOW_PROTOCOL=none`; test processes also lose credential-named environment variables.

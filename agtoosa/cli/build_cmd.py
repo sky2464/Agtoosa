@@ -36,6 +36,8 @@ def cmd_dispatch(args: Any, workspace_root: Path) -> int:
     try:
         if args.done or args.expedite:
             raise dp.DispatchError("--dispatch cannot be combined with --done or --expedite")
+        if args.recover:
+            return _report_recovery(dp.recover(workspace_root), args.json)
         config = dp.load_config(workspace_root)
         dispatcher = dp.Dispatcher(workspace_root, args.story, dp.adapter_from(config, args.agent),
                                    dp.settings_from(config, args.test or "", args.parallel),
@@ -47,6 +49,8 @@ def cmd_dispatch(args: Any, workspace_root: Path) -> int:
     if args.json:
         print(json.dumps(result, indent=2))
     else:
+        for item in result["recovered"]:
+            print(f"↻ {item}")
         for run in result["runs"]:
             mark = "✅" if run["status"] == "passed" else "❌"
             print(f"{mark} {run['unit']}: {run['status']} after {run['attempts']} attempt(s), ~{run['tokens']} tokens"
@@ -59,6 +63,19 @@ def cmd_dispatch(args: Any, workspace_root: Path) -> int:
         if result["needs_human"]:
             print("A decision is waiting for you: agtoosa plan report --digest")
     return 1 if result["needs_human"] else 0
+
+
+def _report_recovery(report: Any, as_json: bool) -> int:
+    if as_json:
+        print(json.dumps(report, indent=2))
+    else:
+        for item in report["recovered"]:
+            print(f"↻ recovered: {item}")
+        for item in report["refused"]:
+            print(f"❌ refused: {item}")
+        if not report["recovered"] and not report["refused"]:
+            print("Nothing to recover.")
+    return 1 if report["refused"] else 0
 
 
 def _context_packets(workspace_root: Path):
