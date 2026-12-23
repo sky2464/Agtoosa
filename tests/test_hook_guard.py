@@ -101,7 +101,7 @@ class TestClaudeFolders(unittest.TestCase):
         decision = self.decide(path, **kwargs)
         self.assertEqual((decision.allow, decision.reason), (False, reason), str(path))
 
-    def test_memory_and_scratch_writes_are_allowed(self):
+    def test_memory_and_scratch_writes_are_allowed(self):  # DEV-298 AC-1, AC-2
         for path in (self.memory / "MEMORY.md", self.memory / "topics" / "a.md", self.scratch / "run.py"):
             self.assertTrue(self.decide(path).allow, path)
             self.assertTrue(self.decide(path, tool="Edit").allow, path)
@@ -117,7 +117,7 @@ class TestClaudeFolders(unittest.TestCase):
         self.assertTrue(self.decide(self.memory / "a.md").allow)
         self.assertFalse(self.decide(self.root / "other.py").allow)
 
-    def test_other_outside_paths_stay_denied(self):
+    def test_other_outside_paths_stay_denied(self):  # DEV-298 AC-3
         other = self.config / "projects" / slug(self.root.parent / "other")
         for path in (
             other / "memory" / "a.md", self.config / "settings.json", self.config / "CLAUDE.md",
@@ -146,7 +146,7 @@ class TestClaudeFolders(unittest.TestCase):
         self.memory.symlink_to(self.config)
         self.assert_denied(self.memory / "settings.json")
 
-    def test_sensitive_names_and_secrets_stay_blocked(self):
+    def test_sensitive_names_and_secrets_stay_blocked(self):  # DEV-298 AC-4
         secret = "AKIA" + "ABCDEFGHIJKLMNOP"
         for folder in (self.memory, self.scratch):
             self.assert_denied(folder / ".env", "sensitive_file")
@@ -163,6 +163,10 @@ class TestClaudeFolders(unittest.TestCase):
         (gitdir / "gitdir").write_text(f"{tree / '.git'}\n")
         self.assertTrue(self.decide(self.memory / "a.md", root=tree).allow)
         self.assertTrue(self.decide(self.memory / "a.md", root=self.root / "work").allow)
+
+    def test_docs_state_the_shell_limit(self):  # DEV-298 AC-5
+        docs = (Path(__file__).resolve().parents[1] / "docs" / "power-users.md").read_text(encoding="utf-8")
+        self.assertIn("Shell commands are not path-checked", docs)
 
     @unittest.skipUnless(hasattr(os, "getuid"), "POSIX layout")
     def test_scratch_folder_is_derived_when_not_reported(self):

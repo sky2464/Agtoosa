@@ -1,7 +1,7 @@
 # DEV-298: Guard allows Claude memory and scratch writes
 
 > **Cycle:** DEV-298  
-> **Status:** Planned  
+> **Status:** Done  
 > **Type:** story
 
 ---
