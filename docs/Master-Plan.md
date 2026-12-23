@@ -106,6 +106,9 @@ Order: Wave 5 first, then DEV-273, DEV-274, and DEV-275 last (needs frozen corpo
 | 41 | DEV-295 | Require a session token for Studio writes | — | [spec](specs/spec-DEV-295-studio-session-token.md) |
 | 42 | DEV-296 | Handoff notes and agent fallback | — | [spec](specs/spec-DEV-296-handoff-notes-and-agent-fallback.md) |
 | 43 | DEV-297 | Studio view of agent runs | — | [spec](specs/spec-DEV-297-studio-runs-view.md) |
+| 44 | DEV-298 | Guard allows Claude memory and scratch writes | — | [spec](specs/spec-DEV-298-guard-allows-claude-memory-and-scratch-writes.md) |
+| 45 | DEV-299 | Onboarding says what it changed and what is left | — | [spec](specs/spec-DEV-299-onboarding-says-what-it-changed-and-what-is-left.md) |
+| 46 | DEV-300 | Warn about old Agtoosa copies and fix the Homebrew formula | — | [spec](specs/spec-DEV-300-warn-about-old-agtoosa-copies-and-fix-the-homebrew-formula.md) |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
