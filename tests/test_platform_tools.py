@@ -218,6 +218,19 @@ def test_queue_flag_follows_each_table_header(tmp_path):
     assert [i["item"].split(":")[0] for i in _consistency(tmp_path).items] == ["DEV-001", "DEV-002"]
 
 
+@pytest.mark.parametrize("column", ["State", "Shipped", "Delivered", "Done"])
+def test_table_with_another_status_column_is_not_a_queue(tmp_path, column):
+    table = f"| Story | Title | {column} | Spec |\n|---|---|---|---|\n| DEV-001 | t | Done | - |\n"
+    _tables(tmp_path, table, {"DEV-001": "Done"})
+    assert _consistency(tmp_path).value == 1.0
+
+
+def test_queued_fix_text_checks_readiness_first(tmp_path):
+    _tables(tmp_path, QUEUE + "| 1 | DEV-001 | t | - |\n", {"DEV-001": "Done"})
+    fix = _consistency(tmp_path).items[0]["fix"]
+    assert fix == "check `agtoosa ship DEV-001 --readiness`, then release it or move the row out of the queue"
+
+
 def test_score_is_not_100_while_any_check_fails(tmp_path):
     ids = [f"DEV-{n:03d}" for n in range(1, 61)]
     rows = "".join(f"| {n} | {sid} | t | — |\n" for n, sid in enumerate(ids, 1))

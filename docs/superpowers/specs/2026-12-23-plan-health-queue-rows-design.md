@@ -37,5 +37,11 @@ a table with a Status column is not treated as a queue; one failure among many r
 never rounds to 100.
 
 ## Expected result on this repository
-A dry run of the rule gave 120 statuses checked and 3 mismatches (DEV-272, DEV-275,
-DEV-276), so the score becomes 99.
+The count depends on the plan being read. The dry run on the DEV-288 branch, whose plan
+moves delivered stories to a Delivered table, found 3 mismatches (99). The plan on
+`origin/main` still queues DEV-278 to DEV-286, so this branch reports 12 (98).
+
+## Review changes
+- A table with a `State`, `Shipped`, `Delivered` or `Done` column is not a queue.
+- The suggested fix starts with `agtoosa ship DEV-n --readiness`, because a release can
+  be refused (approval, evidence, existing changelog entry).

@@ -42,6 +42,7 @@ def _git(root: Path, *args: str) -> Optional[str]:
 
 ID_CELL = re.compile(r"^(?:DEV-\d+(?:\s*(?:,|–|-|to)\s*(?:DEV-)?\d+)*)$")
 DONE_WORDS = ("shipped", "delivered", "done", "implemented", "verified", "complete")
+STATUS_HEADERS = {"status", "state", "shipped", "delivered", "done"}
 
 
 def expand_ids(cell: str) -> List[str]:
@@ -75,8 +76,8 @@ def parse_plan(root: Path) -> Dict[str, Any]:
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if header is None:
             header = [c.replace("*", "").strip().lower() for c in cells]
-        # A story table without a Status column lists work still to be done.
-        queued = "story" in header and "spec" in header and "status" not in header
+        # A story table without a status column lists work still to be done.
+        queued = "story" in header and "spec" in header and not STATUS_HEADERS & set(header)
         ids = [i for c in cells[:3] for i in expand_ids(c)]
         if not ids:
             continue
@@ -150,7 +151,7 @@ def factor_consistency(root: Path, plan: Dict[str, Any]) -> Factor:
             spec_status = _spec_status(specs[r["id"]])
             if spec_status.startswith(DONE_WORDS):
                 bad.append({"item": f"{r['id']}: still queued, spec says '{spec_status}'",
-                            "fix": f"release it with `agtoosa ship {r['id']} --release` or move the row out of the queue"})
+                            "fix": f"check `agtoosa ship {r['id']} --readiness`, then release it or move the row out of the queue"})
         elif r["id"] in specs and r["status"]:
             checked += 1
             spec_done = _spec_status(specs[r["id"]]).startswith(DONE_WORDS)
