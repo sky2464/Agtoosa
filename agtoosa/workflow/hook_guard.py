@@ -6,8 +6,10 @@ stable reason code only, so logs stay secret-safe.
 """
 
 import json
+import os
 import re
-from dataclasses import dataclass
+import sys
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -57,6 +59,83 @@ def _has_secret(text: str) -> bool:
     return any(pattern.search(text) for pattern, _ in SECRET_PATTERNS)
 
 
+# --- Claude's own folders outside the workspace (DEV-298) -------------------------------------
+
+def _project_slug(folder: Path) -> str:
+    """Claude Code's folder name for a project: every non-alphanumeric character becomes a hyphen."""
+    return re.sub(r"[^A-Za-z0-9]", "-", str(folder))
+
+
+def _memory_project(workspace_root: Path) -> Path:
+    """The folder auto memory is keyed by: the main git checkout, else the workspace itself."""
+    start = workspace_root.resolve()
+    for folder in (start, *start.parents):
+        marker = folder / ".git"
+        if marker.is_dir():
+            return folder
+        if marker.is_file():
+            # A linked worktree shares the main checkout's memory. Trust the pointer only when the
+            # main repository points back at it, so an edited .git file cannot name another project.
+            try:
+                gitdir = (folder / marker.read_text(encoding="utf-8").strip().removeprefix("gitdir:").strip()).resolve()
+                back = Path((gitdir / "gitdir").read_text(encoding="utf-8").strip()).resolve()
+            except (OSError, UnicodeDecodeError):
+                return folder
+            common = gitdir.parent.parent
+            if back == marker and gitdir.parent.name == "worktrees" and common.name == ".git":
+                return common.parent
+            return folder
+    return start
+
+
+def _scratch_folders(event: Dict[str, Any], workspace_root: Path) -> List[Path]:
+    """This project's session scratch folder(s), with only the temp directory itself resolved."""
+    project_dir = os.environ.get("CLAUDE_PROJECT_DIR")
+    slugs = {_project_slug(workspace_root.resolve())}
+    if project_dir:
+        slugs.add(_project_slug(Path(project_dir).resolve()))
+
+    reported = event.get("scratchpad_dir")
+    if isinstance(reported, str) and reported:
+        folder = Path(reported)
+        parts = folder.parts
+        if (folder.is_absolute() and ".." not in parts and len(parts) > 4 and parts[-1] == "scratchpad"
+                and parts[-3] in slugs and re.fullmatch(r"claude(-\d+)?", parts[-4])):
+            return [folder.parents[3].resolve() / Path(*parts[-4:])]
+        return []
+
+    # Claude Code before 2.1.257 does not report the folder, so derive it.
+    session = event.get("session_id")
+    if not isinstance(session, str) or not re.fullmatch(r"[A-Za-z0-9-]+", session) or not hasattr(os, "getuid"):
+        return []
+    temp = os.environ.get("CLAUDE_CODE_TMPDIR") or (sys.platform != "darwin" and os.environ.get("TMPDIR")) or "/tmp"
+    base = Path(temp).resolve() / f"claude-{os.getuid()}"
+    return [base / slug / session / "scratchpad" for slug in slugs]
+
+
+def _claude_folder(event: Dict[str, Any], tool_input: Dict[str, Any], workspace_root: Path) -> Optional[Path]:
+    """The Claude memory or scratch folder an outside-workspace write lands in, or None."""
+    raw = tool_input.get("file_path") or tool_input.get("notebook_path")
+    if not raw:
+        return None
+    path = Path(str(raw))
+    if not path.is_absolute():
+        path = workspace_root / path
+    try:
+        if is_safe_path(path, workspace_root):
+            return None
+        config = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude").resolve()
+        memory = config / "projects" / _project_slug(_memory_project(workspace_root)) / "memory"
+        # Both readings of ".." must stay inside: as the OS follows it, and as a lexical clean-up would.
+        targets = (path.resolve(), Path(os.path.normpath(path)).resolve())
+        for folder in (memory, *_scratch_folders(event, workspace_root)):
+            if all(t != folder and t.is_relative_to(folder) for t in targets):
+                return folder
+    except (OSError, RuntimeError, ValueError):
+        return None
+    return None
+
+
 def evaluate(event: Dict[str, Any], workspace_root: Path) -> Decision:
     """Decide whether a tool call may run. Unknown tools and malformed events are allowed."""
     tool = event.get("tool_name") or ""
@@ -70,18 +149,25 @@ def evaluate(event: Dict[str, Any], workspace_root: Path) -> Decision:
         # A broken contract must not silently turn enforcement off for the risky tools.
         return _deny("policy_invalid") if tool == "Bash" or tool in WRITE_TOOLS else ALLOW
 
+    claude_folder = None
     if tool == "Bash":
         base = _check_bash(str(tool_input.get("command", "")))
     elif tool in WRITE_TOOLS:
-        base = _check_write(tool_input, workspace_root, block_secrets=pol.block_secrets if pol else True)
+        claude_folder = _claude_folder(event, tool_input, workspace_root)
+        base = _check_write(tool_input, workspace_root, block_secrets=pol.block_secrets if pol else True,
+                            claude_folder=claude_folder)
     else:
         base = ALLOW
     if not base.allow or pol is None:
         return base
-    return _check_policy(pol, tool, tool_input, workspace_root)
+    return _check_policy(pol, tool, tool_input, workspace_root, claude_folder)
 
 
-def _check_policy(pol: "policy_mod.Policy", tool: str, tool_input: Dict[str, Any], root: Path) -> Decision:
+def _check_policy(pol: "policy_mod.Policy", tool: str, tool_input: Dict[str, Any], root: Path,
+                  claude_folder: Optional[Path] = None) -> Decision:
+    if claude_folder is not None:
+        # paths.allow lists places in the repository, so only paths.deny applies out here.
+        pol = replace(pol, path_allow=[])
     checks = [("tool", tool)]
     if tool == "Bash":
         checks.append(("command", str(tool_input.get("command", ""))))
@@ -90,6 +176,8 @@ def _check_policy(pol: "policy_mod.Policy", tool: str, tool_input: Dict[str, Any
         if raw:
             path = Path(str(raw))
             checks.append(("path", str(path if path.is_absolute() else root / path)))
+            if claude_folder is not None:
+                root = claude_folder
     elif isinstance(tool_input.get("url"), str):
         checks.append(("network", tool_input["url"]))
     for kind, value in checks:
@@ -112,28 +200,33 @@ def _check_bash(command: str) -> Decision:
     return ALLOW
 
 
-def _check_write(tool_input: Dict[str, Any], workspace_root: Path, block_secrets: bool = True) -> Decision:
+def _check_write(tool_input: Dict[str, Any], workspace_root: Path, block_secrets: bool = True,
+                 claude_folder: Optional[Path] = None) -> Decision:
     raw_path = tool_input.get("file_path") or tool_input.get("notebook_path") or ""
     if raw_path:
         path = Path(str(raw_path))
         if not path.is_absolute():
             path = workspace_root / path
-        if not is_safe_path(path, workspace_root):
-            return _deny("path_outside_workspace")
-        if is_sensitive_filename(path):
-            return _deny("sensitive_file")
-        try:
-            rel = path.resolve(strict=False).relative_to(workspace_root.resolve())
-            if rel.parts and rel.parts[0] == ".git":
-                return _deny("git_internals")
-            if any(rel.parts[: len(p)] == p for p in PROTECTED_PARTS):
-                return _deny("protected_state")
-            if rel.parts[:2] == (".agtoosa", "agents") and rel.name in ("soul.md", "persona.md"):
-                return _deny("protected_state")
-            if maintenance.blocks(workspace_root, rel.as_posix()):
-                return _deny("framework_file_protected")
-        except ValueError:
-            return _deny("path_outside_workspace")
+        if claude_folder is not None:
+            if is_sensitive_filename(path) or is_sensitive_filename(path.resolve()):
+                return _deny("sensitive_file")
+        else:
+            if not is_safe_path(path, workspace_root):
+                return _deny("path_outside_workspace")
+            if is_sensitive_filename(path):
+                return _deny("sensitive_file")
+            try:
+                rel = path.resolve(strict=False).relative_to(workspace_root.resolve())
+                if rel.parts and rel.parts[0] == ".git":
+                    return _deny("git_internals")
+                if any(rel.parts[: len(p)] == p for p in PROTECTED_PARTS):
+                    return _deny("protected_state")
+                if rel.parts[:2] == (".agtoosa", "agents") and rel.name in ("soul.md", "persona.md"):
+                    return _deny("protected_state")
+                if maintenance.blocks(workspace_root, rel.as_posix()):
+                    return _deny("framework_file_protected")
+            except ValueError:
+                return _deny("path_outside_workspace")
 
     chunks: List[str] = []
     for key in ("content", "new_string", "new_source"):

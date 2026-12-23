@@ -27,6 +27,19 @@ agtoosa onboard
 
 **Placeholders.** Onboarding writes `[TODO: ...]` where it does not know an answer, in `docs/context/` and `docs/Master-Plan.md`. The report lists those files, and `agtoosa status readiness` stays "Not ready" until the context files are filled in.
 
+## What the hook guard lets an agent write
+
+The Claude Code hook that `agtoosa onboard` installs denies `Write` and `Edit` outside the repository (`path_outside_workspace`). Two folders Claude Code uses for itself are the exception:
+
+| Folder | Path |
+|---|---|
+| Memory notes for this repository | `~/.claude/projects/<project>/memory/` (`CLAUDE_CONFIG_DIR` replaces `~/.claude`) |
+| Session scratch files | `<temp>/claude-<uid>/<project>/<session>/scratchpad/` |
+
+`<project>` is the path with every non-alphanumeric character replaced by `-`. Git worktrees share the main checkout's memory folder. Sensitive file names, secret content and `paths.deny` rules still apply there. Symlinks and `..` cannot lead out of either folder, and other projects' memory and `~/.claude` settings stay denied. A memory folder moved with `autoMemoryDirectory` or `CLAUDE_CODE_PROJECT_DIR_NAME`, or a project name Claude Code shortens because the path is very long, is not recognised and stays denied.
+
+**Shell commands are not path-checked.** The guard reads the path of file tools only, so a shell redirect such as `echo note > ~/elsewhere` still writes outside the repository. It is a guard rail, not a sandbox.
+
 ## Scan a repository you do not own
 
 ```bash
