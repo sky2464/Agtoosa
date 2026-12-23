@@ -48,6 +48,7 @@ class TestStudioServer(unittest.TestCase):
         req = urllib.request.Request(url, data=req_data, method=method)
         if req_data is not None:
             req.add_header("Content-Type", "application/json")
+        req.add_header("X-Agtoosa-Token", self.server.session_token)
         with urllib.request.urlopen(req) as resp:
             content = resp.read()
             return resp.status, json.loads(content.decode("utf-8")) if "application/json" in resp.headers.get("Content-Type", "") else content.decode("utf-8")

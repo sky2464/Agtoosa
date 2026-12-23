@@ -210,9 +210,11 @@ def cmd_graph_view(args: Any, workspace_root: Path) -> int:
 
         actual_port = server.server_address[1]
         display_host = "127.0.0.1" if host in ("0.0.0.0", "") else host
-        url = f"http://{display_host}:{actual_port}/"
+        # The token rides in the fragment, which the browser never sends to the server.
+        url = f"http://{display_host}:{actual_port}/#token={server.session_token}"
         print(f"🚀 Agtoosa Studio Command Center live at: {url}", flush=True)
         print(f"   Two-way interactive refactoring API enabled.", flush=True)
+        print(f"   Keep this link private: it is what lets the page make changes.", flush=True)
         print(f"   Press Ctrl+C to stop.", flush=True)
         if open_browser:
             import webbrowser

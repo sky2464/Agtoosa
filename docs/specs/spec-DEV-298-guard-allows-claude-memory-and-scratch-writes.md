@@ -1,7 +1,7 @@
 # DEV-298: Guard allows Claude memory and scratch writes
 
 > **Cycle:** DEV-298  
-> **Status:** Planned  
+> **Status:** Done  
 > **Type:** story
 
 ---
@@ -29,9 +29,9 @@ Found while dogfooding the install on 2026-12-23.
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Add the two allowed roots in _check_write in agtoosa/workflow/hook_guard.py, resolved and limited to this workspace
-- [ ] **Task 1.2**: Add allow and deny tests to tests/test_hook_guard.py
-- [ ] **Task 1.3**: Document the allowed folders and the shell limit in docs/power-users.md
+- [x] **Task 1.1**: Add the two allowed roots in _check_write in agtoosa/workflow/hook_guard.py, resolved and limited to this workspace
+- [x] **Task 1.2**: Add allow and deny tests to tests/test_hook_guard.py
+- [x] **Task 1.3**: Document the allowed folders and the shell limit in docs/power-users.md
 
 ## 4. Dependencies
 
