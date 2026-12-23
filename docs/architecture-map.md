@@ -216,6 +216,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/next_router.py` — One-phase lifecycle router behind ``agtoosa next`` (DEV-225).
 - `agtoosa/workflow/official_packs.py` — The five official packs. Plain markdown skills; no code is installed.
 - `agtoosa/workflow/onboard.py` — One-command onboarding for a new or existing repository (0.0.3).
+- `agtoosa/workflow/other_copies.py` — Name the other AgToosa copies on a machine, without changing any of them (DEV-300).
 - `agtoosa/workflow/output_binding.py` — Snapshot-bound outputs and targeted refresh (DEV-273 AC-3).
 - `agtoosa/workflow/overrides.py` — Proposes, you approve: logged overrides of security and architecture concerns (DEV-223).
 - `agtoosa/workflow/plan_advice.py` — Plan copilot: deterministic risk, optimization and insight suggestions with accept or ignore (DEV-205). No model, never edits the plan.

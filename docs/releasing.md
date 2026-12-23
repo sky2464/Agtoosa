@@ -84,6 +84,8 @@ GitHub Release assets need no extra secrets beyond the workflow's built-in token
    the GitHub Release.
 4. Verify the GitHub Release assets/checksums, `Formula/agtoosa.rb`, the VSIX, and (when enabled) the
    PyPI files and the VS Code Marketplace and Open VSX listings for `vX.Y.Z`.
+5. Copy the attached `agtoosa.rb` over `Formula/agtoosa.rb` in this repository. Updating the public
+   tap with it needs the owner's approval (issue 27).
 
 ## Not covered
 

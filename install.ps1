@@ -122,6 +122,17 @@ Write-Host "══════════════════════�
 Write-Host "✅ AgToosa installed successfully via $InstalledVia!" -ForegroundColor Green
 Write-Host "═══════════════════════════════════════════════════════════════════════════" -ForegroundColor Green
 Write-Host ""
+
+# 4. Show the installed version. It also names older or broken copies and how to remove them.
+foreach ($name in @("agtoosa.exe", "agtoosa.cmd")) {
+    $installed = Join-Path $InstallDir $name
+    if (Test-Path $installed) {
+        try { & $installed version } catch {}
+        Write-Host ""
+        break
+    }
+}
+
 if ($Onboard) {
     Write-Host "🚀 Onboarding current directory: $(Get-Location)" -ForegroundColor Cyan
     $AgtoosaCmd = $null
