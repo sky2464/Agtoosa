@@ -164,7 +164,7 @@ def test_simple_flow_skills_exist_and_install(tmp_path):
     assert (tmp_path / ".agents/skills/ag-handoff/SKILL.md").exists()
     ship = next(w for w in ws.WORKFLOWS if w.name == "ag-ship")
     assert "never run it yourself" in ship.body.lower()
-    for name in ("ag-ship", "agi-ship"):
+    for name in ("ag-ship", "agi-ship"):  # DEV-293 AC-1
         body = next(w for w in ws.WORKFLOWS if w.name == name).body
         assert "go-ahead:" not in body and "without asking for approval" in body
         assert "when green" in body or "when CI is green" in body
