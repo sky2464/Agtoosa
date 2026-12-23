@@ -197,12 +197,14 @@ def cmd_graph_view(args: Any, workspace_root: Path) -> int:
 
     if getattr(args, "serve", False):
         from agtoosa.graph.server import run_studio_server
+        from agtoosa.workflow.run_view import RunView
         port = getattr(args, "port", 8080) or 8080
         host = getattr(args, "host", "127.0.0.1") or "127.0.0.1"
         strict_port = getattr(args, "strict_port", False)
 
         try:
-            server = run_studio_server(store, workspace_root, port=port, host=host, auto_port=not strict_port)
+            server = run_studio_server(store, workspace_root, port=port, host=host, auto_port=not strict_port,
+                                       runs=RunView(workspace_root))
         except OSError as exc:
             print(f"❌ Error starting Agtoosa Studio: port {port} is unavailable ({exc}).")
             print(f"   Specify a different port using: agtoosa graph view --serve --port <port>")

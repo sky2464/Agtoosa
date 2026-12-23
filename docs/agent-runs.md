@@ -55,6 +55,12 @@ A unit that fails, exceeds a budget, breaks a rule or hits a usage limit stops a
 
 Each run is recorded in `.agtoosa/runs.jsonl` (an `agent_run` node linked to its task at the next `graph build`), with its diff and log in `.agtoosa/runs/`. `agtoosa live-status` lists runs in progress.
 
+## Studio runs view (DEV-297)
+
+`agtoosa graph view --serve` has an **Agent Runs** tab. It lists each story's units with state, agent, attempts, time, tokens and fallback switches, and refreshes every few seconds. Opening a run shows its test and gate results, changed files, diff, log and handoff note; diffs and logs over 200,000 bytes are cut. Waiting decision cards and spec approval state come with the command to run in a terminal. The tab cannot approve, merge or dispatch.
+
+It needs the link Studio printed when it started, and a read-only scan Studio does not have it. Tokens for a unit in progress are counted after each attempt, and its diff and log appear when the run ends.
+
 ## Handoff notes
 
 Every run that does not pass writes `.agtoosa/runs/<run-id>.handoff.md`: the unit, why it stopped, the next action, the acceptance criteria, what is unproven, changed files, check output, and where the diff and log are. It is built from what the dispatcher recorded, secrets are redacted, and it is limited to 8000 characters. The next dispatch of that unit puts the latest note in the prompt, fenced as untrusted data. A unit starts again from the story branch, so the earlier changes are only in the saved diff.
