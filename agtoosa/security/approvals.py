@@ -35,6 +35,7 @@ PHASES = ("spec", "ship")
 HUMAN = "human"
 AGENT = "agent"
 HOOK = "hook"
+MADE_BY = ("terminal", "studio", "agent")
 
 # Presence of any of these marks the process as running inside an agent host.
 AGENT_ENV_MARKERS = (
@@ -116,6 +117,8 @@ def content_digest(path: Path) -> str:
 
 def _signing_payload(rec: Dict[str, Any]) -> bytes:
     fields = {k: rec[k] for k in ("schema", "story", "phase", "content_sha256", "approver", "approved_at")}
+    if "made_by" in rec:  # schema 1 records written before made_by existed verify with the old payload
+        fields["made_by"] = rec["made_by"]
     return json.dumps(fields, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
@@ -127,13 +130,19 @@ def record_path(root: Path, story: str, phase: str) -> Path:
     return root / APPROVALS_DIR / f"{story}.{phase}.json"
 
 
-def create(root: Path, story: str, phase: str, content_file: Path, approver: str) -> Dict[str, Any]:
-    """Write a signed, content-bound approval record."""
+def create(root: Path, story: str, phase: str, content_file: Path, approver: str,
+           made_by: Optional[str] = None) -> Dict[str, Any]:
+    """Write a signed, content-bound approval record that also records how it was made."""
     if phase not in PHASES:
         raise ApprovalError(f"unknown phase '{phase}' (expected one of {', '.join(PHASES)})")
     approver = " ".join(str(approver or "").split())
     if not approver:
         raise ApprovalError("an approver name is required")
+    if made_by is None:
+        made_by = "terminal" if caller_identity() == HUMAN else "agent"
+    made_by = str(made_by).strip().lower()
+    if made_by not in MADE_BY:
+        raise ApprovalError(f"made_by must be one of: {', '.join(MADE_BY)}")
     rec: Dict[str, Any] = {
         "schema": SCHEMA,
         "story": story,
@@ -141,6 +150,7 @@ def create(root: Path, story: str, phase: str, content_file: Path, approver: str
         "content_sha256": content_digest(content_file),
         "approver": approver,
         "approved_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "made_by": made_by,
     }
     rec["signature"] = _sign(rec)
     path = record_path(root, story, phase)
@@ -157,7 +167,8 @@ class Verification:
 
     def to_dict(self) -> Dict[str, Any]:
         return {"valid": self.valid, "reason": self.reason,
-                "approver": (self.record or {}).get("approver"), "approved_at": (self.record or {}).get("approved_at")}
+                "approver": (self.record or {}).get("approver"), "approved_at": (self.record or {}).get("approved_at"),
+                "made_by": (self.record or {}).get("made_by")}
 
 
 def verify(root: Path, story: str, phase: str, content_file: Path) -> Verification:

@@ -27,6 +27,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from agtoosa.core.security import is_sensitive_filename, redact_secrets
 from agtoosa.core.untrusted import CREDENTIAL_ENV
 from agtoosa.security import approvals
+from agtoosa.security import policy as pol
 from agtoosa.security.maintenance import FRAMEWORK_GLOBS
 from agtoosa.workflow import agent_adapters as aa
 from agtoosa.workflow import build_loop as bl
@@ -288,6 +289,13 @@ class Dispatcher:
         if not check.valid:
             raise DispatchError(f"{self.story} has no valid signed approval ({check.reason}); a person must run "
                                 f"'agtoosa spec approve {self.story}'")
+        try:
+            policy = pol.load(self.root)
+        except pol.PolicyError as exc:
+            raise DispatchError(f"policy.yml is invalid: {exc}") from exc
+        if policy is not None and policy.refuse_agent and (check.record or {}).get("made_by") == "agent":
+            raise DispatchError(f"{self.story} approval was made by an agent and the policy refuses agent-made "
+                                "approvals (approvals.refuse_agent)")
         rel = path.relative_to(self.root).as_posix()
         if _git(self.root, "ls-files", "--error-unmatch", rel).returncode or _git(self.root, "status", "--porcelain", "--", rel).stdout.strip():
             raise DispatchError(f"commit {rel} first: runs start from committed files")

@@ -317,6 +317,15 @@ class PreflightTests(DispatchCase):
         with self.assertRaisesRegex(dp.DispatchError, "no valid signed approval"):
             self.dispatch(write_unit)
 
+    def test_policy_refuses_an_agent_made_approval(self):
+        approvals.create(self.root, "DEV-900", "spec", self.root / SPEC, "bot", made_by="agent")
+        policy = self.root / ".agtoosa" / "policy.yml"
+        policy.parent.mkdir(exist_ok=True)
+        policy.write_text("version: 1\napprovals:\n  refuse_agent: true\n", encoding="utf-8")
+        with self.assertRaisesRegex(dp.DispatchError, "made by an agent"):
+            self.dispatch(write_unit)
+        self.assertEqual(self.adapter.requests, [])
+
     def test_a_tracked_config_is_not_trusted(self):
         path = self.root / dp.CONFIG
         path.parent.mkdir(exist_ok=True)
