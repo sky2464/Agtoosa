@@ -2828,20 +2828,23 @@
       "title": "One bounded context optimizer with a certificate per pack"
     },
     "DEV-287": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-286"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-286"
         ],
-        "status": "ready",
+        "status": "done",
         "title": "Graph that keeps itself current"
       },
       "title": "Graph that keeps itself current"

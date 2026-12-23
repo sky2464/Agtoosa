@@ -1,7 +1,7 @@
 # DEV-287: Graph that keeps itself current
 
 > **Cycle:** DEV-287  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Type:** story  
 > **Epic:** [EPIC-005](epic-005-one-connected-product.md)
 

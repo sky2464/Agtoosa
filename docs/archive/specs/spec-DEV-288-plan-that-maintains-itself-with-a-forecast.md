@@ -1,7 +1,7 @@
 # DEV-288: Plan that maintains itself, with a forecast
 
 > **Cycle:** DEV-288  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Type:** story  
 > **Epic:** [EPIC-005](epic-005-one-connected-product.md)
 
