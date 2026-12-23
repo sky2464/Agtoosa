@@ -386,6 +386,7 @@ class Dispatcher:
         self.story_branch = f"agtoosa/story/{story}"
         self.story_tree = self.root / wp.LANES / f"{story.lower()}-story"
         self.states: Dict[str, str] = {}
+        self.serial_reasons: List[str] = []
         self.stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M%S%f")
 
     # -- set up ----------------------------------------------------------------------------------
@@ -684,8 +685,10 @@ class Dispatcher:
         satisfied = {u["id"] for u in units} - {u["id"] for u in pending}
         records: List[Dict[str, Any]] = []
         halted = False
+        graph = wp.graph_snapshot(self.root)
         while pending and not halted:
-            ready = [u for u in pending if set(u["depends"]) <= satisfied][: self.settings.parallel]
+            ready_all = [u for u in pending if set(u["depends"]) <= satisfied]
+            ready = self._ready_batch(ready_all, graph)
             if not ready:
                 break
             lanes = [self._lane(u) for u in ready]  # git bookkeeping stays on one thread
@@ -721,4 +724,32 @@ class Dispatcher:
         blocked = [u["id"] for u in pending]
         open_tasks = [t["id"] for t in spec["tasks"] if not t["done"]]
         return {"story": self.story, "branch": self.story_branch, "runs": records, "not_dispatched": blocked,
-                "open_tasks": open_tasks, "needs_human": bool(stopped or blocked)}
+                "open_tasks": open_tasks, "needs_human": bool(stopped or blocked),
+                "serial_reasons": list(self.serial_reasons)}
+
+    def _ready_batch(self, ready: List[Dict[str, Any]], graph: Optional[tuple]) -> List[Dict[str, Any]]:
+        limit = max(1, self.settings.parallel)
+        if not ready or limit == 1 or len(ready) == 1:
+            return ready[:limit]
+        if graph is None:
+            return ready[:limit]
+        nodes, edges = graph
+        scopes = {u["id"]: wp.package_scope(u, nodes, edges) for u in ready}
+        batch: List[Dict[str, Any]] = []
+        for unit in ready:
+            if len(batch) >= limit:
+                break
+            if not batch:
+                batch.append(unit)
+                continue
+            reason = ""
+            for chosen in batch:
+                reason = wp.conflict_reason(chosen["id"], unit["id"], scopes)
+                if reason:
+                    break
+            if reason:
+                if reason not in self.serial_reasons:
+                    self.serial_reasons.append(reason)
+                continue
+            batch.append(unit)
+        return batch

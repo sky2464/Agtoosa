@@ -36,7 +36,7 @@ Next step, context pack, affected tests, role routing, budget and dispatch are s
 - [x] **Task 1.2**: Fit the work order to the slice budget with an exclusion list (AC-2).
 - [x] **Task 1.3**: Record how an approval was made, with the policy setting and a compatibility test for old records (AC-8).
 - [x] **Task 1.4**: Add `next auto` over the dispatcher, readiness check and draft PR text, with approval-boundary tests (AC-3).
-- [ ] **Task 1.5**: Add the graph overlap check for parallel packages (AC-5).
+- [x] **Task 1.5**: Add the graph overlap check for parallel packages (AC-5).
 - [ ] **Task 1.6**: Add dispatch presets to `onboard` and `doctor` (AC-4).
 - [ ] **Task 1.7**: Record measurements on task completion, including unknown values, and feed the re-ranker (AC-6).
 - [ ] **Task 1.8**: Show measurements in status and add the budget proposal with accept and ignore (AC-7).
@@ -83,3 +83,4 @@ Next step, context pack, affected tests, role routing, budget and dispatch are s
 - 2026-12-23 Task 1.2: `.venv/bin/python -m pytest tests/test_work_order.py tests/test_next_router.py -q` passed (exit 0)
 - 2026-12-23 Task 1.3: `.venv/bin/python -m pytest tests/test_approvals.py tests/test_policy.py tests/test_orchestration.py tests/test_spec_authoring.py -q` passed (exit 0)
 - 2026-12-23 Task 1.4: `.venv/bin/python -m pytest tests/test_work_order.py tests/test_orchestration.py tests/test_next_router.py -q` passed (exit 0)
+- 2026-12-23 Task 1.5: `.venv/bin/python -m pytest tests/test_orchestration.py tests/test_delivery.py tests/test_work_order.py -q` passed (exit 0)

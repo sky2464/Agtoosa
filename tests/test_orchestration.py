@@ -6,6 +6,8 @@ import json
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -13,11 +15,13 @@ from unittest import mock
 from agtoosa.cli.main import main
 from agtoosa.graph.project_graph import ingest_project_records
 from agtoosa.graph.store import GraphStore
+from agtoosa.parser import ParserEngine
 from agtoosa.security import approvals
 from agtoosa.workflow import agent_adapters as aa
 from agtoosa.workflow import dispatch as dp
 from agtoosa.workflow import live_status as ls
 from agtoosa.workflow import spec_model as sm
+from agtoosa.workflow import work_packages as wp
 from agtoosa.workflow.agent_adapters import AgentResult, CommandAdapter, FakeAdapter
 from agtoosa.workflow.dispatch import Dispatcher, Settings
 
@@ -309,6 +313,59 @@ class ParallelPackageTests(DispatchCase):
         result = self.dispatch(script, max_attempts=1)
         self.assertEqual({r["unit"]: r["status"] for r in result["runs"]}, {"WP-1": "failed", "WP-2": "passed"})
         self.assertEqual(result["open_tasks"], ["1.1"])
+
+
+class GraphOverlapTests(DispatchCase):
+    body = TASKS + ("\n## Work packages\n\n- **WP-1**: one | files: pkg/one.py | tasks: 1.1\n"
+                    "- **WP-2**: two | files: pkg/two.py | tasks: 1.2\n")
+
+    def index_files(self, files):
+        (self.root / "pkg").mkdir(exist_ok=True)
+        (self.root / "pkg" / "__init__.py").write_text("", encoding="utf-8")
+        for name, text in files.items():
+            (self.root / name).write_text(text, encoding="utf-8")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "-m", "files")
+        store = GraphStore(self.root / ".agtoosa" / "graph.db")
+        ParserEngine().index_workspace(self.root, store, clean=True)
+
+    def parallel_peak(self, names):
+        state = {"active": 0, "peak": 0}
+        lock = threading.Lock()
+
+        def script(request):
+            with lock:
+                state["active"] += 1
+                state["peak"] = max(state["peak"], state["active"])
+            time.sleep(0.05)
+            path = request.worktree / names[request.unit]
+            path.write_text(path.read_text(encoding="utf-8") + f"\n# {request.unit}\n", encoding="utf-8")
+            with lock:
+                state["active"] -= 1
+
+        result = self.dispatch(script, parallel=2)
+        self.assertEqual(result["open_tasks"], [], result)
+        return state["peak"], result
+
+    def test_direct_dependents_in_the_graph_make_packages_run_one_at_a_time(self):
+        self.index_files({"pkg/one.py": "def value():\n    return 1\n",
+                          "pkg/two.py": "from pkg.one import value\n\n\ndef result():\n    return value() + 1\n"})
+        peak, result = self.parallel_peak({"WP-1": "pkg/one.py", "WP-2": "pkg/two.py"})
+        self.assertEqual(peak, 1)
+        self.assertTrue(any("overlap in the graph" in reason for reason in result["serial_reasons"]))
+
+    def test_an_unresolved_link_in_either_package_makes_packages_run_one_at_a_time(self):
+        self.index_files({"pkg/one.py": "import missing_lib\n\nvalue = 1\n", "pkg/two.py": "value = 2\n"})
+        peak, result = self.parallel_peak({"WP-1": "pkg/one.py", "WP-2": "pkg/two.py"})
+        self.assertEqual(peak, 1)
+        self.assertTrue(any("unresolved link" in reason for reason in result["serial_reasons"]))
+
+    def test_lane_plan_reports_the_overlap_reason(self):
+        self.index_files({"pkg/one.py": "def value():\n    return 1\n",
+                          "pkg/two.py": "from pkg.one import value\n\n\ndef result():\n    return value() + 1\n"})
+        planned = wp.plan(self.root, "DEV-900", sm.read(self.root, "DEV-900")["packages"])
+        self.assertEqual(planned["mode"], "sequential")
+        self.assertIn("overlap in the graph", planned["reason"])
 
 
 class PreflightTests(DispatchCase):

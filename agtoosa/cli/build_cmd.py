@@ -55,6 +55,8 @@ def cmd_dispatch(args: Any, workspace_root: Path) -> int:
             mark = "✅" if run["status"] == "passed" else "❌"
             print(f"{mark} {run['unit']}: {run['status']} after {run['attempts']} attempt(s), ~{run['tokens']} tokens"
                   + ("" if run["status"] == "passed" else f"\n   {run['summary'].splitlines()[0]}\n   log: {run['log']}"))
+        for reason in result.get("serial_reasons", []):
+            print(f"↔️ sequential: {reason}")
         if result["not_dispatched"]:
             print(f"Not dispatched (waiting on the above): {', '.join(result['not_dispatched'])}")
         if result["open_tasks"]:

@@ -43,6 +43,8 @@ def cmd_next(args: Any, workspace_root: Path, run: Callable[[List[str]], int]) -
                 mark = "✅" if run.get("status") == "passed" else "❌"
                 print(f"{mark} {run.get('unit')}: {run.get('status')} after {run.get('attempts', 0)} attempt(s), "
                       f"~{run.get('tokens', 0)} tokens")
+            for reason in result.get("serial_reasons", []):
+                print(f"↔️ sequential: {reason}")
             for item in result.get("readiness", []):
                 mark = "❌" if item.get("severity") == "critical" else "⚠️"
                 print(f"{mark} readiness: {item.get('message')}")
