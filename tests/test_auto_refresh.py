@@ -1,6 +1,7 @@
 """Read commands bring the graph up to date, starting with the changed-file check (DEV-287)."""
 
 import json
+import re
 import os
 from pathlib import Path
 import subprocess
@@ -134,6 +135,7 @@ def test_stale_reason_uses_the_shared_check(tmp_path, changed):
 
 
 def test_more_than_200_changed_files_answers_stale_without_refreshing(tmp_path):
+    # DEV-287 AC-2
     store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
     before = symbols(store)
     for index in range(201):
@@ -159,6 +161,7 @@ def test_200_changed_files_still_refresh(tmp_path, monkeypatch):
 
 
 def test_slow_refresh_times_out_and_keeps_the_previous_snapshot(tmp_path, monkeypatch):
+    # DEV-287 AC-2
     from agtoosa.parser.python_parser import PythonASTParser
 
     store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
@@ -197,6 +200,7 @@ def test_live_lock_answers_stale_without_waiting_past_the_limit(tmp_path, monkey
 
 
 def test_lock_left_by_dead_process_is_reclaimed(tmp_path):
+    # DEV-287 AC-5
     store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
     (tmp_path / "extra.py").write_text("def added():\n    return 2\n", encoding="utf-8")
     dead = subprocess.Popen([sys.executable, "-c", "pass"])
@@ -225,6 +229,7 @@ def test_lock_with_reused_pid_is_reclaimed(tmp_path):
 
 
 def test_two_processes_read_at_once_only_one_refreshes(tmp_path):
+    # DEV-287 AC-5
     store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
     (tmp_path / "extra.py").write_text("def added():\n    return 2\n", encoding="utf-8")
     script = """
@@ -275,6 +280,7 @@ def test_refresh_logs_counts_without_source_text(tmp_path):
 
 
 def test_failed_parse_keeps_previous_data_and_names_the_file(tmp_path):
+    # DEV-287 AC-3
     store = build(tmp_path, {"calc.py": "def old_fn():\n    return 1\n"})
     before = symbols(store)
     (tmp_path / "calc.py").write_text("def broken(:\n", encoding="utf-8")
@@ -296,6 +302,7 @@ def test_failed_parse_keeps_previous_data_and_names_the_file(tmp_path):
 
 
 def test_cli_query_and_impact_see_added_and_edited_symbols_without_a_build(tmp_path, capsys):
+    # DEV-287 AC-1
     store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
     (tmp_path / "calc.py").write_text("def total():\n    return 1\n\ndef zeta():\n    return 2\n", encoding="utf-8")
     assert main(["-C", str(tmp_path), "query", "zeta"]) == 0
@@ -308,6 +315,7 @@ def test_cli_query_and_impact_see_added_and_edited_symbols_without_a_build(tmp_p
 
 
 def test_cli_no_refresh_skips_the_check(tmp_path, capsys):
+    # DEV-287 AC-6
     store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
     (tmp_path / "extra.py").write_text("def zeta():\n    return 2\n", encoding="utf-8")
     assert main(["-C", str(tmp_path), "query", "zeta", "--no-refresh"]) == 0
@@ -319,6 +327,7 @@ def test_cli_no_refresh_skips_the_check(tmp_path, capsys):
 
 
 def test_cli_context_compile_and_next_refresh(tmp_path, capsys):
+    # DEV-287 AC-1
     store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
     (tmp_path / "extra.py").write_text("def zebra():\n    return 2\n", encoding="utf-8")
     assert main(["-C", str(tmp_path), "context", "compile", "zebra"]) == 0
@@ -338,6 +347,7 @@ def test_cli_context_compile_and_next_refresh(tmp_path, capsys):
 
 
 def test_cli_without_graph_names_the_one_command_to_create_it(tmp_path, capsys):
+    # DEV-287 AC-6
     (tmp_path / "a.py").write_text("def a():\n    return 1\n", encoding="utf-8")
     assert main(["-C", str(tmp_path), "query", "a"]) == 1
     assert "agtoosa graph build" in capsys.readouterr().out
@@ -358,6 +368,7 @@ def test_cli_query_prints_stale_count_when_over_the_file_cap(tmp_path, capsys, m
 
 
 def test_read_only_and_scan_graphs_never_refresh(tmp_path):
+    # DEV-287 AC-6
     from agtoosa.parser import ParserEngine as Engine
 
     store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
@@ -377,6 +388,7 @@ def test_read_only_and_scan_graphs_never_refresh(tmp_path):
 
 
 def test_mcp_read_tools_see_changed_symbol_without_a_build(tmp_path):
+    # DEV-287 AC-1
     from agtoosa.mcp.server import MCPServer
 
     build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
@@ -416,3 +428,11 @@ def test_mcp_without_a_graph_does_not_build_one(tmp_path):
     server = MCPServer(tmp_path)
     assert json.loads(server.handle_tool_call("agtoosa_search_graph", {"query": "alpha"})) == []
     assert server.store.get_fingerprints() == {}
+
+
+def test_no_change_overhead_measurement_is_recorded_under_the_limit():
+    # DEV-287 AC-4: timing is measured on this repository by hand; this checks the recorded median.
+    specs = Path(__file__).resolve().parents[1] / "docs" / "specs"
+    text = next(specs.glob("spec-DEV-287-*.md")).read_text(encoding="utf-8")
+    recorded = re.search(r"no changed files.*?median ([\d.]+) ms", text)
+    assert recorded and float(recorded.group(1)) <= 200

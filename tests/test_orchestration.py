@@ -356,6 +356,7 @@ class GraphOverlapTests(DispatchCase):
         return state["peak"], result
 
     def test_direct_dependents_in_the_graph_make_packages_run_one_at_a_time(self):
+        # DEV-289 AC-5
         self.index_files({"pkg/one.py": "def value():\n    return 1\n",
                           "pkg/two.py": "from pkg.one import value\n\n\ndef result():\n    return value() + 1\n"})
         peak, result = self.parallel_peak({"WP-1": "pkg/one.py", "WP-2": "pkg/two.py"})
@@ -363,12 +364,14 @@ class GraphOverlapTests(DispatchCase):
         self.assertTrue(any("overlap in the graph" in reason for reason in result["serial_reasons"]))
 
     def test_an_unresolved_link_in_either_package_makes_packages_run_one_at_a_time(self):
+        # DEV-289 AC-5
         self.index_files({"pkg/one.py": "import missing_lib\n\nvalue = 1\n", "pkg/two.py": "value = 2\n"})
         peak, result = self.parallel_peak({"WP-1": "pkg/one.py", "WP-2": "pkg/two.py"})
         self.assertEqual(peak, 1)
         self.assertTrue(any("unresolved link" in reason for reason in result["serial_reasons"]))
 
     def test_lane_plan_reports_the_overlap_reason(self):
+        # DEV-289 AC-5
         self.index_files({"pkg/one.py": "def value():\n    return 1\n",
                           "pkg/two.py": "from pkg.one import value\n\n\ndef result():\n    return value() + 1\n"})
         planned = wp.plan(self.root, "DEV-900", sm.read(self.root, "DEV-900")["packages"])
@@ -383,6 +386,7 @@ class PreflightTests(DispatchCase):
             self.dispatch(write_unit)
 
     def test_policy_refuses_an_agent_made_approval(self):
+        # DEV-289 AC-8
         approvals.create(self.root, "DEV-900", "spec", self.root / SPEC, "bot", made_by="agent")
         policy = self.root / ".agtoosa" / "policy.yml"
         policy.parent.mkdir(exist_ok=True)

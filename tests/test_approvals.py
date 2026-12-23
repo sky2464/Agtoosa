@@ -99,6 +99,7 @@ def test_record_cannot_be_replayed_on_another_story(tmp_path):
 
 
 def test_approval_records_how_it_was_made(tmp_path, monkeypatch):
+    # DEV-289 AC-8
     story = make(tmp_path)
     monkeypatch.setattr(approvals, "caller_identity", lambda *, from_hook=False: approvals.HUMAN)
     out = sa.approve(tmp_path, story, "Navid")
@@ -123,6 +124,7 @@ def test_agent_approval_is_marked_as_agent_and_bad_method_is_refused(tmp_path, m
 
 
 def test_old_approval_record_without_made_by_still_verifies(tmp_path, monkeypatch):
+    # DEV-289 AC-8
     monkeypatch.setattr(approvals, "_key_path", lambda: tmp_path / "key")
     story = make(tmp_path)
     sa.approve(tmp_path, story, "Navid")

@@ -1,7 +1,7 @@
 # DEV-291: Studio as the full product
 
 > **Cycle:** DEV-291  
-> **Status:** Build-ready  
+> **Status:** Planned  
 > **Type:** story  
 > **Epic:** [EPIC-005](epic-005-one-connected-product.md)
 

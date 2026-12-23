@@ -2910,12 +2910,12 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "backlog",
       "synced": {
         "depends_on": [
           "DEV-289"
         ],
-        "status": "ready",
+        "status": "backlog",
         "title": "Six commands and a small chat surface"
       },
       "title": "Six commands and a small chat surface"
@@ -2931,17 +2931,147 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "backlog",
       "synced": {
         "depends_on": [
           "DEV-288",
           "DEV-289",
           "DEV-290"
         ],
-        "status": "ready",
+        "status": "backlog",
         "title": "Studio as the full product"
       },
       "title": "Studio as the full product"
+    },
+    "DEV-292": {
+      "actual": 1.0,
+      "depends_on": [
+        "DEV-278",
+        "DEV-279",
+        "DEV-283",
+        "DEV-284",
+        "DEV-291"
+      ],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [
+          "DEV-278",
+          "DEV-279",
+          "DEV-283",
+          "DEV-284",
+          "DEV-291"
+        ],
+        "status": "done",
+        "title": "Close critical Studio, gate and federation gaps"
+      },
+      "title": "Close critical Studio, gate and federation gaps"
+    },
+    "DEV-293": {
+      "actual": 1.0,
+      "depends_on": [],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "ag-ship releases and merges without asking"
+      },
+      "title": "ag-ship releases and merges without asking"
+    },
+    "DEV-294": {
+      "depends_on": [
+        "DEV-281"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-281"
+        ],
+        "status": "backlog",
+        "title": "Recover an interrupted dispatch"
+      },
+      "title": "Recover an interrupted dispatch"
+    },
+    "DEV-295": {
+      "depends_on": [
+        "DEV-292"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-292"
+        ],
+        "status": "backlog",
+        "title": "Require a session token for Studio writes"
+      },
+      "title": "Require a session token for Studio writes"
+    },
+    "DEV-296": {
+      "depends_on": [
+        "DEV-281",
+        "DEV-284"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-281",
+          "DEV-284"
+        ],
+        "status": "backlog",
+        "title": "Handoff notes and agent fallback"
+      },
+      "title": "Handoff notes and agent fallback"
+    },
+    "DEV-297": {
+      "depends_on": [
+        "DEV-294",
+        "DEV-295",
+        "DEV-296"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-294",
+          "DEV-295",
+          "DEV-296"
+        ],
+        "status": "backlog",
+        "title": "Studio view of agent runs"
+      },
+      "title": "Studio view of agent runs"
     }
   },
   "version": 1

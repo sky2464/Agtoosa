@@ -51,6 +51,7 @@ def workspace(tmp_path):
 
 
 def test_work_order_joins_story_task_criteria_context_tests_role_budget_and_command(workspace):
+    # DEV-289 AC-1
     root, store = workspace
     order = work_order.build(root, store=store)
     assert order["story"] == "DEV-988"
@@ -79,6 +80,7 @@ def test_work_order_uses_configured_slice_budget_and_named_task(workspace):
 
 
 def test_tight_budget_fits_the_whole_work_order_and_lists_what_was_left_out(workspace):
+    # DEV-289 AC-2
     root, store = workspace
     (root / ".agtoosa" / "budget.json").write_text(json.dumps({"slice": 500}), encoding="utf-8")
     order = work_order.build(root, store=store)
@@ -118,6 +120,7 @@ def test_render_prompt_marks_repository_text_untrusted(workspace):
 
 
 def test_next_json_returns_the_work_order(workspace, capsys):
+    # DEV-289 AC-1
     root, _ = workspace
     assert main(["-C", str(root), "next", "--json"]) == 0
     data = json.loads(capsys.readouterr().out)
@@ -173,6 +176,7 @@ def test_snapshot_reads_graph_runs_and_waiting_cards(workspace):
 
 
 def test_next_auto_cli_routes_to_dispatch_and_prints_approval_and_draft(tmp_path, capsys, monkeypatch):
+    # DEV-289 AC-8
     calls = []
 
     def fake_auto(root, story, test_command="", parallel=None, agent=None, emit=None):
@@ -216,6 +220,7 @@ def _auto_repo(tmp_path):
 
 
 def test_next_auto_runs_dispatcher_readiness_and_draft_pr_without_pushing_or_merging(tmp_path, monkeypatch):
+    # DEV-289 AC-3
     monkeypatch.setattr(approvals, "_key_path", lambda: tmp_path / "key")
     root, _ = _auto_repo(tmp_path)
     for name in ("release", "deploy"):

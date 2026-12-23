@@ -88,6 +88,7 @@ def _seed_tasks(root, count, hit_share=None, tokens=100, pack=None, changed=("a.
 
 
 def test_status_report_shows_measurements_per_finished_task_with_task_counts(tmp_path):
+    # DEV-289 AC-7
     # 8 tasks with known tokens, 8 with known hit share; unknown values count as no sample, not zero.
     for i in range(10):
         rm.record_task(
@@ -109,6 +110,7 @@ def test_status_report_shows_measurements_per_finished_task_with_task_counts(tmp
 
 
 def test_budget_proposal_starts_at_ten_tasks_and_applies_only_on_accept(tmp_path):
+    # DEV-289 AC-7
     _seed_tasks(tmp_path, 9, pack=None, changed=["a.py"])
     assert rm.budget_proposal(tmp_path) is None
     rm.record_task(tmp_path, "DEV-990", "Task 1.10", model_tokens=50,

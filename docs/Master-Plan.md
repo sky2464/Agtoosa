@@ -374,6 +374,6 @@ flowchart LR
 | DEV-284 | Safe scanning of untrusted repositories | Shipped 2026-12-23 (PR #201) | [spec](specs/spec-DEV-284-untrusted-repository-safety.md) |
 | DEV-285 | Scan fleet, baselines and continuous rescan | Shipped 2026-12-23 (PR #209) | [spec](specs/spec-DEV-285-scan-fleet-and-continuous-rescan.md) |
 | DEV-286 | One bounded context optimizer with a certificate per pack | Shipped 2026-12-23 (PR #212) | [spec](specs/spec-DEV-286-one-bounded-context-optimizer-with-a-certificate-per-pack.md) |
-| DEV-287 | Graph that keeps itself current | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-287-graph-that-keeps-itself-current.md) |
-| DEV-288 | Plan that maintains itself, with a forecast | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-288-plan-that-maintains-itself-with-a-forecast.md) |
-| DEV-289 | One work order per step, through to a ready branch | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-289-one-work-order-per-step-through-to-a-ready-branch.md) |
+| DEV-287 | Graph that keeps itself current | Shipped 2026-12-23 | [spec](specs/spec-DEV-287-graph-that-keeps-itself-current.md) |
+| DEV-288 | Plan that maintains itself, with a forecast | Shipped 2026-12-23 | [spec](specs/spec-DEV-288-plan-that-maintains-itself-with-a-forecast.md) |
+| DEV-289 | One work order per step, through to a ready branch | Shipped 2026-12-23 | [spec](specs/spec-DEV-289-one-work-order-per-step-through-to-a-ready-branch.md) |

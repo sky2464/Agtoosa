@@ -118,6 +118,7 @@ def test_onboard_human_output_names_next_steps(tmp_path, capsys):
 
 
 def test_onboard_offers_detected_dispatch_presets_and_writes_only_after_accept(tmp_path, capsys, monkeypatch):
+    # DEV-289 AC-4
     monkeypatch.setattr("shutil.which", lambda name: f"/fake/bin/{name}" if name in ("claude", "codex") else None)
     (tmp_path / "app.py").write_text("x = 1\n", encoding="utf-8")
     base = ["-C", str(tmp_path), "onboard", "--no-graph", "--no-git-hooks", "--no-mcp", "--json"]
@@ -144,6 +145,7 @@ def test_onboard_offers_detected_dispatch_presets_and_writes_only_after_accept(t
 
 
 def test_dispatch_preset_refuses_flags_that_turn_permission_checks_off(monkeypatch):
+    # DEV-289 AC-4
     for spec in ob.DISPATCH_PRESETS.values():
         assert ob.unsafe_flags(spec["argv"]) == []
     assert ob.unsafe_flags(["claude", "--dangerously-skip-permissions"])

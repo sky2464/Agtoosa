@@ -138,6 +138,7 @@ def test_cli_plan_sync_creates_and_reports_json(tmp_path, capsys):
 
 
 def test_finished_story_derives_actual_working_days_from_evidence(tmp_path):
+    # DEV-288 AC-3
     write_master_plan(tmp_path, [("DEV-001", "Done one")])
     evidence = "\n## Evidence\n\n- 2026-12-18 Task 1.1: green\n- 2026-12-22 Task 1.2: green\n"
     write_spec(tmp_path, "DEV-001", "Done one", status="Done", extra=evidence)
@@ -154,6 +155,7 @@ def test_finished_story_derives_actual_working_days_from_evidence(tmp_path):
 
 
 def test_derived_actual_updates_with_evidence_but_person_value_wins(tmp_path):
+    # DEV-288 AC-3
     evidence = "\n## Evidence\n\n- 2026-12-18 Task 1.1: green\n"
     write_master_plan(tmp_path, [("DEV-001", "Done one")])
     write_spec(tmp_path, "DEV-001", "Done one", status="Done", extra=evidence)
@@ -199,6 +201,7 @@ def test_open_story_gets_no_derived_actual(tmp_path):
 
 
 def test_cli_spec_approve_triggers_plan_sync(tmp_path, capsys):
+    # DEV-288 AC-2
     from agtoosa.workflow import spec_authoring as sa
 
     sid = sa.create(tmp_path, "Approve sync", quick=True)["story"]
@@ -227,6 +230,7 @@ def _build_fixture(tmp_path):
 
 
 def test_cli_build_done_triggers_plan_sync(tmp_path, capsys):
+    # DEV-288 AC-2
     import subprocess
     import sys
 
@@ -244,6 +248,7 @@ def test_cli_build_done_triggers_plan_sync(tmp_path, capsys):
 
 
 def test_cli_dispatch_triggers_plan_sync(tmp_path, monkeypatch):
+    # DEV-288 AC-2
     from types import SimpleNamespace
     from agtoosa.cli import build_cmd as bc
 
@@ -264,6 +269,7 @@ def test_cli_dispatch_triggers_plan_sync(tmp_path, monkeypatch):
 
 
 def test_ship_triggers_plan_sync(tmp_path, monkeypatch):
+    # DEV-288 AC-2
     from types import SimpleNamespace
     from agtoosa.cli import phase_cmds
     from agtoosa.workflow import ship_phase as sp
@@ -280,6 +286,7 @@ def test_ship_triggers_plan_sync(tmp_path, monkeypatch):
 
 
 def test_sync_failure_is_reported_and_never_blocks_approve(tmp_path, capsys, monkeypatch):
+    # DEV-288 AC-2
     from agtoosa.workflow import spec_authoring as sa
 
     monkeypatch.setattr(plan_sync, "sync", lambda *a, **k: (_ for _ in ()).throw(pl.PlanError("boom")))

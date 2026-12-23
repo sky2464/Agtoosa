@@ -77,3 +77,4 @@ Indexing is incremental, but it runs only through `graph build`, git hooks or a 
 - 2026-12-23 Task 1.5: `.venv/bin/python -m pytest -q tests/test_auto_refresh.py tests/test_mcp.py tests/test_mathematical_mcp.py` passed (exit 0)
 - 2026-12-23 Task 1.6: on this repository with no changed files, 10 timed `refresh_for_read(..., announce=False)` runs had median 124.92 ms (range 122.29-129.06 ms), under the 200 ms AC-4 limit; `changed_files` alone had median 119.44 ms.
 - 2026-12-23 Task 1.6: `.venv/bin/python -m pytest -q tests/test_auto_refresh.py tests/test_security.py tests/test_scan_safety.py tests/test_scan.py tests/test_enterprise_scanner.py tests/test_verified_security_a.py tests/test_mcp.py` passed (exit 0)
+- 2026-12-23 Task 1.3 and 1.6 also changed `agtoosa/core/security.py` and `agtoosa/workflow/receipts.py`, listed here as part of this story.
