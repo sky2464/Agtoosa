@@ -1,7 +1,7 @@
 # DEV-281: Agent run orchestration from specs
 
 > **Cycle:** DEV-281
-> **Status:** Planned
+> **Status:** Delivered
 > **Type:** story
 > **Epic:** [EPIC-004](epic-004-end-state-knowledge-os.md)
 
@@ -27,10 +27,10 @@ Work packages and lanes describe parallel work, but dispatching a story to codin
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Add the dispatcher over `lane` and `build_loop` with worktree isolation and budgets.
-- [ ] **Task 1.2**: Add adapter contracts and a fake adapter for tests.
-- [ ] **Task 1.3**: Record run nodes in the graph (DEV-278) and surface them in live status.
-- [ ] **Task 1.4**: Tests: dependency order, budget stop, failed gate, protected paths.
+- [x] **Task 1.1**: Add the dispatcher over `lane` and `build_loop` with worktree isolation and budgets (`agtoosa/workflow/dispatch.py`, `agtoosa/workflow/build_loop.py`, `agtoosa/workflow/spec_model.py`, `agtoosa/cli/build_cmd.py`, `agtoosa/cli/main.py`).
+- [x] **Task 1.2**: Add adapter contracts and a fake adapter for tests (`agtoosa/workflow/agent_adapters.py`).
+- [x] **Task 1.3**: Record run nodes in the graph (DEV-278) and surface them in live status (`agtoosa/parser/project_records.py`, `agtoosa/workflow/live_status.py`, `agtoosa/cli/ops_cmds.py`).
+- [x] **Task 1.4**: Tests in `tests/test_orchestration.py`: dependency order, budget stop, failed gate, protected paths.
 
 ## 4. Dependencies
 
@@ -38,4 +38,5 @@ DEV-278, DEV-280, DEV-282. Pillar: Pillar 3: agentic automated project managemen
 
 ## 5. Evidence
 
-None yet.
+- 2026-12-23: `python -m pytest tests/test_orchestration.py` covers AC-1 to AC-4. Usage and the limits of the guards: `docs/agent-runs.md`.
+- The guards detect and refuse what a run changed; they are not an operating-system sandbox.

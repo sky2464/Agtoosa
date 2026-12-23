@@ -1,0 +1,601 @@
+"""Dispatch an approved spec as bounded agent runs (DEV-281).
+
+Each unit (a work package, or an open task when the spec has none) runs in its own git worktree on its own
+``agtoosa/run/...`` branch. A unit is accepted only when its changes stay inside what it may touch and both the
+test command and the architecture gate pass; it is then merged into ``agtoosa/story/DEV-n``, checked again there,
+and only then ticked. Nothing is pushed and nothing is merged into the branch the person has checked out.
+
+The guards detect what a run did and refuse it. They are not a sandbox: an agent runs with this user's
+permissions, so a hostile one needs OS-level isolation around the adapter command.
+"""
+
+import datetime
+import fnmatch
+import hashlib
+import json
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+from agtoosa.core.security import is_sensitive_filename, redact_secrets
+from agtoosa.core.untrusted import CREDENTIAL_ENV
+from agtoosa.security import approvals
+from agtoosa.security.maintenance import FRAMEWORK_GLOBS
+from agtoosa.workflow import agent_adapters as aa
+from agtoosa.workflow import build_loop as bl
+from agtoosa.workflow import live_status as ls
+from agtoosa.workflow import run_queue as rq
+from agtoosa.workflow import spec_model as sm
+from agtoosa.workflow import work_packages as wp
+from agtoosa.workflow.hook_guard import PROTECTED_PARTS
+from agtoosa.workflow.project_manager import PM_DIR
+
+CONFIG = Path(".agtoosa") / "dispatch.json"
+RUNS = Path(".agtoosa") / "runs"
+ACTIVE = RUNS / "active.json"
+JOURNAL = Path(".agtoosa") / "runs.jsonl"
+LOCK = Path(".agtoosa") / "dispatch.lock"
+# Paths a run may never change: framework files, the plan and specs that record its own result, and gate settings.
+PROTECTED_GLOBS = FRAMEWORK_GLOBS + [
+    ".agtoosa/**", ".git/**", "docs/specs/**", "docs/plan/**", "docs/Master-Plan.md", "docs/spec-drift.json",
+]
+GUARDED_FILES = ("dispatch.json", "policy.yml", "policy.yaml", "structure.yml", "evidence.yml", "skills.yml",
+                 "maintenance.json")
+GUARDED_DIRS = ("approvals", "overrides", "hooks")
+
+Checks = Callable[[Path, float], Tuple[bool, str]]
+ContextFor = Callable[[str, Dict[str, Any]], str]
+
+
+class DispatchError(ValueError):
+    pass
+
+
+@dataclass
+class Settings:
+    test_command: str
+    token_budget: int = 200_000
+    time_budget_seconds: int = 1800
+    max_attempts: int = 2
+    parallel: int = 2
+    check_timeout_seconds: int = 900
+
+
+@dataclass
+class Outcome:
+    unit: Dict[str, Any]
+    run_id: str
+    branch: str
+    status: str = "failed"  # passed | failed | budget | violation | paused
+    reason: str = ""
+    attempts: int = 0
+    tokens: int = 0
+    seconds: float = 0.0
+    files: List[str] = field(default_factory=list)
+    log: List[str] = field(default_factory=list)
+    diff: str = ""
+    started_at: str = ""
+    commit: str = ""
+
+
+# ---- configuration -------------------------------------------------------------------------------
+
+def _git(cwd: Path, *args: str) -> subprocess.CompletedProcess:
+    """git with hooks and fsmonitor off, so nothing a run planted executes under the dispatcher."""
+    return subprocess.run(["git", "-C", str(cwd), "-c", f"core.hooksPath={os.devnull}", "-c", "core.fsmonitor=false", *args],
+                          capture_output=True, text=True, errors="replace", timeout=300)
+
+
+def _must(cwd: Path, *args: str) -> str:
+    res = _git(cwd, *args)
+    if res.returncode != 0:
+        raise DispatchError(f"git {args[0]} failed: {(res.stderr or res.stdout).strip()[-400:]}")
+    return res.stdout
+
+
+def load_config(root: Path) -> Dict[str, Any]:
+    path = root / CONFIG
+    if not path.is_file():
+        raise DispatchError(f'no agent adapters configured; create {CONFIG.as_posix()} like '
+                            '{"default": "name", "adapters": {"name": {"argv": ["my-agent"]}}, "test_command": "pytest -q"}')
+    if _git(root, "ls-files", "--error-unmatch", CONFIG.as_posix()).returncode == 0:
+        raise DispatchError(f"{CONFIG.as_posix()} is tracked by git; a repository may not choose which commands run")
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        raise DispatchError(f"{CONFIG.as_posix()} is not valid JSON: {exc}") from exc
+    if not isinstance(data, dict):
+        raise DispatchError(f"{CONFIG.as_posix()} must be a JSON object")
+    return data
+
+
+def adapter_from(config: Dict[str, Any], name: Optional[str] = None) -> aa.CommandAdapter:
+    adapters = config.get("adapters") or {}
+    name = name or config.get("default") or (next(iter(adapters)) if len(adapters) == 1 else "")
+    if name not in adapters:
+        raise DispatchError(f"unknown adapter '{name}'; configured: {', '.join(sorted(adapters)) or 'none'}")
+    try:
+        return aa.CommandAdapter(name, (adapters[name] or {}).get("argv") or [])
+    except (aa.AdapterConfigError, AttributeError) as exc:
+        raise DispatchError(str(exc)) from exc
+
+
+def settings_from(config: Dict[str, Any], test_command: str = "", parallel: Optional[int] = None) -> Settings:
+    command = test_command or config.get("test_command") or ""
+    if not shlex.split(command):
+        raise DispatchError("a test command is required (--test or test_command): a task is never done without a result")
+    out = Settings(test_command=command)
+    for key in ("token_budget", "time_budget_seconds", "max_attempts", "parallel", "check_timeout_seconds"):
+        value = parallel if key == "parallel" and parallel is not None else config.get(key, getattr(out, key))
+        if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+            raise DispatchError(f"{key} must be a positive whole number")
+        setattr(out, key, value)
+    return out
+
+
+# ---- units and protected paths -------------------------------------------------------------------
+
+def units_of(spec: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Work packages, or (without any) the tasks one after another."""
+    open_ids = [t["id"] for t in spec["tasks"] if not t["done"]]
+    if not spec["packages"]:
+        texts = {t["id"]: t["text"] for t in spec["tasks"]}
+        return [{"id": f"T{tid}", "title": texts[tid], "files": [], "tasks": [tid],
+                 "depends": [f"T{open_ids[i - 1]}"] if i else []} for i, tid in enumerate(open_ids)]
+    known = {t["id"] for t in spec["tasks"]}
+    for p in spec["packages"]:
+        unknown = [t for t in p.get("tasks", []) if t not in known]
+        if unknown:
+            raise DispatchError(f"{p['id']} names unknown task(s): {', '.join(unknown)}")
+    errors = wp.validate(spec["packages"])
+    if errors:
+        raise DispatchError("; ".join(errors))
+    return spec["packages"]
+
+
+def refused_paths(paths: List[str], owned: List[str]) -> List[str]:
+    """Why each changed path may not be in a run's result; empty means all are allowed."""
+    out = []
+    for path in paths:
+        parts = Path(path).parts
+        if any(fnmatch.fnmatch(path, g) for g in PROTECTED_GLOBS) or any(parts[: len(p)] == p for p in PROTECTED_PARTS):
+            out.append(f"{path} is protected")
+        elif is_sensitive_filename(Path(path)):
+            out.append(f"{path} looks like a secret")
+        elif owned and not path.startswith("tests/") and not any(wp.owns(p, path) for p in owned):
+            out.append(f"{path} is outside the package's files")
+    return out
+
+
+def _digest(path: Path) -> str:
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError:
+        return ""
+
+
+def _git_dir(root: Path) -> Path:
+    raw = _must(root, "rev-parse", "--git-common-dir").strip()
+    return (root / raw).resolve()
+
+
+def _git_settings(git_dir: Path) -> Dict[str, str]:
+    """Config, attributes and hooks. Read as plain files, before git runs anything they could configure."""
+    files = [git_dir / "config", git_dir / "info" / "attributes"]
+    hooks = git_dir / "hooks"
+    files += sorted(hooks.iterdir()) if hooks.is_dir() else []
+    return {str(f): _digest(f) for f in files if f.is_file()}
+
+
+def _checkout_state(root: Path) -> Dict[str, str]:
+    """What runs must leave alone: refs other than their own, the person's checkout and the local settings."""
+    state: Dict[str, str] = {"HEAD": _must(root, "rev-parse", "HEAD").strip()}
+    for line in _must(root, "for-each-ref", "--format=%(refname) %(objectname)").splitlines():
+        name, _, sha = line.partition(" ")
+        if not name.startswith("refs/heads/agtoosa/run/"):
+            state[name] = sha
+    for line in _must(root, "status", "--porcelain", "-uall").splitlines():
+        rel = line[3:].split(" -> ")[-1].strip('"')
+        if not rel.startswith(".agtoosa/"):
+            state["file:" + rel] = line[:2] + _digest(root / rel)
+    base = root / ".agtoosa"
+    for f in [base / n for n in GUARDED_FILES] + [p for d in GUARDED_DIRS for p in sorted((base / d).rglob("*"))]:
+        if f.is_file():
+            state["local:" + f.relative_to(root).as_posix()] = _digest(f)
+    return state
+
+
+# ---- checks --------------------------------------------------------------------------------------
+
+def _check_env() -> Dict[str, str]:
+    env = {k: v for k, v in os.environ.items() if not CREDENTIAL_ENV.match(k)}
+    env.update({"GIT_ALLOW_PROTOCOL": "none", "GIT_TERMINAL_PROMPT": "0"})
+    return env
+
+
+def architecture_gate(worktree: Path, timeout: float) -> Tuple[bool, str]:
+    """``graph build`` then ``review --strict`` with the dispatcher's own code, never the copy under test."""
+    home = str(Path(__file__).resolve().parents[2])
+    boot = f"import sys; sys.path.insert(0, {home!r}); from agtoosa.cli.main import main; sys.exit(main())"
+    output = ""
+    for args in (["graph", "build"], ["review", "--strict"]):
+        code, out, timed_out = aa.bounded_run([sys.executable, "-I", "-c", boot, *args], worktree, _check_env(), timeout)
+        output += out
+        if code != 0 or timed_out:
+            return False, f"architecture gate failed at '{' '.join(args)}'\n{_tail(out, 30)}"
+    return True, _tail(output, 5)
+
+
+def _tail(text: str, lines: int = 15) -> str:
+    return redact_secrets("\n".join(text.strip().splitlines()[-lines:]))[-4000:]
+
+
+def _local_settings(root: Path, worktree: Path) -> None:
+    """Give a worktree the same gate settings as the main checkout, and nothing a run left behind.
+
+    Files the repository itself tracks under ``.agtoosa/`` stay as committed.
+    """
+    target = worktree / ".agtoosa"
+    if target.is_symlink():
+        target.unlink()
+    _git(worktree, "clean", "-ffdxq", "--", ".agtoosa")
+    tracked = set(_git(worktree, "ls-files", "--", ".agtoosa").stdout.splitlines())
+    if tracked:
+        _git(worktree, "checkout", "-q", "--", ".agtoosa")
+    target.mkdir(exist_ok=True)
+    sources = [root / ".agtoosa" / n for n in GUARDED_FILES if n not in ("dispatch.json", "maintenance.json")]
+    sources += sorted((root / ".agtoosa" / "overrides").rglob("*"))
+    for source in sources:
+        rel = source.relative_to(root)
+        if source.is_file() and rel.as_posix() not in tracked:
+            (worktree / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, worktree / rel)
+
+
+# ---- the dispatcher ------------------------------------------------------------------------------
+
+class Dispatcher:
+    def __init__(self, root: Path, story: str, adapter: Any, settings: Settings,
+                 context_for: Optional[ContextFor] = None, gate: Checks = architecture_gate,
+                 clock: Callable[[], float] = time.monotonic):
+        self.root, self.story, self.adapter, self.settings = root.resolve(), story, adapter, settings
+        self.context_for, self.gate, self.clock = context_for, gate, clock
+        self.story_branch = f"agtoosa/story/{story}"
+        self.story_tree = self.root / wp.LANES / f"{story.lower()}-story"
+        self.states: Dict[str, str] = {}
+        self.stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M%S%f")
+
+    # -- set up ----------------------------------------------------------------------------------
+
+    def _preflight(self) -> Dict[str, Any]:
+        reason = wp.can_use_worktrees(self.root)
+        if reason:
+            raise DispatchError(f"dispatch needs git worktrees: {reason}")
+        if rq.status(self.root)["paused"]:
+            raise DispatchError("the run queue is paused by a usage limit; try again after it resets")
+        path = bl.find_spec(self.root, self.story)
+        status = bl.status_of(path.read_text(encoding="utf-8"))
+        if not status.lower().startswith(bl.READY):
+            raise DispatchError(f"{self.story} is '{status or 'unmarked'}', not build-ready")
+        check = approvals.verify(self.root, self.story, "spec", path)
+        if not check.valid:
+            raise DispatchError(f"{self.story} has no valid signed approval ({check.reason}); a person must run "
+                                f"'agtoosa spec approve {self.story}'")
+        rel = path.relative_to(self.root).as_posix()
+        if _git(self.root, "ls-files", "--error-unmatch", rel).returncode or _git(self.root, "status", "--porcelain", "--", rel).stdout.strip():
+            raise DispatchError(f"commit {rel} first: runs start from committed files")
+        return self._open_story_tree(rel)
+
+    def _open_story_tree(self, rel: str) -> Dict[str, Any]:
+        if not self.story_tree.exists():
+            self.story_tree.parent.mkdir(parents=True, exist_ok=True)
+            _git(self.root, "worktree", "prune")
+            exists = _git(self.root, "rev-parse", "--verify", "--quiet", f"refs/heads/{self.story_branch}").returncode == 0
+            args = [str(self.story_tree), self.story_branch] if exists else ["-b", self.story_branch, str(self.story_tree), "HEAD"]
+            _must(self.root, "worktree", "add", *args)
+        if _git(self.story_tree, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip() != self.story_branch:
+            raise DispatchError(f"{self.story_tree} is not on {self.story_branch}")
+        if _git(self.story_tree, "status", "--porcelain", "--untracked-files=no").stdout.strip():
+            raise DispatchError(f"{self.story_tree} has uncommitted changes; commit or discard them first")
+        if not approvals.verify(self.root, self.story, "spec", self.story_tree / rel).valid:
+            raise DispatchError(f"the spec on {self.story_branch} differs from the approved one; merge or delete that branch")
+        return sm.read(self.story_tree, self.story)
+
+    def _merged_units(self) -> List[str]:
+        log = _git(self.story_tree, "log", "--format=%(trailers:key=Agtoosa-Unit,valueonly)", "HEAD").stdout.split()
+        return [entry.split(":", 1)[1] for entry in log if entry.startswith(self.story + ":")]
+
+    # -- live state ------------------------------------------------------------------------------
+
+    def _set_state(self, unit: str, state: str) -> None:
+        self.states[unit] = state
+        path = self.root / ACTIVE
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(f"active.{unit}.tmp")
+        tmp.write_text(json.dumps({"story": self.story, "pid": os.getpid(), "runs": dict(self.states)}) + "\n", encoding="utf-8")
+        os.replace(tmp, path)
+        ls.record(self.root, {"tool_name": "Task"})
+
+    # -- one unit --------------------------------------------------------------------------------
+
+    def _lane(self, unit: Dict[str, Any]) -> Tuple[Path, str]:
+        name = wp.lane_name(self.story, unit["id"])
+        path, branch = self.root / wp.LANES / name, f"agtoosa/run/{name}"
+        if path.exists():  # an earlier dispatch's lane; its diff is saved under .agtoosa/runs
+            _git(self.root, "worktree", "remove", "--force", str(path))
+            shutil.rmtree(path, ignore_errors=True)
+        _git(self.root, "worktree", "prune")
+        _must(self.root, "worktree", "add", "-B", branch, str(path), self.story_branch)
+        return path, branch
+
+    def _prompt(self, unit: Dict[str, Any], spec: Dict[str, Any], packet: str, feedback: str) -> str:
+        tasks = {t["id"]: t["text"] for t in spec["tasks"]}
+        lines = [f"# {self.story} {unit['id']}: {unit['title']}", "", "## Do"]
+        lines += [f"- Task {t}: {tasks[t]}" for t in unit.get("tasks", [])] or [f"- {unit['title']}"]
+        lines += ["", "## Acceptance criteria"] + [f"- {a['id']}: {a['text']}" for a in spec["acs"]]
+        lines += ["", "## Rules",
+                  "- Work only in this directory. Do not push, merge, switch branches or commit to other branches.",
+                  "- Do not edit specs, the plan, .agtoosa/ or agent instruction files.",
+                  f"- Your work is accepted only if `{self.settings.test_command}` and the architecture gate pass."]
+        if unit["files"]:
+            lines.append(f"- Change only: {', '.join(unit['files'])} (and tests/).")
+        if packet:
+            lines += ["", "## Context", packet]
+        if feedback:
+            lines += ["", "## The previous attempt failed", feedback]
+        return "\n".join(lines) + "\n"
+
+    def _guarded_unit(self, unit: Dict[str, Any], spec: Dict[str, Any], lane: Path, branch: str, packet: str,
+                      git_settings: Dict[str, str]) -> Outcome:
+        """One broken run must not lose the records of the others."""
+        try:
+            return self._run_unit(unit, spec, lane, branch, packet, git_settings)
+        except Exception as exc:  # noqa: BLE001 - adapters are third-party code
+            return Outcome(unit, f"{self.story}-{unit['id']}-{self.stamp}", branch, attempts=1,
+                           reason=redact_secrets(f"{type(exc).__name__}: {exc}")[:600],
+                           started_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
+
+    def _run_unit(self, unit: Dict[str, Any], spec: Dict[str, Any], lane: Path, branch: str, packet: str,
+                  git_settings: Dict[str, str]) -> Outcome:
+        cfg = self.settings
+        out = Outcome(unit, f"{self.story}-{unit['id']}-{self.stamp}", branch,
+                      started_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
+        base = _must(lane, "rev-parse", "HEAD").strip()
+        link = _digest(lane / ".git")
+        feedback = ""
+        for attempt in range(1, cfg.max_attempts + 1):
+            left_tokens, left_seconds = cfg.token_budget - out.tokens, cfg.time_budget_seconds - out.seconds
+            prompt = self._prompt(unit, spec, packet, feedback)
+            if left_seconds <= 0 or aa.estimate_tokens(prompt) >= left_tokens:
+                out.status, out.reason = "budget", "no time budget left" if left_seconds <= 0 else "the prompt does not fit the token budget"
+                return out
+            out.attempts = attempt
+            self._set_state(unit["id"], f"running attempt {attempt}")
+            started = self.clock()
+            result = self.adapter.run(aa.AgentRequest(out.run_id, self.story, unit["id"], attempt, prompt, lane,
+                                                      left_tokens, left_seconds))
+            spent = self.clock() - started
+            out.seconds += spent
+            out.tokens += result.tokens_used if result.tokens_used is not None else aa.estimate_tokens(prompt, result.output)
+            out.log.append(f"== attempt {attempt}: agent exit {result.exit_code}\n{_tail(result.output, 40)}")
+
+            # Guard first: nothing below may run git against settings or a link the run rewrote.
+            if _digest(lane / ".git") != link or _git_settings(_git_dir(self.root)) != git_settings:
+                out.status, out.reason = "violation", "the run changed git settings or hooks"
+                return out
+            if _git(lane, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip() != branch:
+                out.status, out.reason = "violation", "the run switched branches"
+                return out
+            refused = self._collect(lane, base, out, unit["files"])
+            if refused:
+                out.status, out.reason = "violation", "; ".join(refused[:5])
+                return out
+            if result.timed_out or spent > left_seconds:
+                out.status, out.reason = "budget", "time budget used up"
+                return out
+            if out.tokens > cfg.token_budget:
+                out.status, out.reason = "budget", f"token budget used up ({out.tokens} of {cfg.token_budget})"
+                return out
+            if result.exit_code != 0:
+                if rq.is_limit_error(result.output):
+                    out.status, out.reason = "paused", "the agent hit a usage limit"
+                    return out
+                feedback = out.reason = f"agent exited {result.exit_code}\n{_tail(result.output)}"
+                continue
+            if not out.files:
+                feedback = out.reason = "the run changed no files"
+                continue
+            self._set_state(unit["id"], "checking")
+            staged = _must(lane, "write-tree").strip()
+            ok, detail = self._checks(lane, out.log)
+            if not ok:
+                feedback = out.reason = detail
+                continue
+            # The tests ran the new code: commit only what was judged, under unchanged settings.
+            if _digest(lane / ".git") != link or _git_settings(_git_dir(self.root)) != git_settings \
+                    or _must(lane, "write-tree").strip() != staged:
+                out.status, out.reason = "violation", "the tests changed git settings or the staged files"
+                return out
+            _must(lane, "commit", "--no-verify", "-m", f"{self.story}: {unit['title']}"[:72])
+            out.commit = _must(lane, "rev-parse", "HEAD").strip()
+            out.status, out.reason = "passed", ""
+            return out
+        out.status = "failed"
+        return out
+
+    def _collect(self, lane: Path, base: str, out: Outcome, owned: List[str]) -> List[str]:
+        """Stage everything the run did on top of ``base`` (its own commits included) and judge the paths."""
+        _must(lane, "reset", "-q", "--soft", base)
+        _git(lane, "clean", "-ffdxq", "--", ".agtoosa")  # local state is never part of a result
+        _must(lane, "add", "-A", "--", ".")
+        out.files = [p for p in _must(lane, "diff", "--cached", "--name-only", "--no-renames", "-z", base).split("\0") if p]
+        out.diff = _git(lane, "diff", "--cached", base).stdout
+        refused = refused_paths(out.files, owned)
+        refused += [f"{p} is a symbolic link" for p in out.files if (lane / p).is_symlink()]
+        return refused
+
+    def _checks(self, tree: Path, log: List[str]) -> Tuple[bool, str]:
+        _local_settings(self.root, tree)
+        timeout = self.settings.check_timeout_seconds
+        code, output, timed_out = aa.bounded_run(shlex.split(self.settings.test_command), tree, _check_env(), timeout)
+        log.append(f"== tests exit {code}\n{_tail(output, 40)}")
+        if code != 0 or timed_out:
+            return False, f"tests are red (exit {code})\n{_tail(output)}"
+        ok, detail = self.gate(tree, timeout)
+        log.append(f"== gate {'passed' if ok else 'failed'}\n{detail}")
+        return ok, "" if ok else detail
+
+    # -- integration -----------------------------------------------------------------------------
+
+    def _integrate(self, out: Outcome, spec: Dict[str, Any], done_units: List[str],
+                   units: List[Dict[str, Any]]) -> List[str]:
+        """Merge an accepted lane into the story branch, check the combined tree, then tick and commit."""
+        unit = out.unit
+        head = _must(self.story_tree, "rev-parse", "HEAD").strip()
+
+        def undo(reason: str) -> List[str]:
+            _git(self.story_tree, "merge", "--abort")
+            _must(self.story_tree, "reset", "-q", "--hard", head)
+            out.status, out.reason = "failed", reason
+            return []
+
+        if _git(self.story_tree, "merge", "--no-ff", "--no-commit", out.commit).returncode != 0:
+            return undo("merging into the story branch conflicted")
+        ok, detail = self._checks(self.story_tree, out.log)
+        if not ok:
+            return undo("checks failed after merging with earlier work\n" + detail)
+
+        complete = set(done_units) | {unit["id"]}
+        open_ids = {t["id"] for t in spec["tasks"] if not t["done"]}
+        ticked = [t for t in unit.get("tasks", []) if t in open_ids
+                  and all(u["id"] in complete for u in units if t in u.get("tasks", []))]
+        path = bl.find_spec(self.story_tree, self.story)
+        text = path.read_text(encoding="utf-8")
+        for task in ticked:
+            command = redact_secrets(" ".join(self.settings.test_command.split())).replace("`", "'")
+            line = (f"- {datetime.date.today().isoformat()} Task {task}: `{command}` and the architecture gate passed "
+                    f"(run {out.run_id}, agent {self.adapter.name})")
+            text = bl.tick_task(text, f"Task {task}", line)
+        path.write_text(text, encoding="utf-8")
+        touched = [path.relative_to(self.story_tree).as_posix()]
+        plan = self.story_tree / "docs" / "Master-Plan.md"
+        if ticked and plan.is_file():
+            total = len(spec["tasks"])
+            done = sum(1 for t in spec["tasks"] if t["done"]) + len(ticked)
+            plan.write_text(bl.plan_progress(plan.read_text(encoding="utf-8"), self.story, done, total), encoding="utf-8")
+            touched.append("docs/Master-Plan.md")
+        _must(self.story_tree, "add", "--", *touched)
+        trailer = f"Agtoosa-Unit: {self.story}:{unit['id']}"
+        res = _git(self.story_tree, "commit", "--no-verify", "-m", f"{self.story}: {unit['title']}"[:72], "-m", trailer)
+        if res.returncode != 0:
+            return undo("git commit failed: " + (res.stderr or res.stdout).strip()[-300:])
+        for task in spec["tasks"]:
+            task["done"] = task["done"] or task["id"] in ticked
+        return ticked
+
+    # -- records ---------------------------------------------------------------------------------
+
+    def _record(self, out: Outcome, ticked: List[str]) -> Dict[str, Any]:
+        runs = self.root / RUNS
+        runs.mkdir(parents=True, exist_ok=True)
+        (runs / f"{out.run_id}.diff").write_text(redact_secrets(out.diff), encoding="utf-8")
+        (runs / f"{out.run_id}.log").write_text("\n".join(out.log) + "\n", encoding="utf-8")
+        tasks = out.unit.get("tasks", [])
+        record = {
+            "id": out.run_id, "agent": self.adapter.name, "status": out.status, "started_at": out.started_at,
+            "summary": redact_secrets(out.reason or "tests and gate passed")[:600], "stories": [self.story],
+            "tasks": [f"task:{self.story}:Task_{t}" for t in tasks], "ticked": ticked, "files": out.files,
+            "tests": [f for f in out.files if f.startswith("tests/")], "unit": out.unit["id"], "branch": out.branch,
+            "attempts": out.attempts, "tokens": out.tokens, "seconds": round(out.seconds, 1),
+            "diff": (RUNS / f"{out.run_id}.diff").as_posix(), "log": (RUNS / f"{out.run_id}.log").as_posix(),
+        }
+        with (self.root / JOURNAL).open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(record, sort_keys=True) + "\n")
+        ledger = self.root / ".agtoosa" / "evidence" / f"{self.story}.jsonl"
+        ledger.parent.mkdir(parents=True, exist_ok=True)
+        with ledger.open("a", encoding="utf-8") as fh:  # no "criterion": a run record is never acceptance proof
+            for task in tasks or [""]:
+                fh.write(json.dumps({"kind": "agent_run", "task": task, "run": out.run_id, "status": out.status,
+                                     "ticked": task in ticked, "at": out.started_at}, sort_keys=True) + "\n")
+        return record
+
+    def _decision_card(self, stopped: List[Dict[str, Any]]) -> None:
+        path = self.root / PM_DIR / "pending" / f"dispatch-{self.story}.json"
+        if not stopped:
+            path.unlink(missing_ok=True)
+            return
+        why = "; ".join(f"{r['unit']} {r['status']}: {r['summary'].splitlines()[0]}" for r in stopped)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"action": "dispatch", "target": self.story, "question": f"{self.story} stopped. {why[:400]}",
+                                    "options": ["Dispatch again", "Take over by hand"]}, indent=1) + "\n", encoding="utf-8")
+
+    # -- the loop --------------------------------------------------------------------------------
+
+    def run(self) -> Dict[str, Any]:
+        lock = self.root / LOCK
+        lock.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            os.mkdir(lock)
+        except FileExistsError:
+            raise DispatchError(f"another dispatch is running; if it is not, remove {LOCK.as_posix()}") from None
+        try:
+            return self._run_locked()
+        finally:
+            (self.root / ACTIVE).unlink(missing_ok=True)
+            os.rmdir(lock)
+
+    def _run_locked(self) -> Dict[str, Any]:
+        spec = self._preflight()
+        units = units_of(spec)
+        done_units = self._merged_units()
+        done_tasks = {t["id"] for t in spec["tasks"] if t["done"]}
+        pending = [u for u in units if u["id"] not in done_units
+                   and not (u.get("tasks") and set(u["tasks"]) <= done_tasks)]
+        satisfied = {u["id"] for u in units} - {u["id"] for u in pending}
+        records: List[Dict[str, Any]] = []
+        halted = False
+        while pending and not halted:
+            ready = [u for u in pending if set(u["depends"]) <= satisfied][: self.settings.parallel]
+            if not ready:
+                break
+            lanes = [self._lane(u) for u in ready]  # git bookkeeping stays on one thread
+            packets = [self.context_for(self.story, u) if self.context_for else "" for u in ready]
+            git_settings = _git_settings(_git_dir(self.root))
+            before = _checkout_state(self.root)
+            with ThreadPoolExecutor(max_workers=len(ready)) as pool:
+                outcomes = list(pool.map(lambda job: self._guarded_unit(job[0], spec, job[1][0], job[1][1], job[2], git_settings),
+                                         zip(ready, lanes, packets)))
+            # Settings are compared first so that no git command reads ones a run rewrote.
+            if _git_settings(_git_dir(self.root)) != git_settings:
+                moved = ["git settings or hooks"]
+            else:
+                after = _checkout_state(self.root)
+                moved = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
+            if moved:
+                for out in outcomes:
+                    out.status, out.reason = "violation", "changed outside the run's worktree: " + ", ".join(moved[:5])
+            for out, (lane, _) in zip(outcomes, lanes):
+                ticked: List[str] = []
+                if out.status == "passed":
+                    ticked = self._integrate(out, spec, done_units, units)
+                if out.status == "passed":
+                    done_units.append(out.unit["id"])
+                    satisfied.add(out.unit["id"])
+                    _git(self.root, "worktree", "remove", "--force", str(lane))
+                halted = halted or out.status in ("violation", "paused")
+                self._set_state(out.unit["id"], out.status)
+                records.append(self._record(out, ticked))
+                pending = [u for u in pending if u["id"] != out.unit["id"]]
+        stopped = [r for r in records if r["status"] != "passed"]
+        self._decision_card(stopped)
+        blocked = [u["id"] for u in pending]
+        open_tasks = [t["id"] for t in spec["tasks"] if not t["done"]]
+        return {"story": self.story, "branch": self.story_branch, "runs": records, "not_dispatched": blocked,
+                "open_tasks": open_tasks, "needs_human": bool(stopped or blocked)}

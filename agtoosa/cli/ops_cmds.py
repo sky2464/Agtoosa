@@ -104,10 +104,16 @@ def cmd_live_status(args: Any, root: Path) -> int:
         ls.record(root, event if isinstance(event, dict) else {})
         return 0
     res = ls.read(root)
+    runs = ls.agent_runs(root)
+    if runs:
+        res["dispatch"] = runs
     if args.json:
         _dump(args, res)
     else:
         print(f"Agent is {res['state']}")
+        active = ls.agent_runs(root)
+        for unit, state in sorted(active.get("runs", {}).items()):
+            print(f"  {active['story']} {unit}: {state}")
     return 0
 
 

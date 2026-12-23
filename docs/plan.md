@@ -24,3 +24,4 @@ Statuses: backlog, ready, in_progress, blocked, done.
 | `plan advise [--accept ID\|--ignore ID]` | Deterministic risk, optimization and insight suggestions. Accepting records the decision and never edits the plan |
 | `plan rules run [--dry-run]` | Opt-in rules in `docs/plan/rules.json` (`"enabled": true`). Triggers: `status_changed`, `task_added`, `due_soon`. Actions: `set_status`, `add_task`, `notice` only. One pass per run, so rules cannot loop; every firing is appended to `docs/plan/rules.log.jsonl` |
 | `plan reconcile [--events F] [--apply\|--undo]`, `plan report --digest`, `plan act ACTION TARGET` | Agentic project manager (DEV-280): reconcile from git, PR and CI events, digest, gated actions. See [project-manager.md](project-manager.md) |
+| `build DEV-n --dispatch` | Run an approved spec as bounded agent runs (DEV-281). See [agent-runs.md](agent-runs.md) |
