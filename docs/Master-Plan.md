@@ -90,7 +90,6 @@ Order: Wave 5 first, then DEV-273, DEV-274, and DEV-275 last (needs frozen corpo
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
-| 42 | DEV-289 | One work order per step, through to a ready branch | — | [spec](specs/spec-DEV-289-one-work-order-per-step-through-to-a-ready-branch.md) |
 | 43 | DEV-290 | Six commands and a small chat surface | — | [spec](specs/spec-DEV-290-six-commands-and-a-small-chat-surface.md) |
 | 44 | DEV-291 | Studio as the full product | — | [spec](specs/spec-DEV-291-studio-as-the-full-product.md) |
 
@@ -366,3 +365,4 @@ flowchart LR
 | DEV-286 | One bounded context optimizer with a certificate per pack | Shipped 2026-12-23 (PR #212) | [spec](specs/spec-DEV-286-one-bounded-context-optimizer-with-a-certificate-per-pack.md) |
 | DEV-287 | Graph that keeps itself current | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-287-graph-that-keeps-itself-current.md) |
 | DEV-288 | Plan that maintains itself, with a forecast | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-288-plan-that-maintains-itself-with-a-forecast.md) |
+| DEV-289 | One work order per step, through to a ready branch | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-289-one-work-order-per-step-through-to-a-ready-branch.md) |

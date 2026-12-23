@@ -2872,6 +2872,7 @@
       "title": "Plan that maintains itself, with a forecast"
     },
     "DEV-289": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-281",
         "DEV-282",
@@ -2880,12 +2881,14 @@
         "DEV-288"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-281",
           "DEV-282",
@@ -2893,7 +2896,7 @@
           "DEV-287",
           "DEV-288"
         ],
-        "status": "ready",
+        "status": "done",
         "title": "One work order per step, through to a ready branch"
       },
       "title": "One work order per step, through to a ready branch"

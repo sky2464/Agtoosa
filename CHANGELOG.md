@@ -15,6 +15,7 @@ Security and correctness fixes from a codebase review.
 - DEV-286: `context compile`, `context explain` and `agtoosa_get_task_context` take a token budget (default 1,500) for the whole pack, and each pack states how close its coverage score is to the best possible. `agtoosa_submodular_context` returns `certified_ratio` instead of `approximation_ratio`, and `selected` is now a list of node ids.
 - DEV-287: Graph that keeps itself current (`docs/archive/specs/spec-DEV-287-graph-that-keeps-itself-current.md`)
 - DEV-288: Plan that maintains itself, with a forecast (`docs/archive/specs/spec-DEV-288-plan-that-maintains-itself-with-a-forecast.md`)
+- DEV-289: One work order per step, through to a ready branch (`docs/archive/specs/spec-DEV-289-one-work-order-per-step-through-to-a-ready-branch.md`)
 
 ## 0.0.4 - 2026-12-23
 

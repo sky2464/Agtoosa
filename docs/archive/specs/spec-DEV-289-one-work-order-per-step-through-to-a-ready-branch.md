@@ -1,7 +1,7 @@
 # DEV-289: One work order per step, through to a ready branch
 
 > **Cycle:** DEV-289  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Type:** story  
 > **Epic:** [EPIC-005](epic-005-one-connected-product.md)
 
