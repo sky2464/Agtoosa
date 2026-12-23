@@ -15,7 +15,7 @@ from agtoosa.workflow import planning as pl
 from agtoosa.workflow import project_manager as pm
 from agtoosa.workflow import run_queue as rq
 
-ACTIONS = ["init", "sync", "check", "schedule", "capacity", "view", "set", "import", "export", "estimate", "errors", "what-if", "report", "rules", "advise", "reconcile", "act"]
+ACTIONS = ["init", "sync", "check", "schedule", "capacity", "view", "set", "import", "export", "estimate", "errors", "what-if", "forecast", "report", "rules", "advise", "reconcile", "act"]
 
 
 def _out(args: Any, data: Any, text: str) -> None:
@@ -123,6 +123,28 @@ def _run(args: Any, root: Path) -> int:
         if w["overloaded"]:
             lines.append("Overloaded: " + ", ".join(w["overloaded"]))
         _out(args, w, "\n".join(lines) + "\n")
+        return 0
+    if act == "forecast":
+        from agtoosa.workflow import plan_forecast as pf
+        seed = getattr(args, "seed", None)
+        rounds = getattr(args, "rounds", None)
+        res = pf.forecast(plan, start, seed=pf.DEFAULT_SEED if seed is None else seed,
+                          rounds=pf.DEFAULT_ROUNDS if rounds is None else rounds)
+        if res["insufficient_history"]:
+            lines = [f"⚠️  {res['message']}.", f"Existing schedule finish: {res['schedule_finish']}",
+                     "Critical path: " + (" -> ".join(res["critical_path"]) or "none")]
+            for sid, row in sorted(res["schedule"]["rows"].items()):
+                lines.append(f"  {sid:<9}{row['start']} -> {row['finish']}"
+                             + (" *" if row["critical"] else ""))
+            text = "\n".join(lines) + "\n"
+        else:
+            lines = [f"📅 Finish forecast (seed {res['seed']}, sample size {res['sample_size']}, "
+                     f"{res['rounds']} rounds):",
+                     f"  50% finish by {res['p50']}",
+                     f"  80% finish by {res['p80']}",
+                     f"  Existing schedule finish: {res['schedule_finish']}"]
+            text = "\n".join(lines) + "\n"
+        _out(args, {k: v for k, v in res.items() if k not in ("schedule", "ratio_samples")}, text)
         return 0
     if act == "reconcile":
         return _reconcile(args, root, plan)
