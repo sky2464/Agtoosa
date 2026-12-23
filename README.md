@@ -133,7 +133,7 @@ For an assistant that reads a different config file, copy the same entry into it
 
 ### Workflow skills and slash commands
 
-`agtoosa autopilot` (or `agtoosa skill install --workflows`) installs the `/ag`, `/ag-plan`, `/ag-build`, `/ag-status`, `/ag-ship` and `/ag-handoff` workflow skills. OpenCode also gets one slash command per workflow in `.opencode/commands/`. See [docs/simple-flow.md](docs/simple-flow.md).
+`agtoosa autopilot` (or `agtoosa skill install --workflows`) installs the `/ag`, `/ag-next`, `/ag-plan`, `/ag-build`, `/ag-status`, `/ag-ship` and `/ag-handoff` workflow skills (`/ag-next`, which reviews the Master-Plan and routes the next step to `/ag-plan`, `/ag-build` or `/ag-ship`, also answers to `/Next`, `Naxt`, `ag-Next` and `Agtoosa Next`). OpenCode also gets one slash command per workflow in `.opencode/commands/`. See [docs/simple-flow.md](docs/simple-flow.md).
 
 ## Architecture gate in CI
 
