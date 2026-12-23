@@ -196,3 +196,111 @@ def test_open_story_gets_no_derived_actual(tmp_path):
                extra="\n## Evidence\n\n- 2026-12-18 Task 1.1: green\n")
     plan_sync.sync(tmp_path)
     assert "actual" not in pl.load(tmp_path)["stories"]["DEV-001"]
+
+
+def test_cli_spec_approve_triggers_plan_sync(tmp_path, capsys):
+    from agtoosa.workflow import spec_authoring as sa
+
+    sid = sa.create(tmp_path, "Approve sync", quick=True)["story"]
+    assert main(["-C", str(tmp_path), "spec", "approve", sid, "--by", "me"]) == 0
+    capsys.readouterr()
+    plan = pl.load(tmp_path)
+    assert plan["stories"][sid]["status"] == "ready"
+    log = (tmp_path / ".agtoosa" / "plan-sync.log.jsonl").read_text(encoding="utf-8")
+    assert '"trigger": "approve"' in log
+
+
+def _git_repo(root):
+    import subprocess
+    for args in (["init", "-q"], ["config", "user.email", "t@example.com"], ["config", "user.name", "t"]):
+        subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True)
+
+
+def _build_fixture(tmp_path):
+    from agtoosa.security import approvals
+
+    _git_repo(tmp_path)
+    write_master_plan(tmp_path, [("DEV-001", "Build sync")])
+    path = write_spec(tmp_path, "DEV-001", "Build sync")
+    approvals.create(tmp_path, "DEV-001", "spec", path, "tester")
+    return path
+
+
+def test_cli_build_done_triggers_plan_sync(tmp_path, capsys):
+    import subprocess
+    import sys
+
+    _build_fixture(tmp_path)
+    subprocess.run(["git", "-C", str(tmp_path), "add", "-A"], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(tmp_path), "commit", "-qm", "init"], check=True, capture_output=True)
+    (tmp_path / "a.py").write_text("x = 1\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(tmp_path), "add", "a.py"], check=True, capture_output=True)
+    code = f'{sys.executable} -c "raise SystemExit(0)"'
+    assert main(["-C", str(tmp_path), "build", "DEV-001", "--done", "--test", code]) == 0
+    capsys.readouterr()
+    assert pl.load(tmp_path)["stories"]["DEV-001"]["title"] == "Build sync"
+    log = (tmp_path / ".agtoosa" / "plan-sync.log.jsonl").read_text(encoding="utf-8")
+    assert '"trigger": "build"' in log
+
+
+def test_cli_dispatch_triggers_plan_sync(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from agtoosa.cli import build_cmd as bc
+
+    write_master_plan(tmp_path, [("DEV-001", "Dispatch sync")])
+    write_spec(tmp_path, "DEV-001", "Dispatch sync")
+    class FakeDispatcher:
+        def __init__(self, *a, **k):
+            pass
+        def run(self):
+            return {"runs": [], "not_dispatched": [], "open_tasks": [], "branch": "b", "needs_human": False}
+    monkeypatch.setattr(bc.dp, "load_config", lambda root: {})
+    monkeypatch.setattr(bc.dp, "adapter_from", lambda cfg, agent: None)
+    monkeypatch.setattr(bc.dp, "settings_from", lambda cfg, test, par: None)
+    monkeypatch.setattr(bc.dp, "Dispatcher", FakeDispatcher)
+    args = SimpleNamespace(done=False, expedite=False, json=True, story="DEV-001", test="", parallel=None, agent=None)
+    assert bc.cmd_dispatch(args, tmp_path) == 0
+    assert pl.load(tmp_path)["stories"]["DEV-001"]["title"] == "Dispatch sync"
+
+
+def test_ship_triggers_plan_sync(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from agtoosa.cli import phase_cmds
+    from agtoosa.workflow import ship_phase as sp
+
+    write_master_plan(tmp_path, [("DEV-001", "Ship sync")])
+    write_spec(tmp_path, "DEV-001", "Ship sync", status="Done")
+    monkeypatch.setattr(sp, "release", lambda root, story, version=None: {
+        "heading": "## Unreleased", "archived_to": "docs/archive/specs/x.md", "plan_updated": True, "warnings": []})
+    args = SimpleNamespace(story="DEV-001", release=True, release_version=None, deploy=False, json=False, extra=None)
+    assert phase_cmds.cmd_ship_phase(args, tmp_path) == 0
+    assert pl.load(tmp_path)["stories"]["DEV-001"]["title"] == "Ship sync"
+    log = (tmp_path / ".agtoosa" / "plan-sync.log.jsonl").read_text(encoding="utf-8")
+    assert '"trigger": "ship"' in log
+
+
+def test_sync_failure_is_reported_and_never_blocks_approve(tmp_path, capsys, monkeypatch):
+    from agtoosa.workflow import spec_authoring as sa
+
+    monkeypatch.setattr(plan_sync, "sync", lambda *a, **k: (_ for _ in ()).throw(pl.PlanError("boom")))
+    sid = sa.create(tmp_path, "Failure path", quick=True)["story"]
+    assert main(["-C", str(tmp_path), "spec", "approve", sid, "--by", "me"]) == 0
+    captured = capsys.readouterr()
+    assert "Plan sync failed (approve)" in captured.err and "boom" in captured.err
+    assert "approved and build-ready" in captured.out
+    log = (tmp_path / ".agtoosa" / "plan-sync.log.jsonl").read_text(encoding="utf-8")
+    assert '"outcome": "failed"' in log
+
+
+def test_sync_failure_is_reported_and_never_blocks_ship(tmp_path, capsys, monkeypatch):
+    from types import SimpleNamespace
+    from agtoosa.cli import phase_cmds
+    from agtoosa.workflow import ship_phase as sp
+
+    monkeypatch.setattr(plan_sync, "sync", lambda *a, **k: (_ for _ in ()).throw(pl.PlanError("boom")))
+    monkeypatch.setattr(sp, "release", lambda root, story, version=None: {
+        "heading": "## Unreleased", "archived_to": "docs/archive/specs/x.md", "plan_updated": True, "warnings": []})
+    args = SimpleNamespace(story="DEV-001", release=True, release_version=None, deploy=False, json=False, extra=None)
+    assert phase_cmds.cmd_ship_phase(args, tmp_path) == 0
+    captured = capsys.readouterr()
+    assert "Plan sync failed (ship)" in captured.err and "shipped" in captured.out

@@ -224,6 +224,8 @@ def cmd_lifecycle_ship(args: Any, workspace_root: Path) -> int:
         return 1
 
     store = GraphStore(db_path)
+    from agtoosa.workflow import plan_sync
+    plan_sync.sync_safely(workspace_root, "ship")
     lifecycle = LifecycleEngine(store, workspace_root)
     target = getattr(args, "story", "all") or "all"
 

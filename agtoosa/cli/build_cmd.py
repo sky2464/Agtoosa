@@ -13,6 +13,8 @@ def cmd_build_story(args: Any, workspace_root: Path) -> int:
     try:
         if args.done:
             result = bl.complete_task(workspace_root, args.story, args.test or "", expedite=args.expedite)
+            from agtoosa.workflow import plan_sync
+            plan_sync.sync_safely(workspace_root, "build")
             message = (f"✅ {result['task']} done and committed as {result['commit']} "
                        f"({result['done']}/{result['total']})")
         else:
@@ -41,6 +43,8 @@ def cmd_dispatch(args: Any, workspace_root: Path) -> int:
                                    dp.settings_from(config, args.test or "", args.parallel),
                                    context_for=_context_packets(workspace_root))
         result = dispatcher.run()
+        from agtoosa.workflow import plan_sync
+        plan_sync.sync_safely(workspace_root, "dispatch")
     except (dp.DispatchError, bl.BuildError, OSError) as exc:
         print(json.dumps({"error": str(exc)}) if args.json else f"❌ {exc}")
         return 1

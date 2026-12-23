@@ -12,6 +12,7 @@ import copy
 import datetime
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -355,13 +356,25 @@ def sync(root: Path, trigger: str = "cli", write: bool = True) -> Dict[str, Any]
     }
 
 
-def _log(root: Path, trigger: str, changed: List[str], outcome: str) -> None:
+def sync_safely(root: Path, trigger: str) -> Optional[Dict[str, Any]]:
+    """Run sync for a triggering command; report and log a failure without blocking the command."""
+    try:
+        return sync(root, trigger=trigger)
+    except Exception as exc:  # noqa: BLE001 - a sync failure must never block the trigger
+        print(f"⚠️  Plan sync failed ({trigger}): {exc}", file=sys.stderr)
+        _log(root, trigger, [], "failed", error=str(exc))
+        return None
+
+
+def _log(root: Path, trigger: str, changed: List[str], outcome: str, error: str = "") -> None:
     entry = {
         "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "trigger": trigger,
         "changed": changed,
         "outcome": outcome,
     }
+    if error:
+        entry["error"] = error[:300]
     try:
         path = root / LOG
         path.parent.mkdir(parents=True, exist_ok=True)

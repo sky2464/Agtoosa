@@ -34,6 +34,8 @@ def cmd_ship_phase(args: Any, workspace_root: Path) -> int:
         story = args.story
         if args.release:
             res = sp.release(workspace_root, story, getattr(args, "release_version", None))
+            from agtoosa.workflow import plan_sync
+            plan_sync.sync_safely(workspace_root, "ship")
             _out(args, res, f"🚀 {story} shipped: changelog ({res['heading']}), archived to {res['archived_to']}, "
                             f"plan {'updated' if res['plan_updated'] else 'unchanged'}"
                  + "".join(f"\n   ⚠️ {w}" for w in res["warnings"]))
