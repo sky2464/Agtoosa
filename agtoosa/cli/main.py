@@ -896,6 +896,7 @@ def main(argv=None) -> int:
     review_parser = subparsers.add_parser("review", help="Review working tree changes against graph invariants")
     review_parser.add_argument("--diff", type=str, help="Diff against Git base ref (e.g. main, HEAD~1)")
     review_parser.add_argument("--strict", action="store_true", help="Fail with non-zero exit code on any drift warning")
+    review_parser.add_argument("--junit", type=str, help="JUnit XML results for the spec drift gate (a failing proving test fails its criterion)")
     review_parser.add_argument("--json", action="store_true", help="Output review report as JSON")
     add_format_args(review_parser)
     review_sub = review_parser.add_subparsers(dest="review_action")
@@ -992,7 +993,7 @@ def main(argv=None) -> int:
     version_parser.add_argument("--json", action="store_true", help="Output diagnostic information as JSON")
 
     # agtoosa spec [target]
-    spec_parser = subparsers.add_parser("spec", help="Query specs, or author them: spec new|quick|approve|amend|verify|clarify|checklist|analyze")
+    spec_parser = subparsers.add_parser("spec", help="Query specs, or author them: spec new|quick|approve|amend|verify|clarify|checklist|analyze|drift")
     spec_parser.add_argument("target", nargs="?", default="all", help="Story ID (e.g. DEV-001), 'all' (default), or an action: new, quick, approve, amend, verify")
     spec_parser.add_argument("subject", nargs="*", help="Title for new/quick; story ID for approve/amend")
     spec_parser.add_argument("--goal", type=str, help="new/quick: what will be true when done")
@@ -1002,6 +1003,8 @@ def main(argv=None) -> int:
     spec_parser.add_argument("--by", nargs="?", const="", default=None, type=str,
                              help="approve: who is approving (optional; defaults to git user.name or the OS user, bare --by uses the default)")
     spec_parser.add_argument("--note", type=str, help="amend: what changed and why")
+    spec_parser.add_argument("--diff", type=str, help="drift: Git base ref to compare against (default: HEAD)")
+    spec_parser.add_argument("--junit", type=str, help="drift: JUnit XML results; a failing proving test fails its criterion")
     spec_parser.add_argument("--json", action="store_true", help="Output as JSON")
 
     # agtoosa ship [story]

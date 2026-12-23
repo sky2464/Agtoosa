@@ -88,7 +88,9 @@ def cmd_lifecycle_review(args: Any, workspace_root: Path) -> int:
             return out.tool_error(args, "review", "knowledge graph not found; run 'agtoosa graph build'")
         from agtoosa.core import findings as fd
         store = GraphStore(db_path)
-        report = ReviewIntelligenceEngine(store, workspace_root).review(diff_base=getattr(args, "diff", None))
+        machine_engine = ReviewIntelligenceEngine(store, workspace_root)
+        machine_engine.junit_path = getattr(args, "junit", None)
+        report = machine_engine.review(diff_base=getattr(args, "diff", None))
         result = fd.from_review(report, strict=getattr(args, "strict", False))
         return out.run_with_receipt(args, workspace_root, store, result, scope=report.modified_files or None)
     if not db_path.exists():
@@ -101,6 +103,7 @@ def cmd_lifecycle_review(args: Any, workspace_root: Path) -> int:
 
     store = GraphStore(db_path)
     engine = ReviewIntelligenceEngine(store, workspace_root)
+    engine.junit_path = getattr(args, "junit", None)
 
     diff_base = getattr(args, "diff", None)
     report = engine.review(diff_base=diff_base)
@@ -134,6 +137,10 @@ def cmd_lifecycle_review(args: Any, workspace_root: Path) -> int:
             print(f"       • {sym['type'].upper()} {sym['name']} ({sym['path']}) ➔ Impacts {sym['impacted_count']} callers")
         if summary["high_risk_symbols"]:
             print(f"     - ⚠️  HIGH RISK SYMBOLS (>= 5 dependents): {len(summary['high_risk_symbols'])}")
+
+    if report.spec_drift:
+        from agtoosa.workflow import spec_drift
+        print("\n   📐 " + "\n      ".join(spec_drift.summary_lines(report.spec_drift)))
 
     if report.findings:
         print("\n   🚨 Architectural Drift Findings:")
