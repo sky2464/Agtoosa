@@ -744,7 +744,7 @@ def main(argv=None) -> int:
 
     # agtoosa query <question> (DEV-037)
     budget_query_p = subparsers.add_parser("query", help="Token-budgeted topology query with AST skeleton extraction")
-    budget_query_p.add_argument("query", type=str, help="Question or target symbol to search")
+    budget_query_p.add_argument("query", nargs="+", help="Question or target symbol to search; 'project <question>' answers across code, specs, decisions, runs and PRs with cited, freshness-flagged lines (DEV-278)")
     budget_query_p.add_argument("-b", "--budget", type=int, default=1500, help="Maximum token budget (default: 1500)")
     budget_query_p.add_argument("-s", "--strategy", type=str, default="hybrid", choices=["pagerank", "bfs", "dfs", "hybrid"], help="Traversal ranking strategy (default: hybrid)")
     budget_query_p.add_argument("--json", action="store_true", help="Output context pack as JSON")

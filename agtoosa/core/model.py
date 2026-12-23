@@ -37,6 +37,12 @@ class NodeType(str, Enum):
     DOC = "doc"
     CONCEPT = "concept"
 
+    # Project Knowledge Layer (DEV-278)
+    DECISION = "decision"
+    PLAN_ITEM = "plan_item"
+    AGENT_RUN = "agent_run"
+    PR = "pr"
+
 
 class EdgeType(str, Enum):
     CONTAINS = "contains"
@@ -58,6 +64,13 @@ class EdgeType(str, Enum):
     PUBLISHES = "publishes"
     SUBSCRIBES = "subscribes"
     NETWORK_CALLS = "network_calls"
+
+    # Project Knowledge Edges (DEV-278)
+    DECIDES = "decides"
+    PLANS = "plans"
+    RAN = "ran"
+    REVIEWS = "reviews"
+    PROVES = "proves"
 
 
 

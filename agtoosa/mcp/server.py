@@ -262,6 +262,17 @@ class MCPServer:
                 }
             },
             {
+                "name": "agtoosa_ask_project",
+                "description": "Answer a cross-artifact project question (code, specs, tests, decisions, runs, PRs, evidence) with cited lines; each citation carries a current, stale or unknown freshness flag (DEV-278).",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "question": {"type": "string", "description": "Question such as 'which code, tests and decisions support DEV-278?'"}
+                    },
+                    "required": ["question"]
+                }
+            },
+            {
                 "name": "agtoosa_budgeted_query",
                 "description": "Execute token-budgeted topology query extracting high-centrality AST code skeletons within strict token limits (DEV-037).",
                 "inputSchema": {
@@ -598,6 +609,11 @@ class MCPServer:
             generate_blueprints = args.get("generate_blueprints", True)
             report_data = engine.run_full_audit(generate_blueprints=generate_blueprints)
             return json.dumps(report_data, indent=2)
+
+        elif name == "agtoosa_ask_project":
+            from agtoosa.graph import project_graph
+            result = project_graph.ask_project(self.store, self.workspace_root, args.get("question", ""))
+            return json.dumps(result, indent=2)
 
         elif name == "agtoosa_budgeted_query":
             from agtoosa.core.topology_compiler import TopologyContextCompiler

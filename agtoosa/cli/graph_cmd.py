@@ -1270,6 +1270,18 @@ def cmd_audit(args: Any, workspace_root: Path) -> int:
     return 0
 
 
+def cmd_project_query(question: str, store: GraphStore, workspace_root: Path, as_json: bool) -> int:
+    """Answer a cross-artifact project question with cited, freshness-flagged lines (DEV-278)."""
+    from agtoosa.graph import project_graph
+
+    result = project_graph.ask_project(store, workspace_root, question)
+    if as_json:
+        print(json.dumps(result, indent=2))
+    else:
+        print(project_graph.format_answer(result))
+    return 0
+
+
 def cmd_budgeted_query(args: Any, workspace_root: Path) -> int:
     """Run token-budgeted topology query with AST skeleton extraction (DEV-037)."""
     db_path = get_default_db_path(workspace_root)
@@ -1278,10 +1290,15 @@ def cmd_budgeted_query(args: Any, workspace_root: Path) -> int:
         return 1
 
     store = GraphStore(db_path)
+    raw_query = getattr(args, "query", "")
+    parts = raw_query if isinstance(raw_query, list) else [raw_query]
+    if len(parts) > 1 and parts[0] == "project":
+        return cmd_project_query(" ".join(parts[1:]), store, workspace_root, getattr(args, "json", False))
+    query_str = " ".join(parts)
+
     from agtoosa.core.topology_compiler import TopologyContextCompiler
 
     compiler = TopologyContextCompiler(store)
-    query_str = getattr(args, "query", "")
     budget = getattr(args, "budget", 1500)
     strategy = getattr(args, "strategy", "hybrid")
 

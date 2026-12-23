@@ -1985,3 +1985,14 @@
       border: 1px dashed #f59e0b;
     }
 
+
+/* Project Lens (DEV-278) */
+.project-lens-panel {
+  position: fixed; right: 16px; bottom: 16px; width: 440px; max-height: 60vh; overflow: auto;
+  background: var(--panel-bg, #111827); color: var(--text-main, #e5e7eb);
+  border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 8px; padding: 12px 14px; z-index: 50;
+}
+.project-lens-panel h3 { margin: 0 0 4px; font-size: 0.95rem; }
+.project-lens-panel ul { margin: 8px 0; padding-left: 18px; font-size: 0.78rem; }
+.project-lens-summary { font-size: 0.74rem; color: var(--text-muted, #94a3b8); }
+.project-lens-stale { color: #fbbf24; }
