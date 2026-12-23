@@ -1,7 +1,7 @@
 # DEV-292: Close critical Studio, gate and federation gaps
 
 > **Cycle:** DEV-292  
-> **Status:** Build-ready  
+> **Status:** Done  
 > **Type:** story
 
 ---
@@ -66,3 +66,12 @@ Logging: refusals are returned to the caller with a reason. No new log is writte
 ## Approval
 
 - 2026-12-23: approved by Navid (spec 2a5b39328f71)
+
+## Evidence
+
+- 2026-12-23 Task 1.1: `python -m pytest -q tests/test_studio_security.py` passed (exit 0)
+- 2026-12-23 Task 1.2: `python -m pytest -q tests/test_studio_security.py` passed (exit 0)
+- 2026-12-23 Task 1.3: `python -m pytest -q tests/test_studio_scripts.py` passed (exit 0)
+- 2026-12-23 Task 1.4: `python -m pytest -q tests/test_federation_isolation.py` passed (exit 0)
+- 2026-12-23 Task 1.5: `python -m pytest -q tests/test_hook_preservation.py` passed (exit 0)
+- 2026-12-23 Task 1.6: `python -m pytest -q tests/test_gate_truth.py` passed (exit 0)
