@@ -1,6 +1,7 @@
 """Main command-line entrypoint for AgToosa."""
 
 from agtoosa.cli.output import add_format_args
+import json
 import re
 import argparse
 from pathlib import Path
@@ -366,9 +367,11 @@ def main(argv=None) -> int:
 
     # agtoosa status (alias for agtoosa graph status)
     top_status_p = subparsers.add_parser("status", help="Display knowledge graph status and health metrics (alias for 'agtoosa graph status'); 'status readiness' audits project gates")
-    top_status_p.add_argument("section", nargs="?", choices=["readiness", "plan", "git"], help="readiness: audit gates; plan: plan health score; git: story activity from git")
+    top_status_p.add_argument("section", nargs="?", choices=["readiness", "plan", "git", "metrics"], help="readiness: audit gates; plan: plan health score; git: story activity from git; metrics: finished task measurements")
     top_status_p.add_argument("--json", action="store_true", help="Output as JSON")
     top_status_p.add_argument("--html", type=str, help="With 'plan': write an offline HTML dashboard to this file")
+    top_status_p.add_argument("--accept-budget", action="store_true", help="Accept the proposed slice budget change")
+    top_status_p.add_argument("--ignore-budget", action="store_true", help="Ignore the proposed slice budget change")
 
     deps_p = subparsers.add_parser("deps", help="Check dependency freshness and known vulnerabilities (cached, registry-aware)")
     deps_p.add_argument("action", nargs="?", choices=["check"], default="check")
@@ -1366,14 +1369,37 @@ def main(argv=None) -> int:
         from agtoosa.cli.platform_cmds import cmd_doctor
         return cmd_doctor(args, workspace_root)
     elif args.command == "status":
+        from agtoosa.workflow import run_metrics as _rm
+        if getattr(args, "accept_budget", False) or getattr(args, "ignore_budget", False):
+            try:
+                result = (_rm.accept_budget_proposal(workspace_root) if getattr(args, "accept_budget", False)
+                          else _rm.ignore_budget_proposal(workspace_root))
+            except _rm.BudgetProposalError as exc:
+                print(json.dumps({"error": str(exc)}) if getattr(args, "json", False) else f"❌ {exc}")
+                return 1
+            if getattr(args, "json", False):
+                print(json.dumps(result, indent=2))
+            elif result.get("accepted"):
+                print(f"✅ Budget slice set to {result['slice_tokens']} tokens in {result['path']}")
+            else:
+                print("✅ Budget proposal ignored; the slice budget is unchanged.")
+            return 0
         if getattr(args, "section", None) in ("plan", "git"):
             from agtoosa.cli.platform_cmds import cmd_status_plan
             return cmd_status_plan(args, workspace_root)
         if getattr(args, "section", None) == "readiness":
             from agtoosa.cli.intake_cmd import cmd_readiness
             return cmd_readiness(args, workspace_root)
+        if getattr(args, "section", None) == "metrics" or getattr(args, "json", False):
+            report = _rm.status_report(workspace_root)
+            print(json.dumps(report, indent=2) if getattr(args, "json", False) else _rm.render_status(report))
+            return 0
         from agtoosa.cli.graph_cmd import cmd_graph_status
-        return cmd_graph_status(args, workspace_root)
+        code = cmd_graph_status(args, workspace_root)
+        report = _rm.status_report(workspace_root)
+        print()
+        print(_rm.render_status(report))
+        return 0 if report["summary"]["task_count"] else code
     elif args.command == "ingest":
         from agtoosa.cli.graph_cmd import cmd_ingest
         return cmd_ingest(args, workspace_root)

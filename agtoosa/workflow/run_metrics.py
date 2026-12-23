@@ -120,3 +120,140 @@ def display(value: Any, suffix: str = "") -> str:
     if isinstance(value, float):
         return f"{round(value * 100, 1)}%" if suffix == "%" else f"{value:g}{suffix}"
     return f"{value}{suffix}"
+
+
+MIN_TASKS_FOR_PROPOSAL = 10
+IGNORED_FILE = Path(".agtoosa") / "metrics" / "budget-ignored.json"
+
+
+class BudgetProposalError(ValueError):
+    pass
+
+
+def _mean(values: List[float]) -> Optional[float]:
+    return round(sum(values) / len(values), 4) if values else None
+
+
+def status_report(root: Path) -> Dict[str, Any]:
+    """Per-task measurements and the summary shown by ``agtoosa status``, with sample sizes."""
+    records = load(root)
+    tokens = [r["model_tokens"] for r in records if isinstance(r.get("model_tokens"), int)
+              and not isinstance(r.get("model_tokens"), bool)]
+    hits = [r["pack_hit_share"] for r in records if isinstance(r.get("pack_hit_share"), (int, float))
+            and not isinstance(r.get("pack_hit_share"), bool)]
+    from agtoosa.workflow import lean_budget
+    return {
+        "tasks": [{"story": r.get("story"), "task": r.get("task"), "at": r.get("at"),
+                   "duration_seconds": r.get("duration_seconds"), "model_tokens": r.get("model_tokens"),
+                   "pack_hit_share": r.get("pack_hit_share"), "changed_files": r.get("changed_files")}
+                  for r in records],
+        "summary": {
+            "task_count": len(records),
+            "model_tokens": {"mean": round(sum(tokens) / len(tokens), 1) if tokens else None, "tasks": len(tokens)},
+            "pack_hit_share": {"mean": _mean(hits), "tasks": len(hits)},
+        },
+        "budget": {"slice": lean_budget.budgets(root)["slice"]},
+        "proposal": budget_proposal(root),
+    }
+
+
+def _fingerprint(proposal: Dict[str, Any]) -> str:
+    return f"{proposal.get('current_tokens')}:{proposal.get('proposed_tokens')}:{proposal.get('tasks_with_hit_share')}:{proposal.get('mean_pack_hit_share')}"
+
+
+def _ignored(root: Path) -> Optional[str]:
+    path = Path(root) / IGNORED_FILE
+    if not path.is_file():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return data.get("fingerprint") if isinstance(data, dict) else None
+
+
+def budget_proposal(root: Path) -> Optional[Dict[str, Any]]:
+    """A slice-budget proposal after at least 10 finished tasks, or None."""
+    root = Path(root)
+    records = load(root)
+    if len(records) < MIN_TASKS_FOR_PROPOSAL:
+        return None
+    hits = [r["pack_hit_share"] for r in records if isinstance(r.get("pack_hit_share"), (int, float))
+            and not isinstance(r.get("pack_hit_share"), bool)]
+    if not hits:
+        return None
+    from agtoosa.workflow import lean_budget
+    current = lean_budget.budgets(root)["slice"]
+    mean_hit = round(sum(hits) / len(hits), 4)
+    if mean_hit < 0.6:
+        proposed = max(current + 500, int(round(current * 1.5)))
+        reason = f"pack hit share {mean_hit:.0%} is below 60% over {len(hits)} task(s); a larger slice may include more needed files"
+    else:
+        proposed = max(500, int(round(current * 0.75)))
+        if proposed >= current:
+            proposed = max(500, current - 250)
+        if proposed == current:
+            return None
+        reason = f"pack hit share {mean_hit:.0%} over {len(hits)} task(s); a smaller slice may be enough"
+    proposal = {
+        "current_tokens": current,
+        "proposed_tokens": proposed,
+        "mean_pack_hit_share": mean_hit,
+        "tasks": len(records),
+        "tasks_with_hit_share": len(hits),
+        "reason": reason,
+    }
+    if _ignored(root) == _fingerprint(proposal):
+        return None
+    return proposal
+
+
+def accept_budget_proposal(root: Path) -> Dict[str, Any]:
+    """Apply the pending slice-budget proposal; only an explicit acceptance changes the budget."""
+    root = Path(root)
+    proposal = budget_proposal(root)
+    if proposal is None:
+        raise BudgetProposalError("no budget proposal to accept (need at least 10 finished tasks with a measured hit share)")
+    from agtoosa.workflow import lean_budget
+    path = root / lean_budget.CONFIG
+    try:
+        data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    except (OSError, ValueError):
+        data = {}
+    if not isinstance(data, dict):
+        data = {}
+    data["slice"] = proposal["proposed_tokens"]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    return {"accepted": True, "proposal": proposal, "path": lean_budget.CONFIG.as_posix(),
+            "slice_tokens": proposal["proposed_tokens"]}
+
+
+def ignore_budget_proposal(root: Path) -> Dict[str, Any]:
+    """Dismiss the current proposal without changing the budget."""
+    root = Path(root)
+    proposal = budget_proposal(root)
+    if proposal is None:
+        raise BudgetProposalError("no budget proposal to ignore")
+    path = root / IGNORED_FILE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"fingerprint": _fingerprint(proposal), "proposal": proposal}, indent=2) + "\n",
+                    encoding="utf-8")
+    return {"ignored": True, "proposal": proposal, "path": IGNORED_FILE.as_posix()}
+
+
+def render_status(report: Dict[str, Any]) -> str:
+    summary = report["summary"]
+    hits = summary["pack_hit_share"]
+    tokens = summary["model_tokens"]
+    lines = [f"📈 Finished task measurements ({summary['task_count']} tasks)",
+             f"   • Pack hit share: {display(hits['mean'], '%')} per task ({hits['tasks']} tasks)",
+             f"   • Model tokens:   {display(tokens['mean'])} per task ({tokens['tasks']} tasks)"]
+    proposal = report.get("proposal")
+    if proposal:
+        lines += ["   • Budget proposal: slice "
+                  f"{proposal['current_tokens']} -> {proposal['proposed_tokens']} tokens "
+                  f"({proposal['reason']})",
+                  "     accept: agtoosa status --accept-budget",
+                  "     ignore: agtoosa status --ignore-budget"]
+    return "\n".join(lines)
