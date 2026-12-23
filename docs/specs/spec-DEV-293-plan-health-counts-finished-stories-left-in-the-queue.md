@@ -24,7 +24,7 @@
 
 - [x] **Task 1.1**: Flag queue rows and report finished ones in `agtoosa/workflow/plan_health.py`, tested in `tests/test_platform_tools.py` (AC-1, AC-2, AC-3, AC-5).
 - [x] **Task 1.2**: Cap the score in `agtoosa/workflow/plan_health.py`, tested in `tests/test_platform_tools.py` (AC-4).
-- [ ] **Task 1.3**: Describe the queue rule and the score cap in `docs/plan-health.md` (AC-1, AC-4).
+- [x] **Task 1.3**: Describe the queue rule and the score cap in `docs/plan-health.md` (AC-1, AC-4).
 
 ## 4. Dependencies
 
@@ -38,3 +38,4 @@
 
 - 2026-12-23 Task 1.1: `/Users/chicademy/Documents/Code/Agtoosa/.venv/bin/python -m pytest tests/test_platform_tools.py -q` passed (exit 0)
 - 2026-12-23 Task 1.2: `/Users/chicademy/Documents/Code/Agtoosa/.venv/bin/python -m pytest tests/test_platform_tools.py -q` passed (exit 0)
+- 2026-12-23 Task 1.3: `/Users/chicademy/Documents/Code/Agtoosa/.venv/bin/python -m pytest tests/test_platform_tools.py -q` passed (exit 0)
