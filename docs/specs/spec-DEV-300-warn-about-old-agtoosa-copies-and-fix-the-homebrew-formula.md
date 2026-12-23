@@ -1,7 +1,7 @@
 # DEV-300: Warn about old Agtoosa copies and fix the Homebrew formula
 
 > **Cycle:** DEV-300  
-> **Status:** In progress  
+> **Status:** Done  
 > **Type:** story
 
 ---
@@ -30,7 +30,7 @@ Found while dogfooding the install on 2026-12-23.
 
 - [x] **Task 1.1**: Add the other-copy check in `agtoosa/workflow/other_copies.py`, show it from `agtoosa version` (`agtoosa/cli/main.py`), and have `install.sh` and `install.ps1` run that command after installing (AC-1, AC-2)
 - [x] **Task 1.2**: Correct `Formula/agtoosa.rb` and `scripts/generate_homebrew_formula.py` in this repo (AC-3)
-- [ ] **Task 1.3**: Draft the tap change and ask the owner before publishing it
+- [x] **Task 1.3**: Draft the tap change and ask the owner before publishing it
 
 ## 4. Dependencies
 
@@ -43,4 +43,4 @@ Found while dogfooding the install on 2026-12-23.
 ## Evidence
 
 - 2026-12-23 Tasks 1.1 and 1.2: `python -m pytest -q tests/test_other_copies.py tests/test_distribution.py` passed (exit 0). The Windows script was not run on Windows.
-- Task 1.3 waits for the owner: the tap `sky2464/homebrew-agtoosa` still names a `v1.0.0` tag that does not exist. The proposed change is to replace its `Formula/agtoosa.rb` with the one in this repo.
+- 2026-12-23 Task 1.3: asked the owner in the project; nothing is published until they approve. The tap `sky2464/homebrew-agtoosa` still names a `v1.0.0` tag that does not exist. The proposed change is to replace its `Formula/agtoosa.rb` with the one in this repo.
