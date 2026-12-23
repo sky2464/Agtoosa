@@ -8,6 +8,7 @@ Exposes two-way interactive studio actions:
 - POST /api/refactor/rollback: Restores original files from backup snapshot.
 - GET /api/refactor/backups: Lists all rollback snapshots.
 - GET /api/studio/session: Tells the page whether its session token lets it make changes.
+- GET /api/runs, /api/runs/<run-id>: Agent runs, waiting decisions and approval state (never in a read-only Studio).
 
 Every POST, and every /api/ GET outside OPEN_API_PATHS, needs the launch's token
 in the X-Agtoosa-Token header.
@@ -51,6 +52,7 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
     store: GraphStore
     workspace_root: Path
     read_only: bool = False  # scan graphs: the target is not ours to change
+    runs: Any = None  # read model over agent runs, passed in at launch; None leaves the endpoints out
     bound_host: str = "127.0.0.1"
     session_token: str = ""  # set per launch by run_studio_server; empty refuses everything
 
@@ -147,7 +149,19 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
             return
 
         elif parsed.path == "/api/studio/session":
-            self._send_json({"read_only": self.read_only, "authorized": self._has_token()})
+            self._send_json({"read_only": self.read_only, "authorized": self._has_token(), "runs": self.runs is not None})
+            return
+
+        elif self.runs is not None and parsed.path == "/api/runs":
+            self._send_json(self.runs.run_overview())
+            return
+
+        elif self.runs is not None and parsed.path.startswith("/api/runs/"):
+            found = self.runs.run_detail(urllib.parse.unquote(parsed.path[len("/api/runs/"):]))
+            if found is None:
+                self._send_json({"error": "no such run"}, status=404)
+            else:
+                self._send_json(found)
             return
 
         elif parsed.path == "/api/graph":
@@ -338,6 +352,7 @@ def run_studio_server(
     auto_port: bool = True,
     max_retries: int = 100,
     read_only: bool = False,
+    runs: Any = None,
 ) -> HTTPServer:
     """Create and start the Agtoosa Studio HTTP server.
 
@@ -350,7 +365,8 @@ def run_studio_server(
     handler_cls = type(
         "ConfiguredStudioHandler",
         (StudioHTTPHandler,),
-        {"store": store, "workspace_root": workspace_root, "bound_host": host, "read_only": read_only, "session_token": token}
+        {"store": store, "workspace_root": workspace_root, "bound_host": host, "read_only": read_only, "session_token": token,
+         "runs": None if read_only else runs}
     )
 
     if port == 0:

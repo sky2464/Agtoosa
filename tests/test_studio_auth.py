@@ -156,7 +156,7 @@ def test_page_without_a_token_still_browses_and_is_told_why_it_cannot_change(stu
     assert status == 200 and b'id="studio-session-notice"' in page
     assert b"Changes need the link Studio printed" in page
     assert _call(server, "/api/graph")[0] == 200
-    assert json.loads(_call(server, "/api/studio/session")[1]) == {"read_only": False, "authorized": False}
+    assert json.loads(_call(server, "/api/studio/session")[1]) == {"read_only": False, "authorized": False, "runs": False}
     session = _call(server, "/api/studio/session", token=server.session_token)[1]
     assert json.loads(session)["authorized"] is True
 
