@@ -78,7 +78,7 @@ agtoosa onboard    # run inside each project to refresh its setup
 
 <img alt="Plan with /ag-plan, build with /ag-build, ship with /ag-ship." src="docs/assets/readme-flow.png">
 
-**Not sure what to do next? Type `/ag`.** Slash commands work in Claude Code and OpenCode. In Cursor, Copilot and Windsurf, just ask in plain words.
+**Not sure what to do next? Type `/ag`.** Or use `/ag-next` (aliases `/Next`, `Naxt`, `ag-Next`, `Agtoosa Next`) to review the Master-Plan and hand off the next step to `/ag-plan`, `/ag-build` or `/ag-ship`. Slash commands work in Claude Code and OpenCode. In Cursor, Copilot and Windsurf, just ask in plain words.
 
 ## 🎬 See it in 40 seconds
 

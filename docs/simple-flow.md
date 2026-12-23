@@ -5,6 +5,7 @@ Three steps and one entry point, installed as portable `SKILL.md` skills with `p
 | Skill | What it does | CLI underneath |
 |---|---|---|
 | `ag` | Looks at the project and names the one next step | `next dry`, `hello` |
+| `ag-next` | Reviews the Master-Plan and says which skill takes the next step: `/ag-plan` (spec), `/ag-build` or `/ag-ship` (aliases `/Next`, `Naxt`, `ag-Next`, `Agtoosa Next`) | `status plan`, `status git`, `next dry` |
 | `ag-plan` | Request to approved spec; sets the project up the first time; quick bugs become tasks | `init`, `spec new/analyze`, `spec approve`, `task` |
 | `ag-build` | Builds one task, runs the test, ticks it, runs the architecture review | `build --done --test`, `review --strict`, `checkpoint` |
 | `ag-ship` | Readiness check, then release, retro, commit and merge to `main` | `ship --readiness`, `--release`, `ship retro` |
@@ -25,7 +26,7 @@ Inside the Agtoosa repository the same `/ag` skills serve two kinds of work, and
 - `agtoosa track engine`, `agtoosa track product` or `agtoosa track auto` sets it for this working copy (stored in `.agtoosa/track.json`, not committed).
 - One request can override it: words like "engine", "internal" or "logic" in the request select `engine` without changing the setting. `agtoosa track --request <words>` shows what would apply.
 - Outside the Agtoosa repository the track is always `product` and the command refuses to set one.
-- `/ag`, `/ag-plan`, `/ag-build`, `/ag-status` and `/ag-handoff` run `agtoosa track` first and follow the rules it prints.
+- `/ag`, `/ag-next`, `/ag-plan`, `/ag-build`, `/ag-status` and `/ag-handoff` run `agtoosa track` first and follow the rules it prints.
 
 ### Always-internal shortcuts: `/agi-status`, `/agi`, `/agi-plan`, `/agi-build`, `/agi-ship`
 

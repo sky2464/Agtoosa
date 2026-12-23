@@ -31,6 +31,7 @@ BUILTIN: Dict[str, Dict[str, Any]] = {
     "ag-handoff": {"priority": 25, "triggers": ["hand off", "handoff", "hand off session", "save session", "end session", "clear session", "clear context", "new session", "resume later"]},
     "ag-status": {"priority": 25, "triggers": ["status", "plan health", "master plan", "project health", "review the plan", "review the master plan"]},
     "ag": {"priority": 5, "triggers": ["what next", "what's next", "where was i", "what should i do", "next step"]},
+    "ag-next": {"priority": 4, "triggers": ["next", "naxt", "ag-next", "agtoosa next"]},
     "agtoosa-spec": {"priority": 20, "triggers": ["spec", "acceptance criteria", "requirements", "user story", "plan a feature",
                                                   "approve"]},
     "agtoosa-refactor": {"priority": 20, "triggers": ["refactor", "rename", "dead code", "clean up", "rollback", "extract function"]},
