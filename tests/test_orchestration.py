@@ -111,6 +111,14 @@ class TaskOrderTests(DispatchCase):
         self.assertIn("tests exit 0", (self.root / records[0]["log"]).read_text())
         ledger = (self.root / ".agtoosa" / "evidence" / "DEV-900.jsonl").read_text()
         self.assertIn('"kind": "agent_run"', ledger)
+        from agtoosa.workflow import run_metrics as rm
+        metrics = [json.loads(line) for line in (self.root / rm.STORE).read_text().splitlines()]
+        self.assertEqual([m["task"] for m in metrics], ["Task 1.1", "Task 1.2"])
+        self.assertTrue(all(m["duration_seconds"] is not None for m in metrics))
+        self.assertTrue(all(m["model_tokens"] is not None and m["model_tokens"] > 0 for m in metrics))
+        self.assertEqual(metrics[0]["changed_files"], ["one.txt"])
+        self.assertIsNone(metrics[0]["pack_hit_share"])  # no pack attached: unknown, not zero
+        self.assertEqual(metrics[0]["story"], "DEV-900")
 
     def test_run_nodes_join_the_graph_linked_to_their_task(self):
         # DEV-281 AC-2

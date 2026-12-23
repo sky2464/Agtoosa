@@ -33,6 +33,7 @@ from agtoosa.security.maintenance import FRAMEWORK_GLOBS
 from agtoosa.workflow import agent_adapters as aa
 from agtoosa.workflow import build_loop as bl
 from agtoosa.workflow import live_status as ls
+from agtoosa.workflow import run_metrics as rm
 from agtoosa.workflow import run_queue as rq
 from agtoosa.workflow import spec_model as sm
 from agtoosa.workflow import work_packages as wp
@@ -626,7 +627,7 @@ class Dispatcher:
 
     # -- records ---------------------------------------------------------------------------------
 
-    def _record(self, out: Outcome, ticked: List[str]) -> Dict[str, Any]:
+    def _record(self, out: Outcome, ticked: List[str], packet: str = "") -> Dict[str, Any]:
         runs = self.root / RUNS
         runs.mkdir(parents=True, exist_ok=True)
         (runs / f"{out.run_id}.diff").write_text(redact_secrets(out.diff), encoding="utf-8")
@@ -648,6 +649,20 @@ class Dispatcher:
             for task in tasks or [""]:
                 fh.write(json.dumps({"kind": "agent_run", "task": task, "run": out.run_id, "status": out.status,
                                      "ticked": task in ticked, "at": out.started_at}, sort_keys=True) + "\n")
+        if out.status == "passed":
+            pack_files = rm.pack_files_from_pack(packet) if packet else None
+            commit = out.commit
+            try:
+                if self.story_tree.exists():
+                    commit = _git(self.story_tree, "rev-parse", "--short", "HEAD").stdout.strip() or commit
+            except Exception:
+                pass
+            labels = [f"Task {t}" for t in ticked] or [str(out.unit["id"])]
+            for label in labels:
+                rm.record_task(
+                    self.root, self.story, label, duration_seconds=out.seconds, model_tokens=out.tokens,
+                    changed_files=out.files, pack_files=pack_files, commit=commit, source="dispatch",
+                )
         return record
 
     def _decision_card(self, stopped: List[Dict[str, Any]]) -> None:
@@ -707,7 +722,7 @@ class Dispatcher:
             if moved:
                 for out in outcomes:
                     out.status, out.reason = "violation", "changed outside the run's worktree: " + ", ".join(moved[:5])
-            for out, (lane, _) in zip(outcomes, lanes):
+            for out, (lane, _), packet in zip(outcomes, lanes, packets):
                 ticked: List[str] = []
                 if out.status == "passed":
                     ticked = self._integrate(out, spec, done_units, units)
@@ -717,7 +732,7 @@ class Dispatcher:
                     _git(self.root, "worktree", "remove", "--force", str(lane))
                 halted = halted or out.status in ("violation", "paused")
                 self._set_state(out.unit["id"], out.status)
-                records.append(self._record(out, ticked))
+                records.append(self._record(out, ticked, packet))
                 pending = [u for u in pending if u["id"] != out.unit["id"]]
         stopped = [r for r in records if r["status"] != "passed"]
         self._decision_card(stopped)
