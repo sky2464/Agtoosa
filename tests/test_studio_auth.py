@@ -72,7 +72,7 @@ def _files(root: Path):
             for p in root.rglob("*") if p.is_file() and not p.name.startswith("graph.db")}
 
 
-# AC-1
+# DEV-295 AC-1
 def test_each_launch_gets_its_own_long_token_that_is_never_written(studio, tmp_path):
     root, server = studio
     other_root = tmp_path / "other"
@@ -87,7 +87,7 @@ def test_each_launch_gets_its_own_long_token_that_is_never_written(studio, tmp_p
         _stop(other)
 
 
-# AC-2
+# DEV-295 AC-2
 @pytest.mark.parametrize("path", sorted(WRITES))
 @pytest.mark.parametrize("token", [None, "", "wrong", "é" * 43])
 def test_every_write_is_refused_without_the_token(studio, path, token):
@@ -126,7 +126,7 @@ def test_protected_reads_need_the_token(studio, path):
     assert _call(server, path, token=server.session_token)[0] in (200, 404)
 
 
-# AC-3
+# DEV-295 AC-3
 def test_served_pages_never_contain_the_token(studio):
     _, server = studio
     for path in ["/", "/graph_view.html", "/api/graph"]:
@@ -149,7 +149,7 @@ def test_printed_and_opened_link_carries_the_token_in_the_fragment(tmp_path, cap
     assert "?token" not in out
 
 
-# AC-4
+# DEV-295 AC-4
 def test_page_without_a_token_still_browses_and_is_told_why_it_cannot_change(studio):
     _, server = studio
     status, page = _call(server, "/")
@@ -166,3 +166,11 @@ def test_every_page_request_that_writes_uses_the_shared_helper():
     for script in web.glob("*.js"):
         if script.name != "session.js":
             assert not re.search(r"(?<![A-Za-z])fetch\(", script.read_text(encoding="utf-8")), script.name
+
+
+# DEV-295 AC-5
+def test_threat_model_states_what_the_token_does_not_stop():
+    doc = (Path(__file__).resolve().parents[1] / "docs" / "threat-model-approvals.md").read_text(encoding="utf-8")
+    section = doc.split("## Studio session token (DEV-295)")[1]
+    for reader in ("terminal", "browser", "memory"):
+        assert reader in section.split("does **not** stop")[1]
