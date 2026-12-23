@@ -185,12 +185,13 @@
 
       if (finding.action_endpoint) {
         try {
-          const res = await fetch(finding.action_endpoint, {
+          const res = await studioFetch(finding.action_endpoint, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ with_git_hooks: true })
           });
           const data = await res.json();
+          if (!res.ok) return showToast("⚠️ " + data.error);
           showToast("🤖 AI Agent instructions successfully generated in AGENTS.md & CLAUDE.md!");
           const card = document.getElementById(`finding-card-${findingId}`);
           if (card) {
@@ -218,12 +219,13 @@
     if (btnEnforceAgents) {
       btnEnforceAgents.addEventListener("click", async () => {
         try {
-          const res = await fetch("/api/agent/enforce", {
+          const res = await studioFetch("/api/agent/enforce", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ with_git_hooks: true })
           });
           const data = await res.json();
+          if (!res.ok) return showToast("⚠️ " + data.error);
           showToast("🤖 AI Agent rules installed into AGENTS.md & CLAUDE.md!");
           btnEnforceAgents.innerHTML = "<span>✅</span> AI Agents Enforced (AGENTS.md &amp; CLAUDE.md)";
           btnEnforceAgents.style.background = "#10b981";

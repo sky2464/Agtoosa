@@ -7,14 +7,20 @@ Exposes two-way interactive studio actions:
 - POST /api/refactor/decouple: Generates and writes interface abstraction.
 - POST /api/refactor/rollback: Restores original files from backup snapshot.
 - GET /api/refactor/backups: Lists all rollback snapshots.
+- GET /api/studio/session: Tells the page whether its session token lets it make changes.
+
+Every POST, and every /api/ GET outside OPEN_API_PATHS, needs the launch's token
+in the X-Agtoosa-Token header.
 """
 
 import errno
+import hmac
 from http.server import HTTPServer, ThreadingHTTPServer, BaseHTTPRequestHandler
 import ipaddress
 import json
 from pathlib import Path
 import re
+import secrets
 import sys
 from typing import Any, Dict, Optional
 import urllib.parse
@@ -26,6 +32,11 @@ from agtoosa.refactor.engine import RefactorEngine, PatchPlan, PatchAction
 
 LOOPBACK_NAMES = {"127.0.0.1", "localhost", "::1"}
 ANY_ADDRESS = {"", "0.0.0.0", "::"}
+TOKEN_HEADER = "X-Agtoosa-Token"
+TOKEN_REFUSAL = "Changes need the link Studio printed when it started."
+# Reads that only describe the graph. Any other /api/ read needs the token, so a new
+# endpoint returning run logs, diffs or approvals is protected unless listed here.
+OPEN_API_PATHS = {"/api/graph", "/api/investigate", "/api/spectral", "/api/curvature", "/api/studio/session"}
 
 
 def _is_ip_literal(name: str) -> bool:
@@ -41,6 +52,13 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
     workspace_root: Path
     read_only: bool = False  # scan graphs: the target is not ours to change
     bound_host: str = "127.0.0.1"
+    session_token: str = ""  # set per launch by run_studio_server; empty refuses everything
+
+    def _has_token(self) -> bool:
+        sent = self.headers.get(TOKEN_HEADER) or ""
+        if not self.session_token or not sent:
+            return False
+        return hmac.compare_digest(sent.encode("utf-8", "replace"), self.session_token.encode("utf-8"))
 
     def _refusal(self, write: bool = False) -> Optional[str]:
         """Why this request is refused, or None. Studio has no login, so it trusts only its own pages."""
@@ -103,6 +121,9 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
         if reason:
             self._send_json({"error": reason}, status=403)
             return
+        if parsed.path.startswith("/api/") and parsed.path not in OPEN_API_PATHS and not self._has_token():
+            self._send_json({"error": TOKEN_REFUSAL}, status=401)
+            return
 
         if parsed.path in ("/", "/graph_view.html"):
             try:
@@ -123,6 +144,10 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
         elif parsed.path == "/favicon.ico":
             self.send_response(204)
             self.end_headers()
+            return
+
+        elif parsed.path == "/api/studio/session":
+            self._send_json({"read_only": self.read_only, "authorized": self._has_token()})
             return
 
         elif parsed.path == "/api/graph":
@@ -190,6 +215,9 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
             return
         if self.read_only:
             self._send_json({"error": "This Studio is read-only: it shows a scan and never writes to the scanned repository."}, status=403)
+            return
+        if not self._has_token():
+            self._send_json({"error": TOKEN_REFUSAL}, status=401)
             return
         # A JSON content type makes any cross-origin caller send a preflight, which fails.
         if self.headers.get("Content-Type", "").split(";")[0].strip().lower() != "application/json":
@@ -313,18 +341,22 @@ def run_studio_server(
 ) -> HTTPServer:
     """Create and start the Agtoosa Studio HTTP server.
 
+    The returned server's session_token is the secret every change must present.
+
     If auto_port is True and the requested port is already in use,
     automatically probes and binds to the next available port up to max_retries.
     """
+    token = secrets.token_urlsafe(32)  # this launch only; never written to disk
     handler_cls = type(
         "ConfiguredStudioHandler",
         (StudioHTTPHandler,),
-        {"store": store, "workspace_root": workspace_root, "bound_host": host, "read_only": read_only}
+        {"store": store, "workspace_root": workspace_root, "bound_host": host, "read_only": read_only, "session_token": token}
     )
 
     if port == 0:
         server = ThreadingHTTPServer((host, 0), handler_cls)
         server.daemon_threads = True
+        server.session_token = token
         return server
 
     current_port = port
@@ -333,6 +365,7 @@ def run_studio_server(
         try:
             server = ThreadingHTTPServer((host, current_port), handler_cls)
             server.daemon_threads = True
+            server.session_token = token
             if current_port != port:
                 print(f"⚠️  Port {port} is already in use. Switched to port {current_port}.", flush=True)
             return server

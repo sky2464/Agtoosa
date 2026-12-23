@@ -118,7 +118,7 @@ class TestGenesisOnboarding(unittest.TestCase):
                 req = urllib.request.Request(
                     url,
                     data=json.dumps({"with_git_hooks": False}).encode("utf-8"),
-                    headers={"Content-Type": "application/json"},
+                    headers={"Content-Type": "application/json", "X-Agtoosa-Token": server.session_token},
                     method="POST"
                 )
                 with urllib.request.urlopen(req) as resp:
