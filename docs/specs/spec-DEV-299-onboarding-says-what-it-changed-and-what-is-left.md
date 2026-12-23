@@ -1,7 +1,7 @@
 # DEV-299: Onboarding says what it changed and what is left
 
 > **Cycle:** DEV-299  
-> **Status:** Planned  
+> **Status:** Done  
 > **Type:** story
 
 ---
@@ -28,10 +28,18 @@ Found while dogfooding the install on 2026-12-23.
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Extend the onboard report
-- [ ] **Task 1.2**: Update the readiness fix hints in agtoosa/workflow/intake.py
-- [ ] **Task 1.3**: Update README.md and add tests
+- [x] **Task 1.1**: Extend the onboard report in `agtoosa/cli/onboard_cmd.py`, `agtoosa/workflow/onboard.py` and `agtoosa/watcher/hooks.py` (AC-1, AC-2)
+- [x] **Task 1.2**: Update the readiness fix hints in `agtoosa/workflow/intake.py` (AC-3)
+- [x] **Task 1.3**: Update `README.md` and add tests in `tests/test_onboard.py` (AC-4)
 
 ## 4. Dependencies
 
 - None recorded.
+
+## Approval
+
+- 2026-12-23: approved by Navid in chat ("approved all and build all todo specs")
+
+## Evidence
+
+- 2026-12-23: `python -m pytest -q` passed (1464 passed, 24 skipped); `tests/test_onboard.py` covers AC-1 to AC-4
