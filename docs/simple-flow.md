@@ -7,11 +7,11 @@ Three steps and one entry point, installed as portable `SKILL.md` skills with `p
 | `ag` | Looks at the project and names the one next step | `next dry`, `hello` |
 | `ag-plan` | Request to approved spec; sets the project up the first time; quick bugs become tasks | `init`, `spec new/analyze`, `spec approve`, `task` |
 | `ag-build` | Builds one task, runs the test, ticks it, runs the architecture review | `build --done --test`, `review --strict`, `checkpoint` |
-| `ag-ship` | Readiness check, then release and retro | `ship --readiness`, `--release`, `ship retro` |
+| `ag-ship` | Readiness check, then release, retro, commit and merge to `main` | `ship --readiness`, `--release`, `ship retro` |
 | `ag-handoff` | Writes `docs/handoffs/SESSION.md` so a fresh AI session knows what is done and what is next | `handoff --session` |
 | `ag-status` | Read-only review of `docs/Master-Plan.md`: health score, findings with fixes, git activity and the one next step | `status plan`, `status git`, `next dry` |
 
-Review is a step inside build and the guard hooks, not a separate command. `/ag-status` reviews the plan itself (ported from legacy `/agtoosa-status`), not code changes. Spec approval records a signed approval record with `agtoosa spec approve <DEV-id>` (defaulting the approver to git user.name or the OS user); this replaces the legacy `/agtoosa-next` sequential approval contract. Confirming a checkpoint, deploying and maintenance stay with a person. The router (`agtoosa skill route "<phrase>"`) maps plain phrases such as "plan this", "build the next task", "ship it" or "what next" to these skills. The earlier `agtoosa-spec`, `agtoosa-review`, `agtoosa-explore`, `agtoosa-refactor` and `agtoosa-architecture` skills remain.
+Review is a step inside build and the guard hooks, not a separate command. `/ag-status` reviews the plan itself (ported from legacy `/agtoosa-status`), not code changes. Spec approval records a signed approval record with `agtoosa spec approve <DEV-id>` (defaulting the approver to git user.name or the OS user); this replaces the legacy `/agtoosa-next` sequential approval contract. `ag-ship` asks for no go-ahead: once readiness passes it releases, commits, pushes and merges to `main` on green CI. Confirming a checkpoint, deploying and maintenance stay with a person. The router (`agtoosa skill route "<phrase>"`) maps plain phrases such as "plan this", "build the next task", "ship it" or "what next" to these skills. The earlier `agtoosa-spec`, `agtoosa-review`, `agtoosa-explore`, `agtoosa-refactor` and `agtoosa-architecture` skills remain.
 
 ## Developing Agtoosa with its own commands (dogfood)
 
