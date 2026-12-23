@@ -27,6 +27,10 @@ class VisualizerEngine:
         "task": "#e879f9",
         "test": "#10b981",
         "evidence": "#34d399",
+        "decision": "#f59e0b",
+        "plan_item": "#a78bfa",
+        "agent_run": "#22d3ee",
+        "pr": "#60a5fa",
         "adr": "#f59e0b",
         "doc": "#fbbf24",
         "concept": "#fb923c",
@@ -480,6 +484,13 @@ class VisualizerEngine:
         except Exception:
             feature_slices = {}
 
+        # Project lens: one story's full chain with freshness flags (DEV-278)
+        try:
+            from agtoosa.graph.project_graph import story_chains
+            project_chains = story_chains(self.store, workspace_root)
+        except Exception:
+            project_chains = {}
+
         last_review_at = self.store.get_metadata("last_review_at")
         last_review_verdict = self.store.get_metadata("last_review_verdict")
         last_indexed_at = self.store.get_metadata("last_indexed_at")
@@ -494,6 +505,7 @@ class VisualizerEngine:
             "conduitData": conduits,
             "storyData": story_cards,
             "featureSlices": feature_slices,
+            "projectChains": project_chains,
             "topHubsData": hubs_list,
             "subsystemsData": subsystems_data,
             "telemetryData": telemetry_data,
@@ -555,7 +567,7 @@ class VisualizerEngine:
 
         # Bundle JavaScript
         js_files = [
-            "state.js", "playbooks.js", "swimlane_layout.js", "lod_engine.js", "feature_lens.js", "c4_view.js", "network_view.js", "blast_view.js",
+            "state.js", "playbooks.js", "swimlane_layout.js", "lod_engine.js", "feature_lens.js", "project_lens.js", "c4_view.js", "network_view.js", "blast_view.js",
             "radar_view.js", "delivery_view.js", "drawer.js", "app.js"
         ]
         injected_data_script = f"    window.GRAPH_DATA = {_safe_json(data)};"

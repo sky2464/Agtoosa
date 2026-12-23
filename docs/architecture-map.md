@@ -83,6 +83,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/graph/export.py` — Multi-format graph export: JSON, Obsidian Vault, GraphML, Cypher, and Graphviz DOT.
 - `agtoosa/graph/metrics.py` — Graph intelligence, metrics, community detection, and architectural health scorecard.
 - `agtoosa/graph/migration.py` — Backed-up migration that keeps manual records and user configuration (DEV-274 AC-5).
+- `agtoosa/graph/project_graph.py` — Unified project knowledge graph: ingest decisions, plan items, PRs and runs, answer cited questions (DEV-278).
 - `agtoosa/graph/query.py` — Graph investigation and traversal algorithms: explain, path, and impact.
 - `agtoosa/graph/retrieval.py` — Separate retrieval variants and held-out scoring (DEV-273 AC-2).
 - `agtoosa/graph/server.py` — Lightweight Interactive HTTP Server for Agtoosa Studio (Stage 23).
@@ -125,6 +126,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 ## agtoosa/parser
 
 - `agtoosa/parser/polyglot_parser.py` — Polyglot parser extracting symbols, structs, functions, and imports across multiple programming languages.
+- `agtoosa/parser/project_records.py` — Pure extraction of project records for the unified project graph (DEV-278).
 - `agtoosa/parser/python_parser.py` — AST extractor for Python source files using standard library ast.
 - `agtoosa/parser/rationale.py` — Source rationale and decision provenance extractor (DEV-047).
 - `agtoosa/parser/resolver.py` — Scoped symbol resolution and candidate set disambiguation (DEV-041).

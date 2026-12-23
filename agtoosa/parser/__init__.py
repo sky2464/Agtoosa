@@ -127,6 +127,11 @@ class ParserEngine:
             post_publish=resolver.resolve_all_symbols,
         )
 
+        # Decisions, plan items, PRs and runs join the graph after the code index is published;
+        # a source that fails keeps its earlier records (DEV-278).
+        from agtoosa.graph.project_graph import ingest_project_records
+        ingest_project_records(workspace_root, store)
+
         return store.get_stats()
 
     PARSER_VERSION = 3

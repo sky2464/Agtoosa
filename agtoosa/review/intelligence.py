@@ -152,7 +152,7 @@ class ReviewIntelligenceEngine:
             if impact_res:
                 code_impacted = [
                     c for c in impact_res["impacted"]
-                    if c.get("node_type") not in ("doc", "adr", "story", "criterion", "task")
+                    if c.get("node_type") not in ("doc", "adr", "story", "criterion", "task", "decision", "plan_item", "agent_run", "pr", "evidence")
                 ]
                 if len(code_impacted) >= max_impact_threshold:
                     top_callers = [f"{c['node_type'].upper()} {c['name']} ({c['path']})" for c in code_impacted[:3]]

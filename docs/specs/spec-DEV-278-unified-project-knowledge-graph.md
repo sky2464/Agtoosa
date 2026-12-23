@@ -1,7 +1,7 @@
 # DEV-278: Unified project knowledge graph
 
 > **Cycle:** DEV-278
-> **Status:** Planned
+> **Status:** Delivered  
 > **Type:** story
 > **Epic:** [EPIC-004](epic-004-end-state-knowledge-os.md)
 
@@ -27,10 +27,10 @@ Code, specs, plan items, decisions, evidence, agent runs and PRs live in separat
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Add node and edge kinds and the store migration in `agtoosa/graph/store.py`; keep the core dependency-free.
-- [ ] **Task 1.2**: Ingest decisions, plan items, PRs and run records from `docs/`, `docs/plan/` and `.agtoosa/` into the graph.
-- [ ] **Task 1.3**: Add the `query project` command and MCP tool with freshness-flagged citations.
-- [ ] **Task 1.4**: Add the Studio Project lens and tests incl. failure paths (missing sources, stale index).
+- [x] **Task 1.1**: Add node and edge kinds and the store migration in `agtoosa/graph/store.py`; keep the core dependency-free.
+- [x] **Task 1.2**: Ingest decisions, plan items, PRs and run records from `docs/`, `docs/plan/` and `.agtoosa/` into the graph.
+- [x] **Task 1.3**: Add the `query project` command and MCP tool with freshness-flagged citations.
+- [x] **Task 1.4**: Add the Studio Project lens and tests incl. failure paths (missing sources, stale index).
 
 ## 4. Dependencies
 
@@ -38,4 +38,5 @@ DEV-273, DEV-066. Pillar: Pillar 1: graph knowledge for the project.
 
 ## 5. Evidence
 
-None yet.
+- `tests/test_project_graph.py` answers the five canonical questions with citations and checks the freshness flags, survival across clean rebuilds, failed extraction, the CLI, the MCP tool and the Studio lens.
+- Usage and record formats: [project-graph.md](../project-graph.md).
