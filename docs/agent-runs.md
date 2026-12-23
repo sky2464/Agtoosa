@@ -13,7 +13,11 @@ The story must be build-ready with a signed approval and a committed spec.
 ```json
 {
   "default": "my-agent",
-  "adapters": {"my-agent": {"argv": ["my-agent", "--non-interactive"]}},
+  "adapters": {
+    "my-agent": {"argv": ["my-agent", "--non-interactive"]},
+    "other-agent": {"argv": ["other-agent", "--non-interactive"]}
+  },
+  "fallback": ["other-agent"],
   "test_command": "python -m pytest -q",
   "token_budget": 200000,
   "time_budget_seconds": 1800,
@@ -50,6 +54,20 @@ A task is ticked once every package that lists it is in. A package with no `task
 A unit that fails, exceeds a budget, breaks a rule or hits a usage limit stops and leaves a decision card (`agtoosa plan report --digest`). Its dependents are not dispatched; independent units carry on, except after a rule violation or usage limit. Dispatching again skips what already landed. To start the story over, delete the story branch and `.agtoosa/lanes/`.
 
 Each run is recorded in `.agtoosa/runs.jsonl` (an `agent_run` node linked to its task at the next `graph build`), with its diff and log in `.agtoosa/runs/`. `agtoosa live-status` lists runs in progress.
+
+## Handoff notes
+
+Every run that does not pass writes `.agtoosa/runs/<run-id>.handoff.md`: the unit, why it stopped, the next action, the acceptance criteria, what is unproven, changed files, check output, and where the diff and log are. It is built from what the dispatcher recorded, secrets are redacted, and it is limited to 8000 characters. The next dispatch of that unit puts the latest note in the prompt, fenced as untrusted data. A unit starts again from the story branch, so the earlier changes are only in the saved diff.
+
+## Backup agents
+
+`fallback` lists other adapters from `adapters`, in order. Without it, a usage limit stops the dispatch.
+
+- Only a usage limit moves to the next adapter: a non-zero exit whose output reports one. Failed checks, guard violations, budget overruns, timeouts and other errors never do.
+- The next adapter continues in the same worktree with the handoff note, under what is left of the unit's time and token budgets, and passes the same guards, tests and gate. A limited run does not use up one of `max_attempts`.
+- When every listed adapter is limited, the run stops as `paused` and the decision card says so.
+- Each switch is recorded in the run's `switches` in `.agtoosa/runs.jsonl`, with `from`, `to`, `reason` and `at`. The record's `agent` is the one that did the latest work.
+- Each unit starts with the first adapter. `--agent NAME` picks that first one; the rest of `fallback` follows it.
 
 ## A dispatch that died
 

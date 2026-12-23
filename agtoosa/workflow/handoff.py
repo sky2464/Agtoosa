@@ -1,17 +1,30 @@
-"""Handoff capsules and the result import gate (DEV-235)."""
+"""Handoff capsules and the result import gate (DEV-235), and handoff notes for stopped agent runs (DEV-296).
+
+A note is built only from what the dispatcher recorded about a run. It is redacted, bounded, and always handed to
+the next agent fenced as untrusted data, because it quotes check output and file names that a run controlled.
+"""
 
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from agtoosa.core import safe_write
+from agtoosa.core.security import redact_secrets
+from agtoosa.core.untrusted import sanitize
 from agtoosa.security import policy as pol
 from agtoosa.workflow import spec_model as sm
 from agtoosa.workflow import work_packages as wp
 
 DIR = Path(".agtoosa") / "handoffs"
 PROTECTED = (".agtoosa/", ".git/")
+
+RUNS = Path(".agtoosa") / "runs"
+JOURNAL = Path(".agtoosa") / "runs.jsonl"
+NOTE_LIMIT = 8000
+MAX_NOTE_FILES = 50
+_RUN_ID = re.compile(r"DEV-\d+-[A-Za-z0-9._-]+")
 
 
 class HandoffError(ValueError):
@@ -84,3 +97,72 @@ def accept(root: Path, capsule: Dict[str, Any], envelope: Dict[str, Any]) -> Pat
     path.write_text(json.dumps({"capsule_id": capsule["capsule_id"], "story": capsule["story"], "changed_files": sorted(envelope.get("changed_files", []))},
                                indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return path
+
+
+# ---- notes for stopped runs (DEV-296) --------------------------------------------------------------
+
+def _items(values: List[str], cap: int, empty: str) -> str:
+    """A bulleted list of one-line entries that says when it had to leave some out."""
+    lines: List[str] = []
+    used = 0
+    for i, value in enumerate(values):
+        line = "- " + sanitize(redact_secrets(value), 300)
+        if i == MAX_NOTE_FILES or used + len(line) > cap:
+            lines.append(f"- … and {len(values) - i} more")
+            break
+        lines.append(line)
+        used += len(line) + 1
+    return "\n".join(lines) or f"- {empty}"
+
+
+def run_note(story: str, unit: Dict[str, Any], run_id: str, stopped: str, acceptance: List[Dict[str, str]],
+             unproven: List[str], files: List[str], checks: str, next_action: str, saved: List[str]) -> str:
+    """The note for a run that did not pass. Each section is bounded, so the next action is never cut off."""
+    checks = redact_secrets(checks).strip()[-2500:]
+    sections = [
+        f"# {story} {unit['id']}: {sanitize(redact_secrets(str(unit.get('title', ''))), 200)}",
+        f"Run {run_id}",
+        "## Why it stopped\n" + (redact_secrets(stopped).strip()[:800] or "not recorded"),
+        "## Next action\n" + _items([next_action], 600, "none"),
+        "## Acceptance criteria\n" + _items([f"{a['id']}: {a['text']}" for a in acceptance], 1200, "not recorded"),
+        "## Unproven\n" + _items(unproven, 800, "nothing recorded"),
+        "## Changed files\n" + _items(files, 1000, "none"),
+        "## Check output\n" + (checks or "No check ran."),
+        "## Saved work\n" + _items(saved, 400, "none"),
+    ]
+    return "\n\n".join(sections)[:NOTE_LIMIT] + "\n"
+
+
+def save_note(root: Path, run_id: str, text: str) -> Path:
+    """Write ``.agtoosa/runs/<run-id>.handoff.md`` and return its path relative to the workspace."""
+    rel = RUNS / f"{run_id}.handoff.md"
+    (root / RUNS).mkdir(parents=True, exist_ok=True)
+    (root / rel).write_text(redact_secrets(text), encoding="utf-8")
+    return rel
+
+
+def latest_note(root: Path, story: str, unit_id: str) -> str:
+    """The note of the unit's most recent recorded run; empty when that run passed or left none.
+
+    The path is derived from the run id, so a record cannot point the reader at another file.
+    """
+    try:
+        lines = (root / JOURNAL).read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return ""
+    for line in reversed(lines):
+        try:
+            record = json.loads(line)
+            if story not in record["stories"] or record["unit"] != unit_id:
+                continue
+            run_id = str(record["id"])
+        except (ValueError, KeyError, TypeError):
+            continue
+        path = root / RUNS / f"{run_id}.handoff.md"
+        if not record.get("handoff") or not _RUN_ID.fullmatch(run_id) or path.is_symlink():
+            return ""
+        try:
+            return redact_secrets(path.read_text(encoding="utf-8", errors="replace"))[:NOTE_LIMIT]
+        except OSError:
+            return ""
+    return ""
