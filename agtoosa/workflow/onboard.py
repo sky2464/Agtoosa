@@ -29,7 +29,7 @@ DISPATCH_PRESETS: Dict[str, Dict[str, Any]] = {
     "claude-code": {"label": "Claude Code", "binaries": ["claude"], "argv": ["claude", "-p"]},
     "codex": {"label": "Codex CLI", "binaries": ["codex"], "argv": ["codex", "exec"]},
     "gemini-cli": {"label": "Gemini CLI", "binaries": ["gemini"], "argv": ["gemini"]},
-    "opencode": {"label": "OpenCode", "binaries": ["opencode"], "argv": ["opencode", "run"]},
+    "opencode": {"label": "OpenCode", "binaries": ["opencode"], "argv": ["opencode", "run", "--standalone"]},
 }
 # A dispatch preset must never turn the tool's own permission checks off.
 UNSAFE_FLAG = re.compile(

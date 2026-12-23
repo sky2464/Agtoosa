@@ -140,6 +140,17 @@ def test_snapshot_holds_next_step_graph_plan_runs_and_waiting_without_graph(tmp_
     assert snap["waiting"] == []
 
 
+def test_real_agent_run_evidence_is_checked_in():
+    # DEV-289 AC-9: one small story was run with a real coding agent; pass or fail is recorded.
+    evidence = Path(__file__).resolve().parent.parent / "docs" / "evidence" / "dev-289-real-agent-run.json"
+    data = json.loads(evidence.read_text(encoding="utf-8"))
+    assert data["result"] in ("passed", "failed")
+    assert data["agent"] and data["model"] and data["story"]
+    assert isinstance(data["tokens"], int) and data["tokens"] >= 0
+    assert isinstance(data["duration_seconds"], (int, float)) and data["duration_seconds"] >= 0
+    assert data["pack_hit_share"] is None or 0.0 <= data["pack_hit_share"] <= 1.0
+
+
 def test_snapshot_reads_graph_runs_and_waiting_cards(workspace):
     root, store = workspace
     store.set_metadata("last_review_verdict", "APPROVED")

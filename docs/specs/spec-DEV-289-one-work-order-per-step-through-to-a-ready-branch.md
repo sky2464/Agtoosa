@@ -40,7 +40,7 @@ Next step, context pack, affected tests, role routing, budget and dispatch are s
 - [x] **Task 1.6**: Add dispatch presets to `onboard` and `doctor` (AC-4).
 - [x] **Task 1.7**: Record measurements on task completion, including unknown values, and feed the re-ranker (AC-6).
 - [x] **Task 1.8**: Show measurements in status and add the budget proposal with accept and ignore (AC-7).
-- [ ] **Task 1.9**: Run one story with a real coding agent and check in the evidence (AC-9).
+- [x] **Task 1.9**: Run one story with a real coding agent and check in the evidence (AC-9).
 
 ### Files
 
@@ -87,3 +87,4 @@ Next step, context pack, affected tests, role routing, budget and dispatch are s
 - 2026-12-23 Task 1.6: `.venv/bin/python -m pytest tests/test_onboard.py tests/test_verified_workflow_c.py tests/test_verified_cli_a.py -q` passed (exit 0)
 - 2026-12-23 Task 1.7: `.venv/bin/python -m pytest tests/test_run_metrics.py tests/test_orchestration.py tests/test_build_loop.py -q` passed (exit 0)
 - 2026-12-23 Task 1.8: `.venv/bin/python -m pytest tests/test_run_metrics.py tests/test_build_loop.py tests/test_cli.py -q` passed (exit 0)
+- 2026-12-23 Task 1.9: `.venv/bin/python -m pytest tests/test_work_order.py tests/test_run_metrics.py tests/test_onboard.py -q` passed (exit 0)
