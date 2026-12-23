@@ -684,6 +684,51 @@ def cmd_benchmark_run(args: Any, workspace_root: Path) -> int:
     return 0
 
 
+def cmd_benchmark_context(args: Any, workspace_root: Path) -> int:
+    """Graph context versus raw reading on a pinned task set, with the optional claim ledger check (DEV-282)."""
+    import tempfile
+    from agtoosa.benchmark import claims, context_bench as cb
+    from agtoosa.core.context_compiler import ContextCompiler
+    from agtoosa.parser import ParserEngine
+
+    tasks_path = Path(args.tasks)
+    tasks_path = tasks_path if tasks_path.is_absolute() else workspace_root / tasks_path
+    try:
+        raw_text = tasks_path.read_bytes()
+        task_set = cb.load_task_set(tasks_path)
+        transcripts = json.loads(Path(args.transcripts).read_text(encoding="utf-8")) if args.transcripts else None
+    except (OSError, ValueError) as exc:
+        print(f"❌ {exc}")
+        return 1
+    with tempfile.TemporaryDirectory(prefix="agtoosa-ctxbench-") as tmp:
+        bench_root = Path(tmp)
+        cb.materialize(task_set["corpus"], bench_root)
+        store = GraphStore(bench_root / ".agtoosa" / "graph.db")
+        ParserEngine().index_workspace(bench_root, store, clean=True)
+
+        def compile_pack(target: str):
+            compiler = ContextCompiler(store, bench_root)
+            pack = compiler.compile_context(target)
+            return pack, [i["citation"]["path"] for i in compiler.last_items]
+
+        try:
+            report = cb.run_context_benchmark(task_set, compile_pack, transcripts, args.price_per_mtok, args.top_k, raw_text)
+        except ValueError as exc:
+            print(f"❌ {exc}")
+            return 1
+    status = 0
+    if args.check_claims:
+        report["claims"] = claims.check(workspace_root, report)
+        status = 0 if report["claims"]["ok"] else 1
+    if args.json:
+        print(json.dumps(report, indent=2))
+    else:
+        print(cb.render(report))
+        for problem in report.get("claims", {}).get("problems", []):
+            print(f"❌ {problem}")
+    return status
+
+
 def cmd_benchmark_snapshot(args: Any, workspace_root: Path) -> int:
     """Capture and persist current performance baseline snapshot."""
     from agtoosa.benchmark.harness import BenchmarkHarness

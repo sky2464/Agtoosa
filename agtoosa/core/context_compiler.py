@@ -7,6 +7,23 @@ from agtoosa.graph.store import GraphStore
 from agtoosa.graph.query import resolve_node, compute_impact
 
 
+def rerank_by_feedback(candidates: List[str], feedback: List[Dict[str, Any]]) -> List[str]:
+    """Re-rank packet file paths from run feedback (DEV-282); all data is passed in.
+
+    Each feedback record lists ``read_after`` (files the agent read after the packet) and
+    ``edited_outside`` (files it edited that the packet did not cite). A path's boost is how many
+    records name it, and boosted paths the packet missed are appended so they can enter the top k.
+    Ties keep the original packet order, so with no feedback the order is unchanged.
+    """
+    boost: Dict[str, int] = {}
+    for record in feedback:
+        for path in set(record.get("read_after", [])) | set(record.get("edited_outside", [])):
+            boost[path] = boost.get(path, 0) + 1
+    pool = list(dict.fromkeys(list(candidates) + sorted(boost)))
+    order = {p: i for i, p in enumerate(pool)}
+    return sorted(pool, key=lambda p: (-boost.get(p, 0), order[p]))
+
+
 class ContextCompiler:
     """Extracts bounded subgraphs and renders clean Markdown context packs for LLMs."""
 

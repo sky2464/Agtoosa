@@ -1,0 +1,25 @@
+{
+  "note": "Values must equal a fresh `agtoosa benchmark context` run; `--check-claims` fails on drift.",
+  "claims": {
+    "context-token-savings-pct": {
+      "metric": "token savings, graph packet vs raw reading",
+      "value": 2.7,
+      "command": "agtoosa benchmark context --json"
+    },
+    "context-tool-call-savings-pct": {
+      "metric": "tool-call savings, graph packet vs raw reading",
+      "value": 9.3,
+      "command": "agtoosa benchmark context --json"
+    },
+    "context-graph-success-rate": {
+      "metric": "task success rate with graph packet",
+      "value": 1.0,
+      "command": "agtoosa benchmark context --json"
+    },
+    "context-hit-rate-after-rerank": {
+      "metric": "packet hit rate at top 3 after feedback re-rank (leave-one-out)",
+      "value": 0.833,
+      "command": "agtoosa benchmark context --json"
+    }
+  }
+}

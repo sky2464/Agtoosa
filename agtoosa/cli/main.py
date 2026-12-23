@@ -975,6 +975,14 @@ def main(argv=None) -> int:
     bench_run_p.add_argument("--save-baseline", action="store_true", help="Save current measurements to baseline")
     bench_run_p.add_argument("--json", action="store_true", help="Output benchmark results as JSON")
 
+    bench_ctx_p = bench_sub.add_parser("context", help="Measure graph context packets against raw file reading on a pinned task set")
+    bench_ctx_p.add_argument("--tasks", type=str, default="docs/evidence/context-bench/tasks.json", help="Pinned task set JSON")
+    bench_ctx_p.add_argument("--transcripts", type=str, help="Recorded agent runs (JSON list) instead of the offline simulated agent")
+    bench_ctx_p.add_argument("--price-per-mtok", type=float, default=3.0, help="USD per million input tokens used for cost (default: 3.0)")
+    bench_ctx_p.add_argument("--top-k", type=int, default=3, help="Packet files counted in the hit rate (default: 3)")
+    bench_ctx_p.add_argument("--check-claims", action="store_true", help="Also fail when a README/docs claim is unmeasured or stale")
+    bench_ctx_p.add_argument("--json", action="store_true", help="Output the report as JSON")
+
     bench_snapshot_p = bench_sub.add_parser("snapshot", help="Capture and persist current performance baseline snapshot")
     bench_snapshot_p.add_argument("--name", type=str, default="latest", help="Baseline snapshot tag/name (default: latest)")
     bench_snapshot_p.add_argument("--json", action="store_true", help="Output snapshot status as JSON")
@@ -1081,6 +1089,8 @@ def main(argv=None) -> int:
     guard_parser.add_argument("--install-hooks", action="store_true", help="Install pre-push and pre-commit Git hooks")
     guard_parser.add_argument("--uninstall-hooks", action="store_true", help="Remove Agtoosa Git hooks")
     guard_parser.add_argument("--status", action="store_true", help="Query existing cached guard status (.agtoosa/guard_status.json)")
+    guard_parser.add_argument("--edit-phase", choices=["pre", "post"], help="Agent edit guard: pre previews blast radius and tests, post re-indexes and runs the strict check")
+    guard_parser.add_argument("--path", action="append", default=[], help="With --edit-phase: file the agent edits (repeat)")
     guard_parser.add_argument("-C", "--workspace", type=str, default=".", help="Target workspace root")
     guard_parser.add_argument("--json", action="store_true", help="Output guard report as JSON")
     add_format_args(guard_parser)
@@ -1399,6 +1409,9 @@ def main(argv=None) -> int:
         if args.benchmark_action == "run":
             from agtoosa.cli.lifecycle_cmd import cmd_benchmark_run
             return cmd_benchmark_run(args, workspace_root)
+        elif args.benchmark_action == "context":
+            from agtoosa.cli.lifecycle_cmd import cmd_benchmark_context
+            return cmd_benchmark_context(args, workspace_root)
         elif args.benchmark_action == "snapshot":
             from agtoosa.cli.lifecycle_cmd import cmd_benchmark_snapshot
             return cmd_benchmark_snapshot(args, workspace_root)
