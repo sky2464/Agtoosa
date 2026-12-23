@@ -1,7 +1,7 @@
 # DEV-284: Safe scanning of untrusted repositories
 
 > **Cycle:** DEV-284
-> **Status:** Planned
+> **Status:** ✅ Done
 > **Type:** story
 > **Epic:** [EPIC-004](epic-004-end-state-knowledge-os.md)
 
@@ -27,10 +27,10 @@ A scanner that reads code it does not own is an attack surface: hostile paths, s
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Add the read-only filesystem walker and limits to the scanner.
-- [ ] **Task 1.2**: Reuse redaction and untrusted-input markers; add the URL allow rules.
-- [ ] **Task 1.3**: Add hostile fixtures: symlink loop, path escape, huge file, secret, prompt-injection text.
-- [ ] **Task 1.4**: Document the threat model in `docs/threat-model-approvals.md`.
+- [x] **Task 1.1**: Add the read-only filesystem walker and limits to the scanner.
+- [x] **Task 1.2**: Reuse redaction and untrusted-input markers; add the URL allow rules.
+- [x] **Task 1.3**: Add hostile fixtures: symlink loop, path escape, huge file, secret, prompt-injection text.
+- [x] **Task 1.4**: Document the threat model in `docs/threat-model-scanning.md`.
 
 ## 4. Dependencies
 
@@ -38,4 +38,4 @@ None. Lands before DEV-283 is released. Pillar: Pillar 5: AI scanner for other p
 
 ## 5. Evidence
 
-None yet.
+`tests/test_scan_safety.py` (27 cases: hostile tree, loop, limits, redaction, fencing, URL rules, hardened git, federation).

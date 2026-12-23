@@ -157,6 +157,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/security/attestation.py` — Zero-Knowledge Architecture Cryptographic Attestation Engine.
 - `agtoosa/security/maintenance.py` — Protect framework files with a maintenance mode (DEV-185).
 - `agtoosa/security/policy.py` — Policy-as-code (DEV-237): one repo-local contract for what agents may touch, run, reach and approve.
+- `agtoosa/security/safe_git.py` — Safe cloning of repositories we do not own: URL allow rules and a git invocation that runs nothing.
 
 ## agtoosa/semantic
 
