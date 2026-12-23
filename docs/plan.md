@@ -13,7 +13,7 @@ Statuses: backlog, ready, in_progress, blocked, done.
 
 | Command | What it does |
 |---|---|
-| `plan init`, `plan set DEV-1 key=value...`, `plan check` | Create, edit, validate (cycles, unknown dependencies) |
+| `plan init`, `plan sync`, `plan set DEV-1 key=value...`, `plan check` | Create, sync from specs and Master-Plan (keeps person-set values), edit, validate (cycles, unknown dependencies) |
 | `plan schedule [--start D]` | Earliest start and finish and the critical path. Unestimated stories count as one day and are flagged |
 | `plan capacity [--start D --end D]` | Available vs loaded days per person (part-time, days off, holidays) |
 | `plan view board\|list\|timeline\|portfolio` | Views over the plan |

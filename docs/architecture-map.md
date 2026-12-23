@@ -224,6 +224,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/plan_io.py` — Plan import and export with dry run, loss report and undo (DEV-257). Dependency-free: Excel is not read.
 - `agtoosa/workflow/plan_report.py` — Status report from the plan and git history, no model (DEV-256).
 - `agtoosa/workflow/plan_rules.py` — Opt-in rules on plan events: a fixed set of triggers and actions, never shell (DEV-260).
+- `agtoosa/workflow/plan_sync.py` — Maintain the plan from the specs and the Master-Plan (DEV-288 AC-1).
 - `agtoosa/workflow/planning.py` — Plan model: dependencies, scheduling, capacity, views, estimates, what-if (DEV-202, 203, 204, 258, 259).
 - `agtoosa/workflow/project_manager.py` — Agentic project manager: keep the plan true from git, PR and CI events (DEV-280).
 - `agtoosa/workflow/receipts.py` — Coverage receipts (DEV-245): requested scope, analyzed set and what was not examined.

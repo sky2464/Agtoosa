@@ -449,7 +449,7 @@ def main(argv=None) -> int:
     mem_p.add_argument("--append", action="store_true")
 
     plan_p = subparsers.add_parser("plan", help="Plan: dependencies, schedule, capacity, views, estimates, what-if, import/export, report, rules, advice")
-    plan_p.add_argument("plan_action", choices=["init", "check", "schedule", "capacity", "view", "set", "import", "export", "estimate", "errors", "what-if", "report", "rules", "advise", "reconcile", "act"])
+    plan_p.add_argument("plan_action", choices=["init", "sync", "check", "schedule", "capacity", "view", "set", "import", "export", "estimate", "errors", "what-if", "report", "rules", "advise", "reconcile", "act"])
     plan_p.add_argument("items", nargs="*", help="Story id, view name, file or key=value pairs, depending on the action")
     plan_p.add_argument("--start", type=str, help="Start date (default: today)")
     plan_p.add_argument("--end", type=str, help="End date for capacity")

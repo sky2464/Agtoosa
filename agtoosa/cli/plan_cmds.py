@@ -15,7 +15,7 @@ from agtoosa.workflow import planning as pl
 from agtoosa.workflow import project_manager as pm
 from agtoosa.workflow import run_queue as rq
 
-ACTIONS = ["init", "check", "schedule", "capacity", "view", "set", "import", "export", "estimate", "errors", "what-if", "report", "rules", "advise", "reconcile", "act"]
+ACTIONS = ["init", "sync", "check", "schedule", "capacity", "view", "set", "import", "export", "estimate", "errors", "what-if", "report", "rules", "advise", "reconcile", "act"]
 
 
 def _out(args: Any, data: Any, text: str) -> None:
@@ -47,6 +47,17 @@ def _run(args: Any, root: Path) -> int:
         return 0
     if act == "rules" and rest[:1] == ["run"]:
         return _rules(args, root)
+    if act == "sync":
+        from agtoosa.workflow import plan_sync
+        res = plan_sync.sync(root, trigger=getattr(args, "trigger", None) or "cli")
+        if res["created"]:
+            text = f"✅ Created {pl.PLAN} with {res['stories']} stories\n"
+        elif res["written"]:
+            text = f"✅ Synced {pl.PLAN}: {len(res['changed'])} story(s) changed ({res['stories']} total)\n"
+        else:
+            text = f"✅ {pl.PLAN} is up to date ({res['stories']} stories)\n"
+        _out(args, {k: v for k, v in res.items() if k != "plan"}, text)
+        return 0
     plan = pl.load(root)
     start = _date(args.start)
     if act == "check":
@@ -183,6 +194,10 @@ def _set(args: Any, root: Path, plan: Dict[str, Any], rest: list) -> int:
         raise pl.PlanError("usage: plan set DEV-123 key=value ... (keys: title status assignee estimate actual due depends_on tags)")
     sid = rest[0]
     story = plan["stories"].setdefault(sid, {"title": "", "status": "backlog"})
+    origins = story.get("origins")
+    if not isinstance(origins, dict):
+        origins = {}
+        story["origins"] = origins
     for kv in rest[1:]:
         if "=" not in kv:
             raise pl.PlanError(f"'{kv}' is not key=value")
@@ -195,6 +210,7 @@ def _set(args: Any, root: Path, plan: Dict[str, Any], rest: list) -> int:
             story[k] = v
         else:
             raise pl.PlanError(f"unknown key '{k}'")
+        origins[k] = "person"
     pl.order(plan)
     pl.save(root, plan)
     print(f"✅ Updated {sid}")
