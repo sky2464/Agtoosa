@@ -1,7 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.0.4 - 2026-12-23
 
+Fourth GitHub-hosted release. PyPI and extension marketplace publishing stay off; assets are attached to the GitHub Release only.
+
+- DEV-278: unified project knowledge graph.
+- DEV-279: spec-to-code drift gate (`agtoosa spec drift`).
+- DEV-282: measured context benchmark, feedback re-ranker, edit guard and claim ledger.
+- DEV-283: `agtoosa scan` for repositories you do not own.
+- DEV-284: safe scanning of untrusted repositories.
+- DEV-285: scan baselines, fleet scans, scheduled rescan and shareable reports.
+- New README header, explainer video, issue and PR templates and security policy.
 - `install.sh --onboard` and `install.ps1 -Onboard`: one-line install plus `agtoosa onboard` for the current repo; README leads with the one-liners.
 
 ## 0.0.3 - 2026-12-21
