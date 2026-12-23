@@ -60,6 +60,7 @@ def test_allowed_imports_are_approved(tmp_path, files):
     assert review(build(tmp_path, files), tmp_path) == ("APPROVED", set())
 
 
+# DEV-292 AC-6: the gate reports import problems and never approves what it did not examine
 def test_import_cycle_is_blocked(tmp_path):
     store = build(tmp_path, {"a.py": "import b\nX = 1\n", "b.py": "import c\n", "c.py": "from a import X\n"})
     report = ReviewIntelligenceEngine(store, tmp_path).review(modified_files=[])

@@ -181,16 +181,15 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
         self.send_error(404, "Not Found")
 
     def do_POST(self) -> None:
-        parsed = urllib.parse.urlparse(self.path)
-        if self.read_only:
-            self._send_json({"error": "This Studio is read-only: it shows a scan and never writes to the scanned repository."}, status=403)
-            return
         content_len = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(content_len) if content_len > 0 else b"{}"
 
         reason = self._refusal(write=True)
         if reason:
             self._send_json({"error": reason}, status=403)
+            return
+        if self.read_only:
+            self._send_json({"error": "This Studio is read-only: it shows a scan and never writes to the scanned repository."}, status=403)
             return
         # A JSON content type makes any cross-origin caller send a preflight, which fails.
         if self.headers.get("Content-Type", "").split(";")[0].strip().lower() != "application/json":
@@ -320,7 +319,7 @@ def run_studio_server(
     handler_cls = type(
         "ConfiguredStudioHandler",
         (StudioHTTPHandler,),
-        {"store": store, "workspace_root": workspace_root, "read_only": read_only, "bound_host": host}
+        {"store": store, "workspace_root": workspace_root, "bound_host": host, "read_only": read_only}
     )
 
     if port == 0:

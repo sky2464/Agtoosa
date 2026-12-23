@@ -46,6 +46,7 @@ def call(port, path, payload=None, headers=None, raw=None):
         return err.code, err.headers, err.read()
 
 
+# DEV-292 AC-1: only Studio's own pages on this machine may read or change anything
 @pytest.mark.parametrize("headers", [
     {"Origin": "https://evil.example"},
     {"Origin": "null"},
@@ -75,6 +76,23 @@ def test_non_json_content_type_is_refused(studio):
     assert (root / "svc.py").read_text(encoding="utf-8") == SOURCE
 
 
+def test_read_only_studio_applies_the_same_checks_and_refuses_changes(tmp_path):
+    (tmp_path / "svc.py").write_text(SOURCE, encoding="utf-8")
+    server = run_studio_server(GraphStore(tmp_path / ".agtoosa" / "graph.db"), tmp_path, port=0, read_only=True)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        port = server.server_address[1]
+        status, _, body = call(port, "/api/refactor/prune", PRUNE)
+        assert status == 403 and b"read-only" in body
+        status, _, body = call(port, "/api/refactor/prune", PRUNE, {"Origin": "https://evil.example"})
+        assert status == 403 and b"cross-origin" in body
+        assert call(port, "/api/graph", headers={"Host": "evil.example"})[0] == 403
+        assert (tmp_path / "svc.py").read_text(encoding="utf-8") == SOURCE
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
 def test_no_cross_origin_access_header(studio):
     _, port = studio
     _, headers, _ = call(port, "/api/graph")
@@ -90,6 +108,7 @@ def test_same_origin_post_is_allowed(studio, name):
     assert json.loads(body)["status"] == "applied"
 
 
+# DEV-292 AC-2: no write leaves the workspace or touches protected folders
 @pytest.mark.parametrize("target", ["../outside.sh", ".git/hooks/pre-commit", ".agtoosa/policy.yml"])
 @pytest.mark.parametrize("dry_run", [False, True])
 def test_decouple_cannot_leave_workspace_or_touch_protected_state(studio, target, dry_run):

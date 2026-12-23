@@ -282,7 +282,8 @@ class ReviewIntelligenceEngine:
 
     def _spec_links(self) -> Dict[str, Set[str]]:
         """Story id -> file paths tied to it by graph ``implements`` / ``verifies`` / ``evidenced_by`` edges."""
-        nodes = {n["id"]: n for n in self.store.get_all_nodes()}
+        # Federated repositories may use the same story ids; their specs do not own this workspace's code.
+        nodes = {n["id"]: n for n in self.store.get_all_nodes() if not n["id"].startswith("repo:")}
         links: Dict[str, Set[str]] = {}
         for edge in self.store.get_all_edges():
             if edge.get("edge_type") not in ("implements", "verifies", "evidenced_by"):

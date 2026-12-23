@@ -63,6 +63,7 @@ def render(tmp_path, monkeypatch):
     return page
 
 
+# DEV-292 AC-3: the script loads and repository text stays text
 def test_studio_script_loads_and_escapes_repository_text(tmp_path, monkeypatch):
     page = render(tmp_path, monkeypatch)
     run = subprocess.run([NODE, str(STUB), str(page)], capture_output=True, text=True, timeout=60)
