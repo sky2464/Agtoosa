@@ -3,10 +3,11 @@
 from __future__ import annotations
 import os
 from pathlib import Path
-import subprocess
 from typing import Any, Dict, List, Optional
 
+from agtoosa.core.security import is_safe_path
 from agtoosa.graph.store import GraphStore
+from agtoosa.security import safe_git
 from agtoosa.parser import ParserEngine
 from agtoosa.federation.schema_parser import ContractSchemaParser
 from agtoosa.federation.resolver import CrossRepoLinker
@@ -88,7 +89,9 @@ class FederationManager:
             if not schema_file.is_absolute():
                 schema_file = (local_dir / schema_file_str) if local_dir.exists() else (self.workspace_root / schema_file_str)
 
-            if schema_file.exists():
+            # An absolute path was chosen by the operator; a relative one lives in the scanned repo and must stay inside it.
+            inside = Path(schema_file_str).is_absolute() or is_safe_path(schema_file, local_dir if local_dir.exists() else self.workspace_root)
+            if schema_file.is_file() and inside:
                 schema_nodes, schema_edges = self.schema_parser.parse_schema_file(schema_file, repo_name=name)
                 if schema_nodes or schema_edges:
                     self.store.insert_batch(schema_nodes, schema_edges)
@@ -100,7 +103,7 @@ class FederationManager:
             # Auto-discover schema files in root or docs
             for candidate in ("openapi.json", "openapi.yaml", "openapi.yml", "swagger.json", "schema.proto", "schema.graphql"):
                 cand_path = local_dir / candidate
-                if cand_path.exists() and (not schema_file_str or cand_path.name != Path(schema_file_str).name):
+                if cand_path.is_file() and is_safe_path(cand_path, local_dir) and (not schema_file_str or cand_path.name != Path(schema_file_str).name):
                     s_nodes, s_edges = self.schema_parser.parse_schema_file(cand_path, repo_name=name)
                     if s_nodes or s_edges:
                         self.store.insert_batch(s_nodes, s_edges)
@@ -141,12 +144,10 @@ class FederationManager:
         """Shallow clone or pull remote Git repository into local cache."""
         target_dir.parent.mkdir(parents=True, exist_ok=True)
         if (target_dir / ".git").exists():
-            try:
-                subprocess.run(["git", "pull", "--ff-only"], cwd=str(target_dir), check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            except Exception:
-                pass
+            safe_git.safe_pull(target_dir)
         else:
             try:
-                subprocess.run(["git", "clone", "--depth", "1", uri, str(target_dir)], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            except Exception:
-                pass
+                safe_git.safe_clone(uri, target_dir)
+            except safe_git.UnsafeCloneUrl:
+                # A refused URL is never fetched; sync_repository then indexes whatever is already local.
+                return
