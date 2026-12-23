@@ -1,7 +1,7 @@
 # DEV-279: Spec-driven enforcement: spec-to-code drift gate
 
 > **Cycle:** DEV-279
-> **Status:** Planned
+> **Status:** Delivered
 > **Type:** story
 > **Epic:** [EPIC-004](epic-004-end-state-knowledge-os.md)
 
@@ -27,10 +27,10 @@ Specs are approved and then drift. Code can change with no spec, and specs can c
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Compute spec ownership and proof coverage from the graph (pass data in; no GraphStore calls from core helpers).
-- [ ] **Task 1.2**: Extend `agtoosa review --strict` and the CI action with the drift check and override record.
-- [ ] **Task 1.3**: Add `agtoosa spec drift` amendment proposals and PR bot summary.
-- [ ] **Task 1.4**: Tests: unowned code, lost proof, allowlist, override, malformed spec.
+- [x] **Task 1.1**: Compute spec ownership and proof coverage from specs, tests and graph edges in `agtoosa/workflow/spec_drift.py` (data passed in; the review engine in `agtoosa/review/intelligence.py` reads the graph edges).
+- [x] **Task 1.2**: Extend `agtoosa review --strict` (`agtoosa/cli/lifecycle_cmd.py`, `agtoosa/cli/main.py`) and the CI gate with the drift check and override record (rule `AGT-SPEC_DRIFT`, `agtoosa/workflow/overrides.py`).
+- [x] **Task 1.3**: Add `agtoosa spec drift` amendment proposals (`agtoosa/cli/spec_cmd.py`) and the drift summary in the CI and PR bot comments (`agtoosa/review/ci.py`, `agtoosa/review/pr_bot.py`).
+- [x] **Task 1.4**: Tests in `tests/test_spec_drift.py`: unowned code, lost proof, allowlist, override, malformed spec.
 
 ## 4. Dependencies
 
@@ -38,4 +38,6 @@ DEV-278. Pillar: Pillar 2: spec-driven solution.
 
 ## 5. Evidence
 
-None yet.
+- `tests/test_spec_drift.py` covers unowned code, the allowlist, lost and failing proof, an unapproved owner, overrides (active, expired, out of scope), malformed specs, the `review --strict` exit codes, amendment proposals and the PR comment.
+- Usage, ownership rules and the override flow: [spec-drift.md](../spec-drift.md).
+- The `SPEC_DRIFT` rule is registered in `agtoosa/core/findings.py`.

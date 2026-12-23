@@ -230,6 +230,7 @@ class PRReviewEngine:
             "impacted_routes": impacted_routes,
             "impacted_topics": impacted_topics,
             "findings": [f.to_dict() for f in findings],
+            "spec_drift": drift_report.spec_drift,
             "p0_symbols": p0_symbols
         }
 
@@ -309,6 +310,11 @@ class PRBotCommentFormatter:
             lines.append("> [!NOTE]")
             lines.append("> ✨ **Invariants Verified**: Zero circular dependencies, layer boundary inversions, or unhandled exceptions detected.")
             lines.append("")
+
+        # 1b. Spec-to-code drift summary (DEV-279)
+        if self.data.get("spec_drift"):
+            from agtoosa.review.ci import spec_drift_markdown
+            lines.extend(spec_drift_markdown(self.data["spec_drift"]))
 
         # 2. HTTP API Route Contracts (DEV-025)
         if routes:

@@ -1,0 +1,30 @@
+# Spec-driven enforcement: the drift gate (DEV-279)
+
+`agtoosa review --strict` (and `agtoosa ci review`, and the PR bot comment) now blocks a change when:
+
+1. it touches a code unit that no **approved** spec owns, or
+2. an approved criterion of an affected spec lost its proof, has a failing proving test, or has no proof at all in a spec the change edits.
+
+If a project has no `docs/specs/spec-DEV-*.md` files, the gate does not run.
+
+## Ownership
+
+A spec owns the paths and directories it names in backticks inside its **Tasks**, **Evidence**, **Work packages** or **Files** sections (`agtoosa/review/` owns everything under it). Graph `implements`, `verifies` and `evidenced_by` edges from a story, criterion or task to a file also count. Only specs with an approved status (build-ready, in progress, done, delivered, shipped, completed, verified) own code; planned, backlog, draft and amended specs do not.
+
+Code units are `.py .js .ts .tsx .sh .css .html` files. These never need an owner: `tests/`, `docs/`, `build/`, `dist/`, `vendor/`, `node_modules/`, `.venv/`, `.github/`, `*.egg-info/`, generated files (`*_pb2.py`, `*.min.js`, `*.generated.*`). Add more globs in `docs/spec-drift.json`:
+
+```json
+{"allowlist": ["scripts/generated/*"]}
+```
+
+## Proof
+
+A test proves a criterion when one line cites both the story and the criterion (`# DEV-279 AC-2`), or when the file cites exactly one story and the criterion anywhere. A criterion is **lost** when it had proof at the base ref (`--diff`, default `HEAD`) and has none now. Pass `--junit results.xml` to `agtoosa review` or `agtoosa spec drift` so a failed proving test fails its criterion.
+
+## Amendments
+
+`agtoosa spec drift [--diff REF] [--junit FILE] [--json]` prints the drift summary and, for each unowned change, the nearest approved spec to amend (`agtoosa spec amend DEV-n --note ...`) or a new-spec command. It only prints; amending an approved spec still goes through the existing approval flow.
+
+## Override
+
+A documented override needs a recorded human decision: `agtoosa override propose AGT-SPEC_DRIFT <path-or-glob> "<reason>"`, then a person runs `agtoosa override approve <id>`. It expires (1 to 90 days) and is logged in `.agtoosa/overrides/log.jsonl`. The drift summary lists every override that covered a finding, with who approved it.

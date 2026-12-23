@@ -896,6 +896,7 @@ def main(argv=None) -> int:
     review_parser = subparsers.add_parser("review", help="Review working tree changes against graph invariants")
     review_parser.add_argument("--diff", type=str, help="Diff against Git base ref (e.g. main, HEAD~1)")
     review_parser.add_argument("--strict", action="store_true", help="Fail with non-zero exit code on any drift warning")
+    review_parser.add_argument("--junit", type=str, help="JUnit XML results for the spec drift gate (a failing proving test fails its criterion)")
     review_parser.add_argument("--json", action="store_true", help="Output review report as JSON")
     add_format_args(review_parser)
     review_sub = review_parser.add_subparsers(dest="review_action")
@@ -975,6 +976,14 @@ def main(argv=None) -> int:
     bench_run_p.add_argument("--save-baseline", action="store_true", help="Save current measurements to baseline")
     bench_run_p.add_argument("--json", action="store_true", help="Output benchmark results as JSON")
 
+    bench_ctx_p = bench_sub.add_parser("context", help="Measure graph context packets against raw file reading on a pinned task set")
+    bench_ctx_p.add_argument("--tasks", type=str, default="docs/evidence/context-bench/tasks.json", help="Pinned task set JSON")
+    bench_ctx_p.add_argument("--transcripts", type=str, help="Recorded agent runs (JSON list) instead of the offline simulated agent")
+    bench_ctx_p.add_argument("--price-per-mtok", type=float, default=3.0, help="USD per million input tokens used for cost (default: 3.0)")
+    bench_ctx_p.add_argument("--top-k", type=int, default=3, help="Packet files counted in the hit rate (default: 3)")
+    bench_ctx_p.add_argument("--check-claims", action="store_true", help="Also fail when a README/docs claim is unmeasured or stale")
+    bench_ctx_p.add_argument("--json", action="store_true", help="Output the report as JSON")
+
     bench_snapshot_p = bench_sub.add_parser("snapshot", help="Capture and persist current performance baseline snapshot")
     bench_snapshot_p.add_argument("--name", type=str, default="latest", help="Baseline snapshot tag/name (default: latest)")
     bench_snapshot_p.add_argument("--json", action="store_true", help="Output snapshot status as JSON")
@@ -984,7 +993,7 @@ def main(argv=None) -> int:
     version_parser.add_argument("--json", action="store_true", help="Output diagnostic information as JSON")
 
     # agtoosa spec [target]
-    spec_parser = subparsers.add_parser("spec", help="Query specs, or author them: spec new|quick|approve|amend|verify|clarify|checklist|analyze")
+    spec_parser = subparsers.add_parser("spec", help="Query specs, or author them: spec new|quick|approve|amend|verify|clarify|checklist|analyze|drift")
     spec_parser.add_argument("target", nargs="?", default="all", help="Story ID (e.g. DEV-001), 'all' (default), or an action: new, quick, approve, amend, verify")
     spec_parser.add_argument("subject", nargs="*", help="Title for new/quick; story ID for approve/amend")
     spec_parser.add_argument("--goal", type=str, help="new/quick: what will be true when done")
@@ -994,6 +1003,8 @@ def main(argv=None) -> int:
     spec_parser.add_argument("--by", nargs="?", const="", default=None, type=str,
                              help="approve: who is approving (optional; defaults to git user.name or the OS user, bare --by uses the default)")
     spec_parser.add_argument("--note", type=str, help="amend: what changed and why")
+    spec_parser.add_argument("--diff", type=str, help="drift: Git base ref to compare against (default: HEAD)")
+    spec_parser.add_argument("--junit", type=str, help="drift: JUnit XML results; a failing proving test fails its criterion")
     spec_parser.add_argument("--json", action="store_true", help="Output as JSON")
 
     # agtoosa ship [story]
@@ -1081,6 +1092,8 @@ def main(argv=None) -> int:
     guard_parser.add_argument("--install-hooks", action="store_true", help="Install pre-push and pre-commit Git hooks")
     guard_parser.add_argument("--uninstall-hooks", action="store_true", help="Remove Agtoosa Git hooks")
     guard_parser.add_argument("--status", action="store_true", help="Query existing cached guard status (.agtoosa/guard_status.json)")
+    guard_parser.add_argument("--edit-phase", choices=["pre", "post"], help="Agent edit guard: pre previews blast radius and tests, post re-indexes and runs the strict check")
+    guard_parser.add_argument("--path", action="append", default=[], help="With --edit-phase: file the agent edits (repeat)")
     guard_parser.add_argument("-C", "--workspace", type=str, default=".", help="Target workspace root")
     guard_parser.add_argument("--json", action="store_true", help="Output guard report as JSON")
     add_format_args(guard_parser)
@@ -1128,7 +1141,24 @@ def main(argv=None) -> int:
     synth_ms_p.add_argument("--json", action="store_true", help="Output synthesis manifest as JSON")
 
     # agtoosa mcp
-    subparsers.add_parser("mcp", help="Launch native Model Context Protocol (MCP) server on stdio")
+    mcp_p = subparsers.add_parser("mcp", help="Launch native Model Context Protocol (MCP) server on stdio")
+    mcp_p.add_argument("--scan", help="Serve a read-only scan (id or directory from 'agtoosa scan') instead of this workspace")
+
+    # agtoosa scan (DEV-283): read-only graph and report for a repository you do not own
+    scan_p = subparsers.add_parser("scan", help="Scan a path or https git URL into a graph and report without modifying it")
+    scan_p.add_argument("target", nargs="?", help="Local directory or https/ssh git URL")
+    scan_p.add_argument("--ref", help="Branch or tag to clone (git URLs only)")
+    scan_p.add_argument("--out", help="Scan directory (default ~/.agtoosa/scans/<id>/); must be outside the target")
+    scan_p.add_argument("--json", action="store_true", help="Print the report as JSON")
+    scan_p.add_argument("--serve", action="store_true", help="Open a read-only Studio on the scan graph")
+    scan_p.add_argument("--port", type=int, default=8080, help="Studio port with --serve")
+    scan_p.add_argument("--open", action="store_true", help="Open the browser with --serve")
+    scan_p.add_argument("--adopt", action="store_true", help="After scanning a local path, run 'onboard' on it (writes to that repository)")
+    scan_p.add_argument("--list", action="store_true", help="List existing scans")
+    scan_p.add_argument("--allow-host", action="append", help="Only clone from this host (repeatable)")
+    scan_p.add_argument("--max-files", type=int, help="Stop after this many files")
+    scan_p.add_argument("--max-mb", type=float, help="Stop after this many megabytes")
+    scan_p.add_argument("--max-seconds", type=float, help="Stop after this many seconds")
 
     # agtoosa update / upgrade
     subparsers.add_parser("update", help="Update AgToosa to the latest version from GitHub")
@@ -1382,6 +1412,9 @@ def main(argv=None) -> int:
         if args.benchmark_action == "run":
             from agtoosa.cli.lifecycle_cmd import cmd_benchmark_run
             return cmd_benchmark_run(args, workspace_root)
+        elif args.benchmark_action == "context":
+            from agtoosa.cli.lifecycle_cmd import cmd_benchmark_context
+            return cmd_benchmark_context(args, workspace_root)
         elif args.benchmark_action == "snapshot":
             from agtoosa.cli.lifecycle_cmd import cmd_benchmark_snapshot
             return cmd_benchmark_snapshot(args, workspace_root)
@@ -1456,9 +1489,21 @@ def main(argv=None) -> int:
         return cmd_version(args, workspace_root)
     elif args.command == "mcp":
         from agtoosa.mcp.server import MCPServer
-        server = MCPServer(workspace_root)
+        if getattr(args, "scan", None):
+            from agtoosa.workflow import scan as scan_wf
+            try:
+                meta = scan_wf.load_scan(args.scan)
+            except scan_wf.ScanError as exc:
+                print(f"❌ {exc}", file=sys.stderr)
+                return 1
+            server = MCPServer(Path(meta["root"]), db_path=Path(meta["graph_db"]), read_only=True)
+        else:
+            server = MCPServer(workspace_root)
         server.run_stdio()
         return 0
+    elif args.command == "scan":
+        from agtoosa.cli.scan_cmd import cmd_scan
+        return cmd_scan(args, workspace_root)
     elif args.command in ("update", "upgrade"):
         return cmd_update(args, workspace_root)
 

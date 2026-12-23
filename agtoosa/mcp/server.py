@@ -16,15 +16,29 @@ from agtoosa.cli.graph_cmd import get_default_db_path
 class MCPServer:
     """JSON-RPC 2.0 stdio server providing Agtoosa graph tools to AI assistants."""
 
-    def __init__(self, workspace_root: Path):
+    # Tools that write, run commands or call git in the workspace. A scan is read-only: its workspace is
+    # a repository we do not own, so these are neither listed nor callable (DEV-283).
+    WRITE_TOOLS = frozenset({
+        "agtoosa_auto_repair_pr", "agtoosa_run_performance_benchmark", "agtoosa_synthesize_microservice",
+        "agtoosa_sync_federation", "agtoosa_watch_status", "agtoosa_verify_ship",
+    })
+
+    def __init__(self, workspace_root: Path, db_path: Optional[Path] = None, read_only: bool = False):
         self.workspace_root = workspace_root
-        self.db_path = get_default_db_path(workspace_root)
+        self.read_only = read_only
+        self.db_path = db_path or get_default_db_path(workspace_root)
         self.store = GraphStore(self.db_path)
         self.compiler = ContextCompiler(self.store)
         self.lifecycle = LifecycleEngine(self.store, workspace_root)
         self.subscriptions: Set[str] = set()
 
     def get_tool_definitions(self) -> List[Dict[str, Any]]:
+        tools = self._all_tool_definitions()
+        if self.read_only:
+            tools = [t for t in tools if t["name"] not in self.WRITE_TOOLS]
+        return tools
+
+    def _all_tool_definitions(self) -> List[Dict[str, Any]]:
         return [
             {
                 "name": "agtoosa_search_graph",
@@ -411,6 +425,10 @@ class MCPServer:
 
 
     def handle_tool_call(self, name: str, args: Dict[str, Any]) -> str:
+        if self.read_only and name in self.WRITE_TOOLS:
+            return json.dumps({"error": f"{name} is disabled: this server is read-only over a scan."})
+        if self.read_only and name == "agtoosa_get_socratic_audit":
+            args = {**args, "generate_blueprints": False}
         if name == "agtoosa_search_graph":
             query = args.get("query", "")
             limit = args.get("limit", 10)
@@ -864,7 +882,7 @@ class MCPServer:
             if uri == "agtoosa://graph/stats":
                 text = json.dumps(self.store.get_stats().to_dict(), indent=2)
             elif uri == "agtoosa://graph/review":
-                text = json.dumps(self.lifecycle.review(), indent=2)
+                text = json.dumps({"error": "disabled: read-only over a scan"} if self.read_only else self.lifecycle.review(), indent=2)
             else:
                 text = json.dumps({"error": f"Resource not found: {uri}"})
             return {

@@ -14,6 +14,7 @@ from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 from urllib.parse import urlsplit
 
 ALLOWED_SCHEMES = {"https", "ssh"}
+_SAFE_REF = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/+-]{0,199}$")
 _SCP_LIKE = re.compile(r"^(?P<user>[A-Za-z0-9._-]+)@(?P<host>[A-Za-z0-9.-]+):(?P<path>(?!/)[^\s]+)$")
 
 Resolver = Callable[[str], Sequence[str]]
@@ -78,6 +79,13 @@ def check_clone_url(
     return host
 
 
+def check_ref(ref: str) -> str:
+    """A branch or tag name that cannot be read as an option or escape the ref namespace."""
+    if not _SAFE_REF.match(ref or "") or ".." in ref or ref.endswith((".lock", "/", ".")):
+        raise UnsafeCloneUrl(f"ref {ref!r} is not a plain branch or tag name")
+    return ref
+
+
 def safe_git_args(*args: str) -> List[str]:
     """git with hooks, filters, fsmonitor, helper protocols and symlink checkout turned off."""
     return [
@@ -112,10 +120,12 @@ def safe_clone(
     allowed_hosts: Optional[Iterable[str]] = None,
     resolver: Optional[Resolver] = None,
     runner: Callable[..., subprocess.CompletedProcess] = subprocess.run,
+    ref: Optional[str] = None,
 ) -> bool:
-    """Shallow clone with no checkout hooks. Returns False when git fails; raises UnsafeCloneUrl for a refused URL."""
+    """Shallow clone with no checkout hooks. Returns False when git fails; raises UnsafeCloneUrl for a refused URL or ref."""
     check_clone_url(url, allowed_hosts, resolver)
-    cmd = safe_git_args("clone", "--depth", "1", "--no-tags", "--single-branch", "--no-recurse-submodules", "--", url, str(target))
+    branch = ["--branch", check_ref(ref)] if ref else []
+    cmd = safe_git_args("clone", "--depth", "1", "--no-tags", "--single-branch", "--no-recurse-submodules", *branch, "--", url, str(target))
     try:
         done = runner(cmd, env=safe_git_env(), check=False, timeout=timeout, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except (OSError, subprocess.SubprocessError):

@@ -7,7 +7,7 @@ from typing import Any, List
 
 from agtoosa.workflow import spec_authoring as sa
 
-ACTIONS = ("new", "quick", "approve", "amend", "verify", "clarify", "checklist", "analyze")
+ACTIONS = ("new", "quick", "approve", "amend", "verify", "clarify", "checklist", "analyze", "drift")
 
 
 def _ask_many(question: str) -> List[str]:
@@ -58,6 +58,8 @@ def cmd_spec_authoring(args: Any, workspace_root: Path) -> int:
                 if not items:
                     print(f"✅ {action}: nothing to report for {subject}")
             return 1 if blocking else 0
+        elif action == "drift":
+            return _drift(args, workspace_root)
         elif action == "verify":
             from agtoosa.security import approvals
             check = approvals.verify(workspace_root, subject, "spec", sa.find_spec(workspace_root, subject))
@@ -74,3 +76,26 @@ def cmd_spec_authoring(args: Any, workspace_root: Path) -> int:
         return 1
     print(json.dumps(result, indent=2) if args.json else message)
     return 0
+
+
+def _drift(args: Any, workspace_root: Path) -> int:
+    """Print the drift summary and amendment proposals. Never edits a spec (DEV-279)."""
+    from agtoosa.workflow import spec_drift
+
+    try:
+        result = spec_drift.run(workspace_root, base_ref=getattr(args, "diff", None) or "HEAD",
+                                junit_path=getattr(args, "junit", None))
+    except spec_drift.DriftConfigError as exc:
+        print(json.dumps({"error": str(exc)}) if args.json else f"❌ {exc}")
+        return 3
+    proposals = spec_drift.propose_amendments(result, result["specs"])
+    if args.json:
+        print(json.dumps({**spec_drift.public_view(result), "proposals": proposals}, indent=2))
+    else:
+        print("\n".join(spec_drift.summary_lines(result)))
+        for p in proposals:
+            where = f"amend {p['story']}" if p["story"] else "new spec"
+            print(f"\nProposal ({where}): {p['note']}")
+            print("\n".join(f"  {t}" for t in p["tasks"]))
+            print(f"  Run: {p['command']}")
+    return 1 if result["blocked"] else 0

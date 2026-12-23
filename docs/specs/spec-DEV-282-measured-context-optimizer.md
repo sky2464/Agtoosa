@@ -1,7 +1,7 @@
 # DEV-282: Measured agentic coding optimizer
 
 > **Cycle:** DEV-282
-> **Status:** Planned
+> **Status:** Done
 > **Type:** story
 > **Epic:** [EPIC-004](epic-004-end-state-knowledge-os.md)
 
@@ -27,10 +27,10 @@ Context compilation exists, but there is no measured proof that graph context be
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Extend `agtoosa/benchmark/` with the context benchmark and a pinned task set.
-- [ ] **Task 1.2**: Add the feedback re-ranker to the context compiler (data passed in).
-- [ ] **Task 1.3**: Add pre- and post-edit guard hooks that call existing review and test selection.
-- [ ] **Task 1.4**: Wire the claim ledger check and tests.
+- [x] **Task 1.1**: Extend `agtoosa/benchmark/` with the context benchmark and a pinned task set.
+- [x] **Task 1.2**: Add the feedback re-ranker to the context compiler (data passed in).
+- [x] **Task 1.3**: Add pre- and post-edit guard hooks that call existing review and test selection.
+- [x] **Task 1.4**: Wire the claim ledger check and tests.
 
 ## 4. Dependencies
 
@@ -38,4 +38,4 @@ DEV-278. Pillar: Pillar 4: agentic coding optimizer.
 
 ## 5. Evidence
 
-None yet.
+`agtoosa benchmark context --check-claims` (see [context-benchmark](../context-benchmark.md)); tests in `tests/test_context_bench.py`.

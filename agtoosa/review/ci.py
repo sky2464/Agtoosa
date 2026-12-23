@@ -15,6 +15,24 @@ from agtoosa.graph.store import GraphStore
 STICKY_COMMENT_MARKER = "<!-- agtoosa-architecture-gate-comment -->"
 
 
+def spec_drift_markdown(drift: Dict[str, Any]) -> List[str]:
+    """Drift summary section shared by the CI gate comment and the PR bot comment."""
+    from agtoosa.workflow import spec_drift
+
+    head = "🚫 blocked" if drift.get("blocked") else "✅ clean"
+    out = [f"### 📐 Spec Drift ({head})", ""]
+    for line in spec_drift.summary_lines(drift)[1:]:
+        out.append(ut.neutralize(line, 400))
+    if len(out) == 2:
+        out.append("Every changed code unit has an approved owner spec and every affected criterion has proof.")
+    out.append("")
+    if drift.get("blocked"):
+        out.append("To proceed: amend or approve the owning spec (`agtoosa spec drift` proposes the amendment), or record a "
+                   "human decision with `agtoosa override propose AGT-SPEC_DRIFT`.")
+        out.append("")
+    return out
+
+
 class PRCommentFormatter:
     """Formats a DriftReport into a polished, high-signal GitHub Flavored Markdown PR comment."""
 
@@ -132,6 +150,10 @@ class PRCommentFormatter:
             for story in self.report.affected_stories:
                 lines.append(f"- 📌 **{ut.neutralize(story)}**")
             lines.append("")
+
+        # 5b. Spec-to-code drift summary (DEV-279)
+        if self.report.spec_drift:
+            lines.extend(spec_drift_markdown(self.report.spec_drift))
 
         # 6. Recommended Automated Verification Suites
         rec_tests = self._determine_recommended_tests()

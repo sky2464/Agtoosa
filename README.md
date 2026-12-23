@@ -29,7 +29,7 @@ The video is built with [Remotion](https://www.remotion.dev); its source is in [
 
 - **Local and dependency-free.** Python standard library plus SQLite (FTS5). No daemons, no cloud, no code leaves your machine.
 - **Blast radius.** See the callers, endpoints and tests affected before you edit a symbol.
-- **Token-budgeted context.** Compile the smallest relevant subgraph for an AI assistant under a hard token limit.
+- **Token-budgeted context.** Compile the smallest relevant subgraph for an AI assistant under a hard token limit. Measured on the pinned offline task set (simulated reading policy, 43 files): 2.7% fewer tokens [claim:context-token-savings-pct] and 9.3% fewer tool calls [claim:context-tool-call-savings-pct] than raw file reading, with the same task success. Reproduce with `agtoosa benchmark context --check-claims`; details in [docs/context-benchmark.md](docs/context-benchmark.md).
 - **Architecture gate.** Detect dependency cycles and layer violations from the CLI, a git hook or CI.
 - **MCP server.** Claude Code, Cursor, Windsurf, Copilot and OpenCode query the graph directly.
 - **Studio.** An interactive web UI for dependencies, clusters, hubs and drift.
@@ -73,6 +73,16 @@ agtoosa onboard
 ```
 
 `agtoosa onboard` creates the missing project context files, installs agent rules, `/ag-*` workflow skills and git hooks, registers the Agtoosa MCP server in `.mcp.json`, and builds `.agtoosa/graph.db`. It is safe to re-run: existing files, your edits and other MCP servers are kept. Pass `--no-git-hooks`, `--no-mcp` or `--no-graph` to skip a step, or `-t opencode` / `claude` / `cursor` to target one agent environment.
+
+### Scan a repository you do not own
+
+```bash
+agtoosa scan ~/code/client-repo          # or an https git URL, with --ref for a branch or tag
+agtoosa scan <target> --serve            # read-only Studio on the scan graph
+agtoosa mcp --scan <id>                  # read-only MCP over a scan
+```
+
+`agtoosa scan` never writes into the target. The graph and a cited report (languages and coverage, frameworks, entrypoints, cycles, hotspots, dead-code candidates, test gaps, a suggested spec backlog) go to `~/.agtoosa/scans/<id>/`. `--adopt` runs `onboard` on a local path, only when you ask.
 
 ## Quick start
 
