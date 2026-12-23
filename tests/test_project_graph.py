@@ -188,7 +188,7 @@ def test_schema_migration_upgrades_version_one_database(tmp_path):
     with store._get_connection() as conn:
         conn.execute("DROP TABLE project_sources;")
     upgraded = GraphStore(db)
-    assert upgraded.get_metadata("schema_version") == str(GraphStore.SCHEMA_VERSION) == "2"
+    assert upgraded.get_metadata("schema_version") == str(GraphStore.SCHEMA_VERSION) == "3"
     assert upgraded.get_project_sources() == []
 
 

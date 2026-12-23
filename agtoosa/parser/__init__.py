@@ -61,11 +61,12 @@ class ParserEngine:
             try:
                 content_bytes = file_path.read_bytes()
                 content_hash = hashlib.sha256(content_bytes).hexdigest()
-                mtime = file_path.stat().st_mtime
+                stat = file_path.stat()
+                mtime, size = stat.st_mtime, stat.st_size
             except (OSError, PermissionError):
                 continue
 
-            scanned[rel_path] = (file_path, content_hash, mtime)
+            scanned[rel_path] = (file_path, content_hash, mtime, size)
             if rel_path in existing_fingerprints and existing_fingerprints[rel_path] == content_hash:
                 # Unchanged - skip parsing
                 continue
@@ -89,7 +90,7 @@ class ParserEngine:
         failures = self._load_failures(store)
         failures -= set(deleted)
         for rel_path in sorted(to_reparse):
-            file_path, content_hash, mtime = scanned[rel_path]
+            file_path, content_hash, mtime, size = scanned[rel_path]
             failures.discard(rel_path)
             parsed = False
             result = None
@@ -106,15 +107,15 @@ class ParserEngine:
             if not parsed:
                 result = ([Node(id=f"file:{rel_path}", name=file_path.name,
                                 node_type=NodeType.FILE, path=rel_path)], [])
-            staged.append((rel_path, content_hash, mtime, result))
+            staged.append((rel_path, content_hash, mtime, size, result))
 
         all_nodes: List[Node] = []
         all_edges: List[Edge] = []
         fingerprints = {}
-        for rel_path, content_hash, mtime, (nodes, edges) in staged:
+        for rel_path, content_hash, mtime, size, (nodes, edges) in staged:
             all_nodes.extend(nodes)
             all_edges.extend(edges)
-            fingerprints[rel_path] = (content_hash, mtime)
+            fingerprints[rel_path] = (content_hash, mtime, size)
 
         # One transaction publishes removals, new rows, fingerprints, run metadata and
         # cross-file resolution together (DEV-066), so readers never see a half-built graph

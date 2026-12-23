@@ -916,8 +916,8 @@ def cmd_graph_capabilities(args: Any, workspace_root: Path) -> int:
 
 def cmd_graph_verify(args: Any, workspace_root: Path) -> int:
     """Verify knowledge graph integrity and source hash freshness (DEV-043)."""
-    import hashlib
     from agtoosa.core.model import ContractEnvelope, ResolutionStatus
+    from agtoosa.review.freshness import workspace_changes
 
     db_path = get_default_db_path(workspace_root)
     as_json = getattr(args, "json", False)
@@ -939,38 +939,12 @@ def cmd_graph_verify(args: Any, workspace_root: Path) -> int:
 
     store = GraphStore(db_path)
     latest_snap = store.get_latest_snapshot()
-    fingerprints = store.get_fingerprints()
 
-    stale_files: List[str] = []
-    missing_files: List[str] = []
-    verified_files: int = 0
-
-    for rel_path, stored_hash in fingerprints.items():
-        file_path = workspace_root / rel_path
-        if not file_path.exists():
-            missing_files.append(rel_path)
-            continue
-        try:
-            content_bytes = file_path.read_bytes()
-            current_hash = hashlib.sha256(content_bytes).hexdigest()
-            if current_hash != stored_hash:
-                stale_files.append(rel_path)
-            else:
-                verified_files += 1
-        except Exception:
-            missing_files.append(rel_path)
-
-    # Check for unindexed new files
-    from agtoosa.parser.scanner import scan_workspace
-    workspace_files = scan_workspace(workspace_root)
-    unindexed_files: List[str] = []
-    for f in workspace_files:
-        try:
-            rel = str(f.relative_to(workspace_root))
-            if rel not in fingerprints:
-                unindexed_files.append(rel)
-        except ValueError:
-            pass
+    changes = workspace_changes(store, workspace_root, use_stat=False)
+    stale_files: List[str] = changes.modified
+    missing_files: List[str] = changes.deleted + changes.unreadable
+    unindexed_files: List[str] = changes.added
+    verified_files: int = changes.unchanged
 
     is_fresh = (len(stale_files) == 0 and len(missing_files) == 0 and len(unindexed_files) == 0)
     freshness = "fresh" if is_fresh else "stale"
