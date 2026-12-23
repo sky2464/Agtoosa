@@ -1,0 +1,134 @@
+"""One shared project snapshot and one work order per task (DEV-289)."""
+
+import json
+
+import pytest
+
+from agtoosa.cli.main import main
+from agtoosa.graph.store import GraphStore
+from agtoosa.parser import ParserEngine
+from agtoosa.workflow import project_state, work_order
+
+SPEC = """# DEV-988: Widget counter
+
+> **Status:** Build-ready
+
+## 2. Acceptance Criteria
+
+- **AC-1**: widgets count correctly
+- **AC-2**: reports stay unchanged
+
+## 3. Tasks
+
+- [ ] **Task 1.1**: change `pkg/widgets.py` so count_widgets handles an empty list (AC-1).
+- [ ] **Task 1.2**: leave the report alone (AC-2).
+"""
+
+
+@pytest.fixture
+def workspace(tmp_path):
+    specs = tmp_path / "docs" / "specs"
+    specs.mkdir(parents=True)
+    (specs / "spec-DEV-988-widget-counter.md").write_text(SPEC, encoding="utf-8")
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "__init__.py").write_text("", encoding="utf-8")
+    (tmp_path / "pkg" / "widgets.py").write_text(
+        'def count_widgets(items):\n    """Count widgets in a list."""\n    return len(items)\n', encoding="utf-8")
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test_widgets.py").write_text(
+        "from pkg.widgets import count_widgets\n\n\n"
+        "def test_count_widgets():\n    assert count_widgets([1, 2]) == 2\n", encoding="utf-8")
+    store = GraphStore(tmp_path / ".agtoosa" / "graph.db")
+    ParserEngine().index_workspace(tmp_path, store, clean=True)
+    return tmp_path, store
+
+
+def test_work_order_joins_story_task_criteria_context_tests_role_budget_and_command(workspace):
+    root, store = workspace
+    order = work_order.build(root, store=store)
+    assert order["story"] == "DEV-988"
+    assert order["task"]["id"] == "1.1" and "count_widgets" in order["task"]["text"]
+    assert [ac["id"] for ac in order["criteria"]] == ["AC-1"]
+    context = order["context"]
+    assert context["compiled"] is True and context["pack"] and context["tokens"] > 0
+    assert context["certified_ratio"] is not None and 0.0 <= context["certified_ratio"] <= 1.0
+    assert any(t["path"] == "tests/test_widgets.py" for t in order["tests"])
+    assert order["role"]["role"] == "builder" and order["role"]["tier"] == "standard"
+    assert order["budget"]["limit_tokens"] == 6000 and order["budget"]["used_tokens"] > 0
+    assert order["budget"]["excluded"] == []
+    assert order["completion_command"] == (
+        'agtoosa build DEV-988 --done --test "pytest tests/test_widgets.py"')
+    assert "approve" not in order["completion_command"]
+
+
+def test_work_order_uses_configured_slice_budget_and_named_task(workspace):
+    root, store = workspace
+    (root / ".agtoosa" / "budget.json").write_text(json.dumps({"slice": 1234}), encoding="utf-8")
+    order = work_order.build(root, story_id="DEV-988", store=store, task_id="1.2")
+    assert order["task"]["id"] == "1.2"
+    assert [ac["id"] for ac in order["criteria"]] == ["AC-2"]
+    assert order["budget"]["limit_tokens"] == 1234
+
+
+def test_work_order_without_graph_is_still_useful(workspace):
+    root, _ = workspace
+    (root / ".agtoosa" / "graph.db").unlink()
+    order = work_order.build(root)
+    assert order["story"] == "DEV-988" and order["task"]["id"] == "1.1"
+    assert order["context"] == {"target": "DEV-988", "pack": None, "tokens": None,
+                                "certified_ratio": None, "compiled": False}
+    assert order["tests"] == []
+    assert order["completion_command"].startswith("agtoosa build DEV-988 --done --test ")
+
+
+def test_render_prompt_marks_repository_text_untrusted(workspace):
+    root, store = workspace
+    order = work_order.build(root, store=store)
+    prompt = work_order.render_prompt(order)
+    assert '<untrusted source="task">' in prompt
+    assert '<untrusted source="context">' in prompt
+    assert order["completion_command"] in prompt
+
+
+def test_next_json_returns_the_work_order(workspace, capsys):
+    root, _ = workspace
+    assert main(["-C", str(root), "next", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["phase"] == "build" and data["story"] == "DEV-988"
+    assert data["work_order"]["task"]["id"] == "1.1"
+    assert data["work_order"]["context"]["certified_ratio"] is not None
+
+
+def test_snapshot_holds_next_step_graph_plan_runs_and_waiting_without_graph(tmp_path):
+    specs = tmp_path / "docs" / "specs"
+    specs.mkdir(parents=True)
+    (specs / "spec-DEV-989-one.md").write_text(SPEC.replace("DEV-988", "DEV-989"), encoding="utf-8")
+    snap = project_state.snapshot(tmp_path)
+    assert snap["schema"] == project_state.SCHEMA
+    assert snap["next"]["phase"] == "build" and snap["next"]["story"] == "DEV-989"
+    assert snap["graph"]["built"] is False and snap["graph"]["healthy"] is None
+    assert "score" in snap["plan"] and "factors" in snap["plan"]
+    assert snap["runs"]["active"] == {} and snap["runs"]["recent"] == []
+    assert snap["runs"]["queue"]["paused"] is False
+    assert snap["waiting"] == []
+
+
+def test_snapshot_reads_graph_runs_and_waiting_cards(workspace):
+    root, store = workspace
+    store.set_metadata("last_review_verdict", "APPROVED")
+    runs = root / ".agtoosa" / "runs" / "active.json"
+    runs.parent.mkdir(parents=True, exist_ok=True)
+    runs.write_text(json.dumps({"story": "DEV-988", "pid": 7, "runs": {"T1.1": "running"}}), encoding="utf-8")
+    (root / ".agtoosa" / "runs.jsonl").write_text(
+        json.dumps({"id": "run-1", "status": "passed"}) + "\n" + "{not json}\n", encoding="utf-8")
+    pending = root / ".agtoosa" / "project-manager" / "pending"
+    pending.mkdir(parents=True, exist_ok=True)
+    (pending / "dispatch-DEV-988.json").write_text(
+        json.dumps({"action": "dispatch", "target": "DEV-988", "question": "stopped"}), encoding="utf-8")
+    snap = project_state.snapshot(root)
+    assert snap["graph"]["built"] is True and snap["graph"]["healthy"] is True
+    assert snap["graph"]["stats"]["total_nodes"] > 0
+    assert snap["graph"]["review"] == {"verdict": "APPROVED", "findings": None}
+    assert snap["runs"]["active"]["story"] == "DEV-988"
+    assert [r["id"] for r in snap["runs"]["recent"]] == ["run-1"]
+    assert snap["waiting"][0]["action"] == "dispatch"

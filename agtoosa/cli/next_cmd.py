@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from typing import Any, Callable, List
 
-from agtoosa.workflow import next_router
+from agtoosa.workflow import next_router, project_state, work_order
 from agtoosa.graph.store import GraphStore
 
 
@@ -41,21 +41,28 @@ def cmd_next(args: Any, workspace_root: Path, run: Callable[[List[str]], int]) -
             print()
         return 0
 
-    if tributary:
-        decision = next_router.decide(workspace_root, store, story_id=getattr(args, "story", None), tributary=tributary)
-    else:
-        decision = next_router.decide(workspace_root, store, story_id=getattr(args, "story", None))
+    snap = project_state.snapshot(workspace_root, store, story_id=getattr(args, "story", None), tributary=tributary)
+    decision = snap["next"]
 
     if as_json:
-        print(json.dumps({**decision.to_dict(), "dry": mode == "dry"}, indent=2))
-        if mode == "dry" or decision.command is None:
+        output = {**decision, "dry": mode == "dry"}
+        if decision.get("phase") == "build" and decision.get("story"):
+            try:
+                output["work_order"] = work_order.build(workspace_root, decision["story"], store=store)
+            except work_order.WorkOrderError:
+                output["work_order"] = None
+        print(json.dumps(output, indent=2))
+        if mode == "dry" or decision.get("command") is None:
             return 0
     else:
-        print(f"\n{decision.banner()}\n")
+        print(f"\n{snap['next_banner']}\n")
         if mode == "dry":
             print("   (dry run: nothing was changed)\n")
             return 0
-        if decision.command is None:
+        if decision.get("command") is None:
             return 0
 
-    return run(["-C", str(workspace_root)] + decision.command)
+    argv = list(decision["command"])
+    if argv and argv[0] == "agtoosa":
+        argv = argv[1:]
+    return run(["-C", str(workspace_root)] + argv)
