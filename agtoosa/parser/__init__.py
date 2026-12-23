@@ -113,6 +113,10 @@ class ParserEngine:
                     except Exception:
                         failures.add(rel_path)  # recorded so reviews can report it as not examined (DEV-245)
                     break
+            if parsed and result and any((n.metadata or {}).get("parse_warning") for n in result[0]):
+                # A parser that reports a syntax warning failed to parse the file (DEV-287 AC-3):
+                # keep the file's previous graph data and retry it next run instead of replacing it.
+                failures.add(rel_path)
             if rel_path in failures:
                 continue
             if not parsed:

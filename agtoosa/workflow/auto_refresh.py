@@ -49,6 +49,13 @@ class RefreshResult:
             return None
         return f"⚠️  Graph is stale: {self.stale_count} stale file(s); answers come from the last complete snapshot. Run `agtoosa graph build` to refresh."
 
+    @property
+    def failure_label(self) -> Optional[str]:
+        if not self.failed:
+            return None
+        shown = ", ".join(self.failed[:5]) + (f" and {len(self.failed) - 5} more" if len(self.failed) > 5 else "")
+        return f"⚠️  Kept previous graph data for {len(self.failed)} file(s) that failed to parse: {shown}"
+
 
 def changed_files(workspace_root: Path, store: GraphStore, *, use_stat: bool = True) -> List[str]:
     """Paths added, modified or deleted since the stored fingerprints."""
@@ -265,7 +272,7 @@ def refresh_graph(workspace_root: Path, store: GraphStore,
         if time.monotonic() > deadline:
             return stale("timeout", changes.changed)
         result.refreshed = True
-        result.failed = _read_failures(store)
+        result.failed = sorted(set(_read_failures(store)) & set(changes.changed))
         result.duration_ms = round((time.monotonic() - started) * 1000, 2)
         _log_refresh(store, result)
         return result

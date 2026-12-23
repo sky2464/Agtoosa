@@ -258,3 +258,24 @@ def test_refresh_logs_counts_without_source_text(tmp_path):
     assert entry["outcome"] == "refreshed"
     assert entry["changed_file_count"] == 1 and entry["failed_file_count"] == 0
     assert "calc.py" not in log_text and "private_name" not in log_text
+
+
+def test_failed_parse_keeps_previous_data_and_names_the_file(tmp_path):
+    store = build(tmp_path, {"calc.py": "def old_fn():\n    return 1\n"})
+    before = symbols(store)
+    (tmp_path / "calc.py").write_text("def broken(:\n", encoding="utf-8")
+    (tmp_path / "extra.py").write_text("def added():\n    return 2\n", encoding="utf-8")
+    result = auto_refresh.refresh_graph(tmp_path, store)
+    assert result.refreshed
+    assert result.failed == ["calc.py"]
+    assert "calc.py" in result.failure_label
+    assert ("old_fn", "calc.py") in symbols(store)
+    assert ("old_fn", "calc.py") in before and ("broken", "calc.py") not in symbols(store)
+    assert ("added", "extra.py") in symbols(store)
+    log_text = (tmp_path / ".agtoosa" / auto_refresh.LOG_FILENAME).read_text(encoding="utf-8")
+    assert json.loads(log_text.strip().splitlines()[-1])["failed_file_count"] == 1
+    # Once the file parses again the new symbol appears and the failure clears.
+    (tmp_path / "calc.py").write_text("def fixed():\n    return 3\n", encoding="utf-8")
+    result = auto_refresh.refresh_graph(tmp_path, store)
+    assert result.refreshed and result.failed == [] and result.failure_label is None
+    assert ("fixed", "calc.py") in symbols(store) and ("old_fn", "calc.py") not in symbols(store)
