@@ -1,0 +1,2939 @@
+{
+  "holidays": [],
+  "people": {},
+  "stories": {
+    "DEV-001": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "native graph"
+      },
+      "title": "native graph"
+    },
+    "DEV-002": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "updates and investigation"
+      },
+      "title": "updates and investigation"
+    },
+    "DEV-003": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "lifecycle and context rag"
+      },
+      "title": "lifecycle and context rag"
+    },
+    "DEV-004": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "native mcp server"
+      },
+      "title": "native mcp server"
+    },
+    "DEV-005": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "visualizer and reports"
+      },
+      "title": "visualizer and reports"
+    },
+    "DEV-024": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "pre push guard daemon"
+      },
+      "title": "pre push guard daemon"
+    },
+    "DEV-025": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "framework di and routes"
+      },
+      "title": "framework di and routes"
+    },
+    "DEV-026": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "async event lineage"
+      },
+      "title": "async event lineage"
+    },
+    "DEV-027": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "gutter lens and packaging"
+      },
+      "title": "gutter lens and packaging"
+    },
+    "DEV-028": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "c4 architecture as code"
+      },
+      "title": "c4 architecture as code"
+    },
+    "DEV-029": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "pr review bot"
+      },
+      "title": "pr review bot"
+    },
+    "DEV-030": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "distributed trace topology"
+      },
+      "title": "distributed trace topology"
+    },
+    "DEV-031": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "ai pr repair agent"
+      },
+      "title": "ai pr repair agent"
+    },
+    "DEV-032": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "continuous performance benchmarking ci"
+      },
+      "title": "continuous performance benchmarking ci"
+    },
+    "DEV-033": {
+      "depends_on": [
+        "DEV-040",
+        "DEV-041",
+        "DEV-042",
+        "DEV-043",
+        "DEV-044",
+        "DEV-045",
+        "DEV-046",
+        "DEV-047",
+        "DEV-048",
+        "DEV-049"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-040",
+          "DEV-041",
+          "DEV-042",
+          "DEV-043",
+          "DEV-044",
+          "DEV-045",
+          "DEV-046",
+          "DEV-047",
+          "DEV-048",
+          "DEV-049"
+        ],
+        "status": "done",
+        "title": "multimodal ingestion and visual drift"
+      },
+      "title": "multimodal ingestion and visual drift"
+    },
+    "DEV-034": {
+      "depends_on": [
+        "DEV-033",
+        "DEV-048"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-033",
+          "DEV-048"
+        ],
+        "status": "done",
+        "title": "hierarchical living c4 wiki"
+      },
+      "title": "hierarchical living c4 wiki"
+    },
+    "DEV-035": {
+      "depends_on": [
+        "DEV-040",
+        "DEV-041",
+        "DEV-043",
+        "DEV-049"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-040",
+          "DEV-041",
+          "DEV-043",
+          "DEV-049"
+        ],
+        "status": "backlog",
+        "title": "Zero-Trust Multi-Agent Semantic Extraction & Hallucination Guard"
+      },
+      "title": "Zero-Trust Multi-Agent Semantic Extraction & Hallucination Guard"
+    },
+    "DEV-036": {
+      "depends_on": [
+        "DEV-033",
+        "DEV-034",
+        "DEV-044",
+        "DEV-048"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-033",
+          "DEV-034",
+          "DEV-044",
+          "DEV-048"
+        ],
+        "status": "backlog",
+        "title": "Socratic Architecture Audit & 1-Click God-Node Refactoring Blueprints"
+      },
+      "title": "Socratic Architecture Audit & 1-Click God-Node Refactoring Blueprints"
+    },
+    "DEV-037": {
+      "depends_on": [
+        "DEV-033",
+        "DEV-034",
+        "DEV-036",
+        "DEV-040",
+        "DEV-041",
+        "DEV-043",
+        "DEV-048"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-033",
+          "DEV-034",
+          "DEV-036",
+          "DEV-040",
+          "DEV-041",
+          "DEV-043",
+          "DEV-048"
+        ],
+        "status": "backlog",
+        "title": "Universal Multi-Host Agent Skill & Token-Budgeted Topology Traversal"
+      },
+      "title": "Universal Multi-Host Agent Skill & Token-Budgeted Topology Traversal"
+    },
+    "DEV-038": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Zero-Knowledge Architecture Cryptographic Attestation"
+      },
+      "title": "Zero-Knowledge Architecture Cryptographic Attestation"
+    },
+    "DEV-039": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Autonomous Cross-Language Microservice Synthesis"
+      },
+      "title": "Autonomous Cross-Language Microservice Synthesis"
+    },
+    "DEV-040": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "parser coverage and language adapters"
+      },
+      "title": "parser coverage and language adapters"
+    },
+    "DEV-041": {
+      "depends_on": [
+        "DEV-040"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-040"
+        ],
+        "status": "done",
+        "title": "scoped identity and honest resolution"
+      },
+      "title": "scoped identity and honest resolution"
+    },
+    "DEV-042": {
+      "depends_on": [
+        "DEV-040",
+        "DEV-041"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-040",
+          "DEV-041"
+        ],
+        "status": "done",
+        "title": "atomic snapshots and preservation"
+      },
+      "title": "atomic snapshots and preservation"
+    },
+    "DEV-043": {
+      "depends_on": [
+        "DEV-040",
+        "DEV-041",
+        "DEV-042"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-040",
+          "DEV-041",
+          "DEV-042"
+        ],
+        "status": "done",
+        "title": "versioned explainable interfaces"
+      },
+      "title": "versioned explainable interfaces"
+    },
+    "DEV-044": {
+      "depends_on": [
+        "DEV-043"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-043"
+        ],
+        "status": "done",
+        "title": "verified repair and dead code"
+      },
+      "title": "verified repair and dead code"
+    },
+    "DEV-045": {
+      "depends_on": [
+        "DEV-043"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-043"
+        ],
+        "status": "done",
+        "title": "real benchmark evidence"
+      },
+      "title": "real benchmark evidence"
+    },
+    "DEV-046": {
+      "depends_on": [
+        "DEV-040",
+        "DEV-041",
+        "DEV-042",
+        "DEV-043",
+        "DEV-044",
+        "DEV-045",
+        "DEV-047",
+        "DEV-048",
+        "DEV-049"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-040",
+          "DEV-041",
+          "DEV-042",
+          "DEV-043",
+          "DEV-044",
+          "DEV-045",
+          "DEV-047",
+          "DEV-048",
+          "DEV-049"
+        ],
+        "status": "done",
+        "title": "held out evaluation and parity ledger"
+      },
+      "title": "held out evaluation and parity ledger"
+    },
+    "DEV-047": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "source rationale and decision provenance"
+      },
+      "title": "source rationale and decision provenance"
+    },
+    "DEV-048": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "community detection correctness"
+      },
+      "title": "community detection correctness"
+    },
+    "DEV-049": {
+      "depends_on": [
+        "DEV-033",
+        "DEV-035",
+        "DEV-036",
+        "DEV-043"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-033",
+          "DEV-035",
+          "DEV-036",
+          "DEV-043"
+        ],
+        "status": "done",
+        "title": "semantic provider gateway"
+      },
+      "title": "semantic provider gateway"
+    },
+    "DEV-050": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Actionable Architecture Hints & Guided Next-Steps Engine"
+      },
+      "title": "Actionable Architecture Hints & Guided Next-Steps Engine"
+    },
+    "DEV-051": {
+      "depends_on": [
+        "DEV-044",
+        "DEV-050"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-044",
+          "DEV-050"
+        ],
+        "status": "done",
+        "title": "dead code cli ux"
+      },
+      "title": "dead code cli ux"
+    },
+    "DEV-052": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Algebraic and Spectral Graph Theory Core"
+      },
+      "title": "Algebraic and Spectral Graph Theory Core"
+    },
+    "DEV-053": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Information-Theoretic Submodular Context Optimization"
+      },
+      "title": "Information-Theoretic Submodular Context Optimization"
+    },
+    "DEV-054": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Discrete Differential Geometry and Forman-Ricci Curvature"
+      },
+      "title": "Discrete Differential Geometry and Forman-Ricci Curvature"
+    },
+    "DEV-055": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Causal Architecture Inference and Pearl's Do-Calculus"
+      },
+      "title": "Causal Architecture Inference and Pearl's Do-Calculus"
+    },
+    "DEV-056": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Executive Studio Progressive Disclosure & Clean Command Center"
+      },
+      "title": "Executive Studio Progressive Disclosure & Clean Command Center"
+    },
+    "DEV-057": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Enterprise Polyglot Noise Exclusion, Dynamic Semantics & Architecture Report Fidelity"
+      },
+      "title": "Enterprise Polyglot Noise Exclusion, Dynamic Semantics & Architecture Report Fidelity"
+    },
+    "DEV-058": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Adaptive Onboarding, Genesis Dashboard & Agentic AI Workflow Enforcement"
+      },
+      "title": "Adaptive Onboarding, Genesis Dashboard & Agentic AI Workflow Enforcement"
+    },
+    "DEV-059": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Truthful Architecture Metrics, Dynamic Commit Deltas & Honest Governance"
+      },
+      "title": "Truthful Architecture Metrics, Dynamic Commit Deltas & Honest Governance"
+    },
+    "DEV-060": {
+      "actual": 1.0,
+      "depends_on": [],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "Zero-Friction Autopilot Governance"
+      },
+      "title": "Zero-Friction Autopilot Governance"
+    },
+    "DEV-061": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Self-Update CLI & Cross-Platform Distribution"
+      },
+      "title": "Self-Update CLI & Cross-Platform Distribution"
+    },
+    "DEV-062": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Interactive Scenario Playbooks & Step-by-Step Architecture Flow Stepper"
+      },
+      "title": "Interactive Scenario Playbooks & Step-by-Step Architecture Flow Stepper"
+    },
+    "DEV-063": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Strict 4-Tier Directional Pipeline Swimlane Layout"
+      },
+      "title": "Strict 4-Tier Directional Pipeline Swimlane Layout"
+    },
+    "DEV-064": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "Real node/typed-edge precision and recall, all-current-language gold corpus, honest gate accounting"
+      },
+      "title": "Real node/typed-edge precision and recall, all-current-language gold corpus, honest gate accounting"
+    },
+    "DEV-065": {
+      "depends_on": [
+        "DEV-064"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-064"
+        ],
+        "status": "backlog",
+        "title": "Optional grammar-backed adapters, scoped resolution and actual capability reporting"
+      },
+      "title": "Optional grammar-backed adapters, scoped resolution and actual capability reporting"
+    },
+    "DEV-066": {
+      "depends_on": [
+        "DEV-064",
+        "DEV-065"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-064",
+          "DEV-065"
+        ],
+        "status": "backlog",
+        "title": "Atomic index-run publication, invalidation, incremental equivalence and manual-record preservation"
+      },
+      "title": "Atomic index-run publication, invalidation, incremental equivalence and manual-record preservation"
+    },
+    "DEV-067": {
+      "depends_on": [
+        "DEV-064",
+        "DEV-065",
+        "DEV-066"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-064",
+          "DEV-065",
+          "DEV-066"
+        ],
+        "status": "backlog",
+        "title": "General document content, then optional PDF/Office/image/audio/video adapters with citations"
+      },
+      "title": "General document content, then optional PDF/Office/image/audio/video adapters with citations"
+    },
+    "DEV-068": {
+      "depends_on": [
+        "DEV-067"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-067"
+        ],
+        "status": "backlog",
+        "title": "Cited investigation, contradictions, current wiki/context and shared interface semantics"
+      },
+      "title": "Cited investigation, contradictions, current wiki/context and shared interface semantics"
+    },
+    "DEV-069": {
+      "depends_on": [
+        "DEV-064",
+        "DEV-065",
+        "DEV-066",
+        "DEV-067",
+        "DEV-068"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-064",
+          "DEV-065",
+          "DEV-066",
+          "DEV-067",
+          "DEV-068"
+        ],
+        "status": "backlog",
+        "title": "Pinned paired ag-graph evaluation, verified-action regression checks and release evidence ledger"
+      },
+      "title": "Pinned paired ag-graph evaluation, verified-action regression checks and release evidence ledger"
+    },
+    "DEV-070": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Hierarchical Semantic Zoom & Subsystem Drilldown Engine"
+      },
+      "title": "Hierarchical Semantic Zoom & Subsystem Drilldown Engine"
+    },
+    "DEV-071": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Feature & User Story Slice Lens"
+      },
+      "title": "Feature & User Story Slice Lens"
+    },
+    "DEV-170": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "Distribution \u2014 PyPI, standalone binaries and extension marketplaces"
+      },
+      "title": "Distribution \u2014 PyPI, standalone binaries and extension marketplaces"
+    },
+    "DEV-180": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Calm conversational start \u2014 say hi, pick a project, then work"
+      },
+      "title": "Calm conversational start \u2014 say hi, pick a project, then work"
+    },
+    "DEV-181": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Lean token budget \u2014 light first start and lean context per slice"
+      },
+      "title": "Lean token budget \u2014 light first start and lean context per slice"
+    },
+    "DEV-182": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Role agents and per-job model routing"
+      },
+      "title": "Role agents and per-job model routing"
+    },
+    "DEV-183": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Token and cost usage reporting by model"
+      },
+      "title": "Token and cost usage reporting by model"
+    },
+    "DEV-184": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Right-Sized Testing \u2014 Tests Only When Needed or Asked"
+      },
+      "title": "Right-Sized Testing \u2014 Tests Only When Needed or Asked"
+    },
+    "DEV-185": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Protect Framework Files \u2014 Maintenance Mode"
+      },
+      "title": "Protect Framework Files \u2014 Maintenance Mode"
+    },
+    "DEV-186": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Isolated test home for dogfood copies"
+      },
+      "title": "Isolated test home for dogfood copies"
+    },
+    "DEV-187": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "One-click updates with migrations and post-update health check"
+      },
+      "title": "One-click updates with migrations and post-update health check"
+    },
+    "DEV-188": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Multi-project workspace \u2014 adopt apps and propagate updates"
+      },
+      "title": "Multi-project workspace \u2014 adopt apps and propagate updates"
+    },
+    "DEV-189": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Plan integrity checks: one truth, nothing drops, can't drift"
+      },
+      "title": "Plan integrity checks: one truth, nothing drops, can't drift"
+    },
+    "DEV-190": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Safe Tool Use, Secrets Scan & Undo for File-Writing Commands"
+      },
+      "title": "Safe Tool Use, Secrets Scan & Undo for File-Writing Commands"
+    },
+    "DEV-191": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Connectors and add-ons load only when needed"
+      },
+      "title": "Connectors and add-ons load only when needed"
+    },
+    "DEV-192": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Same behaviour across AI tools"
+      },
+      "title": "Same behaviour across AI tools"
+    },
+    "DEV-193": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Stack-aware package checks and workspace notes placement"
+      },
+      "title": "Stack-aware package checks and workspace notes placement"
+    },
+    "DEV-194": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Architecture map check for the framework itself"
+      },
+      "title": "Architecture map check for the framework itself"
+    },
+    "DEV-195": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Optional external type-safety hook, off by default"
+      },
+      "title": "Optional external type-safety hook, off by default"
+    },
+    "DEV-196": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Keep-awake helper for long agent runs"
+      },
+      "title": "Keep-awake helper for long agent runs"
+    },
+    "DEV-200": {
+      "depends_on": [
+        "DEV-237",
+        "DEV-243"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-237",
+          "DEV-243"
+        ],
+        "status": "done",
+        "title": "Rules enforced by hooks, not prose \u2014 one guard layer for Claude, Cursor and Codex"
+      },
+      "title": "Rules enforced by hooks, not prose \u2014 one guard layer for Claude, Cursor and Codex"
+    },
+    "DEV-201": {
+      "depends_on": [
+        "DEV-200"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-200"
+        ],
+        "status": "done",
+        "title": "Workflows as on-demand skills \u2014 shrink what loads up front"
+      },
+      "title": "Workflows as on-demand skills \u2014 shrink what loads up front"
+    },
+    "DEV-202": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Interactive plan views \u2014 board, list, timeline and portfolio over the plan"
+      },
+      "title": "Interactive plan views \u2014 board, list, timeline and portfolio over the plan"
+    },
+    "DEV-203": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Story dependencies with auto-scheduling and critical path"
+      },
+      "title": "Story dependencies with auto-scheduling and critical path"
+    },
+    "DEV-204": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Capacity planning \u2014 people, working days and load vs estimates"
+      },
+      "title": "Capacity planning \u2014 people, working days and load vs estimates"
+    },
+    "DEV-205": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "AI plan copilot \u2014 risk, optimization and insight suggestions with accept/ignore"
+      },
+      "title": "AI plan copilot \u2014 risk, optimization and insight suggestions with accept/ignore"
+    },
+    "DEV-206": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Enforced dependency freshness and vulnerability check across registries"
+      },
+      "title": "Enforced dependency freshness and vulnerability check across registries"
+    },
+    "DEV-207": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Configurable code-structure guardrails with enforcement levels"
+      },
+      "title": "Configurable code-structure guardrails with enforcement levels"
+    },
+    "DEV-208": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Security validation at every stage with a compliance report"
+      },
+      "title": "Security validation at every stage with a compliance report"
+    },
+    "DEV-209": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Stack detection that generates matching skills"
+      },
+      "title": "Stack detection that generates matching skills"
+    },
+    "DEV-210": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Architecture-first scaffolding and pattern validation"
+      },
+      "title": "Architecture-first scaffolding and pattern validation"
+    },
+    "DEV-211": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Engineering skill library from AiToosa and DevToosa"
+      },
+      "title": "Engineering skill library from AiToosa and DevToosa"
+    },
+    "DEV-212": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Kiro platform adapter"
+      },
+      "title": "Kiro platform adapter"
+    },
+    "DEV-213": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Project constitution checked by every spec and plan"
+      },
+      "title": "Project constitution checked by every spec and plan"
+    },
+    "DEV-214": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Deterministic skill routing with priorities, fallback and catalog governance"
+      },
+      "title": "Deterministic skill routing with priorities, fallback and catalog governance"
+    },
+    "DEV-215": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Spec quality gates \u2014 clarify, requirements checklist and cross-artifact analysis"
+      },
+      "title": "Spec quality gates \u2014 clarify, requirements checklist and cross-artifact analysis"
+    },
+    "DEV-216": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "User-global install \u2014 AgToosa available in every repo without per-repo files"
+      },
+      "title": "User-global install \u2014 AgToosa available in every repo without per-repo files"
+    },
+    "DEV-217": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Evidence decision core \u2014 four-state evidence, obligations and guarded completion"
+      },
+      "title": "Evidence decision core \u2014 four-state evidence, obligations and guarded completion"
+    },
+    "DEV-218": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Stale-evidence tracking \u2014 reevaluate when inputs change"
+      },
+      "title": "Stale-evidence tracking \u2014 reevaluate when inputs change"
+    },
+    "DEV-219": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Decision-focused next step"
+      },
+      "title": "Decision-focused next step"
+    },
+    "DEV-220": {
+      "depends_on": [
+        "DEV-001",
+        "DEV-032"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-001",
+          "DEV-032"
+        ],
+        "status": "done",
+        "title": "Resolve defects Ag2sa reproduced in AgToosa and Agtoosa2"
+      },
+      "title": "Resolve defects Ag2sa reproduced in AgToosa and Agtoosa2"
+    },
+    "DEV-221": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Adaptive experience level"
+      },
+      "title": "Adaptive experience level"
+    },
+    "DEV-222": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Out-of-repo mode \u2014 keep AgToosa state outside the code folder"
+      },
+      "title": "Out-of-repo mode \u2014 keep AgToosa state outside the code folder"
+    },
+    "DEV-223": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Proposes, you approve \u2014 logged overrides of security and architecture concerns"
+      },
+      "title": "Proposes, you approve \u2014 logged overrides of security and architecture concerns"
+    },
+    "DEV-224": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Detect installed AI CLIs and install only their adapters"
+      },
+      "title": "Detect installed AI CLIs and install only their adapters"
+    },
+    "DEV-225": {
+      "depends_on": [
+        "DEV-226",
+        "DEV-227",
+        "DEV-228",
+        "DEV-229",
+        "DEV-230"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-226",
+          "DEV-227",
+          "DEV-228",
+          "DEV-229",
+          "DEV-230"
+        ],
+        "status": "done",
+        "title": "`agtoosa next` \u2014 one-phase lifecycle router over Master-Plan and specs"
+      },
+      "title": "`agtoosa next` \u2014 one-phase lifecycle router over Master-Plan and specs"
+    },
+    "DEV-226": {
+      "depends_on": [
+        "DEV-225"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-225"
+        ],
+        "status": "done",
+        "title": "`agtoosa init` and `goal` \u2014 project intake, context files and readiness gates"
+      },
+      "title": "`agtoosa init` and `goal` \u2014 project intake, context files and readiness gates"
+    },
+    "DEV-227": {
+      "depends_on": [
+        "DEV-225"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-225"
+        ],
+        "status": "done",
+        "title": "Spec authoring flow \u2014 interview, goal contract, acceptance criteria, work packages and approval gate"
+      },
+      "title": "Spec authoring flow \u2014 interview, goal contract, acceptance criteria, work packages and approval gate"
+    },
+    "DEV-228": {
+      "depends_on": [
+        "DEV-227"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-227"
+        ],
+        "status": "done",
+        "title": "`agtoosa build` and `task` \u2014 TDD slices, per-task commits and lightweight task capture"
+      },
+      "title": "`agtoosa build` and `task` \u2014 TDD slices, per-task commits and lightweight task capture"
+    },
+    "DEV-229": {
+      "depends_on": [
+        "DEV-228"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-228"
+        ],
+        "status": "done",
+        "title": "`agtoosa debug` and `qa` \u2014 six-phase diagnosis loop and AC-mapped QA runs"
+      },
+      "title": "`agtoosa debug` and `qa` \u2014 six-phase diagnosis loop and AC-mapped QA runs"
+    },
+    "DEV-230": {
+      "depends_on": [
+        "DEV-225",
+        "DEV-232"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-225",
+          "DEV-232"
+        ],
+        "status": "done",
+        "title": "Ship phase \u2014 release readiness, changelog, archive and retrospective"
+      },
+      "title": "Ship phase \u2014 release readiness, changelog, archive and retrospective"
+    },
+    "DEV-231": {
+      "depends_on": [
+        "DEV-228"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-228"
+        ],
+        "status": "done",
+        "title": "Logical-unit revert \u2014 undo a story, phase or task, not a commit hash"
+      },
+      "title": "Logical-unit revert \u2014 undo a story, phase or task, not a commit hash"
+    },
+    "DEV-232": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Deterministic verifier gates, CI gate example and delivery evidence profiles"
+      },
+      "title": "Deterministic verifier gates, CI gate example and delivery evidence profiles"
+    },
+    "DEV-233": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Platform adapters with compatibility tiers and behavioural conformance scenarios"
+      },
+      "title": "Platform adapters with compatibility tiers and behavioural conformance scenarios"
+    },
+    "DEV-234": {
+      "depends_on": [
+        "DEV-233"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-233"
+        ],
+        "status": "done",
+        "title": "Registry, catalog and official packs with verified install"
+      },
+      "title": "Registry, catalog and official packs with verified install"
+    },
+    "DEV-235": {
+      "depends_on": [
+        "DEV-237"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-237"
+        ],
+        "status": "done",
+        "title": "Handoff capsules and result import gate"
+      },
+      "title": "Handoff capsules and result import gate"
+    },
+    "DEV-236": {
+      "depends_on": [
+        "DEV-227"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-227"
+        ],
+        "status": "done",
+        "title": "Parallel work packages, worktree lanes and project specialists"
+      },
+      "title": "Parallel work packages, worktree lanes and project specialists"
+    },
+    "DEV-237": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Policy-as-code \u2014 one repo-local boundary contract for paths, tools, network, secrets and approvals"
+      },
+      "title": "Policy-as-code \u2014 one repo-local boundary contract for paths, tools, network, secrets and approvals"
+    },
+    "DEV-238": {
+      "depends_on": [
+        "DEV-227"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-227"
+        ],
+        "status": "done",
+        "title": "Tracker sync \u2014 GitHub Issues and Linear mirror with proposal-only import"
+      },
+      "title": "Tracker sync \u2014 GitHub Issues and Linear mirror with proposal-only import"
+    },
+    "DEV-239": {
+      "depends_on": [
+        "DEV-255"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-255"
+        ],
+        "status": "done",
+        "title": "Change-aware delivery \u2014 frozen baseline, drift impact and adaptive rigor"
+      },
+      "title": "Change-aware delivery \u2014 frozen baseline, drift impact and adaptive rigor"
+    },
+    "DEV-240": {
+      "depends_on": [
+        "DEV-227"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-227"
+        ],
+        "status": "done",
+        "title": "Cross-framework interchange with Spec Kit, OpenSpec, BMAD and Kiro formats"
+      },
+      "title": "Cross-framework interchange with Spec Kit, OpenSpec, BMAD and Kiro formats"
+    },
+    "DEV-241": {
+      "depends_on": [
+        "DEV-226"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-226"
+        ],
+        "status": "done",
+        "title": "Plan health, readiness and local dashboard"
+      },
+      "title": "Plan health, readiness and local dashboard"
+    },
+    "DEV-242": {
+      "depends_on": [
+        "DEV-226",
+        "DEV-233"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-226",
+          "DEV-233"
+        ],
+        "status": "done",
+        "title": "Legacy upgrade path \u2014 move projects scaffolded by AgToosa-legacy onto AgToosa"
+      },
+      "title": "Legacy upgrade path \u2014 move projects scaffolded by AgToosa-legacy onto AgToosa"
+    },
+    "DEV-243": {
+      "depends_on": [
+        "DEV-237"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-237"
+        ],
+        "status": "done",
+        "title": "Tamper-resistant approval gates \u2014 agents cannot approve themselves"
+      },
+      "title": "Tamper-resistant approval gates \u2014 agents cannot approve themselves"
+    },
+    "DEV-244": {
+      "depends_on": [
+        "DEV-245"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-245"
+        ],
+        "status": "done",
+        "title": "SARIF 2.1.0 output and a stable exit-code contract"
+      },
+      "title": "SARIF 2.1.0 output and a stable exit-code contract"
+    },
+    "DEV-245": {
+      "depends_on": [
+        "DEV-065",
+        "DEV-244"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-065",
+          "DEV-244"
+        ],
+        "status": "done",
+        "title": "Honest coverage receipts \u2014 say what was not examined; incomplete is not a pass"
+      },
+      "title": "Honest coverage receipts \u2014 say what was not examined; incomplete is not a pass"
+    },
+    "DEV-246": {
+      "depends_on": [
+        "DEV-243"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-243"
+        ],
+        "status": "done",
+        "title": "Untrusted-input safety for PR bot and repair \u2014 injection-safe rendering and fork isolation"
+      },
+      "title": "Untrusted-input safety for PR bot and repair \u2014 injection-safe rendering and fork isolation"
+    },
+    "DEV-247": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Threat modeling, SBOM and PII redaction in the lifecycle"
+      },
+      "title": "Threat modeling, SBOM and PII redaction in the lifecycle"
+    },
+    "DEV-248": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Cache-aware session economics \u2014 measure cache reads vs writes and avoid chatter turns"
+      },
+      "title": "Cache-aware session economics \u2014 measure cache reads vs writes and avoid chatter turns"
+    },
+    "DEV-249": {
+      "depends_on": [
+        "DEV-248",
+        "DEV-251"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-248",
+          "DEV-251"
+        ],
+        "status": "done",
+        "title": "Usage-limit-aware run queue for unattended agent work"
+      },
+      "title": "Usage-limit-aware run queue for unattended agent work"
+    },
+    "DEV-250": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Zero-token live status for agent runs"
+      },
+      "title": "Zero-token live status for agent runs"
+    },
+    "DEV-251": {
+      "depends_on": [
+        "DEV-246"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-246"
+        ],
+        "status": "done",
+        "title": "Scheduled maintainer routine \u2014 multi-repo review with circuit breaker and cross-run memory"
+      },
+      "title": "Scheduled maintainer routine \u2014 multi-repo review with circuit breaker and cross-run memory"
+    },
+    "DEV-252": {
+      "depends_on": [
+        "DEV-243"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-243"
+        ],
+        "status": "done",
+        "title": "Agent memory and identity layers with curation"
+      },
+      "title": "Agent memory and identity layers with curation"
+    },
+    "DEV-253": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "`agtoosa doctor` \u2014 one health check for install, hooks, graph, adapters and state"
+      },
+      "title": "`agtoosa doctor` \u2014 one health check for install, hooks, graph, adapters and state"
+    },
+    "DEV-254": {
+      "depends_on": [
+        "DEV-255"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-255"
+        ],
+        "status": "done",
+        "title": "Log and failure evidence ingestion linked to the graph"
+      },
+      "title": "Log and failure evidence ingestion linked to the graph"
+    },
+    "DEV-255": {
+      "depends_on": [
+        "DEV-064",
+        "DEV-245"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-064",
+          "DEV-245"
+        ],
+        "status": "done",
+        "title": "Cited context packets \u2014 `context explain`, freshness and coverage diagnostics"
+      },
+      "title": "Cited context packets \u2014 `context explain`, freshness and coverage diagnostics"
+    },
+    "DEV-256": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Status report from the plan and git history"
+      },
+      "title": "Status report from the plan and git history"
+    },
+    "DEV-257": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Import and export a plan (CSV, JSON, YAML, MS Project XML)"
+      },
+      "title": "Import and export a plan (CSV, JSON, YAML, MS Project XML)"
+    },
+    "DEV-258": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Effort estimates and actuals, with estimates from similar past work"
+      },
+      "title": "Effort estimates and actuals, with estimates from similar past work"
+    },
+    "DEV-259": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "What-if analysis on the plan"
+      },
+      "title": "What-if analysis on the plan"
+    },
+    "DEV-260": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Opt-in rules on plan events"
+      },
+      "title": "Opt-in rules on plan events"
+    },
+    "DEV-261": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Human verification checkpoint at the end of each build phase"
+      },
+      "title": "Human verification checkpoint at the end of each build phase"
+    },
+    "DEV-262": {
+      "actual": 1.0,
+      "depends_on": [
+        "DEV-263",
+        "DEV-264",
+        "DEV-267"
+      ],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [
+          "DEV-263",
+          "DEV-264",
+          "DEV-267"
+        ],
+        "status": "done",
+        "title": "Master-Plan truth and legacy design reference"
+      },
+      "title": "Master-Plan truth and legacy design reference"
+    },
+    "DEV-263": {
+      "actual": 1.0,
+      "depends_on": [
+        "DEV-262"
+      ],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [
+          "DEV-262"
+        ],
+        "status": "done",
+        "title": "Legacy ID migration ledger and missing story records"
+      },
+      "title": "Legacy ID migration ledger and missing story records"
+    },
+    "DEV-264": {
+      "actual": 1.0,
+      "depends_on": [
+        "DEV-262"
+      ],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [
+          "DEV-262"
+        ],
+        "status": "done",
+        "title": "Pin and correct legacy design citations across ported specs"
+      },
+      "title": "Pin and correct legacy design citations across ported specs"
+    },
+    "DEV-265": {
+      "actual": 1.0,
+      "depends_on": [
+        "DEV-264",
+        "DEV-267"
+      ],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [
+          "DEV-264",
+          "DEV-267"
+        ],
+        "status": "done",
+        "title": "Reconcile dropped legacy acceptance criteria in DEV-180 to DEV-196"
+      },
+      "title": "Reconcile dropped legacy acceptance criteria in DEV-180 to DEV-196"
+    },
+    "DEV-266": {
+      "actual": 1.0,
+      "depends_on": [
+        "DEV-242",
+        "DEV-264"
+      ],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [
+          "DEV-242",
+          "DEV-264"
+        ],
+        "status": "done",
+        "title": "Fix agtoosa migrate legacy for the real legacy project layout"
+      },
+      "title": "Fix agtoosa migrate legacy for the real legacy project layout"
+    },
+    "DEV-267": {
+      "actual": 1.0,
+      "depends_on": [
+        "DEV-225",
+        "DEV-262",
+        "DEV-265"
+      ],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [
+          "DEV-225",
+          "DEV-262",
+          "DEV-265"
+        ],
+        "status": "done",
+        "title": "Align spec authoring and parsing with SPEC-FORMAT and the Master-Plan queue"
+      },
+      "title": "Align spec authoring and parsing with SPEC-FORMAT and the Master-Plan queue"
+    },
+    "DEV-268": {
+      "actual": 1.0,
+      "depends_on": [
+        "DEV-262",
+        "DEV-267"
+      ],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [
+          "DEV-262",
+          "DEV-267"
+        ],
+        "status": "done",
+        "title": "Align agtoosa next with DEV-225 tributary and approval scope"
+      },
+      "title": "Align agtoosa next with DEV-225 tributary and approval scope"
+    },
+    "DEV-269": {
+      "actual": 1.0,
+      "depends_on": [],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "Connect documented installer scripts so health reports zero isolated nodes"
+      },
+      "title": "Connect documented installer scripts so health reports zero isolated nodes"
+    },
+    "DEV-270": {
+      "actual": 1.0,
+      "depends_on": [],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "Resolve scoped test calls and imports into verifies proofs"
+      },
+      "title": "Resolve scoped test calls and imports into verifies proofs"
+    },
+    "DEV-271": {
+      "actual": 1.0,
+      "depends_on": [],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "Add acceptance criteria to EPIC-002 so traceability reports full proof"
+      },
+      "title": "Add acceptance criteria to EPIC-002 so traceability reports full proof"
+    },
+    "DEV-272": {
+      "actual": 1.0,
+      "depends_on": [],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "Raise verified code-unit ratio to the 80 percent target with direct test proof"
+      },
+      "title": "Raise verified code-unit ratio to the 80 percent target with direct test proof"
+    },
+    "DEV-273": {
+      "actual": 1.0,
+      "depends_on": [
+        "DEV-270",
+        "DEV-271",
+        "DEV-272"
+      ],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [
+          "DEV-270",
+          "DEV-271",
+          "DEV-272"
+        ],
+        "status": "done",
+        "title": "Trusted, current answers (EPIC-002 DEV-068 remainder)"
+      },
+      "title": "Trusted, current answers (EPIC-002 DEV-068 remainder)"
+    },
+    "DEV-274": {
+      "actual": 1.0,
+      "depends_on": [
+        "DEV-270",
+        "DEV-271",
+        "DEV-272",
+        "DEV-273"
+      ],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [
+          "DEV-270",
+          "DEV-271",
+          "DEV-272",
+          "DEV-273"
+        ],
+        "status": "done",
+        "title": "Complete content coverage: PDF, image, audio and manual-record preservation (EPIC-002 DEV-067/066 remainder)"
+      },
+      "title": "Complete content coverage: PDF, image, audio and manual-record preservation (EPIC-002 DEV-067/066 remainder)"
+    },
+    "DEV-275": {
+      "depends_on": [
+        "DEV-273",
+        "DEV-274"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-273",
+          "DEV-274"
+        ],
+        "status": "done",
+        "title": "Pinned paired evaluation and release evidence ledger (EPIC-002 DEV-069 plan)"
+      },
+      "title": "Pinned paired evaluation and release evidence ledger (EPIC-002 DEV-069 plan)"
+    },
+    "DEV-276": {
+      "depends_on": [
+        "DEV-065",
+        "DEV-067",
+        "DEV-275"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-065",
+          "DEV-067",
+          "DEV-275"
+        ],
+        "status": "done",
+        "title": "Gold corpora with development and held-out partitions (EPIC-002 DEV-064 remainder)"
+      },
+      "title": "Gold corpora with development and held-out partitions (EPIC-002 DEV-064 remainder)"
+    },
+    "DEV-277": {
+      "actual": 1.0,
+      "depends_on": [],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "One-command onboarding for a new or existing repository"
+      },
+      "title": "One-command onboarding for a new or existing repository"
+    },
+    "DEV-278": {
+      "depends_on": [
+        "DEV-066",
+        "DEV-273"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-066",
+          "DEV-273"
+        ],
+        "status": "done",
+        "title": "Unified project knowledge graph"
+      },
+      "title": "Unified project knowledge graph"
+    },
+    "DEV-279": {
+      "depends_on": [
+        "DEV-278"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-278"
+        ],
+        "status": "done",
+        "title": "Spec-driven enforcement: spec-to-code drift gate"
+      },
+      "title": "Spec-driven enforcement: spec-to-code drift gate"
+    },
+    "DEV-280": {
+      "depends_on": [
+        "DEV-278",
+        "DEV-279"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-278",
+          "DEV-279"
+        ],
+        "status": "done",
+        "title": "Agentic project manager"
+      },
+      "title": "Agentic project manager"
+    },
+    "DEV-281": {
+      "actual": 1.0,
+      "depends_on": [
+        "DEV-278",
+        "DEV-280",
+        "DEV-282"
+      ],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [
+          "DEV-278",
+          "DEV-280",
+          "DEV-282"
+        ],
+        "status": "done",
+        "title": "Agent run orchestration from specs"
+      },
+      "title": "Agent run orchestration from specs"
+    },
+    "DEV-282": {
+      "depends_on": [
+        "DEV-278"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-278"
+        ],
+        "status": "done",
+        "title": "Measured agentic coding optimizer"
+      },
+      "title": "Measured agentic coding optimizer"
+    },
+    "DEV-283": {
+      "depends_on": [
+        "DEV-278",
+        "DEV-284"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-278",
+          "DEV-284"
+        ],
+        "status": "done",
+        "title": "Scan any repository into a graph"
+      },
+      "title": "Scan any repository into a graph"
+    },
+    "DEV-284": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Safe scanning of untrusted repositories"
+      },
+      "title": "Safe scanning of untrusted repositories"
+    },
+    "DEV-285": {
+      "depends_on": [
+        "DEV-283",
+        "DEV-284"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-283",
+          "DEV-284"
+        ],
+        "status": "done",
+        "title": "Scan fleet, baselines and continuous rescan"
+      },
+      "title": "Scan fleet, baselines and continuous rescan"
+    },
+    "DEV-286": {
+      "actual": 1.0,
+      "depends_on": [],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "One bounded context optimizer with a certificate per pack"
+      },
+      "title": "One bounded context optimizer with a certificate per pack"
+    },
+    "DEV-287": {
+      "depends_on": [
+        "DEV-286"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [
+          "DEV-286"
+        ],
+        "status": "ready",
+        "title": "Graph that keeps itself current"
+      },
+      "title": "Graph that keeps itself current"
+    },
+    "DEV-288": {
+      "depends_on": [
+        "DEV-280"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [
+          "DEV-280"
+        ],
+        "status": "ready",
+        "title": "Plan that maintains itself, with a forecast"
+      },
+      "title": "Plan that maintains itself, with a forecast"
+    },
+    "DEV-289": {
+      "depends_on": [
+        "DEV-281",
+        "DEV-282",
+        "DEV-286",
+        "DEV-287",
+        "DEV-288"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [
+          "DEV-281",
+          "DEV-282",
+          "DEV-286",
+          "DEV-287",
+          "DEV-288"
+        ],
+        "status": "ready",
+        "title": "One work order per step, through to a ready branch"
+      },
+      "title": "One work order per step, through to a ready branch"
+    },
+    "DEV-290": {
+      "depends_on": [
+        "DEV-289"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [
+          "DEV-289"
+        ],
+        "status": "ready",
+        "title": "Six commands and a small chat surface"
+      },
+      "title": "Six commands and a small chat surface"
+    },
+    "DEV-291": {
+      "depends_on": [
+        "DEV-288",
+        "DEV-289",
+        "DEV-290"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [
+          "DEV-288",
+          "DEV-289",
+          "DEV-290"
+        ],
+        "status": "ready",
+        "title": "Studio as the full product"
+      },
+      "title": "Studio as the full product"
+    }
+  },
+  "version": 1
+}
