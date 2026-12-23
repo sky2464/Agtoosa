@@ -7,6 +7,9 @@ from typing import Dict
 
 HOOK_SIGNATURE = "# Agtoosa Git Hook"
 
+# Hooks whose non-zero exit stops a git operation, mapped to that operation.
+BLOCKING_HOOKS = {"pre-commit": "commit", "pre-push": "push"}
+
 HOOK_SCRIPTS = {
     "pre-commit": f"""#!/bin/sh
 {HOOK_SIGNATURE}: pre-commit
