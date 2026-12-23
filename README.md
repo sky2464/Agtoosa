@@ -45,6 +45,8 @@ Open the folder in your AI assistant and type `/ag`. It tells you the next step.
 
 Go into your project folder, then run one line. Your files and your own edits are kept.
 
+Setup adds rules to your AI agent files (such as `AGENTS.md` and `CLAUDE.md`) and installs git hooks that can block a commit or push. It also leaves `[TODO]` placeholders in `docs/` for you to fill in, and lists them when it finishes.
+
 **macOS / Linux**
 
 ```bash
