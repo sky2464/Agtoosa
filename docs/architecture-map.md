@@ -11,6 +11,8 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 
 - `agtoosa/benchmark/analyzer.py` — Statistical Performance Regression Analyzer (DEV-032 / Stage 32).
 - `agtoosa/benchmark/baseline.py` — Baseline Snapshot Store for Performance Benchmarking (DEV-032 / Stage 32).
+- `agtoosa/benchmark/claims.py` — Claim ledger check for measured claims (DEV-282 AC-4).
+- `agtoosa/benchmark/context_bench.py` — Measured context benchmark: graph context packets versus raw file reading (DEV-282).
 - `agtoosa/benchmark/harness.py` — Automated AST Benchmark Harness Engine (DEV-032 / Stage 32).
 - `agtoosa/benchmark/models.py` — Domain models for Continuous Performance Benchmarking (DEV-032 / Stage 32).
 
@@ -190,6 +192,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/doctor.py` — ``agtoosa doctor`` (DEV-253): one health check for install, hooks, graph, adapters and state.
 - `agtoosa/workflow/dogfood.py` — Dogfood tracks: work on Agtoosa's own engine, or build its next product specs.
 - `agtoosa/workflow/economics.py` — Cache-aware session economics from local transcripts (DEV-248).
+- `agtoosa/workflow/edit_guard.py` — Guard rails around agent edits (DEV-282): a preview before, a strict check after.
 - `agtoosa/workflow/evidence_cohort.py` — Frozen cohort, raw-sample measurement and release evidence ledger (DEV-275).
 - `agtoosa/workflow/evidence_logs.py` — Log and CI failure evidence: template mining, frame linking and keyword search (DEV-254). Stdlib only, deterministic.
 - `agtoosa/workflow/experience.py` — Adaptive experience level: how much explanation a reply carries (DEV-221). Local counts only.
