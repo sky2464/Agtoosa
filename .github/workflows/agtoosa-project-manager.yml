@@ -1,0 +1,47 @@
+name: Agtoosa Project Manager
+
+# Keeps docs/plan/plan.json true from PR and CI events (DEV-280).
+# Read-only by default: it prints the reconcile result and the digest into the job summary.
+# Writing the plan, creating issues, merging, tagging and publishing stay with a person.
+
+on:
+  schedule:
+    - cron: '0 7 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+
+jobs:
+  reconcile:
+    name: Reconcile plan and digest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Agtoosa
+        run: python -m pip install -e .
+      - name: Gather PR, CI and commit events
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/pulls?state=all&sort=updated&direction=desc&per_page=50" > pulls.json
+          gh api "repos/${{ github.repository }}/actions/runs?per_page=50" --jq '.workflow_runs' > runs.json
+          python - <<'PY'
+          import json
+          json.dump({"pulls": json.load(open("pulls.json")), "runs": json.load(open("runs.json"))}, open("events.json", "w"))
+          PY
+      - name: Reconcile (dry run) and digest
+        run: |
+          {
+            echo '## Plan reconcile'
+            python -m agtoosa.cli.main plan reconcile --events events.json
+            echo
+            python -m agtoosa.cli.main plan report --digest --events events.json
+          } >> "$GITHUB_STEP_SUMMARY"

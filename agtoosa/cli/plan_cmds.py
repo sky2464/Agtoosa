@@ -6,13 +6,16 @@ import sys
 from pathlib import Path
 from typing import Any, Dict
 
+from agtoosa.security import approvals
 from agtoosa.workflow import plan_advice as adv
 from agtoosa.workflow import plan_io as pio
 from agtoosa.workflow import plan_report as prep
 from agtoosa.workflow import plan_rules as prl
 from agtoosa.workflow import planning as pl
+from agtoosa.workflow import project_manager as pm
+from agtoosa.workflow import run_queue as rq
 
-ACTIONS = ["init", "check", "schedule", "capacity", "view", "set", "import", "export", "estimate", "errors", "what-if", "report", "rules", "advise"]
+ACTIONS = ["init", "check", "schedule", "capacity", "view", "set", "import", "export", "estimate", "errors", "what-if", "report", "rules", "advise", "reconcile", "act"]
 
 
 def _out(args: Any, data: Any, text: str) -> None:
@@ -110,6 +113,15 @@ def _run(args: Any, root: Path) -> int:
             lines.append("Overloaded: " + ", ".join(w["overloaded"]))
         _out(args, w, "\n".join(lines) + "\n")
         return 0
+    if act == "reconcile":
+        return _reconcile(args, root, plan)
+    if act == "act":
+        return _act(args, root, plan, rest)
+    if act == "report" and args.digest:
+        events = _events(args, root)
+        rep = pm.digest(plan, datetime.date.today(), pm.activity(events), weekly=args.weekly, needs_human=pm.pending_cards(root))
+        _out(args, rep, pm.digest_markdown(rep))
+        return 0
     if act == "report":
         if not args.since:
             raise pl.PlanError("--since <date|ref> is required")
@@ -119,6 +131,51 @@ def _run(args: Any, root: Path) -> int:
     if act == "advise":
         return _advise(args, root, plan, start)
     raise pl.PlanError(f"unknown plan action {act}")
+
+
+def _events(args: Any, root: Path) -> Dict[str, Any]:
+    if args.events:
+        doc = json.loads(Path(args.events).read_text(encoding="utf-8"))
+        if not isinstance(doc, dict):
+            raise pl.PlanError("--events must be a JSON object")
+        if "pulls" in doc or "runs" in doc:
+            gh = pm.normalize_github(doc.get("pulls", []), doc.get("runs", []))
+            return dict(gh, commits=doc.get("commits", []) or pm.git_events(root)["commits"])
+        return doc
+    return pm.git_events(root)
+
+
+def _limits(args: Any, root: Path) -> Dict[str, bool]:
+    return {"paused": bool(rq.status(root)["paused"]), "breaker_open": bool(args.breaker_open)}
+
+
+def _reconcile(args: Any, root: Path, plan: Dict[str, Any]) -> int:
+    if args.undo:
+        res = pm.undo_run(root)
+        print(f"✅ Undid reconcile run {res['run_id']}" + "".join(f"\n  left alone: {s}" for s in res["skipped"]))
+        return 0
+    res = pm.run_reconcile(root, plan, _events(args, root), write=bool(args.apply), **_limits(args, root))
+    lines = [f"{c['story']} {c['field']}: {c['old']} -> {c['new']} (source: {c['source']})" for c in res["changes"]] or ["The plan already matches the events."]
+    lines += [f"Unknown story in events (not added): {s}" for s in res["unknown_stories"]]
+    lines += [f"⚠️  Not written: {r}" for r in res["refused"]]
+    if res["written"]:
+        lines.append(f"✅ Plan updated (undo with: agtoosa plan reconcile --undo; run {res['run_id']})")
+    elif res["changes"] and not res["refused"]:
+        lines.append("Dry run; add --apply to write these changes.")
+    _out(args, {k: v for k, v in res.items() if k != "plan"}, "\n".join(lines) + "\n")
+    return 1 if res["refused"] else 0
+
+
+def _act(args: Any, root: Path, plan: Dict[str, Any], rest: list) -> int:
+    if len(rest) < 2:
+        raise pl.PlanError("usage: plan act ACTION TARGET [--approve]; actions: " + ", ".join(pm.AUTOMATIC_ACTIONS + pm.GATED_ACTIONS))
+    human = bool(args.approve) and approvals.caller_identity() == approvals.HUMAN
+    if args.approve and not human:
+        print("⚠️  --approve counts only from a person at an interactive terminal; treating this as not approved.")
+    res = pm.run_action(root, plan, rest[0], rest[1], approved_by_human=human, **_limits(args, root))
+    detail = res.get("file") or res.get("question") or res.get("note") or "; ".join(res.get("reasons", []))
+    _out(args, res, f"{res['status']}: {rest[0]} {rest[1]} ({detail})\n")
+    return 1 if res["status"] == "refused" else 0
 
 
 def _set(args: Any, root: Path, plan: Dict[str, Any], rest: list) -> int:

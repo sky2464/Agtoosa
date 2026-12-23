@@ -1,7 +1,7 @@
 # DEV-280: Agentic project manager
 
 > **Cycle:** DEV-280
-> **Status:** Planned
+> **Status:** Delivered
 > **Type:** story
 > **Epic:** [EPIC-004](epic-004-end-state-knowledge-os.md)
 
@@ -27,10 +27,10 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Add `agtoosa/workflow/project_manager.py` reconcile and digest logic over plan and graph data passed in.
-- [ ] **Task 1.2**: Wire the reconcile step into the maintainer routine and the GitHub Action.
-- [ ] **Task 1.3**: Add the approval-gated action list and ledger records.
-- [ ] **Task 1.4**: Tests: event reconcile, blockers, gated actions, circuit breaker.
+- [x] **Task 1.1**: Add `agtoosa/workflow/project_manager.py` reconcile and digest logic over plan and event data passed in.
+- [x] **Task 1.2**: Wire the reconcile step into the maintainer routine (`agtoosa/cli/ops_cmds.py`), `agtoosa plan reconcile` and `plan report --digest` (`agtoosa/cli/plan_cmds.py`, `agtoosa/cli/main.py`) and the scheduled GitHub workflow `.github/workflows/agtoosa-project-manager.yml`.
+- [x] **Task 1.3**: Add the approval-gated action list (`plan act`) and evidence-ledger records.
+- [x] **Task 1.4**: Tests in `tests/test_project_manager.py`: event reconcile, blockers, gated actions, circuit breaker.
 
 ## 4. Dependencies
 
@@ -38,4 +38,5 @@ DEV-278, DEV-279. Pillar: Pillar 3: agentic automated project management.
 
 ## 5. Evidence
 
-None yet.
+- `tests/test_project_manager.py` proves each criterion (comments name `DEV-280 AC-n`): reconcile from PR, commit and CI events, idempotence, undo, the digest, decision cards for gated actions, ledger records and the usage-limit, breaker and change-cap stops.
+- Usage: [project-manager.md](../project-manager.md).
