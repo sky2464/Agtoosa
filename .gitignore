@@ -45,3 +45,7 @@ htmlcov/
 *.swo
 .vscode/
 .idea/
+
+# Remotion explainer video
+video/node_modules/
+video/out/

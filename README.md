@@ -7,7 +7,9 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
-![Agtoosa Studio](docs/assets/agtoosa-hero.gif)
+![Agtoosa in 25 seconds: graph knowledge, spec-driven delivery, agentic project management, coding optimizer](docs/assets/agtoosa-explainer.gif)
+
+<sub>[Watch the MP4](docs/assets/agtoosa-explainer.mp4) · source in [`video/`](video/README.md)</sub>
 
 ## Highlights
 
