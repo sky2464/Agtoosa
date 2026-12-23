@@ -14,6 +14,7 @@ import fnmatch
 import hashlib
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -236,6 +237,120 @@ def architecture_gate(worktree: Path, timeout: float) -> Tuple[bool, str]:
 
 def _tail(text: str, lines: int = 15) -> str:
     return redact_secrets("\n".join(text.strip().splitlines()[-lines:]))[-4000:]
+
+
+def _default_packets(root: Path) -> ContextFor:
+    """The cited context pack for a story, compiled once from a fresh index."""
+    from agtoosa.core.context_compiler import ContextCompiler
+    from agtoosa.graph.store import GraphStore
+    from agtoosa.parser import ParserEngine
+
+    cache: Dict[str, str] = {}
+
+    def packet(story: str, unit: Any) -> str:
+        if story not in cache:
+            store = GraphStore(root / ".agtoosa" / "graph.db")
+            ParserEngine().index_workspace(root, store)
+            cache[story] = ContextCompiler(store, root).compile_context(story) or ""
+        return cache[story]
+
+    return packet
+
+
+def _draft_pr_text(root: Path, story: str, title: str, result: Dict[str, Any],
+                   readiness_items: List[Dict[str, str]]) -> str:
+    lines = [f"# {story}: {title}", "", f"Branch: `{result['branch']}`",
+             "", "## Summary", f"- Runs: {len(result.get('runs', []))}",
+             f"- Open tasks: {', '.join(result.get('open_tasks') or []) or 'none'}"]
+    if result.get("not_dispatched"):
+        lines.append(f"- Not dispatched: {', '.join(result['not_dispatched'])}")
+    if result.get("runs"):
+        lines += ["", "## Runs"]
+        for run in result["runs"]:
+            lines.append(f"- `{run.get('unit')}`: {run.get('status')} in {run.get('attempts', 0)} attempt(s), "
+                         f"~{run.get('tokens', 0)} tokens, {run.get('seconds', 0)}s")
+    lines += ["", "## Readiness"]
+    if readiness_items:
+        for item in readiness_items:
+            lines.append(f"- {item.get('severity')}: {item.get('message')}")
+    else:
+        lines.append("- no blockers reported")
+    lines += ["", "## Notes",
+              "A person opens the pull request. Agtoosa did not push, merge into the checked-out branch, release or deploy anything."]
+    return "\n".join(lines) + "\n"
+
+
+def auto(root: Path, story: Optional[str] = None, adapter: Any = None, settings: Optional[Settings] = None,
+         test_command: str = "", parallel: Optional[int] = None, agent: Optional[str] = None,
+         context_for: Optional[ContextFor] = None, gate: Checks = architecture_gate,
+         emit: Optional[Callable[[str], None]] = None, clock: Callable[[], float] = time.monotonic) -> Dict[str, Any]:
+    """``agtoosa next auto``: dispatch an approved story, check readiness and draft the PR text.
+
+    Stops at the story branch. It never pushes, merges into the checked-out branch, releases or deploys.
+    """
+    root = Path(root).resolve()
+    if not story:
+        from agtoosa.workflow import next_router, project_state
+        decision = next_router.decide(root, project_state.open_store(root))
+        if decision.story is None:
+            raise DispatchError(decision.reason)
+        story = decision.story.id
+    path = bl.find_spec(root, story)
+    check = approvals.verify(root, story, "spec", path)
+    if not check.valid:
+        raise DispatchError(f"{story} has no valid signed approval ({check.reason}); a person must run "
+                            f"'agtoosa spec approve {story}'")
+    approval = check.to_dict()
+    if emit:
+        emit(f"Approval: {story} approved by {approval.get('approver') or 'unknown'} "
+             f"(made by {approval.get('made_by') or 'unknown'})")
+    if settings is None:
+        config = load_config(root)
+        adapter = adapter or adapter_from(config, agent)
+        settings = settings_from(config, test_command, parallel)
+    if adapter is None:
+        raise DispatchError("an adapter is required when settings are passed")
+    dispatcher = Dispatcher(root, story, adapter, settings, context_for=context_for or _default_packets(root),
+                            gate=gate, clock=clock)
+    result = dispatcher.run()
+    from agtoosa.workflow import ship_phase
+    tree = dispatcher.story_tree if dispatcher.story_tree.exists() else None
+    if tree is not None:
+        # Approvals, evidence and checkpoints are local state in the checkout; copy this story's
+        # records next to the story branch so readiness checks the ticked branch spec.
+        for sub in ("approvals", "evidence", "checkpoints"):
+            source = root / ".agtoosa" / sub
+            if not source.is_dir():
+                continue
+            for record in sorted(source.glob(f"{story}*")):
+                target = tree / ".agtoosa" / sub / record.name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(record, target)
+        readiness_items = ship_phase.readiness(tree, story)
+    else:
+        readiness_items = ship_phase.readiness(root, story)
+    title = story
+    m = re.search(r"^# DEV-\d+: (.+)$", path.read_text(encoding="utf-8"), re.MULTILINE)
+    if m:
+        title = m.group(1).strip()
+    draft_text = _draft_pr_text(root, story, title, result, readiness_items)
+    draft_path = root / RUNS / f"{story}-pr.md"
+    draft_path.parent.mkdir(parents=True, exist_ok=True)
+    draft_path.write_text(draft_text, encoding="utf-8")
+    critical = [i for i in readiness_items if i.get("severity") == "critical"]
+    result.update({
+        "approval": approval,
+        "readiness": readiness_items,
+        "ready": not critical,
+        "draft_pr": draft_path.relative_to(root).as_posix(),
+        "draft_pr_text": draft_text,
+        "stopped_at": result["branch"],
+        "pushed": False,
+        "merged": False,
+        "released": False,
+        "deployed": False,
+    })
+    return result
 
 
 def _local_settings(root: Path, worktree: Path) -> None:

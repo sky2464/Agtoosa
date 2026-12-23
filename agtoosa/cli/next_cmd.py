@@ -24,6 +24,32 @@ def cmd_next(args: Any, workspace_root: Path, run: Callable[[List[str]], int]) -
         auto_refresh.refresh_for_read(workspace_root, store, no_refresh=getattr(args, "no_refresh", False),
                                       json_output=as_json)
 
+    if mode == "auto":
+        from agtoosa.workflow import build_loop as bl
+        from agtoosa.workflow import dispatch as dp
+        try:
+            result = dp.auto(workspace_root, getattr(args, "story", None),
+                             test_command=getattr(args, "test", None) or "",
+                             parallel=getattr(args, "parallel", None),
+                             agent=getattr(args, "agent", None),
+                             emit=(None if as_json else print))
+        except (dp.DispatchError, bl.BuildError, OSError) as exc:
+            print(json.dumps({"error": str(exc)}) if as_json else f"❌ {exc}")
+            return 1
+        if as_json:
+            print(json.dumps(result, indent=2))
+        else:
+            for run in result.get("runs", []):
+                mark = "✅" if run.get("status") == "passed" else "❌"
+                print(f"{mark} {run.get('unit')}: {run.get('status')} after {run.get('attempts', 0)} attempt(s), "
+                      f"~{run.get('tokens', 0)} tokens")
+            for item in result.get("readiness", []):
+                mark = "❌" if item.get("severity") == "critical" else "⚠️"
+                print(f"{mark} readiness: {item.get('message')}")
+            print(f"Draft PR text: {result['draft_pr']}")
+            print(f"Stopped at branch {result['stopped_at']}; nothing was pushed, merged, released or deployed.")
+        return 1 if result.get("needs_human") else 0
+
     if mode == "pick":
         stories = next_router.backlog(next_router.load_stories(workspace_root))[: getattr(args, "limit", 10)]
         rows = [{"story": s.id, "title": s.title, "wave": s.wave, "in_progress": s.in_progress,

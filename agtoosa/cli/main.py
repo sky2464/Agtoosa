@@ -1040,12 +1040,15 @@ def main(argv=None) -> int:
 
     # agtoosa next ... (DEV-225)
     next_p = subparsers.add_parser("next", help="Pick the active story and run exactly one lifecycle phase (spec, build, review, fix, ship)")
-    next_p.add_argument("mode", nargs="?", choices=["dry", "pick", "fix", "test", "docs"],
-                        help="dry: show the decision without running it; pick: list backlog candidates; fix, test, docs: tributary routing")
+    next_p.add_argument("mode", nargs="?", choices=["dry", "pick", "fix", "test", "docs", "auto"],
+                        help="dry: show the decision without running it; pick: list backlog candidates; fix, test, docs: tributary routing; auto: dispatch the approved story to a review-ready branch")
     next_p.add_argument("--story", type=str, help="Route a specific story instead of the highest-priority one")
     next_p.add_argument("--limit", type=int, default=10, help="Candidates to list with 'pick' (default: 10)")
     next_p.add_argument("--json", action="store_true", help="Output the decision as JSON")
     next_p.add_argument("--no-refresh", action="store_true", help="Skip the changed-file check and use the stored graph snapshot")
+    next_p.add_argument("--test", type=str, help="With 'auto': test command for dispatched runs")
+    next_p.add_argument("--agent", type=str, help="With 'auto': adapter name from .agtoosa/dispatch.json")
+    next_p.add_argument("--parallel", type=int, help="With 'auto': how many runs at once")
 
     # agtoosa telemetry ...
     telem_parser = subparsers.add_parser("telemetry", help="Runtime observability, OpenTelemetry ingestion, and heatmaps")

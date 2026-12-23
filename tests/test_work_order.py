@@ -1,13 +1,20 @@
 """One shared project snapshot and one work order per task (DEV-289)."""
 
 import json
+import subprocess
+import sys
+from pathlib import Path
+from unittest import mock
 
 import pytest
 
 from agtoosa.cli.main import main
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser import ParserEngine
-from agtoosa.workflow import project_state, work_order
+from agtoosa.security import approvals
+from agtoosa.workflow import dispatch as dp
+from agtoosa.workflow import project_state, ship_phase, work_order
+from agtoosa.workflow.agent_adapters import FakeAdapter
 
 SPEC = """# DEV-988: Widget counter
 
@@ -152,3 +159,84 @@ def test_snapshot_reads_graph_runs_and_waiting_cards(workspace):
     assert snap["runs"]["active"]["story"] == "DEV-988"
     assert [r["id"] for r in snap["runs"]["recent"]] == ["run-1"]
     assert snap["waiting"][0]["action"] == "dispatch"
+
+
+def test_next_auto_cli_routes_to_dispatch_and_prints_approval_and_draft(tmp_path, capsys, monkeypatch):
+    calls = []
+
+    def fake_auto(root, story, test_command="", parallel=None, agent=None, emit=None):
+        calls.append((story, test_command, parallel, agent))
+        if emit:
+            emit("Approval: DEV-950 approved by Navid (made by terminal)")
+        return {"runs": [{"unit": "T1.1", "status": "passed", "attempts": 1, "tokens": 12}],
+                "readiness": [], "draft_pr": ".agtoosa/runs/DEV-950-pr.md",
+                "stopped_at": "agtoosa/story/DEV-950", "needs_human": False}
+
+    monkeypatch.setattr(dp, "auto", fake_auto)
+    assert main(["-C", str(tmp_path), "next", "auto", "--story", "DEV-950", "--test", "pytest -q"]) == 0
+    out = capsys.readouterr().out
+    assert calls == [("DEV-950", "pytest -q", None, None)]
+    assert "made by terminal" in out and "Draft PR text" in out and "nothing was pushed" in out
+
+
+def _git(root, *args):
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True).stdout
+
+
+def _auto_repo(tmp_path):
+    root = tmp_path / "repo"
+    root.mkdir()
+    _git(root, "init", "-q", "-b", "main")
+    _git(root, "config", "user.name", "Test")
+    _git(root, "config", "user.email", "test@example.invalid")
+    spec_dir = root / "docs" / "specs"
+    spec_dir.mkdir(parents=True)
+    spec_path = spec_dir / "spec-DEV-950-auto.md"
+    spec_path.write_text(
+        "# DEV-950: Auto story\n\n> **Status:** Build-ready\n\n## 2. Acceptance Criteria\n\n"
+        "- **AC-1**: files exist\n\n## 3. Tasks\n\n- [ ] **Task 1.1**: make `one.txt`\n", encoding="utf-8")
+    (root / "check.py").write_text("import pathlib, sys\nsys.exit(1 if list(pathlib.Path('.').glob('*.broken')) else 0)\n",
+                                   encoding="utf-8")
+    (root / ".gitignore").write_text(".agtoosa/\n__pycache__/\n", encoding="utf-8")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "start")
+    approvals.create(root, "DEV-950", "spec", spec_path, "Navid", made_by="terminal")
+    return root, spec_path
+
+
+def test_next_auto_runs_dispatcher_readiness_and_draft_pr_without_pushing_or_merging(tmp_path, monkeypatch):
+    monkeypatch.setattr(approvals, "_key_path", lambda: tmp_path / "key")
+    root, _ = _auto_repo(tmp_path)
+    for name in ("release", "deploy"):
+        monkeypatch.setattr(ship_phase, name, lambda *a, **k: (_ for _ in ()).throw(AssertionError(name)))
+    real_git = dp._git
+    calls = []
+
+    def recording_git(cwd, *args):
+        calls.append(args[0] if args else "")
+        return real_git(cwd, *args)
+
+    monkeypatch.setattr(dp, "_git", recording_git)
+
+    def adapter_run(request):
+        (request.worktree / "one.txt").write_text("one", encoding="utf-8")
+
+    events = []
+    adapter = FakeAdapter(adapter_run)
+    head = _git(root, "rev-parse", "main").strip()
+    result = dp.auto(root, story="DEV-950", adapter=adapter, settings=dp.Settings(test_command=f"{sys.executable} check.py"),
+                     context_for=lambda story, unit: "", gate=lambda tree, timeout: (True, "ok"), emit=events.append)
+    assert events and "made by terminal" in events[0]
+    assert result["runs"][0]["status"] == "passed"
+    assert result["branch"] == result["stopped_at"] == "agtoosa/story/DEV-950"
+    assert _git(root, "rev-parse", "main").strip() == head
+    assert not any(c in calls for c in ("push", "fetch", "pull"))
+    assert result["pushed"] is False and result["merged"] is False
+    assert result["released"] is False and result["deployed"] is False
+    assert isinstance(result["readiness"], list)
+    draft = root / result["draft_pr"]
+    assert draft.is_file()
+    text = draft.read_text(encoding="utf-8")
+    assert "DEV-950" in text and "agtoosa/story/DEV-950" in text
+    assert "A person opens the pull request" in text and "did not push" in text
+    assert "- [x] **Task 1.1**" in _git(root, "show", "agtoosa/story/DEV-950:docs/specs/spec-DEV-950-auto.md")
