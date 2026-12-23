@@ -88,7 +88,7 @@ def test_score_is_not_100_while_any_check_fails(tmp_path):
     rows = "".join(f"| {n} | {sid} | t | — |\n" for n, sid in enumerate(ids, 1))
     specs = dict.fromkeys(ids, "Build-ready")
     specs["DEV-001"] = "Done"
-    _tables(tmp_path, "| # | Story | Title | Spec | Issue |\n|---|---|---|---|---|\n" + rows.replace("— |", "— | — |"), specs)
+    _tables(tmp_path, QUEUE + rows, specs)
     assert ph.health(tmp_path)["score"] == 99
 ```
 
