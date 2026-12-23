@@ -16,9 +16,9 @@
       tr.style.cursor = "pointer";
       tr.innerHTML = `
         <td><strong>#${idx + 1}</strong></td>
-        <td><span style="color: #38bdf8; font-weight: 700; font-family: monospace;">${h.name}</span></td>
-        <td><span style="color: var(--text-muted);">${nodeMap.get(h.id)?.domain || 'Core Engine'}</span></td>
-        <td><span class="badge" style="background: rgba(255, 255, 255, 0.08);">${h.type}</span></td>
+        <td><span style="color: #38bdf8; font-weight: 700; font-family: monospace;">${escapeHtml(h.name)}</span></td>
+        <td><span style="color: var(--text-muted);">${escapeHtml(nodeMap.get(h.id)?.domain || 'Core Engine')}</span></td>
+        <td><span class="badge" style="background: rgba(255, 255, 255, 0.08);">${escapeHtml(h.type)}</span></td>
         <td><strong>${h.score}</strong></td>
         <td><span class="badge" style="background: ${idx < 3 ? 'rgba(239, 68, 68, 0.15)' : 'rgba(245, 158, 11, 0.15)'}; color: ${idx < 3 ? '#f87171' : '#fbbf24'};">${idx < 3 ? 'Critical Core Hub' : 'High Centrality'}</span></td>
       `;
@@ -40,7 +40,7 @@
     } else {
       cyclesContent.innerHTML = cycleData.map((c, i) => `
         <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); padding: 12px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 8px;">
-          <strong>Cycle #${i + 1}:</strong> ${c.map(x => x.name).join(" ➔ ")}
+          <strong>Cycle #${i + 1}:</strong> ${c.map(x => escapeHtml(x.name)).join(" ➔ ")}
         </div>
       `).join('');
     }
@@ -101,7 +101,7 @@
 
     if (deadCodeData.zombies && deadCodeData.zombies.length > 0) {
       deadCodeBody.innerHTML = deadCodeData.zombies.map(z => `
-        <tr id="dead-row-${escapeHtml(z.node_id)}" style="cursor: pointer;" onclick="inspectEntity('${escapeHtml(z.node_id)}')">
+        <tr id="dead-row-${escapeHtml(z.node_id)}" style="cursor: pointer;" onclick="inspectEntity(${jsArg(z.node_id)})">
           <td><span class="confidence-pill ${escapeHtml(z.confidence)}">${escapeHtml(z.confidence)}</span></td>
           <td><span style="color: #38bdf8; font-weight: 700; font-family: monospace;">${escapeHtml(z.name)}</span></td>
           <td><span style="color: var(--text-muted); font-family: monospace; font-size: 0.74rem;">${escapeHtml(z.path)}:L${z.start_line}-${z.end_line}</span></td>
@@ -109,7 +109,7 @@
           <td><strong>${z.estimated_lines}</strong></td>
           <td>
             ${z.safe_to_delete ? `
-              <button class="prune-btn" title="Execute safe dead-code pruning" onclick="event.stopPropagation(); triggerStudioPrune('${escapeHtml(z.node_id)}', '${escapeHtml(z.path)}', '${escapeHtml(z.name)}', ${z.start_line}, ${z.end_line})">
+              <button class="prune-btn" title="Execute safe dead-code pruning" onclick="event.stopPropagation(); triggerStudioPrune(${jsArg(z.node_id)}, ${jsArg(z.path)}, ${jsArg(z.name)}, ${Number(z.start_line)}, ${Number(z.end_line)})">
                 ✂️ Safe Prune
               </button>
             ` : `
@@ -156,14 +156,14 @@
           const curvVal = Number(b.curvature).toFixed(2);
           const isCritical = Number(b.curvature) <= -5.0;
           return `
-            <tr style="cursor: pointer;" onclick="inspectEntity('${escapeHtml(b.source)}')">
+            <tr style="cursor: pointer;" onclick="inspectEntity(${jsArg(b.source)})">
               <td><strong>#${idx + 1}</strong></td>
               <td><span style="color: #38bdf8; font-weight: 700; font-family: monospace;">${escapeHtml(b.source)}</span></td>
               <td><span style="color: #818cf8; font-weight: 700; font-family: monospace;">${escapeHtml(b.target)}</span></td>
               <td><span class="bottleneck-pill ${isCritical ? 'critical' : 'warning'}">Ric = ${curvVal}</span></td>
               <td><span class="badge" style="background: ${isCritical ? 'rgba(244, 63, 94, 0.15)' : 'rgba(245, 158, 11, 0.15)'}; color: ${isCritical ? '#fb7185' : '#fbbf24'};">${isCritical ? 'Critical Choke Point' : 'Module Bridge'}</span></td>
               <td>
-                <button class="prune-btn" style="background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;" onclick="event.stopPropagation(); inspectEntity('${escapeHtml(b.source)}')">
+                <button class="prune-btn" style="background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;" onclick="event.stopPropagation(); inspectEntity(${jsArg(b.source)})">
                   🔍 Inspect
                 </button>
               </td>

@@ -7,9 +7,9 @@
         <div class="story-card-left">
           <div style="display: flex; align-items: center; gap: 8px;">
             <span class="badge" style="background: rgba(168, 85, 247, 0.2); color: #c084fc;">Story DEV</span>
-            <h3 style="font-size: 1.05rem; font-weight: 800;">${s.name}</h3>
+            <h3 style="font-size: 1.05rem; font-weight: 800;">${escapeHtml(s.name)}</h3>
           </div>
-          <p style="font-size: 0.78rem; color: var(--text-muted); font-family: monospace;">${s.path}</p>
+          <p style="font-size: 0.78rem; color: var(--text-muted); font-family: monospace;">${escapeHtml(s.path)}</p>
         </div>
         <div class="story-card-right">
           <div class="stat-badge">

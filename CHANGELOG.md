@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+Security and correctness fixes from a codebase review.
+
+- Studio: refuses cross-origin requests and unknown `Host` headers, requires `Content-Type: application/json` for changes, and accepts changes only from this machine. A forwarded or tunnelled address under another host name is now refused.
+- Refactor: patches and rollbacks can no longer reach outside the workspace or into `.git/` and `.agtoosa/`.
+- Studio: fixed the script error that stopped the tabs from working, and escaped repository text in every view.
+- Federation: `sync` no longer removes the workspace's own graph. Federated nodes are stored under `repo:<name>:` and stay out of symbol resolution and the workspace gate. Run `agtoosa graph build --clean`, then sync again, to repair a graph that was already affected.
+- Git hooks: existing hooks are kept, and the gate hooks rebuild the graph before checking. Re-run `agtoosa guard --install-hooks` to update installed hooks.
+- Architecture gate: checks imports between files (layer violations and import cycles), and blocks on a stale or missing graph, an unparsed file or a check that crashes. Projects that used to pass may now be blocked.
+
 - DEV-286: `agtoosa query` ranks in linear time (a query stopped after 57 seconds now takes about 1 second) and selects through one optimizer shared with `context compile` and the MCP context tools. On 40 held-out past commits, packs of 1,500 tokens contain 47 of 107 changed files, up from 2.
 - DEV-286: `context compile`, `context explain` and `agtoosa_get_task_context` take a token budget (default 1,500) for the whole pack, and each pack states how close its coverage score is to the best possible. `agtoosa_submodular_context` returns `certified_ratio` instead of `approximation_ratio`, and `selected` is now a list of node ids.
 

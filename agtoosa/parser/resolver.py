@@ -456,7 +456,8 @@ class SymbolResolver:
         with (contextlib.nullcontext(conn) if conn is not None else self.store._get_connection()) as conn:
             # 1. Build multi-candidate symbol map
             symbol_rows = conn.execute(
-                "SELECT id, name, node_type, path FROM nodes WHERE node_type IN ('class', 'function', 'endpoint', 'service');"
+                "SELECT id, name, node_type, path FROM nodes WHERE node_type IN ('class', 'function', 'endpoint', 'service') "
+                "AND id NOT LIKE 'repo:%';"
             ).fetchall()
 
             # Map: short_name -> List[ResolutionCandidate]
@@ -485,7 +486,7 @@ class SymbolResolver:
 
             # 2. Build import map per file: file_path -> {imported_name: target_module_or_name}
             import_rows = conn.execute(
-                "SELECT id, name, path, metadata_json FROM nodes WHERE node_type = 'import';"
+                "SELECT id, name, path, metadata_json FROM nodes WHERE node_type = 'import' AND id NOT LIKE 'repo:%';"
             ).fetchall()
 
             file_imports: Dict[str, Dict[str, str]] = defaultdict(dict)
@@ -573,7 +574,8 @@ class SymbolResolver:
 
             # 3. Resolve function calls with honest scoping and reference fact preservation
             call_edges = conn.execute(
-                "SELECT rowid, source_id, target_id, metadata_json FROM edges WHERE target_id LIKE 'func_call:%';"
+                "SELECT rowid, source_id, target_id, metadata_json FROM edges WHERE target_id LIKE 'func_call:%' "
+                "AND source_id NOT LIKE 'repo:%';"
             ).fetchall()
 
             for rowid, src_id, tgt_placeholder, raw_meta in call_edges:

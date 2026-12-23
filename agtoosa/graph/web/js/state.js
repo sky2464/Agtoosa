@@ -9,6 +9,12 @@
         .replace(/'/g, "&#039;");
     }
 
+    // A JavaScript string literal safe inside an HTML attribute: onclick="fn(${jsArg(id)})".
+    // escapeHtml alone is not enough there, because the browser decodes entities before running the handler.
+    function jsArg(value) {
+      return escapeHtml(JSON.stringify(String(value ?? "")));
+    }
+
     // Injected Data Payloads (from window.GRAPH_DATA)
     const DATA = window.GRAPH_DATA || {};
     const graphData = DATA.graphData || { nodes: [], edges: [] };

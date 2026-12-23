@@ -212,6 +212,8 @@ REVIEW_RULES = {
     "BLAST_RADIUS": "Large blast radius", "UNLINKED_CODE": "Code not linked to a story",
     "MISSING_DOC": "Missing documentation", "BOUNDARY_LEAK": "Boundary leak",
     "SPEC_DRIFT": "Code without an approved spec or an approved criterion without proof",
+    "STALE_GRAPH": "Knowledge graph does not match the code", "PARSE_FAILURE": "File could not be parsed",
+    "CHECK_FAILED": "A check could not run",
 }
 _SEVERITY = {"ERROR": "error", "WARNING": "warning", "INFO": "info"}
 

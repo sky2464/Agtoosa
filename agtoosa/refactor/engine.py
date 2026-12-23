@@ -8,6 +8,7 @@ from dataclasses import dataclass, field, asdict
 import datetime
 import difflib
 import json
+import re
 from pathlib import Path
 import shutil
 from typing import Any, Dict, List, Optional, Tuple
@@ -62,12 +63,30 @@ class PatchPlan:
         )
 
 
+class UnsafePathError(ValueError):
+    """A patch points outside the workspace or into protected state."""
+
+
+PROTECTED_DIRS = {".git", ".agtoosa"}
+SAFE_ID = re.compile(r"[A-Za-z0-9_\-][A-Za-z0-9_.\-]*")
+
+
 class RefactorEngine:
     """Executes safe code mutations, diff generation, and transactional backups."""
 
     def __init__(self, workspace_root: Optional[Path] = None):
         self.workspace_root = (workspace_root or Path.cwd()).resolve()
         self.backups_dir = self.workspace_root / ".agtoosa" / "refactor_backups"
+
+    def _safe_path(self, rel_path: str) -> Path:
+        """Return the workspace file for rel_path, refusing escapes (including via symlinks) and protected folders."""
+        candidate = Path(rel_path)
+        resolved = (self.workspace_root / candidate).resolve()
+        if candidate.is_absolute() or not resolved.is_relative_to(self.workspace_root):
+            raise UnsafePathError(f"'{rel_path}' is outside the workspace")
+        if PROTECTED_DIRS.intersection(part.lower() for part in resolved.relative_to(self.workspace_root).parts):
+            raise UnsafePathError(f"'{rel_path}' is in a protected folder")
+        return self.workspace_root / candidate
 
     def create_dead_code_plan(
         self,
@@ -141,7 +160,7 @@ class RefactorEngine:
         diffs: Dict[str, str] = {}
 
         for rel_path, actions in actions_by_file.items():
-            full_path = self.workspace_root / rel_path
+            full_path = self._safe_path(rel_path)
 
             if not full_path.exists():
                 original_lines: List[str] = []
@@ -181,6 +200,8 @@ class RefactorEngine:
 
     def apply_plan(self, plan: PatchPlan, dry_run: bool = False, verify: bool = True) -> Dict[str, Any]:
         """Apply patch actions with atomic backup creation and rollback manifest."""
+        if not SAFE_ID.fullmatch(plan.plan_id):
+            raise UnsafePathError(f"invalid plan id '{plan.plan_id}'")
         diffs = self.generate_diffs(plan)
 
         if dry_run:
@@ -343,6 +364,8 @@ class RefactorEngine:
 
     def rollback(self, backup_id: str) -> bool:
         """Roll back an applied refactoring plan by restoring original files from backup."""
+        if not SAFE_ID.fullmatch(backup_id):
+            return False
         snapshot_dir = self.backups_dir / backup_id
         manifest_file = snapshot_dir / "manifest.json"
 
@@ -350,6 +373,13 @@ class RefactorEngine:
             return False
 
         manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+
+        # Check every entry before restoring any, so a tampered manifest changes nothing.
+        try:
+            for item in manifest.get("files", []):
+                self._safe_path(item["path"])
+        except UnsafePathError:
+            return False
 
         for item in manifest.get("files", []):
             rel_path = item["path"]

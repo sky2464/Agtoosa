@@ -538,8 +538,8 @@ class VisualizerEngine:
         data = self.extract_graph_data(filter_type=filter_type)
 
         def _safe_json(d: Any) -> str:
-            raw = json.dumps(d, indent=None)
-            return raw.replace("</", "<\\/")
+            # Encode every "<" so repository text cannot close or re-open the script element.
+            return json.dumps(d, indent=None).replace("<", "\\u003c")
 
         # Read template HTML
         index_file = self.web_dir / "index.html"

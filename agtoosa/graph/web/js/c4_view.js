@@ -44,10 +44,10 @@
               <div class="c4-exports-title">Key Public Interfaces</div>
               <div class="c4-exports-grid">
                 ${sub.key_exports.slice(0, 4).map(exp => `
-                  <span class="export-pill" onclick="event.stopPropagation(); inspectEntity('${exp.id}')">${exp.name}</span>
+                  <span class="export-pill" onclick="event.stopPropagation(); inspectEntity(${jsArg(exp.id)})">${escapeHtml(exp.name)}</span>
                 `).join('')}
                 ${sub.key_exports.length > 4 ? `
-                  <span class="export-pill more" onclick="event.stopPropagation(); inspectSubsystem('${sub.name}')">+${sub.key_exports.length - 4} more</span>
+                  <span class="export-pill more" onclick="event.stopPropagation(); inspectSubsystem(${jsArg(sub.name)})">+${sub.key_exports.length - 4} more</span>
                 ` : ''}
               </div>
             </div>
@@ -55,7 +55,7 @@
               <div class="c4-io-tag">
                 <span>📥 ${sub.inbound_count} in</span> • <span>📤 ${sub.outbound_count} out</span>
               </div>
-              <button class="btn-inspect-subsystem" onclick="event.stopPropagation(); inspectSubsystem('${sub.name}')">
+              <button class="btn-inspect-subsystem" onclick="event.stopPropagation(); inspectSubsystem(${jsArg(sub.name)})">
                 Inspect Subsystem ➔
               </button>
             </div>

@@ -10,13 +10,13 @@ HOOK_SIGNATURE = "# Agtoosa Git Hook"
 HOOK_SCRIPTS = {
     "pre-commit": f"""#!/bin/sh
 {HOOK_SIGNATURE}: pre-commit
-# Enforce graph invariants and catch architectural drift before commit
-agtoosa review --strict
+# Refresh the graph, then catch architectural drift before commit
+agtoosa graph build && agtoosa review --strict
 """,
     "pre-push": f"""#!/bin/sh
 {HOOK_SIGNATURE}: pre-push
-# Enforce zero circular dependencies and blast radius thresholds before push
-agtoosa guard --strict
+# Refresh the graph, then enforce cycle and blast radius thresholds before push
+agtoosa graph build && agtoosa guard --strict
 """,
     "post-merge": f"""#!/bin/sh
 {HOOK_SIGNATURE}: post-merge
@@ -36,7 +36,10 @@ def _get_hooks_dir(workspace_root: Path) -> Path:
 
 
 def install_git_hooks(workspace_root: Path) -> Dict[str, bool]:
-    """Install pre-commit, pre-push, post-merge, and post-checkout hooks into repository .git/hooks/."""
+    """Install pre-commit, pre-push, post-merge, and post-checkout hooks into repository .git/hooks/.
+
+    A hook the user already had is left as it is and reported as False.
+    """
     hooks_dir = _get_hooks_dir(workspace_root)
     if not (workspace_root / ".git").is_dir():
         return {}
@@ -47,6 +50,9 @@ def install_git_hooks(workspace_root: Path) -> Dict[str, bool]:
     for hook_name, script_content in HOOK_SCRIPTS.items():
         hook_path = hooks_dir / hook_name
         try:
+            if hook_path.exists() and HOOK_SIGNATURE not in hook_path.read_text(encoding="utf-8", errors="replace"):
+                status[hook_name] = False
+                continue
             hook_path.write_text(script_content, encoding="utf-8")
             # Make executable
             current_mode = hook_path.stat().st_mode
