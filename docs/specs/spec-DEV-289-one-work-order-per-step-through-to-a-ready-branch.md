@@ -33,7 +33,7 @@ Next step, context pack, affected tests, role routing, budget and dispatch are s
 ## 3. Tasks
 
 - [x] **Task 1.1**: Add the shared project snapshot and the work-order structure from existing functions (AC-1).
-- [ ] **Task 1.2**: Fit the work order to the slice budget with an exclusion list (AC-2).
+- [x] **Task 1.2**: Fit the work order to the slice budget with an exclusion list (AC-2).
 - [ ] **Task 1.3**: Record how an approval was made, with the policy setting and a compatibility test for old records (AC-8).
 - [ ] **Task 1.4**: Add `next auto` over the dispatcher, readiness check and draft PR text, with approval-boundary tests (AC-3).
 - [ ] **Task 1.5**: Add the graph overlap check for parallel packages (AC-5).
@@ -80,3 +80,4 @@ Next step, context pack, affected tests, role routing, budget and dispatch are s
 ## Evidence
 
 - 2026-12-23 Task 1.1: `.venv/bin/python -m pytest tests/test_work_order.py tests/test_next_router.py -q` passed (exit 0)
+- 2026-12-23 Task 1.2: `.venv/bin/python -m pytest tests/test_work_order.py tests/test_next_router.py -q` passed (exit 0)

@@ -55,6 +55,7 @@ def test_work_order_joins_story_task_criteria_context_tests_role_budget_and_comm
     assert any(t["path"] == "tests/test_widgets.py" for t in order["tests"])
     assert order["role"]["role"] == "builder" and order["role"]["tier"] == "standard"
     assert order["budget"]["limit_tokens"] == 6000 and order["budget"]["used_tokens"] > 0
+    assert order["budget"]["used_tokens"] <= order["budget"]["limit_tokens"]
     assert order["budget"]["excluded"] == []
     assert order["completion_command"] == (
         'agtoosa build DEV-988 --done --test "pytest tests/test_widgets.py"')
@@ -68,6 +69,25 @@ def test_work_order_uses_configured_slice_budget_and_named_task(workspace):
     assert order["task"]["id"] == "1.2"
     assert [ac["id"] for ac in order["criteria"]] == ["AC-2"]
     assert order["budget"]["limit_tokens"] == 1234
+
+
+def test_tight_budget_fits_the_whole_work_order_and_lists_what_was_left_out(workspace):
+    root, store = workspace
+    (root / ".agtoosa" / "budget.json").write_text(json.dumps({"slice": 500}), encoding="utf-8")
+    order = work_order.build(root, store=store)
+    assert order["budget"]["used_tokens"] <= 500
+    assert order["story"] == "DEV-988" and order["task"]["id"] == "1.1"
+    assert order["role"]["role"] == "builder" and order["completion_command"]
+    excluded = order["budget"]["excluded"]
+    assert excluded and all(e["reason"] == "over the slice budget" for e in excluded)
+    assert [e["section"] for e in excluded] == ["context"] and order["context"]["pack"] is None
+
+
+def test_budget_too_small_for_a_work_order_is_an_error(workspace):
+    root, store = workspace
+    (root / ".agtoosa" / "budget.json").write_text(json.dumps({"slice": 40}), encoding="utf-8")
+    with pytest.raises(work_order.WorkOrderError):
+        work_order.build(root, store=store)
 
 
 def test_work_order_without_graph_is_still_useful(workspace):

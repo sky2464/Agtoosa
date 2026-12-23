@@ -90,6 +90,59 @@ def _completion_command(story: str, tests: List[Dict[str, str]], spec: Dict[str,
     return f'agtoosa build {story} --done --test "{command}"'
 
 
+def _estimate(order: Dict[str, Any]) -> int:
+    return lean_budget.tokens(json.dumps(order, sort_keys=True))
+
+
+def _drop(order: Dict[str, Any], section: str, item: str, tokens: Optional[int]) -> None:
+    order["budget"]["excluded"].append({
+        "section": section,
+        "item": item,
+        "reason": "over the slice budget",
+        "tokens": tokens,
+    })
+
+
+def _fit_to_budget(order: Dict[str, Any], limit: int) -> Dict[str, Any]:
+    """Drop the least critical optional parts until the whole work order fits the slice budget."""
+    order["budget"]["excluded"] = []
+    order["budget"]["used_tokens"] = 0
+    while _estimate(order) > limit:
+        context = order["context"]
+        if context.get("pack"):
+            _drop(order, "context", str(context.get("target") or "pack"), context.get("tokens"))
+            context.update(pack=None, tokens=None, certified_ratio=None, compiled=False)
+            continue
+        if order["tests"]:
+            test = order["tests"].pop()
+            _drop(order, "tests", test["path"], lean_budget.tokens(json.dumps(test, sort_keys=True)))
+            continue
+        if order["criteria"]:
+            criterion = order["criteria"].pop()
+            _drop(order, "criteria", criterion["id"], lean_budget.tokens(json.dumps(criterion, sort_keys=True)))
+            continue
+        if order.get("task") and len(order["task"].get("text", "")) > 24:
+            text = order["task"]["text"]
+            cut = text[: max(24, int(len(text) * 0.75))]
+            _drop(order, "task", "task text tail", lean_budget.tokens(text) - lean_budget.tokens(cut))
+            order["task"]["text"] = cut.rstrip() + "…"
+            continue
+        raise WorkOrderError(f"the slice budget ({limit} tokens) is too small for a work order")
+    order["budget"]["used_tokens"] = _estimate(order)
+    while _estimate(order) > limit:
+        # Updating used_tokens itself can add a digit; make room for the final count.
+        if order["tests"]:
+            test = order["tests"].pop()
+            _drop(order, "tests", test["path"], lean_budget.tokens(json.dumps(test, sort_keys=True)))
+        elif order["criteria"]:
+            criterion = order["criteria"].pop()
+            _drop(order, "criteria", criterion["id"], lean_budget.tokens(json.dumps(criterion, sort_keys=True)))
+        else:
+            raise WorkOrderError(f"the slice budget ({limit} tokens) is too small for a work order")
+        order["budget"]["used_tokens"] = _estimate(order)
+    return order
+
+
 def build(root: Path, story_id: Optional[str] = None, store: Optional[GraphStore] = None,
           task_id: Optional[str] = None) -> Dict[str, Any]:
     """Assemble the work order for the next open task of the active (or named) story."""
@@ -139,9 +192,8 @@ def build(root: Path, story_id: Optional[str] = None, store: Optional[GraphStore
         "role": role,
         "completion_command": _completion_command(sid, tests, spec),
     }
-    order["budget"] = {"limit_tokens": limit, "used_tokens": lean_budget.tokens(json.dumps(order, sort_keys=True)),
-                       "excluded": []}
-    return order
+    order["budget"] = {"limit_tokens": limit, "used_tokens": 0, "excluded": []}
+    return _fit_to_budget(order, limit)
 
 
 def render_prompt(order: Dict[str, Any]) -> str:
