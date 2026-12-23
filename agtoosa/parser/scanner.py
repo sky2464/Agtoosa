@@ -203,6 +203,7 @@ DEFAULT_IGNORE_FILENAMES = {
 }
 
 MAX_FILE_BYTES = 2 * 1024 * 1024  # 2MB
+MAX_SENSITIVE_PATHS = 50
 SNIFF_BYTES = 4096
 
 # Skip reasons are stable identifiers: they are counted in the report and asserted in tests.
@@ -257,6 +258,7 @@ class ScanReport:
     skipped: Counter = field(default_factory=Counter)
     total_bytes: int = 0
     truncated: Optional[str] = None
+    sensitive_paths: List[str] = field(default_factory=list)  # credential-looking names, never their content
 
     def as_dict(self) -> Dict[str, object]:
         return {
@@ -318,6 +320,11 @@ def scan_workspace_report(workspace_root: Path, limits: Optional[ScanLimits] = N
 
         for file_name in files:
             if file_name.startswith("."):
+                # Hidden files are never read, but a credential-looking name is worth reporting.
+                if is_sensitive_filename(root / file_name) and not (root / file_name).is_symlink():
+                    report.skipped[SKIP_SENSITIVE] += 1
+                    if len(report.sensitive_paths) < MAX_SENSITIVE_PATHS:
+                        report.sensitive_paths.append(str((root / file_name).relative_to(workspace_root)))
                 continue
             if file_name.lower() in DEFAULT_IGNORE_FILENAMES:
                 continue
@@ -352,6 +359,8 @@ def scan_workspace_report(workspace_root: Path, limits: Optional[ScanLimits] = N
             # 3. Sensitive filename exclusion (API keys, private keys, .env credentials)
             if is_sensitive_filename(file_path):
                 report.skipped[SKIP_SENSITIVE] += 1
+                if len(report.sensitive_paths) < MAX_SENSITIVE_PATHS:
+                    report.sensitive_paths.append(str(file_path.relative_to(workspace_root)))
                 continue
 
             # 4. Extension exclusions

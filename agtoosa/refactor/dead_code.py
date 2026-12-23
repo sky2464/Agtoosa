@@ -15,6 +15,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
+from agtoosa.core.security import is_safe_path
 from agtoosa.graph.store import GraphStore
 
 
@@ -226,7 +227,7 @@ class DeadCodePruner:
             self._content_cache: Dict[str, Optional[str]] = {}
         if rel_path not in self._content_cache:
             full_path = self.workspace_root / rel_path
-            if full_path.exists() and full_path.is_file():
+            if full_path.is_file() and not full_path.is_symlink() and is_safe_path(full_path, self.workspace_root):
                 try:
                     self._content_cache[rel_path] = full_path.read_text(encoding="utf-8", errors="ignore")
                 except Exception:

@@ -25,6 +25,7 @@ from agtoosa.refactor.engine import RefactorEngine, PatchPlan, PatchAction
 class StudioHTTPHandler(BaseHTTPRequestHandler):
     store: GraphStore
     workspace_root: Path
+    read_only: bool = False  # scan graphs: the target is not ours to change
 
     def _send_json(self, data: Any, status: int = 200) -> None:
         payload = json.dumps(data).encode("utf-8")
@@ -98,8 +99,7 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
             return
 
         elif parsed.path == "/api/refactor/backups":
-            refactor_engine = RefactorEngine(self.workspace_root)
-            backups = refactor_engine.list_backups()
+            backups = [] if self.read_only else RefactorEngine(self.workspace_root).list_backups()
             self._send_json({"backups": backups})
             return
 
@@ -149,6 +149,9 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         parsed = urllib.parse.urlparse(self.path)
+        if self.read_only:
+            self._send_json({"error": "This Studio is read-only: it shows a scan and never writes to the scanned repository."}, status=403)
+            return
         content_len = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(content_len) if content_len > 0 else b"{}"
 
@@ -260,6 +263,7 @@ def run_studio_server(
     host: str = "127.0.0.1",
     auto_port: bool = True,
     max_retries: int = 100,
+    read_only: bool = False,
 ) -> HTTPServer:
     """Create and start the Agtoosa Studio HTTP server.
 
@@ -269,7 +273,7 @@ def run_studio_server(
     handler_cls = type(
         "ConfiguredStudioHandler",
         (StudioHTTPHandler,),
-        {"store": store, "workspace_root": workspace_root}
+        {"store": store, "workspace_root": workspace_root, "read_only": read_only}
     )
 
     if port == 0:

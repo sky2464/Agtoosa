@@ -1128,7 +1128,24 @@ def main(argv=None) -> int:
     synth_ms_p.add_argument("--json", action="store_true", help="Output synthesis manifest as JSON")
 
     # agtoosa mcp
-    subparsers.add_parser("mcp", help="Launch native Model Context Protocol (MCP) server on stdio")
+    mcp_p = subparsers.add_parser("mcp", help="Launch native Model Context Protocol (MCP) server on stdio")
+    mcp_p.add_argument("--scan", help="Serve a read-only scan (id or directory from 'agtoosa scan') instead of this workspace")
+
+    # agtoosa scan (DEV-283): read-only graph and report for a repository you do not own
+    scan_p = subparsers.add_parser("scan", help="Scan a path or https git URL into a graph and report without modifying it")
+    scan_p.add_argument("target", nargs="?", help="Local directory or https/ssh git URL")
+    scan_p.add_argument("--ref", help="Branch or tag to clone (git URLs only)")
+    scan_p.add_argument("--out", help="Scan directory (default ~/.agtoosa/scans/<id>/); must be outside the target")
+    scan_p.add_argument("--json", action="store_true", help="Print the report as JSON")
+    scan_p.add_argument("--serve", action="store_true", help="Open a read-only Studio on the scan graph")
+    scan_p.add_argument("--port", type=int, default=8080, help="Studio port with --serve")
+    scan_p.add_argument("--open", action="store_true", help="Open the browser with --serve")
+    scan_p.add_argument("--adopt", action="store_true", help="After scanning a local path, run 'onboard' on it (writes to that repository)")
+    scan_p.add_argument("--list", action="store_true", help="List existing scans")
+    scan_p.add_argument("--allow-host", action="append", help="Only clone from this host (repeatable)")
+    scan_p.add_argument("--max-files", type=int, help="Stop after this many files")
+    scan_p.add_argument("--max-mb", type=float, help="Stop after this many megabytes")
+    scan_p.add_argument("--max-seconds", type=float, help="Stop after this many seconds")
 
     # agtoosa update / upgrade
     subparsers.add_parser("update", help="Update AgToosa to the latest version from GitHub")
@@ -1456,9 +1473,21 @@ def main(argv=None) -> int:
         return cmd_version(args, workspace_root)
     elif args.command == "mcp":
         from agtoosa.mcp.server import MCPServer
-        server = MCPServer(workspace_root)
+        if getattr(args, "scan", None):
+            from agtoosa.workflow import scan as scan_wf
+            try:
+                meta = scan_wf.load_scan(args.scan)
+            except scan_wf.ScanError as exc:
+                print(f"❌ {exc}", file=sys.stderr)
+                return 1
+            server = MCPServer(Path(meta["root"]), db_path=Path(meta["graph_db"]), read_only=True)
+        else:
+            server = MCPServer(workspace_root)
         server.run_stdio()
         return 0
+    elif args.command == "scan":
+        from agtoosa.cli.scan_cmd import cmd_scan
+        return cmd_scan(args, workspace_root)
     elif args.command in ("update", "upgrade"):
         return cmd_update(args, workspace_root)
 
