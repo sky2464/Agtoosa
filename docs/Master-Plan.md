@@ -96,6 +96,17 @@ Order: Wave 5 first, then DEV-273, DEV-274, and DEV-275 last (needs frozen corpo
 | 38 | DEV-285 | Scan fleet, baselines and continuous rescan | — | [spec](specs/spec-DEV-285-scan-fleet-and-continuous-rescan.md) |
 | 39 | DEV-286 | One bounded context optimizer with a certificate per pack | — | [spec](specs/spec-DEV-286-one-bounded-context-optimizer-with-a-certificate-per-pack.md) |
 
+### Wave 8 — EPIC-005 safe, visible agent runs (planned 2026-12-23)
+
+[EPIC-005](specs/epic-005-safe-visible-agent-runs.md): recovery for interrupted dispatches, a Studio session token, handoff notes with agent fallback, and a read-only Studio view of runs. Order: DEV-294 and DEV-295 first, then DEV-296, then DEV-297. Specs only; building starts when asked.
+
+| # | Story | Title | Issue | Spec |
+|---|---|---|---|---|
+| 40 | DEV-294 | Recover an interrupted dispatch | — | [spec](specs/spec-DEV-294-recover-interrupted-dispatch.md) |
+| 41 | DEV-295 | Require a session token for Studio writes | — | [spec](specs/spec-DEV-295-studio-session-token.md) |
+| 42 | DEV-296 | Handoff notes and agent fallback | — | [spec](specs/spec-DEV-296-handoff-notes-and-agent-fallback.md) |
+| 43 | DEV-297 | Studio view of agent runs | — | [spec](specs/spec-DEV-297-studio-runs-view.md) |
+
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
 ---
