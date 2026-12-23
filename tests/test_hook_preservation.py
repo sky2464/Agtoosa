@@ -5,6 +5,7 @@ from agtoosa.watcher.hooks import HOOK_SIGNATURE, install_git_hooks, remove_git_
 MINE = "#!/bin/sh\necho my own check\n"
 
 
+# DEV-292 AC-5: hooks the user already had are kept
 def test_existing_hook_is_not_overwritten(tmp_path):
     hooks = tmp_path / ".git" / "hooks"
     hooks.mkdir(parents=True)

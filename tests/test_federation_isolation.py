@@ -2,8 +2,9 @@
 
 import pytest
 
-from agtoosa.core.model import Node, NodeType
+from agtoosa.core.model import Edge, EdgeType, Node, NodeType
 from agtoosa.federation.manager import FederationManager
+from agtoosa.graph.project_graph import story_chains
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser import ParserEngine
 from agtoosa.review.intelligence import ReviewIntelligenceEngine
@@ -39,6 +40,7 @@ def local_graph(store):
     return nodes, edges
 
 
+# DEV-292 AC-4: federation never disturbs the workspace graph
 def test_sync_leaves_workspace_graph_untouched(federated):
     main, _, store, manager = federated
     before = local_graph(store)
@@ -94,3 +96,35 @@ def test_a_federated_repositorys_own_drift_does_not_block_the_workspace(federate
     manager.sync_repository("other")
     report = ReviewIntelligenceEngine(store, manager.workspace_root).review(modified_files=[])
     assert [f.category for f in report.findings] == []
+
+
+def spec_text(title):
+    return (f"# DEV-1: {title}\n\n> **Status:** Planned\n\n## 2. Acceptance Criteria\n\n- **AC-1**: it works\n\n"
+            "## 3. Tasks\n\n- [ ] **Task 1.1**: do it in `util.py`\n")
+
+
+@pytest.fixture()
+def same_story_id(federated):
+    """The workspace and the federated repository both have a DEV-1."""
+    main, other, store, manager = federated
+    write(main / "docs" / "specs", {"spec-DEV-1-ours.md": spec_text("Ours")})
+    write(other / "docs" / "specs", {"spec-DEV-1-theirs.md": spec_text("Theirs")})
+    ParserEngine().index_workspace(main, store)
+    manager.sync_repository("other")
+    assert store.get_node("repo:other:story:DEV-1"), "the federated story must be in the graph for this test to mean anything"
+    return main, store
+
+
+def test_project_chain_shows_the_workspace_story_not_a_federated_one(same_story_id):
+    main, store = same_story_id
+    chains = story_chains(store, main)
+    assert set(chains) == {"DEV-1"}
+    assert "Ours" in chains["DEV-1"]["title"]
+
+
+def test_spec_links_ignore_federated_specs(same_story_id):
+    main, store = same_story_id
+    store.insert_batch([], [Edge(source_id="repo:other:func:util.py:helper", target_id="repo:other:story:DEV-1",
+                                 edge_type=EdgeType.IMPLEMENTS)])
+    links = ReviewIntelligenceEngine(store, main)._spec_links()
+    assert not [p for paths in links.values() for p in paths if p.startswith("repo:")]

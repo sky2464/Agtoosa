@@ -273,6 +273,8 @@ def story_chains(store: GraphStore, workspace_root: Path) -> Dict[str, Any]:
     """The chain for every story, for the Studio Project lens."""
     chains: Dict[str, Any] = {}
     for story in store.get_nodes_by_type("story"):
+        if story["id"].startswith("repo:"):
+            continue  # a federated repository may use the same story ids
         code = (_meta(story).get("story_id") or story["id"].replace("story:", ""))
         res = ask_project(store, workspace_root, code)
         chains[code] = {"title": story["name"], "lines": res["answer"], "citations": res["citations"],
