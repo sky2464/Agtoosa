@@ -11,6 +11,8 @@ from agtoosa.workflow import agent_memory as am
 from agtoosa.workflow import economics as ec
 from agtoosa.workflow import live_status as ls
 from agtoosa.workflow import maintainer as mt
+from agtoosa.workflow import planning as pl
+from agtoosa.workflow import project_manager as pm
 from agtoosa.workflow import run_queue as rq
 
 
@@ -125,11 +127,32 @@ def cmd_maintainer(args: Any, root: Path) -> int:
         run_plan = mt.plan(manifest, state, facts, findings)
     except (mt.MaintainerError, OSError, ValueError) as exc:
         return _fail(str(exc))
+    pm_out = None
+    if getattr(args, "events", None):
+        try:
+            pm_out = _project_manager_step(args, root, run_plan)
+        except (pl.PlanError, pm.ProjectManagerError, OSError, ValueError) as exc:
+            return _fail(str(exc))
     if args.json:
-        _dump(args, run_plan)
+        _dump(args, dict(run_plan, project_manager=pm_out) if pm_out else run_plan)
     else:
         print(mt.report(manifest, run_plan, datetime.date.today().isoformat()))
+        if pm_out:
+            print(pm.digest_markdown(pm_out["digest"]))
     return 0
+
+
+def _project_manager_step(args: Any, root: Path, run_plan: Dict[str, Any]) -> Dict[str, Any]:
+    """DEV-280: reconcile the plan from events as part of the routine. Any open repo breaker or paused queue stops writes."""
+    events = _read_json(args.events)
+    if "pulls" in events or "runs" in events:
+        events = dict(pm.normalize_github(events.get("pulls", []), events.get("runs", [])), commits=events.get("commits", []))
+    plan = pl.load(root)
+    breaker = any(r.get("breaker_open") for r in run_plan["repos"].values())
+    res = pm.run_reconcile(root, plan, events, write=bool(getattr(args, "apply_plan", False)), paused=bool(rq.status(root)["paused"]), breaker_open=breaker)
+    today = datetime.date.today()
+    rep = pm.digest(res["plan"], today, pm.activity(events), changes=res["changes"], needs_human=pm.pending_cards(root))
+    return {"changes": res["changes"], "refused": res["refused"], "written": res["written"], "digest": rep}
 
 
 def cmd_agent_memory(args: Any, root: Path) -> int:
