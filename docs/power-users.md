@@ -1,0 +1,108 @@
+# Agtoosa for power users
+
+Everything beyond the [getting started steps](../README.md): all commands, setup options, scanning, MCP, CI and internals.
+
+## Highlights
+
+- **Local and dependency-free.** Python standard library plus SQLite (FTS5). No daemons, no cloud, no code leaves your machine.
+- **Blast radius.** See the callers, endpoints and tests affected before you edit a symbol.
+- **Token-budgeted context.** Compile the smallest relevant subgraph for an AI assistant under a hard token limit. Measured on the pinned offline task set (simulated reading policy, 43 files): 2.3% fewer tokens [claim:context-token-savings-pct] and 9.3% fewer tool calls [claim:context-tool-call-savings-pct] than raw file reading, with the same task success. Reproduce with `agtoosa benchmark context --check-claims`; details in [docs/context-benchmark.md](context-benchmark.md).
+- **Architecture gate.** Detect dependency cycles and layer violations from the CLI, a git hook or CI.
+- **MCP server.** Claude Code, Cursor, Windsurf, Copilot and OpenCode query the graph directly.
+- **Studio.** An interactive web UI for dependencies, clusters, hubs and drift.
+- **Delivery gate.** Trace each story from spec to code to passing tests before you ship.
+
+## Setup options
+
+The one-liners above already run `agtoosa onboard` for you. To re-run setup or set up another repo later:
+
+```bash
+cd /path/to/your/repo
+agtoosa onboard
+```
+
+`agtoosa onboard` creates the missing project context files, installs agent rules, `/ag-*` workflow skills and git hooks, registers the Agtoosa MCP server in `.mcp.json`, and builds `.agtoosa/graph.db`. It is safe to re-run: existing files, your edits and other MCP servers are kept. Pass `--no-git-hooks`, `--no-mcp` or `--no-graph` to skip a step, or `-t opencode` / `claude` / `cursor` to target one agent environment.
+
+## Scan a repository you do not own
+
+```bash
+agtoosa scan ~/code/client-repo          # or an https git URL, with --ref for a branch or tag
+agtoosa scan <target> --serve            # read-only Studio on the scan graph
+agtoosa mcp --scan <id>                  # read-only MCP over a scan
+agtoosa scan <target> --baseline <id>    # new and resolved cycles, hotspots, coverage since an earlier scan
+agtoosa scan fleet fleet.yml             # many repos, per-repo limits, one federated graph with cross-repo calls
+agtoosa scan rescan fleet.yml            # scheduled rescan: breaker, per-repo diff, digest; read-only unless file_issues is set
+agtoosa scan report <id> --format html   # shareable static report
+```
+
+`agtoosa scan` never writes into the target. The graph and a cited report (languages and coverage, frameworks, entrypoints, cycles, hotspots, dead-code candidates, test gaps, a suggested spec backlog) go to `~/.agtoosa/scans/<id>/`. `--adopt` runs `onboard` on a local path, only when you ask.
+
+## Everyday commands
+
+```bash
+agtoosa graph view --serve --open  # open Studio (port 8080, falls back if busy)
+agtoosa status readiness           # check the project context and setup
+agtoosa review                     # check architecture rules
+```
+
+Index a project from anywhere with `agtoosa -C /path/to/project graph build`.
+
+## Common tasks
+
+| Goal | Command |
+|---|---|
+| What breaks if I change this? | `agtoosa graph impact <symbol>` |
+| Context for an AI assistant | `agtoosa query "<target>" --budget 1500` |
+| Explain a symbol | `agtoosa graph explain <symbol>` |
+| Trace a path between two components | `agtoosa graph path <source> <target>` |
+| Search symbols and concepts | `agtoosa graph query "<text>"` |
+| Check architecture rules | `agtoosa review [--diff main] [--strict]` |
+| Store an architecture rule | `agtoosa review remember "<rule>"` |
+| Find and remove dead code | `agtoosa refactor dead-code --dry-run` |
+| Verify a story is ready to ship | `agtoosa ship <STORY_ID>` |
+| Score the Master-Plan | `agtoosa status plan` |
+| Graph health and freshness | `agtoosa graph status` |
+
+## Use with AI assistants (MCP)
+
+`agtoosa onboard` adds the server to `.mcp.json` in your repo:
+
+```json
+{
+  "mcpServers": {
+    "agtoosa": {
+      "command": "agtoosa",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+For an assistant that reads a different config file, copy the same entry into its MCP settings. Tools exposed: `agtoosa_search_graph`, `agtoosa_get_symbol`, `agtoosa_query_impact`, `agtoosa_compile_context`.
+
+### Workflow skills and slash commands
+
+`agtoosa autopilot` (or `agtoosa skill install --workflows`) installs the `/ag`, `/ag-plan`, `/ag-build`, `/ag-status`, `/ag-ship` and `/ag-handoff` workflow skills. OpenCode also gets one slash command per workflow in `.opencode/commands/`. See [docs/simple-flow.md](simple-flow.md).
+
+## Architecture gate in CI
+
+```bash
+agtoosa graph build
+agtoosa review --strict
+```
+
+A reusable GitHub Action is defined in [`action.yml`](../action.yml). A VS Code and Cursor extension lives in [`extension/`](../extension/README.md).
+
+## How it works
+
+```mermaid
+flowchart LR
+    SRC["Source, specs, tests"] --> P["Parsers"]
+    P --> DB[("SQLite + FTS5 graph")]
+    DB --> I["Impact and review"]
+    DB --> C["Context compiler"]
+    DB --> S["Studio"]
+    DB --> M["MCP server"]
+```
+
+Python is parsed with the standard-library AST. TypeScript, JavaScript, Go, Rust, Java, Kotlin, C/C++, C#, Shell, SQL and Dockerfile use dedicated extractors. Unchanged files are skipped by content hash, so re-indexing is incremental.
