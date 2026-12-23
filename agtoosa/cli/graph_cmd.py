@@ -1313,6 +1313,7 @@ def cmd_budgeted_query(args: Any, workspace_root: Path) -> int:
         print(f"Query:          {pack.query}")
         print(f"Token Budget:   {pack.budget_tokens} max ({pack.tokens_used} tokens used)")
         print(f"Nodes Included: {pack.nodes_included}")
+        print(f"Selection:      at least {int(pack.certified_ratio * 100)}% of the best possible coverage score for this budget")
         print("=" * 75)
         print(pack.content)
 

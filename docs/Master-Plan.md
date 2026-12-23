@@ -94,6 +94,7 @@ Order: Wave 5 first, then DEV-273, DEV-274, and DEV-275 last (needs frozen corpo
 | 36 | DEV-280 | Agentic project manager | — | [spec](specs/spec-DEV-280-agentic-project-manager.md) |
 | 37 | DEV-281 | Agent run orchestration from specs | — | [spec](specs/spec-DEV-281-agent-run-orchestration.md) |
 | 38 | DEV-285 | Scan fleet, baselines and continuous rescan | — | [spec](specs/spec-DEV-285-scan-fleet-and-continuous-rescan.md) |
+| 39 | DEV-286 | One bounded context optimizer with a certificate per pack | — | [spec](specs/spec-DEV-286-one-bounded-context-optimizer-with-a-certificate-per-pack.md) |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
@@ -226,7 +227,7 @@ All previous milestones and foundation gates have been delivered, verified, and 
 | Rank | Cycle ID | Title | Rating | Milestone | Status | Strategic Value & Mathematical Foundation |
 |:---:|---|---|:---:|---|:---:|---|
 | 🥇 | **DEV-052** | Algebraic & Spectral Graph Theory Core | **95 / 100** | Milestone 18 (v0.9.5) | ✅ Done | **Spectral Invariants**: Graph Laplacian $\mathcal{L}$, Fiedler algebraic connectivity $\lambda_2$, Cheeger cut bounds, spectral radius $\lambda_1$, continuous resolvent shockwave blast radius, and Minimum Feedback Arc Set. |
-| 🥈 | **DEV-053** | Submodular Context Optimization | **92 / 100** | Milestone 18 (v0.9.5) | ✅ Done | **Information Theory**: Budgeted maximum coverage knapsack solver guaranteeing a $(1 - 1/e) \approx 63.2\%$ approximation bound to optimal prompt compilation for LLM agents. |
+| 🥈 | **DEV-053** | Submodular Context Optimization | **92 / 100** | Milestone 18 (v0.9.5) | ✅ Done | **Information Theory**: Budgeted maximum coverage knapsack solver for prompt compilation. The fixed approximation bound first stated here was withdrawn by DEV-286, which certifies each pack instead. |
 | 🥉 | **DEV-054** | Discrete Differential Geometry & Curvature | **90 / 100** | Milestone 18 (v0.9.5) | ✅ Done | **Discrete Riemannian Geometry**: Forman-Ricci curvature $\mathbf{Ric}_F(e)$ detecting fragile hyperbolic choke points versus robust clusters; Gromov $\delta$-hyperbolicity. |
 | 🎖️ | **DEV-055** | Causal Architecture Inference & Pearl's Do-Calculus | **88 / 100** | Milestone 18 (v0.9.5) | ✅ Done | **Causal Inference**: Structural Causal Models (SCM), Back-Door Criterion admissibility, and Average Causal Effect (ACE) separating causal failure cascades from confounding telemetry correlations. |
 

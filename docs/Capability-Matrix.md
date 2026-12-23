@@ -86,7 +86,7 @@ These stories establish that indexed relationships are accurate before the matri
 | **Actionable Architecture Hints & Guided Workflows** | **DEV-050** [✅] | DX-01 | `tests/test_metrics.py`, `docs/specs/spec-DEV-050-actionable-hints-and-guided-workflows.md`, `agtoosa/graph/metrics.py` |
 | **Human-Centric Dead-Code CLI & Dry-Run Preview** | **DEV-051** [✅] | DX-02 | `tests/test_dead_code.py`, `docs/specs/spec-DEV-051-dead-code-cli-ux.md`, `agtoosa/refactor/dead_code.py` |
 | **Algebraic & Spectral Graph Theory Core** | **DEV-052** [✅] | M18 | `tests/test_spectral.py`, `agtoosa/graph/spectral.py`, Laplacian $\mathcal{L}$, Cheeger cuts, resolvent shockwaves |
-| **Submodular Context Optimization** | **DEV-053** [✅] | M18 | `tests/test_submodular.py`, `tests/test_hybrid_rag.py`, `agtoosa/core/submodular.py`, $(1 - 1/e)$ knapsack bounds |
+| **Submodular Context Optimization** | **DEV-053** [✅] | M18 | `tests/test_submodular.py`, `tests/test_hybrid_rag.py`, `agtoosa/core/submodular.py`, a certified ratio computed per pack (DEV-286) |
 | **Discrete Differential Geometry & Curvature** | **DEV-054** [✅] | M18 | `tests/test_curvature.py`, `tests/test_metrics.py`, `agtoosa/graph/curvature.py`, Forman-Ricci $\mathbf{Ric}_F(e)$, Gromov $\delta$ |
 | **Causal Architecture Inference & Pearl's Do-Calculus** | **DEV-055** [✅] | M18 | `tests/test_causal.py`, `agtoosa/observability/causal.py`, SCMs, Back-Door criterion, ACE |
 

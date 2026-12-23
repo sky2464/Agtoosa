@@ -5,6 +5,10 @@
 > **Status:** ✅ Implemented & Verified  
 > **Type:** Context Engineering & Information Theory  
 
+> **Correction (2026-12-23, DEV-286):** the fixed $(1 - 1/e)$ guarantee stated below is withdrawn. That proof needs
+> partial enumeration, and the shipped algorithm is greedy selection plus the best single item. No counterexample was
+> found; the claim was unproven for this algorithm. Each pack now reports a certified ratio computed for that pack.
+
 ---
 
 ## 1. Problem Statement
@@ -24,7 +28,7 @@ DEV-053 replaces heuristic slicing with **Budgeted Maximum Coverage** over a **M
   $$\forall A \subseteq B \subset V, \forall v \notin B: \quad f(A \cup \{v\}) - f(A) \ge f(B \cup \{v\}) - f(B)$$
 - **AC-2 (Budgeted Knapsack Optimization)**: WHEN a token budget $B$ is specified, the optimizer SHALL maximize the objective function without exceeding $B$ tokens:
   $$\sum_{v \in S^*} c(v) \le B$$
-- **AC-3 (Theoretical Approximation Guarantee)**: WHEN the greedy ratio optimizer executes, the assembled context pack SHALL attain at least:
+- **AC-3 (Theoretical Approximation Guarantee)**: *Withdrawn by DEV-286 and replaced by a certified ratio per pack.* WHEN the greedy ratio optimizer executes, the assembled context pack SHALL attain at least:
   $$f(S^*) \ge \left(1 - \frac{1}{e}\right) \cdot f(S_{\text{OPT}})$$
 - **AC-4 (Context Compiler Integration)**: WHEN `ContextCompiler.compile_context` is called with target stories, tasks, or symbols, the engine SHALL invoke `SubmodularContextOptimizer` to select related symbols within the allotted token budget.
 

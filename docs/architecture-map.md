@@ -60,11 +60,13 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/core/agent_rules.py` — Universal AI Agent Workflow Enforcement & Instruction Injector (DEV-058).
 - `agtoosa/core/citations.py` — Citations for context packs (DEV-255): where an item came from, why it is there, is it stale.
 - `agtoosa/core/context_compiler.py` — Context Compiler v2: High-signal, token-efficient graph prompt packs for AI coding agents.
+- `agtoosa/core/context_selection.py` — Shared context selection for every pack (DEV-286). Pure functions: callers read the graph and pass data in.
 - `agtoosa/core/evidence.py` — Evidence decision core (DEV-217): four-state evidence, obligations and guarded completion.
 - `agtoosa/core/findings.py` — Normalized findings, coverage receipts, SARIF 2.1.0 and the exit-code contract (DEV-244, DEV-245).
 - `agtoosa/core/lifecycle.py` — Lifecycle State Machine: Review validation and mathematical proof verification.
 - `agtoosa/core/model.py` — Core domain models for AgToosa Knowledge Graph.
 - `agtoosa/core/pii.py` — PII redaction patterns that extend secret redaction (DEV-247).
+- `agtoosa/core/ranking.py` — One PageRank for every caller (DEV-286). Pure function: callers read the graph and pass ids and edges in.
 - `agtoosa/core/safe_write.py` — Safe, undoable file writes for commands that write files (DEV-190).
 - `agtoosa/core/security.py` — Zero-trust security engine: secret redaction, path traversal guards, and gitignore enforcement.
 - `agtoosa/core/submodular.py` — Information-theoretic submodular context optimization for AI coding agents.

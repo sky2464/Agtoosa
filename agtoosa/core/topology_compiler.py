@@ -6,15 +6,16 @@ Provides:
 """
 
 from __future__ import annotations
-from collections import defaultdict
 from dataclasses import dataclass, field, asdict
 import json
-import math
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence
 
+from agtoosa.core.context_selection import select_context
+from agtoosa.core.ranking import compute_link_ranks
+from agtoosa.core.submodular import estimate_token_cost
 from agtoosa.graph.store import GraphStore
-from agtoosa.graph.query import hybrid_search, resolve_node
+from agtoosa.graph.query import resolve_node
 
 
 @dataclass
@@ -26,6 +27,7 @@ class BudgetedContextPack:
     strategy: str
     nodes_included: int
     content: str
+    certified_ratio: float = 1.0
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -38,42 +40,13 @@ class TopologyContextCompiler:
         self.store = store
 
     def _estimate_tokens(self, text: str) -> int:
-        """Estimate token count (standard ~4 characters per token heuristic)."""
-        return max(1, math.ceil(len(text) / 4))
+        """The shared token estimate, with a minimum of one."""
+        return max(1, estimate_token_cost(text))
 
-    def _compute_pagerank(self, damping: float = 0.85, max_iter: int = 20) -> Dict[str, float]:
-        """Compute basic PageRank scores over the code graph."""
-        nodes = self.store.get_all_nodes()
-        edges = self.store.get_all_edges()
-
-        if not nodes:
-            return {}
-
-        node_ids = [n["id"] for n in nodes]
-        n_nodes = len(node_ids)
-        if n_nodes == 0:
-            return {}
-
-        out_links: Dict[str, List[str]] = defaultdict(list)
-        for e in edges:
-            src = e["source_id"]
-            tgt = e["target_id"]
-            out_links[src].append(tgt)
-
-        ranks: Dict[str, float] = {nid: 1.0 / n_nodes for nid in node_ids}
-
-        for _ in range(max_iter):
-            new_ranks: Dict[str, float] = {}
-            for nid in node_ids:
-                in_score = 0.0
-                # Incoming edges
-                for other, targets in out_links.items():
-                    if nid in targets and len(targets) > 0:
-                        in_score += ranks[other] / len(targets)
-                new_ranks[nid] = (1.0 - damping) / n_nodes + damping * in_score
-            ranks = new_ranks
-
-        return ranks
+    def _compute_pagerank(self, damping: float = 0.85, max_iter: int = 100) -> Dict[str, float]:
+        """PageRank over the whole graph, shared with the metrics engine (DEV-286)."""
+        links = [(e["source_id"], e["target_id"]) for e in self.store.get_all_edges()]
+        return compute_link_ranks([n["id"] for n in self.store.get_all_nodes()], links, damping, max_iter)
 
     def _render_skeleton(self, node: Dict[str, Any]) -> str:
         """Render a compact code skeleton for a symbol."""
@@ -97,64 +70,35 @@ class TopologyContextCompiler:
         strategy: str = "hybrid"
     ) -> BudgetedContextPack:
         """Compile context within budget using specified ranking strategy."""
-        # 1. Candidate selection via search or direct symbol resolution
-        candidates: List[Dict[str, Any]] = []
-
-        direct = resolve_node(self.store, query)
-        if direct:
-            candidates.append(direct)
-            # Add 1-hop neighbors
-            neighbors = self.store.get_neighbors(direct["id"], direction="both")
-            candidates.extend(neighbors)
-
-        # Lexical/FTS5 search
-        fts_matches = self.store.query_fts(query, limit=15)
-        matched_ids = {m["id"] for m in fts_matches}
-        for m in fts_matches:
-            if not any(c["id"] == m["id"] for c in candidates):
-                candidates.append(m)
-
-        if not candidates:
-            # Fallback to top nodes in graph
-            candidates = self.store.get_all_nodes()[:15]
-
-        # 2. Score candidates based on strategy
-        pagerank_scores = self._compute_pagerank() if strategy in ("pagerank", "hybrid") else {}
-
-        def score_node(n: Dict[str, Any]) -> float:
-            nid = n["id"]
-            pr = pagerank_scores.get(nid, 0.0) * 100.0
-            fts_bonus = 5.0 if nid in matched_ids else 0.0
-            type_bonus = 2.0 if n.get("node_type") in ("class", "function") else 0.0
-            return pr + fts_bonus + type_bonus
-
-        candidates.sort(key=score_node, reverse=True)
-
-        # 3. Assemble skeletons under token budget
-        header = f"# 🧭 AgToosa Topology Context Pack for Query: '{query}'\n# Strategy: {strategy} | Token Budget: {budget_tokens}\n\n"
-        accumulated_text = header
-        tokens_used = self._estimate_tokens(accumulated_text)
-        nodes_included = 0
-
-        for n in candidates:
-            skeleton = self._render_skeleton(n)
-            skel_tokens = self._estimate_tokens(skeleton)
-
-            if tokens_used + skel_tokens > budget_tokens:
-                break
-
-            accumulated_text += skeleton + "\n"
-            tokens_used += skel_tokens
-            nodes_included += 1
-
+        shown = query if len(query) <= 160 else query[:157] + "..."
+        header = f"# 🧭 AgToosa Topology Context Pack for Query: '{shown}'\n# Strategy: {strategy} | Token Budget: {budget_tokens}\n\n"
+        if estimate_token_cost(header) >= budget_tokens:
+            header = ""
+        report = self.select_nodes(query, budget_tokens - estimate_token_cost(header), self._render_part, strategy)
+        content = header + "".join(self._render_part(n) for n in report["selected"])
         return BudgetedContextPack(
             query=query,
             budget_tokens=budget_tokens,
-            tokens_used=tokens_used,
+            tokens_used=estimate_token_cost(content),
             strategy=strategy,
-            nodes_included=nodes_included,
-            content=accumulated_text
+            nodes_included=len(report["selected"]),
+            content=content,
+            certified_ratio=report["certified_ratio"],
         )
+
+    def _render_part(self, node: Dict[str, Any]) -> str:
+        return self._render_skeleton(node) + "\n"
+
+    def select_nodes(self, query: str, budget_tokens: int, render: Callable[[Dict[str, Any]], str],
+                     strategy: str = "hybrid", similar: Optional[Dict[str, float]] = None,
+                     kinds: Optional[Sequence[str]] = None) -> Dict[str, Any]:
+        """Read the graph and run the shared selection. ``pagerank`` and ``hybrid`` use centrality as a tie-breaker."""
+        nodes = self.store.get_all_nodes()
+        links = [(e["source_id"], e["target_id"]) for e in self.store.get_all_edges()]
+        ranks = compute_link_ranks([n["id"] for n in nodes], links) if strategy in ("pagerank", "hybrid") else {}
+        named = resolve_node(self.store, query) if len(query.split()) == 1 else None
+        return select_context(query, nodes, links, ranks, budget_tokens, render,
+                              named["id"] if named else None, similar, kinds)
 
 
 class SkillInstaller:

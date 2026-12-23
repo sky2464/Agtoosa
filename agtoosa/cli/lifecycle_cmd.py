@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 from agtoosa.graph.store import GraphStore
 from agtoosa.cli.graph_cmd import get_default_db_path
-from agtoosa.core.context_compiler import ContextCompiler
+from agtoosa.core.context_compiler import DEFAULT_PACK_BUDGET, ContextCompiler
 from agtoosa.core.lifecycle import LifecycleEngine
 
 
@@ -25,7 +25,8 @@ def cmd_context_compile(args: Any, workspace_root: Path) -> int:
 
     radius = getattr(args, "radius", 2)
     hybrid = getattr(args, "hybrid", False)
-    pack = compiler.compile_context(args.target, radius=radius, hybrid=hybrid)
+    pack = compiler.compile_context(args.target, radius=radius, hybrid=hybrid,
+                                    budget_tokens=getattr(args, "budget", DEFAULT_PACK_BUDGET))
 
     if not pack:
         print(f"❌ Target '{args.target}' not found in knowledge graph.")
@@ -50,7 +51,8 @@ def cmd_context_explain(args: Any, workspace_root: Path) -> int:
     if not db_path.exists():
         print("⚠️  Knowledge graph not found. Run 'agtoosa graph build' first.")
         return 1
-    report = ce.explain(GraphStore(db_path), workspace_root, args.target, hybrid=args.hybrid, radius=args.radius)
+    report = ce.explain(GraphStore(db_path), workspace_root, args.target, hybrid=args.hybrid, radius=args.radius,
+                        budget_tokens=getattr(args, "budget", DEFAULT_PACK_BUDGET))
     if report is None:
         print(f"❌ Target '{args.target}' not found in knowledge graph.")
         return 1

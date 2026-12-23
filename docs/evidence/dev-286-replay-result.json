@@ -1,0 +1,724 @@
+{
+ "ref": "428045087037a848e9cef2fc6e074d710b4df535",
+ "budgets": [
+  1500,
+  6000
+ ],
+ "max_files": 15,
+ "summary": {
+  "dev": {
+   "commits": 20,
+   "changed_files": 42,
+   "variants": {
+    "new@1500": {
+     "files_found": 23,
+     "share_of_files": 0.5476,
+     "mean_share_per_commit": 0.5792
+    },
+    "new@6000": {
+     "files_found": 26,
+     "share_of_files": 0.619,
+     "mean_share_per_commit": 0.6271
+    },
+    "old@1500": {
+     "files_found": 2,
+     "share_of_files": 0.0476,
+     "mean_share_per_commit": 0.075
+    },
+    "old@6000": {
+     "files_found": 2,
+     "share_of_files": 0.0476,
+     "mean_share_per_commit": 0.075
+    }
+   }
+  },
+  "held_out": {
+   "commits": 40,
+   "changed_files": 107,
+   "variants": {
+    "new@1500": {
+     "files_found": 47,
+     "share_of_files": 0.4393,
+     "mean_share_per_commit": 0.4939
+    },
+    "new@6000": {
+     "files_found": 61,
+     "share_of_files": 0.5701,
+     "mean_share_per_commit": 0.6223
+    },
+    "old@1500": {
+     "files_found": 2,
+     "share_of_files": 0.0187,
+     "mean_share_per_commit": 0.05
+    },
+    "old@6000": {
+     "files_found": 2,
+     "share_of_files": 0.0187,
+     "mean_share_per_commit": 0.05
+    }
+   }
+  }
+ },
+ "rows": [
+  {
+   "commit": "8d6e53ee1a1d",
+   "split": "dev",
+   "files": 2,
+   "hits": {
+    "old@1500": 1,
+    "new@1500": 1,
+    "old@6000": 1,
+    "new@6000": 1
+   }
+  },
+  {
+   "commit": "4f4dc8499296",
+   "split": "held_out",
+   "files": 6,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 4,
+    "old@6000": 0,
+    "new@6000": 6
+   }
+  },
+  {
+   "commit": "f606a1d01c8a",
+   "split": "held_out",
+   "files": 5,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 2,
+    "old@6000": 0,
+    "new@6000": 4
+   }
+  },
+  {
+   "commit": "45944713616c",
+   "split": "dev",
+   "files": 1,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 0,
+    "old@6000": 0,
+    "new@6000": 0
+   }
+  },
+  {
+   "commit": "665c6aca7630",
+   "split": "held_out",
+   "files": 1,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 1,
+    "old@6000": 0,
+    "new@6000": 1
+   }
+  },
+  {
+   "commit": "02d8c3567dfa",
+   "split": "held_out",
+   "files": 1,
+   "hits": {
+    "old@1500": 1,
+    "new@1500": 0,
+    "old@6000": 1,
+    "new@6000": 0
+   }
+  },
+  {
+   "commit": "c53f29f239e3",
+   "split": "dev",
+   "files": 1,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 0,
+    "old@6000": 0,
+    "new@6000": 0
+   }
+  },
+  {
+   "commit": "3471c3388194",
+   "split": "held_out",
+   "files": 12,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 3,
+    "old@6000": 0,
+    "new@6000": 4
+   }
+  },
+  {
+   "commit": "aba8451a76c2",
+   "split": "held_out",
+   "files": 1,
+   "hits": {
+    "old@1500": 1,
+    "new@1500": 0,
+    "old@6000": 1,
+    "new@6000": 0
+   }
+  },
+  {
+   "commit": "8674a9276f76",
+   "split": "dev",
+   "files": 1,
+   "hits": {
+    "old@1500": 1,
+    "new@1500": 0,
+    "old@6000": 1,
+    "new@6000": 0
+   }
+  },
+  {
+   "commit": "37babc52d9c0",
+   "split": "held_out",
+   "files": 3,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 1,
+    "old@6000": 0,
+    "new@6000": 2
+   }
+  },
+  {
+   "commit": "33d3e00ff985",
+   "split": "held_out",
+   "files": 1,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 1,
+    "old@6000": 0,
+    "new@6000": 1
+   }
+  },
+  {
+   "commit": "e8e36be7fff6",
+   "split": "dev",
+   "files": 1,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 1,
+    "old@6000": 0,
+    "new@6000": 1
+   }
+  },
+  {
+   "commit": "fbb1db9818e1",
+   "split": "held_out",
+   "files": 1,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 1,
+    "old@6000": 0,
+    "new@6000": 1
+   }
+  },
+  {
+   "commit": "1a4d4000c3ba",
+   "split": "held_out",
+   "files": 13,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 7,
+    "old@6000": 0,
+    "new@6000": 9
+   }
+  },
+  {
+   "commit": "1b56c42b60f6",
+   "split": "dev",
+   "files": 2,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 2,
+    "old@6000": 0,
+    "new@6000": 2
+   }
+  },
+  {
+   "commit": "3338ea487a6e",
+   "split": "held_out",
+   "files": 2,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 1,
+    "old@6000": 0,
+    "new@6000": 2
+   }
+  },
+  {
+   "commit": "5eb5897b1bf0",
+   "split": "held_out",
+   "files": 2,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 2,
+    "old@6000": 0,
+    "new@6000": 2
+   }
+  },
+  {
+   "commit": "e5101f781394",
+   "split": "dev",
+   "files": 2,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 2,
+    "old@6000": 0,
+    "new@6000": 2
+   }
+  },
+  {
+   "commit": "a94bad1ac187",
+   "split": "held_out",
+   "files": 3,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 2,
+    "old@6000": 0,
+    "new@6000": 3
+   }
+  },
+  {
+   "commit": "28cf69890d63",
+   "split": "held_out",
+   "files": 1,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 1,
+    "old@6000": 0,
+    "new@6000": 1
+   }
+  },
+  {
+   "commit": "87588a1d45ab",
+   "split": "dev",
+   "files": 1,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 1,
+    "old@6000": 0,
+    "new@6000": 1
+   }
+  },
+  {
+   "commit": "5107e6ea1bc0",
+   "split": "held_out",
+   "files": 1,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 1,
+    "old@6000": 0,
+    "new@6000": 1
+   }
+  },
+  {
+   "commit": "49553c8e8a72",
+   "split": "held_out",
+   "files": 2,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 0,
+    "old@6000": 0,
+    "new@6000": 0
+   }
+  },
+  {
+   "commit": "7fae4c9c0e40",
+   "split": "dev",
+   "files": 1,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 1,
+    "old@6000": 0,
+    "new@6000": 1
+   }
+  },
+  {
+   "commit": "dc139f07b4b6",
+   "split": "held_out",
+   "files": 1,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 1,
+    "old@6000": 0,
+    "new@6000": 1
+   }
+  },
+  {
+   "commit": "677c1d0d6208",
+   "split": "held_out",
+   "files": 1,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 1,
+    "old@6000": 0,
+    "new@6000": 1
+   }
+  },
+  {
+   "commit": "88cd74971c4d",
+   "split": "dev",
+   "files": 1,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 1,
+    "old@6000": 0,
+    "new@6000": 1
+   }
+  },
+  {
+   "commit": "f9b1b0d37f34",
+   "split": "held_out",
+   "files": 1,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 0,
+    "old@6000": 0,
+    "new@6000": 0
+   }
+  },
+  {
+   "commit": "4d671b9c2253",
+   "split": "held_out",
+   "files": 1,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 1,
+    "old@6000": 0,
+    "new@6000": 1
+   }
+  },
+  {
+   "commit": "38bb12ff06cc",
+   "split": "dev",
+   "files": 1,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 1,
+    "old@6000": 0,
+    "new@6000": 1
+   }
+  },
+  {
+   "commit": "ebccbe705ef8",
+   "split": "held_out",
+   "files": 1,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 0,
+    "old@6000": 0,
+    "new@6000": 0
+   }
+  },
+  {
+   "commit": "120523cc90c8",
+   "split": "held_out",
+   "files": 1,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 1,
+    "old@6000": 0,
+    "new@6000": 1
+   }
+  },
+  {
+   "commit": "95599ad47347",
+   "split": "dev",
+   "files": 4,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 4,
+    "old@6000": 0,
+    "new@6000": 4
+   }
+  },
+  {
+   "commit": "e6cf4dbbcb81",
+   "split": "held_out",
+   "files": 1,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 0,
+    "old@6000": 0,
+    "new@6000": 1
+   }
+  },
+  {
+   "commit": "846b2941f0e3",
+   "split": "held_out",
+   "files": 3,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 2,
+    "old@6000": 0,
+    "new@6000": 2
+   }
+  },
+  {
+   "commit": "8869c2e76392",
+   "split": "dev",
+   "files": 2,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 2,
+    "old@6000": 0,
+    "new@6000": 2
+   }
+  },
+  {
+   "commit": "6b4c51272025",
+   "split": "held_out",
+   "files": 4,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 2,
+    "old@6000": 0,
+    "new@6000": 2
+   }
+  },
+  {
+   "commit": "a498d71b1e9f",
+   "split": "held_out",
+   "files": 1,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 0,
+    "old@6000": 0,
+    "new@6000": 1
+   }
+  },
+  {
+   "commit": "0c3dbdc1c7cf",
+   "split": "dev",
+   "files": 2,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 0,
+    "old@6000": 0,
+    "new@6000": 0
+   }
+  },
+  {
+   "commit": "9925d0e310ee",
+   "split": "held_out",
+   "files": 2,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 1,
+    "old@6000": 0,
+    "new@6000": 2
+   }
+  },
+  {
+   "commit": "4e23cae09156",
+   "split": "held_out",
+   "files": 3,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 0,
+    "old@6000": 0,
+    "new@6000": 0
+   }
+  },
+  {
+   "commit": "bccfbbfb464a",
+   "split": "dev",
+   "files": 3,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 2,
+    "old@6000": 0,
+    "new@6000": 3
+   }
+  },
+  {
+   "commit": "e0098a28f78a",
+   "split": "held_out",
+   "files": 1,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 1,
+    "old@6000": 0,
+    "new@6000": 1
+   }
+  },
+  {
+   "commit": "3a432502da0d",
+   "split": "held_out",
+   "files": 3,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 1,
+    "old@6000": 0,
+    "new@6000": 1
+   }
+  },
+  {
+   "commit": "930ef61461ef",
+   "split": "dev",
+   "files": 2,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 1,
+    "old@6000": 0,
+    "new@6000": 2
+   }
+  },
+  {
+   "commit": "facfb64ec5fe",
+   "split": "held_out",
+   "files": 2,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 2,
+    "old@6000": 0,
+    "new@6000": 2
+   }
+  },
+  {
+   "commit": "62bcdf758a57",
+   "split": "held_out",
+   "files": 2,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 1,
+    "old@6000": 0,
+    "new@6000": 1
+   }
+  },
+  {
+   "commit": "e070263c9711",
+   "split": "dev",
+   "files": 3,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 0,
+    "old@6000": 0,
+    "new@6000": 0
+   }
+  },
+  {
+   "commit": "abd07125b255",
+   "split": "held_out",
+   "files": 2,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 1,
+    "old@6000": 0,
+    "new@6000": 2
+   }
+  },
+  {
+   "commit": "b8074ccb301b",
+   "split": "held_out",
+   "files": 2,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 1,
+    "old@6000": 0,
+    "new@6000": 1
+   }
+  },
+  {
+   "commit": "e024b38949ca",
+   "split": "dev",
+   "files": 3,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 2,
+    "old@6000": 0,
+    "new@6000": 2
+   }
+  },
+  {
+   "commit": "e2d5a657e3d8",
+   "split": "held_out",
+   "files": 1,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 0,
+    "old@6000": 0,
+    "new@6000": 0
+   }
+  },
+  {
+   "commit": "ea5c87ef31b3",
+   "split": "held_out",
+   "files": 5,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 2,
+    "old@6000": 0,
+    "new@6000": 2
+   }
+  },
+  {
+   "commit": "1239660690ef",
+   "split": "dev",
+   "files": 1,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 0,
+    "old@6000": 0,
+    "new@6000": 0
+   }
+  },
+  {
+   "commit": "12bf0d9d80d0",
+   "split": "held_out",
+   "files": 2,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 0,
+    "old@6000": 0,
+    "new@6000": 0
+   }
+  },
+  {
+   "commit": "9a3b5a0b0e84",
+   "split": "held_out",
+   "files": 6,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 0,
+    "old@6000": 0,
+    "new@6000": 0
+   }
+  },
+  {
+   "commit": "f97e1dbe5b00",
+   "split": "dev",
+   "files": 8,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 2,
+    "old@6000": 0,
+    "new@6000": 3
+   }
+  },
+  {
+   "commit": "88f5ad5bd0c0",
+   "split": "held_out",
+   "files": 2,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 0,
+    "old@6000": 0,
+    "new@6000": 0
+   }
+  },
+  {
+   "commit": "b06df74dea91",
+   "split": "held_out",
+   "files": 4,
+   "hits": {
+    "old@1500": 0,
+    "new@1500": 2,
+    "old@6000": 0,
+    "new@6000": 2
+   }
+  }
+ ]
+}
