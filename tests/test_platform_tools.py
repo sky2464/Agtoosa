@@ -175,6 +175,58 @@ def test_cli_status_plan_writes_html(tmp_path, capsys):
     assert out.read_text().startswith("<!doctype html>")
 
 
+QUEUE = "| # | Story | Title | Spec |\n|---|---|---|---|\n"
+DONE = "| Story | Title | Status | Spec |\n|---|---|---|---|\n"
+
+
+def _tables(root, plan, specs):
+    (root / "docs/specs").mkdir(parents=True)
+    (root / "docs/Master-Plan.md").write_text("# Plan\n\n" + plan)
+    for sid, status in specs.items():
+        (root / f"docs/specs/spec-{sid}-x.md").write_text(f"# {sid}\n\n> **Status:** {status}\n")
+
+
+def _consistency(root):
+    return ph.factor_consistency(root, ph.parse_plan(root))
+
+
+@pytest.mark.parametrize("status", ["✅ Done (all)", "Delivered"])
+def test_queued_row_with_finished_spec_is_reported(tmp_path, status):
+    _tables(tmp_path, QUEUE + "| 1 | DEV-001 | t | — |\n", {"DEV-001": status})
+    factor = _consistency(tmp_path)
+    assert factor.value == 0.0
+    assert factor.items[0]["item"].startswith("DEV-001: still queued, spec says '")
+
+
+def test_queued_rows_with_open_or_missing_specs_pass(tmp_path):
+    rows = "| 1 | DEV-001 | Delivered reports | — |\n| 2 | DEV-002 | t | — |\n"
+    _tables(tmp_path, QUEUE + rows, {"DEV-001": "Build-ready"})
+    factor = _consistency(tmp_path)
+    assert (factor.value, factor.detail) == (1.0, "1 of 1 statuses agree")
+
+
+def test_delivered_agrees_on_both_sides(tmp_path):
+    _tables(tmp_path, DONE + "| DEV-001 | t | Delivered 2026-12-23 | — |\n", {"DEV-001": "Delivered"})
+    assert _consistency(tmp_path).value == 1.0
+
+
+def test_queue_flag_follows_each_table_header(tmp_path):
+    bold = "| # | **Story** | Title | **Spec** |\n|---|---|---|---|\n| 1 | DEV-001, DEV-002 | t | — |\n"
+    _tables(tmp_path, bold + "\n" + DONE + "| DEV-003 | t | Done | — |\n",
+            {"DEV-001": "Done", "DEV-002": "Done", "DEV-003": "Done"})
+    assert [r["queued"] for r in ph.parse_plan(tmp_path)["rows"]] == [True, True, False]
+    assert [i["item"].split(":")[0] for i in _consistency(tmp_path).items] == ["DEV-001", "DEV-002"]
+
+
+def test_score_is_not_100_while_any_check_fails(tmp_path):
+    ids = [f"DEV-{n:03d}" for n in range(1, 61)]
+    rows = "".join(f"| {n} | {sid} | t | — |\n" for n, sid in enumerate(ids, 1))
+    specs = dict.fromkeys(ids, "Build-ready")
+    specs["DEV-001"] = "Done"
+    _tables(tmp_path, QUEUE + rows, specs)
+    assert ph.health(tmp_path)["score"] == 99
+
+
 # ---- doctor (DEV-253) ----
 def test_doctor_json_schema_and_fix_hints(tmp_path):
     rep = dr.run(tmp_path)

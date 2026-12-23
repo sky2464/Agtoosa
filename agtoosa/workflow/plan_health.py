@@ -41,7 +41,7 @@ def _git(root: Path, *args: str) -> Optional[str]:
 
 
 ID_CELL = re.compile(r"^(?:DEV-\d+(?:\s*(?:,|–|-|to)\s*(?:DEV-)?\d+)*)$")
-DONE_WORDS = ("shipped", "done", "implemented", "verified", "complete")
+DONE_WORDS = ("shipped", "delivered", "done", "implemented", "verified", "complete")
 
 
 def expand_ids(cell: str) -> List[str]:
@@ -65,16 +65,24 @@ def parse_plan(root: Path) -> Dict[str, Any]:
     if not plan.is_file():
         return {"present": False, "rows": [], "unparsed": []}
     rows: List[Dict[str, Any]] = []
+    header: Optional[List[str]] = None
     for n, line in enumerate(plan.read_text(encoding="utf-8").splitlines(), 1):
-        if not line.startswith("|") or re.match(r"^\|[\s:|-]+\|$", line):
+        if not line.startswith("|"):
+            header = None
+            continue
+        if re.match(r"^\|[\s:|-]+\|$", line):
             continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if header is None:
+            header = [c.replace("*", "").strip().lower() for c in cells]
+        # A story table without a Status column lists work still to be done.
+        queued = "story" in header and "spec" in header and "status" not in header
         ids = [i for c in cells[:3] for i in expand_ids(c)]
         if not ids:
             continue
-        status = next((c for c in cells if re.match(r"(?i)(planned|in progress|tasks complete|shipped|done|✅|queued)", c)), "")
+        status = "" if queued else next((c for c in cells if re.match(r"(?i)(planned|in progress|tasks complete|shipped|delivered|done|✅|queued)", c)), "")
         for sid in dict.fromkeys(ids):
-            rows.append({"id": sid, "line": n, "status": status if len(ids) == 1 else "", "links": LINK.findall(line),
+            rows.append({"id": sid, "line": n, "status": status if len(ids) == 1 else "", "queued": queued, "links": LINK.findall(line),
                          "tracker_only": "tracker only" in line.lower()})
     return {"present": True, "rows": rows, "unparsed": []}
 
@@ -137,7 +145,13 @@ def factor_consistency(root: Path, plan: Dict[str, Any]) -> Factor:
     specs = _specs(root)
     checked, bad = 0, []
     for r in plan["rows"]:
-        if r["id"] in specs and r["status"]:
+        if r["id"] in specs and r["queued"]:
+            checked += 1
+            spec_status = _spec_status(specs[r["id"]])
+            if spec_status.startswith(DONE_WORDS):
+                bad.append({"item": f"{r['id']}: still queued, spec says '{spec_status}'",
+                            "fix": f"release it with `agtoosa ship {r['id']} --release` or move the row out of the queue"})
+        elif r["id"] in specs and r["status"]:
             checked += 1
             spec_done = _spec_status(specs[r["id"]]).startswith(DONE_WORDS)
             plan_done = r["status"].lower().lstrip("✅ ").startswith(DONE_WORDS)
@@ -188,6 +202,8 @@ def health(root: Path) -> Dict[str, Any]:
                factor_consistency(root, plan), factor_freshness(root, plan), factor_evidence(root)]
     known = [f.value for f in factors if f.value is not None]
     score = round(100 * sum(known) / len(known)) if known else None
+    if known and min(known) < 1.0:
+        score = min(score, 99)  # rounding must not hide a failed check
     return {"score": score, "known_factors": len(known), "unknown_factors": [f.name for f in factors if f.value is None],
             "factors": [f.to_dict() for f in factors], "stories": len(plan["rows"])}
 
