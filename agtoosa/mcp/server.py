@@ -102,7 +102,8 @@ class MCPServer:
                     "type": "object",
                     "properties": {
                         "task_or_story": {"type": "string", "description": "Story ID (e.g. DEV-001) or Task ID"},
-                        "hybrid": {"type": "boolean", "description": "Enable Hybrid GraphRAG v2 with semantic vector embeddings", "default": True}
+                        "hybrid": {"type": "boolean", "description": "Enable Hybrid GraphRAG v2 with semantic vector embeddings", "default": True},
+                        "budget_tokens": {"type": "integer", "description": "Maximum tokens for the whole pack", "default": 1500}
                     },
                     "required": ["task_or_story"]
                 }
@@ -362,7 +363,7 @@ class MCPServer:
             },
             {
                 "name": "agtoosa_submodular_context",
-                "description": "Compile a provably bounded, near-optimal prompt pack using information-theoretic submodular knapsack optimization with (1 - 1/e) approximation ratio (DEV-053).",
+                "description": "Compile a prompt pack within a token budget and report a certified lower bound on how close its coverage score is to the best possible (DEV-053, DEV-286).",
                 "inputSchema": {
                     "type": "object",
                     "properties": {
@@ -480,7 +481,7 @@ class MCPServer:
         elif name == "agtoosa_get_task_context":
             target = args.get("task_or_story", "")
             hybrid = args.get("hybrid", True)
-            pack = self.compiler.compile_context(target, hybrid=hybrid)
+            pack = self.compiler.compile_context(target, hybrid=hybrid, budget_tokens=int(args.get("budget_tokens", 1500)))
             return pack or f"Target '{target}' not found in knowledge graph."
 
         elif name == "agtoosa_verify_ship":
@@ -724,25 +725,24 @@ class MCPServer:
 
         elif name == "agtoosa_submodular_context":
             from agtoosa.graph.query import resolve_node
-            from agtoosa.core.submodular import SubmodularContextOptimizer
+            from agtoosa.core.submodular import estimate_token_cost
             target = args.get("target", "")
             budget = int(args.get("budget_tokens", 2000))
             target_node = resolve_node(self.store, target)
-            if not target_node:
+            pack_md = self.compiler.compile_context(target, hybrid=True, budget_tokens=budget) if target_node else None
+            if pack_md is None:
                 return json.dumps({"error": f"Target '{target}' not found in knowledge graph"}, indent=2)
-
-            pack_md = self.compiler.compile_context(target, hybrid=True)
-
-            neighbors = self.store.get_neighbors(target_node["id"], direction="both")
-            candidates = [n for n in neighbors if n["id"] != target_node["id"]]
-            if not candidates:
-                candidates = self.store.query_fts(target_node["name"], limit=25)
-            seeds = [{"id": target_node["id"], "name": target_node["name"], "docstring": target_node.get("docstring", ""), "weight": 2.0}]
-            optimizer = SubmodularContextOptimizer(seeds, candidates)
-            opt_report = optimizer.optimize(budget_tokens=budget)
-            opt_report["target"] = target_node["id"]
-            opt_report["prompt_pack"] = pack_md
-            return json.dumps(opt_report, indent=2)
+            report = self.compiler.last_report
+            return json.dumps({
+                "target": target_node["id"],
+                "selected": [n["id"] for n in report.get("selected", [])],
+                "tokens_used": estimate_token_cost(pack_md),
+                "budget_tokens": budget,
+                "coverage_score": report.get("coverage_score", 0.0),
+                "certified_ratio": report.get("certified_ratio", 1.0),
+                "candidate_count": report.get("candidate_count", 0),
+                "prompt_pack": pack_md,
+            }, indent=2)
 
         elif name == "agtoosa_curvature_audit":
             from agtoosa.graph.curvature import CurvatureEngine

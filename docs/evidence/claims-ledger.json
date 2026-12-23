@@ -3,7 +3,7 @@
   "claims": {
     "context-token-savings-pct": {
       "metric": "token savings, graph packet vs raw reading",
-      "value": 2.7,
+      "value": 2.3,
       "command": "agtoosa benchmark context --json"
     },
     "context-tool-call-savings-pct": {
