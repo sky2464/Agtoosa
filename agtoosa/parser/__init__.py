@@ -1,6 +1,7 @@
 """Parser subsystem orchestrating AST extractors and file scanning."""
 
 import json
+import time
 from pathlib import Path
 from typing import List, Optional, Tuple
 
@@ -31,13 +32,21 @@ class ParserEngine:
 
 
     def index_workspace(self, workspace_root: Path, store: GraphStore, clean: bool = False,
-                        files: Optional[List[Path]] = None) -> GraphStats:
+                        files: Optional[List[Path]] = None,
+                        deadline: Optional[float] = None) -> GraphStats:
         """Scan workspace, extract AST nodes/edges, and persist into SQLite graph.
 
         ``files`` lets a caller that already walked the tree (the scanner, with its own limits) reuse that walk.
+        ``deadline`` is an absolute ``time.monotonic()`` limit: when it passes, staging aborts with
+        ``TimeoutError`` before publishing, leaving the previous complete snapshot untouched.
         """
         import hashlib
 
+        def _check_deadline() -> None:
+            if deadline is not None and time.monotonic() > deadline:
+                raise TimeoutError("graph refresh exceeded its time limit")
+
+        _check_deadline()
         if clean:
             store.clear()
 
@@ -55,6 +64,7 @@ class ParserEngine:
         scanned = {}
         changed = set()
         for file_path in files:
+            _check_deadline()
             rel_path = str(file_path.relative_to(workspace_root))
             current_rel_paths.add(rel_path)
 
@@ -90,6 +100,7 @@ class ParserEngine:
         failures = self._load_failures(store)
         failures -= set(deleted)
         for rel_path in sorted(to_reparse):
+            _check_deadline()
             file_path, content_hash, mtime, size = scanned[rel_path]
             failures.discard(rel_path)
             parsed = False
@@ -108,6 +119,7 @@ class ParserEngine:
                 result = ([Node(id=f"file:{rel_path}", name=file_path.name,
                                 node_type=NodeType.FILE, path=rel_path)], [])
             staged.append((rel_path, content_hash, mtime, size, result))
+            _check_deadline()
 
         all_nodes: List[Node] = []
         all_edges: List[Edge] = []
@@ -121,6 +133,7 @@ class ParserEngine:
         # cross-file resolution together (DEV-066), so readers never see a half-built graph
         # and an error leaves the previous complete snapshot untouched.
         from agtoosa.parser.resolver import SymbolResolver
+        _check_deadline()
         resolver = SymbolResolver(store, workspace_root=workspace_root)
         store.publish_index_run(
             replaced_paths=[r[0] for r in staged],

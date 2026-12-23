@@ -1,6 +1,11 @@
 """Read commands bring the graph up to date, starting with the changed-file check (DEV-287)."""
 
+import json
+import os
 from pathlib import Path
+import subprocess
+import sys
+import time
 
 import pytest
 
@@ -112,3 +117,144 @@ def test_stale_reason_uses_the_shared_check(tmp_path, changed):
     else:
         (tmp_path / "calc.py").unlink()
     assert "out of date for 1 code file" in freshness.stale_reason(store, tmp_path)
+
+
+def test_more_than_200_changed_files_answers_stale_without_refreshing(tmp_path):
+    store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
+    before = symbols(store)
+    for index in range(201):
+        (tmp_path / f"new_{index}.py").write_text(f"def f{index}():\n    return {index}\n", encoding="utf-8")
+    result = auto_refresh.refresh_graph(tmp_path, store)
+    assert result.stale and not result.refreshed
+    assert result.reason == "too_many_changes"
+    assert result.stale_count == 201
+    assert "201 stale file" in result.stale_label
+    assert symbols(store) == before
+    assert not (tmp_path / ".agtoosa" / auto_refresh.LOCK_FILENAME).exists()
+
+
+def test_200_changed_files_still_refresh(tmp_path, monkeypatch):
+    monkeypatch.setattr(auto_refresh, "TIME_LIMIT_SECONDS", 60.0)
+    store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
+    for index in range(200):
+        (tmp_path / f"new_{index}.py").write_text(f"def f{index}():\n    return {index}\n", encoding="utf-8")
+    result = auto_refresh.refresh_graph(tmp_path, store)
+    assert result.refreshed and not result.stale
+    assert result.stale_count == 0 and result.stale_label is None
+    assert auto_refresh.changed_files(tmp_path, store) == []
+
+
+def test_slow_refresh_times_out_and_keeps_the_previous_snapshot(tmp_path, monkeypatch):
+    from agtoosa.parser.python_parser import PythonASTParser
+
+    store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
+    before = symbols(store)
+    (tmp_path / "calc.py").write_text("def total():\n    return 1\n\ndef added():\n    return 2\n", encoding="utf-8")
+    monkeypatch.setattr(auto_refresh, "TIME_LIMIT_SECONDS", 0.15)
+    original_parse = PythonASTParser.parse
+
+    def slow_parse(self, *args, **kwargs):
+        time.sleep(0.25)
+        return original_parse(self, *args, **kwargs)
+
+    monkeypatch.setattr(PythonASTParser, "parse", slow_parse)
+    result = auto_refresh.refresh_graph(tmp_path, store)
+    assert result.stale and not result.refreshed
+    assert result.reason == "timeout" and result.stale_count == 1
+    assert symbols(store) == before
+    assert not (tmp_path / ".agtoosa" / auto_refresh.LOCK_FILENAME).exists()
+
+
+def test_live_lock_answers_stale_without_waiting_past_the_limit(tmp_path, monkeypatch):
+    store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
+    (tmp_path / "calc.py").write_text("def total():\n    return 2\n", encoding="utf-8")
+    lock_path = tmp_path / ".agtoosa" / auto_refresh.LOCK_FILENAME
+    lock_path.write_text(json.dumps({
+        "pid": os.getpid(),
+        "start_time": auto_refresh._process_start_time(os.getpid()),
+        "token": "someone-else",
+    }), encoding="utf-8")
+    monkeypatch.setattr(auto_refresh, "TIME_LIMIT_SECONDS", 0.12)
+    result = auto_refresh.refresh_graph(tmp_path, store)
+    assert result.stale and not result.refreshed
+    assert result.reason == "locked" and result.stale_count == 1
+    assert "1 stale file" in result.stale_label
+    assert lock_path.exists()
+
+
+def test_lock_left_by_dead_process_is_reclaimed(tmp_path):
+    store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
+    (tmp_path / "extra.py").write_text("def added():\n    return 2\n", encoding="utf-8")
+    dead = subprocess.Popen([sys.executable, "-c", "pass"])
+    dead.wait()
+    lock_path = tmp_path / ".agtoosa" / auto_refresh.LOCK_FILENAME
+    lock_path.write_text(json.dumps({"pid": dead.pid, "start_time": "dead-process", "token": "old"}),
+                         encoding="utf-8")
+    result = auto_refresh.refresh_graph(tmp_path, store)
+    assert result.refreshed and result.lock_reclaimed
+    assert ("added", "extra.py") in symbols(store)
+    assert not lock_path.exists()
+
+
+def test_lock_with_reused_pid_is_reclaimed(tmp_path):
+    store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
+    (tmp_path / "extra.py").write_text("def added():\n    return 2\n", encoding="utf-8")
+    lock_path = tmp_path / ".agtoosa" / auto_refresh.LOCK_FILENAME
+    lock_path.write_text(json.dumps({
+        "pid": os.getpid(),
+        "start_time": "a-process-from-before",
+        "token": "old",
+    }), encoding="utf-8")
+    result = auto_refresh.refresh_graph(tmp_path, store)
+    assert result.refreshed and result.lock_reclaimed
+    assert ("added", "extra.py") in symbols(store)
+
+
+def test_two_processes_read_at_once_only_one_refreshes(tmp_path):
+    store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
+    (tmp_path / "extra.py").write_text("def added():\n    return 2\n", encoding="utf-8")
+    script = """
+import json, sys, time
+from pathlib import Path
+from agtoosa.graph.store import GraphStore
+from agtoosa.parser import ParserEngine
+from agtoosa.workflow import auto_refresh
+
+root = Path(sys.argv[1])
+original = ParserEngine.index_workspace
+
+def slow(self, *args, **kwargs):
+    time.sleep(0.35)
+    return original(self, *args, **kwargs)
+
+ParserEngine.index_workspace = slow
+store = GraphStore(root / ".agtoosa" / "graph.db")
+result = auto_refresh.refresh_graph(root, store)
+print(json.dumps({"refreshed": result.refreshed, "stale": result.stale, "reason": result.reason}))
+"""
+    env = {**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1])}
+    processes = [subprocess.Popen([sys.executable, "-c", script, str(tmp_path)], stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE, text=True, env=env) for _ in range(2)]
+    outputs = []
+    for proc in processes:
+        stdout, stderr = proc.communicate(timeout=30)
+        assert proc.returncode == 0, stderr
+        outputs.append(json.loads(stdout.strip().splitlines()[-1]))
+    assert sum(1 for out in outputs if out["refreshed"]) == 1
+    assert not any(out["stale"] for out in outputs)
+    assert ("added", "extra.py") in symbols(store)
+    assert auto_refresh.changed_files(tmp_path, store) == []
+    assert not (tmp_path / ".agtoosa" / auto_refresh.LOCK_FILENAME).exists()
+
+
+def test_refresh_logs_counts_without_source_text(tmp_path):
+    store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
+    (tmp_path / "calc.py").write_text("def total():\n    return 1\n\ndef private_name():\n    return 2\n",
+                                      encoding="utf-8")
+    result = auto_refresh.refresh_graph(tmp_path, store)
+    assert result.refreshed
+    log_text = (tmp_path / ".agtoosa" / auto_refresh.LOG_FILENAME).read_text(encoding="utf-8")
+    entry = json.loads(log_text.strip().splitlines()[-1])
+    assert entry["outcome"] == "refreshed"
+    assert entry["changed_file_count"] == 1 and entry["failed_file_count"] == 0
+    assert "calc.py" not in log_text and "private_name" not in log_text

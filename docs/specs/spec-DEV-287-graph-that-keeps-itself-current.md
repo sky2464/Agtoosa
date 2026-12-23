@@ -30,7 +30,7 @@ Indexing is incremental, but it runs only through `graph build`, git hooks or a 
 ## 3. Tasks
 
 - [x] **Task 1.1**: Add the changed-file check with tests for add, edit, rename and delete (AC-1).
-- [ ] **Task 1.2**: Add the time-limited refresh with a single-writer lock and the stale label (AC-2, AC-5).
+- [x] **Task 1.2**: Add the time-limited refresh with a single-writer lock and the stale label (AC-2, AC-5).
 - [ ] **Task 1.3**: Keep and report previous data for files that fail to parse (AC-3).
 - [ ] **Task 1.4**: Call the refresh from the CLI read commands and add `--no-refresh` (AC-1, AC-6).
 - [ ] **Task 1.5**: Call the refresh from the MCP read tools and exclude scan graphs (AC-1, AC-6).
@@ -71,3 +71,4 @@ Indexing is incremental, but it runs only through `graph build`, git hooks or a 
 ## Evidence
 
 - 2026-12-23 Task 1.1: `.venv/bin/python -m pytest -q tests/test_auto_refresh.py` passed (exit 0)
+- 2026-12-23 Task 1.2: `.venv/bin/python -m pytest -q tests/test_auto_refresh.py` passed (exit 0)
