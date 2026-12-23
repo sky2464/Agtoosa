@@ -2,6 +2,8 @@
 
 import io
 import json
+import os
+import re
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -64,6 +66,110 @@ class TestEvaluate(unittest.TestCase):
         self.assertTrue(hook_guard.evaluate({"tool_name": "Read", "tool_input": {"file_path": "/etc/hosts"}}, self.root).allow)
         self.assertTrue(hook_guard.evaluate({"tool_name": "Bash", "tool_input": "oops"}, self.root).allow)
         self.assertTrue(hook_guard.evaluate({}, self.root).allow)
+
+
+def slug(path):
+    return re.sub(r"[^A-Za-z0-9]", "-", str(path))
+
+
+class TestClaudeFolders(unittest.TestCase):
+    """DEV-298: memory notes and session scratch files live outside the repository."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        base = Path(tmp.name).resolve()
+        self.root = base / "work" / "repo"
+        (self.root / ".git").mkdir(parents=True)
+        self.config = base / "home" / ".claude"
+        self.memory = self.config / "projects" / slug(self.root) / "memory"
+        self.memory.mkdir(parents=True)
+        self.temp = base / "tmp"
+        self.scratch = self.temp / "claude-501" / slug(self.root) / "abc-123" / "scratchpad"
+        self.scratch.mkdir(parents=True)
+        env = mock.patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": str(self.config)})
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop("CLAUDE_PROJECT_DIR", None)
+
+    def decide(self, path, content="x", tool="Write", root=None, **extra):
+        event = {"tool_name": tool, "tool_input": {"file_path": str(path), "content": content},
+                 "session_id": "abc-123", "scratchpad_dir": str(self.scratch), **extra}
+        return hook_guard.evaluate(event, root or self.root)
+
+    def assert_denied(self, path, reason="path_outside_workspace", **kwargs):
+        decision = self.decide(path, **kwargs)
+        self.assertEqual((decision.allow, decision.reason), (False, reason), str(path))
+
+    def test_memory_and_scratch_writes_are_allowed(self):
+        for path in (self.memory / "MEMORY.md", self.memory / "topics" / "a.md", self.scratch / "run.py"):
+            self.assertTrue(self.decide(path).allow, path)
+            self.assertTrue(self.decide(path, tool="Edit").allow, path)
+
+    def test_default_policy_file_does_not_close_the_folders(self):
+        from agtoosa.security import policy
+        (self.root / ".agtoosa").mkdir()
+        (self.root / ".agtoosa" / "policy.yml").write_text(policy.default_text())
+        self.assertTrue(self.decide(self.memory / "a.md").allow)
+        self.assertTrue(self.decide(self.scratch / "a.txt").allow)
+        self.assert_denied(self.memory / "secrets" / "a.md", "policy_path_denied[paths.deny:secrets/**]")
+        (self.root / ".agtoosa" / "policy.yml").write_text("version: 1\npaths:\n  allow: [src/**]\n")
+        self.assertTrue(self.decide(self.memory / "a.md").allow)
+        self.assertFalse(self.decide(self.root / "other.py").allow)
+
+    def test_other_outside_paths_stay_denied(self):
+        other = self.config / "projects" / slug(self.root.parent / "other")
+        for path in (
+            other / "memory" / "a.md", self.config / "settings.json", self.config / "CLAUDE.md",
+            self.config / "projects" / slug(self.root) / "session.jsonl", self.memory,
+            self.memory / ".." / ".." / ".." / "settings.json", self.scratch / ".." / "other.txt",
+            self.scratch.parent.parent / "other-session.txt",
+            self.temp / "claude-501" / slug(self.root.parent) / "abc-123" / "scratchpad" / "a",
+        ):
+            self.assert_denied(path)
+
+    def test_reported_scratch_folder_must_look_like_this_projects(self):
+        for reported in (self.config, self.temp / "claude-501" / "-elsewhere" / "s" / "scratchpad"):
+            self.assert_denied(reported / "a.txt", scratchpad_dir=str(reported))
+
+    def test_symlinks_cannot_escape(self):
+        (self.memory / "out").symlink_to(self.config)
+        (self.scratch / "out").symlink_to(self.config)
+        (self.root / "into").symlink_to(self.memory)
+        self.assert_denied(self.memory / "out" / "settings.json")
+        self.assert_denied(self.scratch / "out" / "settings.json")
+        # Lexically this is <repo>/x; on disk it is beside the memory folder.
+        self.assert_denied(self.root / "into" / ".." / "x")
+
+    def test_a_memory_folder_that_is_itself_a_link_is_denied(self):
+        self.memory.rmdir()
+        self.memory.symlink_to(self.config)
+        self.assert_denied(self.memory / "settings.json")
+
+    def test_sensitive_names_and_secrets_stay_blocked(self):
+        secret = "AKIA" + "ABCDEFGHIJKLMNOP"
+        for folder in (self.memory, self.scratch):
+            self.assert_denied(folder / ".env", "sensitive_file")
+            self.assert_denied(folder / "id.pem", "sensitive_file")
+            self.assert_denied(folder / "a.md", "secret_in_content", content=secret)
+
+    def test_worktree_uses_the_main_checkout_memory_only_when_linked_back(self):
+        tree = self.root.parent / "tree"
+        tree.mkdir()
+        gitdir = self.root / ".git" / "worktrees" / "tree"
+        gitdir.mkdir(parents=True)
+        (tree / ".git").write_text(f"gitdir: {gitdir}\n")
+        self.assert_denied(self.memory / "a.md", root=tree)
+        (gitdir / "gitdir").write_text(f"{tree / '.git'}\n")
+        self.assertTrue(self.decide(self.memory / "a.md", root=tree).allow)
+        self.assertTrue(self.decide(self.memory / "a.md", root=self.root / "work").allow)
+
+    @unittest.skipUnless(hasattr(os, "getuid"), "POSIX layout")
+    def test_scratch_folder_is_derived_when_not_reported(self):
+        with mock.patch.dict(os.environ, {"CLAUDE_CODE_TMPDIR": str(self.temp)}):
+            mine = self.temp / f"claude-{os.getuid()}" / slug(self.root) / "abc-123" / "scratchpad"
+            self.assertTrue(self.decide(mine / "a.txt", scratchpad_dir=None).allow)
+            self.assert_denied(mine / "a.txt", scratchpad_dir=None, session_id="other")
 
 
 class TestEntrypoint(unittest.TestCase):
