@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from agtoosa.watcher.hooks import BLOCKING_HOOKS
 from agtoosa.workflow import onboard as ob
 
 
@@ -60,6 +61,10 @@ def cmd_onboard(args: Any, workspace_root: Path) -> int:
     if agents["git_hooks"]:
         ok = [h for h, installed in agents["git_hooks"].items() if installed]
         print("   Git hooks:               " + (", ".join(ok) if ok else "none installed"))
+        blocking = [f"{h} can block a {BLOCKING_HOOKS[h]}" for h in ok if h in BLOCKING_HOOKS]
+        if blocking:
+            print(f"   ⚠️  {' and '.join(blocking)}, in every worktree of this repository.")
+            print("      To skip installing git hooks: agtoosa onboard --no-git-hooks")
     if report["mcp"]["status"] != "skipped" or getattr(args, "no_mcp", False) is False:
         print(f"   MCP config:              {report['mcp']['file']} ({report['mcp']['status']})")
     else:
@@ -74,8 +79,15 @@ def cmd_onboard(args: Any, workspace_root: Path) -> int:
     else:
         print("   Knowledge graph:         skipped (--no-graph)")
 
+    if report["placeholders"]:
+        print("   Still to fill in (replace the [TODO] placeholders):")
+        for item in report["placeholders"]:
+            print(f"     - {item['file']} ({item['count']})")
+
     print("─" * 70)
     print("   Next steps:")
+    if report["placeholders"]:
+        print("   • Fill in the files listed above")
     if graph.get("built"):
         print("   • Open Studio:      agtoosa graph view --serve --open")
     else:

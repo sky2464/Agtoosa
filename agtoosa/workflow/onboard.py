@@ -108,6 +108,7 @@ def onboard(
         "workspace": str(root),
         "mode": init_result["mode"],
         "init": init_result,
+        "placeholders": intake.unfilled_context(root),
         "agents": {
             "installed_files": agents["installed_files"],
             "workflow_files": workflows["installed_files"],
