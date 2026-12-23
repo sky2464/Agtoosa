@@ -2850,20 +2850,23 @@
       "title": "Graph that keeps itself current"
     },
     "DEV-288": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-280"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-280"
         ],
-        "status": "ready",
+        "status": "done",
         "title": "Plan that maintains itself, with a forecast"
       },
       "title": "Plan that maintains itself, with a forecast"
