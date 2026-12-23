@@ -12,24 +12,24 @@
 | Repository | `https://github.com/sky2464/Agtoosa` |
 | Version | `1.0.0` (Active Frontier) |
 | Core Engine | Python 3.11+ (SQLite FTS5, Zero-Dependency Standard Library) |
-| Active Milestone | `v1.0.0` — **GA delivered; active work is Milestone 21 (EPIC-002) acceptance and the Wave 5 legacy workflow migration (DEV-262–DEV-268)** |
+| Active Milestone | `v1.0.0` — **GA delivered; active work is Milestone 21 (EPIC-002/EPIC-003) acceptance and legacy workflow migration (Waves 5–6, DEV-262–DEV-275)** |
 | Foundation Gate | [**EPIC-001 — Trusted Knowledge Intelligence**](specs/epic-001-trusted-knowledge-intelligence.md) (DEV-040–049) — implementation recorded; all-language acceptance gaps reopened by the [2026-09-30 review](research/2026-09-30-parity-revalidation.md) |
 | Delivered Milestones | Milestone 1–12, 14, 15, 17, 18 & EPIC-001 (All 55 Stages Delivered & Verified) |
 
 ## Next Development Epic: Milestone 21 — Measured Parity and Complete Knowledge Coverage
 
-**Future specification:** [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md). **Research:** [2026-09-30 parity revalidation](research/2026-09-30-parity-revalidation.md). **Status:** Planned; acceptance evidence pending. Existing release/stage labels above are historical development records, not evidence of all-language the reference tool parity.
+**Future specification:** [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md). **Research:** [2026-09-30 parity revalidation](research/2026-09-30-parity-revalidation.md). **Status:** Planned; acceptance evidence pending. Existing release/stage labels above are historical development records, not evidence of all-language ag-graph parity.
 
 The latest source review and temporary probes show that the current evaluator assigns a precision constant over three fixture families, most non-Python parsers remain limited regex implementations, failed extraction can replace valid indexed symbols, and multimodal ingestion does not yet provide all advertised content formats. Preserve DEV-033–063 and the ongoing Studio work; close these acceptance gaps before broader intelligence claims.
 
-| Order | Story | Future development | Acceptance dependency |
-|---|---|---|---|
-| 1 | **DEV-064** | Real node/typed-edge precision and recall, all-current-language gold corpus, honest gate accounting | First; replaces full-scope claims based on the smoke evaluator |
-| 2 | **DEV-065** | Optional grammar-backed adapters, scoped resolution and actual capability reporting | DEV-064 evaluation contract |
-| 2 | **DEV-066** | Atomic index-run publication, invalidation, incremental equivalence and manual-record preservation | DEV-064; DEV-065 parser envelopes |
-| 3 | **DEV-067** | General document content, then optional PDF/Office/image/audio/video adapters with citations | DEV-064–066 acceptance |
-| 4 | **DEV-068** | Cited investigation, contradictions, current wiki/context and shared interface semantics | DEV-067 |
-| 5 | **DEV-069** | Pinned paired reference tool evaluation, verified-action regression checks and release evidence ledger | DEV-064–068 |
+| Order | Story | Future development | Acceptance dependency | Spec |
+|---|---|---|---|---|
+| 1 | **DEV-064** | Real node/typed-edge precision and recall, all-current-language gold corpus, honest gate accounting | First; replaces full-scope claims based on the smoke evaluator [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
+| 2 | **DEV-065** | Optional grammar-backed adapters, scoped resolution and actual capability reporting | DEV-064 evaluation contract [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
+| 2 | **DEV-066** | Atomic index-run publication, invalidation, incremental equivalence and manual-record preservation | DEV-064; DEV-065 parser envelopes [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
+| 3 | **DEV-067** | General document content, then optional PDF/Office/image/audio/video adapters with citations | DEV-064–066 acceptance [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
+| 4 | **DEV-068** | Cited investigation, contradictions, current wiki/context and shared interface semantics | DEV-067 [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
+| 5 | **DEV-069** | Pinned paired ag-graph evaluation, verified-action regression checks and release evidence ledger | DEV-064–068 [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
 
 Release numbering follows acceptance. Accuracy before breadth, all current languages, offline code indexing, optional configured cloud enrichment and first-party ownership remain the governing decisions.
 
@@ -41,7 +41,7 @@ Source of truth for **what to build next**. `agtoosa next` (DEV-225) reads this 
 
 **Track B (parallel, engine accuracy):** DEV-064 to DEV-069 from [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md), tracker [#87](https://github.com/sky2464/Agtoosa/issues/87). Umbrellas [#20](https://github.com/sky2464/Agtoosa/issues/20), [#23](https://github.com/sky2464/Agtoosa/issues/23), [#32](https://github.com/sky2464/Agtoosa/issues/32).
 
-**Status (2026-12-18):** Waves 1 and 2 are delivered and their issues closed (PRs #121 to #159). **Open:** Wave 3 `DEV-170` (publishing preparation; issue [#27](https://github.com/sky2464/Agtoosa/issues/27) is owner-gated), EPIC-002 remaining acceptance (grammar-backed adapters, PDF/image/audio adapters, gold corpora for other families, paired comparison runs; see [knowledge-coverage](knowledge-coverage.md)), and owner-gated archiving of the source AFC repository (#54).
+**Status (2026-12-20):** Waves 1 and 2 are delivered and their issues closed (PRs #121 to #159). **Open:** Wave 3 `DEV-170` (publishing preparation; issue [#27](https://github.com/sky2464/Agtoosa/issues/27) is owner-gated and parked in the backlog, so `agtoosa next` skips it), EPIC-002 remaining acceptance (grammar-backed adapters, PDF/image/audio adapters, gold corpora for other families, paired comparison runs; see [knowledge-coverage](knowledge-coverage.md)), Wave 7 EPIC-004 stories `DEV-278`–`DEV-285` (planned; see Wave 7), and owner-gated archiving of the source AFC repository (#54).
 
 ### Wave 1 — make AgToosa a complete workflow tool
 
@@ -69,7 +69,6 @@ Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DE
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
-| 25 | DEV-271 | Add acceptance criteria to EPIC-002 so traceability reports full proof | — | [spec](specs/spec-DEV-271-add-acceptance-criteria-to-epic-002-so-traceability-reports-.md) |
 | 26 | DEV-272 | Raise verified code-unit ratio to the 80 percent target with direct test proof | — | [spec](specs/spec-DEV-272-raise-verified-code-unit-ratio-to-the-80-percent-target-with.md) |
 
 ### Wave 6 — EPIC-003 trusted, current answers and complete content coverage (planned 2026-12-19)
@@ -78,9 +77,24 @@ Order: Wave 5 first, then DEV-273, DEV-274, and DEV-275 last (needs frozen corpo
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
-| 27 | DEV-273 | Trusted, current answers | — | [spec](specs/spec-DEV-273-trusted-current-answers.md) |
-| 28 | DEV-274 | Complete content coverage: PDF, image, audio and manual-record preservation | — | [spec](specs/spec-DEV-274-complete-content-coverage.md) |
 | 29 | DEV-275 | Pinned paired evaluation and release evidence ledger | — | [spec](specs/spec-DEV-275-paired-evaluation-evidence-ledger.md) |
+| 30 | DEV-276 | Gold corpora with development and held-out partitions | — | [spec](specs/spec-DEV-276-gold-corpora-dev-held-out-partitions.md) |
+
+### Wave 7 — EPIC-004 end-state knowledge OS (planned 2026-12-21)
+
+[EPIC-004](specs/epic-004-end-state-knowledge-os.md): one graph for the project, spec-driven enforcement, agentic project management, a measured coding optimizer, and a scanner that builds graphs for other projects. Order: DEV-278 and DEV-284 first, then DEV-279, DEV-282, DEV-283, then DEV-280, then DEV-281 and DEV-285.
+
+| # | Story | Title | Issue | Spec |
+|---|---|---|---|---|
+| 31 | DEV-278 | Unified project knowledge graph | — | [spec](specs/spec-DEV-278-unified-project-knowledge-graph.md) |
+| 32 | DEV-284 | Safe scanning of untrusted repositories | — | [spec](specs/spec-DEV-284-untrusted-repository-safety.md) |
+| 33 | DEV-279 | Spec-driven enforcement: spec-to-code drift gate | — | [spec](specs/spec-DEV-279-spec-code-drift-gate.md) |
+| 34 | DEV-282 | Measured agentic coding optimizer | — | [spec](specs/spec-DEV-282-measured-context-optimizer.md) |
+| 35 | DEV-283 | Scan any repository into a graph | — | [spec](specs/spec-DEV-283-scan-any-repository.md) |
+| 36 | DEV-280 | Agentic project manager | — | [spec](specs/spec-DEV-280-agentic-project-manager.md) |
+| 37 | DEV-281 | Agent run orchestration from specs | — | [spec](specs/spec-DEV-281-agent-run-orchestration.md) |
+| 38 | DEV-285 | Scan fleet, baselines and continuous rescan | — | [spec](specs/spec-DEV-285-scan-fleet-and-continuous-rescan.md) |
+| 39 | DEV-286 | One bounded context optimizer with a certificate per pack | — | [spec](specs/spec-DEV-286-one-bounded-context-optimizer-with-a-certificate-per-pack.md) |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
@@ -98,13 +112,13 @@ The legacy workflow pack is pinned to `sky2464/AgToosa-legacy` release `v0.3.64`
 | `AgToosa_Spec.md`, `SPEC-FORMAT.md` | `agtoosa spec new`, `amend`, `approve`, `verify`, `docs/specs/spec-DEV-*.md`, DEV-227 / DEV-267 |
 | `AgToosa_Build.md` | `agtoosa build --done --test`, `agtoosa task`, DEV-228 |
 | `AgToosa_Ship.md`, `AgToosa_Retro.md`, `AgToosa_Readiness.md` | `agtoosa ship` with `--readiness`, `--release`, `retro`, DEV-230 |
-| `AgToosa_Status.md`, `AgToosa_Dashboard.md`, `AgToosa_StatusGuide.md` | `agtoosa status plan`, `readiness`, `git` and `agtoosa plan`, DEV-241 |
+| `AgToosa_Status.md`, `AgToosa_Dashboard.md`, `AgToosa_StatusGuide.md` | `/ag-status` (read-only Master-Plan review), `agtoosa status plan`, `readiness`, `git` and `agtoosa plan`, DEV-241 |
 | legacy registry and adapter docs | `agtoosa registry`, `agtoosa catalog`, the adapter matrix, DEV-233 / DEV-234 |
 | legacy migrate, update, lock and transaction libraries | `agtoosa migrate legacy`, DEV-242 / DEV-266 |
 
 ### Command rename map
 
-Legacy `/agtoosa-*` slash commands are renamed to `/ag-*` product skills and `/agi-*` engine-track skills. For example: `/agtoosa-next` → `/ag` and `/agi`; `/agtoosa-spec` → `/ag-plan` and `/agi-plan`; `/agtoosa-build` → `/ag-build` and `/agi-build`; `/agtoosa-ship` → `/ag-ship` and `/agi-ship`; `/agtoosa-handoff` → `/ag-handoff`. New docs use only `/ag-*` and `/agi-*` names; legacy names appear only in historical mapping notes like this one.
+Legacy `/agtoosa-*` slash commands are renamed to `/ag-*` product skills and `/agi-*` engine-track skills. For example: `/agtoosa-next` → `/ag` and `/agi`; `/agtoosa-spec` → `/ag-plan` and `/agi-plan`; `/agtoosa-build` → `/ag-build` and `/agi-build`; `/agtoosa-ship` → `/ag-ship` and `/agi-ship`; `/agtoosa-handoff` → `/ag-handoff`; `/agtoosa-status` → `/ag-status` and `/agi-status`. New docs use only `/ag-*` and `/agi-*` names; legacy names appear only in historical mapping notes like this one.
 
 ### Approval and project-management deltas
 
@@ -117,7 +131,7 @@ The [legacy migration ledger](legacy-migration-ledger.md) maps every legacy id f
 
 - Epics carried by their story ranges: `DEV-157`, `DEV-158`, `DEV-197`, `DEV-198`.
 - Delivered through the Agtoosa2 source stories: `DEV-159`, `DEV-160`, `DEV-161`, `DEV-162`, `DEV-163`, `DEV-164`, `DEV-165`, `DEV-166`, `DEV-167`, `DEV-168`, `DEV-169`, `DEV-171`, `DEV-172`, `DEV-173`, `DEV-174`, `DEV-175`, `DEV-176`, `DEV-177`, `DEV-178`, `DEV-179`.
-- Ported and open: `DEV-170` (issue #27).
+- Ported and open (backlog, owner-gated): `DEV-170` (issue #27).
 - Ported and Done: `DEV-180`, `DEV-181`, `DEV-182`, `DEV-183`, `DEV-184`, `DEV-185`, `DEV-186`, `DEV-187`, `DEV-188`, `DEV-189`, `DEV-190`, `DEV-191`, `DEV-192`, `DEV-193`, `DEV-194`, `DEV-195`, `DEV-196`, `DEV-202`, `DEV-203`, `DEV-204`, `DEV-205`, `DEV-206`, `DEV-207`, `DEV-208`, `DEV-209`, `DEV-210`, `DEV-211`, `DEV-212`, `DEV-213`, `DEV-214`, `DEV-215`, `DEV-216`, `DEV-217`, `DEV-218`, `DEV-219`, `DEV-221`, `DEV-222`, `DEV-223`, `DEV-224`.
 - Superseded by the AgToosa v1.0.0 Python core: `DEV-199`.
 - Delivered with spec records: `DEV-200` ([spec](specs/spec-DEV-200-hook-guard-layer.md)), `DEV-201` ([spec](specs/spec-DEV-201-workflows-as-on-demand-skills.md)), `DEV-220` ([spec](specs/spec-DEV-220-ag2sa-defect-fixes.md)).
@@ -177,13 +191,13 @@ All previous milestones and foundation gates have been delivered, verified, and 
 |---|---|---|---|:---:|
 | **Milestone 1 (v0.2.0-alpha)** | DEV-001, DEV-002 | AST Knowledge Graph Core, SQLite FTS5, Incremental Sync, Path & Impact Queries | `test_parser.py`, `test_store.py`, `test_query.py` | [View Archive](archive/Master-Plan-Archive.md#milestone-1-knowledge-engine-core-v020-alpha) |
 | **Milestone 2 (v0.2.0-beta)** | DEV-003, DEV-004 | Lifecycle Integration, Context Compilation (RAG), Native MCP Server | `test_lifecycle.py`, `test_mcp.py` | [View Archive](archive/Master-Plan-Archive.md#milestone-2-lifecycle-integration--agent-context-v020-beta) |
-| **Milestone 3 (v0.2.0-rc.2)** | DEV-005–DEV-008 | C4 Visualizer, Polyglot Parsers, Zero-Trust Security Sandbox, Streaming Scale | `test_visualizer.py`, `test_polyglot.py`, `test_security.py` | [View Archive](archive/Master-Plan-Archive.md#milestone-3-production-hardening-scale--breadth-v020-rc2) |
-| **Milestone 4 (v0.2.0-GA)** | DEV-009, DEV-010 | Continuous Watcher, Git Hooks, Review Intelligence, Architectural Memory Bank | `test_watcher.py`, `test_intelligence.py` | [View Archive](archive/Master-Plan-Archive.md#milestone-4-operational-intelligence--automation-v020-ga) |
-| **Milestone 5 (v0.2.x)** | DEV-011–DEV-014 | CI/CD PR Gate, Standalone Packaging, IDE Extension, Hybrid GraphRAG v2 | `test_ci_gate.py`, `test_extension.py`, `test_hybrid_rag.py` | [View Archive](archive/Master-Plan-Archive.md#milestone-5-ecosystem-packaging--cicd-intelligence-v02x) |
-| **Milestone 6 (v0.3.0)** | DEV-015, DEV-016 | Cross-Repo Federation, Contract Bindings, Monorepo Package Boundaries | `test_federation.py`, `test_monorepo.py` | [View Archive](archive/Master-Plan-Archive.md#milestone-6-enterprise-federation--microservices-v030) |
-| **Milestone 7 (v0.3.5)** | DEV-017, DEV-018 | OpenTelemetry Heatmap Overlay, Production Blast Radius | `test_telemetry.py`, `test_production_impact.py` | [View Archive](archive/Master-Plan-Archive.md#milestone-7-runtime-observability--dynamic-heatmaps-v035) |
-| **Milestone 8 (v0.4.0)** | DEV-019, DEV-020 | Autonomous Cycle Decoupling, Dead Code & Zombie Symbol Pruning | `test_decoupler.py`, `test_dead_code.py` | [View Archive](archive/Master-Plan-Archive.md#milestone-8-autonomous-architecture-refactoring-engine-v040) |
-| **Milestone 9 (v0.4.1)** | DEV-021–DEV-024 | Modular Studio Web, AST Patch Engine, Two-Way Studio Actions, Pre-Push Daemon | `test_studio_server.py`, `test_refactor_engine.py`, `test_guard.py` | [View Archive](archive/Master-Plan-Archive.md#milestone-9-autonomous-code-actions--2-way-studio-sync-v041) |
+| **Milestone 3 (v0.2.0-rc.2)** | DEV-005–DEV-008 | C4 Visualizer, Polyglot Parsers, Zero-Trust Security Sandbox, Streaming Scale | `test_visualizer.py`, `test_polyglot.py`, `test_security.py` | [View Archive](archive/Master-Plan-Archive.md#milestone-3-production-hardening-scale--breadth-v020-rc2) (tracker only) |
+| **Milestone 4 (v0.2.0-GA)** | DEV-009, DEV-010 | Continuous Watcher, Git Hooks, Review Intelligence, Architectural Memory Bank | `test_watcher.py`, `test_intelligence.py` | [View Archive](archive/Master-Plan-Archive.md#milestone-4-operational-intelligence--automation-v020-ga) (tracker only) |
+| **Milestone 5 (v0.2.x)** | DEV-011–DEV-014 | CI/CD PR Gate, Standalone Packaging, IDE Extension, Hybrid GraphRAG v2 | `test_ci_gate.py`, `test_extension.py`, `test_hybrid_rag.py` | [View Archive](archive/Master-Plan-Archive.md#milestone-5-ecosystem-packaging--cicd-intelligence-v02x) (tracker only) |
+| **Milestone 6 (v0.3.0)** | DEV-015, DEV-016 | Cross-Repo Federation, Contract Bindings, Monorepo Package Boundaries | `test_federation.py`, `test_monorepo.py` | [View Archive](archive/Master-Plan-Archive.md#milestone-6-enterprise-federation--microservices-v030) (tracker only) |
+| **Milestone 7 (v0.3.5)** | DEV-017, DEV-018 | OpenTelemetry Heatmap Overlay, Production Blast Radius | `test_telemetry.py`, `test_production_impact.py` | [View Archive](archive/Master-Plan-Archive.md#milestone-7-runtime-observability--dynamic-heatmaps-v035) (tracker only) |
+| **Milestone 8 (v0.4.0)** | DEV-019, DEV-020 | Autonomous Cycle Decoupling, Dead Code & Zombie Symbol Pruning | `test_decoupler.py`, `test_dead_code.py` | [View Archive](archive/Master-Plan-Archive.md#milestone-8-autonomous-architecture-refactoring-engine-v040) (tracker only) |
+| **Milestone 9 (v0.4.1)** | DEV-021–DEV-024 | Modular Studio Web, AST Patch Engine, Two-Way Studio Actions, Pre-Push Daemon | `test_studio_server.py`, `test_refactor_engine.py`, `test_guard.py` | [View Archive](archive/Master-Plan-Archive.md#milestone-9-autonomous-code-actions--2-way-studio-sync-v041) (tracker only) |
 | **Milestone 10 (v0.4.2)** | DEV-025, DEV-026 | Framework DI & Dynamic Routes, Async Message Queue & Event Bus Lineage | `test_framework_semantics.py`, `test_event_lineage.py` | [View Archive](archive/Master-Plan-Archive.md#milestone-10-deep-polyglot-framework-semantics--distributed-event-lineage-v042) |
 | **Milestone 11 (v0.5.0)** | DEV-027 | VS Code / Cursor In-Editor Gutter CodeLens & Marketplace Packaging | `test_extension.py` | [View Archive](archive/Master-Plan-Archive.md#milestone-11-real-time-developer-surface--in-editor-codelens-v050) |
 | **Milestone 12 (v0.6.0)** | DEV-028–DEV-032 | C4 Architecture-as-Code, PR Review Bot, Distributed Tracing, PR Repair, Benchmarking CI | `test_c4.py`, `test_pr_bot.py`, `test_distributed_traces.py`, `test_pr_repair.py`, `test_benchmark.py` | [View Archive](archive/Master-Plan-Archive.md#milestone-12-cicd-pull-request-governance--deep-lineage-v060) |
@@ -213,7 +227,7 @@ All previous milestones and foundation gates have been delivered, verified, and 
 | Rank | Cycle ID | Title | Rating | Milestone | Status | Strategic Value & Mathematical Foundation |
 |:---:|---|---|:---:|---|:---:|---|
 | 🥇 | **DEV-052** | Algebraic & Spectral Graph Theory Core | **95 / 100** | Milestone 18 (v0.9.5) | ✅ Done | **Spectral Invariants**: Graph Laplacian $\mathcal{L}$, Fiedler algebraic connectivity $\lambda_2$, Cheeger cut bounds, spectral radius $\lambda_1$, continuous resolvent shockwave blast radius, and Minimum Feedback Arc Set. |
-| 🥈 | **DEV-053** | Submodular Context Optimization | **92 / 100** | Milestone 18 (v0.9.5) | ✅ Done | **Information Theory**: Budgeted maximum coverage knapsack solver guaranteeing a $(1 - 1/e) \approx 63.2\%$ approximation bound to optimal prompt compilation for LLM agents. |
+| 🥈 | **DEV-053** | Submodular Context Optimization | **92 / 100** | Milestone 18 (v0.9.5) | ✅ Done | **Information Theory**: Budgeted maximum coverage knapsack solver for prompt compilation. The fixed approximation bound first stated here was withdrawn by DEV-286, which certifies each pack instead. |
 | 🥉 | **DEV-054** | Discrete Differential Geometry & Curvature | **90 / 100** | Milestone 18 (v0.9.5) | ✅ Done | **Discrete Riemannian Geometry**: Forman-Ricci curvature $\mathbf{Ric}_F(e)$ detecting fragile hyperbolic choke points versus robust clusters; Gromov $\delta$-hyperbolicity. |
 | 🎖️ | **DEV-055** | Causal Architecture Inference & Pearl's Do-Calculus | **88 / 100** | Milestone 18 (v0.9.5) | ✅ Done | **Causal Inference**: Structural Causal Models (SCM), Back-Door Criterion admissibility, and Average Causal Effect (ACE) separating causal failure cascades from confounding telemetry correlations. |
 
@@ -260,3 +274,86 @@ flowchart LR
 | DEV-268 | Align agtoosa next with DEV-225 tributary and approval scope | Shipped 2026-12-18 | [spec](archive/specs/spec-DEV-268-align-agtoosa-next-with-dev-225-tributary-and-approval-scope.md) |
 | DEV-269 | Connect documented installer scripts so health reports zero isolated nodes | Shipped 2026-12-18 | [spec](archive/specs/spec-DEV-269-connect-documented-installer-scripts-so-health-reports-zero-.md) |
 | DEV-270 | Resolve scoped test calls and imports into verifies proofs | Shipped 2026-12-19 | [spec](archive/specs/spec-DEV-270-resolve-scoped-test-calls-and-imports-into-verifies-proofs.md) |
+| DEV-180 | Calm conversational start — say hi, pick a project, then work | Done | [spec](specs/spec-DEV-180-calm-conversational-start-say-hi-pick-a-project-then-work.md) |
+| DEV-181 | Lean token budget — light first start and lean context per slice | Done | [spec](specs/spec-DEV-181-lean-token-budget-light-first-start-and-lean-context-per-sli.md) |
+| DEV-182 | Role agents and per-job model routing | Done | [spec](specs/spec-DEV-182-role-agents-and-per-job-model-routing.md) |
+| DEV-183 | Token and cost usage reporting by model | Done | [spec](specs/spec-DEV-183-token-and-cost-usage-reporting-by-model.md) |
+| DEV-184 | Right-Sized Testing — Tests Only When Needed or Asked | Done | [spec](specs/spec-DEV-184-right-sized-testing.md) |
+| DEV-185 | Protect Framework Files — Maintenance Mode | Done | [spec](specs/spec-DEV-185-protect-framework-files-maintenance-mode.md) |
+| DEV-186 | Isolated test home for dogfood copies | Done | [spec](specs/spec-DEV-186-isolated-test-home-for-dogfood-copies.md) |
+| DEV-187 | One-click updates with migrations and post-update health check | Done | [spec](specs/spec-DEV-187-one-click-updates-with-migrations-and-post-update-health-che.md) |
+| DEV-188 | Multi-project workspace — adopt apps and propagate updates | Done | [spec](specs/spec-DEV-188-multi-project-workspace-adopt-apps-and-propagate-updates.md) |
+| DEV-189 | Plan integrity checks: one truth, nothing drops, can't drift | Done | [spec](specs/spec-DEV-189-plan-integrity-checks-one-truth-nothing-drops-can-t-drift.md) |
+| DEV-190 | Safe Tool Use, Secrets Scan & Undo for File-Writing Commands | Done | [spec](specs/spec-DEV-190-safe-tool-use-secrets-scan-undo.md) |
+| DEV-191 | Connectors and add-ons load only when needed | Done | [spec](specs/spec-DEV-191-connectors-and-add-ons-load-only-when-needed.md) |
+| DEV-192 | Same behaviour across AI tools | Done | [spec](specs/spec-DEV-192-same-behaviour-across-ai-tools.md) |
+| DEV-193 | Stack-aware package checks and workspace notes placement | Done | [spec](specs/spec-DEV-193-stack-aware-package-checks-and-workspace-notes-placement.md) |
+| DEV-194 | Architecture map check for the framework itself | Done | [spec](specs/spec-DEV-194-architecture-map-check-for-the-framework-itself.md) |
+| DEV-195 | Optional external type-safety hook, off by default | Done | [spec](specs/spec-DEV-195-optional-external-type-safety-hook-off-by-default.md) |
+| DEV-196 | Keep-awake helper for long agent runs | Done | [spec](specs/spec-DEV-196-keep-awake-helper-for-long-agent-runs.md) |
+| DEV-200 | Rules enforced by hooks, not prose — one guard layer for Claude, Cursor and Codex | Done | [spec](specs/spec-DEV-200-hook-guard-layer.md) |
+| DEV-201 | Workflows as on-demand skills — shrink what loads up front | Done | [spec](specs/spec-DEV-201-workflows-as-on-demand-skills.md) |
+| DEV-202 | Interactive plan views — board, list, timeline and portfolio over the plan | Done | [spec](specs/spec-DEV-202-interactive-plan-views-board-list-timeline-and-portfolio-ove.md) |
+| DEV-203 | Story dependencies with auto-scheduling and critical path | Done | [spec](specs/spec-DEV-203-story-dependencies-with-auto-scheduling-and-critical-path.md) |
+| DEV-204 | Capacity planning — people, working days and load vs estimates | Done | [spec](specs/spec-DEV-204-capacity-planning-people-working-days-and-load-vs-estimates.md) |
+| DEV-205 | AI plan copilot — risk, optimization and insight suggestions with accept/ignore | Done | [spec](specs/spec-DEV-205-ai-plan-copilot-risk-optimization-and-insight-suggestions-wi.md) |
+| DEV-206 | Enforced dependency freshness and vulnerability check across registries | Done | [spec](specs/spec-DEV-206-dependency-freshness-and-vulnerability-check.md) |
+| DEV-207 | Configurable code-structure guardrails with enforcement levels | Done | [spec](specs/spec-DEV-207-code-structure-guardrails-with-enforcement-levels.md) |
+| DEV-208 | Security validation at every stage with a compliance report | Done | [spec](specs/spec-DEV-208-security-validation-at-every-stage-with-compliance-report.md) |
+| DEV-209 | Stack detection that generates matching skills | Done | [spec](specs/spec-DEV-209-stack-detection-that-generates-matching-skills.md) |
+| DEV-210 | Architecture-first scaffolding and pattern validation | Done | [spec](specs/spec-DEV-210-architecture-first-scaffolding-and-pattern-validation.md) |
+| DEV-211 | Engineering skill library from AiToosa and DevToosa | Done | [spec](specs/spec-DEV-211-engineering-skill-library-from-aitoosa-and-devtoosa.md) |
+| DEV-212 | Kiro platform adapter | Done | [spec](specs/spec-DEV-212-kiro-platform-adapter.md) |
+| DEV-213 | Project constitution checked by every spec and plan | Done | [spec](specs/spec-DEV-213-project-constitution-checked-by-every-spec.md) |
+| DEV-214 | Deterministic skill routing with priorities, fallback and catalog governance | Done | [spec](specs/spec-DEV-214-deterministic-skill-routing-priorities-fallback-governance.md) |
+| DEV-215 | Spec quality gates — clarify, requirements checklist and cross-artifact analysis | Done | [spec](specs/spec-DEV-215-spec-quality-gates-clarify-checklist-analyze.md) |
+| DEV-216 | User-global install — AgToosa available in every repo without per-repo files | Done | [spec](specs/spec-DEV-216-user-global-install-agtoosa-available-in-every-repo-without-.md) |
+| DEV-217 | Evidence decision core — four-state evidence, obligations and guarded completion | Done | [spec](specs/spec-DEV-217-evidence-decision-core.md) |
+| DEV-218 | Stale-evidence tracking — reevaluate when inputs change | Done | [spec](specs/spec-DEV-218-stale-evidence-tracking-reevaluate-when-inputs-change.md) |
+| DEV-219 | Decision-focused next step | Done | [spec](specs/spec-DEV-219-decision-focused-next-step.md) |
+| DEV-220 | Resolve defects Ag2sa reproduced in AgToosa and Agtoosa2 | Done | [spec](specs/spec-DEV-220-ag2sa-defect-fixes.md) |
+| DEV-221 | Adaptive experience level | Done | [spec](specs/spec-DEV-221-adaptive-experience-level.md) |
+| DEV-222 | Out-of-repo mode — keep AgToosa state outside the code folder | Done | [spec](specs/spec-DEV-222-out-of-repo-mode-keep-agtoosa-state-outside-the-code-folder.md) |
+| DEV-223 | Proposes, you approve — logged overrides of security and architecture concerns | Done | [spec](specs/spec-DEV-223-proposes-you-approve-logged-overrides-of-security-and-archit.md) |
+| DEV-224 | Detect installed AI CLIs and install only their adapters | Done | [spec](specs/spec-DEV-224-detect-installed-ai-clis-and-install-only-their-adapters.md) |
+| DEV-225 | `agtoosa next` — one-phase lifecycle router over Master-Plan and specs | Done | [spec](specs/spec-DEV-225-agtoosa-next-one-phase-lifecycle-router-over-master.md) |
+| DEV-226 | `agtoosa init` and `goal` — project intake, context files and readiness gates | Done | [spec](specs/spec-DEV-226-agtoosa-init-and-goal-project-intake-context-files.md) |
+| DEV-227 | Spec authoring flow — interview, goal contract, acceptance criteria, work packages and approval gate | Done | [spec](specs/spec-DEV-227-spec-authoring-flow-interview-goal-contract-acceptance-criteria.md) |
+| DEV-228 | `agtoosa build` and `task` — TDD slices, per-task commits and lightweight task capture | Done | [spec](specs/spec-DEV-228-agtoosa-build-and-task-tdd-slices-per-task.md) |
+| DEV-229 | `agtoosa debug` and `qa` — six-phase diagnosis loop and AC-mapped QA runs | Done | [spec](specs/spec-DEV-229-agtoosa-debug-and-qa-six-phase-diagnosis-loop.md) |
+| DEV-230 | Ship phase — release readiness, changelog, archive and retrospective | Done | [spec](specs/spec-DEV-230-ship-phase-release-readiness-changelog-archive-and-retrospective.md) |
+| DEV-231 | Logical-unit revert — undo a story, phase or task, not a commit hash | Done | [spec](specs/spec-DEV-231-logical-unit-revert-undo-a-story-phase-or.md) |
+| DEV-232 | Deterministic verifier gates, CI gate example and delivery evidence profiles | Done | [spec](specs/spec-DEV-232-deterministic-verifier-gates-ci-gate-example-and-delivery.md) |
+| DEV-233 | Platform adapters with compatibility tiers and behavioural conformance scenarios | Done | [spec](specs/spec-DEV-233-platform-adapters-with-compatibility-tiers-and-behavioural-conformance.md) |
+| DEV-234 | Registry, catalog and official packs with verified install | Done | [spec](specs/spec-DEV-234-registry-catalog-and-official-packs-with-verified-install.md) |
+| DEV-235 | Handoff capsules and result import gate | Done | [spec](specs/spec-DEV-235-handoff-capsules-and-result-import-gate.md) |
+| DEV-236 | Parallel work packages, worktree lanes and project specialists | Done | [spec](specs/spec-DEV-236-parallel-work-packages-worktree-lanes-and-project-specialists.md) |
+| DEV-237 | Policy-as-code — one repo-local boundary contract for paths, tools, network, secrets and approvals | Done | [spec](specs/spec-DEV-237-policy-as-code-one-repo-local-boundary-contract.md) |
+| DEV-238 | Tracker sync — GitHub Issues and Linear mirror with proposal-only import | Done | [spec](specs/spec-DEV-238-tracker-sync-github-issues-and-linear-mirror-with.md) |
+| DEV-239 | Change-aware delivery — frozen baseline, drift impact and adaptive rigor | Done | [spec](specs/spec-DEV-239-change-aware-delivery-frozen-baseline-drift-impact-and.md) |
+| DEV-240 | Cross-framework interchange with Spec Kit, OpenSpec, BMAD and Kiro formats | Done | [spec](specs/spec-DEV-240-cross-framework-interchange-with-spec-kit-openspec-bmad.md) |
+| DEV-241 | Plan health, readiness and local dashboard | Done | [spec](specs/spec-DEV-241-plan-health-readiness-and-local-dashboard.md) |
+| DEV-242 | Legacy upgrade path — move projects scaffolded by AgToosa-legacy onto AgToosa | Done | [spec](specs/spec-DEV-242-legacy-upgrade-path-move-projects-scaffolded-by-agtoosa.md) |
+| DEV-243 | Tamper-resistant approval gates — agents cannot approve themselves | Done | [spec](specs/spec-DEV-243-tamper-resistant-approval-gates-agents-cannot-approve-themselves.md) |
+| DEV-244 | SARIF 2.1.0 output and a stable exit-code contract | Done | [spec](specs/spec-DEV-244-sarif-2-1-0-output-and-a-stable.md) |
+| DEV-245 | Honest coverage receipts — say what was not examined; incomplete is not a pass | Done | [spec](specs/spec-DEV-245-honest-coverage-receipts-say-what-was-not-examined.md) |
+| DEV-246 | Untrusted-input safety for PR bot and repair — injection-safe rendering and fork isolation | Done | [spec](specs/spec-DEV-246-untrusted-input-safety-for-pr-bot-and-repair.md) |
+| DEV-247 | Threat modeling, SBOM and PII redaction in the lifecycle | Done | [spec](specs/spec-DEV-247-threat-modeling-sbom-and-pii-redaction-in-the.md) |
+| DEV-248 | Cache-aware session economics — measure cache reads vs writes and avoid chatter turns | Done | [spec](specs/spec-DEV-248-cache-aware-session-economics-measure-cache-reads-vs.md) |
+| DEV-249 | Usage-limit-aware run queue for unattended agent work | Done | [spec](specs/spec-DEV-249-usage-limit-aware-run-queue-for-unattended-agent.md) |
+| DEV-250 | Zero-token live status for agent runs | Done | [spec](specs/spec-DEV-250-zero-token-live-status-for-agent-runs.md) |
+| DEV-251 | Scheduled maintainer routine — multi-repo review with circuit breaker and cross-run memory | Done | [spec](specs/spec-DEV-251-scheduled-maintainer-routine-multi-repo-review-with-circuit.md) |
+| DEV-252 | Agent memory and identity layers with curation | Done | [spec](specs/spec-DEV-252-agent-memory-and-identity-layers-with-curation.md) |
+| DEV-253 | `agtoosa doctor` — one health check for install, hooks, graph, adapters and state | Done | [spec](specs/spec-DEV-253-agtoosa-doctor-one-health-check-for-install-hooks.md) |
+| DEV-254 | Log and failure evidence ingestion linked to the graph | Done | [spec](specs/spec-DEV-254-log-and-failure-evidence-ingestion-linked-to-the.md) |
+| DEV-255 | Cited context packets — `context explain`, freshness and coverage diagnostics | Done | [spec](specs/spec-DEV-255-cited-context-packets-context-explain-freshness-and-coverage.md) |
+| DEV-256 | Status report from the plan and git history | Done | [spec](specs/spec-DEV-256-status-report-from-the-plan-and-git-history.md) |
+| DEV-257 | Import and export a plan (CSV, JSON, YAML, MS Project XML) | Done | [spec](specs/spec-DEV-257-import-and-export-a-plan-csv-json-yaml-ms-project-xml.md) |
+| DEV-258 | Effort estimates and actuals, with estimates from similar past work | Done | [spec](specs/spec-DEV-258-effort-estimates-and-actuals-with-estimates-from-similar-pas.md) |
+| DEV-259 | What-if analysis on the plan | Done | [spec](specs/spec-DEV-259-what-if-analysis-on-the-plan.md) |
+| DEV-260 | Opt-in rules on plan events | Done | [spec](specs/spec-DEV-260-opt-in-rules-on-plan-events.md) |
+| DEV-261 | Human verification checkpoint at the end of each build phase | Done | [spec](specs/spec-DEV-261-human-verification-checkpoint-at-the-end-of-each-build-phase.md) |
+| DEV-271 | Add acceptance criteria to EPIC-002 so traceability reports full proof | Shipped 2026-12-20 | [spec](archive/specs/spec-DEV-271-add-acceptance-criteria-to-epic-002-so-traceability-reports-.md) |
+| DEV-273 | Trusted, current answers (EPIC-002 DEV-068 remainder) | Shipped 2026-12-21 | [spec](archive/specs/spec-DEV-273-trusted-current-answers.md) |
+| DEV-274 | Complete content coverage: PDF, image, audio and manual-record preservation (EPIC-002 DEV-067/066 remainder) | Shipped 2026-12-21 | [spec](archive/specs/spec-DEV-274-complete-content-coverage.md) |
+| DEV-277 | One-command onboarding for a new or existing repository | Shipped 2026-12-21 | [spec](specs/spec-DEV-277-one-command-new-repo-onboarding.md) |

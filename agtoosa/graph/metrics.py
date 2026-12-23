@@ -4,6 +4,7 @@ from collections import defaultdict, deque
 import json
 from typing import Any, Dict, List, Optional, Set, Tuple
 
+from agtoosa.core.ranking import compute_link_ranks
 from agtoosa.graph.store import GraphStore
 
 try:
@@ -19,8 +20,12 @@ class MetricsEngine:
     def __init__(self, store: GraphStore):
         self.store = store
 
-    def compute_all(self) -> Dict[str, Any]:
-        """Compute the full suite of graph metrics and health indicators."""
+    def compute_all(self, include_communities: bool = True) -> Dict[str, Any]:
+        """Compute the full suite of graph metrics and health indicators.
+
+        Clustering is the costliest step on large graphs; callers that do not show
+        communities can skip it and get an empty list.
+        """
         nodes = self.store.get_all_nodes()
         edges = self.store.get_all_edges()
 
@@ -67,7 +72,7 @@ class MetricsEngine:
         cycles = self._detect_cycles(nodes, adj_out_dep, node_map)
 
         # 3. Community Clustering
-        communities = self._detect_communities(nodes, edges, node_map)
+        communities = self._detect_communities(nodes, edges, node_map) if include_communities else []
 
         # 4. Architecture Health Scorecard
         health = self._compute_health_scorecard(nodes, edges, adj_in, adj_out, cycles)
@@ -162,45 +167,9 @@ class MetricsEngine:
 
     def _compute_pagerank(self, nodes: List[Dict[str, Any]], adj_out: Dict[str, List[str]], adj_in: Dict[str, List[str]],
                           alpha: float = 0.85, max_iter: int = 100, tol: float = 1e-6) -> Dict[str, float]:
-        """Compute PageRank using NetworkX or pure-Python power iteration fallback."""
-        if not nodes:
-            return {}
-
-        if HAS_NETWORKX:
-            try:
-                g = nx.DiGraph()
-                for n in nodes:
-                    g.add_node(n["id"])
-                for src, tgts in adj_out.items():
-                    for tgt in tgts:
-                        g.add_edge(src, tgt)
-                # pyrefly: ignore [bad-return]
-                return dict(nx.pagerank(g, alpha=alpha, max_iter=max_iter, tol=tol))
-            except Exception:
-                pass
-
-        # Pure-Python Power Iteration
-        n = len(nodes)
-        node_ids = [node["id"] for node in nodes]
-        rank = {nid: 1.0 / n for nid in node_ids}
-
-        for _ in range(max_iter):
-            new_rank = {}
-            dangling_sum = sum(rank[nid] for nid in node_ids if len(adj_out[nid]) == 0)
-            dangling_contrib = alpha * (dangling_sum / n)
-
-            diff = 0.0
-            for nid in node_ids:
-                in_contrib = sum(rank[src] / len(adj_out[src]) for src in adj_in[nid] if len(adj_out[src]) > 0)
-                new_val = (1.0 - alpha) / n + dangling_contrib + alpha * in_contrib
-                diff += abs(new_val - rank[nid])
-                new_rank[nid] = new_val
-
-            rank = new_rank
-            if diff < tol:
-                break
-
-        return rank
+        """PageRank over the given adjacency, shared with the context compiler (DEV-286)."""
+        links = [(src, tgt) for src, targets in adj_out.items() for tgt in targets]
+        return compute_link_ranks([n["id"] for n in nodes], links, alpha, max_iter, tol)
 
     def _detect_cycles(self, nodes: List[Dict[str, Any]], adj_out: Dict[str, List[str]],
                        node_map: Dict[str, Dict[str, Any]], max_cycles: int = 15) -> List[List[Dict[str, Any]]]:

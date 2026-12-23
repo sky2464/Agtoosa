@@ -98,7 +98,8 @@ class TestMathematicalMCP(unittest.TestCase):
         self.assertIn("selected", data)
         self.assertIn("tokens_used", data)
         self.assertIn("coverage_score", data)
-        self.assertEqual(data["approximation_ratio"], 0.632)
+        self.assertNotIn("approximation_ratio", data)
+        self.assertTrue(0.0 <= data["certified_ratio"] <= 1.0)
         self.assertIn("prompt_pack", data)
         self.assertIn("Story DEV-001", data["prompt_pack"])
 

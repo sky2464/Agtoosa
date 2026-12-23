@@ -66,6 +66,7 @@ def test_skill_installer(skill_store):
     assert agent_skill.exists()
     assert opencode_skill.exists()
     assert cursor_rule.exists()
+    assert (root / ".opencode" / "commands" / "agtoosa.md").is_file()
 
     claude_text = claude_skill.read_text(encoding="utf-8")
     assert "name: agtoosa" in claude_text

@@ -48,4 +48,6 @@ def _package(pid: str, rest: str) -> Dict[str, Any]:
             pkg["files"] = items
         elif key.strip().lower() in ("depends", "depends on", "depends_on"):
             pkg["depends"] = items
+        elif key.strip().lower() in ("tasks", "task"):
+            pkg["tasks"] = items
     return pkg

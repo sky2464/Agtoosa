@@ -11,6 +11,41 @@ Security and correctness fixes from a codebase review.
 - Git hooks: existing hooks are kept, and the gate hooks rebuild the graph before checking. Re-run `agtoosa guard --install-hooks` to update installed hooks.
 - Architecture gate: checks imports between files (layer violations and import cycles), and blocks on a stale or missing graph, an unparsed file or a check that crashes. Projects that used to pass may now be blocked.
 
+- DEV-286: `agtoosa query` ranks in linear time (a query stopped after 57 seconds now takes about 1 second) and selects through one optimizer shared with `context compile` and the MCP context tools. On 40 held-out past commits, packs of 1,500 tokens contain 47 of 107 changed files, up from 2.
+- DEV-286: `context compile`, `context explain` and `agtoosa_get_task_context` take a token budget (default 1,500) for the whole pack, and each pack states how close its coverage score is to the best possible. `agtoosa_submodular_context` returns `certified_ratio` instead of `approximation_ratio`, and `selected` is now a list of node ids.
+
+## 0.0.4 - 2026-12-23
+
+Fourth GitHub-hosted release. PyPI and extension marketplace publishing stay off; assets are attached to the GitHub Release only.
+
+- DEV-278: unified project knowledge graph.
+- DEV-279: spec-to-code drift gate (`agtoosa spec drift`).
+- DEV-280: agentic project manager.
+- DEV-282: measured context benchmark, feedback re-ranker, edit guard and claim ledger.
+- DEV-283: `agtoosa scan` for repositories you do not own.
+- DEV-284: safe scanning of untrusted repositories.
+- DEV-285: scan baselines, fleet scans, scheduled rescan and shareable reports.
+- New README header, explainer video, issue and PR templates and security policy.
+- `install.sh --onboard` and `install.ps1 -Onboard`: one-line install plus `agtoosa onboard` for the current repo; README leads with the one-liners.
+
+## 0.0.3 - 2026-12-21
+
+Third GitHub-hosted release. PyPI and extension marketplace publishing stay off; assets are attached to the GitHub Release only.
+
+- `agtoosa onboard`: one-command setup for a new or existing repo. Creates missing context files, installs agent guardrails, workflow skills and git hooks, adds the agtoosa MCP server to `.mcp.json`, and builds `.agtoosa/graph.db`. Re-runnable and non-destructive; skip steps with `--no-git-hooks`, `--no-mcp` or `--no-graph`.
+- Installer scripts (`install.sh`, `install.ps1`) point new users at `agtoosa onboard`; the README documents the one-line install and new-repo setup.
+- DEV-271: Add acceptance criteria to EPIC-002 so traceability reports full proof (`docs/archive/specs/spec-DEV-271-add-acceptance-criteria-to-epic-002-so-traceability-reports-.md`)
+- DEV-273: Trusted, current answers (EPIC-002 DEV-068 remainder) (`docs/archive/specs/spec-DEV-273-trusted-current-answers.md`)
+- DEV-274: Complete content coverage: PDF, image, audio and manual-record preservation (EPIC-002 DEV-067/066 remainder) (`docs/archive/specs/spec-DEV-274-complete-content-coverage.md`)
+- DEV-277: One-command onboarding for a new or existing repository (`docs/specs/spec-DEV-277-one-command-new-repo-onboarding.md`)
+
+## 0.0.2 - 2026-12-21
+
+Second GitHub-hosted release. PyPI and extension marketplace publishing stay off; assets are attached to the GitHub Release only.
+
+- DEV-271 to DEV-274 — spec drift fixes, verified code-unit coverage (80%), trusted answers and content coverage.
+- DEV-275 — offline evidence tooling, frozen cohort, paired node/edge runs and release ledger.
+
 ## 0.0.1 - 2026-12-19
 
 First GitHub-hosted release: wheel and sdist, macOS/Linux/Windows standalone binaries, VS Code/Cursor VSIX, checksums and a Homebrew formula attached to the GitHub Release. PyPI publishing is optional and off by default.

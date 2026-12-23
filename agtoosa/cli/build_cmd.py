@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from agtoosa.workflow import build_loop as bl
+from agtoosa.workflow import dispatch as dp
 
 
 def cmd_build_story(args: Any, workspace_root: Path) -> int:
@@ -28,6 +29,54 @@ def cmd_build_story(args: Any, workspace_root: Path) -> int:
         return 1
     print(json.dumps(result, indent=2) if args.json else message)
     return 0
+
+
+def cmd_dispatch(args: Any, workspace_root: Path) -> int:
+    """``agtoosa build DEV-n --dispatch`` (DEV-281)."""
+    try:
+        if args.done or args.expedite:
+            raise dp.DispatchError("--dispatch cannot be combined with --done or --expedite")
+        config = dp.load_config(workspace_root)
+        dispatcher = dp.Dispatcher(workspace_root, args.story, dp.adapter_from(config, args.agent),
+                                   dp.settings_from(config, args.test or "", args.parallel),
+                                   context_for=_context_packets(workspace_root))
+        result = dispatcher.run()
+    except (dp.DispatchError, bl.BuildError, OSError) as exc:
+        print(json.dumps({"error": str(exc)}) if args.json else f"❌ {exc}")
+        return 1
+    if args.json:
+        print(json.dumps(result, indent=2))
+    else:
+        for run in result["runs"]:
+            mark = "✅" if run["status"] == "passed" else "❌"
+            print(f"{mark} {run['unit']}: {run['status']} after {run['attempts']} attempt(s), ~{run['tokens']} tokens"
+                  + ("" if run["status"] == "passed" else f"\n   {run['summary'].splitlines()[0]}\n   log: {run['log']}"))
+        if result["not_dispatched"]:
+            print(f"Not dispatched (waiting on the above): {', '.join(result['not_dispatched'])}")
+        if result["open_tasks"]:
+            print(f"Open tasks: {', '.join(result['open_tasks'])}")
+        print(f"Results are on {result['branch']}; nothing was pushed or merged into your branch.")
+        if result["needs_human"]:
+            print("A decision is waiting for you: agtoosa plan report --digest")
+    return 1 if result["needs_human"] else 0
+
+
+def _context_packets(workspace_root: Path):
+    """The cited context pack (DEV-282) for a story, compiled from a fresh index."""
+    from agtoosa.core.context_compiler import ContextCompiler
+    from agtoosa.graph.store import GraphStore
+    from agtoosa.parser import ParserEngine
+
+    cache: dict = {}
+
+    def packet(story: str, unit: Any) -> str:
+        if story not in cache:
+            store = GraphStore(workspace_root / ".agtoosa" / "graph.db")
+            ParserEngine().index_workspace(workspace_root, store)
+            cache[story] = ContextCompiler(store, workspace_root).compile_context(story) or ""
+        return cache[story]
+
+    return packet
 
 
 def cmd_task(args: Any, workspace_root: Path) -> int:

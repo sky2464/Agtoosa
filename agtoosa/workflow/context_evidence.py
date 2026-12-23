@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from agtoosa.core import citations as cit
-from agtoosa.core.context_compiler import ContextCompiler
+from agtoosa.core.context_compiler import DEFAULT_PACK_BUDGET, ContextCompiler
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser import ParserEngine
 from agtoosa.parser.scanner import (
@@ -57,9 +57,10 @@ def coverage(store: GraphStore, root: Path) -> Dict[str, Any]:
     }
 
 
-def explain(store: GraphStore, root: Path, target: str, hybrid: bool = False, radius: int = 2) -> Optional[Dict[str, Any]]:
+def explain(store: GraphStore, root: Path, target: str, hybrid: bool = False, radius: int = 2,
+            budget_tokens: int = DEFAULT_PACK_BUDGET) -> Optional[Dict[str, Any]]:
     compiler = ContextCompiler(store, root)
-    pack = compiler.compile_context(target, radius=radius, hybrid=hybrid)
+    pack = compiler.compile_context(target, radius=radius, hybrid=hybrid, budget_tokens=budget_tokens)
     if pack is None:
         return None
     seen, items = set(), []

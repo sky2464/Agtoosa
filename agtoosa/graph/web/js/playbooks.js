@@ -96,7 +96,7 @@ const PLAYBOOK_SCENARIOS = [
         subsystem: "Core Engine",
         targetNodeIds: ["file:agtoosa/core/submodular.py", "class:agtoosa/core/submodular.py:SubmodularContextOptimizer"],
         intent: "Budgeted Maximum Coverage",
-        description: "Selects the most informative nodes under a strict token budget with (1 - 1/e) mathematical coverage guarantees.",
+        description: "Selects the most informative nodes under a strict token budget and shows how close each selection is to the best possible coverage score.",
         codeLocation: "agtoosa/core/submodular.py:SubmodularContextOptimizer",
         dataPassed: "Optimal bounded context subgraph (cuts token waste by >70%)"
       },

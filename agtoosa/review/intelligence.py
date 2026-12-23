@@ -35,6 +35,7 @@ class DriftReport:
     modified_files: List[str] = field(default_factory=list)
     affected_stories: List[str] = field(default_factory=list)
     pr_diff_summary: Optional[Dict[str, Any]] = None
+    spec_drift: Optional[Dict[str, Any]] = None  # DEV-279 summary; None when the project has no approved specs
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -42,7 +43,8 @@ class DriftReport:
             "findings": [f.to_dict() for f in self.findings],
             "modified_files": self.modified_files,
             "affected_stories": self.affected_stories,
-            "pr_diff_summary": self.pr_diff_summary
+            "pr_diff_summary": self.pr_diff_summary,
+            "spec_drift": self.spec_drift,
         }
 
 
@@ -76,6 +78,7 @@ class ReviewIntelligenceEngine:
         self.store = store
         self.workspace_root = workspace_root.resolve()
         self.metrics_engine = MetricsEngine(store)
+        self.junit_path: Optional[str] = None  # optional JUnit results; a failed proving test fails its criterion
 
     def _get_path_tier(self, path: str) -> Optional[int]:
         """Determine architectural tier from file or module path."""
@@ -215,7 +218,7 @@ class ReviewIntelligenceEngine:
             if impact_res:
                 code_impacted = [
                     c for c in impact_res["impacted"]
-                    if c.get("node_type") not in ("doc", "adr", "story", "criterion", "task")
+                    if c.get("node_type") not in ("doc", "adr", "story", "criterion", "task", "decision", "plan_item", "agent_run", "pr", "evidence")
                 ]
                 if len(code_impacted) >= max_impact_threshold:
                     top_callers = [f"{c['node_type'].upper()} {c['name']} ({c['path']})" for c in code_impacted[:3]]
@@ -262,6 +265,35 @@ class ReviewIntelligenceEngine:
                 ))
 
         return findings
+
+    def check_spec_drift(self, diff_base: Optional[str] = None) -> Tuple[List[DriftFinding], Optional[Dict[str, Any]]]:
+        """Spec-to-code drift gate (DEV-279): unowned code and lost criterion proof block the change."""
+        from agtoosa.workflow import spec_drift
+
+        if not any(self.workspace_root.glob(spec_drift.SPEC_GLOB)):
+            return [], None
+        try:
+            result = spec_drift.run(self.workspace_root, base_ref=diff_base or "HEAD", junit_path=self.junit_path,
+                                  linked=self._spec_links())
+        except spec_drift.DriftConfigError as exc:
+            return [DriftFinding("ERROR", "SPEC_DRIFT", f"Spec drift gate could not run: {exc}", "docs/spec-drift.json")], None
+        findings = [DriftFinding("ERROR", "SPEC_DRIFT", f.message, f.path) for f in result["findings"]]
+        return findings, spec_drift.public_view(result)
+
+    def _spec_links(self) -> Dict[str, Set[str]]:
+        """Story id -> file paths tied to it by graph ``implements`` / ``verifies`` / ``evidenced_by`` edges."""
+        nodes = {n["id"]: n for n in self.store.get_all_nodes()}
+        links: Dict[str, Set[str]] = {}
+        for edge in self.store.get_all_edges():
+            if edge.get("edge_type") not in ("implements", "verifies", "evidenced_by"):
+                continue
+            ends = (nodes.get(edge["source_id"]), nodes.get(edge["target_id"]))
+            for spec_end, code_end in (ends, ends[::-1]):
+                if spec_end and code_end and spec_end.get("node_type") in ("story", "criterion", "task") and code_end.get("path"):
+                    story = re.search(r"DEV-\d+", f"{spec_end['id']} {spec_end.get('path', '')}")
+                    if story:
+                        links.setdefault(story.group(0), set()).add(code_end["path"])
+        return links
 
     def get_git_modified_files(self) -> List[str]:
         """Query Git status for modified, added, or untracked files."""
@@ -412,6 +444,10 @@ class ReviewIntelligenceEngine:
                 symbol_or_path=""
             ))
 
+        # 5b. Spec-to-code drift (DEV-279)
+        drift_findings, spec_drift_summary = self.check_spec_drift(diff_base)
+        findings.extend(drift_findings)
+
         # 5. Affected stories
         affected_stories = set()
         for fpath in modified_files:
@@ -450,5 +486,6 @@ class ReviewIntelligenceEngine:
             findings=findings,
             modified_files=modified_files,
             affected_stories=sorted(list(affected_stories)),
-            pr_diff_summary=pr_diff_summary
+            pr_diff_summary=pr_diff_summary,
+            spec_drift=spec_drift_summary,
         )

@@ -25,7 +25,20 @@ from agtoosa.core.security import redact_secrets
 class GraphStore:
     """Manages the SQLite-backed knowledge graph at .agtoosa/graph.db."""
 
-    SCHEMA_VERSION = 1
+    SCHEMA_VERSION = 2
+
+    # Records a person or an ingest pass owns. Re-indexing never drops them (DEV-042, DEV-278).
+    MANUAL_RECORD_NODE_TYPES = {
+        'story', 'criterion', 'task', 'adr', 'doc', 'evidence',
+        'decision', 'plan_item', 'agent_run', 'pr',
+    }
+    PROJECT_RECORD_NODE_TYPES = ('decision', 'plan_item', 'agent_run', 'pr')
+    # No parser produces these, so reparsing a file must not delete them (DEV-278 AC-3).
+    KEPT_ON_REPARSE_NODE_TYPES = PROJECT_RECORD_NODE_TYPES + ('evidence',)
+    MANUAL_EDGE_TYPES = (
+        'implements', 'verifies', 'evidenced_by',
+        'decides', 'plans', 'ran', 'reviews', 'proves',
+    )
 
     def __init__(self, db_path: Path):
         self.db_path = db_path
@@ -126,6 +139,15 @@ class GraphStore:
                     source_hash TEXT NOT NULL
                 );
 
+                CREATE TABLE IF NOT EXISTS project_sources (
+                    path TEXT PRIMARY KEY,
+                    kind TEXT NOT NULL,
+                    content_hash TEXT,
+                    status TEXT NOT NULL,
+                    detail TEXT,
+                    ingested_at TEXT NOT NULL
+                );
+
                 CREATE VIRTUAL TABLE IF NOT EXISTS nodes_fts USING fts5(
                     id UNINDEXED,
                     name,
@@ -158,19 +180,39 @@ class GraphStore:
                 "INSERT OR IGNORE INTO metadata (key, value) VALUES ('schema_version', ?);",
                 (str(self.SCHEMA_VERSION),)
             )
+            self._migrate(conn)
 
-    MANUAL_RECORD_NODE_TYPES = {'story', 'criterion', 'task', 'adr', 'doc', 'evidence'}
+    def _migrate(self, conn) -> None:
+        """Bring an older database up to SCHEMA_VERSION. Only adds; never drops data (DEV-278).
+
+        Version 2 adds the project-record node and edge kinds (no column changes) and the
+        ``project_sources`` table, which ``CREATE TABLE IF NOT EXISTS`` has already made.
+        """
+        row = conn.execute("SELECT value FROM metadata WHERE key = 'schema_version';").fetchone()
+        try:
+            stored = int(row["value"]) if row else 0
+        except (TypeError, ValueError):
+            stored = 0
+        if stored < self.SCHEMA_VERSION:
+            conn.execute(
+                "INSERT OR REPLACE INTO metadata (key, value) VALUES ('schema_version', ?);",
+                (str(self.SCHEMA_VERSION),)
+            )
+
+    @classmethod
+    def _delete_derived(cls, conn) -> None:
+        """Delete everything except manual and project records (and their edges)."""
+        edge_marks = ",".join("?" for _ in cls.MANUAL_EDGE_TYPES)
+        node_marks = ",".join("?" for _ in cls.MANUAL_RECORD_NODE_TYPES)
+        conn.execute(f"DELETE FROM edges WHERE edge_type NOT IN ({edge_marks});", tuple(cls.MANUAL_EDGE_TYPES))
+        conn.execute(f"DELETE FROM nodes WHERE node_type NOT IN ({node_marks});",
+                     tuple(sorted(cls.MANUAL_RECORD_NODE_TYPES)))
 
     def clear(self, preserve_manual: bool = True) -> None:
         """Clear graph data. If preserve_manual=True, retains manual lifecycle/evidence records (DEV-042)."""
         with self._get_connection() as conn:
             if preserve_manual:
-                conn.execute(
-                    "DELETE FROM edges WHERE edge_type NOT IN ('implements', 'verifies', 'evidenced_by');"
-                )
-                conn.execute(
-                    "DELETE FROM nodes WHERE node_type NOT IN ('story', 'criterion', 'task', 'adr', 'doc', 'evidence');"
-                )
+                self._delete_derived(conn)
                 conn.execute("DELETE FROM file_fingerprints;")
                 conn.execute("DELETE FROM node_embeddings;")
             else:
@@ -194,8 +236,7 @@ class GraphStore:
         with self._get_connection() as conn:
             # 1. Clear derived records
             if preserve_manual:
-                conn.execute("DELETE FROM edges WHERE edge_type NOT IN ('implements', 'verifies', 'evidenced_by');")
-                conn.execute("DELETE FROM nodes WHERE node_type NOT IN ('story', 'criterion', 'task', 'adr', 'doc', 'evidence');")
+                self._delete_derived(conn)
                 conn.execute("DELETE FROM file_fingerprints;")
             else:
                 conn.execute("DELETE FROM edges;")
@@ -543,15 +584,25 @@ class GraphStore:
             (now,)
         )
 
-    @staticmethod
-    def _delete_file_rows(conn, rel_path: str) -> None:
+    @classmethod
+    def _delete_file_rows(cls, conn, rel_path: str) -> None:
         conn.execute("DELETE FROM file_fingerprints WHERE path = ?;", (rel_path,))
-        node_ids = [r[0] for r in conn.execute("SELECT id FROM nodes WHERE path = ?;", (rel_path,)).fetchall()]
+        # Project records (decisions, plan items, runs, PRs) and evidence are never dropped with their source
+        # file: the next ingest pass replaces them only when extraction succeeds (DEV-278).
+        keep = cls.KEPT_ON_REPARSE_NODE_TYPES
+        marks = ",".join("?" for _ in keep)
+        node_ids = [r[0] for r in conn.execute(
+            f"SELECT id FROM nodes WHERE path = ? AND node_type NOT IN ({marks});", (rel_path,) + tuple(keep)).fetchall()]
         if node_ids:
             placeholders = ",".join("?" for _ in node_ids)
-            conn.execute(f"DELETE FROM edges WHERE source_id IN ({placeholders}) OR target_id IN ({placeholders});", node_ids + node_ids)
+            # Edges a person recorded by hand outlive the reparse of either endpoint's file (DEV-278).
+            kinds = ",".join("?" for _ in cls.MANUAL_EDGE_TYPES)
+            conn.execute(
+                f"DELETE FROM edges WHERE (source_id IN ({placeholders}) OR target_id IN ({placeholders})) "
+                f"AND NOT (provenance = 'manual' AND edge_type IN ({kinds}));",
+                node_ids + node_ids + list(cls.MANUAL_EDGE_TYPES))
             conn.execute(f"DELETE FROM node_embeddings WHERE node_id IN ({placeholders});", node_ids)
-            conn.execute("DELETE FROM nodes WHERE path = ?;", (rel_path,))
+            conn.execute(f"DELETE FROM nodes WHERE path = ? AND node_type NOT IN ({marks});", (rel_path,) + tuple(keep))
 
     def publish_index_run(
         self,
@@ -585,6 +636,47 @@ class GraphStore:
                 conn.execute("INSERT OR REPLACE INTO metadata (key, value) VALUES (?, ?);", (key, str(value)))
             if post_publish is not None and (nodes or edges):
                 post_publish(conn)
+
+    def publish_project_records(
+        self,
+        replaced_sources: List[str],
+        nodes: List[Node],
+        edges: List[Edge],
+        sources: Dict[str, Dict[str, Any]],
+    ) -> None:
+        """Replace the records of successfully extracted sources in ONE transaction (DEV-278).
+
+        ``replaced_sources`` lists source paths whose extraction succeeded; only their old
+        project records and ingested edges are removed. Sources that failed are listed in
+        ``sources`` with status ``failed`` and keep every previous record.
+        """
+        marks = ",".join("?" for _ in self.PROJECT_RECORD_NODE_TYPES)
+        with self._get_connection() as conn:
+            conn.execute("BEGIN IMMEDIATE;")
+            # Mirrored evidence edges are rebuilt from current evidenced_by edges on every run.
+            conn.execute("DELETE FROM edges WHERE edge_type = 'proves' AND provenance = 'derived';")
+            for rel_path in replaced_sources:
+                ids = [r[0] for r in conn.execute(
+                    f"SELECT id FROM nodes WHERE path = ? AND node_type IN ({marks});",
+                    (rel_path,) + tuple(self.PROJECT_RECORD_NODE_TYPES)).fetchall()]
+                if ids:
+                    holes = ",".join("?" for _ in ids)
+                    conn.execute(
+                        f"DELETE FROM edges WHERE provenance = 'project-ingest' AND source_id IN ({holes});", ids)
+                    conn.execute(f"DELETE FROM nodes WHERE id IN ({holes});", ids)
+            if nodes or edges:
+                self._insert_rows(conn, nodes, edges)
+            now = datetime.now(timezone.utc).isoformat()
+            for path, info in sources.items():
+                conn.execute(
+                    "INSERT OR REPLACE INTO project_sources (path, kind, content_hash, status, detail, ingested_at) "
+                    "VALUES (?, ?, ?, ?, ?, ?);",
+                    (path, info.get("kind", ""), info.get("content_hash"), info.get("status", "ok"),
+                     info.get("detail", ""), now))
+
+    def get_project_sources(self) -> List[Dict[str, Any]]:
+        with self._get_connection() as conn:
+            return [dict(r) for r in conn.execute("SELECT * FROM project_sources ORDER BY path;").fetchall()]
 
     def query_fts(self, query_str: str, limit: int = 20) -> List[Dict[str, Any]]:
         """Search nodes using SQLite FTS5."""

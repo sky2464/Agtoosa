@@ -39,6 +39,7 @@ def _is_ip_literal(name: str) -> bool:
 class StudioHTTPHandler(BaseHTTPRequestHandler):
     store: GraphStore
     workspace_root: Path
+    read_only: bool = False  # scan graphs: the target is not ours to change
     bound_host: str = "127.0.0.1"
 
     def _refusal(self, write: bool = False) -> Optional[str]:
@@ -131,8 +132,7 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
             return
 
         elif parsed.path == "/api/refactor/backups":
-            refactor_engine = RefactorEngine(self.workspace_root)
-            backups = refactor_engine.list_backups()
+            backups = [] if self.read_only else RefactorEngine(self.workspace_root).list_backups()
             self._send_json({"backups": backups})
             return
 
@@ -187,6 +187,9 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
         reason = self._refusal(write=True)
         if reason:
             self._send_json({"error": reason}, status=403)
+            return
+        if self.read_only:
+            self._send_json({"error": "This Studio is read-only: it shows a scan and never writes to the scanned repository."}, status=403)
             return
         # A JSON content type makes any cross-origin caller send a preflight, which fails.
         if self.headers.get("Content-Type", "").split(";")[0].strip().lower() != "application/json":
@@ -306,6 +309,7 @@ def run_studio_server(
     host: str = "127.0.0.1",
     auto_port: bool = True,
     max_retries: int = 100,
+    read_only: bool = False,
 ) -> HTTPServer:
     """Create and start the Agtoosa Studio HTTP server.
 
@@ -315,7 +319,7 @@ def run_studio_server(
     handler_cls = type(
         "ConfiguredStudioHandler",
         (StudioHTTPHandler,),
-        {"store": store, "workspace_root": workspace_root, "bound_host": host}
+        {"store": store, "workspace_root": workspace_root, "bound_host": host, "read_only": read_only}
     )
 
     if port == 0:

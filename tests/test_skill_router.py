@@ -82,6 +82,8 @@ def test_plain_phrases_route_to_the_simple_flow(tmp_path):
         "save a handoff for the next session": "ag-handoff",
         "clear context and end this session": "ag-handoff",
         "what next": "ag",
+        "review the master plan": "ag-status",
+        "show the plan health": "ag-status",
         "where is the parser": "agtoosa-explore",
     }
     for text, want in cases.items():

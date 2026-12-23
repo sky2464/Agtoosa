@@ -1269,6 +1269,18 @@ def cmd_audit(args: Any, workspace_root: Path) -> int:
     return 0
 
 
+def cmd_project_query(question: str, store: GraphStore, workspace_root: Path, as_json: bool) -> int:
+    """Answer a cross-artifact project question with cited, freshness-flagged lines (DEV-278)."""
+    from agtoosa.graph import project_graph
+
+    result = project_graph.ask_project(store, workspace_root, question)
+    if as_json:
+        print(json.dumps(result, indent=2))
+    else:
+        print(project_graph.format_answer(result))
+    return 0
+
+
 def cmd_budgeted_query(args: Any, workspace_root: Path) -> int:
     """Run token-budgeted topology query with AST skeleton extraction (DEV-037)."""
     db_path = get_default_db_path(workspace_root)
@@ -1277,10 +1289,15 @@ def cmd_budgeted_query(args: Any, workspace_root: Path) -> int:
         return 1
 
     store = GraphStore(db_path)
+    raw_query = getattr(args, "query", "")
+    parts = raw_query if isinstance(raw_query, list) else [raw_query]
+    if len(parts) > 1 and parts[0] == "project":
+        return cmd_project_query(" ".join(parts[1:]), store, workspace_root, getattr(args, "json", False))
+    query_str = " ".join(parts)
+
     from agtoosa.core.topology_compiler import TopologyContextCompiler
 
     compiler = TopologyContextCompiler(store)
-    query_str = getattr(args, "query", "")
     budget = getattr(args, "budget", 1500)
     strategy = getattr(args, "strategy", "hybrid")
 
@@ -1295,6 +1312,7 @@ def cmd_budgeted_query(args: Any, workspace_root: Path) -> int:
         print(f"Query:          {pack.query}")
         print(f"Token Budget:   {pack.budget_tokens} max ({pack.tokens_used} tokens used)")
         print(f"Nodes Included: {pack.nodes_included}")
+        print(f"Selection:      at least {int(pack.certified_ratio * 100)}% of the best possible coverage score for this budget")
         print("=" * 75)
         print(pack.content)
 
@@ -1311,9 +1329,12 @@ def cmd_skill_install(args: Any, workspace_root: Path) -> int:
         if getattr(args, "json", False):
             print(json.dumps(res, indent=2))
         else:
+            commands = res.get("installed_commands", [])
             print(f"\n📦 AgToosa workflow skills installed ({len(res['installed_files'])} files, "
-                  f"{res['upfront_chars']} chars loaded up front)")
+                  f"{len(commands)} OpenCode slash commands, {res['upfront_chars']} chars loaded up front)")
             for f in res["installed_files"]:
+                print(f"   • {f}")
+            for f in commands:
                 print(f"   • {f}")
             for f in res["skipped_user_files"]:
                 print(f"   • skipped (your own file): {f}")
@@ -1333,6 +1354,8 @@ def cmd_skill_install(args: Any, workspace_root: Path) -> int:
         print(f"\n📦 AgToosa Universal Agent Skills Installed ({res['target']})")
         print("=" * 75)
         for f in res["installed_files"]:
+            print(f"   • {f}")
+        for f in res.get("installed_commands", []):
             print(f"   • {f}")
         print("=" * 75 + "\n")
 

@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 from agtoosa.graph.store import GraphStore
 from agtoosa.cli.graph_cmd import get_default_db_path
-from agtoosa.core.context_compiler import ContextCompiler
+from agtoosa.core.context_compiler import DEFAULT_PACK_BUDGET, ContextCompiler
 from agtoosa.core.lifecycle import LifecycleEngine
 
 
@@ -25,7 +25,8 @@ def cmd_context_compile(args: Any, workspace_root: Path) -> int:
 
     radius = getattr(args, "radius", 2)
     hybrid = getattr(args, "hybrid", False)
-    pack = compiler.compile_context(args.target, radius=radius, hybrid=hybrid)
+    pack = compiler.compile_context(args.target, radius=radius, hybrid=hybrid,
+                                    budget_tokens=getattr(args, "budget", DEFAULT_PACK_BUDGET))
 
     if not pack:
         print(f"❌ Target '{args.target}' not found in knowledge graph.")
@@ -50,7 +51,8 @@ def cmd_context_explain(args: Any, workspace_root: Path) -> int:
     if not db_path.exists():
         print("⚠️  Knowledge graph not found. Run 'agtoosa graph build' first.")
         return 1
-    report = ce.explain(GraphStore(db_path), workspace_root, args.target, hybrid=args.hybrid, radius=args.radius)
+    report = ce.explain(GraphStore(db_path), workspace_root, args.target, hybrid=args.hybrid, radius=args.radius,
+                        budget_tokens=getattr(args, "budget", DEFAULT_PACK_BUDGET))
     if report is None:
         print(f"❌ Target '{args.target}' not found in knowledge graph.")
         return 1
@@ -88,7 +90,9 @@ def cmd_lifecycle_review(args: Any, workspace_root: Path) -> int:
             return out.tool_error(args, "review", "knowledge graph not found; run 'agtoosa graph build'")
         from agtoosa.core import findings as fd
         store = GraphStore(db_path)
-        report = ReviewIntelligenceEngine(store, workspace_root).review(diff_base=getattr(args, "diff", None))
+        machine_engine = ReviewIntelligenceEngine(store, workspace_root)
+        machine_engine.junit_path = getattr(args, "junit", None)
+        report = machine_engine.review(diff_base=getattr(args, "diff", None))
         result = fd.from_review(report, strict=getattr(args, "strict", False))
         return out.run_with_receipt(args, workspace_root, store, result, scope=report.modified_files or None)
     if not db_path.exists():
@@ -101,6 +105,7 @@ def cmd_lifecycle_review(args: Any, workspace_root: Path) -> int:
 
     store = GraphStore(db_path)
     engine = ReviewIntelligenceEngine(store, workspace_root)
+    engine.junit_path = getattr(args, "junit", None)
 
     diff_base = getattr(args, "diff", None)
     report = engine.review(diff_base=diff_base)
@@ -134,6 +139,10 @@ def cmd_lifecycle_review(args: Any, workspace_root: Path) -> int:
             print(f"       • {sym['type'].upper()} {sym['name']} ({sym['path']}) ➔ Impacts {sym['impacted_count']} callers")
         if summary["high_risk_symbols"]:
             print(f"     - ⚠️  HIGH RISK SYMBOLS (>= 5 dependents): {len(summary['high_risk_symbols'])}")
+
+    if report.spec_drift:
+        from agtoosa.workflow import spec_drift
+        print("\n   📐 " + "\n      ".join(spec_drift.summary_lines(report.spec_drift)))
 
     if report.findings:
         print("\n   🚨 Architectural Drift Findings:")
@@ -684,6 +693,51 @@ def cmd_benchmark_run(args: Any, workspace_root: Path) -> int:
     return 0
 
 
+def cmd_benchmark_context(args: Any, workspace_root: Path) -> int:
+    """Graph context versus raw reading on a pinned task set, with the optional claim ledger check (DEV-282)."""
+    import tempfile
+    from agtoosa.benchmark import claims, context_bench as cb
+    from agtoosa.core.context_compiler import ContextCompiler
+    from agtoosa.parser import ParserEngine
+
+    tasks_path = Path(args.tasks)
+    tasks_path = tasks_path if tasks_path.is_absolute() else workspace_root / tasks_path
+    try:
+        raw_text = tasks_path.read_bytes()
+        task_set = cb.load_task_set(tasks_path)
+        transcripts = json.loads(Path(args.transcripts).read_text(encoding="utf-8")) if args.transcripts else None
+    except (OSError, ValueError) as exc:
+        print(f"❌ {exc}")
+        return 1
+    with tempfile.TemporaryDirectory(prefix="agtoosa-ctxbench-") as tmp:
+        bench_root = Path(tmp)
+        cb.materialize(task_set["corpus"], bench_root)
+        store = GraphStore(bench_root / ".agtoosa" / "graph.db")
+        ParserEngine().index_workspace(bench_root, store, clean=True)
+
+        def compile_pack(target: str):
+            compiler = ContextCompiler(store, bench_root)
+            pack = compiler.compile_context(target)
+            return pack, [i["citation"]["path"] for i in compiler.last_items]
+
+        try:
+            report = cb.run_context_benchmark(task_set, compile_pack, transcripts, args.price_per_mtok, args.top_k, raw_text)
+        except ValueError as exc:
+            print(f"❌ {exc}")
+            return 1
+    status = 0
+    if args.check_claims:
+        report["claims"] = claims.check(workspace_root, report)
+        status = 0 if report["claims"]["ok"] else 1
+    if args.json:
+        print(json.dumps(report, indent=2))
+    else:
+        print(cb.render(report))
+        for problem in report.get("claims", {}).get("problems", []):
+            print(f"❌ {problem}")
+    return status
+
+
 def cmd_benchmark_snapshot(args: Any, workspace_root: Path) -> int:
     """Capture and persist current performance baseline snapshot."""
     from agtoosa.benchmark.harness import BenchmarkHarness
@@ -908,7 +962,8 @@ def cmd_agent_init(args: Any, workspace_root: Path) -> int:
     from agtoosa.core.agent_rules import AgentWorkflowEnforcer
 
     target = getattr(args, "target", "all")
-    targets = [target] if target != "all" else ["all"]
+    # OpenCode reads AGENTS.md, the same rules file as the portable agents target.
+    targets = ["agents"] if target == "opencode" else ([target] if target != "all" else ["all"])
     with_hooks = not getattr(args, "no_git_hooks", False)
 
     enforcer = AgentWorkflowEnforcer(workspace_root)
@@ -924,6 +979,16 @@ def cmd_agent_init(args: Any, workspace_root: Path) -> int:
             res["claude_hook_installed"] = True
             res["installed_files"].append(".claude/settings.json (PreToolUse guard hook)")
 
+    # Install workflow skills and OpenCode slash commands for the selected host(s).
+    res["workflow_files"] = []
+    res["slash_commands"] = []
+    workflow_target = target if target in ("agents", "opencode", "claude") else ("all" if target == "all" else None)
+    if workflow_target:
+        from agtoosa.workflow.workflow_skills import install_workflows
+        wf = install_workflows(workspace_root, target=workflow_target)
+        res["workflow_files"] = wf["installed_files"]
+        res["slash_commands"] = wf["installed_commands"]
+
     if getattr(args, "json", False):
         print(json.dumps(res, indent=2))
         return 0
@@ -933,6 +998,10 @@ def cmd_agent_init(args: Any, workspace_root: Path) -> int:
     print("   Installed & Updated Instructions:")
     for f in res["installed_files"]:
         print(f"   • ✅ {f}")
+    if res["workflow_files"]:
+        print(f"\n   Workflow skills: {len(res['workflow_files'])} file(s)")
+    if res["slash_commands"]:
+        print(f"   OpenCode slash commands: {len(res['slash_commands'])} file(s) in .opencode/commands/")
 
     if res.get("git_hooks_installed"):
         print("\n   Git Pre-Push & Review Hooks:")

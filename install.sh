@@ -4,10 +4,23 @@
 # Installs AgToosa cleanly on macOS and Linux with zero dependency conflicts.
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh | bash
-#   OR inside repo: ./install.sh
+#   curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh | bash -s -- --onboard
+#   OR inside repo: ./install.sh [--onboard]
 # ==============================================================================
 
 set -euo pipefail
+
+ONBOARD=false
+for arg in "$@"; do
+    case "$arg" in
+        --onboard) ONBOARD=true ;;
+        -h|--help)
+            echo "Usage: install.sh [--onboard]"
+            echo "  --onboard  After installing, run 'agtoosa onboard' in the current directory."
+            exit 0
+            ;;
+    esac
+done
 
 REPO_URL="git+https://github.com/sky2464/Agtoosa.git"
 INSTALL_DIR="$HOME/.local/bin"
@@ -100,10 +113,10 @@ if [ "$IN_PATH" = false ]; then
     echo -e "     ${BOLD}export PATH=\"\$HOME/.local/bin:\$PATH\"${RESET}\n"
 fi
 
-# 4. Verify installation
+# 4. Verify installation (prefer the freshly installed binary over any older one on PATH)
 AGTOOSA_CMD="$INSTALL_DIR/agtoosa"
-if [ "$IN_PATH" = true ] && command -v agtoosa >/dev/null 2>&1; then
-    AGTOOSA_CMD="agtoosa"
+if [ ! -x "$AGTOOSA_CMD" ] && command -v agtoosa >/dev/null 2>&1; then
+    AGTOOSA_CMD="$(command -v agtoosa)"
 fi
 
 echo -e "${BOLD}${GREEN}✅ AgToosa installed successfully!${RESET}"
@@ -112,20 +125,39 @@ echo -e "${BOLD}${GREEN}✅ AgToosa installed successfully!${RESET}"
 ACTIVE_DIR="$(pwd)"
 ACTIVE_NAME="$(basename "$ACTIVE_DIR")"
 
-echo -e "\n${BOLD}${GREEN}🎯 Quick Start for active workspace:${RESET} ${BOLD}${CYAN}$ACTIVE_DIR${RESET}"
+if [ "$ONBOARD" = true ]; then
+    echo -e "\n${BOLD}${GREEN}🚀 Onboarding current directory:${RESET} ${BOLD}${CYAN}$ACTIVE_DIR${RESET}"
+    ONBOARD_OK=false
+    if command -v "$AGTOOSA_CMD" >/dev/null 2>&1; then
+        "$AGTOOSA_CMD" onboard && ONBOARD_OK=true
+    elif command -v agtoosa >/dev/null 2>&1; then
+        agtoosa onboard && ONBOARD_OK=true
+    elif command -v uv >/dev/null 2>&1; then
+        uv tool run agtoosa onboard && ONBOARD_OK=true
+    fi
+    if [ "$ONBOARD_OK" = true ]; then
+        echo -e "\n${BOLD}${GREEN}✨ Ready!${RESET} Try ${BOLD}agtoosa graph view --serve --open${RESET} to open Studio."
+        echo ""
+        exit 0
+    fi
+    echo -e "${YELLOW}⚠️  Could not run onboarding automatically. Run it manually:${RESET} ${BOLD}agtoosa onboard${RESET}"
+fi
+
+echo -e "\n${BOLD}${GREEN}🎯 Set up your repo in one command:${RESET} ${BOLD}${CYAN}$ACTIVE_DIR${RESET}"
 if [ -f "$ACTIVE_DIR/.agtoosa/graph.db" ]; then
     echo -e "   ${GREEN}• Knowledge graph already indexed!${RESET}"
-    echo -e "   1. Launch Visual Studio:  ${BOLD}agtoosa graph view --serve --open${RESET}"
-    echo -e "   2. Architecture Review:   ${BOLD}agtoosa review${RESET}"
-    echo -e "   3. Refresh Index:         ${BOLD}agtoosa graph build${RESET}"
+    echo -e "   1. Refresh setup:         ${BOLD}agtoosa onboard${RESET}  (agent rules, MCP config, graph)"
+    echo -e "   2. Launch Visual Studio:  ${BOLD}agtoosa graph view --serve --open${RESET}"
+    echo -e "   3. Architecture Review:   ${BOLD}agtoosa review${RESET}"
 else
-    echo -e "   ${BOLD}Run these commands right now in this directory:${RESET}"
-    echo -e "   1. Build knowledge graph:  ${BOLD}agtoosa graph build${RESET}"
-    echo -e "   2. Launch visual studio:   ${BOLD}agtoosa graph view --serve --open${RESET}"
-    echo -e "   3. Review architecture:    ${BOLD}agtoosa review${RESET}"
+    echo -e "   ${BOLD}Run this in your project directory:${RESET}"
+    echo -e "   ${BOLD}cd /path/to/your/repo && agtoosa onboard${RESET}"
+    echo -e "   That creates context files, installs agent rules and hooks, writes .mcp.json"
+    echo -e "   and builds .agtoosa/graph.db. Then open Studio:"
+    echo -e "   ${BOLD}agtoosa graph view --serve --open${RESET}"
 fi
 
 echo ""
-echo -e "   ${YELLOW}💡 Tip:${RESET} To map any other project instead:"
-echo -e "      ${BOLD}cd /path/to/other-project && agtoosa graph build${RESET}"
+echo -e "   ${YELLOW}💡 Tip:${RESET} Install and set up in one line from a repo:"
+echo -e "      ${BOLD}curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh | bash -s -- --onboard${RESET}"
 echo ""

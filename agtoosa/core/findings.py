@@ -213,6 +213,7 @@ REVIEW_RULES = {
     "MISSING_DOC": "Missing documentation", "BOUNDARY_LEAK": "Boundary leak",
     "STALE_GRAPH": "Knowledge graph does not match the code", "PARSE_FAILURE": "File could not be parsed",
     "CHECK_FAILED": "A check could not run",
+    "SPEC_DRIFT": "Code without an approved spec or an approved criterion without proof",
 }
 _SEVERITY = {"ERROR": "error", "WARNING": "warning", "INFO": "info"}
 

@@ -1,0 +1,720 @@
+{
+ "schema": 2,
+ "split": "held_out",
+ "scope_note": "DEV-276 gold corpus, hand-labelled from the fixture sources.",
+ "families": {
+  "python": {
+   "root": "python",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:python/cart.py:Cart",
+    "class:python/cart.py:Quote",
+    "func:python/cart.py:Cart.price",
+    "func:python/cart.py:Quote.price",
+    "func:python/cart.py:checkout"
+   ],
+   "negative_nodes": [
+    "func:python/cart.py:docstring_ghost",
+    "func:python/cart.py:quoted_ghost"
+   ],
+   "edges": [
+    [
+     "file:python/cart.py",
+     "contains",
+     "class:python/cart.py:Cart"
+    ],
+    [
+     "file:python/cart.py",
+     "contains",
+     "class:python/cart.py:Quote"
+    ],
+    [
+     "class:python/cart.py:Cart",
+     "contains",
+     "func:python/cart.py:Cart.price"
+    ],
+    [
+     "class:python/cart.py:Quote",
+     "contains",
+     "func:python/cart.py:Quote.price"
+    ],
+    [
+     "file:python/cart.py",
+     "contains",
+     "func:python/cart.py:checkout"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:python/cart.py",
+     "contains",
+     "func:python/cart.py:docstring_ghost"
+    ],
+    [
+     "file:python/cart.py",
+     "contains",
+     "func:python/cart.py:quoted_ghost"
+    ]
+   ]
+  },
+  "typescript": {
+   "root": "ts_js",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:ts_js/widgets.ts:Button",
+    "class:ts_js/widgets.ts:Dialog",
+    "func:ts_js/widgets.ts:Button.render",
+    "func:ts_js/widgets.ts:Dialog.render",
+    "func:ts_js/widgets.ts:mount"
+   ],
+   "negative_nodes": [
+    "func:ts_js/widgets.ts:blockGhost",
+    "func:ts_js/widgets.ts:stringGhost"
+   ],
+   "edges": [
+    [
+     "file:ts_js/widgets.ts",
+     "contains",
+     "class:ts_js/widgets.ts:Button"
+    ],
+    [
+     "file:ts_js/widgets.ts",
+     "contains",
+     "class:ts_js/widgets.ts:Dialog"
+    ],
+    [
+     "class:ts_js/widgets.ts:Button",
+     "contains",
+     "func:ts_js/widgets.ts:Button.render"
+    ],
+    [
+     "class:ts_js/widgets.ts:Dialog",
+     "contains",
+     "func:ts_js/widgets.ts:Dialog.render"
+    ],
+    [
+     "file:ts_js/widgets.ts",
+     "contains",
+     "func:ts_js/widgets.ts:mount"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:ts_js/widgets.ts",
+     "contains",
+     "func:ts_js/widgets.ts:blockGhost"
+    ],
+    [
+     "file:ts_js/widgets.ts",
+     "contains",
+     "func:ts_js/widgets.ts:stringGhost"
+    ]
+   ]
+  },
+  "jvm": {
+   "root": "java",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:java/Parcels.java:Parcel",
+    "class:java/Parcels.java:Crate",
+    "func:java/Parcels.java:Parcel.weight",
+    "func:java/Parcels.java:Crate.weight"
+   ],
+   "negative_nodes": [
+    "func:java/Parcels.java:blockGhost"
+   ],
+   "edges": [
+    [
+     "file:java/Parcels.java",
+     "contains",
+     "class:java/Parcels.java:Parcel"
+    ],
+    [
+     "file:java/Parcels.java",
+     "contains",
+     "class:java/Parcels.java:Crate"
+    ],
+    [
+     "class:java/Parcels.java:Parcel",
+     "contains",
+     "func:java/Parcels.java:Parcel.weight"
+    ],
+    [
+     "class:java/Parcels.java:Crate",
+     "contains",
+     "func:java/Parcels.java:Crate.weight"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:java/Parcels.java",
+     "contains",
+     "func:java/Parcels.java:blockGhost"
+    ]
+   ]
+  },
+  "csharp": {
+   "root": "csharp",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:csharp/Shipping.cs:Courier",
+    "class:csharp/Shipping.cs:Depot",
+    "func:csharp/Shipping.cs:Courier.Fee",
+    "func:csharp/Shipping.cs:Depot.Fee"
+   ],
+   "negative_nodes": [
+    "func:csharp/Shipping.cs:BlockGhost"
+   ],
+   "edges": [
+    [
+     "file:csharp/Shipping.cs",
+     "contains",
+     "class:csharp/Shipping.cs:Courier"
+    ],
+    [
+     "file:csharp/Shipping.cs",
+     "contains",
+     "class:csharp/Shipping.cs:Depot"
+    ],
+    [
+     "class:csharp/Shipping.cs:Courier",
+     "contains",
+     "func:csharp/Shipping.cs:Courier.Fee"
+    ],
+    [
+     "class:csharp/Shipping.cs:Depot",
+     "contains",
+     "func:csharp/Shipping.cs:Depot.Fee"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:csharp/Shipping.cs",
+     "contains",
+     "func:csharp/Shipping.cs:BlockGhost"
+    ]
+   ]
+  },
+  "rust": {
+   "root": "rust",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:rust/shelf.rs:Shelf",
+    "class:rust/shelf.rs:Rack",
+    "func:rust/shelf.rs:Shelf.capacity",
+    "func:rust/shelf.rs:Rack.capacity",
+    "func:rust/shelf.rs:restock"
+   ],
+   "negative_nodes": [
+    "func:rust/shelf.rs:block_ghost",
+    "func:rust/shelf.rs:quoted_ghost"
+   ],
+   "edges": [
+    [
+     "file:rust/shelf.rs",
+     "contains",
+     "class:rust/shelf.rs:Shelf"
+    ],
+    [
+     "file:rust/shelf.rs",
+     "contains",
+     "class:rust/shelf.rs:Rack"
+    ],
+    [
+     "class:rust/shelf.rs:Shelf",
+     "contains",
+     "func:rust/shelf.rs:Shelf.capacity"
+    ],
+    [
+     "class:rust/shelf.rs:Rack",
+     "contains",
+     "func:rust/shelf.rs:Rack.capacity"
+    ],
+    [
+     "file:rust/shelf.rs",
+     "contains",
+     "func:rust/shelf.rs:restock"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:rust/shelf.rs",
+     "contains",
+     "func:rust/shelf.rs:block_ghost"
+    ],
+    [
+     "file:rust/shelf.rs",
+     "contains",
+     "func:rust/shelf.rs:quoted_ghost"
+    ]
+   ]
+  },
+  "cpp": {
+   "root": "cpp",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:cpp/queue.cpp:Buffer",
+    "class:cpp/queue.cpp:Channel",
+    "func:cpp/queue.cpp:Buffer.depth",
+    "func:cpp/queue.cpp:Channel.depth",
+    "func:cpp/queue.cpp:drain"
+   ],
+   "negative_nodes": [
+    "func:cpp/queue.cpp:block_ghost",
+    "func:cpp/queue.cpp:quoted_ghost"
+   ],
+   "edges": [
+    [
+     "file:cpp/queue.cpp",
+     "contains",
+     "class:cpp/queue.cpp:Buffer"
+    ],
+    [
+     "file:cpp/queue.cpp",
+     "contains",
+     "class:cpp/queue.cpp:Channel"
+    ],
+    [
+     "class:cpp/queue.cpp:Buffer",
+     "contains",
+     "func:cpp/queue.cpp:Buffer.depth"
+    ],
+    [
+     "class:cpp/queue.cpp:Channel",
+     "contains",
+     "func:cpp/queue.cpp:Channel.depth"
+    ],
+    [
+     "file:cpp/queue.cpp",
+     "contains",
+     "func:cpp/queue.cpp:drain"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:cpp/queue.cpp",
+     "contains",
+     "func:cpp/queue.cpp:block_ghost"
+    ],
+    [
+     "file:cpp/queue.cpp",
+     "contains",
+     "func:cpp/queue.cpp:quoted_ghost"
+    ]
+   ]
+  },
+  "go": {
+   "root": "go",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:go/fleet.go:Truck",
+    "class:go/fleet.go:Van",
+    "func:go/fleet.go:Truck.Load",
+    "func:go/fleet.go:Van.Load",
+    "func:go/fleet.go:Dispatch"
+   ],
+   "negative_nodes": [
+    "func:go/fleet.go:blockGhost"
+   ],
+   "edges": [
+    [
+     "file:go/fleet.go",
+     "contains",
+     "class:go/fleet.go:Truck"
+    ],
+    [
+     "file:go/fleet.go",
+     "contains",
+     "class:go/fleet.go:Van"
+    ],
+    [
+     "class:go/fleet.go:Truck",
+     "contains",
+     "func:go/fleet.go:Truck.Load"
+    ],
+    [
+     "class:go/fleet.go:Van",
+     "contains",
+     "func:go/fleet.go:Van.Load"
+    ],
+    [
+     "file:go/fleet.go",
+     "contains",
+     "func:go/fleet.go:Dispatch"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:go/fleet.go",
+     "contains",
+     "func:go/fleet.go:blockGhost"
+    ]
+   ]
+  },
+  "shell": {
+   "root": "shell",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "func:shell/lint.sh:run_checks",
+    "func:shell/lint.sh:report",
+    "func:shell/fmt.sh:report"
+   ],
+   "negative_nodes": [
+    "func:shell/lint.sh:block_ghost",
+    "func:shell/lint.sh:quoted_ghost"
+   ],
+   "edges": [
+    [
+     "file:shell/lint.sh",
+     "contains",
+     "func:shell/lint.sh:run_checks"
+    ],
+    [
+     "file:shell/lint.sh",
+     "contains",
+     "func:shell/lint.sh:report"
+    ],
+    [
+     "file:shell/fmt.sh",
+     "contains",
+     "func:shell/fmt.sh:report"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:shell/lint.sh",
+     "contains",
+     "func:shell/lint.sh:block_ghost"
+    ],
+    [
+     "file:shell/lint.sh",
+     "contains",
+     "func:shell/lint.sh:quoted_ghost"
+    ]
+   ]
+  },
+  "sql": {
+   "root": "sql",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:sql/hr.sql:staff",
+    "class:sql/hr.sql:history",
+    "class:sql/hr.sql:current_staff",
+    "class:sql/payroll.sql:history"
+   ],
+   "negative_nodes": [
+    "class:sql/hr.sql:block_ghost"
+   ],
+   "edges": [
+    [
+     "file:sql/hr.sql",
+     "contains",
+     "class:sql/hr.sql:staff"
+    ],
+    [
+     "file:sql/hr.sql",
+     "contains",
+     "class:sql/hr.sql:history"
+    ],
+    [
+     "file:sql/hr.sql",
+     "contains",
+     "class:sql/hr.sql:current_staff"
+    ],
+    [
+     "file:sql/payroll.sql",
+     "contains",
+     "class:sql/payroll.sql:history"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:sql/hr.sql",
+     "contains",
+     "class:sql/hr.sql:block_ghost"
+    ]
+   ]
+  },
+  "prisma": {
+   "root": "prisma",
+   "edge_types": [
+    "contains",
+    "references"
+   ],
+   "nodes": [
+    "table:Seller",
+    "table:Listing",
+    "enum:Tier"
+   ],
+   "negative_nodes": [
+    "table:BlockGhost"
+   ],
+   "edges": [
+    [
+     "file:prisma/market.prisma",
+     "contains",
+     "table:Seller"
+    ],
+    [
+     "file:prisma/market.prisma",
+     "contains",
+     "table:Listing"
+    ],
+    [
+     "table:Listing",
+     "references",
+     "table:Seller"
+    ],
+    [
+     "file:prisma/market.prisma",
+     "contains",
+     "enum:Tier"
+    ],
+    [
+     "file:prisma/more.prisma",
+     "contains",
+     "table:Listing"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:prisma/market.prisma",
+     "contains",
+     "table:BlockGhost"
+    ]
+   ]
+  },
+  "dockerfile": {
+   "root": "dockerfile",
+   "edge_types": [
+    "contains",
+    "imports"
+   ],
+   "nodes": [
+    "class:dockerfile/site.dockerfile:compile",
+    "class:dockerfile/site.dockerfile:serve",
+    "class:dockerfile/jobs.dockerfile:compile"
+   ],
+   "negative_nodes": [
+    "class:dockerfile/site.dockerfile:block_ghost"
+   ],
+   "edges": [
+    [
+     "file:dockerfile/site.dockerfile",
+     "contains",
+     "class:dockerfile/site.dockerfile:compile"
+    ],
+    [
+     "file:dockerfile/site.dockerfile",
+     "contains",
+     "class:dockerfile/site.dockerfile:serve"
+    ],
+    [
+     "file:dockerfile/jobs.dockerfile",
+     "contains",
+     "class:dockerfile/jobs.dockerfile:compile"
+    ],
+    [
+     "file:dockerfile/site.dockerfile",
+     "imports",
+     "import:dockerfile/site.dockerfile:golang:1.22"
+    ],
+    [
+     "file:dockerfile/site.dockerfile",
+     "imports",
+     "import:dockerfile/site.dockerfile:alpine:3.19"
+    ],
+    [
+     "file:dockerfile/jobs.dockerfile",
+     "imports",
+     "import:dockerfile/jobs.dockerfile:golang:1.22"
+    ]
+   ],
+   "negative_edges": [
+    [
+     "file:dockerfile/site.dockerfile",
+     "contains",
+     "class:dockerfile/site.dockerfile:block_ghost"
+    ]
+   ]
+  }
+ },
+ "ambiguity": [
+  {
+   "family": "python",
+   "query": "price",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": false
+  },
+  {
+   "family": "typescript",
+   "query": "render",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": true,
+   "gap_unless_grammar": "javascript_typescript",
+   "note": "Without the optional grammar adapter the regex backend does not extract methods per class, so the shared name is not ambiguous."
+  },
+  {
+   "family": "jvm",
+   "query": "weight",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": true,
+   "gap_unless_grammar": "jvm",
+   "note": "Without the optional grammar adapter the regex backend does not extract methods per class, so the shared name is not ambiguous."
+  },
+  {
+   "family": "csharp",
+   "query": "Fee",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": true,
+   "gap_unless_grammar": "csharp",
+   "note": "Without the optional grammar adapter the regex backend does not extract methods per class, so the shared name is not ambiguous."
+  },
+  {
+   "family": "rust",
+   "query": "capacity",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": true,
+   "gap_unless_grammar": "rust",
+   "note": "Without the optional grammar adapter the regex backend does not extract methods per class, so the shared name is not ambiguous."
+  },
+  {
+   "family": "cpp",
+   "query": "depth",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": true,
+   "gap_unless_grammar": "cpp",
+   "note": "Without the optional grammar adapter the regex backend does not extract methods per class, so the shared name is not ambiguous."
+  },
+  {
+   "family": "go",
+   "query": "Load",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": true,
+   "gap_unless_grammar": "go",
+   "note": "Without the optional grammar adapter the regex backend does not extract methods per class, so the shared name is not ambiguous."
+  },
+  {
+   "family": "shell",
+   "query": "report",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": false
+  },
+  {
+   "family": "sql",
+   "query": "history",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": false
+  },
+  {
+   "family": "prisma",
+   "query": "Listing",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": true,
+   "note": "Prisma node ids carry no path, so the same model name in two files is one node, not two candidates."
+  },
+  {
+   "family": "dockerfile",
+   "query": "compile",
+   "expect": "ambiguous",
+   "min_candidates": 2,
+   "known_gap": false
+  }
+ ],
+ "floors": {
+  "python": {
+   "node_precision": 1.0,
+   "node_recall": 1.0,
+   "edge_precision": 1.0,
+   "edge_recall": 1.0
+  },
+  "typescript": {
+   "node_precision": 0.6,
+   "node_recall": 0.6,
+   "edge_precision": 0.6,
+   "edge_recall": 0.6
+  },
+  "jvm": {
+   "node_precision": 0.66,
+   "node_recall": 0.5,
+   "edge_precision": 0.66,
+   "edge_recall": 0.5
+  },
+  "csharp": {
+   "node_precision": 0.66,
+   "node_recall": 0.5,
+   "edge_precision": 0.66,
+   "edge_recall": 0.5
+  },
+  "rust": {
+   "node_precision": 0.75,
+   "node_recall": 0.6,
+   "edge_precision": 0.75,
+   "edge_recall": 0.6
+  },
+  "cpp": {
+   "node_precision": 0.75,
+   "node_recall": 0.6,
+   "edge_precision": 0.75,
+   "edge_recall": 0.6
+  },
+  "go": {
+   "node_precision": 0.75,
+   "node_recall": 0.6,
+   "edge_precision": 0.75,
+   "edge_recall": 0.6
+  },
+  "shell": {
+   "node_precision": 1.0,
+   "node_recall": 1.0,
+   "edge_precision": 1.0,
+   "edge_recall": 1.0
+  },
+  "sql": {
+   "node_precision": 1.0,
+   "node_recall": 1.0,
+   "edge_precision": 1.0,
+   "edge_recall": 1.0
+  },
+  "prisma": {
+   "node_precision": 1.0,
+   "node_recall": 1.0,
+   "edge_precision": 1.0,
+   "edge_recall": 1.0
+  },
+  "dockerfile": {
+   "node_precision": 1.0,
+   "node_recall": 1.0,
+   "edge_precision": 1.0,
+   "edge_recall": 1.0
+  }
+ }
+}

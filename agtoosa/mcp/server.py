@@ -16,15 +16,29 @@ from agtoosa.cli.graph_cmd import get_default_db_path
 class MCPServer:
     """JSON-RPC 2.0 stdio server providing Agtoosa graph tools to AI assistants."""
 
-    def __init__(self, workspace_root: Path):
+    # Tools that write, run commands or call git in the workspace. A scan is read-only: its workspace is
+    # a repository we do not own, so these are neither listed nor callable (DEV-283).
+    WRITE_TOOLS = frozenset({
+        "agtoosa_auto_repair_pr", "agtoosa_run_performance_benchmark", "agtoosa_synthesize_microservice",
+        "agtoosa_sync_federation", "agtoosa_watch_status", "agtoosa_verify_ship",
+    })
+
+    def __init__(self, workspace_root: Path, db_path: Optional[Path] = None, read_only: bool = False):
         self.workspace_root = workspace_root
-        self.db_path = get_default_db_path(workspace_root)
+        self.read_only = read_only
+        self.db_path = db_path or get_default_db_path(workspace_root)
         self.store = GraphStore(self.db_path)
         self.compiler = ContextCompiler(self.store)
         self.lifecycle = LifecycleEngine(self.store, workspace_root)
         self.subscriptions: Set[str] = set()
 
     def get_tool_definitions(self) -> List[Dict[str, Any]]:
+        tools = self._all_tool_definitions()
+        if self.read_only:
+            tools = [t for t in tools if t["name"] not in self.WRITE_TOOLS]
+        return tools
+
+    def _all_tool_definitions(self) -> List[Dict[str, Any]]:
         return [
             {
                 "name": "agtoosa_search_graph",
@@ -88,7 +102,8 @@ class MCPServer:
                     "type": "object",
                     "properties": {
                         "task_or_story": {"type": "string", "description": "Story ID (e.g. DEV-001) or Task ID"},
-                        "hybrid": {"type": "boolean", "description": "Enable Hybrid GraphRAG v2 with semantic vector embeddings", "default": True}
+                        "hybrid": {"type": "boolean", "description": "Enable Hybrid GraphRAG v2 with semantic vector embeddings", "default": True},
+                        "budget_tokens": {"type": "integer", "description": "Maximum tokens for the whole pack", "default": 1500}
                     },
                     "required": ["task_or_story"]
                 }
@@ -262,6 +277,17 @@ class MCPServer:
                 }
             },
             {
+                "name": "agtoosa_ask_project",
+                "description": "Answer a cross-artifact project question (code, specs, tests, decisions, runs, PRs, evidence) with cited lines; each citation carries a current, stale or unknown freshness flag (DEV-278).",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "question": {"type": "string", "description": "Question such as 'which code, tests and decisions support DEV-278?'"}
+                    },
+                    "required": ["question"]
+                }
+            },
+            {
                 "name": "agtoosa_budgeted_query",
                 "description": "Execute token-budgeted topology query extracting high-centrality AST code skeletons within strict token limits (DEV-037).",
                 "inputSchema": {
@@ -337,7 +363,7 @@ class MCPServer:
             },
             {
                 "name": "agtoosa_submodular_context",
-                "description": "Compile a provably bounded, near-optimal prompt pack using information-theoretic submodular knapsack optimization with (1 - 1/e) approximation ratio (DEV-053).",
+                "description": "Compile a prompt pack within a token budget and report a certified lower bound on how close its coverage score is to the best possible (DEV-053, DEV-286).",
                 "inputSchema": {
                     "type": "object",
                     "properties": {
@@ -400,6 +426,10 @@ class MCPServer:
 
 
     def handle_tool_call(self, name: str, args: Dict[str, Any]) -> str:
+        if self.read_only and name in self.WRITE_TOOLS:
+            return json.dumps({"error": f"{name} is disabled: this server is read-only over a scan."})
+        if self.read_only and name == "agtoosa_get_socratic_audit":
+            args = {**args, "generate_blueprints": False}
         if name == "agtoosa_search_graph":
             query = args.get("query", "")
             limit = args.get("limit", 10)
@@ -451,7 +481,7 @@ class MCPServer:
         elif name == "agtoosa_get_task_context":
             target = args.get("task_or_story", "")
             hybrid = args.get("hybrid", True)
-            pack = self.compiler.compile_context(target, hybrid=hybrid)
+            pack = self.compiler.compile_context(target, hybrid=hybrid, budget_tokens=int(args.get("budget_tokens", 1500)))
             return pack or f"Target '{target}' not found in knowledge graph."
 
         elif name == "agtoosa_verify_ship":
@@ -599,6 +629,11 @@ class MCPServer:
             report_data = engine.run_full_audit(generate_blueprints=generate_blueprints)
             return json.dumps(report_data, indent=2)
 
+        elif name == "agtoosa_ask_project":
+            from agtoosa.graph import project_graph
+            result = project_graph.ask_project(self.store, self.workspace_root, args.get("question", ""))
+            return json.dumps(result, indent=2)
+
         elif name == "agtoosa_budgeted_query":
             from agtoosa.core.topology_compiler import TopologyContextCompiler
             compiler = TopologyContextCompiler(self.store)
@@ -690,25 +725,24 @@ class MCPServer:
 
         elif name == "agtoosa_submodular_context":
             from agtoosa.graph.query import resolve_node
-            from agtoosa.core.submodular import SubmodularContextOptimizer
+            from agtoosa.core.submodular import estimate_token_cost
             target = args.get("target", "")
             budget = int(args.get("budget_tokens", 2000))
             target_node = resolve_node(self.store, target)
-            if not target_node:
+            pack_md = self.compiler.compile_context(target, hybrid=True, budget_tokens=budget) if target_node else None
+            if pack_md is None:
                 return json.dumps({"error": f"Target '{target}' not found in knowledge graph"}, indent=2)
-
-            pack_md = self.compiler.compile_context(target, hybrid=True)
-
-            neighbors = self.store.get_neighbors(target_node["id"], direction="both")
-            candidates = [n for n in neighbors if n["id"] != target_node["id"]]
-            if not candidates:
-                candidates = self.store.query_fts(target_node["name"], limit=25)
-            seeds = [{"id": target_node["id"], "name": target_node["name"], "docstring": target_node.get("docstring", ""), "weight": 2.0}]
-            optimizer = SubmodularContextOptimizer(seeds, candidates)
-            opt_report = optimizer.optimize(budget_tokens=budget)
-            opt_report["target"] = target_node["id"]
-            opt_report["prompt_pack"] = pack_md
-            return json.dumps(opt_report, indent=2)
+            report = self.compiler.last_report
+            return json.dumps({
+                "target": target_node["id"],
+                "selected": [n["id"] for n in report.get("selected", [])],
+                "tokens_used": estimate_token_cost(pack_md),
+                "budget_tokens": budget,
+                "coverage_score": report.get("coverage_score", 0.0),
+                "certified_ratio": report.get("certified_ratio", 1.0),
+                "candidate_count": report.get("candidate_count", 0),
+                "prompt_pack": pack_md,
+            }, indent=2)
 
         elif name == "agtoosa_curvature_audit":
             from agtoosa.graph.curvature import CurvatureEngine
@@ -848,7 +882,7 @@ class MCPServer:
             if uri == "agtoosa://graph/stats":
                 text = json.dumps(self.store.get_stats().to_dict(), indent=2)
             elif uri == "agtoosa://graph/review":
-                text = json.dumps(self.lifecycle.review(), indent=2)
+                text = json.dumps({"error": "disabled: read-only over a scan"} if self.read_only else self.lifecycle.review(), indent=2)
             else:
                 text = json.dumps({"error": f"Resource not found: {uri}"})
             return {

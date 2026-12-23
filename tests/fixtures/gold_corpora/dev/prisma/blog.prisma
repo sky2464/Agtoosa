@@ -1,0 +1,16 @@
+// model Ghost { id Int }
+model Author {
+  id    Int    @id
+  posts Entry[]
+}
+
+model Entry {
+  id       Int    @id
+  authorId Int
+  author   Author @relation(fields: [authorId], references: [id])
+}
+
+enum Status {
+  DRAFT
+  LIVE
+}

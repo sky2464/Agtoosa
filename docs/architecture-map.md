@@ -11,6 +11,8 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 
 - `agtoosa/benchmark/analyzer.py` — Statistical Performance Regression Analyzer (DEV-032 / Stage 32).
 - `agtoosa/benchmark/baseline.py` — Baseline Snapshot Store for Performance Benchmarking (DEV-032 / Stage 32).
+- `agtoosa/benchmark/claims.py` — Claim ledger check for measured claims (DEV-282 AC-4).
+- `agtoosa/benchmark/context_bench.py` — Measured context benchmark: graph context packets versus raw file reading (DEV-282).
 - `agtoosa/benchmark/harness.py` — Automated AST Benchmark Harness Engine (DEV-032 / Stage 32).
 - `agtoosa/benchmark/models.py` — Domain models for Continuous Performance Benchmarking (DEV-032 / Stage 32).
 
@@ -38,6 +40,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/cli/main.py` — Main command-line entrypoint for AgToosa.
 - `agtoosa/cli/next_cmd.py` — ``agtoosa next`` — run exactly one lifecycle phase (DEV-225).
 - `agtoosa/cli/observability_cmd.py` — CLI commands for runtime observability and telemetry heatmaps (DEV-017 / Stage 17).
+- `agtoosa/cli/onboard_cmd.py` — ``agtoosa onboard``: one-command setup for a new or existing repository (0.0.3).
 - `agtoosa/cli/ops_cmds.py` — Operations commands: economics, queue, live-status, maintainer, agent-memory (DEV-248 to DEV-252). All local, no network.
 - `agtoosa/cli/output.py` — Shared ``--format`` handling for commands that follow the exit-code contract (DEV-244, DEV-245).
 - `agtoosa/cli/phase_cmds.py` — ``ship --release|retro``, ``revert``, ``debug`` and ``qa`` (DEV-229, DEV-230, DEV-231).
@@ -45,6 +48,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/cli/platform_cmds.py` — ``adapters``, ``migrate``, ``status plan|git`` and ``doctor`` (DEV-233, DEV-242, DEV-241, DEV-253).
 - `agtoosa/cli/policy_cmd.py` — ``agtoosa policy init|show|check|migrate`` (DEV-237).
 - `agtoosa/cli/refactor_cmd.py` — CLI commands for autonomous architecture refactoring (DEV-019, DEV-020, DEV-022).
+- `agtoosa/cli/scan_cmd.py` — ``agtoosa scan``: scan a repository you do not own into a graph and report (DEV-283).
 - `agtoosa/cli/setup_cmds.py` — skills, global and state commands (DEV-209, 211, 216, 222).
 - `agtoosa/cli/spec_cmd.py` — ``agtoosa spec new|quick|approve|amend`` (DEV-227).
 - `agtoosa/cli/synthesize_cmd.py` — CLI command handler for agtoosa synthesize (DEV-039 / Stage 39).
@@ -56,11 +60,13 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/core/agent_rules.py` — Universal AI Agent Workflow Enforcement & Instruction Injector (DEV-058).
 - `agtoosa/core/citations.py` — Citations for context packs (DEV-255): where an item came from, why it is there, is it stale.
 - `agtoosa/core/context_compiler.py` — Context Compiler v2: High-signal, token-efficient graph prompt packs for AI coding agents.
+- `agtoosa/core/context_selection.py` — Shared context selection for every pack (DEV-286). Pure functions: callers read the graph and pass data in.
 - `agtoosa/core/evidence.py` — Evidence decision core (DEV-217): four-state evidence, obligations and guarded completion.
 - `agtoosa/core/findings.py` — Normalized findings, coverage receipts, SARIF 2.1.0 and the exit-code contract (DEV-244, DEV-245).
 - `agtoosa/core/lifecycle.py` — Lifecycle State Machine: Review validation and mathematical proof verification.
 - `agtoosa/core/model.py` — Core domain models for AgToosa Knowledge Graph.
 - `agtoosa/core/pii.py` — PII redaction patterns that extend secret redaction (DEV-247).
+- `agtoosa/core/ranking.py` — One PageRank for every caller (DEV-286). Pure function: callers read the graph and pass ids and edges in.
 - `agtoosa/core/safe_write.py` — Safe, undoable file writes for commands that write files (DEV-190).
 - `agtoosa/core/security.py` — Zero-trust security engine: secret redaction, path traversal guards, and gitignore enforcement.
 - `agtoosa/core/submodular.py` — Information-theoretic submodular context optimization for AI coding agents.
@@ -82,6 +88,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/graph/export.py` — Multi-format graph export: JSON, Obsidian Vault, GraphML, Cypher, and Graphviz DOT.
 - `agtoosa/graph/metrics.py` — Graph intelligence, metrics, community detection, and architectural health scorecard.
 - `agtoosa/graph/migration.py` — Backed-up migration that keeps manual records and user configuration (DEV-274 AC-5).
+- `agtoosa/graph/project_graph.py` — Unified project knowledge graph: ingest decisions, plan items, PRs and runs, answer cited questions (DEV-278).
 - `agtoosa/graph/query.py` — Graph investigation and traversal algorithms: explain, path, and impact.
 - `agtoosa/graph/retrieval.py` — Separate retrieval variants and held-out scoring (DEV-273 AC-2).
 - `agtoosa/graph/server.py` — Lightweight Interactive HTTP Server for Agtoosa Studio (Stage 23).
@@ -124,6 +131,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 ## agtoosa/parser
 
 - `agtoosa/parser/polyglot_parser.py` — Polyglot parser extracting symbols, structs, functions, and imports across multiple programming languages.
+- `agtoosa/parser/project_records.py` — Pure extraction of project records for the unified project graph (DEV-278).
 - `agtoosa/parser/python_parser.py` — AST extractor for Python source files using standard library ast.
 - `agtoosa/parser/rationale.py` — Source rationale and decision provenance extractor (DEV-047).
 - `agtoosa/parser/resolver.py` — Scoped symbol resolution and candidate set disambiguation (DEV-041).
@@ -158,6 +166,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/security/attestation.py` — Zero-Knowledge Architecture Cryptographic Attestation Engine.
 - `agtoosa/security/maintenance.py` — Protect framework files with a maintenance mode (DEV-185).
 - `agtoosa/security/policy.py` — Policy-as-code (DEV-237): one repo-local contract for what agents may touch, run, reach and approve.
+- `agtoosa/security/safe_git.py` — Safe cloning of repositories we do not own: URL allow rules and a git invocation that runs nothing.
 
 ## agtoosa/semantic
 
@@ -172,6 +181,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 ## agtoosa/workflow
 
 - `agtoosa/workflow/adapters.py` — Platform adapters with compatibility tiers and conformance scenarios (DEV-233).
+- `agtoosa/workflow/agent_adapters.py` — Adapter contract for dispatched agent runs (DEV-281).
 - `agtoosa/workflow/agent_memory.py` — Agent identity layers and memory curation (DEV-252).
 - `agtoosa/workflow/answer_surface.py` — One investigation pipeline and one render contract for every surface (DEV-273 AC-4).
 - `agtoosa/workflow/baseline.py` — Frozen baseline, drift impact and adaptive rigor suggestion (DEV-239). Offline and deterministic.
@@ -185,9 +195,11 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/decision_step.py` — Decision-focused next step: one decision, at most two options, one recommendation (DEV-219).
 - `agtoosa/workflow/deps.py` — Dependency freshness and vulnerability check across registries (DEV-206).
 - `agtoosa/workflow/devtools.py` — Small framework tools: keep-awake, isolated test home, stack checks, architecture map, type-check hook,
+- `agtoosa/workflow/dispatch.py` — Dispatch an approved spec as bounded agent runs (DEV-281).
 - `agtoosa/workflow/doctor.py` — ``agtoosa doctor`` (DEV-253): one health check for install, hooks, graph, adapters and state.
 - `agtoosa/workflow/dogfood.py` — Dogfood tracks: work on Agtoosa's own engine, or build its next product specs.
 - `agtoosa/workflow/economics.py` — Cache-aware session economics from local transcripts (DEV-248).
+- `agtoosa/workflow/edit_guard.py` — Guard rails around agent edits (DEV-282): a preview before, a strict check after.
 - `agtoosa/workflow/evidence_cohort.py` — Frozen cohort, raw-sample measurement and release evidence ledger (DEV-275).
 - `agtoosa/workflow/evidence_logs.py` — Log and CI failure evidence: template mining, frame linking and keyword search (DEV-254). Stdlib only, deterministic.
 - `agtoosa/workflow/experience.py` — Adaptive experience level: how much explanation a reply carries (DEV-221). Local counts only.
@@ -203,6 +215,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/maintainer.py` — Scheduled maintainer routine: multi-repo review with a circuit breaker and cross-run memory (DEV-251).
 - `agtoosa/workflow/next_router.py` — One-phase lifecycle router behind ``agtoosa next`` (DEV-225).
 - `agtoosa/workflow/official_packs.py` — The five official packs. Plain markdown skills; no code is installed.
+- `agtoosa/workflow/onboard.py` — One-command onboarding for a new or existing repository (0.0.3).
 - `agtoosa/workflow/output_binding.py` — Snapshot-bound outputs and targeted refresh (DEV-273 AC-3).
 - `agtoosa/workflow/overrides.py` — Proposes, you approve: logged overrides of security and architecture concerns (DEV-223).
 - `agtoosa/workflow/plan_advice.py` — Plan copilot: deterministic risk, optimization and insight suggestions with accept or ignore (DEV-205). No model, never edits the plan.
@@ -211,6 +224,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/plan_report.py` — Status report from the plan and git history, no model (DEV-256).
 - `agtoosa/workflow/plan_rules.py` — Opt-in rules on plan events: a fixed set of triggers and actions, never shell (DEV-260).
 - `agtoosa/workflow/planning.py` — Plan model: dependencies, scheduling, capacity, views, estimates, what-if (DEV-202, 203, 204, 258, 259).
+- `agtoosa/workflow/project_manager.py` — Agentic project manager: keep the plan true from git, PR and CI events (DEV-280).
 - `agtoosa/workflow/receipts.py` — Coverage receipts (DEV-245): requested scope, analyzed set and what was not examined.
 - `agtoosa/workflow/registry.py` — Registry, catalog and verified install of packs (DEV-234). Offline by default.
 - `agtoosa/workflow/revert.py` — Logical-unit revert (DEV-231): undo a story, a phase or a task, not a commit hash.
@@ -218,11 +232,17 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/run_queue.py` — Usage-limit-aware run queue for unattended agent work (DEV-249).
 - `agtoosa/workflow/sbom.py` — CycloneDX software bill of materials from manifests and lockfiles (DEV-247).
 - `agtoosa/workflow/scaffold.py` — Architecture-first scaffolding and pattern validation (DEV-210). Python import direction only.
+- `agtoosa/workflow/scan.py` — ``agtoosa scan``: read-only graph and report for a repository Agtoosa will not modify (DEV-283).
+- `agtoosa/workflow/scan_diff.py` — Baseline comparison between two scan reports (DEV-285).
+- `agtoosa/workflow/scan_export.py` — Shareable static report from a scan (DEV-285): one self-contained HTML or Markdown file.
+- `agtoosa/workflow/scan_fleet.py` — Scan many repositories together, and rescan them on a schedule (DEV-285).
+- `agtoosa/workflow/scan_report.py` — Report for ``agtoosa scan`` (DEV-283): findings over graph data, each with citations.
 - `agtoosa/workflow/session_handoff.py` — Local session handoff for clearing AI chat context between coding sessions.
 - `agtoosa/workflow/ship_phase.py` — Ship phase (DEV-230): readiness, changelog, archive, plan update and retrospective.
 - `agtoosa/workflow/skill_library.py` — Engineering skill library and stack detection that selects matching skills (DEV-211, DEV-209). Offline, markdown only.
 - `agtoosa/workflow/skill_router.py` — Deterministic skill routing with priorities, fallback and catalog governance (DEV-214).
 - `agtoosa/workflow/spec_authoring.py` — Spec authoring: new, quick, approve, amend (DEV-227).
+- `agtoosa/workflow/spec_drift.py` — Spec-to-code drift gate: code needs an approved owner spec, approved criteria need proof (DEV-279).
 - `agtoosa/workflow/spec_model.py` — Read a spec file into data: acceptance criteria, tasks, work packages and verify commands.
 - `agtoosa/workflow/spec_quality.py` — Spec quality gates: clarify, requirements checklist and cross-artifact analysis (DEV-215).
 - `agtoosa/workflow/stale_evidence.py` — Stale-evidence tracking: a recorded result is stale when any input it depended on changed (DEV-218).

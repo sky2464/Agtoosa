@@ -1,0 +1,58 @@
+# Agent runs from specs (DEV-281)
+
+```
+agtoosa build DEV-n --dispatch [--agent NAME] [--parallel N] [--test "CMD"] [--json]
+```
+
+The story must be build-ready with a signed approval and a committed spec.
+
+## Configure an adapter
+
+`.agtoosa/dispatch.json` (local, never committed; a tracked copy is refused):
+
+```json
+{
+  "default": "my-agent",
+  "adapters": {"my-agent": {"argv": ["my-agent", "--non-interactive"]}},
+  "test_command": "python -m pytest -q",
+  "token_budget": 200000,
+  "time_budget_seconds": 1800,
+  "max_attempts": 2,
+  "parallel": 2,
+  "check_timeout_seconds": 900
+}
+```
+
+The command runs in the run's worktree with the prompt on stdin: the unit to do, the spec's acceptance criteria, the cited context pack (DEV-282) and, on a retry, why the last attempt failed. It may write `{"tokens_used": n, "summary": "..."}` to `$AGTOOSA_RESULT_FILE`.
+
+The time budget covers all attempts of one unit and is enforced by killing the process group. The token budget relies on what the command reports; without a report it is estimated at 4 characters per token from the prompt and output, which undercounts real model use.
+
+## Units and order
+
+A unit is a work package, or each open task in turn when the spec has none. A package ticks the tasks it lists:
+
+```
+## Work packages
+
+- **WP-1**: parser | files: src/parser/ | tasks: 1.1
+- **WP-2**: cli | files: src/cli.py | tasks: 1.2 | depends: WP-1
+```
+
+A task is ticked once every package that lists it is in. A package with no `tasks:` ticks nothing. A package may change only its `files` and `tests/`.
+
+## What happens to a result
+
+1. The run works on `agtoosa/run/<story>-<unit>` in `.agtoosa/lanes/`.
+2. Its changes must pass the guards below, the test command, then `graph build` and `review --strict`. A failure retries with the output fed back.
+3. It is merged into `agtoosa/story/DEV-n`, checked again there, ticked, given an evidence line and committed.
+4. You open the one pull request for the story from that branch. Nothing is pushed or merged into your branch.
+
+A unit that fails, exceeds a budget, breaks a rule or hits a usage limit stops and leaves a decision card (`agtoosa plan report --digest`). Its dependents are not dispatched; independent units carry on, except after a rule violation or usage limit. Dispatching again skips what already landed. To start the story over, delete the story branch and `.agtoosa/lanes/`.
+
+Each run is recorded in `.agtoosa/runs.jsonl` (an `agent_run` node linked to its task at the next `graph build`), with its diff and log in `.agtoosa/runs/`. `agtoosa live-status` lists runs in progress.
+
+## Guards, and their limit
+
+A result is refused, without retry, if the run changed: framework or agent instruction files, specs, the plan, `.agtoosa/`, secret-named files, symbolic links, files outside its package, other branches or tags, your checkout, or git config and hooks. Agent processes get `GIT_ALLOW_PROTOCOL=none`; test processes also lose credential-named environment variables.
+
+These guards detect and refuse. **They are not a sandbox.** The agent command and the tests of the code it wrote run with your user's permissions and can reach the network and any file you can. Run adapters inside a container or VM when you do not trust them. A run can also weaken its own proof, for example by editing tests, so review the story branch before merging it.

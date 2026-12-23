@@ -1,0 +1,3 @@
+model Entry {
+  id Int @id
+}

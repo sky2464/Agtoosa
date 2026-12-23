@@ -15,7 +15,7 @@ from typing import Any, Dict
 from agtoosa.core.model import Edge, EdgeType, Node, NodeType
 from agtoosa.graph.store import GraphStore
 
-MANUAL_EDGE_TYPES = ("implements", "verifies", "evidenced_by")
+MANUAL_EDGE_TYPES = GraphStore.MANUAL_EDGE_TYPES
 CONFIG_PREFIXES = ("user.", "config.")
 
 

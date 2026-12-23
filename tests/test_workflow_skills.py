@@ -65,6 +65,48 @@ def test_install_writes_one_skill_per_workflow_for_each_host():
         assert (root / ".opencode/skills/agtoosa-review/SKILL.md").exists()
 
 
+def test_opencode_installs_slash_commands_for_every_workflow(tmp_path):
+    res = ws.install_workflows(tmp_path)
+    assert len(res["installed_commands"]) == len(ws.WORKFLOWS)
+    for w in ws.WORKFLOWS:
+        cmd = tmp_path / ".opencode/commands" / f"{w.name}.md"
+        assert cmd.is_file(), f"missing OpenCode command for {w.name}"
+        text = cmd.read_text(encoding="utf-8")
+        assert text.startswith("---\ndescription: ")
+        assert ws.COMMAND_MARKER in text
+        assert w.body.strip() in text
+    plan = (tmp_path / ".opencode/commands/ag-plan.md").read_text(encoding="utf-8")
+    assert "spec analyze" in plan and "spec approve" in plan
+
+    only_agents = tmp_path / "agents-only"
+    only_agents.mkdir()
+    res_agents = ws.install_workflows(only_agents, target="agents")
+    assert res_agents["installed_commands"] == []
+    assert not (only_agents / ".opencode/commands").exists()
+
+    only_opencode = tmp_path / "opencode-only"
+    only_opencode.mkdir()
+    res_opencode = ws.install_workflows(only_opencode, target="opencode")
+    assert len(res_opencode["installed_files"]) == len(ws.WORKFLOWS)
+    assert len(res_opencode["installed_commands"]) == len(ws.WORKFLOWS)
+    assert (only_opencode / ".opencode/commands/ag.md").is_file()
+    assert not (only_opencode / ".agents").exists()
+    assert not (only_opencode / ".claude").exists()
+
+
+def test_opencode_commands_keep_user_files_and_rerun_is_idempotent(tmp_path):
+    mine = tmp_path / ".opencode/commands/ag.md"
+    mine.parent.mkdir(parents=True)
+    mine.write_text("---\ndescription: mine\n---\n\nmy own command\n", encoding="utf-8")
+    first = ws.install_workflows(tmp_path, target="opencode")
+    assert str(mine) in first["skipped_user_files"]
+    assert "my own command" in mine.read_text(encoding="utf-8")
+    second = ws.install_workflows(tmp_path, target="opencode")
+    assert first["installed_files"] == second["installed_files"]
+    assert first["installed_commands"] == second["installed_commands"]
+    assert len(second["installed_commands"]) == len(ws.WORKFLOWS) - 1
+
+
 def test_install_is_idempotent_and_keeps_user_files():
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
@@ -88,11 +130,28 @@ def test_cli_list_and_install(capsys):
         assert main(["--workspace", d, "skill", "install", "--workflows", "-t", "agents", "--json"]) == 0
         out = json.loads(capsys.readouterr().out)
         assert len(out["installed_files"]) == len(ws.WORKFLOWS)
+        assert out["installed_commands"] == []
         assert (Path(d) / ".agents/skills/ag-handoff/SKILL.md").exists()
         assert not (Path(d) / ".claude/skills/ag-handoff/SKILL.md").exists()
         assert main(["--workspace", d, "skill", "install", "--workflows", "--json"]) == 0
         out = json.loads(capsys.readouterr().out)
         assert len(out["installed_files"]) == 3 * len(ws.WORKFLOWS)
+        assert len(out["installed_commands"]) == len(ws.WORKFLOWS)
+        assert (Path(d) / ".opencode/commands/ag-ship.md").is_file()
+
+
+def test_setup_installs_opencode_slash_commands_and_dogfood_repo_has_them(tmp_path, capsys):
+    from agtoosa.cli.main import main
+    assert main(["-C", str(tmp_path), "setup", "-t", "opencode", "--no-git-hooks", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert "AGENTS.md" in data["installed_files"]
+    assert len(data["slash_commands"]) == len(ws.WORKFLOWS)
+    assert (tmp_path / ".opencode/commands/ag-plan.md").is_file()
+    assert (tmp_path / ".opencode/skills/ag-plan/SKILL.md").is_file()
+
+    repo = Path(__file__).resolve().parent.parent
+    for name in ("ag", "ag-plan", "ag-build", "ag-ship", "ag-handoff"):
+        assert (repo / ".opencode/commands" / f"{name}.md").is_file()
 
 
 def test_simple_flow_skills_exist_and_install(tmp_path):

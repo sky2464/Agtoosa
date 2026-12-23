@@ -5,6 +5,7 @@ context up front; the body is read when the agent invokes the skill. ``upfront_c
 the always-loaded size so it can be budgeted and tested.
 """
 
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -19,6 +20,8 @@ MAX_DESCRIPTION_CHARS = 200
 UPFRONT_BUDGET_CHARS = 2000
 ENTRY_SKILL = "ag"
 MANAGED_MARKER = "<!-- agtoosa-managed-skill -->"
+COMMAND_MARKER = "<!-- agtoosa-managed-command -->"
+OPENCODE_COMMANDS_DIR = Path(".opencode") / "commands"
 
 
 @dataclass(frozen=True)
@@ -31,6 +34,13 @@ class WorkflowSkill:
         return (
             f"---\nname: {self.name}\ndescription: {self.description}\n---\n\n"
             f"{MANAGED_MARKER}\n{self.body.strip()}\n"
+        )
+
+    def render_command(self) -> str:
+        """Render an OpenCode slash command whose prompt template is the workflow body."""
+        return (
+            f"---\ndescription: {json.dumps(self.description)}\n---\n\n"
+            f"{COMMAND_MARKER}\n{self.body.strip()}\n"
         )
 
 
@@ -107,6 +117,19 @@ Say what shipped and what the follow-ups are in a few lines.
 2. Add what only this session knows with repeated `--note "..."` options: decisions made, failed attempts, files touched, next command. Never include secrets, tokens, private URLs or raw transcripts.
 3. Read the handoff back once and confirm it names one next step and no stale claims; the Master-Plan and spec files remain the source of truth for done work.
 4. Say the handoff path and the single next command to run in a fresh session. Suggest committing `docs/handoffs/SESSION.md` when the person wants it shared.
+""",
+    ),
+    WorkflowSkill(
+        "ag-status",
+        "Review the Master-Plan (/ag-status): health score, findings with fixes, git activity and the one next step; read-only.",
+        """# Review the Master-Plan
+
+0. `agtoosa track` first: follow the rules it prints for the current track.
+1. Read-only: never edit `docs/Master-Plan.md`, specs, git state or any file. Report findings and tick nothing; every finding names the command that fixes it.
+2. `agtoosa status plan` parses `docs/Master-Plan.md` and scores it from independent factors: story rows, spec links, orphan specs, rows without specs, plan/spec status agreement, stale in-progress work and evidence. Unknown factors stay unknown; never count them as healthy.
+3. `agtoosa status git` summarises story activity from commit subjects, and `agtoosa next dry` names the one next step.
+4. Read `docs/Master-Plan.md` too for the legacy review checks the score does not cover (AgToosa-legacy `docs/AgToosa_Status.md`, commit `3f0ea7a`): placeholder values like `[name]`, `[YYYY-MM-DD]` or `[DEV-XX]`, delivered stories missing a done note, blocked or stale items, and status drift between the queue and specs. Cite the file or command behind each finding.
+5. Present a short review: the health score and factors, findings grouped as errors, warnings and info (each with `Fix with:` and a command), git activity, and the one next step. If `docs/Master-Plan.md` is missing, say so and point to `ag-plan`.
 """,
     ),
     WorkflowSkill(
@@ -272,9 +295,13 @@ ALL_HOSTS = ("agents", "opencode", "claude")
 
 
 def install_workflows(workspace_root: Path, target: str = "all") -> Dict[str, Any]:
-    """Write one SKILL.md per workflow. Never overwrite a skill file the user wrote themselves."""
+    """Write one SKILL.md per workflow and, for OpenCode, one slash command per workflow.
+
+    Never overwrite a skill or command file the user wrote themselves.
+    """
     hosts = list(ALL_HOSTS) if target == "all" else [target]
     installed: List[str] = []
+    installed_commands: List[str] = []
     skipped: List[str] = []
     seen = set()
     for host in hosts:
@@ -292,9 +319,20 @@ def install_workflows(workspace_root: Path, target: str = "all") -> Dict[str, An
             path.parent.mkdir(parents=True, exist_ok=True)
             safe_write.write(path, w.render(), root=workspace_root, label="skill install")
             installed.append(str(path))
+        if host == "opencode":
+            commands_dir = workspace_root / OPENCODE_COMMANDS_DIR
+            for w in WORKFLOWS:
+                path = commands_dir / f"{w.name}.md"
+                if path.exists() and COMMAND_MARKER not in path.read_text(encoding="utf-8", errors="ignore"):
+                    skipped.append(str(path))
+                    continue
+                path.parent.mkdir(parents=True, exist_ok=True)
+                safe_write.write(path, w.render_command(), root=workspace_root, label="command install")
+                installed_commands.append(str(path))
     return {
         "target": target,
         "installed_files": installed,
+        "installed_commands": installed_commands,
         "skipped_user_files": skipped,
         "upfront_chars": upfront_cost(),
     }

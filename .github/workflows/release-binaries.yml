@@ -1,6 +1,6 @@
 name: Release (PyPI, binaries, Homebrew formula)
 
-# Push a tag like v0.0.2 to publish a GitHub Release. PyPI stays skipped until the
+# Push a tag like v0.0.3 to publish a GitHub Release. PyPI stays skipped until the
 # PUBLISH_PYPI repository variable is 'true'. A manual run builds everything but publishes nothing.
 on:
   push:

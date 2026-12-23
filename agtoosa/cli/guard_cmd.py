@@ -36,6 +36,31 @@ def cmd_guard(args: Any, workspace_root: Path) -> int:
     # 2. Status Cache Query
     db_path = get_default_db_path(workspace_root)
     store = GraphStore(db_path)
+
+    phase = getattr(args, "edit_phase", None)
+    if phase:
+        from agtoosa.workflow import edit_guard
+        if not getattr(args, "path", None):
+            print("❌ --edit-phase needs at least one --path")
+            return 1
+        try:
+            if phase == "pre":
+                result = edit_guard.pre_edit(store, workspace_root, args.path, getattr(args, "max_blast_radius", 5))
+            else:
+                result = edit_guard.post_edit(store, workspace_root, args.path, getattr(args, "base_ref", "") or "")
+        except ValueError as exc:
+            print(f"❌ {exc}")
+            return 1
+        if getattr(args, "json", False):
+            print(json.dumps(result, indent=2))
+        else:
+            for f in result.get("files", []):
+                print(f"{'⚠️ ' if f['high_blast_radius'] else '  '}{f['path']}: {f['dependents']} dependents")
+            for e in result.get("errors", []):
+                print(f"❌ {e['category']}: {e['message']}")
+            for t in result["suggested_tests"]:
+                print(f"🧪 {t['path']} ({t['reason']})")
+        return 0 if phase == "pre" or result["passed"] else 1
     guard = ArchitecturalGuard(store, workspace_root)
 
     if getattr(args, "status", False):

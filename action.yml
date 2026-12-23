@@ -1,6 +1,6 @@
 name: 'Agtoosa Architecture Quality Gate'
 description: 'Zero-dependency graph-native architecture drift and quality gatekeeper for GitHub Actions.'
-author: 'Agtoosa Team'
+author: 'Navid'
 
 branding:
   icon: 'shield'

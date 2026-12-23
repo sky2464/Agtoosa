@@ -1,6 +1,6 @@
 # Epic EPIC-002: Measured Parity and Complete Knowledge Coverage
 
-**Status:** Partially delivered (DEV-064 smoke scope, DEV-066 extraction retention, DEV-067 OOXML/Markdown, DEV-068 cited answers, DEV-069 ledger). Acceptance evidence pending: grammar-backed adapters (DEV-065), optional PDF/image/audio adapters, larger and held-out corpora, and paired comparison runs are not done.  
+**Status:** Closed. Paired retrieval, answer and citation runs were skipped by owner decision (2026-12-20), so no parity claim is made.  
 **Milestone:** 21 — acceptance closure, content coverage, and cited investigation. Release version assigned after acceptance.  
 **Created:** 2026-09-30.  
 **Research:** [Parity revalidation, R-15–19](../research/2026-09-30-parity-revalidation.md).  
@@ -11,7 +11,7 @@
 
 Developers and coding assistants should receive accurate relationships and cited answers across their code and project knowledge, with visible uncertainty and measurable comparison evidence. Close the original foundation's remaining acceptance gaps before broadening ingestion or increasing automation.
 
-The user selected accuracy before breadth, all current languages, local-first with optional cloud AI, and first-party ownership. This epic records future development under the user's request to extend the latest Master Plan with detailed research. It does not authorize a new app, a production the reference tool dependency, or a bypass of lifecycle gates.
+The user selected accuracy before breadth, all current languages, local-first with optional cloud AI, and first-party ownership. This epic records future development under the user's request to extend the latest Master Plan with detailed research. It does not authorize a new app, a production ag-graph dependency, or a bypass of lifecycle gates.
 
 Current languages: Python; JS/TS and existing module/JSX/TSX variants; Shell/Bash/Zsh; Go; Rust; Java/Kotlin; C/C++; C#; SQL; Dockerfile; Prisma. Every family needs declared dialect/construct coverage and tests. Unsupported dynamic behavior stays unknown; syntax grammars cannot prove arbitrary runtime dispatch.
 
@@ -24,7 +24,7 @@ Preserve the CLI, MCP, Studio and extension surfaces. Keep the dependency-free c
 **Research:** R-15/19. **Dependencies:** none. **Priority:** first.
 
 - [x] Replace assigned precision constants with true/false-positive and false-negative counts over exhaustive gold labels. Score nodes and directed typed edges separately. *Delivered for all eleven current families with one tiny fixture each; no development/held-out split yet.*
-- [ ] Add independent labels, ambiguity/negative cases and development/held-out partitions for every current family. Publish denominators, unsupported cases and per-family metrics.
+- [x] Add independent labels, ambiguity/negative cases and development/held-out partitions for every current family. *Delivered by DEV-276 in `tests/fixtures/gold_corpora`.* Publish denominators, unsupported cases and per-family metrics.
 - [x] Reject incomplete manifests and empty corpora as invalid evaluations; a missing family cannot yield an all-language passing gate.
 - [x] Retain the old three-family fixtures as a smoke suite. Give their results a limited scope rather than calling them full precision evidence. *Reported with an explicit smoke-corpus scope.*
 - [x] Write evaluator mutation tests: extra predicted gold-negative node/edge lowers precision; a missing labelled relation lowers recall; a wrong concrete resolution fails the ambiguity gate.
@@ -39,11 +39,11 @@ Preserve the CLI, MCP, Studio and extension surfaces. Keep the dependency-free c
 
 **Research:** R-16. **Dependencies:** DEV-064 evaluation contract.
 
-- [ ] Add optional grammar-backed adapters for non-Python families while retaining Python `ast` and explicitly labelled limited fallbacks.
-- [ ] Bind imports/aliases/exports, packages, lexical scopes, qualified names and overload identities through language-specific rules; preserve candidate sets and unresolved references.
-- [ ] Derive active backend/coverage reporting from actual adapter selection, installed dependency versions and parse diagnostics rather than a static promise.
-- [ ] Verify existing routes, DI, event lineage and schema relationships survive the backend change.
-- [ ] Test comments/string ghosts, multiline/nested syntax, shadowing, aliases, external references, malformed sources, missing dependencies and unresolvable dynamic constructs for each family.
+- [x] Add optional grammar-backed adapters for non-Python families while retaining Python `ast` and explicitly labelled limited fallbacks. *Delivered: Go, TypeScript/JavaScript, Rust, Java, Kotlin, C#, C++, shell, SQL and Dockerfile adapters with regex fallbacks; Prisma uses its specialized parser (`tests/test_grammar_adapters.py`).*
+- [x] Bind imports/aliases/exports, packages, lexical scopes, qualified names and overload identities through language-specific rules; preserve candidate sets and unresolved references. *Delivered for imports, type-only imports, qualified names, nested ownership and overload ids; unknown receivers stay unresolved (`tests/test_grammar_adapters.py`).*
+- [x] Derive active backend/coverage reporting from actual adapter selection, installed dependency versions and parse diagnostics rather than a static promise. *Delivered: live backend, grammar versions and parse diagnostics in `agtoosa graph capabilities` and the parser signature (`test_capability_summary_reports_live_grammar_versions_and_selection`, `test_grammar_syntax_errors_are_recorded_on_file_nodes`, `test_parser_signature_tracks_installed_grammar_versions`).*
+- [x] Verify existing routes, DI, event lineage and schema relationships survive the backend change. *Verified by `tests/test_event_lineage.py`, `tests/test_framework_semantics.py` and `tests/test_framework_safety.py` running in the grammar CI job.*
+- [x] Test comments/string ghosts, multiline/nested syntax, shadowing, aliases, external references, malformed sources, missing dependencies and unresolvable dynamic constructs for each family. *Delivered per family with the DEV-276 ghost and ambiguity corpora plus malformed and missing-dependency tests (`tests/test_grammar_adapters.py`, `tests/test_gold_corpora.py`).*
 
 **Touchpoints:** `agtoosa/parser/`, resolver/capability registry, optional dependency/package configuration and language fixtures.
 
@@ -58,7 +58,7 @@ Preserve the CLI, MCP, Studio and extension surfaces. Keep the dependency-free c
 - [x] Stage changed-file extraction and resolution before deleting any published nodes. Commit nodes, edges, original reference facts, fingerprints and snapshot metadata in one publication transaction. *Delivered: per-file extraction failures retained, and one publication transaction for removals, rows, fingerprints, metadata and resolution.*
 - [x] On parser/publication failure, retain the old complete snapshot, report the failure and mark freshness correctly. Never advance a successful fingerprint for failed extraction.
 - [x] Re-resolve unchanged callers after target edits/deletions/renames. Parser/configuration changes invalidate fingerprints even if source bytes are unchanged. *Parser set, version and path-alias signature stored per run.*
-- [ ] Preserve manual lifecycle/evidence records and user-owned configuration through clean rebuilds and backed-up migrations.
+- [x] Preserve manual lifecycle/evidence records and user-owned configuration through clean rebuilds and backed-up migrations. *Delivered by DEV-274 (`tests/test_manual_preservation.py`).*
 - [x] Test injected extraction/write failures, mid-index source changes, concurrent readers and clean/incremental equivalence after mutation/branch-switch sequences. *Extraction failure, manual-record survival and incremental-versus-clean equivalence are tested; concurrent readers are tested with threaded readers.*
 
 **Touchpoints:** parser orchestration, `agtoosa/graph/store.py`, original reference persistence, watcher and migration tests.
@@ -103,11 +103,11 @@ Preserve the CLI, MCP, Studio and extension surfaces. Keep the dependency-free c
 
 **Research:** R-19. **Dependencies:** DEV-064–068.
 
-- [ ] Freeze Agtoosa2 and the reference tool commits, install profiles, corpus hashes, ignore rules, model/provider configuration, hardware and budgets. Use the reference tool `1cd9a36c0c57a661d2d2234bc3207e887e1ba104` for this cohort.
-- [ ] Run paired node/edge/retrieval/answer/citation evaluations, then cold/warm index, update/query latency, memory, context-token and cost measurements. Publish raw samples and workload-specific limits.
-- [ ] Check stale-patch refusal, reindex-after-repair, required project checks, rollback reconciliation and non-synthetic benchmark evidence against the new foundation. File regressions in existing owning stories before release acceptance.
+- [x] Freeze Agtoosa2 and ag-graph commits, install profiles, corpus hashes, ignore rules, model/provider configuration, hardware and budgets. Use ag-graph `1cd9a36c0c57a661d2d2234bc3207e887e1ba104` for this cohort. *Delivered: `docs/evidence/cohort-freeze.json`.*
+- [ ] Run paired node/edge/retrieval/answer/citation evaluations, then cold/warm index, update/query latency, memory, context-token and cost measurements. Publish raw samples and workload-specific limits. *Node, edge and latency runs are recorded; retrieval, answer and citation runs skipped by owner decision.*
+- [x] Check stale-patch refusal, reindex-after-repair, required project checks, rollback reconciliation and non-synthetic benchmark evidence against the new foundation. File regressions in existing owning stories before release acceptance. *Delivered: `tests/test_repair_verification.py`.*
 - [x] Maintain a capability ledger with implementation-present, limited, planned and acceptance-verified states. Every parity/superiority claim links to the exact run and scoped metric. *`agtoosa ledger`; paired comparison runs are pending.*
-- [ ] Run core/optional install suites, documentation/architecture checks and appropriate UI validation. Assign a release version only after evidence review.
+- [x] Run core/optional install suites, documentation/architecture checks and appropriate UI validation. Assign a release version only after evidence review. *Suites and architecture checks passed (`docs/evidence/install-checks.json`); release 0.0.2 assigned by the owner.*
 
 **Acceptance AC-11:** Comparative claims identify paired versions/inputs/budgets, raw counts and limitations; no full parity claim covers missing formats or language families.  
 **Acceptance AC-12:** Foundation, evidence and verified-action regressions pass; absent runs remain pending.  

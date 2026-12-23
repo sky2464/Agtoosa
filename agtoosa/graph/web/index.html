@@ -484,6 +484,12 @@
           </button>
         </div>
 
+        <!-- Project Lens (DEV-278): one story's chain of spec, criteria, tasks, code, tests, runs, PRs, decisions -->
+        <div class="feature-lens-selector" id="project-lens-wrapper" style="display: flex; align-items: center; gap: 8px;">
+          <label for="project-lens-select"><strong>Project Lens:</strong></label>
+          <select id="project-lens-select" class="graph-select" style="min-width: 200px; max-width: 300px;"></select>
+        </div>
+
         <div id="slice-info-bar" style="display: none; align-items: center; gap: 10px; font-size: 0.78rem;">
           <span id="slice-title-text" style="color: #38bdf8; font-weight: 700;"></span>
           <div id="slice-stats-badges" style="display: flex; gap: 6px;"></div>
@@ -862,11 +868,13 @@
     </div>
   </div>
 
+  <div id="project-lens-panel" class="project-lens-panel" style="display: none;" role="region" aria-label="Project lens"></div>
   <script src="js/state.js"></script>
   <script src="js/playbooks.js"></script>
   <script src="js/swimlane_layout.js"></script>
   <script src="js/lod_engine.js"></script>
   <script src="js/feature_lens.js"></script>
+  <script src="js/project_lens.js"></script>
   <script src="js/c4_view.js"></script>
   <script src="js/network_view.js"></script>
   <script src="js/blast_view.js"></script>
