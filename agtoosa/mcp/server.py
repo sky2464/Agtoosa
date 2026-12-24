@@ -23,7 +23,15 @@ class MCPServer:
         "agtoosa_sync_federation", "agtoosa_watch_status", "agtoosa_verify_ship",
     })
 
-    def __init__(self, workspace_root: Path, db_path: Optional[Path] = None, read_only: bool = False):
+    # Listed by default (DEV-290). Hidden tools still run when called by name.
+    DEFAULT_TOOLS = (
+        "agtoosa_ask_project", "agtoosa_search_graph", "agtoosa_get_symbol", "agtoosa_query_impact",
+        "agtoosa_get_task_context", "agtoosa_investigate", "agtoosa_next_work_order", "agtoosa_verify_ship",
+    )
+
+    def __init__(self, workspace_root: Path, db_path: Optional[Path] = None, read_only: bool = False,
+                 all_tools: bool = False):
+        self.all_tools = all_tools
         self.workspace_root = workspace_root
         self.read_only = read_only
         self.db_path = db_path or get_default_db_path(workspace_root)
@@ -38,8 +46,18 @@ class MCPServer:
             tools = [t for t in tools if t["name"] not in self.WRITE_TOOLS]
         return tools
 
+    def listed_tools(self) -> List[Dict[str, Any]]:
+        """What ``tools/list`` shows. Hiding is presentation only; read-only rules still apply to calls."""
+        tools = self.get_tool_definitions()
+        return tools if self.all_tools else [t for t in tools if t["name"] in self.DEFAULT_TOOLS]
+
     def _all_tool_definitions(self) -> List[Dict[str, Any]]:
         return [
+            {
+                "name": "agtoosa_next_work_order",
+                "description": "The one next step for this project and, when it is a build step, its work order.",
+                "inputSchema": {"type": "object", "properties": {"story": {"type": "string", "description": "Optional story id, e.g. DEV-012"}}}
+            },
             {
                 "name": "agtoosa_search_graph",
                 "description": "Full-text search across all codebase symbols, docstrings, and specifications.",
@@ -437,7 +455,19 @@ class MCPServer:
             args = {**args, "generate_blueprints": False}
         if name not in self.WRITE_TOOLS:
             self._refresh_before_read()
-        if name == "agtoosa_search_graph":
+        if name == "agtoosa_next_work_order":
+            from agtoosa.workflow import project_state, work_order
+            story = args.get("story") or None
+            decision = project_state.snapshot(self.workspace_root, self.store, story_id=story)["next"]
+            payload = dict(decision, work_order=None)
+            if decision.get("phase") == "build" and decision.get("story"):
+                try:
+                    payload["work_order"] = work_order.build(self.workspace_root, decision["story"], store=self.store)
+                except work_order.WorkOrderError:
+                    pass
+            return json.dumps(payload, indent=2)
+
+        elif name == "agtoosa_search_graph":
             query = args.get("query", "")
             limit = args.get("limit", 10)
             results = self.store.query_fts(query, limit=limit)
@@ -842,7 +872,7 @@ class MCPServer:
             return {
                 "jsonrpc": "2.0",
                 "id": msg_id,
-                "result": {"tools": self.get_tool_definitions()}
+                "result": {"tools": self.listed_tools()}
             }
         elif method == "tools/call":
             tool_name = params.get("name")
