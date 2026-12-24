@@ -1,6 +1,6 @@
 ---
 name: ag-build
-description: "Build the next task of an approved spec, check it, and tick it off. Includes the architecture review."
+description: "Build the next task of a build-ready spec, check it, and tick it off. Includes the architecture review."
 ---
 
 <!-- agtoosa-managed-skill -->

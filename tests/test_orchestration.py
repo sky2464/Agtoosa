@@ -380,7 +380,9 @@ class GraphOverlapTests(DispatchCase):
 
 
 class PreflightTests(DispatchCase):
-    def test_needs_a_signed_approval(self):
+    def test_needs_a_signed_approval_when_the_policy_requires_one(self):
+        # DEV-311 AC-2
+        (self.root / ".agtoosa" / "policy.yml").write_text("version: 1\napprovals:\n  require_signature: true\n", encoding="utf-8")
         approvals.revoke(self.root, "DEV-900", "spec")
         with self.assertRaisesRegex(dp.DispatchError, "no valid signed approval"):
             self.dispatch(write_unit)

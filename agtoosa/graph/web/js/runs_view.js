@@ -49,7 +49,8 @@
         runsNode(card, "div", `Status: ${story.status}`, "runs-meta");
         const approval = story.approval;
         if (approval) {
-          runsNode(card, "div", approval.approved ? "Spec approved" : `Spec not approved (${approval.reason})`, "runs-meta");
+          const unsigned = approval.required ? `Spec not approved (${approval.reason})` : "No signature needed";
+          runsNode(card, "div", approval.approved ? "Spec approved" : unsigned, "runs-meta");
           runsCommand(card, "Next, in a terminal:", approval.command);
         }
         runsCommand(card, "A dispatch died. Recover with:", story.recover_command);

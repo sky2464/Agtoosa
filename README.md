@@ -81,8 +81,8 @@ agtoosa onboard    # run inside each project to refresh its setup
 | Command | What it does |
 |---|---|
 | `agtoosa onboard` | Set up this repository |
-| `agtoosa spec` | Write and approve what you want built |
-| `agtoosa next` | Do the one next step (`next auto` builds an approved spec to a branch ready for review) |
+| `agtoosa spec` | Write down what you want built |
+| `agtoosa next` | Do the one next step (`next auto` builds a ready spec to a branch ready for review) |
 | `agtoosa query "..."` | Ask about the code |
 | `agtoosa status` | See where the project stands |
 | `agtoosa ship` | Check finished work and release it |
@@ -102,7 +102,7 @@ Run `agtoosa` alone to see where you are. Every other command still works: `agto
 <img alt="Five steps: scan, spec, context, build, prove, all linked by one project graph" src="docs/assets/how-it-works.png">
 
 1. **Scan.** Agtoosa reads your code, tests and notes on your computer and links them into one map. It only reads files and never runs them.
-2. **Spec.** You say what you want. `/ag-plan` turns it into a short spec: clear goals and small tasks. You approve it.
+2. **Spec.** You say what you want. `/ag-plan` turns it into a short spec: clear goals and small tasks. Want a signature on every spec? Turn it on in the [policy](docs/policy.md).
 3. **Context.** For each task, the map picks the code, tests and decisions that matter and gives your AI just that. Every line says where it came from.
 4. **Build.** Your AI builds one task at a time, runs the tests, and Agtoosa checks the change fits your architecture.
 5. **Prove.** Every goal needs a test that proves it. If code changes with no approved spec behind it, or a proof goes missing, the strict check stops it. When everything passes, `/ag-ship`.
@@ -116,7 +116,7 @@ Looking at code that is not yours? `agtoosa scan <folder or URL>` builds the sam
 ## 💡 Why people use it
 
 - **See what breaks before you change it.** Your code becomes a connected map.
-- **Your AI stays on track.** Every task starts with a plan you approve.
+- **Your AI stays on track.** Every task starts with a written plan you can read.
 - **Less noise for your AI.** It gets the parts that matter, not the whole project.
 - **Private by design.** Everything stays on your machine.
 

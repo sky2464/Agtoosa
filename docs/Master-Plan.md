@@ -124,7 +124,7 @@ Legacy `/agtoosa-*` slash commands are renamed to `/ag-*` product skills and `/a
 
 ### Approval and project-management deltas
 
-- **Approval:** Legacy `AgToosa_Next.md` let an `/agtoosa-next` invocation count as approval at phase gates (Sequential Approval Contract). This repo replaces it with a signed approval record written by `agtoosa spec approve` (approver defaults to git `user.name` or the OS user, optional `--by NAME`, verified by `agtoosa spec verify`). Deploy and maintenance actions remain human-only.
+- **Approval:** Legacy `AgToosa_Next.md` let an `/agtoosa-next` invocation count as approval at phase gates (Sequential Approval Contract). This repo replaces it with a signed approval record written by `agtoosa spec approve` (approver defaults to git `user.name` or the OS user, optional `--by NAME`, verified by `agtoosa spec verify`). Since DEV-311 (2026-12-24) that signature is optional: building and shipping do not wait for it unless `.agtoosa/policy.yml` sets `approvals.require_signature: true`. Deploy and maintenance actions remain human-only.
 - **Plan schema:** Legacy `template/Docs/Master-Plan.md` used Project Charter, Active Cycle, Active Tasks, Manual/Deferred Tasks, Blocked, Backlog, Epics, Completed This Cycle and Update Log sections with status emoji, Cycle state, capacity and T-shirt estimates. This repo keeps the Project Charter, uses the `## Next Development Queue` wave tables here for ordering, puts story detail and tasks in `docs/specs/spec-DEV-*.md`, and uses `docs/plan/plan.json` (via `agtoosa plan`) for dependencies, scheduling, capacity and board, list and timeline views. The remaining historical sections in this file are archive records.
 
 ### Legacy id migration ledger
@@ -396,3 +396,4 @@ flowchart LR
 | DEV-272 | Raise verified code-unit ratio to the 80 percent target with direct test proof | Shipped 2026-12-24 | [spec](archive/specs/spec-DEV-272-raise-verified-code-unit-ratio-to-the-80-percent-target-with.md) |
 | DEV-275 | Pinned paired evaluation and release evidence ledger (EPIC-002 DEV-069 plan) | Shipped 2026-12-24 | [spec](archive/specs/spec-DEV-275-paired-evaluation-evidence-ledger.md) |
 | DEV-310 | Slash commands do what they say, using the project graph | Shipped 2026-12-24 | [spec](archive/specs/spec-DEV-310-slash-commands-that-do-what-they-say.md) |
+| DEV-311 | Building and shipping no longer wait for a signature | Done | [spec](specs/spec-DEV-311-building-and-shipping-no-longer-wait-for-a-signature.md) |

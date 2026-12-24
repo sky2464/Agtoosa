@@ -87,6 +87,10 @@ def plan_progress(plan_text: str, story_id: str, done: int, total: int) -> str:
                   plan_text, count=1, flags=re.MULTILINE)
 
 
+def is_ready(status: str) -> bool:
+    return status.lower().startswith(READY)
+
+
 def complete_task(root: Path, story_id: str, test_command: str, expedite: bool = False,
                   timeout: int = 900) -> Dict[str, Any]:
     """Run the test; only on success tick the next task and commit it with the staged slice."""
@@ -95,15 +99,12 @@ def complete_task(root: Path, story_id: str, test_command: str, expedite: bool =
     info = next_task(root, story_id)
     if info["task"] is None:
         raise BuildError(f"{story_id} has no open tasks")
-    if not expedite and not info["status"].lower().startswith(READY):
-        raise BuildError(f"{story_id} is '{info['status'] or 'unmarked'}', not build-ready; approve it or pass --expedite")
+    if not expedite and not is_ready(info["status"]):
+        raise BuildError(f"{story_id} is '{info['status'] or 'unmarked'}', not build-ready; run 'agtoosa spec approve {story_id}' or pass --expedite")
     if not expedite:
-        check = approvals.verify(root, story_id, "spec", path)
-        if not check.valid:
-            raise BuildError(
-                f"{story_id} has no valid signed approval ({check.reason}); a person must run "
-                f"'agtoosa spec approve {story_id}' or pass --expedite"
-            )
+        problem = approvals.spec_signature(root, story_id, path).problem
+        if problem:
+            raise BuildError(f"{problem}, or pass --expedite")
     argv = shlex.split(test_command or "")
     if not argv:
         raise BuildError("a test command is required: a task is never done without a recorded result")

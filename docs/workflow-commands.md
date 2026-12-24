@@ -2,7 +2,7 @@
 
 ## Ship phase
 
-- `agtoosa ship DEV-n --readiness` lists critical failures (open tasks, no valid signed approval, unproven criteria,
+- `agtoosa ship DEV-n --readiness` lists critical failures (open tasks, a forged approval, or no signed approval when the policy requires one, unproven criteria,
   tampered evidence files, dead Master-Plan links) and warnings (uncommitted changes outside `docs/`).
 - `agtoosa ship DEV-n --release [--release-version 1.2.0]` refuses on any critical item and says why. Otherwise, in one run:
   adds a `CHANGELOG.md` entry (under `## Unreleased` or the given version), moves the spec to

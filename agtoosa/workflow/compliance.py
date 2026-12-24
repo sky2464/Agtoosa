@@ -2,7 +2,7 @@
 
 Stages and what each checks (everything is derived from local files and the dependency cache):
 
-* spec   approved specs have a valid signed approval
+* spec   no forged approvals, and signed ones where the policy requires them
 * build  structure guardrails (DEV-207) and secrets in tracked source
 * review the policy file parses and no protected state is tracked in git
 * ship   dependency advisories from the cache/registries (DEV-206)

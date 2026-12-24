@@ -5,7 +5,7 @@ description: "Check a finished story is ready, then release it: changelog, archi
 <!-- agtoosa-managed-command -->
 # Ship a story
 
-1. `agtoosa ship <DEV-id> --readiness` lists blockers (open tasks, missing approval, unproven criteria). Report them and stop if any. `agtoosa next dry --story <DEV-id>` shows the story's linked code, tests and criteria no test cites.
+1. `agtoosa ship <DEV-id> --readiness` lists blockers (open tasks, unproven criteria, a forged approval). Report them and stop if any. `agtoosa next dry --story <DEV-id>` shows the story's linked code, tests and criteria no test cites.
 2. With no blockers, do the rest without asking for approval or showing a preview: running `ag-ship` is the go-ahead.
 3. `agtoosa ship <DEV-id> --release`, then `agtoosa ship retro <DEV-id>`. Retro follow-ups stay proposals until a person approves them.
 4. Commit the story's changes on a branch (create one if on `main`). `agtoosa graph build`, then `agtoosa ci review --base-ref origin/main` checks the whole branch as CI does. Push, open a pull request if there is none, wait for CI and merge it into `main` when green.

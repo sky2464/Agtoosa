@@ -330,6 +330,8 @@ def test_cmd_typecheck_51(monkeypatch, ws, capsys):
 
 def test_cmd_verify_52(monkeypatch, ws, capsys):
     args, root = capture_args(monkeypatch, verify_cmd, 'cmd_verify', ['verify'], ws)
+    (root / '.agtoosa').mkdir(exist_ok=True)
+    (root / '.agtoosa' / 'policy.yml').write_text("version: 1\napprovals:\n  require_signature: true\n", encoding='utf-8')
     assert verify_cmd.cmd_verify(args, root) == 1
     capsys.readouterr()
 

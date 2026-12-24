@@ -244,7 +244,9 @@ def approve(root: Path, story_id: str, approver: str = "", made_by: Optional[str
     digest = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
     day = datetime.date.today().isoformat()
     text = _set_status(text, "Build-ready")
-    text = _append(text, "Approval", f"- {day}: approved by {approver} (spec {digest})")
+    how = made_by or (approvals.AGENT if approvals.caller_identity() == approvals.AGENT else "")
+    by_agent = ", recorded by an agent" if how == approvals.AGENT else ""
+    text = _append(text, "Approval", f"- {day}: approved by {approver} (spec {digest}){by_agent}")
     safe_write.write(path, text, root=root, label="spec approve")
     record = approvals.create(root, story_id, "spec", path, approver, made_by=made_by)
     plan_updated = _mark_plan_build_ready(root, story_id)

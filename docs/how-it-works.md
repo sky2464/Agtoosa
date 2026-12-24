@@ -9,17 +9,17 @@ Agtoosa joins three things: a map of your project (the graph), a plan for each p
 | Step | What happens | You run | Recorded in |
 |---|---|---|---|
 | 1. Scan | Agtoosa reads code, tests, specs, decisions and plan files and links them into one graph. | `agtoosa graph build` (done for you by `agtoosa onboard`) | `.agtoosa/graph.db` |
-| 2. Spec | A request becomes a spec with acceptance criteria (`AC-1`, `AC-2`) and small tasks. Quality checks flag vague or missing criteria, then a person approves it. | `/ag-plan`, or `agtoosa spec new`, `spec analyze`, `spec approve DEV-n` | `docs/specs/spec-DEV-n-*.md`, a signed approval |
+| 2. Spec | A request becomes a spec with acceptance criteria (`AC-1`, `AC-2`) and small tasks. Quality checks flag vague or missing criteria, then `spec approve` marks it ready to build. | `/ag-plan`, or `agtoosa spec new`, `spec analyze`, `spec approve DEV-n` | `docs/specs/spec-DEV-n-*.md`, an approval record |
 | 3. Context | For a task, the graph picks the criteria, tasks, code and decisions that matter and fits them in a token budget. Each line cites its source and says if the file changed since indexing. | `agtoosa query "<target>" --budget 1500` (or your AI asks over MCP) | Not stored; built from the graph each time |
 | 4. Build | The AI builds one task, runs the tests, ticks the task, and the architecture review checks the change. `agtoosa build DEV-n --dispatch` can run agents on isolated branches instead. | `/ag-build` | Task ticks in the spec, `.agtoosa/runs.jsonl` |
-| 5. Prove | A criterion counts as proven when a test cites it (`# DEV-n AC-2`). Strict review blocks code that no approved spec owns and criteria that lost their proof. Ship checks approval, tasks and evidence, then releases. | `agtoosa review --strict`, `/ag-ship` | `.agtoosa/evidence/`, changelog, retro |
+| 5. Prove | A criterion counts as proven when a test cites it (`# DEV-n AC-2`). Strict review blocks code that no approved spec owns and criteria that lost their proof. Ship checks tasks and evidence, then releases. | `agtoosa review --strict`, `/ag-ship` | `.agtoosa/evidence/`, changelog, retro |
 
 ## A small example
 
 You ask for discount codes in a small shop app.
 
 1. **Scan.** Agtoosa indexes `cart.py`, `checkout.py` and `tests/test_cart.py`.
-2. **Spec.** Your AI drafts `DEV-001: Discount codes`. Criterion `AC-1` says the cart applies a valid code, and the task names `cart.py` as the file to change. `agtoosa spec new` lists the code the graph links to the request, so your AI knows where to look. You approve the spec.
+2. **Spec.** Your AI drafts `DEV-001: Discount codes`. Criterion `AC-1` says the cart applies a valid code, and the task names `cart.py` as the file to change. `agtoosa spec new` lists the code the graph links to the request, so your AI knows where to look. It tells you the plan, and you can change it at any point.
 
    ```text
    Linked code (suggested):
@@ -57,7 +57,7 @@ Scanning is local code analysis: files are parsed, not run, and no AI model read
 
 ## Where the AI comes in
 
-Your AI assistant is the one that writes the spec text and the code. Agtoosa does not replace it. It gives it three things: the map (step 3, over the MCP server or `agtoosa query`), the rules (the approved spec and the architecture gate), and a way to prove the result (step 5). People stay in charge of approvals, merging, releasing and deploying.
+Your AI assistant is the one that writes the spec text and the code. Agtoosa does not replace it. It gives it three things: the map (step 3, over the MCP server or `agtoosa query`), the rules (the approved spec and the architecture gate), and a way to prove the result (step 5). A project can also require a signed approval on every spec ([policy.md](policy.md)). People stay in charge of merging, releasing and deploying.
 
 ## Keeping it honest
 

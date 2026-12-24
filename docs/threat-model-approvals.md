@@ -7,6 +7,13 @@ phase, the SHA-256 of the approvable spec text, the approver, a timestamp and ho
 existed still verify with the original signed fields. `approvals.refuse_agent: true` in
 `.agtoosa/policy.yml` makes dispatch refuse an approval recorded as made by an agent.
 
+**Rule change (2026-12-24, DEV-311):** a signed spec approval is optional by default. Build, dispatch, ship,
+verify and Studio go on without one, so an agent can plan, build and ship a story no person signed. What
+still guards a story is the spec quality checks, the tests, the recorded evidence and the architecture
+gate. Set `approvals.require_signature: true` in `.agtoosa/policy.yml` to require signatures again; rows
+marked *(required)* below apply only then. Deploy, maintenance, checkpoint, override and protected-memory
+actions still need a person.
+
 **Rule change (2026-12-18):** spec approval no longer requires a person on a TTY. The CLI can create a
 signed spec approval for any caller and resolves the approver name from git user.name or the OS user by
 default (`--by NAME` overrides it). The signature and content binding still reject hand-written,
@@ -21,9 +28,9 @@ still require a person.
 | Agent edits `made_by` in an approval file | Rejected on read (`bad_signature`): `made_by` is part of the signed payload when present. |
 | Agent runs `agtoosa maintenance on`, `deploy`, checkpoint confirm or override approve | Refused: caller must be a person on an interactive TTY with no agent-host marker in the environment. |
 | Agent sets or unsets an environment variable | No effect for promotion. Variables can only mark a caller as an agent, never as a human. |
-| Agent writes an approval file by hand | Rejected on read (`bad_signature`); the hook blocks writes to `.agtoosa/approvals/` with `protected_state`. |
-| Agent edits `**Status:**` to `Build-ready` | `build` still demands a valid signed record (`no_approval`). |
-| Approval for spec v1 reused for v2 | Rejected (`content_changed`). Goal, criteria, task wording and amendments are covered by the hash; status, the approval log, evidence and task ticks are not. |
+| Agent writes an approval file by hand | Rejected on read (`bad_signature`), whatever the policy says; the hook blocks writes to `.agtoosa/approvals/` with `protected_state`. |
+| Agent edits `**Status:**` to `Build-ready` | Allowed by default. *(required)* `build` demands a valid signed record (`no_approval`). |
+| Approval for spec v1 reused for v2 | Shown as "changed after it was approved". *(required)* Rejected (`content_changed`). Goal, criteria, task wording and amendments are covered by the hash; status, the approval log, evidence and task ticks are not. |
 | Record copied to another story or phase | Rejected (`bad_signature`, the story and phase are signed). |
 | Agent edits `.agtoosa/policy.yml` | Blocked by the hook (`protected_state`). |
 

@@ -10,7 +10,7 @@
       data.stopped.forEach(s => runsNode(stopped, "p", `${s.story} ${s.unit}: ${s.state}. ${s.reason}`));
 
       const start = studioCard(box, "Ready to run");
-      if (!data.runnable.length) runsNode(start, "p", "No approved story has open tasks.", "runs-meta");
+      if (!data.runnable.length) runsNode(start, "p", "No build-ready story has open tasks.", "runs-meta");
       data.runnable.forEach(item => {
         runsNode(start, "p", `${item.story} ${item.title}`);
         if (data.running) runsNode(start, "div", "A dispatch is running.", "runs-meta");

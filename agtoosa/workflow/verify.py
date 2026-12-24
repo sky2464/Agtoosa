@@ -1,7 +1,7 @@
 """Deterministic verifier gates (DEV-232): a numbered suite with stable exit codes.
 
 1 plan         Master-Plan links point at specs that exist
-2 drift        specs marked build-ready or in progress still carry a valid signed approval
+2 drift        no build-ready or in-progress spec has a forged approval, or lacks a signed one the policy requires
 3 evidence     stories at an assurance level that needs evidence are fully proven when done
 4 fingerprints evidence files cited by the ledger still match their recorded hashes
 5 release      the architecture review is not BLOCKED (needs the graph)
@@ -84,11 +84,12 @@ def gate_drift(root: Path) -> List[Finding]:
         status = (m.group(1) if m else "").lower()
         story = (STORY_FROM_NAME.search(path.name) or [None, None])[1]
         if story and status.startswith(("build-ready", "in progress")):
-            check = approvals.verify(root, story, "spec", path)
-            if not check.valid:
-                out.append(Finding("AGT-VERIFY-DRIFT", "error",
-                                   f"{story} is '{m.group(1).strip()}' but its approval is not valid ({check.reason})",
-                                   str(path.relative_to(root))))
+            signature = approvals.spec_signature(root, story, path)
+            where = str(path.relative_to(root))
+            if signature.problem:
+                out.append(Finding("AGT-VERIFY-DRIFT", "error", f"{signature.problem} (status '{m.group(1).strip()}')", where))
+            elif signature.check.reason == "content_changed":
+                out.append(Finding("AGT-VERIFY-DRIFT", "info", signature.notice, where))
     return out
 
 

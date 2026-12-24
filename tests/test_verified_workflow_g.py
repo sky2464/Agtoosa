@@ -168,6 +168,8 @@ def test_verify_gates(tmp_path):
     (specs / "spec-DEV-001-a.md").write_text("> **Status:** Build-ready\n", encoding="utf-8")
     assert len(verify.gate_plan(tmp_path)) == 1
     assert verify._specs(tmp_path) == [specs / "spec-DEV-001-a.md"]
+    assert verify.gate_drift(tmp_path) == []  # a signature is optional by default
+    (tmp_path / ".agtoosa" / "policy.yml").write_text("version: 1\napprovals:\n  require_signature: true\n", encoding="utf-8")
     drift = verify.gate_drift(tmp_path)
     assert drift and drift[0].rule_id == "AGT-VERIFY-DRIFT"
     assert verify.gate_evidence(tmp_path, profile) == []

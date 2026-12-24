@@ -28,6 +28,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, Optional
 
+from agtoosa.security import policy
+
 SCHEMA = 1
 APPROVALS_DIR = Path(".agtoosa") / "approvals"
 PHASES = ("spec", "ship")
@@ -35,6 +37,7 @@ PHASES = ("spec", "ship")
 HUMAN = "human"
 AGENT = "agent"
 HOOK = "hook"
+TAMPERED = ("bad_record", "bad_signature", "wrong_binding")
 MADE_BY = ("terminal", "studio", "agent")
 
 # Presence of any of these marks the process as running inside an agent host.
@@ -194,6 +197,35 @@ def verify(root: Path, story: str, phase: str, content_file: Path) -> Verificati
     if rec.get("content_sha256") != current:
         return Verification(False, "content_changed", rec)
     return Verification(True, "", rec)
+
+
+@dataclass(frozen=True)
+class SpecSignature:
+    """A spec's signature as the lifecycle reads it: ``problem`` stops the work, ``notice`` is only shown."""
+    check: Verification
+    required: bool
+    problem: str = ""
+    notice: str = ""
+
+
+def spec_signature(root: Path, story: str, content_file: Path) -> SpecSignature:
+    """Judge a spec's signed approval (DEV-311).
+
+    A signature is optional unless the policy sets ``approvals.require_signature``. A record that was
+    forged, damaged or copied from another story always stops the work.
+    """
+    check = verify(root, story, "spec", content_file)
+    required = policy.signature_required(root)
+    if check.valid:
+        return SpecSignature(check, required)
+    if check.reason in TAMPERED:
+        return SpecSignature(check, required, f"{story} has a damaged or forged approval record ({check.reason}); "
+                             f"a person should check {record_path(root, story, 'spec').relative_to(root).as_posix()}")
+    if required:
+        return SpecSignature(check, required, f"{story} has no valid signed approval ({check.reason}) and the policy "
+                             f"requires one; a person must run 'agtoosa spec approve {story}'")
+    return SpecSignature(check, required, "", f"{story} changed after it was approved" if check.reason == "content_changed"
+                         else f"{story} has no signed approval; the policy does not require one")
 
 
 def revoke(root: Path, story: str, phase: str) -> bool:

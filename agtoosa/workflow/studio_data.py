@@ -16,6 +16,7 @@ from typing import Any, Callable, Dict, List, Optional
 from agtoosa.security import approvals
 from agtoosa.workflow import next_router, plan_forecast, planning, project_state, spec_authoring, spec_drift, spec_model
 from agtoosa.workflow import plan_sync
+from agtoosa.workflow.build_loop import is_ready
 from agtoosa.workflow.old_plan import has_old_layout
 from agtoosa.workflow.run_view import RunView
 
@@ -90,9 +91,12 @@ class StudioData:
                                "proof": sorted(proofs.get((story.id, ac["id"]), set()))} for ac in spec["acs"]],
                  "drift": [f.message for f in findings if f.path == spec["path"]], "approval": None}
         if private:
-            check = approvals.verify(self.root, story.id, "spec", self.root / spec["path"])
-            entry["approval"] = {"approved": check.valid, "reason": check.reason, **{
-                k: v for k, v in check.to_dict().items() if k in ("approver", "made_by")}}
+            signature = approvals.spec_signature(self.root, story.id, self.root / spec["path"])
+            details = signature.check.to_dict()
+            entry["approval"] = {"approved": signature.check.valid, "reason": signature.check.reason,
+                                 "approver": details["approver"], "made_by": details["made_by"],
+                                 "required": signature.required, "problem": signature.problem,
+                                 "ready": is_ready(spec["status"]) and not signature.problem}
         return entry
 
     def _specs(self, private: bool) -> Dict[str, Any]:
@@ -159,7 +163,7 @@ class StudioData:
                                         "reason": unit.get("summary", "")})
         runnable = []
         for entry in self.specs(private=True)["stories"]:
-            if entry["approval"]["approved"] and entry["done"] < entry["total"]:
+            if entry["approval"]["ready"] and entry["done"] < entry["total"]:
                 runnable.append({"story": entry["story"], "title": entry["title"]})
         return {"running": self.running(), "used": used, "stopped": stopped, "runnable": runnable}
 
@@ -195,8 +199,11 @@ class StudioData:
         story = self._story_id(value)
         try:
             path = spec_authoring.find_spec(self.root, story)
-            if not approvals.verify(self.root, story, "spec", path).valid:
-                raise StudioActionError(f"{story} has no valid signed approval")
+            problem = approvals.spec_signature(self.root, story, path).problem
+            if problem:
+                raise StudioActionError(problem)
+            if not is_ready(spec_model.read(self.root, story)["status"]):
+                raise StudioActionError(f"{story} is not build-ready; approve it first")
             if self.running():
                 raise StudioActionError("A dispatch is already running.")
             log = self.root / RUN_LOG
