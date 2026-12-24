@@ -1,7 +1,7 @@
 # DEV-301: Swift support: structure and owner-safe calls
 
 > **Cycle:** DEV-301  
-> **Status:** Build-ready  
+> **Status:** Done  
 > **Type:** story
 
 ---
