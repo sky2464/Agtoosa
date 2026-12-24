@@ -122,6 +122,12 @@
     if (ovDesc && workspaceMetadata.workspaceName) {
       ovDesc.textContent = `Deterministic structural intelligence, automated governance, and delivery verification for ${workspaceMetadata.workspaceName}.`;
     }
+    const ovReviewText = document.getElementById("ov-review-text");
+    if (ovReviewText && workspaceMetadata.lastReviewVerdict) {
+      ovReviewText.textContent = `Last review: ${workspaceMetadata.lastReviewVerdict}`;
+      const ovReviewDot = document.getElementById("ov-review-dot");
+      if (ovReviewDot) ovReviewDot.style.background = workspaceMetadata.lastReviewVerdict === "APPROVED" ? "#34d399" : "var(--danger)";
+    }
     const ovGradeVal = document.getElementById("ov-grade-val");
     if (ovGradeVal) {
       ovGradeVal.textContent = `${healthData.grade || 'A+'} (${healthData.score || 94}/100)`;

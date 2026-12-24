@@ -55,6 +55,22 @@ CURSOR_MDC_CONTENT = f"""{CURSOR_MDC_HEADER}
 """
 
 
+OLD_RULES_BLOCK = re.compile(r"<!-- AgToosa v\d[\w.]* START -->.*?<!-- AgToosa END -->[ \t]*\n?", re.DOTALL)
+RULE_FILES = {"agents": "AGENTS.md", "claude": "CLAUDE.md", "windsurf": ".windsurfrules", "copilot": ".github/copilot-instructions.md"}
+
+
+def retire_old_rules(path: Path, root: Path, header: str = "") -> bool:
+    """Remove the managed rules block an AgToosa v0.x install wrote; text outside the markers is kept. Undoable."""
+    if not path.is_file() or path.is_symlink():
+        return False
+    before = path.read_text(encoding="utf-8", errors="ignore")
+    after = OLD_RULES_BLOCK.sub("", before)
+    if after == before:
+        return False
+    safe_write.write(path, after if after.strip() else f"{header}\n", label="agent rules", root=root)
+    return True
+
+
 AGENTS_IMPORT = "@AGENTS.md"
 _IMPORTS_AGENTS = re.compile(r"(?<![\w`])@(?:\./|\.\./)?AGENTS\.md(?![\w`])")
 
@@ -177,6 +193,8 @@ class AgentWorkflowEnforcer:
         all_targets = "all" in target_list
 
         installed_files: List[str] = []
+        retired = [rel for key, rel in RULE_FILES.items() if (all_targets or key in target_list) and retire_old_rules(
+            self.workspace_root / rel, self.workspace_root, f"# Agent Guidelines ({self.workspace_root.name})")]
 
         # 1. AGENTS.md (Universal standard: Antigravity, Gemini CLI, Codex, Cursor)
         if all_targets or "agents" in target_list:
@@ -215,5 +233,6 @@ class AgentWorkflowEnforcer:
         return {
             "workspace": str(self.workspace_root),
             "installed_files": installed_files,
+            "retired_rules": retired,
             "is_enforced": True
         }

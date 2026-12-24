@@ -18,9 +18,11 @@ from typing import Any, Dict, List, Optional, Set
 
 from agtoosa.core.model import NodeType
 from agtoosa.parser.doc_parser import MarkdownDocParser
+from agtoosa.workflow.old_plan import has_old_layout, old_plan_rows
 
 BACKLOG_PREFIXES = ("backlog", "parked", "deferred")
 DONE_PREFIXES = ("done", "completed", "complete", "implemented", "shipped", "delivered")
+LEADING_MARKS = re.compile(r"^[\W_]+")  # status emoji and Markdown emphasis
 TRIBUTARIES = ("fix", "test", "docs")
 TRIBUTARY_REASONS = {
     "fix": "Fix tributary: use `agtoosa build --expedite` for the active story or `agtoosa spec quick` for a new small fix.",
@@ -45,11 +47,11 @@ class Story:
     has_spec: bool = True
     depends_on: List[str] = field(default_factory=list)
     plan_status: str = ""
+    old_plan: Optional[Dict[str, Any]] = None  # its row, when only a pre-graph Master-Plan lists it
 
     @property
     def done_status(self) -> bool:
-        status = self.status.strip().lower().lstrip("✅✔ ").strip()
-        return status.startswith(DONE_PREFIXES)
+        return LEADING_MARKS.sub("", self.status.lower()).startswith(DONE_PREFIXES)
 
     @property
     def is_done(self) -> bool:
@@ -58,7 +60,7 @@ class Story:
     @property
     def backlogged(self) -> bool:
         """Parked on purpose (for example owner-gated): never picked automatically."""
-        return self.status.strip().lower().startswith(BACKLOG_PREFIXES)
+        return LEADING_MARKS.sub("", self.status.lower()).startswith(BACKLOG_PREFIXES)
 
     @property
     def open_tasks(self) -> List[Dict[str, Any]]:
@@ -66,6 +68,8 @@ class Story:
 
     @property
     def in_progress(self) -> bool:
+        if self.old_plan:
+            return 0 < self.old_plan["done"] < self.old_plan["total"]
         return bool(self.tasks) and 0 < len(self.open_tasks) < len(self.tasks)
 
 
@@ -114,6 +118,9 @@ def load_stories(workspace_root: Path) -> Dict[str, Story]:
                 ],
             )
     _apply_queue(workspace_root, stories)
+    for row in old_plan_rows(workspace_root):
+        if row["id"] not in stories:
+            stories[row["id"]] = Story(id=row["id"], title=row["title"], status=row["status"], has_spec=False, old_plan=row)
     _apply_dependencies(workspace_root, stories)
     return stories
 
@@ -189,7 +196,7 @@ def _sort_key(story: Story):
 
 
 def _number(story_id: str) -> int:
-    m = re.search(r"(\d+)$", story_id)
+    m = re.search(r"(\d+)[a-z]?$", story_id)
     return int(m.group(1)) if m else 0
 
 
@@ -318,6 +325,12 @@ def decide(workspace_root: Path, store: Any = None, story_id: Optional[str] = No
     if tributary in TRIBUTARIES:
         return decision(tributary, TRIBUTARY_REASONS[tributary])
 
+    if story.old_plan:
+        row = story.old_plan
+        progress = f", {row['done']}/{row['total']} tasks done" if row["total"] else ""
+        move = (" Finish it there, or run `agtoosa migrate legacy` to preview moving the project to the current layout."
+                if has_old_layout(workspace_root) else " Finish it there.")
+        return decision("build", f"Listed under {row['section']} in the older Master-Plan layout: {row['status']}{progress}.{move}")
     if not story.has_spec:
         return decision("spec", "Queued but tracker-only: write its spec "
                         f"(docs/specs/spec-{story.id}-<slug>.md) with acceptance criteria and tasks.")

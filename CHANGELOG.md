@@ -5,6 +5,17 @@
 - Release checksums: the Windows `.sha256` file now ends lines the same way as the others, so `shasum -c` reads it on macOS and Linux. The one attached to 0.0.5 has the right hash but fails that command.
 - DEV-170: Agtoosa is distributed on GitHub Releases only. Extension marketplace publishing is dropped, as PyPI was; the `.vsix` stays a download and the unused marketplace workflow is removed (`docs/specs/spec-DEV-170-distribution-standalone-binaries-on-github-releases.md`)
 
+Fixes from running 0.0.5 on an existing project with the older AgToosa layout.
+
+- `next` and Studio show open stories from an older Master-Plan (`Active Cycle` and `Backlog` tables) instead of "No stories yet", and point to `agtoosa migrate legacy`. A finished status is recognised behind any leading mark, such as "🏁 Shipped".
+- `graph impact`: when several symbols share a name, the most used one is chosen, and the output lists the others with their exact ids.
+- `query` keeps a quarter of the budget for the best matches, so many small helpers no longer push out the main function.
+- `audit` flags only code symbols with far more dependencies than their peers. Docs, tests and whole files no longer count.
+- `onboard` replaces the managed rules block of an AgToosa v0.x install and keeps everything outside its markers.
+- The internal `/agi-*` skills are installed only in the Agtoosa repository.
+- `migrate legacy` no longer moves the skills that the current version installs.
+- Studio shows the installed version and the last review verdict instead of a fixed "Production Ready • v1.0.0".
+
 ## 0.0.5 - 2026-12-23
 
 Fifth GitHub-hosted release. PyPI and extension marketplace publishing stay off; assets are attached to the GitHub Release only.

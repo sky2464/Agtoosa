@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from agtoosa.core import safe_write
+from agtoosa.workflow import dogfood
 
 SKILL_PREFIX = "agtoosa-"
 SHORT_PREFIX = "ag-"
@@ -330,11 +331,30 @@ _HOST_DIRS = {
 ALL_HOSTS = ("agents", "opencode", "claude")
 
 
+def _is_internal(w: "Workflow") -> bool:
+    return w.name == INTERNAL_ENTRY or w.name.startswith(INTERNAL_PREFIX)
+
+
+def _remove_internal(workspace_root: Path, base: Path, host: str) -> None:
+    """Delete internal skill files that carry our marker, and their folder when nothing else is in it."""
+    for w in filter(_is_internal, WORKFLOWS):
+        targets = [(base / w.name / "SKILL.md", MANAGED_MARKER)]
+        if host == "opencode":
+            targets.append((workspace_root / OPENCODE_COMMANDS_DIR / f"{w.name}.md", COMMAND_MARKER))
+        for path, marker in targets:
+            if path.is_file() and marker in path.read_text(encoding="utf-8", errors="ignore"):
+                path.unlink()
+                if path.name == "SKILL.md" and not any(path.parent.iterdir()):
+                    path.parent.rmdir()
+
+
 def install_workflows(workspace_root: Path, target: str = "all", optional: Sequence[str] = ()) -> Dict[str, Any]:
     """Write one SKILL.md per workflow and, for OpenCode, one slash command per workflow.
 
-    Never overwrite a skill or command file the user wrote themselves.
+    Never overwrite a skill or command file the user wrote themselves. The internal ``agi`` skills belong only in the
+    Agtoosa repository; elsewhere, copies an earlier version installed are removed.
     """
+    internal = dogfood.is_agtoosa_repo(workspace_root)
     hosts = list(ALL_HOSTS) if target == "all" else [target]
     installed: List[str] = []
     installed_commands: List[str] = []
@@ -347,7 +367,9 @@ def install_workflows(workspace_root: Path, target: str = "all", optional: Seque
         if base in seen:
             continue
         seen.add(base)
-        chosen = WORKFLOWS + tuple(w for w in OPTIONAL_WORKFLOWS
+        if not internal:
+            _remove_internal(workspace_root, base, host)
+        chosen = tuple(w for w in WORKFLOWS if internal or not _is_internal(w)) + tuple(w for w in OPTIONAL_WORKFLOWS
                                    if w.name in optional or (base / w.name / "SKILL.md").exists())
         for w in chosen:
             path = base / w.name / "SKILL.md"

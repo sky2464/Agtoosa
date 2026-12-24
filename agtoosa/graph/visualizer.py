@@ -7,6 +7,7 @@ import re
 from typing import Any, Dict, List, Optional
 import webbrowser
 
+from agtoosa import __version__
 from agtoosa.graph.store import GraphStore
 from agtoosa.graph.metrics import MetricsEngine
 
@@ -556,7 +557,7 @@ class VisualizerEngine:
 </body>
 </html>"""
 
-        index_html = index_file.read_text(encoding="utf-8")
+        index_html = index_file.read_text(encoding="utf-8").replace("{{AGTOOSA_VERSION}}", __version__)
 
         # Bundle CSS
         css_files = ["theme.css", "layout.css", "views.css"]
