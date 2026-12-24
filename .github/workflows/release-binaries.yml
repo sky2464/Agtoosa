@@ -1,7 +1,7 @@
-name: Release (PyPI, binaries, Homebrew formula)
+name: Release (wheel, binaries, Homebrew formula)
 
-# Push a tag like v0.0.3 to publish a GitHub Release. PyPI stays skipped until the
-# PUBLISH_PYPI repository variable is 'true'. A manual run builds everything but publishes nothing.
+# Push a tag like v0.0.3 to publish a GitHub Release; nothing is published to a package registry.
+# A manual run builds everything but publishes nothing.
 on:
   push:
     tags:
@@ -32,7 +32,7 @@ jobs:
           sys.exit(0 if tag == toml == init else "version mismatch: refusing to release")
           PY
 
-  build-pypi:
+  build-dist:
     name: Build wheel and sdist, then smoke-test the wheel
     needs: verify-version
     runs-on: ubuntu-latest
@@ -40,18 +40,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4
       - name: Build
-        run: uv build --out-dir pypi_dist
+        run: uv build --out-dir python_dist
       - name: Check metadata
-        run: uvx twine check pypi_dist/*
+        run: uvx twine check python_dist/*
       - name: Install the wheel into a clean environment and run it
         run: |
           uv venv /tmp/smoke
-          uv pip install --python /tmp/smoke/bin/python pypi_dist/*.whl
+          uv pip install --python /tmp/smoke/bin/python python_dist/*.whl
           cd /tmp && /tmp/smoke/bin/agtoosa version
       - uses: actions/upload-artifact@v4
         with:
-          name: pypi-dist
-          path: pypi_dist/*
+          name: python-dist
+          path: python_dist/*
           retention-days: 2
 
   build-binaries:
@@ -128,27 +128,10 @@ jobs:
           path: dist/*.vsix
           retention-days: 2
 
-  publish-pypi:
-    name: Publish to PyPI (trusted publishing, opt-in)
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && vars.PUBLISH_PYPI == 'true'
-    needs: [verify-version, build-pypi, build-binaries]
-    runs-on: ubuntu-latest
-    environment:
-      name: pypi
-      url: https://pypi.org/project/agtoosa/
-    permissions:
-      id-token: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: pypi-dist
-          path: dist
-      - uses: pypa/gh-action-pypi-publish@release/v1
-
   publish-release:
     name: GitHub Release assets and Homebrew formula
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    needs: [verify-version, build-pypi, build-binaries, build-vsix]
+    needs: [verify-version, build-dist, build-binaries, build-vsix]
     runs-on: ubuntu-latest
     permissions:
       contents: write

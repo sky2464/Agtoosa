@@ -37,7 +37,7 @@
 | **Continuous Sync & MCP Push** | `agtoosa graph watch/hooks` | **Stage 9** (DEV-009) | Filesystem daemon, Git hooks, real-time MCP notifications | `tests/test_watcher.py` |
 | **PR Diffs & Drift Alarms** | `agtoosa review --diff` | **Stage 10** (DEV-010)| Git branches, drift alarms, architectural memory bank | `tests/test_intelligence.py`|
 | **CI/CD PR Gate & Action** | `agtoosa-action`, `agtoosa ci` | **Stage 11** (DEV-011)| GitHub Action, PR impact comment, merge blocking | `tests/test_ci_gate.py` |
-| **Standalone Distribution** | PyPI, Homebrew, standalone binary | **Stage 12** (DEV-012)| PyInstaller/uv binary, homebrew tap, PyPI wheel | `tests/test_distribution.py`|
+| **Standalone Distribution** | GitHub Release, Homebrew, standalone binary | **Stage 12** (DEV-012)| PyInstaller/uv binary, homebrew tap, release wheel | `tests/test_distribution.py`|
 | **IDE Extension Integration** | VS Code / Cursor extension | **Stage 13** (DEV-013)| Editor tree view, code lens, real-time blast radius | `tests/test_extension.py` |
 | **Hybrid GraphRAG v2** | `agtoosa context compile --hybrid`| **Stage 14** (DEV-014)| Dense subword embeddings, FTS5 BM25, RRF rank fusion, SQLite BLOBs | `tests/test_hybrid_rag.py` |
 | **Cross-Repo Graph Federation** | `agtoosa graph federate` | **Stage 15** (DEV-015)| Multi-repo git shallow clone, OpenAPI/gRPC/GraphQL contract bindings, cross-service impact | `tests/test_federation.py` |

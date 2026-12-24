@@ -112,23 +112,21 @@ def run_release_asset_check(tmp_path: Path, names: list[str], version: str = "1.
     ), assets
 
 
-def test_pypi_uses_trusted_publishing_without_stored_secrets():
-    pub = job("publish-pypi")
-    assert "pypa/gh-action-pypi-publish" in pub and "id-token: write" in pub
-    assert "environment:" in pub and "name: pypi" in pub
-    assert "secrets." not in WF and "password:" not in WF and "PYPI_API_TOKEN" not in WF
+def test_nothing_is_published_to_a_package_registry():
+    # DEV-170 AC-3: releases are GitHub assets only.
+    assert "pypa/gh-action-pypi-publish" not in WF and "publish-pypi" not in WF
+    assert "uv publish" not in WF and "twine upload" not in WF
+    assert "id-token: write" not in WF and "secrets." not in WF and "password:" not in WF
 
 
 def test_only_tags_publish_and_version_is_checked_first():
-    assert "startsWith(github.ref, 'refs/tags/v')" in job("publish-pypi")
     assert "startsWith(github.ref, 'refs/tags/v')" in job("publish-release")
-    assert "needs: verify-version" in job("build-pypi") and "needs: verify-version" in job("build-binaries")
+    assert "needs: verify-version" in job("build-dist") and "needs: verify-version" in job("build-binaries")
     assert "contents: read" in WF.split("jobs:")[0]
-    # AC-3: workflow_dispatch must not reach either publishing job.
-    for name in ("publish-pypi", "publish-release"):
-        condition = re.search(r"^    if: (.*)$", job(name), re.M)
-        assert condition and "github.event_name == 'push'" in condition.group(1)
-        assert "workflow_dispatch" not in condition.group(1)
+    # AC-3: workflow_dispatch must not reach the publishing job.
+    condition = re.search(r"^    if: (.*)$", job("publish-release"), re.M)
+    assert condition and "github.event_name == 'push'" in condition.group(1)
+    assert "workflow_dispatch" not in condition.group(1)
 
 
 def test_version_mismatch_fails_and_publishes_nothing(tmp_path):
@@ -141,17 +139,11 @@ def test_version_mismatch_fails_and_publishes_nothing(tmp_path):
         package_mismatch.stdout + package_mismatch.stderr
     )
     # Publishing depends on the version gate, so a failed check cannot upload artifacts.
-    assert "needs: [verify-version, build-pypi, build-binaries]" in job("publish-pypi")
-    assert "needs: [verify-version, build-pypi, build-binaries, build-vsix]" in job("publish-release")
+    assert "needs: [verify-version, build-dist, build-binaries, build-vsix]" in job("publish-release")
 
 
-def test_pypi_publishing_is_opt_in_via_repository_variable():
-    assert "vars.PUBLISH_PYPI == 'true'" in job("publish-pypi")
-
-
-def test_github_release_runs_without_pypi_and_attaches_all_four_binaries_and_vsix():
+def test_github_release_attaches_all_four_binaries_and_vsix():
     release = job("publish-release")
-    assert "publish-pypi" not in release
     for target in ("darwin-arm64", "darwin-x86_64", "linux-x86_64", "windows-x86_64"):
         assert target in job("build-binaries")
     vsix = job("build-vsix")
@@ -197,8 +189,8 @@ def test_release_asset_list_and_checksums(tmp_path):
     assert "PLACEHOLDER_" in release
 
 
-def test_wheel_is_smoke_tested_and_metadata_is_publishable():
-    assert "twine check" in job("build-pypi") and "agtoosa version" in job("build-pypi")
+def test_wheel_is_smoke_tested_and_metadata_is_valid():
+    assert "twine check" in job("build-dist") and "agtoosa version" in job("build-dist")
     text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert "[project.urls]" in text and 'agtoosa = "agtoosa.cli.main:main"' in text
 
@@ -208,7 +200,7 @@ def test_readme_and_release_doc_describe_the_no_clone_install():
     assert "releases/latest" in readme and "pipx install git+https" in readme
     assert "docs/releasing.md" in readme
     doc = (ROOT / "docs" / "releasing.md").read_text(encoding="utf-8")
-    assert "release-binaries.yml" in doc and "Environment name: `pypi`" in doc
+    assert "release-binaries.yml" in doc and "not published to PyPI" in doc
     for needle in ("marketplace-release.yml", "VSCE_PAT", "OVSX_PAT", "Open VSX",
                    "workflow_dispatch", "owner-gated", "Formula/agtoosa.rb"):
         assert needle in doc, needle

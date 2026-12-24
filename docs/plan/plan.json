@@ -971,9 +971,9 @@
       "synced": {
         "depends_on": [],
         "status": "backlog",
-        "title": "Distribution \u2014 PyPI, standalone binaries and extension marketplaces"
+        "title": "Distribution \u2014 standalone binaries and extension marketplaces"
       },
-      "title": "Distribution \u2014 PyPI, standalone binaries and extension marketplaces"
+      "title": "Distribution \u2014 standalone binaries and extension marketplaces"
     },
     "DEV-180": {
       "depends_on": [],

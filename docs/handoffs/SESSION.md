@@ -12,13 +12,13 @@
 ## Current state
 
 - **Phase:** build
-- **Story:** DEV-170 — Distribution — PyPI, standalone binaries and extension marketplaces
-- **Why:** 1 task(s) open. Next: DEV-170 Task 5. Tick it in docs/specs/spec-DEV-170-distribution-pypi-standalone-binaries-and-extension-marketplaces.md when it lands.
+- **Story:** DEV-170 — Distribution — standalone binaries and extension marketplaces
+- **Why:** 1 task(s) open. Next: DEV-170 Task 5. Tick it in docs/specs/spec-DEV-170-distribution-standalone-binaries-and-extension-marketplaces.md when it lands.
 - **Suggested next step:** `agtoosa next dry`
 - **Tasks:** 4/5 complete
 - **Open tasks:** `DEV-170 Task 5`
 - **Evidence:** 5 missing
-- **Queue head:** DEV-170 (Distribution — PyPI, standalone binaries and extension marketplaces); DEV-275 (Pinned paired evaluation and release evidence ledger (EPIC-002 DEV-069 plan)); DEV-271 (Add acceptance criteria to EPIC-002 so traceability reports full proof)
+- **Queue head:** DEV-170 (Distribution — standalone binaries and extension marketplaces); DEV-275 (Pinned paired evaluation and release evidence ledger (EPIC-002 DEV-069 plan)); DEV-271 (Add acceptance criteria to EPIC-002 so traceability reports full proof)
 
 ## Recently done
 
@@ -56,5 +56,5 @@
 
 ## Session notes
 
-- DEV-170 Task 1.5 (reported as Task 5) is owner-gated: after the owner configures PyPI trusted publishing and marketplace tokens and pushes a release tag, verify published artifacts and record AC-1 to AC-4 evidence.
+- DEV-170 Task 1.5 (reported as Task 5) is owner-gated: after the owner configures marketplace tokens and pushes a release tag, verify published artifacts and record AC-1 to AC-4 evidence.
 - Uncommitted WIP is the in-progress /ag-status plan-health work (skill, router, CLI, docs, tests) plus a concurrent docs/Master-Plan.md edit; no commits were made for this handoff.
