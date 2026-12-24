@@ -1,7 +1,7 @@
 # DEV-170: Distribution — standalone binaries on GitHub Releases
 
 > **Cycle:** DEV-170
-> **Status:** ✅ Shipped  
+> **Status:** ✅ Done (shipped 2026-12-24)  
 > **Type:** story
 
 ---
