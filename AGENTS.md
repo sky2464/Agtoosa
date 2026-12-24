@@ -10,8 +10,8 @@
 ## Commands
 
 - Setup: `python3 -m venv .venv && source .venv/bin/activate && python -m pip install -e '.[dev]'`
-- All tests: `python -m pytest` (run from repo root). Focused: `python -m pytest tests/test_parser.py -q`.
-- CI's pytest job installs only `pytest` and `networkx` and does not install the package, so tests must pass from repo-root import paths without relying on installed package metadata.
+- All tests: `python -m pytest -n auto --dist loadfile` (run from repo root; `loadfile` keeps each file in one worker). Focused: `python -m pytest tests/test_parser.py -q`.
+- CI's pytest job installs only `pytest`, `pytest-xdist` and `networkx` and does not install the package, so tests must pass from repo-root import paths without relying on installed package metadata.
 - Full local suite without skips: run `agtoosa graph build` first. `tests/test_feature_lens.py`, `test_playbooks.py`, `test_semantic_zoom.py`, and `test_swimlane_layout.py` skip when `.agtoosa/graph.db` is absent.
 - Index workspace: `agtoosa graph build [--clean]`. Launch Studio: `agtoosa graph view --serve --open` (port 8080, auto-port fallback).
 - Architecture gate: `agtoosa graph build` then `agtoosa review --strict`. CI workflows use `agtoosa ci review --base-ref ...` and `agtoosa ci benchmark --base ... --threshold 10.0 --strict`.
