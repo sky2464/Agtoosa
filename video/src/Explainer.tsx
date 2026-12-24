@@ -4,7 +4,7 @@ import {C, MONO, SANS} from './theme';
 
 export const FPS = 30;
 const S = (sec: number) => Math.round(sec * FPS);
-const DUR = {intro: S(4), graph: S(8), spec: S(7), board: S(8), optimize: S(7), outro: S(5)};
+const DUR = {intro: S(4), graph: S(8), spec: S(7), board: S(8), optimize: S(7), how: S(8), outro: S(5)};
 export const TOTAL_FRAMES = Object.values(DUR).reduce((a, b) => a + b, 0);
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -210,6 +210,48 @@ const OptimizeScene = () => {
   );
 };
 
+/* ---------- 5b. How it fits together ---------- */
+const HOW = [
+  {k: 'SCAN', t: 'Agtoosa reads your project', c: C.sky},
+  {k: 'SPEC', t: 'You and your AI agree on the goal', c: C.indigo},
+  {k: 'CONTEXT', t: 'Your AI gets only what it needs', c: C.amber},
+  {k: 'BUILD', t: 'One small task at a time', c: C.sky},
+  {k: 'PROVE', t: 'Tests prove each promise', c: C.green},
+];
+const HowScene = () => {
+  const f = useCurrentFrame();
+  const active = Math.min(4, Math.max(0, Math.floor((f - 30) / 30)));
+  const lit = f >= 30;
+  return (
+    <>
+      <div style={{position: 'absolute', left: 72, right: 72, top: 60, display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 14}}>
+        {HOW.map((h, i) => {
+          const o = ramp(f, 4 + i * 5, 18 + i * 5);
+          const on = lit && i <= active;
+          return (
+            <div key={h.k} style={{boxSizing: 'border-box', height: 230, background: C.card, border: `1px solid ${on ? h.c : C.line}`, borderTop: `6px solid ${h.c}`, borderRadius: 16, padding: 18, opacity: o, transform: `translateY(${(1 - o) * 12}px)`}}>
+              <div style={{display: 'flex', alignItems: 'center', gap: 10}}>
+                <div style={{width: 34, height: 34, borderRadius: 17, background: h.c, color: C.bg, fontWeight: 800, fontSize: 20, display: 'grid', placeItems: 'center'}}>{i + 1}</div>
+                <div style={{fontFamily: MONO, fontSize: 15, letterSpacing: 2, color: h.c}}>{h.k}</div>
+              </div>
+              <div style={{fontSize: 25, lineHeight: 1.2, fontWeight: 800, color: C.ink, marginTop: 14, letterSpacing: -0.3}}>{h.t}</div>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{position: 'absolute', left: 72, right: 72, top: 330, height: 74, borderRadius: 16, background: C.card, border: `2px solid ${C.sky}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', opacity: ramp(f, 24, 40)}}>
+        <div style={{fontSize: 24, fontWeight: 800, color: C.ink}}>One project graph links it all</div>
+        <div style={{display: 'flex', gap: 8}}>
+          {['Code', 'Specs', 'Tests', 'Decisions', 'Agent runs', 'Evidence'].map((x) => (
+            <span key={x} style={{border: `1px solid ${C.line}`, borderRadius: 999, padding: '6px 14px', fontSize: 18, color: C.ink}}>{x}</span>
+          ))}
+        </div>
+      </div>
+      <Caption step="★" title="How it all fits together" text="Scan, spec, context, build, prove. One map keeps your AI, your plan and your tests pointing at the same project." />
+    </>
+  );
+};
+
 /* ---------- 6. Outro ---------- */
 const Outro = () => {
   const f = useCurrentFrame();
@@ -242,6 +284,7 @@ export const Explainer: React.FC = () => {
       {seq(DUR.spec, <SpecScene />)}
       {seq(DUR.board, <BoardScene />)}
       {seq(DUR.optimize, <OptimizeScene />)}
+      {seq(DUR.how, <HowScene />)}
       {seq(DUR.outro, <Outro />)}
     </AbsoluteFill>
   );

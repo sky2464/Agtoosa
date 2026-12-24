@@ -1,1 +1,1 @@
-{"allowlist": ["agtoosa/__init__.py"]}
+{"allowlist": ["agtoosa/__init__.py", "video/*"]}
