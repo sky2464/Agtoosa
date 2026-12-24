@@ -21,6 +21,7 @@ from agtoosa.watcher.hooks import install_git_hooks
 from agtoosa.workflow import hook_guard
 from agtoosa.workflow import intake
 from agtoosa.workflow import workflow_skills as ws
+from agtoosa.workflow.old_plan import has_old_layout
 
 MCP_FILE = ".mcp.json"
 MCP_SERVER: Dict[str, Any] = {"command": "agtoosa", "args": ["mcp"]}
@@ -222,10 +223,12 @@ def onboard(
     return {
         "workspace": str(root),
         "mode": init_result["mode"],
+        "old_layout": has_old_layout(root),
         "init": init_result,
         "placeholders": intake.unfilled_context(root),
         "agents": {
             "installed_files": agents["installed_files"],
+            "retired_rules": agents["retired_rules"],
             "workflow_files": workflows["installed_files"],
             "slash_commands": workflows["installed_commands"],
             "skipped_user_files": workflows["skipped_user_files"],

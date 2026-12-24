@@ -22,15 +22,25 @@ def resolve_node(store: GraphStore, query: str, allow_ambiguous: bool = True) ->
         return store.get_node(res.selected_id)
     if not allow_ambiguous:
         return None
-    # If ambiguous, fall back to first candidate but include candidate list in metadata
+    # If ambiguous, fall back to the candidate most used elsewhere but include the candidate list in metadata
     if res.candidates:
-        node = store.get_node(res.candidates[0].node_id)
+        node = store.get_node(_most_used(store, [c.node_id for c in res.candidates]))
         if node:
             node = dict(node)
             node["_resolution_status"] = res.status.value
             node["_candidates"] = [c.node_id for c in res.candidates]
             return node
     return None
+
+
+def _most_used(store: GraphStore, node_ids: List[str]) -> str:
+    """The id with the most incoming edges other than its own file; the first one wins a tie."""
+    marks = ",".join("?" * len(node_ids))
+    with store._get_connection() as conn:
+        used = dict(conn.execute(
+            f"SELECT target_id, COUNT(*) FROM edges WHERE target_id IN ({marks}) AND edge_type != 'contains' GROUP BY target_id;",
+            node_ids).fetchall())
+    return max(node_ids, key=lambda i: used.get(i, 0))
 
 
 def explain_node(store: GraphStore, target: str) -> Optional[Dict[str, Any]]:
@@ -252,7 +262,7 @@ def compute_impact(
     except Exception:
         pass
 
-    return {
+    result = {
         "target": target_node,
         "impacted_count": len(impacted_nodes),
         "impacted": impacted_nodes,
@@ -260,6 +270,11 @@ def compute_impact(
         "production_blast_radius": prod_summary,
         "spectral_blast_radius": spectral_impact
     }
+    others = target_node.get("_candidates")
+    if others:
+        result["ambiguity"] = (f"{len(others)} symbols match '{target_query}'; this is {target_id}, the most used one. "
+                               f"Pass an exact id to choose: {', '.join(others)}")
+    return result
 
 
 def hybrid_search(

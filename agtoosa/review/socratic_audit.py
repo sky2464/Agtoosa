@@ -12,6 +12,7 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass, field, asdict
 import json
+import math
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
@@ -20,6 +21,10 @@ from agtoosa.graph.store import GraphStore
 from agtoosa.refactor.decoupler import CycleDecouplerEngine, DecouplingReport
 from agtoosa.refactor.dead_code import DeadCodePruner
 from agtoosa.workflow.scan_report import is_test_path
+
+
+CODE_SYMBOLS = ("class", "function", "method")
+NOT_COUPLING = ("contains", "references", "verifies", "evidenced_by")
 
 
 @dataclass
@@ -69,11 +74,17 @@ class SocraticAuditEngine:
     def detect_god_nodes(self, degree_threshold: int = 5, product_code_only: bool = False) -> List[GodNode]:
         """Detect architectural God nodes based on degree centrality.
 
-        ``product_code_only`` leaves out tests, documents and import lines, and on a large graph raises the
-        threshold to its most connected one percent, so the list stays short enough to act on (DEV-310).
+        ``product_code_only`` compares this project's code symbols with their peers: docs, whole files, tests,
+        containment and documentation links are left out. A symbol must then be two standard deviations above the
+        average and, on a large graph, in its most connected one percent (DEV-309, DEV-310).
         """
         nodes = self.store.get_all_nodes()
         edges = self.store.get_all_edges()
+        if product_code_only:
+            nodes = [n for n in nodes if n.get("node_type") in CODE_SYMBOLS and not is_test_path(n.get("path") or "")]
+            code_ids = {n["id"] for n in nodes}
+            edges = [e for e in edges if e["edge_type"] not in NOT_COUPLING
+                     and e["source_id"] in code_ids and e["target_id"] in code_ids]
 
         if not nodes:
             return []
@@ -90,9 +101,12 @@ class SocraticAuditEngine:
                 in_degrees[tgt] += 1
 
         if product_code_only:
-            node_map = {i: n for i, n in node_map.items()
-                        if n.get("node_type") in ("file", "class", "function") and not is_test_path(n.get("path") or "")}
             degrees = sorted((in_degrees[i] + out_degrees[i] for i in node_map), reverse=True)
+            linked = [d for d in degrees if d]
+            if linked:
+                mean = sum(linked) / len(linked)
+                spread = math.sqrt(sum((d - mean) ** 2 for d in linked) / len(linked))
+                degree_threshold = max(degree_threshold, math.ceil(mean + 2 * spread))
             if len(degrees) >= 100:
                 degree_threshold = max(degree_threshold, degrees[len(degrees) // 100])
 

@@ -10,6 +10,7 @@ repo_root = Path(__file__).resolve().parent.parent
 if str(repo_root) not in sys.path:
     sys.path.insert(0, str(repo_root))
 
+from agtoosa import __version__
 from agtoosa.core.model import Node, Edge, NodeType, EdgeType
 from agtoosa.graph.store import GraphStore
 from agtoosa.graph.visualizer import VisualizerEngine
@@ -50,7 +51,7 @@ class TestVisualizer(unittest.TestCase):
         self.assertIn("graph-btn-bottlenecks", html)
         self.assertIn("view-overview", html)
         self.assertIn("radar-subnav", html)
-        self.assertIn("v1.0.0", html)
+        self.assertIn(f"v{__version__}", html)
         self.assertIn('class="view-panel active"', html)
         self.assertIn("overview-copilot-card", html)
         self.assertIn("How Agtoosa Operates on Autopilot in the Background", html)

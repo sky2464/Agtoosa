@@ -52,6 +52,8 @@ def cmd_onboard(args: Any, workspace_root: Path) -> int:
     agents = report["agents"]
     if agents["installed_files"]:
         print("   Agent guardrails:        " + ", ".join(agents["installed_files"]))
+    if agents["retired_rules"]:
+        print("   Old rules replaced:      " + ", ".join(agents["retired_rules"]) + " (to undo, find it with: agtoosa undo list)")
     if agents["workflow_files"]:
         print(f"   Workflow skills:         {len(agents['workflow_files'])} file(s)")
     if agents["slash_commands"]:
@@ -86,6 +88,8 @@ def cmd_onboard(args: Any, workspace_root: Path) -> int:
 
     print("─" * 70)
     print("   Next steps:")
+    if report["old_layout"]:
+        print("   • Older AgToosa layout found. Preview the move: agtoosa migrate legacy")
     if report["placeholders"]:
         print("   • Fill in the files listed above")
     if graph.get("built"):
