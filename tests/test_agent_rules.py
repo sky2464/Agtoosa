@@ -33,7 +33,11 @@ class TestAgentWorkflowEnforcer(unittest.TestCase):
             windsurf_rules = root / ".windsurfrules"
             copilot_md = root / ".github" / "copilot-instructions.md"
 
-            for f in [agents_md, claude_md, cursor_mdc, windsurf_rules, copilot_md]:
+            # CLAUDE.md gets the rules by importing AGENTS.md (DEV-304 AC-1)
+            self.assertIn("@AGENTS.md", claude_md.read_text(encoding="utf-8"))
+            self.assertNotIn(RULES_START_TAG, claude_md.read_text(encoding="utf-8"))
+
+            for f in [agents_md, cursor_mdc, windsurf_rules, copilot_md]:
                 self.assertTrue(f.exists(), f"File {f} must exist")
                 content = f.read_text(encoding="utf-8")
                 self.assertIn(RULES_START_TAG, content)

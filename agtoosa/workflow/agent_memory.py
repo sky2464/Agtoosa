@@ -50,10 +50,30 @@ def write_layer(root: Path, role: str, layer: str, text: str, append: bool = Fal
     who = approvals.caller_identity()
     if not can_write(layer, who):
         raise MemoryError_(f"the {layer} layer can only be changed by a person at an interactive terminal (caller is '{who}')")
+    if append and layer == "memory":
+        text = stamp(text)
     if append and path.is_file():
         text = path.read_text(encoding="utf-8").rstrip("\n") + "\n" + text.strip("\n") + "\n"
     safe_write.write(path, text.rstrip("\n") + "\n", root=root, label=f"agent {layer}")
     return path
+
+
+def stamp(text: str, today: Optional[datetime.date] = None) -> str:
+    """Date each new entry that has no date, so curation can tell when it goes stale (DEV-304).
+
+    Bulleted text dates its bullets; text with no bullet turns each line (headings aside) into a dated one.
+    """
+    mark = f"[{(today or datetime.date.today()).isoformat()}]"
+    lines = text.strip("\n").split("\n")
+    bulleted = any(ln.strip().startswith(("- ", "* ")) for ln in lines)
+    out = []
+    for line in lines:
+        body = line.strip()
+        if not body or body.startswith("#") or DATE.search(body) or (bulleted and not body.startswith(("- ", "* "))):
+            out.append(line)
+        else:
+            out.append(f"{line.rstrip() if bulleted else '- ' + body} {mark}")
+    return "\n".join(out)
 
 
 # ---- parsing and detection ------------------------------------------------------------------------

@@ -947,9 +947,16 @@ def main(argv=None) -> int:
     remember_p.add_argument("rule", type=str, help="Architectural rule or invariant to remember")
     remember_p.add_argument("-d", "--domain", type=str, help="Associated domain or subsystem")
     remember_p.add_argument("-t", "--tags", type=str, help="Comma-separated tags")
+    remember_p.add_argument("-p", "--paths", action="append", help="Apply only to files matching this glob (repeatable)")
 
     reflect_p = review_sub.add_parser("reflect", help="View stored architectural rules and memory")
     reflect_p.add_argument("-d", "--domain", type=str, help="Filter by domain")
+
+    promote_p = review_sub.add_parser("promote", help="Turn a remembered rule into an enforced policy check (needs a person)")
+    promote_p.add_argument("rule_id", type=str, help="Rule ID shown by remember or reflect")
+    promote_what = promote_p.add_mutually_exclusive_group(required=True)
+    promote_what.add_argument("--deny-path", type=str, help="Glob of files agents must not write")
+    promote_what.add_argument("--deny-command", type=str, help="Pattern of shell commands agents must not run")
 
     boundaries_p = review_sub.add_parser("boundaries", help="Enforce monorepo package encapsulation and import boundaries")
     boundaries_p.add_argument("--path", type=str, default=".", help="Workspace root path (default: current dir)")
@@ -1479,6 +1486,9 @@ def main(argv=None) -> int:
         elif getattr(args, "review_action", None) == "reflect":
             from agtoosa.cli.lifecycle_cmd import cmd_review_reflect
             return cmd_review_reflect(args, workspace_root)
+        elif getattr(args, "review_action", None) == "promote":
+            from agtoosa.cli.lifecycle_cmd import cmd_review_promote
+            return cmd_review_promote(args, workspace_root)
         elif getattr(args, "review_action", None) == "boundaries":
             from agtoosa.cli.lifecycle_cmd import cmd_review_boundaries
             return cmd_review_boundaries(args, workspace_root)

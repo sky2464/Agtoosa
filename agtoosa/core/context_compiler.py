@@ -1,6 +1,7 @@
 """Context Compiler v2: High-signal, token-efficient graph prompt packs for AI coding agents."""
 
 from pathlib import Path
+import re
 from typing import Any, Dict, List, Optional, Tuple
 from agtoosa.core import citations as cit
 from agtoosa.core.context_selection import select_context
@@ -36,6 +37,7 @@ class ContextCompiler:
     def __init__(self, store: GraphStore, workspace_root: Optional[Path] = None):
         self.store = store
         self.root = workspace_root or cit.workspace_root_for(store.db_path)
+        self._given_root = workspace_root  # None lets the memory bank find the root from the database path
         self._fingerprints: Dict[str, str] = {}
         # Structured record of the last compile, read by `context explain` (DEV-255).
         self.last_items: List[Dict[str, Any]] = []
@@ -191,14 +193,18 @@ class ContextCompiler:
                 f"> **Target ID:** `{root_node['id']}`",
                 f"> **Source Spec:** `{root_node['path']}` {self._cite(root_node, 'requested target').render()}\n"]
 
-        memory: List[str] = []
-        try:
-            from agtoosa.review.memory import ArchitecturalMemory
-            rules = ArchitecturalMemory(self.store).get_relevant_rules(root_node.get("name"))
-            if rules:
-                memory = ["## Architectural Invariants & Memory", *(f"- ⚠️ **Invariant:** {r}" for r in rules[:5]), ""]
-        except Exception:
-            pass
+        def invariants(rules: List[str]) -> List[str]:
+            return ["## Architectural Invariants & Memory", *(f"- ⚠️ **Invariant:** {r}" for r in rules[:5]), ""] if rules else []
+
+        def recall(files: Optional[List[str]]) -> List[str]:
+            try:
+                from agtoosa.review.memory import ArchitecturalMemory
+                return ArchitecturalMemory(self.store, self._given_root).get_relevant_rules(root_node.get("name"), files)
+            except Exception:
+                return []
+
+        # Which scoped rules apply is known only once code is chosen, so reserve room for the longest five.
+        memory = invariants(sorted(recall(None), key=len, reverse=True))
 
         foot = ["## Instructions for AI Assistant",
                 "1. Fulfill only the assigned tasks above while strictly obeying the Acceptance Criteria.",
@@ -233,6 +239,9 @@ class ContextCompiler:
             line, reason, score = self._symbol_entry(s)
             self._cite(s, reason, score)
             code_lines.append(line)
+
+        named = [t for n in criteria + tasks for t in re.findall(r"`([\w.\-]+(?:/[\w.\-]+)+)`", n.get("docstring") or "")]
+        memory = invariants(recall([s["path"] for s in symbols if s.get("path")] + named))
 
         body = head + self._selection_note()
         for title, lines in zip(titles, (crit_lines, task_lines, code_lines)):
