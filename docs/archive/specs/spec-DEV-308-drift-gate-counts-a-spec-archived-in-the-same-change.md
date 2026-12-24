@@ -1,7 +1,7 @@
 # DEV-308: Drift gate counts a spec archived in the same change
 
 > **Cycle:** DEV-308  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Type:** story
 
 ---
