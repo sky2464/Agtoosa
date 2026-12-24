@@ -19,7 +19,15 @@ Agtoosa joins three things: a map of your project (the graph), a plan for each p
 You ask for discount codes in a small shop app.
 
 1. **Scan.** Agtoosa indexes `cart.py`, `checkout.py` and `tests/test_cart.py`.
-2. **Spec.** Your AI drafts `DEV-001: Discount codes`. Criterion `AC-1` says the cart applies a valid code, and the task names `cart.py` as the file to change. You approve it.
+2. **Spec.** Your AI drafts `DEV-001: Discount codes`. Criterion `AC-1` says the cart applies a valid code, and the task names `cart.py` as the file to change. `agtoosa spec new` lists the code the graph links to the request, so your AI knows where to look. You approve the spec.
+
+   ```text
+   Linked code (suggested):
+   - cart.py: cart_total, price
+     - Called by: checkout in checkout.py
+     - Tests: test_total in tests/test_cart.py
+   ```
+
 3. **Context.** `agtoosa graph impact cart_total` shows that `checkout()` calls the function and `test_total()` tests it, so your AI knows what the change can break.
 4. **Build.** Your AI edits `cart.py` and adds a test marked `# DEV-001 AC-1`.
 5. **Prove.** The strict review passes. If the AI also changes `checkout.py`, which the spec never named, the review stops it:

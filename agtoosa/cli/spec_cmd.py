@@ -1,11 +1,13 @@
-"""``agtoosa spec new|quick|approve|amend`` (DEV-227)."""
+"""``agtoosa spec new|quick|approve|amend`` (DEV-227), with linked code and scan suggestions (DEV-305)."""
 
 import json
+import sqlite3
 import sys
 from pathlib import Path
-from typing import Any, List
+from typing import Any, Dict, List, Tuple
 
 from agtoosa.workflow import spec_authoring as sa
+from agtoosa.workflow import spec_context as sx
 
 ACTIONS = ("new", "quick", "approve", "amend", "verify", "clarify", "checklist", "analyze", "drift")
 
@@ -24,22 +26,76 @@ def _ask_many(question: str) -> List[str]:
     return out
 
 
+def _linked_for(workspace_root: Path, text: str) -> Tuple[List[Dict[str, Any]], str]:
+    """Linked code and a note about its limits. Reading the graph never stops a spec from being written."""
+    from agtoosa.graph.store import GraphStore
+    from agtoosa.review.freshness import CODE_SUFFIXES, stale_reason
+
+    db = workspace_root / ".agtoosa" / "graph.db"
+    if not db.is_file():
+        return [], sx.missing_note(False, None, [])
+    try:
+        store = GraphStore(db)
+        linked = sx.linked_code(text, store.get_all_nodes(), store.get_all_edges(), CODE_SUFFIXES)
+        return linked, sx.missing_note(True, stale_reason(store, workspace_root), linked)
+    except (sqlite3.Error, OSError, ValueError) as exc:
+        return [], sx.missing_note(True, f"The graph could not be read ({type(exc).__name__}).", [])
+
+
+def _scan_suggestion(args: Any) -> Dict[str, Any]:
+    from agtoosa.workflow import scan as sc
+
+    if not args.from_scan or not args.item:
+        raise sa.SpecError("--from-scan and --item go together, e.g. --from-scan <scan id> --item SCAN-001")
+    try:
+        report = json.loads(Path(sc.load_scan(args.from_scan)["report_json"]).read_text(encoding="utf-8"))
+    except (OSError, KeyError, ValueError) as exc:
+        detail = str(exc) if isinstance(exc, sc.ScanError) else f"scan {args.from_scan!r} has no readable report"
+        raise sa.SpecError(detail) from exc
+    return sx.from_scan_item(report, args.from_scan, args.item)
+
+
+def _author(args: Any, workspace_root: Path, subject: str, interactive: bool) -> Tuple[Dict[str, Any], str]:
+    """Create the spec for ``new`` and ``quick``; returns the result and the message to print."""
+    title, quick = subject, args.target == "quick"
+    goal, proof, criteria, tasks = args.goal, args.proof, args.criterion, args.task
+    sections, extra_text, notes = [], "", []
+    if args.from_scan or args.item:
+        if quick:
+            raise sa.SpecError("--from-scan works with 'spec new', not 'spec quick'")
+        found = _scan_suggestion(args)
+        here = [p for p in found["paths"] if (workspace_root / p).is_file()]
+        if found["paths"] and not here:
+            notes.append("The cited files are not in this project. Was the scan made of another repository?")
+        title, tasks = title or found["title"], tasks or [sx.scan_task(found["title"], here)]
+        sections.append(found["section"])
+        extra_text = " ".join([found["title"], found["reason"], *here])
+    if not quick and interactive:
+        title = title or input("Story title?\n> ").strip()
+        goal = goal or input("What will be true when it is done?\n> ").strip()
+        proof = proof or input("How will that be shown?\n> ").strip()
+        criteria = criteria or _ask_many("Acceptance criteria")
+        tasks = tasks or _ask_many("Tasks, as thin slices")
+    linked: List[Dict[str, Any]] = []
+    note = "Skipped (--no-links)."
+    if not args.no_links:
+        words = " ".join([title, goal or "", *(criteria or []), *(tasks or []), extra_text])
+        linked, note = _linked_for(workspace_root, words)
+        sections.append(sx.render_section(linked, note))
+    result = sa.create(workspace_root, title, goal or "", proof or "", criteria, tasks, quick=quick, extra_sections=sections)
+    lines = [f"✅ {result['story']} written to {result['path']}"]
+    lines += [t for t in ("" if args.no_links else sx.render_text(linked, note), *(f"   ⚠️  {n}" for n in notes)) if t]
+    lines.append(f"   Next: agtoosa spec approve {result['story']}")
+    return {**result, "linked": linked, "linked_note": " ".join([*filter(None, [note]), *notes])}, "\n".join(lines)
+
+
 def cmd_spec_authoring(args: Any, workspace_root: Path) -> int:
     action = args.target
     subject = " ".join(args.subject or [])
     interactive = sys.stdin.isatty() and not args.json
     try:
         if action in ("new", "quick"):
-            title = subject
-            goal, proof, criteria, tasks = args.goal, args.proof, args.criterion, args.task
-            if action == "new" and interactive:
-                title = title or input("Story title?\n> ").strip()
-                goal = goal or input("What will be true when it is done?\n> ").strip()
-                proof = proof or input("How will that be shown?\n> ").strip()
-                criteria = criteria or _ask_many("Acceptance criteria")
-                tasks = tasks or _ask_many("Tasks, as thin slices")
-            result = sa.create(workspace_root, title, goal or "", proof or "", criteria, tasks, quick=action == "quick")
-            message = f"✅ {result['story']} written to {result['path']}\n   Next: agtoosa spec approve {result['story']}"
+            result, message = _author(args, workspace_root, subject, interactive)
         elif action == "approve":
             result = sa.approve(workspace_root, subject, args.by or "")
             from agtoosa.workflow import plan_sync

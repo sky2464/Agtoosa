@@ -52,7 +52,7 @@ agtoosa scan rescan fleet.yml            # scheduled rescan: breaker, per-repo d
 agtoosa scan report <id> --format html   # shareable static report
 ```
 
-`agtoosa scan` never writes into the target. The graph and a cited report (languages and coverage, frameworks, entrypoints, cycles, hotspots, dead-code candidates, test gaps, a suggested spec backlog) go to `~/.agtoosa/scans/<id>/`. `--adopt` runs `onboard` on a local path, only when you ask.
+`agtoosa scan` never writes into the target. The graph and a cited report (languages and coverage, frameworks, entrypoints, cycles, hotspots, dead-code candidates, test gaps, a suggested spec backlog) go to `~/.agtoosa/scans/<id>/`. `--adopt` runs `onboard` on a local path, only when you ask. Turn a suggestion into a spec with `agtoosa spec new --from-scan <scan id> --item SCAN-001`.
 
 ## Everyday commands
 

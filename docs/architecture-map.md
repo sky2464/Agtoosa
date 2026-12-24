@@ -255,6 +255,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/skill_library.py` — Engineering skill library and stack detection that selects matching skills (DEV-211, DEV-209). Offline, markdown only.
 - `agtoosa/workflow/skill_router.py` — Deterministic skill routing with priorities, fallback and catalog governance (DEV-214).
 - `agtoosa/workflow/spec_authoring.py` — Spec authoring: new, quick, approve, amend (DEV-227).
+- `agtoosa/workflow/spec_context.py` — Linked code for a new spec, and specs started from a scan suggestion (DEV-305).
 - `agtoosa/workflow/spec_drift.py` — Spec-to-code drift gate: code needs an approved owner spec, approved criteria need proof (DEV-279).
 - `agtoosa/workflow/spec_model.py` — Read a spec file into data: acceptance criteria, tasks, work packages and verify commands.
 - `agtoosa/workflow/spec_quality.py` — Spec quality gates: clarify, requirements checklist and cross-artifact analysis (DEV-215).

@@ -1049,6 +1049,9 @@ def main(argv=None) -> int:
     spec_parser.add_argument("--proof", type=str, help="new/quick: how success is shown")
     spec_parser.add_argument("--criterion", action="append", help="new/quick: acceptance criterion; repeat")
     spec_parser.add_argument("--task", action="append", help="new/quick: task slice; repeat")
+    spec_parser.add_argument("--no-links", action="store_true", help="new/quick: do not look up linked code and tests in the graph")
+    spec_parser.add_argument("--from-scan", type=str, metavar="SCAN_ID", help="new: start from a suggestion in this scan (needs --item)")
+    spec_parser.add_argument("--item", type=str, metavar="SCAN-n", help="new: which suggestion to use, e.g. SCAN-001")
     spec_parser.add_argument("--by", nargs="?", const="", default=None, type=str,
                              help="approve: who is approving (optional; defaults to git user.name or the OS user, bare --by uses the default)")
     spec_parser.add_argument("--note", type=str, help="amend: what changed and why")

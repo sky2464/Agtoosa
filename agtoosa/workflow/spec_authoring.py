@@ -71,7 +71,9 @@ def create(
     criteria: Optional[List[str]] = None,
     tasks: Optional[List[str]] = None,
     quick: bool = False,
+    extra_sections: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
+    """Write a new spec and its plan row. ``extra_sections`` are ready-made markdown sections added at the end."""
     title = _line(title)
     if not title:
         raise SpecError("a title is required")
@@ -96,6 +98,7 @@ def create(
         f"## 2. Acceptance Criteria\n\n{ac}\n\n"
         f"## 3. Tasks\n\n{todo}\n\n"
         f"## 4. Dependencies\n\n- None recorded.\n"
+        + "".join(f"\n{section}" for section in extra_sections or [] if section)
     )
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x", encoding="utf-8") as fh:  # never overwrite
