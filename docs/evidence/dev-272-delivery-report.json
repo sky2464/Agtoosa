@@ -1,0 +1,17 @@
+{
+  "commit": "c7cff2a",
+  "measured_at": "2026-12-24",
+  "how": "git archive of the commit, then agtoosa graph build and agtoosa graph report run from that copy",
+  "grade": "A+",
+  "score": 100,
+  "circular_dependency_chains": 0,
+  "disconnected_nodes": 0,
+  "code_units": {"verified": 1275, "total": 1594},
+  "groups": {
+    "agtoosa/workflow": {"verified": 507, "total": 538, "unverified_at_baseline": 379},
+    "agtoosa/cli": {"verified": 169, "total": 190, "unverified_at_baseline": 168},
+    "agtoosa/parser": {"verified": 135, "total": 196, "unverified_at_baseline": 115},
+    "agtoosa/graph": {"verified": 128, "total": 176, "unverified_at_baseline": 88},
+    "agtoosa/core": {"verified": 109, "total": 124, "unverified_at_baseline": 77}
+  }
+}
