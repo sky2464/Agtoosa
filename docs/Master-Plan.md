@@ -98,6 +98,19 @@ Order: Wave 5 first, then DEV-273, DEV-274, and DEV-275 last (needs frozen corpo
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
 
+### Wave 11 — safety checks that do what they say
+
+From the 2026-12-24 architecture review. Each story fixes a fault that was reproduced. Build DEV-312 before DEV-313.
+
+| # | Story | Title | Issue | Spec |
+|---|---|---|---|---|
+| 1 | DEV-317 | CI gate reviews the files the pull request changed | — | [spec](specs/spec-DEV-317-ci-gate-reviews-the-files-the-pull-request-changed.md) |
+| 2 | DEV-312 | Refactor deletes only the symbol it was asked to delete | — | [spec](specs/spec-DEV-312-refactor-deletes-only-the-symbol-it-was-asked-to-delete.md) |
+| 3 | DEV-313 | Every refactor keeps its own backup | — | [spec](specs/spec-DEV-313-every-refactor-keeps-its-own-backup.md) |
+| 4 | DEV-314 | The GitHub Action works in any repository | — | [spec](specs/spec-DEV-314-the-github-action-works-in-any-repository.md) |
+| 5 | DEV-315 | One bad request cannot stop the MCP server | — | [spec](specs/spec-DEV-315-one-bad-request-cannot-stop-the-mcp-server.md) |
+| 6 | DEV-316 | Planning interviews you and builds on each answer | — | [spec](specs/spec-DEV-316-planning-interviews-you-and-builds-on-each-answer.md) |
+
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
 ---
