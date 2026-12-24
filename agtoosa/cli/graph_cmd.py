@@ -85,11 +85,12 @@ def cmd_graph_status(args: Any, workspace_root: Path) -> int:
         for ntype, count in sorted(stats.node_counts_by_type.items()):
             print(f"     - {ntype}: {count}")
 
-    print("\n💡 Suggested Next Actions:")
-    print("   • Health & Centrality:  agtoosa graph report")
-    print("   • Socratic Audit:       agtoosa audit")
-    print("   • Dead Code Pruning:    agtoosa refactor dead-code --dry-run")
-    print("   • Interactive Studio:   agtoosa graph view --serve --open")
+    if not getattr(args, "plain", False):
+        print("\n💡 Suggested Next Actions:")
+        print("   • Health & Centrality:  agtoosa graph report")
+        print("   • Socratic Audit:       agtoosa audit")
+        print("   • Dead Code Pruning:    agtoosa refactor dead-code --dry-run")
+        print("   • Interactive Studio:   agtoosa graph view --serve --open")
 
     return 0
 
@@ -1302,6 +1303,9 @@ def cmd_budgeted_query(args: Any, workspace_root: Path) -> int:
         print(f"Selection:      at least {int(pack.certified_ratio * 100)}% of the best possible coverage score for this budget")
         print("=" * 75)
         print(pack.content)
+        if getattr(args, "explain", False):
+            from agtoosa.cli import help_cmd
+            help_cmd.print_query_method(pack)
 
     return 0
 
