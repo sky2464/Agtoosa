@@ -1,7 +1,7 @@
 # DEV-272: Raise verified code-unit ratio to the 80 percent target with direct test proof
 
 > **Cycle:** DEV-272  
-> **Status:** ✅ Done (repo-wide verified code units 80%, Grade A+ 100/100)  
+> **Status:** ✅ Done (verified code units 80%, Grade A+ 100/100 at delivery)  
 > **Type:** story
 
 ---
@@ -14,12 +14,12 @@ Even after proof-resolution fixes, the graph has 1,532 production function and c
 
 ## 1. Goal Contract
 
-- Outcome: At least 80% of production code units carry a direct test verifies edge so agtoosa graph report reports score 100/100 Grade A+ with no test verification warning.
-- Success proof: A clean agtoosa graph build and agtoosa graph report output shows Code Units Verified of at least 80%, Grade A+ (100/100), and direct tests in tests/ for the added proofs.
+- Outcome: At delivery (commit `c7cff2a`, 2026-12-20), at least 80% of production code units carry a direct test verifies edge and agtoosa graph report shows 100/100 Grade A+ with no test verification warning. Code added later is outside this story.
+- Success proof: A clean agtoosa graph build and agtoosa graph report on commit `c7cff2a` shows Code Units Verified of at least 80%, Grade A+ (100/100), and direct tests in tests/ for the added proofs.
 
 ## 2. Acceptance Criteria
 
-- **AC-1**: After agtoosa graph build, agtoosa graph report reports Grade A+ (100/100) with Circular Dependency Chains 0, Disconnected Nodes 0, and Code Units Verified of at least 80%.
+- **AC-1**: On the delivery commit `c7cff2a`, after agtoosa graph build, agtoosa graph report reports Grade A+ (100/100) with Circular Dependency Chains 0, Disconnected Nodes 0, and Code Units Verified of at least 80%.
 - **AC-2**: Every new verifies edge originates from a real test function or test import in tests/ that exercises the target, and no verifies edge is produced from an ambiguous or unresolved call.
 - **AC-3**: Tests in tests/ directly exercise and record verifies proofs for the largest uncovered production groups: agtoosa/workflow with 379 unverified units at baseline, agtoosa/cli with 168, agtoosa/parser with 115, agtoosa/graph with 88, and agtoosa/core with 77.
 - **AC-4**: The full python -m pytest suite passes without relying on a skipped test for any new verifies proof.
@@ -42,3 +42,7 @@ Even after proof-resolution fixes, the graph has 1,532 production function and c
 ## Approval
 
 - 2026-12-18: approved by Navid (spec d6d96d06d947)
+
+## Amendments
+
+- 2026-12-24: The outcome, success proof and AC-1 now name the delivery commit. Rebuilding `c7cff2a` gives 80% (1,275 of 1,594 code units) and 100/100. On main at `3608fdf` the ratio is 61% (1,422 of 2,331) and the score 95/100, because most code added since has no direct test. Chosen by Navid on a decision card; this wording needs a signed approval.
