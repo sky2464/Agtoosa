@@ -11,6 +11,9 @@
 </head>
 <body>
 
+  <div id="studio-session-notice" role="status" hidden
+    style="padding:8px 16px;background:#78350f;color:#fef3c7;font-size:0.85rem;text-align:center;"></div>
+
   <!-- Top Command Header -->
   <header>
     <div class="brand-section">
@@ -40,6 +43,9 @@
       </button>
       <button class="tab-btn advanced-tab" data-view="blast">
         <span>🎯</span> Blast Radius
+      </button>
+      <button class="tab-btn" data-view="runs" id="tab-runs" hidden>
+        <span>🤖</span> Agent Runs
       </button>
     </div>
 
@@ -737,6 +743,14 @@
       </div>
     </div>
 
+    <!-- Agent runs (DEV-297): filled by runs_view.js with text nodes only -->
+    <div class="view-panel" id="view-runs">
+      <div class="runs-layout">
+        <div id="runs-list"></div>
+        <div id="runs-detail"></div>
+      </div>
+    </div>
+
     <!-- 4. Focused Blast Radius Explorer -->
     <div class="view-panel" id="view-blast">
       <div class="blast-toolbar">
@@ -870,6 +884,7 @@
 
   <div id="project-lens-panel" class="project-lens-panel" style="display: none;" role="region" aria-label="Project lens"></div>
   <script src="js/state.js"></script>
+  <script src="js/session.js"></script>
   <script src="js/playbooks.js"></script>
   <script src="js/swimlane_layout.js"></script>
   <script src="js/lod_engine.js"></script>
@@ -880,6 +895,7 @@
   <script src="js/blast_view.js"></script>
   <script src="js/radar_view.js"></script>
   <script src="js/delivery_view.js"></script>
+  <script src="js/runs_view.js"></script>
   <script src="js/drawer.js"></script>
   <script src="js/app.js"></script>
 </body>

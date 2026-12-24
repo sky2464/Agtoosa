@@ -146,6 +146,20 @@ def placeholders(path: Path) -> List[str]:
     return PLACEHOLDER.findall(path.read_text(encoding="utf-8", errors="replace"))
 
 
+def unfilled_context(workspace_root: Path) -> List[Dict[str, Any]]:
+    """List the context files and Master-Plan that still hold placeholders, with a count each."""
+    found: List[Dict[str, Any]] = []
+    for name in CONTEXT_FILES:
+        path = workspace_root / "docs" / "context" / name
+        if path.is_file() and (count := len(placeholders(path))):
+            found.append({"file": f"docs/context/{name}", "count": count})
+    # The Master-Plan is long-lived prose, so only the onboarding marker counts there.
+    plan = workspace_root / "docs" / "Master-Plan.md"
+    if plan.is_file() and (count := plan.read_text(encoding="utf-8", errors="replace").count("[TODO:")):
+        found.append({"file": "docs/Master-Plan.md", "count": count})
+    return found
+
+
 def _graph_state(workspace_root: Path) -> str:
     db = workspace_root / ".agtoosa" / "graph.db"
     if not db.exists():
@@ -173,7 +187,7 @@ def readiness(workspace_root: Path) -> Dict[str, Any]:
     for name in CONTEXT_FILES:
         path = workspace_root / "docs" / "context" / name
         if not path.is_file():
-            gate(f"context:{name}", False, "file is missing", "agtoosa init")
+            gate(f"context:{name}", False, "file is missing", "agtoosa onboard")
             continue
         found = placeholders(path)
         gate(f"context:{name}", not found, f"{len(found)} placeholder(s), first: {found[0] if found else ''}",
@@ -183,8 +197,8 @@ def readiness(workspace_root: Path) -> Dict[str, Any]:
     epic_specs = list((workspace_root / "docs" / "specs").glob("epic-*.md"))
     listed = bool(plan.is_file() and re.search(r"EPIC-\d+", plan.read_text(encoding="utf-8", errors="replace")))
     gate("epic", listed or bool(epic_specs), "no epic recorded", "add an EPIC-001 line under '## Epics' in docs/Master-Plan.md")
-    gate("specs-dir", (workspace_root / "docs" / "specs").is_dir(), "docs/specs is missing", "agtoosa init")
-    gate("guardrails", AgentWorkflowEnforcer(workspace_root).is_enforced(), "agent rules are not installed", "agtoosa setup")
+    gate("specs-dir", (workspace_root / "docs" / "specs").is_dir(), "docs/specs is missing", "agtoosa onboard")
+    gate("guardrails", AgentWorkflowEnforcer(workspace_root).is_enforced(), "agent rules are not installed", "agtoosa onboard")
     state = _graph_state(workspace_root)
     gate("graph", state == "fresh", f"knowledge graph is {state}", "agtoosa graph build")
 

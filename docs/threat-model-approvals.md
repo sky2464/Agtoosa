@@ -41,3 +41,18 @@ still require a person.
 5. **Compromised terminal or human.** Out of scope.
 6. **The identity check runs inside the process it protects.** Someone who patches the installed package
    can skip it.
+
+## Studio session token (DEV-295)
+
+`graph view --serve` makes a new random token each launch and keeps it in memory. It reaches the page in
+the `#token=` fragment of the link Studio prints and opens. Every `POST`, and every `/api/` read that is
+not plain graph browsing, needs it.
+
+The token does **not** stop:
+
+- A process that can read the person's terminal, browser or memory, including an agent that started
+  Studio itself or can read its output.
+- With `--open`, a process that can list running commands may see the link in the browser's launch
+  arguments, including another local user on a shared machine. Without `--open`, the link is only printed.
+- Anyone who can write the workspace or run commands as the person. They do not need Studio at all.
+- Reading the graph. `/` and the graph endpoints stay open, because the page embeds the graph data.

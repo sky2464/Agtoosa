@@ -1996,3 +1996,13 @@
 .project-lens-panel ul { margin: 8px 0; padding-left: 18px; font-size: 0.78rem; }
 .project-lens-summary { font-size: 0.74rem; color: var(--text-muted, #94a3b8); }
 .project-lens-stale { color: #fbbf24; }
+
+    /* Agent runs (DEV-297) */
+    .runs-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 20px; overflow: auto; height: 100%; align-content: start; }
+    .runs-card { background: var(--surface); border: 1px solid var(--surface-border); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+    .runs-card h3 { font-size: 0.95rem; margin-bottom: 6px; }
+    .runs-meta { font-size: 0.75rem; color: var(--text-muted); overflow-wrap: anywhere; }
+    .runs-unit { display: block; width: 100%; text-align: left; margin-top: 8px; padding: 8px 10px; }
+    .runs-command { display: inline-block; margin-top: 6px; font-family: monospace; font-size: 0.78rem; user-select: all; overflow-wrap: anywhere; }
+    .runs-text { font-family: monospace; font-size: 0.72rem; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 360px; overflow: auto; }
+    @media (max-width: 900px) { .runs-layout { grid-template-columns: minmax(0, 1fr); } }

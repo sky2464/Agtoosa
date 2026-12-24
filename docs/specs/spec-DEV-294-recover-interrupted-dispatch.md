@@ -1,7 +1,7 @@
 # DEV-294: Recover an interrupted dispatch
 
 > **Cycle:** DEV-294
-> **Status:** Planned
+> **Status:** Done
 > **Type:** story
 > **Epic:** [EPIC-006](epic-006-safe-visible-agent-runs.md)
 
@@ -29,10 +29,15 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Lock ownership, heartbeat and stale detection in `agtoosa/workflow/dispatch.py`.
-- [ ] **Task 1.2**: Start-of-unit records, process-group tracking and the recovery routine.
-- [ ] **Task 1.3**: The `--recover` flag in `agtoosa/cli/build_cmd.py` and the docs in `docs/agent-runs.md`.
-- [ ] **Task 1.4**: Failure-path tests in `tests/test_dispatch_recovery.py`.
+- [x] **Task 1.1**: Lock ownership, heartbeat and stale detection in `agtoosa/workflow/dispatch.py`.
+- [x] **Task 1.2**: Start-of-unit records, process-group tracking and the recovery routine.
+- [x] **Task 1.3**: The `--recover` flag in `agtoosa/cli/build_cmd.py` and the docs in `docs/agent-runs.md`.
+- [x] **Task 1.4**: Failure-path tests in `tests/test_dispatch_recovery.py`.
+
+### Files
+
+- `agtoosa/workflow/dispatch_recovery.py` (lock, process tracking and recovery, kept apart from the dispatcher)
+- `agtoosa/workflow/dispatch.py`, `agtoosa/workflow/agent_adapters.py`, `agtoosa/cli/build_cmd.py`, `agtoosa/cli/main.py`
 
 ## 4. Dependencies
 
@@ -41,3 +46,8 @@ DEV-281.
 ## 5. Notes
 
 Resuming a half-finished unit from a checkpoint is out of scope: an interrupted unit runs again from the story branch.
+
+## 6. Evidence
+
+- 2026-12-23: `python -m pytest tests/test_dispatch_recovery.py tests/test_orchestration.py` passed. The dispatch is killed with SIGKILL after taking the lock, making a lane, recording the start, during the agent run and the checks, after the merge, after ticking, after the commit and after the record.
+- The handoff note written here is the minimal one AC-4 needs; DEV-296 owns the full note.

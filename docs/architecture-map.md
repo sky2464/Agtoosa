@@ -197,6 +197,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/deps.py` — Dependency freshness and vulnerability check across registries (DEV-206).
 - `agtoosa/workflow/devtools.py` — Small framework tools: keep-awake, isolated test home, stack checks, architecture map, type-check hook,
 - `agtoosa/workflow/dispatch.py` — Dispatch an approved spec as bounded agent runs (DEV-281).
+- `agtoosa/workflow/dispatch_recovery.py` — Tell a dead dispatch from a live one and clean up after the dead one (DEV-294).
 - `agtoosa/workflow/doctor.py` — ``agtoosa doctor`` (DEV-253): one health check for install, hooks, graph, adapters and state.
 - `agtoosa/workflow/dogfood.py` — Dogfood tracks: work on Agtoosa's own engine, or build its next product specs.
 - `agtoosa/workflow/economics.py` — Cache-aware session economics from local transcripts (DEV-248).
@@ -217,6 +218,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/next_router.py` — One-phase lifecycle router behind ``agtoosa next`` (DEV-225).
 - `agtoosa/workflow/official_packs.py` — The five official packs. Plain markdown skills; no code is installed.
 - `agtoosa/workflow/onboard.py` — One-command onboarding for a new or existing repository (0.0.3).
+- `agtoosa/workflow/other_copies.py` — Name the other AgToosa copies on a machine, without changing any of them (DEV-300).
 - `agtoosa/workflow/output_binding.py` — Snapshot-bound outputs and targeted refresh (DEV-273 AC-3).
 - `agtoosa/workflow/overrides.py` — Proposes, you approve: logged overrides of security and architecture concerns (DEV-223).
 - `agtoosa/workflow/plan_advice.py` — Plan copilot: deterministic risk, optimization and insight suggestions with accept or ignore (DEV-205). No model, never edits the plan.
@@ -235,6 +237,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/roles.py` — Role agents and per-job model routing (DEV-182). Tiers are fixed; model names come from the project's config.
 - `agtoosa/workflow/run_metrics.py` — Local task measurements: duration, model tokens, changed files and pack hit share (DEV-289).
 - `agtoosa/workflow/run_queue.py` — Usage-limit-aware run queue for unattended agent work (DEV-249).
+- `agtoosa/workflow/run_view.py` — What Studio shows about agent runs (DEV-297): a read-only model over the dispatcher's local files.
 - `agtoosa/workflow/sbom.py` — CycloneDX software bill of materials from manifests and lockfiles (DEV-247).
 - `agtoosa/workflow/scaffold.py` — Architecture-first scaffolding and pattern validation (DEV-210). Python import direction only.
 - `agtoosa/workflow/scan.py` — ``agtoosa scan``: read-only graph and report for a repository Agtoosa will not modify (DEV-283).

@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from agtoosa.cli.main import main
-from agtoosa.workflow import doctor
+from agtoosa.workflow import doctor, intake
 from agtoosa.workflow import onboard as ob
 
 
@@ -115,6 +115,54 @@ def test_onboard_human_output_names_next_steps(tmp_path, capsys):
     assert "AgToosa onboarding" in out
     assert "agtoosa graph view --serve --open" in out
     assert "agtoosa status readiness" in out
+
+
+def test_onboard_report_names_placeholders_and_blocking_hooks(tmp_path, capsys):
+    # DEV-299 AC-1 AC-2
+    _git(tmp_path, "init", "-q")
+
+    assert main(["-C", str(tmp_path), "onboard", "--no-graph"]) == 0
+
+    out = capsys.readouterr().out
+    for name in ("product.md", "tech-stack.md", "workflow.md"):
+        assert f"- docs/context/{name} (" in out
+    assert "- docs/Master-Plan.md (" in out
+    assert "pre-commit can block a commit and pre-push can block a push" in out
+    assert "every worktree" in out
+    assert "--no-git-hooks" in out
+
+
+def test_onboard_report_omits_filled_files_and_hooks_it_did_not_install(tmp_path, capsys):
+    # DEV-299 AC-1 AC-2
+    _git(tmp_path, "init", "-q")
+    own_hook = tmp_path / ".git" / "hooks" / "pre-commit"
+    own_hook.parent.mkdir(parents=True, exist_ok=True)
+    own_hook.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    product = tmp_path / "docs/context/product.md"
+    product.parent.mkdir(parents=True)
+    product.write_text("# Product\n\nFilled in.\n", encoding="utf-8")
+
+    assert main(["-C", str(tmp_path), "onboard", "--no-graph"]) == 0
+
+    out = capsys.readouterr().out
+    assert "- docs/context/product.md (" not in out
+    assert "pre-commit can block" not in out
+    assert "pre-push can block a push" in out
+
+
+def test_readiness_fix_hints_name_onboard(tmp_path):
+    # DEV-299 AC-3
+    fixes = {g["gate"]: g["fix"] for g in intake.readiness(tmp_path)["gates"]}
+    for gate in ("context:product.md", "context:tech-stack.md", "context:workflow.md", "specs-dir", "guardrails"):
+        assert fixes[gate] == "agtoosa onboard"
+
+
+def test_readme_section_two_says_what_onboarding_changes():
+    # DEV-299 AC-4
+    readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+    section = readme.split("## 🧭 2.", 1)[1].split("## 🔄 3.", 1)[0]
+    for phrase in ("AGENTS.md", "git hooks that can block a commit or push", "[TODO]"):
+        assert phrase in section
 
 
 def test_onboard_offers_detected_dispatch_presets_and_writes_only_after_accept(tmp_path, capsys, monkeypatch):

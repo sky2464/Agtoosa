@@ -23,6 +23,23 @@ agtoosa onboard
 
 `agtoosa onboard` creates the missing project context files, installs agent rules, `/ag-*` workflow skills and git hooks, registers the Agtoosa MCP server in `.mcp.json`, and builds `.agtoosa/graph.db`. It is safe to re-run: existing files, your edits and other MCP servers are kept. Pass `--no-git-hooks`, `--no-mcp` or `--no-graph` to skip a step, or `-t opencode` / `claude` / `cursor` to target one agent environment.
 
+**Git hooks.** `pre-commit` (`agtoosa review --strict`) can block a commit and `pre-push` (`agtoosa guard --strict`) can block a push. `post-merge` and `post-checkout` only refresh the graph. Hooks live in `.git/hooks`, so they apply to every worktree of the repository. A hook you already had is left as it is. To set up without hooks, install the command only, then run `agtoosa onboard --no-git-hooks`. To remove them later, run `agtoosa graph hooks remove`.
+
+**Placeholders.** Onboarding writes `[TODO: ...]` where it does not know an answer, in `docs/context/` and `docs/Master-Plan.md`. The report lists those files, and `agtoosa status readiness` stays "Not ready" until the context files are filled in.
+
+## What the hook guard lets an agent write
+
+The Claude Code hook that `agtoosa onboard` installs denies `Write` and `Edit` outside the repository (`path_outside_workspace`). Two folders Claude Code uses for itself are the exception:
+
+| Folder | Path |
+|---|---|
+| Memory notes for this repository | `~/.claude/projects/<project>/memory/` (`CLAUDE_CONFIG_DIR` replaces `~/.claude`) |
+| Session scratch files | `<temp>/claude-<uid>/<project>/<session>/scratchpad/` |
+
+`<project>` is the path with every non-alphanumeric character replaced by `-`. Git worktrees share the main checkout's memory folder. Sensitive file names, secret content and `paths.deny` rules still apply there. Symlinks and `..` cannot lead out of either folder, and other projects' memory and `~/.claude` settings stay denied. A memory folder moved with `autoMemoryDirectory` or `CLAUDE_CODE_PROJECT_DIR_NAME`, or a project name Claude Code shortens because the path is very long, is not recognised and stays denied.
+
+**Shell commands are not path-checked.** The guard reads the path of file tools only, so a shell redirect such as `echo note > ~/elsewhere` still writes outside the repository. It is a guard rail, not a sandbox.
+
 ## Scan a repository you do not own
 
 ```bash

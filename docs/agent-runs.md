@@ -13,7 +13,11 @@ The story must be build-ready with a signed approval and a committed spec.
 ```json
 {
   "default": "my-agent",
-  "adapters": {"my-agent": {"argv": ["my-agent", "--non-interactive"]}},
+  "adapters": {
+    "my-agent": {"argv": ["my-agent", "--non-interactive"]},
+    "other-agent": {"argv": ["other-agent", "--non-interactive"]}
+  },
+  "fallback": ["other-agent"],
   "test_command": "python -m pytest -q",
   "token_budget": 200000,
   "time_budget_seconds": 1800,
@@ -54,6 +58,41 @@ Each run is recorded in `.agtoosa/runs.jsonl` (an `agent_run` node linked to its
 `agtoosa next auto` runs an approved story through the dispatcher, checks readiness and writes draft PR text under `.agtoosa/runs/<story>-pr.md`; it stops at `agtoosa/story/DEV-n` and never pushes, merges into your branch, releases or deploys. `agtoosa onboard` offers a safe dispatch preset for detected AI CLI tools; `doctor` reports it.
 
 A real run with OpenCode on a small fixture story passed (675 tokens, 3.3 s, pack hit share 1.0); see [evidence/dev-289-real-agent-run.md](evidence/dev-289-real-agent-run.md) and the JSON beside it. Claude Code, Codex and Gemini CLI were installed here but could not authenticate in this environment, so the recorded run used OpenCode.
+
+## Studio runs view (DEV-297)
+
+`agtoosa graph view --serve` has an **Agent Runs** tab. It lists each story's units with state, agent, attempts, time, tokens and fallback switches, and refreshes every few seconds. Opening a run shows its test and gate results, changed files, diff, log and handoff note; diffs and logs over 200,000 bytes are cut. Waiting decision cards and spec approval state come with the command to run in a terminal. The tab cannot approve, merge or dispatch.
+
+It needs the link Studio printed when it started, and a read-only scan Studio does not have it. Tokens for a unit in progress are counted after each attempt, and its diff and log appear when the run ends.
+
+## Handoff notes
+
+Every run that does not pass writes `.agtoosa/runs/<run-id>.handoff.md`: the unit, why it stopped, the next action, the acceptance criteria, what is unproven, changed files, check output, and where the diff and log are. It is built from what the dispatcher recorded, secrets are redacted, and it is limited to 8000 characters. The next dispatch of that unit puts the latest note in the prompt, fenced as untrusted data. A unit starts again from the story branch, so the earlier changes are only in the saved diff.
+
+## Backup agents
+
+`fallback` lists other adapters from `adapters`, in order. Without it, a usage limit stops the dispatch.
+
+- Only a usage limit moves to the next adapter: a non-zero exit whose output reports one. Failed checks, guard violations, budget overruns, timeouts and other errors never do.
+- The next adapter continues in the same worktree with the handoff note, under what is left of the unit's time and token budgets, and passes the same guards, tests and gate. A limited run does not use up one of `max_attempts`.
+- When every listed adapter is limited, the run stops as `paused` and the decision card says so.
+- Each switch is recorded in the run's `switches` in `.agtoosa/runs.jsonl`, with `from`, `to`, `reason` and `at`. The record's `agent` is the one that did the latest work.
+- Each unit starts with the first adapter. `--agent NAME` picks that first one; the rest of `fallback` follows it.
+
+## A dispatch that died
+
+```
+agtoosa build DEV-n --dispatch --recover
+```
+
+The lock (`.agtoosa/dispatch.lock/owner.json`) names its process, start identity, host and a heartbeat. The next dispatch reclaims it when that process is gone, and refuses, changing nothing, when the owner is alive, on another host or unreadable. Every dispatch then recovers first; `--recover` does only that and reports each item.
+
+- Recorded agent, test and gate process groups are stopped. If one cannot be confirmed stopped, nothing else happens.
+- Each unfinished run is closed as `interrupted`: its diff (secrets redacted, secret-named files left out) and a note go to `.agtoosa/runs/`, and a decision card is left. The unit runs again from the story branch; it does not resume.
+- A half-finished integration in the story worktree is saved as `<run-id>.integration.patch` and reset. A change the dead run did not record as its own is never discarded: dispatch stops and names the files.
+- If git config or hooks changed since the run died, recovery stops before running git there.
+
+A process that starts its own session leaves its process group and is not stopped. Liveness checks need macOS or Linux; on Windows a leftover lock is refused.
 
 ## Guards, and their limit
 
