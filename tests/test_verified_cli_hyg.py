@@ -65,6 +65,8 @@ def test_cmd_structure_init(monkeypatch, ws, capsys):
 
 def test_cmd_compliance_8(monkeypatch, ws, capsys):
     args, root = capture_args(monkeypatch, hygiene_cmds, 'cmd_compliance', ['compliance'], ws)
+    (root / '.agtoosa').mkdir(exist_ok=True)
+    (root / '.agtoosa' / 'policy.yml').write_text("version: 1\napprovals:\n  require_signature: true\n", encoding='utf-8')
     assert hygiene_cmds.cmd_compliance(args, root) == 1
     capsys.readouterr()
 
