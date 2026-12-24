@@ -109,7 +109,7 @@ Run `agtoosa` alone to see where you are. Every other command still works: `agto
 
 Looking at code that is not yours? `agtoosa scan <folder or URL>` builds the same map without changing anything, and suggests specs worth writing. Details and a worked example: [How it works](docs/how-it-works.md).
 
-## 🎬 See it in 40 seconds
+## 🎬 See it in under a minute
 
 [![Agtoosa explainer: knowledge graph, spec-driven work, automated project management and a coding optimizer](docs/assets/agtoosa-explainer.gif)](docs/assets/agtoosa-explainer.mp4)
 
