@@ -84,6 +84,8 @@ def cmd_next(args: Any, workspace_root: Path, run: Callable[[List[str]], int]) -
             return 0
     else:
         print(f"\n{snap['next_banner']}\n")
+        from agtoosa.cli import help_cmd
+        help_cmd.print_next_notes(args, snap)
         if mode == "dry":
             print("   (dry run: nothing was changed)\n")
             return 0

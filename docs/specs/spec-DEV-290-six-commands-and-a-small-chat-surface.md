@@ -35,7 +35,7 @@
 - [x] **Task 1.2**: Group the help output and add `help all` (AC-1, AC-2).
 - [x] **Task 1.3**: Add the no-argument state line from the shared snapshot (AC-3).
 - [x] **Task 1.4**: Add the default MCP tool set and `--all-tools` (AC-4).
-- [ ] **Task 1.5**: Map findings to one advanced command each and show it only when needed (AC-7).
+- [x] **Task 1.5**: Map findings to one advanced command each and show it only when needed (AC-7).
 - [ ] **Task 1.6**: Move method terms behind `--explain` and add the wording test (AC-6).
 - [ ] **Task 1.7**: Rewrite the `/ag` skills around the six commands (AC-5).
 - [ ] **Task 1.8**: Rewrite the README quick start and the simple-flow page, and test the first run (AC-8).
@@ -76,3 +76,4 @@
 - 2026-12-23 Task 1.2: `python -m pytest tests/test_simple_surface.py -q` passed (exit 0)
 - 2026-12-23 Task 1.3: `python -m pytest tests/test_simple_surface.py -q` passed (exit 0)
 - 2026-12-23 Task 1.4: `python -m pytest tests/test_simple_surface.py -q` passed (exit 0)
+- 2026-12-23 Task 1.5: `python -m pytest tests/test_simple_surface.py -q` passed (exit 0)
