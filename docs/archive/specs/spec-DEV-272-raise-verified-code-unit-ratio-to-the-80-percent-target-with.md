@@ -1,7 +1,7 @@
 # DEV-272: Raise verified code-unit ratio to the 80 percent target with direct test proof
 
 > **Cycle:** DEV-272  
-> **Status:** ✅ Done (verified code units 80%, Grade A+ 100/100 at delivery)  
+> **Status:** ✅ Shipped  
 > **Type:** story
 
 ---
@@ -42,6 +42,7 @@ Even after proof-resolution fixes, the graph has 1,532 production function and c
 ## Approval
 
 - 2026-12-18: approved by Navid (spec d6d96d06d947)
+- 2026-12-24: approved by Navid (spec 1f86fa74a00f)
 
 ## Amendments
 

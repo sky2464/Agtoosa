@@ -2486,7 +2486,7 @@
       "title": "Add acceptance criteria to EPIC-002 so traceability reports full proof"
     },
     "DEV-272": {
-      "actual": 1.0,
+      "actual": 5.0,
       "depends_on": [],
       "origins": {
         "actual": "derived",
@@ -2496,7 +2496,7 @@
       },
       "status": "done",
       "synced": {
-        "actual": 1.0,
+        "actual": 5.0,
         "depends_on": [],
         "status": "done",
         "title": "Raise verified code-unit ratio to the 80 percent target with direct test proof"
@@ -2556,17 +2556,20 @@
       "title": "Complete content coverage: PDF, image, audio and manual-record preservation (EPIC-002 DEV-067/066 remainder)"
     },
     "DEV-275": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-273",
         "DEV-274"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
       "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-273",
           "DEV-274"

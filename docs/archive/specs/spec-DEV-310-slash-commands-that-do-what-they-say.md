@@ -1,7 +1,7 @@
 # DEV-310: Slash commands do what they say, using the project graph
 
 > **Cycle:** DEV-310  
-> **Status:** Done  
+> **Status:** ✅ Shipped  
 > **Type:** story
 
 ---
@@ -63,3 +63,4 @@ Every command was run on main at `697ed8d`:
 
 - 2026-12-24: approved by Navid on a decision card in chat ("Approve and merge"). No signed record from `agtoosa spec approve` exists yet; `agtoosa ship` needs one.
 - 2026-12-24: Navid chose on a second decision card to mark this spec Done without that signed record.
+- 2026-12-24: approved by Navid (spec 383a4b1c2d19)

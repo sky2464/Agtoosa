@@ -41,7 +41,7 @@ Source of truth for **what to build next**. `agtoosa next` (DEV-225) reads this 
 
 **Track B (parallel, engine accuracy):** DEV-064 to DEV-069 from [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md), tracker [#87](https://github.com/sky2464/Agtoosa/issues/87). Umbrellas [#20](https://github.com/sky2464/Agtoosa/issues/20), [#23](https://github.com/sky2464/Agtoosa/issues/23), [#32](https://github.com/sky2464/Agtoosa/issues/32).
 
-**Status (2026-12-24):** Waves 1 and 2 are delivered and their issues closed (PRs #121 to #159). Wave 3 is closed too: `DEV-170` shipped on GitHub Releases only (issue [#27](https://github.com/sky2464/Agtoosa/issues/27)). Waves 4 and 7 to 9 have nothing open, and the source AFC repository (#54) is archived. **Open:** the rows in the waves below, and the paired comparison runs of EPIC-002, which the owner skipped (see [knowledge-coverage](knowledge-coverage.md)).
+**Status (2026-12-24):** Waves 1 and 2 are delivered and their issues closed (PRs #121 to #159). Wave 3 is closed too: `DEV-170` shipped on GitHub Releases only (issue [#27](https://github.com/sky2464/Agtoosa/issues/27)). Waves 4 to 10 have nothing open, and the source AFC repository (#54) is archived. **Open:** only the paired comparison runs of EPIC-002, which the owner skipped (see [knowledge-coverage](knowledge-coverage.md)).
 
 ### Wave 1 — make AgToosa a complete workflow tool
 
@@ -63,19 +63,17 @@ Nothing open. DEV-170 shipped 2026-12-24.
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
 
-### Wave 5 — legacy workflow migration fidelity
+### Wave 5 — legacy workflow migration fidelity (delivered 2026-12-24)
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
-| 26 | DEV-272 | Raise verified code-unit ratio to the 80 percent target with direct test proof | — | [spec](specs/spec-DEV-272-raise-verified-code-unit-ratio-to-the-80-percent-target-with.md) |
 
-### Wave 6 — EPIC-003 trusted, current answers and complete content coverage (planned 2026-12-19)
+### Wave 6 — EPIC-003 trusted, current answers and complete content coverage (delivered 2026-12-24)
 
 Order: Wave 5 first, then DEV-273, DEV-274, and DEV-275 last (needs frozen corpora and hardware). These close the remaining EPIC-002 acceptance boxes.
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
-| 29 | DEV-275 | Pinned paired evaluation and release evidence ledger | — | [spec](specs/spec-DEV-275-paired-evaluation-evidence-ledger.md) |
 
 ### Wave 7 — EPIC-004 end-state knowledge OS (delivered 2026-12-23)
 
@@ -95,11 +93,10 @@ Order: Wave 5 first, then DEV-273, DEV-274, and DEV-275 last (needs frozen corpo
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
 
-### Wave 10 — slash commands that use the graph (planned 2026-12-24)
+### Wave 10 — slash commands that use the graph (delivered 2026-12-24)
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
-| 45 | DEV-310 | Slash commands do what they say, using the project graph | — | [spec](specs/spec-DEV-310-slash-commands-that-do-what-they-say.md) |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
@@ -396,3 +393,6 @@ flowchart LR
 | DEV-170 | Distribution — standalone binaries on GitHub Releases | Shipped 2026-12-24 | [spec](specs/spec-DEV-170-distribution-standalone-binaries-on-github-releases.md) |
 | DEV-308 | Drift gate counts a spec archived in the same change | Shipped 2026-12-24 | [spec](archive/specs/spec-DEV-308-drift-gate-counts-a-spec-archived-in-the-same-change.md) |
 | DEV-309 | An existing project with the older layout works after onboarding | Shipped 2026-12-24 | [spec](archive/specs/spec-DEV-309-an-existing-project-with-the-older-layout-works.md) |
+| DEV-272 | Raise verified code-unit ratio to the 80 percent target with direct test proof | Shipped 2026-12-24 | [spec](archive/specs/spec-DEV-272-raise-verified-code-unit-ratio-to-the-80-percent-target-with.md) |
+| DEV-275 | Pinned paired evaluation and release evidence ledger (EPIC-002 DEV-069 plan) | Shipped 2026-12-24 | [spec](archive/specs/spec-DEV-275-paired-evaluation-evidence-ledger.md) |
+| DEV-310 | Slash commands do what they say, using the project graph | Shipped 2026-12-24 | [spec](archive/specs/spec-DEV-310-slash-commands-that-do-what-they-say.md) |
