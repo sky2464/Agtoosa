@@ -1,4 +1,5 @@
 import datetime
+import datetime
 import json
 import threading
 
@@ -238,7 +239,7 @@ def test_layer_permissions(tmp_path, monkeypatch):
         am.write_layer(tmp_path, "dev", "persona", "x")
     am.write_layer(tmp_path, "dev", "memory", "- a fact\n")
     am.write_layer(tmp_path, "dev", "memory", "- another\n", append=True)
-    assert (tmp_path / ".agtoosa/agents/dev/memory.md").read_text() == "- a fact\n- another\n"
+    assert (tmp_path / ".agtoosa/agents/dev/memory.md").read_text() == f"- a fact\n- another [{datetime.date.today().isoformat()}]\n"
     with pytest.raises(am.MemoryError_):
         am.apply_proposal(tmp_path, "dev")
     with pytest.raises(am.MemoryError_):

@@ -18,4 +18,12 @@ Exit code: 1 on any `fail` (and on `warn` with `--strict`), else 0. `--migrate` 
 ```
 
 Checks: `python`, `install` (PATH conflicts), `hooks`, `git_hooks`, `guard`, `graph` (staleness), `adapters`
-(damaged or outdated rules block), `state` (graph schema and policy version), `writable`, `approval_key`.
+(damaged or outdated rules block), `state` (graph schema and policy version), `writable`, `approval_key`,
+`instructions`.
+
+## Instruction file audit
+
+`instructions` reads `CLAUDE.md`, `AGENTS.md`, the other agent rule files and `.claude/rules/`, and never changes them.
+It warns about an `AGENTS.md` that an existing `CLAUDE.md` does not import, files over 200 lines, duplicate or
+contradicting entries, `@` imports of missing files and backticked paths that do not exist. Contradictions are found
+by wording (same subject, opposite polarity, or one key with two values), so paraphrases are missed.
