@@ -63,8 +63,12 @@ class SubmodularContextOptimizer:
             for seed in self.seeds
         )
 
-    def optimize(self, budget_tokens: int, costs: Optional[Sequence[int]] = None) -> Dict[str, Any]:
-        """Select within budget. Pass ``costs`` when the rendered size differs from the candidate's own text."""
+    def optimize(self, budget_tokens: int, costs: Optional[Sequence[int]] = None,
+                 pinned: Sequence[int] = ()) -> Dict[str, Any]:
+        """Select within budget. Pass ``costs`` when the rendered size differs from the candidate's own text.
+
+        ``pinned`` candidates are taken first, in order, when they fit; the certified ratio still covers the whole pack.
+        """
         if costs is None:
             costs = [estimate_token_cost(c.get("content") or c.get("docstring") or c.get("name") or "") for c in self.candidates]
         costs = [max(1, int(c)) for c in costs]
@@ -95,9 +99,16 @@ class SubmodularContextOptimizer:
         spent, score = 0, 0.0
         first = {i: gain_of(i) for i in table}
         bound = headroom(set())
-        heap = [(-g / costs[i], i) for i, g in first.items()]
+        for i in dict.fromkeys(pinned):
+            if i in table and spent + costs[i] <= budget_tokens:
+                score += gain_of(i)
+                picked.append(i)
+                spent += costs[i]
+                for k, a in table[i]:
+                    covered[k] += a
+        heap = [(-g / costs[i], i) for i, g in first.items() if i not in picked]
         heapq.heapify(heap)
-        checkpoint = 1
+        checkpoint = len(picked) + 1
         while heap:
             _, i = heapq.heappop(heap)
             if spent + costs[i] > budget_tokens:

@@ -14,6 +14,7 @@ from agtoosa.core.submodular import SubmodularContextOptimizer, estimate_token_c
 
 CODE_TYPES = ("function", "class", "method")
 POOL = 200  # candidates handed to the optimizer, best first
+LEAD_SHARE = 0.25  # part of the budget kept for the best matches, so many cheap nodes cannot crowd them out
 TARGET = "__target__"
 SIMILAR = "__similar__"
 WORD = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
@@ -106,7 +107,14 @@ def select_context(
     same_place = {(s["id"], n["id"]): 0 for s in seeds for n in pool}
     optimizer = SubmodularContextOptimizer(
         seeds, pool, graph_distances=same_place, similarity_fn=lambda s, n: matches[n["id"]].get(s["id"], 0.0))
-    report = optimizer.optimize(budget_tokens, [estimate_token_cost(render(n)) for n in pool])
+    costs = [estimate_token_cost(render(n)) for n in pool]
+    lead, used = [], 0
+    for i, cost in enumerate(costs):
+        if used + cost > budget_tokens * LEAD_SHARE:
+            break
+        lead.append(i)
+        used += cost
+    report = optimizer.optimize(budget_tokens, costs, pinned=lead)
     chosen = {n["id"] for n in report["selected"]}
     report["ranked_out"] = [n for n in pool if n["id"] not in chosen]
     return report

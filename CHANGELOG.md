@@ -7,6 +7,18 @@
 - DEV-170: Agtoosa is distributed on GitHub Releases only. Extension marketplace publishing is dropped, as PyPI was; the `.vsix` stays a download and the unused marketplace workflow is removed (`docs/specs/spec-DEV-170-distribution-standalone-binaries-on-github-releases.md`)
 - DEV-308: Drift gate counts a spec archived in the same change (`docs/archive/specs/spec-DEV-308-drift-gate-counts-a-spec-archived-in-the-same-change.md`)
 
+Fixes from running 0.0.5 on an existing project with the older AgToosa layout.
+
+- `next` and Studio show open stories from an older Master-Plan (`Active Cycle` and `Backlog` tables) instead of "No stories yet", and point to `agtoosa migrate legacy`. A finished status is recognised behind any leading mark, such as "🏁 Shipped".
+- `graph impact`: when several symbols share a name, the most used one is chosen, and the output lists the others with their exact ids.
+- `query` keeps a quarter of the budget for the best matches, so many small helpers no longer push out the main function.
+- `audit` flags only code symbols with far more dependencies than their peers. Docs, tests and whole files no longer count.
+- `onboard` replaces the managed rules block of an AgToosa v0.x install and keeps everything outside its markers.
+- The internal `/agi-*` skills are installed only in the Agtoosa repository.
+- `migrate legacy` no longer moves the skills that the current version installs.
+- Studio shows the installed version and the last review verdict instead of a fixed "Production Ready • v1.0.0".
+- DEV-309: An existing project with the older layout works after onboarding (`docs/archive/specs/spec-DEV-309-an-existing-project-with-the-older-layout-works.md`)
+
 ## 0.0.5 - 2026-12-23
 
 Fifth GitHub-hosted release. PyPI and extension marketplace publishing stay off; assets are attached to the GitHub Release only.

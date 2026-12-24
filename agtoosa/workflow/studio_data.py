@@ -16,6 +16,7 @@ from typing import Any, Callable, Dict, List, Optional
 from agtoosa.security import approvals
 from agtoosa.workflow import next_router, plan_forecast, planning, project_state, spec_authoring, spec_drift, spec_model
 from agtoosa.workflow import plan_sync
+from agtoosa.workflow.old_plan import has_old_layout
 from agtoosa.workflow.run_view import RunView
 
 CACHE_SECONDS = 2.0
@@ -107,7 +108,17 @@ class StudioData:
             findings = []
         entries = [self._spec_entry(s, inputs, findings, private) for s in
                    [s for s in open_ones if s.has_spec] + done[:SHOWN_DONE]]
-        return {"stories": [e for e in entries if e], "empty": "No specs yet. Start with: agtoosa spec new \"...\""}
+        return {"stories": [e for e in entries if e],
+                "empty": self._old_plan_note() or "No specs yet. Start with: agtoosa spec new \"...\""}
+
+    def _old_plan_note(self) -> str:
+        """Open stories that only an older Master-Plan lists, or an empty string."""
+        rows = [s for s in next_router.backlog(next_router.load_stories(self.root)) if s.old_plan]
+        if not rows:
+            return ""
+        shown = "; ".join(f"{s.id} {s.title} ({s.status})" for s in rows[:SHOWN_DONE])
+        move = " Preview the move with: agtoosa migrate legacy" if has_old_layout(self.root) else ""
+        return f"Open in the older Master-Plan layout: {shown}.{move}"
 
     def specs(self, private: bool = False) -> Dict[str, Any]:
         return self._cached(f"specs:{private}", lambda: self._specs(private))
@@ -115,7 +126,7 @@ class StudioData:
     def plan(self) -> Dict[str, Any]:
         def build() -> Dict[str, Any]:
             empty = {"rows": [], "critical_path": [], "finish": None, "forecast": self._forecast(),
-                     "empty": "No plan yet. It appears once specs exist."}
+                     "empty": self._old_plan_note() or "No plan yet. It appears once specs exist."}
             try:
                 plan = planning.load(self.root)
                 schedule = planning.schedule(plan, datetime.date.today())
@@ -126,7 +137,7 @@ class StudioData:
                      "finish": _day_text(r["finish"]), "critical": r["critical"], "unestimated": r["unestimated"]}
                     for sid, r in schedule["rows"].items() if not r["done"]]
             return dict(empty, rows=rows, critical_path=schedule["critical_path"], finish=_day_text(schedule["finish"]),
-                        empty="Nothing open in the plan.")
+                        empty=self._old_plan_note() or "Nothing open in the plan.")
         return self._cached("plan", build)
 
     def running(self) -> bool:

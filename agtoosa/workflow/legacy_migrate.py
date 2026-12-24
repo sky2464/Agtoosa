@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from agtoosa.workflow import adapters
+from agtoosa.workflow.workflow_skills import COMMAND_MARKER, MANAGED_MARKER
 
 MIGRATIONS = Path(".agtoosa") / "migrations"
 CONTEXT_PLATFORMS = ["claude-code", "codex"]
@@ -48,6 +49,12 @@ def _legacy_docs_dir(root: Path) -> Optional[Path]:
     return None
 
 
+def _is_current(path: Path) -> bool:
+    """True for a skill or command file that this version installs."""
+    text = path.read_text(encoding="utf-8", errors="ignore")
+    return MANAGED_MARKER in text or COMMAND_MARKER in text
+
+
 def _legacy_command_files(root: Path) -> List[Path]:
     commands: List[Path] = []
     for platform_root in LEGACY_PLATFORM_ROOTS:
@@ -60,7 +67,7 @@ def _legacy_command_files(root: Path) -> List[Path]:
             rel = path.relative_to(base)
             if "legacy-agtoosa" in rel.parts:
                 continue
-            if any(part.startswith("agtoosa-") for part in rel.parts):
+            if any(part.startswith("agtoosa-") for part in rel.parts) and not _is_current(path):
                 commands.append(path)
     return commands
 

@@ -388,6 +388,8 @@ def cmd_graph_impact(args: Any, workspace_root: Path) -> int:
     fed_badge = " (Federated Multi-Repo)" if federated else ""
     prod_badge = " [Production Telemetry Weighted]" if production else ""
     print(f"💥 Blast Radius Analysis{fed_badge}{prod_badge} for: {target['node_type'].upper()} {target['name']} ({target['path']})")
+    if res.get("ambiguity"):
+        print(f"   ⚠️  {res['ambiguity']}")
     print(f"   • Total Affected Entities: {res['impacted_count']} (up to depth {depth})")
     if res.get("federated_repos_impacted"):
         print(f"   • Cross-Service Impact:    Affected repos: {', '.join(res['federated_repos_impacted'])}")

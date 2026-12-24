@@ -268,8 +268,8 @@ def test_plan_sync_dry_run_writes_nothing(shop, capsys):
 def test_audit_flags_only_the_most_connected_product_code(tmp_path):
     # DEV-310 AC-9
     store = GraphStore(tmp_path / "graph.db")
-    files = [Node(f"file:m{i}.py", f"m{i}.py", NodeType.FILE, f"m{i}.py") for i in range(200)]
-    tests = [Node(f"file:tests/test_{i}.py", f"test_{i}.py", NodeType.FILE, f"tests/test_{i}.py") for i in range(20)]
+    files = [Node(f"file:m{i}.py", f"m{i}.py", NodeType.FUNCTION, f"m{i}.py") for i in range(200)]
+    tests = [Node(f"file:tests/test_{i}.py", f"test_{i}.py", NodeType.FUNCTION, f"tests/test_{i}.py") for i in range(20)]
     ring = [Edge(f"file:m{i}.py", f"file:m{(i + step) % 200}.py", EdgeType.IMPORTS) for i in range(200) for step in (1, 2, 3)]
     hub = [Edge(f"file:m{i}.py", "file:m0.py", EdgeType.IMPORTS) for i in range(10, 100)]
     busy_test = [Edge("file:tests/test_0.py", f"file:m{i}.py", EdgeType.IMPORTS) for i in range(100, 200)]
