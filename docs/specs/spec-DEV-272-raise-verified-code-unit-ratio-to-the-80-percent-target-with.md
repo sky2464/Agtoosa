@@ -45,4 +45,4 @@ Even after proof-resolution fixes, the graph has 1,532 production function and c
 
 ## Amendments
 
-- 2026-12-24: The outcome, success proof and AC-1 now name the delivery commit. Rebuilding `c7cff2a` gives 80% (1,275 of 1,594 code units) and 100/100. On main at `3608fdf` the ratio is 61% (1,422 of 2,331) and the score 95/100, because most code added since has no direct test. Chosen by Navid on a decision card; this wording needs a signed approval.
+- 2026-12-24: The outcome, success proof and AC-1 now name the delivery commit. Rebuilding `c7cff2a` gives 80% (1,284 of 1,604 code units, recorded in `docs/evidence/dev-272-delivery-report.json`) and 100/100. On main at `3608fdf` the ratio is 61% (1,428 of 2,341) and the score 95/100, because most code added since has no direct test. Chosen by Navid on a decision card; this wording needs a signed approval.
