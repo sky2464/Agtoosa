@@ -100,7 +100,7 @@ def test_cli_exec_and_guard_helpers(capsys):
     assert ops_cmds._execute({"argv": [sys.executable, "-c", "print('hi')"]})["output"].strip() == "hi"
     assert ops_cmds._execute({"argv": ["definitely-not-a-binary-xyz"]})["exit_code"] == 127
     assert ops_cmds._execute({"argv": [sys.executable, "-c", "import time; time.sleep(5)"], "max_seconds": 0.2})["exit_code"] == 124
-    assert delivery_cmds._gh([sys.executable, "-c", "import sys; sys.exit(4)"], "") == 4
+    assert delivery_cmds._gh([sys.executable, "-c", "import sys; sys.exit(4)"], "") == (4, "")
 
     assert phase_cmds._guard(argparse.Namespace(json=False), lambda: 0, (ValueError,)) == 0
     def boom():
