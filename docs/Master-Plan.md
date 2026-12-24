@@ -12,13 +12,13 @@
 | Repository | `https://github.com/sky2464/Agtoosa` |
 | Version | `1.0.0` (Active Frontier) |
 | Core Engine | Python 3.11+ (SQLite FTS5, Zero-Dependency Standard Library) |
-| Active Milestone | `v1.0.0` — **GA delivered; active work is Milestone 23 (EPIC-005, see Wave 8); EPIC-002 acceptance gaps remain open** |
+| Active Milestone | `v1.0.0` — **GA delivered; EPIC-004 to EPIC-006 (Waves 7 to 9) are delivered too; open work is listed in the queue below** |
 | Foundation Gate | [**EPIC-001 — Trusted Knowledge Intelligence**](specs/epic-001-trusted-knowledge-intelligence.md) (DEV-040–049) — implementation recorded; all-language acceptance gaps reopened by the [2026-09-30 review](research/2026-09-30-parity-revalidation.md) |
 | Delivered Milestones | Milestone 1–12, 14, 15, 17, 18 & EPIC-001 (All 55 Stages Delivered & Verified) |
 
 ## Next Development Epic: Milestone 21 — Measured Parity and Complete Knowledge Coverage
 
-**Future specification:** [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md). **Research:** [2026-09-30 parity revalidation](research/2026-09-30-parity-revalidation.md). **Status:** Planned; acceptance evidence pending. Existing release/stage labels above are historical development records, not evidence of all-language ag-graph parity.
+**Future specification:** [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md). **Research:** [2026-09-30 parity revalidation](research/2026-09-30-parity-revalidation.md). **Status:** Closed 2026-12-20; its last open box is the paired comparison runs, which the owner skipped, so no parity claim is made. Existing release/stage labels above are historical development records, not evidence of all-language ag-graph parity.
 
 The latest source review and temporary probes show that the current evaluator assigns a precision constant over three fixture families, most non-Python parsers remain limited regex implementations, failed extraction can replace valid indexed symbols, and multimodal ingestion does not yet provide all advertised content formats. Preserve DEV-033–063 and the ongoing Studio work; close these acceptance gaps before broader intelligence claims.
 
@@ -41,7 +41,7 @@ Source of truth for **what to build next**. `agtoosa next` (DEV-225) reads this 
 
 **Track B (parallel, engine accuracy):** DEV-064 to DEV-069 from [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md), tracker [#87](https://github.com/sky2464/Agtoosa/issues/87). Umbrellas [#20](https://github.com/sky2464/Agtoosa/issues/20), [#23](https://github.com/sky2464/Agtoosa/issues/23), [#32](https://github.com/sky2464/Agtoosa/issues/32).
 
-**Status (2026-12-23):** Waves 1 and 2 are delivered and their issues closed (PRs #121 to #159). Wave 3 is closed too: `DEV-170` shipped on GitHub Releases only (issue [#27](https://github.com/sky2464/Agtoosa/issues/27)). **Open:** EPIC-002 remaining acceptance (grammar-backed adapters, PDF/image/audio adapters, gold corpora for other families, paired comparison runs; see [knowledge-coverage](knowledge-coverage.md)), Wave 8 EPIC-005 stories `DEV-287`–`DEV-291` (planned; see Wave 8), and owner-gated archiving of the source AFC repository (#54).
+**Status (2026-12-24):** Waves 1 and 2 are delivered and their issues closed (PRs #121 to #159). Wave 3 is closed too: `DEV-170` shipped on GitHub Releases only (issue [#27](https://github.com/sky2464/Agtoosa/issues/27)). Waves 4 and 7 to 9 have nothing open, and the source AFC repository (#54) is archived. **Open:** the rows in the waves below, and the paired comparison runs of EPIC-002, which the owner skipped (see [knowledge-coverage](knowledge-coverage.md)).
 
 ### Wave 1 — make AgToosa a complete workflow tool
 
@@ -81,19 +81,25 @@ Order: Wave 5 first, then DEV-273, DEV-274, and DEV-275 last (needs frozen corpo
 
 [EPIC-004](specs/epic-004-end-state-knowledge-os.md): one graph for the project, spec-driven enforcement, agentic project management, a measured coding optimizer, and a scanner that builds graphs for other projects. DEV-278 to DEV-286 are merged and listed under Delivered. The DEV-281 dispatcher was tested with a fake adapter; its first run with a real coding agent is DEV-289 AC-9.
 
-### Wave 8 — EPIC-005 one connected product (planned 2026-12-23)
+### Wave 8 — EPIC-005 one connected product (delivered 2026-12-23)
 
-[EPIC-005](specs/epic-005-one-connected-product.md) joins the graph, specs, plan and optimizer into one loop behind six commands, `/ag` chat and Studio. Order: land `fix/critical-review-findings` first, then DEV-287 and DEV-288 (independent), DEV-289, DEV-290 and DEV-291. Advanced commands are hidden from the default lists, not retired.
+[EPIC-005](specs/epic-005-one-connected-product.md) joins the graph, specs, plan and optimizer into one loop behind six commands, `/ag` chat and Studio. DEV-287 to DEV-291 are shipped and listed under Delivered. Advanced commands are hidden from the default lists, not retired.
+
+| # | Story | Title | Issue | Spec |
+|---|---|---|---|---|
+
+### Wave 9 — EPIC-006 safe, visible agent runs (delivered 2026-12-23)
+
+[EPIC-006](specs/epic-006-safe-visible-agent-runs.md): recovery for interrupted dispatches, a Studio session token, handoff notes with agent fallback, and a read-only Studio view of runs. DEV-294 to DEV-297 are shipped and listed under Delivered.
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
 
-### Wave 9 — EPIC-006 safe, visible agent runs (planned 2026-12-23)
-
-[EPIC-006](specs/epic-006-safe-visible-agent-runs.md): recovery for interrupted dispatches, a Studio session token, handoff notes with agent fallback, and a read-only Studio view of runs. Order: DEV-294 and DEV-295 first, then DEV-296, then DEV-297. Specs only; building starts when asked.
+### Wave 10 — slash commands that use the graph (planned 2026-12-24)
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
+| 45 | DEV-310 | Slash commands do what they say, using the project graph | — | [spec](specs/spec-DEV-310-slash-commands-that-do-what-they-say.md) |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 

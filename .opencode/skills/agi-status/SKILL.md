@@ -1,6 +1,6 @@
 ---
 name: agi-status
-description: Internal track (Agtoosa repo only): report engine-track status, open EPIC-002 tasks and measured gaps.
+description: "Internal track (Agtoosa repo only): report engine-track status, open EPIC-002 tasks and measured gaps."
 ---
 
 <!-- agtoosa-managed-skill -->

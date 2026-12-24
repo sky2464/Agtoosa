@@ -1,6 +1,6 @@
 # Epic EPIC-006: Safe, visible agent runs
 
-**Status:** Planned (2026-12-23). No story started.
+**Status:** Delivered (2026-12-23). All stories are shipped.
 **Parent roadmap:** [Master Plan](../Master-Plan.md), Wave 9.
 **Predecessor:** [EPIC-004](epic-004-end-state-knowledge-os.md) (DEV-281 agent run orchestration).
 **Children:** DEV-294 to DEV-297.

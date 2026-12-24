@@ -18,9 +18,13 @@ from typing import Any, Dict, List, Optional, Set
 
 from agtoosa.core.model import NodeType
 from agtoosa.parser.doc_parser import MarkdownDocParser
+from agtoosa.workflow.spec_drift import spec_status_approved
 
 BACKLOG_PREFIXES = ("backlog", "parked", "deferred")
 DONE_PREFIXES = ("done", "completed", "complete", "implemented", "shipped", "delivered")
+# Which slash command takes each phase; reviewing and indexing are steps inside /ag-build.
+SKILLS = {"spec": "/ag-plan", "build": "/ag-build", "review": "/ag-build", "fix": "/ag-build", "test": "/ag-build",
+          "graph": "/ag-build", "ship": "/ag-ship", "docs": "/ag-ship", "idle": "/ag-plan"}
 TRIBUTARIES = ("fix", "test", "docs")
 TRIBUTARY_REASONS = {
     "fix": "Fix tributary: use `agtoosa build --expedite` for the active story or `agtoosa spec quick` for a new small fix.",
@@ -75,6 +79,7 @@ class Decision:
     reason: str
     story: Optional[Story] = None
     command: Optional[List[str]] = None  # AgToosa argv to run, or None when the work is the agent's
+    skill: Optional[str] = None  # slash command for this step when the phase alone does not decide it
 
     def banner(self) -> str:
         who = f"{self.story.id} {self.story.title}" if self.story else "no active story"
@@ -88,6 +93,7 @@ class Decision:
             "title": self.story.title if self.story else None,
             "reason": self.reason,
             "command": ["agtoosa"] + self.command if self.command else None,
+            "skill": self.skill or SKILLS.get(self.phase),
         }
 
 
@@ -199,6 +205,12 @@ def backlog(stories: Dict[str, Story]) -> List[Story]:
     return sorted(open_stories, key=_sort_key)
 
 
+def finished_in_queue(stories: Dict[str, Story]) -> List[Story]:
+    """Stories the plan still queues although their spec is done: they need shipping or a new place in the plan."""
+    left = [s for s in stories.values() if s.queue_rank is not None and s.has_spec and s.done_status and not s.open_tasks]
+    return sorted(left, key=_sort_key)
+
+
 def dependency_cycles(stories: Dict[str, Story], open_ids: Optional[Set[str]] = None) -> List[List[str]]:
     """Cycles in the open dependency graph, each as a path of story ids."""
     open_ids = set(open_ids if open_ids is not None else stories)
@@ -308,6 +320,12 @@ def decide(workspace_root: Path, store: Any = None, story_id: Optional[str] = No
         candidates = backlog(stories)
         if not stories:
             return Decision("idle", 'No stories yet. Describe the first change: agtoosa spec new "My first change"')
+        finished = finished_in_queue(stories) if not candidates else []
+        if finished:
+            first, others = finished[0], [s.id for s in finished[1:]]
+            also = f" Also waiting: {', '.join(others)}." if others else ""
+            return Decision("ship", f"Its spec says done, but docs/Master-Plan.md still queues it. See what blocks shipping it.{also}",
+                            first, ["ship", first.id, "--readiness"])
         if not candidates:
             return Decision("idle", "No open stories. Everything in docs/specs is recorded as done.")
         story, note = _select_story(stories, candidates)
@@ -326,7 +344,11 @@ def decide(workspace_root: Path, store: Any = None, story_id: Optional[str] = No
     if story.open_tasks:
         nxt = story.open_tasks[0]["name"]
         left = len(story.open_tasks)
-        return decision("build", f"{left} task(s) open. Next: {nxt}. Tick it in {story.path} when it lands.")
+        step = decision("build", f"{left} task(s) open. Next: {nxt}. Tick it in {story.path} when it lands.")
+        if not spec_status_approved(story.status):
+            step.reason += f" The spec is not approved yet: a person runs `agtoosa spec approve {story.id}` first."
+            step.skill = "/ag-plan"
+        return step
     if not story.tasks:
         return decision("spec", "The spec has no tasks (`- [ ] **Task 1.1**: ...`). Add them so progress is trackable.")
 

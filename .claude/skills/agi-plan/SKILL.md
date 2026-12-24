@@ -1,6 +1,6 @@
 ---
 name: agi-plan
-description: Internal track (Agtoosa repo only): plan an engine change with a measurable claim first.
+description: "Internal track (Agtoosa repo only): plan an engine change with a measurable claim first."
 ---
 
 <!-- agtoosa-managed-skill -->

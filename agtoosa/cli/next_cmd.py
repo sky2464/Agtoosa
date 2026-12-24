@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from typing import Any, Callable, List
 
-from agtoosa.workflow import next_router, project_state, work_order
+from agtoosa.workflow import next_router, plan_overview, project_state, work_order
 from agtoosa.graph.store import GraphStore
 
 
@@ -12,6 +12,26 @@ def _open_store(workspace_root: Path):
     from agtoosa.cli.graph_cmd import get_default_db_path
     db_path = get_default_db_path(workspace_root)
     return GraphStore(db_path) if db_path.exists() else None
+
+
+def _graph_notes(store: Any, decision: dict) -> dict:
+    """What the graph adds to the next step: the story's code and tests, or untested code when nothing is open."""
+    if store is None:
+        return {}
+    nodes, edges = store.get_all_nodes(), store.get_all_edges()
+    if decision.get("story"):
+        links = plan_overview.story_links(nodes, edges).get(decision["story"])
+        return {"graph": links} if links else {}
+    return {"suggestions": plan_overview.untested_hot_code(nodes, edges)}
+
+
+def _print_graph_notes(notes: dict) -> None:
+    for line in plan_overview.graph_lines(notes["graph"]) if notes.get("graph") else []:
+        print(f"   {line}")
+    if notes.get("suggestions"):
+        print("   Worth a story, from the graph (no test reaches this code directly):")
+        for gap in notes["suggestions"]:
+            print(f"   • {gap['name']} in {gap['path']}:{gap['line']}, used by {gap['used_in']} files")
 
 
 def cmd_next(args: Any, workspace_root: Path, run: Callable[[List[str]], int]) -> int:
@@ -72,8 +92,9 @@ def cmd_next(args: Any, workspace_root: Path, run: Callable[[List[str]], int]) -
     snap = project_state.snapshot(workspace_root, store, story_id=getattr(args, "story", None), tributary=tributary)
     decision = snap["next"]
 
+    notes = _graph_notes(store, decision) if mode == "dry" or as_json else {}
     if as_json:
-        output = {**decision, "dry": mode == "dry"}
+        output = {**decision, **notes, "dry": mode == "dry"}
         if decision.get("phase") == "build" and decision.get("story"):
             try:
                 output["work_order"] = work_order.build(workspace_root, decision["story"], store=store)
@@ -87,6 +108,8 @@ def cmd_next(args: Any, workspace_root: Path, run: Callable[[List[str]], int]) -
         from agtoosa.cli import help_cmd
         help_cmd.print_next_notes(args, snap)
         if mode == "dry":
+            _print_graph_notes(notes)
+            print(f"   Slash command: {decision['skill']}")
             print("   (dry run: nothing was changed)\n")
             return 0
         if decision.get("command") is None:

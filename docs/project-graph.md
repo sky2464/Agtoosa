@@ -24,7 +24,10 @@ A question that matches nothing returns "No project records match this question.
 | `plan_item` | `plans` to its story and spec | table rows `\| # \| DEV-n \| Title \|` in `docs/Master-Plan.md` and `docs/plan/*.md` |
 | `pr` | `reviews` to stories and files | `.agtoosa/prs.jsonl` |
 | `agent_run` | `ran` to stories, files and tests | `.agtoosa/runs.jsonl` |
+| (existing `file`) | `implements` to a story, `verifies` to a story or criterion | code files a spec names in its Tasks, Evidence, Files or Work packages, and test files that cite `DEV-n` with `AC-n` (DEV-310) |
 | `evidence` | `proves` to what it is `evidenced_by` | mirrored from existing manual `evidenced_by` edges |
+
+Spec links are read from the files again on every build, so removing a mention removes its link. Only exact file paths are linked, not folders. `agtoosa status plan`, `agtoosa next dry` and `agtoosa query project` show them.
 
 Journals are JSON lines. PR: `number` (required), `title`, `state`, `url`, `merged_at`, `stories`, `files`. Run: `id` (required), `agent`, `status`, `started_at`, `summary`, `stories`, `files`, `tests`. Decision: `id` (required), `title`, `status`, `note`, `decides` (stories, criteria such as `DEV-1:AC-1`, or paths). Links are drawn only to nodes that exist.
 

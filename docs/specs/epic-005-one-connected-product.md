@@ -1,6 +1,6 @@
 # Epic EPIC-005: One Connected Product
 
-**Status:** Planned (2026-12-23); specs await owner approval.
+**Status:** Delivered (2026-12-23). All stories are shipped.
 **Milestone:** 23 — one simple product over the engines built so far.
 **Parent roadmap:** [Master Plan](../Master-Plan.md), Wave 8.
 **Predecessor:** [EPIC-004](epic-004-end-state-knowledge-os.md), delivered.

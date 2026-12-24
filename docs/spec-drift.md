@@ -11,7 +11,7 @@ If a project has no `docs/specs/spec-DEV-*.md` files, the gate does not run, unl
 
 ## Ownership
 
-A spec owns the paths and directories it names in backticks inside its **Tasks**, **Evidence**, **Work packages** or **Files** sections (`agtoosa/review/` owns everything under it). Graph `implements`, `verifies` and `evidenced_by` edges from a story, criterion or task to a file also count. Only specs with an approved status (build-ready, in progress, done, delivered, shipped, completed, verified) own code; planned, backlog, draft and amended specs do not.
+A spec owns the paths and directories it names in backticks inside its **Tasks**, **Evidence**, **Work packages** or **Files** sections (`agtoosa/review/` owns everything under it). Graph `implements`, `verifies` and `evidenced_by` edges from a story, criterion or task to a file also count, except the links `agtoosa graph build` reads from the specs themselves (DEV-310). Only specs with an approved status (build-ready, in progress, done, delivered, shipped, completed, verified) own code; planned, backlog, draft and amended specs do not.
 
 ### Archived specs
 

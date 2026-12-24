@@ -230,6 +230,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/plan_forecast.py` — Seeded finish forecast from past estimate-to-actual ratios (DEV-288 AC-4, AC-5).
 - `agtoosa/workflow/plan_health.py` — Plan health, readiness and a local dashboard (DEV-241).
 - `agtoosa/workflow/plan_io.py` — Plan import and export with dry run, loss report and undo (DEV-257). Dependency-free: Excel is not read.
+- `agtoosa/workflow/plan_overview.py` — The Master-Plan at a glance, with what the project graph knows about each story (DEV-310).
 - `agtoosa/workflow/plan_report.py` — Status report from the plan and git history, no model (DEV-256).
 - `agtoosa/workflow/plan_rules.py` — Opt-in rules on plan events: a fixed set of triggers and actions, never shell (DEV-260).
 - `agtoosa/workflow/plan_sync.py` — Maintain the plan from the specs and the Master-Plan (DEV-288 AC-1).

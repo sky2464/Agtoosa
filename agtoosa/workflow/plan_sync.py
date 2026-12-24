@@ -26,6 +26,7 @@ STORY_CELL = re.compile(r"^\**\s*(DEV-\d+)\s*\**$", re.IGNORECASE)
 SPEC_FILE = re.compile(r"^spec-(DEV-\d+)-.*\.md$", re.IGNORECASE)
 HEADING_TITLE = re.compile(r"^#\s+((?:DEV)-\d+:\s*.+)$", re.MULTILINE)
 STATUS_LINE = re.compile(r"^>?\s*\*\*Status:\*\*\s*([^\n]*)$", re.MULTILINE | re.IGNORECASE)
+STATUS_HEADING = re.compile(r"^##\s+Status\s*\n+\s*(?:[-*>]\s*)?(?:\*\*Status:\*\*\s*)?([^\n]+)", re.MULTILINE | re.IGNORECASE)
 META_DEPENDENCIES = re.compile(r"\*\*Dependencies:\*\*\s*([^\n]+)", re.IGNORECASE)
 DEPENDENCIES_SECTION = re.compile(
     r"^##\s+(?:\d+\.\s*)?Dependencies\b[^\n]*\n(.*?)(?=^##\s+|\Z)",
@@ -37,6 +38,13 @@ EVIDENCE_SECTION = re.compile(
 )
 TABLE_SEPARATOR = re.compile(r"^\|[\s:|-]+\|\s*$")
 NONE_WORDS = ("none", "no dependencies", "nothing", "n/a")
+CLAUSE_END = re.compile(r"[;.]\s+")
+# Stories named after these words need this one, or are only mentioned (DEV-310).
+POINTS_AWAY = re.compile(
+    r"\b(?:feeds?|gates|blocks|unblocks|enables|shows|supersedes|replaces|independent of|"
+    r"(?:consumed|required|needed|used) by|related to)\b.*", re.IGNORECASE)
+# A clause with one of these says that the stories it names use this one, or are not needed.
+NOT_A_DEPENDENCY = re.compile(r"\b(?:consumes?|uses|links? from|not (?:required|needed))\b", re.IGNORECASE)
 EVIDENCE_DATE = re.compile(r"^\s*[-*]\s*(\d{4}-\d{2}-\d{2})\b", re.MULTILINE)
 
 
@@ -78,8 +86,16 @@ def _spec_dependencies(text: str) -> List[str]:
         lines.extend(_dependency_lines(section.group(1)))
     deps: List[str] = []
     for line in lines:
-        deps.extend(_extract_ids(line))
+        for clause in CLAUSE_END.split(line):
+            if not NOT_A_DEPENDENCY.search(clause):
+                deps.extend(_extract_ids(POINTS_AWAY.sub("", clause)))
     return deps
+
+
+def spec_status(text: str) -> str:
+    """The status a spec records, on a ``**Status:**`` line or under a ``## Status`` heading."""
+    match = STATUS_LINE.search(text) or STATUS_HEADING.search(text)
+    return match.group(1).strip() if match else ""
 
 
 def normalize_status(raw: str) -> str:
@@ -110,8 +126,7 @@ def parse_spec(path: Path) -> Optional[Dict[str, Any]]:
     if not title:
         slug = path.stem.split("-", 3)[-1]
         title = slug.replace("-", " ").strip()
-    status_match = STATUS_LINE.search(text)
-    status = normalize_status(status_match.group(1) if status_match else "")
+    status = normalize_status(spec_status(text))
     evidence_dates: List[datetime.date] = []
     section = EVIDENCE_SECTION.search(text)
     for value in EVIDENCE_DATE.findall(section.group(1) if section else text):

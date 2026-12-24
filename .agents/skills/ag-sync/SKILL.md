@@ -1,6 +1,6 @@
 ---
 name: ag-sync
-description: Power users: keep GitHub issues matching the Master-Plan. Only when asked.
+description: "Power users: keep GitHub issues matching the Master-Plan. Only when asked."
 ---
 
 <!-- agtoosa-managed-skill -->

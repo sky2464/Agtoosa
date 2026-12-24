@@ -19,6 +19,7 @@ from agtoosa.core.model import Node, Edge, NodeType, EdgeType
 from agtoosa.graph.store import GraphStore
 from agtoosa.refactor.decoupler import CycleDecouplerEngine, DecouplingReport
 from agtoosa.refactor.dead_code import DeadCodePruner
+from agtoosa.workflow.scan_report import is_test_path
 
 
 @dataclass
@@ -65,8 +66,12 @@ class SocraticAuditEngine:
         self.decoupler = CycleDecouplerEngine(store, self.workspace_root)
         self.dead_code_pruner = DeadCodePruner(store, self.workspace_root)
 
-    def detect_god_nodes(self, degree_threshold: int = 5) -> List[GodNode]:
-        """Detect architectural God nodes based on degree centrality."""
+    def detect_god_nodes(self, degree_threshold: int = 5, product_code_only: bool = False) -> List[GodNode]:
+        """Detect architectural God nodes based on degree centrality.
+
+        ``product_code_only`` leaves out tests, documents and import lines, and on a large graph raises the
+        threshold to its most connected one percent, so the list stays short enough to act on (DEV-310).
+        """
         nodes = self.store.get_all_nodes()
         edges = self.store.get_all_edges()
 
@@ -83,6 +88,13 @@ class SocraticAuditEngine:
             if src in node_map and tgt in node_map and src != tgt:
                 out_degrees[src] += 1
                 in_degrees[tgt] += 1
+
+        if product_code_only:
+            node_map = {i: n for i, n in node_map.items()
+                        if n.get("node_type") in ("file", "class", "function") and not is_test_path(n.get("path") or "")}
+            degrees = sorted((in_degrees[i] + out_degrees[i] for i in node_map), reverse=True)
+            if len(degrees) >= 100:
+                degree_threshold = max(degree_threshold, degrees[len(degrees) // 100])
 
         god_nodes: List[GodNode] = []
         for nid, n in node_map.items():
@@ -182,7 +194,7 @@ class SocraticAuditEngine:
 
     def run_full_audit(self, generate_blueprints: bool = True) -> Dict[str, Any]:
         """Execute comprehensive architectural audit."""
-        god_nodes = self.detect_god_nodes()
+        god_nodes = self.detect_god_nodes(product_code_only=True)
         latent_couplings = self.audit_cross_modality_couplings()
         cycles_report = self.decoupler.analyze_cycles()
 

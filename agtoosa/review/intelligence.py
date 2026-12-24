@@ -289,6 +289,8 @@ class ReviewIntelligenceEngine:
         for edge in self.store.get_all_edges():
             if edge.get("edge_type") not in ("implements", "verifies", "evidenced_by"):
                 continue
+            if edge.get("provenance") == "spec-link":
+                continue  # read from the spec text, which the drift gate judges itself (DEV-310)
             ends = (nodes.get(edge["source_id"]), nodes.get(edge["target_id"]))
             for spec_end, code_end in (ends, ends[::-1]):
                 if spec_end and code_end and spec_end.get("node_type") in ("story", "criterion", "task") and code_end.get("path"):
