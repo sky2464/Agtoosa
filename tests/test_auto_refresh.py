@@ -432,7 +432,7 @@ def test_mcp_without_a_graph_does_not_build_one(tmp_path):
 
 def test_no_change_overhead_measurement_is_recorded_under_the_limit():
     # DEV-287 AC-4: timing is measured on this repository by hand; this checks the recorded median.
-    specs = Path(__file__).resolve().parents[1] / "docs" / "specs"
-    text = next(specs.glob("spec-DEV-287-*.md")).read_text(encoding="utf-8")
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    text = next(docs.rglob("spec-DEV-287-*.md")).read_text(encoding="utf-8")
     recorded = re.search(r"no changed files.*?median ([\d.]+) ms", text)
     assert recorded and float(recorded.group(1)) <= 200

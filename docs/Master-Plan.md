@@ -78,7 +78,6 @@ Order: Wave 5 first, then DEV-273, DEV-274, and DEV-275 last (needs frozen corpo
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
 | 29 | DEV-275 | Pinned paired evaluation and release evidence ledger | — | [spec](specs/spec-DEV-275-paired-evaluation-evidence-ledger.md) |
-| 30 | DEV-276 | Gold corpora with development and held-out partitions | — | [spec](specs/spec-DEV-276-gold-corpora-dev-held-out-partitions.md) |
 
 ### Wave 7 — EPIC-004 end-state knowledge OS (delivered 2026-12-23)
 
@@ -90,8 +89,6 @@ Order: Wave 5 first, then DEV-273, DEV-274, and DEV-275 last (needs frozen corpo
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
-| 43 | DEV-290 | Six commands and a small chat surface | — | [spec](specs/spec-DEV-290-six-commands-and-a-small-chat-surface.md) |
-| 44 | DEV-291 | Studio as the full product | — | [spec](specs/spec-DEV-291-studio-as-the-full-product.md) |
 
 ### Wave 9 — EPIC-006 safe, visible agent runs (planned 2026-12-23)
 
@@ -99,29 +96,6 @@ Order: Wave 5 first, then DEV-273, DEV-274, and DEV-275 last (needs frozen corpo
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
-| 31 | DEV-278 | Unified project knowledge graph | — | [spec](specs/spec-DEV-278-unified-project-knowledge-graph.md) |
-| 32 | DEV-284 | Safe scanning of untrusted repositories | — | [spec](specs/spec-DEV-284-untrusted-repository-safety.md) |
-| 33 | DEV-279 | Spec-driven enforcement: spec-to-code drift gate | — | [spec](specs/spec-DEV-279-spec-code-drift-gate.md) |
-| 34 | DEV-282 | Measured agentic coding optimizer | — | [spec](specs/spec-DEV-282-measured-context-optimizer.md) |
-| 35 | DEV-283 | Scan any repository into a graph | — | [spec](specs/spec-DEV-283-scan-any-repository.md) |
-| 36 | DEV-280 | Agentic project manager | — | [spec](specs/spec-DEV-280-agentic-project-manager.md) |
-| 37 | DEV-281 | Agent run orchestration from specs | — | [spec](specs/spec-DEV-281-agent-run-orchestration.md) |
-| 38 | DEV-285 | Scan fleet, baselines and continuous rescan | — | [spec](specs/spec-DEV-285-scan-fleet-and-continuous-rescan.md) |
-| 39 | DEV-286 | One bounded context optimizer with a certificate per pack | — | [spec](specs/spec-DEV-286-one-bounded-context-optimizer-with-a-certificate-per-pack.md) |
-| 40 | DEV-302 | Plan health counts finished stories left in the queue | — | [spec](specs/spec-DEV-302-plan-health-counts-finished-stories-left-in-the-queue.md) |
-| 40 | DEV-294 | Recover an interrupted dispatch | — | [spec](specs/spec-DEV-294-recover-interrupted-dispatch.md) |
-| 41 | DEV-295 | Require a session token for Studio writes | — | [spec](specs/spec-DEV-295-studio-session-token.md) |
-| 42 | DEV-296 | Handoff notes and agent fallback | — | [spec](specs/spec-DEV-296-handoff-notes-and-agent-fallback.md) |
-| 43 | DEV-297 | Studio view of agent runs | — | [spec](specs/spec-DEV-297-studio-runs-view.md) |
-| 44 | DEV-298 | Guard allows Claude memory and scratch writes | — | [spec](specs/spec-DEV-298-guard-allows-claude-memory-and-scratch-writes.md) |
-| 45 | DEV-299 | Onboarding says what it changed and what is left | — | [spec](specs/spec-DEV-299-onboarding-says-what-it-changed-and-what-is-left.md) |
-| 46 | DEV-300 | Warn about old Agtoosa copies and fix the Homebrew formula | — | [spec](specs/spec-DEV-300-warn-about-old-agtoosa-copies-and-fix-the-homebrew-formula.md) |
-| 47 | DEV-301 | Swift support: structure and owner-safe calls | — | [spec](specs/spec-DEV-301-swift-support-structure-and-owner-safe-calls.md) |
-| 48 | DEV-303 | ag-sync keeps GitHub issues matching the Master-Plan | — | [spec](specs/spec-DEV-303-ag-sync-keeps-github-issues-matching-the-master-plan.md) |
-| 49 | DEV-304 | Agent instructions and memory that stay correct | — | [spec](specs/spec-DEV-304-agent-instructions-and-memory.md) |
-| 50 | DEV-305 | New specs show the linked code and tests | — | [spec](specs/spec-DEV-305-new-specs-show-the-linked-code-and-tests.md) |
-| 51 | DEV-306 | Explainer video source has an owner | — | [spec](specs/spec-DEV-306-explainer-video-source-has-an-owner.md) |
-| 52 | DEV-307 | Release check reads the latest evidence run | — | [spec](specs/spec-DEV-307-release-check-reads-the-latest-evidence-run.md) |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
@@ -384,15 +358,34 @@ flowchart LR
 | DEV-273 | Trusted, current answers (EPIC-002 DEV-068 remainder) | Shipped 2026-12-21 | [spec](archive/specs/spec-DEV-273-trusted-current-answers.md) |
 | DEV-274 | Complete content coverage: PDF, image, audio and manual-record preservation (EPIC-002 DEV-067/066 remainder) | Shipped 2026-12-21 | [spec](archive/specs/spec-DEV-274-complete-content-coverage.md) |
 | DEV-277 | One-command onboarding for a new or existing repository | Shipped 2026-12-21 | [spec](specs/spec-DEV-277-one-command-new-repo-onboarding.md) |
-| DEV-278 | Unified project knowledge graph | Delivered 2026-12-23 (PR #204) | [spec](specs/spec-DEV-278-unified-project-knowledge-graph.md) |
-| DEV-279 | Spec-driven enforcement: spec-to-code drift gate | Delivered 2026-12-23 (PR #208) | [spec](specs/spec-DEV-279-spec-code-drift-gate.md) |
-| DEV-280 | Agentic project manager | Delivered 2026-12-23 (PR #210) | [spec](specs/spec-DEV-280-agentic-project-manager.md) |
-| DEV-281 | Agent run orchestration from specs | Delivered 2026-12-23 (PR #213) | [spec](specs/spec-DEV-281-agent-run-orchestration.md) |
-| DEV-282 | Measured agentic coding optimizer | Shipped 2026-12-23 (PR #207) | [spec](specs/spec-DEV-282-measured-context-optimizer.md) |
-| DEV-283 | Scan any repository into a graph | Shipped 2026-12-23 (PR #205) | [spec](specs/spec-DEV-283-scan-any-repository.md) |
-| DEV-284 | Safe scanning of untrusted repositories | Shipped 2026-12-23 (PR #201) | [spec](specs/spec-DEV-284-untrusted-repository-safety.md) |
-| DEV-285 | Scan fleet, baselines and continuous rescan | Shipped 2026-12-23 (PR #209) | [spec](specs/spec-DEV-285-scan-fleet-and-continuous-rescan.md) |
-| DEV-286 | One bounded context optimizer with a certificate per pack | Shipped 2026-12-23 (PR #212) | [spec](specs/spec-DEV-286-one-bounded-context-optimizer-with-a-certificate-per-pack.md) |
-| DEV-287 | Graph that keeps itself current | Shipped 2026-12-23 | [spec](specs/spec-DEV-287-graph-that-keeps-itself-current.md) |
-| DEV-288 | Plan that maintains itself, with a forecast | Shipped 2026-12-23 | [spec](specs/spec-DEV-288-plan-that-maintains-itself-with-a-forecast.md) |
-| DEV-289 | One work order per step, through to a ready branch | Shipped 2026-12-23 | [spec](specs/spec-DEV-289-one-work-order-per-step-through-to-a-ready-branch.md) |
+| DEV-278 | Unified project knowledge graph | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-278-unified-project-knowledge-graph.md) |
+| DEV-279 | Spec-driven enforcement: spec-to-code drift gate | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-279-spec-code-drift-gate.md) |
+| DEV-280 | Agentic project manager | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-280-agentic-project-manager.md) |
+| DEV-281 | Agent run orchestration from specs | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-281-agent-run-orchestration.md) |
+| DEV-282 | Measured agentic coding optimizer | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-282-measured-context-optimizer.md) |
+| DEV-283 | Scan any repository into a graph | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-283-scan-any-repository.md) |
+| DEV-284 | Safe scanning of untrusted repositories | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-284-untrusted-repository-safety.md) |
+| DEV-285 | Scan fleet, baselines and continuous rescan | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-285-scan-fleet-and-continuous-rescan.md) |
+| DEV-286 | One bounded context optimizer with a certificate per pack | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-286-one-bounded-context-optimizer-with-a-certificate-per-pack.md) |
+| DEV-287 | Graph that keeps itself current | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-287-graph-that-keeps-itself-current.md) |
+| DEV-288 | Plan that maintains itself, with a forecast | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-288-plan-that-maintains-itself-with-a-forecast.md) |
+| DEV-289 | One work order per step, through to a ready branch | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-289-one-work-order-per-step-through-to-a-ready-branch.md) |
+| DEV-276 | Gold corpora with development and held-out partitions (EPIC-002 DEV-064 remainder) | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-276-gold-corpora-dev-held-out-partitions.md) |
+| DEV-290 | Six commands and a small chat surface | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-290-six-commands-and-a-small-chat-surface.md) |
+| DEV-291 | Studio as the full product | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-291-studio-as-the-full-product.md) |
+| DEV-292 | Close critical Studio, gate and federation gaps | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-292-close-critical-studio-gate-and-federation-gaps.md) |
+| DEV-293 | ag-ship releases and merges without asking | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-293-ag-ship-merges-without-asking.md) |
+| DEV-294 | Recover an interrupted dispatch | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-294-recover-interrupted-dispatch.md) |
+| DEV-295 | Require a session token for Studio writes | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-295-studio-session-token.md) |
+| DEV-296 | Handoff notes and agent fallback | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-296-handoff-notes-and-agent-fallback.md) |
+| DEV-297 | Studio view of agent runs | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-297-studio-runs-view.md) |
+| DEV-298 | Guard allows Claude memory and scratch writes | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-298-guard-allows-claude-memory-and-scratch-writes.md) |
+| DEV-299 | Onboarding says what it changed and what is left | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-299-onboarding-says-what-it-changed-and-what-is-left.md) |
+| DEV-300 | Warn about old Agtoosa copies and fix the Homebrew formula | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-300-warn-about-old-agtoosa-copies-and-fix-the-homebrew-formula.md) |
+| DEV-301 | Swift support: structure and owner-safe calls | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-301-swift-support-structure-and-owner-safe-calls.md) |
+| DEV-302 | Plan health counts finished stories left in the queue | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-302-plan-health-counts-finished-stories-left-in-the-queue.md) |
+| DEV-303 | ag-sync keeps GitHub issues matching the Master-Plan | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-303-ag-sync-keeps-github-issues-matching-the-master-plan.md) |
+| DEV-304 | Agent instructions and memory that stay correct | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-304-agent-instructions-and-memory.md) |
+| DEV-305 | New specs show the linked code and tests | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-305-new-specs-show-the-linked-code-and-tests.md) |
+| DEV-306 | Explainer video source has an owner | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-306-explainer-video-source-has-an-owner.md) |
+| DEV-307 | Release check reads the latest evidence run | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-307-release-check-reads-the-latest-evidence-run.md) |

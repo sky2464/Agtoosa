@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.0.5 - 2026-12-23
+
+Fifth GitHub-hosted release. PyPI and extension marketplace publishing stay off; assets are attached to the GitHub Release only.
+
 - Release and verify gates: the cited-file check reads only the latest run of each criterion, so running it again clears a stale citation.
 - DEV-290: six commands up front (`onboard`, `spec`, `next`, `query`, `status`, `ship`). `agtoosa` alone prints where the project stands, `agtoosa help all` lists the rest, and no command was removed. `--explain` shows how `query`, `next` and `status` reach their answers.
 - DEV-290: the MCP server lists eight everyday tools, including a new next-work-order tool. `agtoosa mcp --all-tools` lists all of them, and a hidden tool still runs when called by name.
@@ -19,9 +23,25 @@ Security and correctness fixes from a codebase review.
 
 - DEV-286: `agtoosa query` ranks in linear time (a query stopped after 57 seconds now takes about 1 second) and selects through one optimizer shared with `context compile` and the MCP context tools. On 40 held-out past commits, packs of 1,500 tokens contain 47 of 107 changed files, up from 2.
 - DEV-286: `context compile`, `context explain` and `agtoosa_get_task_context` take a token budget (default 1,500) for the whole pack, and each pack states how close its coverage score is to the best possible. `agtoosa_submodular_context` returns `certified_ratio` instead of `approximation_ratio`, and `selected` is now a list of node ids.
-- DEV-287: Graph that keeps itself current (`docs/specs/spec-DEV-287-graph-that-keeps-itself-current.md`)
-- DEV-288: Plan that maintains itself, with a forecast (`docs/specs/spec-DEV-288-plan-that-maintains-itself-with-a-forecast.md`)
-- DEV-289: One work order per step, through to a ready branch (`docs/specs/spec-DEV-289-one-work-order-per-step-through-to-a-ready-branch.md`)
+- DEV-287: Graph that keeps itself current (`docs/archive/specs/spec-DEV-287-graph-that-keeps-itself-current.md`)
+- DEV-288: Plan that maintains itself, with a forecast (`docs/archive/specs/spec-DEV-288-plan-that-maintains-itself-with-a-forecast.md`)
+- DEV-289: One work order per step, through to a ready branch (`docs/archive/specs/spec-DEV-289-one-work-order-per-step-through-to-a-ready-branch.md`)
+- DEV-276: Gold corpora with development and held-out partitions (EPIC-002 DEV-064 remainder) (`docs/archive/specs/spec-DEV-276-gold-corpora-dev-held-out-partitions.md`)
+- DEV-281: Agent run orchestration from specs (`docs/archive/specs/spec-DEV-281-agent-run-orchestration.md`)
+- DEV-292: Close critical Studio, gate and federation gaps (`docs/archive/specs/spec-DEV-292-close-critical-studio-gate-and-federation-gaps.md`)
+- DEV-293: ag-ship releases and merges without asking (`docs/archive/specs/spec-DEV-293-ag-ship-merges-without-asking.md`)
+- DEV-294: Recover an interrupted dispatch (`docs/archive/specs/spec-DEV-294-recover-interrupted-dispatch.md`)
+- DEV-296: Handoff notes and agent fallback (`docs/archive/specs/spec-DEV-296-handoff-notes-and-agent-fallback.md`)
+- DEV-297: Studio view of agent runs (`docs/archive/specs/spec-DEV-297-studio-runs-view.md`)
+- DEV-298: Guard allows Claude memory and scratch writes (`docs/archive/specs/spec-DEV-298-guard-allows-claude-memory-and-scratch-writes.md`)
+- DEV-299: Onboarding says what it changed and what is left (`docs/archive/specs/spec-DEV-299-onboarding-says-what-it-changed-and-what-is-left.md`)
+- DEV-301: Swift support: structure and owner-safe calls (`docs/archive/specs/spec-DEV-301-swift-support-structure-and-owner-safe-calls.md`)
+- DEV-302: Plan health counts finished stories left in the queue (`docs/archive/specs/spec-DEV-302-plan-health-counts-finished-stories-left-in-the-queue.md`)
+- DEV-303: ag-sync keeps GitHub issues matching the Master-Plan (`docs/archive/specs/spec-DEV-303-ag-sync-keeps-github-issues-matching-the-master-plan.md`)
+- DEV-304: Agent instructions and memory that stay correct (`docs/archive/specs/spec-DEV-304-agent-instructions-and-memory.md`)
+- DEV-305: New specs show the linked code and tests (`docs/archive/specs/spec-DEV-305-new-specs-show-the-linked-code-and-tests.md`)
+- DEV-306: Explainer video source has an owner (`docs/archive/specs/spec-DEV-306-explainer-video-source-has-an-owner.md`)
+- DEV-307: Release check reads the latest evidence run (`docs/archive/specs/spec-DEV-307-release-check-reads-the-latest-evidence-run.md`)
 
 ## 0.0.4 - 2026-12-23
 
