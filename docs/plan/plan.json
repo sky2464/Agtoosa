@@ -2910,12 +2910,12 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "ready",
       "synced": {
         "depends_on": [
           "DEV-289"
         ],
-        "status": "backlog",
+        "status": "ready",
         "title": "Six commands and a small chat surface"
       },
       "title": "Six commands and a small chat surface"
@@ -2992,20 +2992,23 @@
       "title": "ag-ship releases and merges without asking"
     },
     "DEV-294": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-281"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-281"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "Recover an interrupted dispatch"
       },
       "title": "Recover an interrupted dispatch"
@@ -3019,59 +3022,116 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
         "depends_on": [
           "DEV-292"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "Require a session token for Studio writes"
       },
       "title": "Require a session token for Studio writes"
     },
     "DEV-296": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-281",
         "DEV-284"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-281",
           "DEV-284"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "Handoff notes and agent fallback"
       },
       "title": "Handoff notes and agent fallback"
     },
     "DEV-297": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-294",
         "DEV-295",
         "DEV-296"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-294",
           "DEV-295",
           "DEV-296"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "Studio view of agent runs"
       },
       "title": "Studio view of agent runs"
+    },
+    "DEV-298": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [],
+        "status": "done",
+        "title": "Guard allows Claude memory and scratch writes"
+      },
+      "title": "Guard allows Claude memory and scratch writes"
+    },
+    "DEV-299": {
+      "actual": 1.0,
+      "depends_on": [],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "Onboarding says what it changed and what is left"
+      },
+      "title": "Onboarding says what it changed and what is left"
+    },
+    "DEV-300": {
+      "actual": 1.0,
+      "depends_on": [],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "Warn about old Agtoosa copies and fix the Homebrew formula"
+      },
+      "title": "Warn about old Agtoosa copies and fix the Homebrew formula"
     }
   },
   "version": 1
