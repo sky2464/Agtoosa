@@ -8,7 +8,7 @@
 
 ## Problem Statement
 
-Onboarding edits tracked agent files, installs git hooks and leaves `[TODO]` placeholders. Its report and the README do not say that the placeholders need filling or that the hooks can block a commit, so readiness reports "Not ready" right after a successful onboard.
+Onboarding edits tracked agent files, installs git hooks and leaves TODO placeholders. Its report and the README do not say that the placeholders need filling or that the hooks can block a commit, so readiness reports "Not ready" right after a successful onboard.
 
 Found while dogfooding the install on 2026-12-23.
 
