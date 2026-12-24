@@ -1,7 +1,7 @@
-# DEV-293: Plan health counts finished stories left in the queue
+# DEV-302: Plan health counts finished stories left in the queue
 
-> **Cycle:** DEV-293  
-> **Status:** Build-ready  
+> **Cycle:** DEV-302  
+> **Status:** Done  
 > **Type:** story
 
 ---
@@ -39,3 +39,7 @@
 - 2026-12-23 Task 1.1: `/Users/chicademy/Documents/Code/Agtoosa/.venv/bin/python -m pytest tests/test_platform_tools.py -q` passed (exit 0)
 - 2026-12-23 Task 1.2: `/Users/chicademy/Documents/Code/Agtoosa/.venv/bin/python -m pytest tests/test_platform_tools.py -q` passed (exit 0)
 - 2026-12-23 Task 1.3: `/Users/chicademy/Documents/Code/Agtoosa/.venv/bin/python -m pytest tests/test_platform_tools.py -q` passed (exit 0)
+
+## Amendments
+
+- 2026-12-23: renumbered from DEV-293, which the ag-ship spec already used.

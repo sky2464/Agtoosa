@@ -97,6 +97,18 @@ Run `agtoosa` alone to see where you are. Every other command still works: `agto
 
 **Not sure what to do next? Type `/ag`.** Or use `/ag-next` (aliases `/Next`, `Naxt`, `ag-Next`, `Agtoosa Next`) to review the Master-Plan and hand off the next step to `/ag-plan`, `/ag-build` or `/ag-ship`. Slash commands work in Claude Code and OpenCode. In Cursor, Copilot and Windsurf, just ask in plain words.
 
+## 🧠 How the map, the spec and your AI fit together
+
+<img alt="Five steps: scan, spec, context, build, prove, all linked by one project graph" src="docs/assets/how-it-works.png">
+
+1. **Scan.** Agtoosa reads your code, tests and notes on your computer and links them into one map. It only reads files and never runs them.
+2. **Spec.** You say what you want. `/ag-plan` turns it into a short spec: clear goals and small tasks. You approve it.
+3. **Context.** For each task, the map picks the code, tests and decisions that matter and gives your AI just that. Every line says where it came from.
+4. **Build.** Your AI builds one task at a time, runs the tests, and Agtoosa checks the change fits your architecture.
+5. **Prove.** Every goal needs a test that proves it. If code changes with no approved spec behind it, or a proof goes missing, the strict check stops it. When everything passes, `/ag-ship`.
+
+Looking at code that is not yours? `agtoosa scan <folder or URL>` builds the same map without changing anything, and suggests specs worth writing. Details and a worked example: [How it works](docs/how-it-works.md).
+
 ## 🎬 See it in 40 seconds
 
 [![Agtoosa explainer: knowledge graph, spec-driven work, automated project management and a coding optimizer](docs/assets/agtoosa-explainer.gif)](docs/assets/agtoosa-explainer.mp4)
