@@ -15,6 +15,8 @@ from agtoosa.workflow import revert as rv
 from agtoosa.workflow import ship_phase as sp
 from agtoosa.workflow import spec_authoring as sa
 
+from interview_record import ANSWERS
+
 OK = f'{sys.executable} -c "raise SystemExit(0)"'
 BAD = f'{sys.executable} -c "raise SystemExit(1)"'
 
@@ -29,7 +31,7 @@ def repo(tmp_path):
     git(tmp_path, "config", "user.email", "t@example.com")
     git(tmp_path, "config", "user.name", "t")
     story = sa.create(tmp_path, "Export", goal="g", proof="p", criteria=["a csv is written", "errors are clear"],
-                      tasks=["write csv", "report errors"])["story"]
+                      tasks=["write csv", "report errors"], interview=ANSWERS)["story"]
     sa.approve(tmp_path, story, "Navid")
     git(tmp_path, "add", "-A")
     git(tmp_path, "commit", "-qm", "init")

@@ -15,6 +15,8 @@ from agtoosa.workflow import spec_authoring as sa
 from agtoosa.workflow import verify as vf
 from agtoosa.workflow import workflow_skills as ws
 from agtoosa.workflow.studio_data import StudioActionError, StudioData
+
+from interview_record import ANSWERS
 from tests.test_orchestration import SPEC, DispatchCase, git, write_unit
 
 REQUIRE = "version: 1\napprovals:\n  require_signature: true\n"
@@ -37,7 +39,7 @@ def story(tmp_path, monkeypatch):
     git(root, "config", "user.name", "Test")
     git(root, "config", "user.email", "test@example.invalid")
     (root / ".gitignore").write_text(".agtoosa/\n", encoding="utf-8")
-    name = sa.create(root, "Add export", goal="g", proof="p", criteria=["a"], tasks=["t"])["story"]
+    name = sa.create(root, "Add export", goal="g", proof="p", criteria=["a"], tasks=["t"], interview=ANSWERS)["story"]
     path = sa.find_spec(root, name)
     path.write_text(path.read_text().replace("**Status:** Planned", "**Status:** Build-ready"))
     git(root, "add", "-A")
@@ -152,7 +154,7 @@ def test_only_a_checked_spec_is_ready_and_an_agent_says_it_approved_it(tmp_path,
         sa.approve(tmp_path, vague, "Test")
     with pytest.raises(bl.BuildError, match="build-ready|no open tasks"):
         bl.complete_task(tmp_path, vague, "true")
-    good = sa.create(tmp_path, "Good", goal="g", proof="p", criteria=["a"], tasks=["t"])["story"]
+    good = sa.create(tmp_path, "Good", goal="g", proof="p", criteria=["a"], tasks=["t"], interview=ANSWERS)["story"]
     with pytest.raises(bl.BuildError, match="not build-ready"):
         bl.complete_task(tmp_path, good, "true")
     sa.approve(tmp_path, good, "Test")

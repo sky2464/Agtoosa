@@ -16,6 +16,8 @@ from agtoosa.security import approvals
 from agtoosa.workflow import spec_authoring as sa
 from agtoosa.workflow.studio_data import StudioData
 
+from interview_record import record_answers
+
 WEB = Path(__file__).parent.parent / "agtoosa" / "graph" / "web"
 
 
@@ -34,6 +36,7 @@ def project(tmp_path, monkeypatch):
     (root / "docs" / "specs").mkdir(parents=True)
     main(["-C", str(root), "spec", "new", "<img src=x onerror=alert(1)>", "--goal", "Say hello",
           "--proof", "A test", "--criterion", "It says hello", "--task", "Say it (AC-1)"])
+    record_answers(root, "DEV-001")
     return root
 
 
