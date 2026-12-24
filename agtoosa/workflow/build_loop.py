@@ -9,11 +9,13 @@ import datetime
 import re
 import shlex
 import subprocess
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from agtoosa.security import approvals
 from agtoosa.core.security import is_sensitive_filename, redact_secrets
+from agtoosa.workflow import run_metrics
 
 STORY_ID = re.compile(r"^DEV-\d+$")
 OPEN_TASK = re.compile(r"^- \[ \] +(?:\*\*(Task +[\d.]+)\*\*: *)?(.+)$", re.MULTILINE)
@@ -88,6 +90,7 @@ def plan_progress(plan_text: str, story_id: str, done: int, total: int) -> str:
 def complete_task(root: Path, story_id: str, test_command: str, expedite: bool = False,
                   timeout: int = 900) -> Dict[str, Any]:
     """Run the test; only on success tick the next task and commit it with the staged slice."""
+    started = time.monotonic()
     path = find_spec(root, story_id)
     info = next_task(root, story_id)
     if info["task"] is None:
@@ -147,6 +150,14 @@ def complete_task(root: Path, story_id: str, test_command: str, expedite: bool =
         _git(root, "add", "--", *[str(p.relative_to(root)) for p in touched])
         raise BuildError("git commit failed; the task was not ticked\n" + (commit.stderr or commit.stdout).strip()[-600:])
     sha = _git(root, "rev-parse", "--short", "HEAD").stdout.strip()
+    try:
+        duration = max(0.0, time.monotonic() - started)
+    except Exception:
+        duration = None
+    run_metrics.record_task(
+        root, story_id, info["task"], duration_seconds=duration, model_tokens=None,
+        changed_files=staged, pack_files=None, commit=sha, source="build",
+    )
     return {"story": story_id, "task": info["task"], "commit": sha, "done": done, "total": info["total"]}
 
 

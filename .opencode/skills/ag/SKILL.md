@@ -1,18 +1,18 @@
 ---
 name: ag
-description: Start here (/ag): look at the project state and say which step is next (plan, build or ship).
+description: Start here (/ag): turn a plain request into an approved spec, or do the one next step.
 ---
 
 <!-- agtoosa-managed-skill -->
-# Agtoosa: what is next?
+# Agtoosa
 
-0. `agtoosa track` shows whether this work is `engine` (internal logic) or `product` (next specs) and the rules for it. Say "engine" or "internal logic" in a request to use the engine track for it.
-1. `agtoosa next dry` shows the next step and why, without running anything.
-2. No project yet (no `docs/` or `.agtoosa/`): run the plan skill, which sets the project up first.
-3. No approved spec for the work: use `ag-plan`.
-4. An approved spec with open tasks: use `ag-build`.
-5. All tasks done: use `ag-ship`.
-6. Not sure where things are: `agtoosa hello` for a calm summary, or `agtoosa-explore` to look at the code.
-7. Pausing or clearing the chat: use `ag-handoff` to write a local handoff file.
+Use only these six commands: `agtoosa onboard`, `agtoosa spec`, `agtoosa next`, `agtoosa query`, `agtoosa status`, `agtoosa ship`.
 
-Say the one next step in a sentence, then do it. Do not start a second step in the same turn.
+1. No `.agtoosa/` folder yet: `agtoosa onboard`.
+2. The person asked for a change: look at the code with `agtoosa query "<request>"`, then draft it with `agtoosa spec new "<title>"`. Fill in checkable acceptance criteria and small tasks. Ask at most two questions.
+3. Show the person the goal, criteria and tasks, and ask them to approve. Only after they say yes, run `agtoosa spec approve <DEV-id>` (it refuses a caller that is not a person; then ask them to run it).
+4. Offer `agtoosa next auto`, which builds the approved story on a branch ready for review. Run it only if they accept.
+5. No request: `agtoosa next dry` names the one next step and `agtoosa status` shows where things stand. Say it in one sentence, then do it.
+6. Finished work: `agtoosa ship <DEV-id>`.
+
+Do one step per turn.

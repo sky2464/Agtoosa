@@ -1,8 +1,18 @@
     // Perspective Tab Switching
+    const GRAPH_VIEWS = ["overview", "c4", "network", "radar", "pipeline", "blast"];
+
     function switchView(viewName) {
-      document.querySelectorAll(".tab-btn").forEach(btn => {
+      const inGraph = GRAPH_VIEWS.includes(viewName);
+      document.querySelectorAll(".section-btn").forEach(btn => {
+        const current = inGraph ? btn.dataset.section === "graph" : btn.dataset.view === viewName;
+        btn.classList.toggle("active", current);
+        btn.setAttribute("aria-current", current ? "page" : "false");
+      });
+      document.querySelectorAll(".sub-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.view === viewName);
       });
+      // The graph's own menus and figures stay with the graph.
+      document.body.classList.toggle("studio-screen", !inGraph);
 
       document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
       if (viewName === "overview") {
@@ -28,12 +38,19 @@
       } else if (viewName === "runs") {
         document.getElementById("view-runs")?.classList.add("active");
         showRuns();
+        refreshAgents();
+      } else {
+        document.getElementById(`view-${viewName}`)?.classList.add("active");
+        showStudioScreen(viewName);
       }
     }
     window.switchView = switchView;
 
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    document.querySelectorAll(".section-btn, .sub-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        switchView(btn.dataset.view);
+        btn.closest?.("details")?.removeAttribute("open");
+      });
     });
 
     // Search Interaction & Omni-Dropdown
@@ -612,6 +629,6 @@
     renderFindings("genesis-findings-list", plainEnglishFindings);
     renderFindings("overview-findings-list", plainEnglishFindings);
 
-    // Explicitly initialize and activate default landing view
-    switchView("overview");
+    // A served Studio opens on Home. A saved page has no server, so it opens on the graph.
+    switchView((window.location?.protocol || "").startsWith("http") ? "home" : "overview");
 

@@ -53,7 +53,11 @@ A task is ticked once every package that lists it is in. A package with no `task
 
 A unit that fails, exceeds a budget, breaks a rule or hits a usage limit stops and leaves a decision card (`agtoosa plan report --digest`). Its dependents are not dispatched; independent units carry on, except after a rule violation or usage limit. Dispatching again skips what already landed. To start the story over, delete the story branch and `.agtoosa/lanes/`.
 
-Each run is recorded in `.agtoosa/runs.jsonl` (an `agent_run` node linked to its task at the next `graph build`), with its diff and log in `.agtoosa/runs/`. `agtoosa live-status` lists runs in progress.
+Each run is recorded in `.agtoosa/runs.jsonl` (an `agent_run` node linked to its task at the next `graph build`), with its diff and log in `.agtoosa/runs/`. Each finished task also appends a local measurement record to `.agtoosa/metrics/runs.jsonl` (duration, model tokens, changed files and pack hit share; an unreadable value is unknown, never zero); `agtoosa status` shows them with the number of tasks behind each and proposes a slice budget change after at least 10 tasks, applied only with `agtoosa status --accept-budget`. `agtoosa live-status` lists runs in progress.
+
+`agtoosa next auto` runs an approved story through the dispatcher, checks readiness and writes draft PR text under `.agtoosa/runs/<story>-pr.md`; it stops at `agtoosa/story/DEV-n` and never pushes, merges into your branch, releases or deploys. `agtoosa onboard` offers a safe dispatch preset for detected AI CLI tools; `doctor` reports it.
+
+A real run with OpenCode on a small fixture story passed (675 tokens, 3.3 s, pack hit share 1.0); see [evidence/dev-289-real-agent-run.md](evidence/dev-289-real-agent-run.md) and the JSON beside it. Claude Code, Codex and Gemini CLI were installed here but could not authenticate in this environment, so the recorded run used OpenCode.
 
 ## Studio runs view (DEV-297)
 

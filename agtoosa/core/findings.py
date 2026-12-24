@@ -214,6 +214,8 @@ REVIEW_RULES = {
     "STALE_GRAPH": "Knowledge graph does not match the code", "PARSE_FAILURE": "File could not be parsed",
     "CHECK_FAILED": "A check could not run",
     "SPEC_DRIFT": "Code without an approved spec or an approved criterion without proof",
+    "STALE_GRAPH": "Knowledge graph does not match the code", "PARSE_FAILURE": "File could not be parsed",
+    "CHECK_FAILED": "A check could not run",
 }
 _SEVERITY = {"ERROR": "error", "WARNING": "warning", "INFO": "info"}
 

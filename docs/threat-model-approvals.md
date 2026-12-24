@@ -1,8 +1,11 @@
 # Threat model: approval gates (DEV-243)
 
 An approval is a signed record in `.agtoosa/approvals/<story>.<phase>.json`. It binds the story, the
-phase, the SHA-256 of the approvable spec text, the approver and a timestamp, and is signed with an
-HMAC key kept in `~/.config/agtoosa/approval.key` (mode 0600, outside the workspace).
+phase, the SHA-256 of the approvable spec text, the approver, a timestamp and how it was made
+(`terminal`, `studio` or `agent`), and is signed with an HMAC key kept in
+`~/.config/agtoosa/approval.key` (mode 0600, outside the workspace). Records written before `made_by`
+existed still verify with the original signed fields. `approvals.refuse_agent: true` in
+`.agtoosa/policy.yml` makes dispatch refuse an approval recorded as made by an agent.
 
 **Rule change (2026-12-18):** spec approval no longer requires a person on a TTY. The CLI can create a
 signed spec approval for any caller and resolves the approver name from git user.name or the OS user by
@@ -14,7 +17,8 @@ still require a person.
 
 | Attack | Result |
 |---|---|
-| Agent runs `agtoosa spec approve` | Allowed by design: creates a signed record bound to the spec content; the approver defaults to git user.name or the OS user. The Claude Code hook no longer blocks this command. |
+| Agent runs `agtoosa spec approve` | Allowed by design: creates a signed record bound to the spec content, recorded as `made_by: agent`; the approver defaults to git user.name or the OS user. The Claude Code hook no longer blocks this command. With `approvals.refuse_agent: true`, dispatch refuses that record. |
+| Agent edits `made_by` in an approval file | Rejected on read (`bad_signature`): `made_by` is part of the signed payload when present. |
 | Agent runs `agtoosa maintenance on`, `deploy`, checkpoint confirm or override approve | Refused: caller must be a person on an interactive TTY with no agent-host marker in the environment. |
 | Agent sets or unsets an environment variable | No effect for promotion. Variables can only mark a caller as an agent, never as a human. |
 | Agent writes an approval file by hand | Rejected on read (`bad_signature`); the hook blocks writes to `.agtoosa/approvals/` with `protected_state`. |
@@ -52,3 +56,17 @@ The token does **not** stop:
   arguments, including another local user on a shared machine. Without `--open`, the link is only printed.
 - Anyone who can write the workspace or run commands as the person. They do not need Studio at all.
 - Reading the graph. `/` and the graph endpoints stay open, because the page embeds the graph data.
+
+## Studio Approve and Run (DEV-291)
+
+Studio can approve a spec and start an agent run. Both need a cookie that is issued only once, in
+exchange for the `session=` code in the link printed by `agtoosa graph view --serve`.
+
+- The code is created only when `approvals.caller_identity()` reports a person, so Studio started by
+  an agent is view-only and the two actions return 403.
+- The code works once. The cookie is HttpOnly, SameSite=Strict, limited to `/api/studio`, and stops
+  working when Studio stops. The Host, Origin and token checks still apply.
+- Read-only scan graphs have no actions, and Studio has no merge, release or deploy action.
+- Each approve or run request is logged in `.agtoosa/studio-actions.jsonl` without the code.
+- Not covered: a process that can read the terminal where the link was printed, or the approval key,
+  can act as the person. This is the same residual risk as the command line.

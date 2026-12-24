@@ -1,5 +1,7 @@
 """Tamper-resistant approval gates (DEV-243)."""
 
+import hashlib
+import hmac
 import json
 
 import pytest
@@ -94,6 +96,60 @@ def test_record_cannot_be_replayed_on_another_story(tmp_path):
     dst = approvals.record_path(tmp_path, b, "spec")
     dst.write_text(src.read_text())
     assert not approvals.verify(tmp_path, b, "spec", sa.find_spec(tmp_path, b)).valid
+
+
+def test_approval_records_how_it_was_made(tmp_path, monkeypatch):
+    # DEV-289 AC-8
+    story = make(tmp_path)
+    monkeypatch.setattr(approvals, "caller_identity", lambda *, from_hook=False: approvals.HUMAN)
+    out = sa.approve(tmp_path, story, "Navid")
+    assert out["made_by"] == "terminal"
+    path = sa.find_spec(tmp_path, story)
+    check = approvals.verify(tmp_path, story, "spec", path)
+    assert check.valid and check.to_dict()["made_by"] == "terminal"
+    other = sa.create(tmp_path, "Studio story", goal="g", proof="p", criteria=["a"], tasks=["t"])["story"]
+    studio = sa.approve(tmp_path, other, "Navid", made_by="studio")
+    assert studio["made_by"] == "studio"
+    assert approvals.verify(tmp_path, other, "spec", sa.find_spec(tmp_path, other)).to_dict()["made_by"] == "studio"
+
+
+def test_agent_approval_is_marked_as_agent_and_bad_method_is_refused(tmp_path, monkeypatch):
+    story = make(tmp_path)
+    as_agent(monkeypatch)
+    sa.approve(tmp_path, story, "bot")
+    assert approvals.verify(tmp_path, story, "spec", sa.find_spec(tmp_path, story)).to_dict()["made_by"] == "agent"
+    other = sa.create(tmp_path, "Bad method", goal="g", proof="p", criteria=["a"], tasks=["t"])["story"]
+    with pytest.raises(approvals.ApprovalError, match="made_by"):
+        sa.approve(tmp_path, other, "bot", made_by="email")
+
+
+def test_old_approval_record_without_made_by_still_verifies(tmp_path, monkeypatch):
+    # DEV-289 AC-8
+    monkeypatch.setattr(approvals, "_key_path", lambda: tmp_path / "key")
+    story = make(tmp_path)
+    sa.approve(tmp_path, story, "Navid")
+    path = sa.find_spec(tmp_path, story)
+    record = approvals.record_path(tmp_path, story, "spec")
+    rec = json.loads(record.read_text(encoding="utf-8"))
+    rec.pop("made_by")
+    old_fields = {k: rec[k] for k in ("schema", "story", "phase", "content_sha256", "approver", "approved_at")}
+    payload = json.dumps(old_fields, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    rec["signature"] = hmac.new(approvals._key(), payload, hashlib.sha256).hexdigest()
+    record.write_text(json.dumps(rec), encoding="utf-8")
+    check = approvals.verify(tmp_path, story, "spec", path)
+    assert check.valid and check.to_dict()["made_by"] is None
+
+
+def test_editing_made_by_breaks_the_signature(tmp_path, monkeypatch):
+    monkeypatch.setattr(approvals, "_key_path", lambda: tmp_path / "key")
+    story = make(tmp_path)
+    as_agent(monkeypatch)
+    sa.approve(tmp_path, story, "bot")
+    record = approvals.record_path(tmp_path, story, "spec")
+    rec = json.loads(record.read_text(encoding="utf-8"))
+    rec["made_by"] = "terminal"
+    record.write_text(json.dumps(rec), encoding="utf-8")
+    assert approvals.verify(tmp_path, story, "spec", sa.find_spec(tmp_path, story)).reason == "bad_signature"
 
 
 def test_hook_blocks_agent_writes_to_protected_state(tmp_path):

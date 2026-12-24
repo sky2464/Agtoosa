@@ -51,11 +51,7 @@ def _stories_in(*texts: Any) -> List[str]:
 
 
 def _workdays(plan: Dict[str, Any], first: datetime.date, last: datetime.date) -> int:
-    n, cur = 0, first
-    while cur <= last:
-        n += 1 if pl.is_workday(cur, plan) else 0
-        cur += datetime.timedelta(days=1)
-    return max(n, 1)
+    return pl.workdays_between(plan, first, last)
 
 
 # ---- events -------------------------------------------------------------------------------------
