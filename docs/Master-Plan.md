@@ -94,6 +94,7 @@ Order: Wave 5 first, then DEV-273, DEV-274, and DEV-275 last (needs frozen corpo
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
+| 30 | DEV-308 | Drift gate counts a spec archived in the same change | — | [spec](specs/spec-DEV-308-drift-gate-counts-a-spec-archived-in-the-same-change.md) |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
