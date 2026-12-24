@@ -320,13 +320,13 @@ def auto(root: Path, story: Optional[str] = None, adapter: Any = None, settings:
             raise DispatchError(decision.reason)
         story = decision.story.id
     path = bl.find_spec(root, story)
-    check = approvals.verify(root, story, "spec", path)
-    if not check.valid:
-        raise DispatchError(f"{story} has no valid signed approval ({check.reason}); a person must run "
-                            f"'agtoosa spec approve {story}'")
-    approval = check.to_dict()
+    signature = approvals.spec_signature(root, story, path)
+    if signature.problem:
+        raise DispatchError(signature.problem)
+    approval = signature.check.to_dict()
     if emit:
-        emit(f"Approval: {story} approved by {approval.get('approver') or 'unknown'} "
+        emit(f"Approval: {signature.notice}" if signature.notice else
+             f"Approval: {story} approved by {approval.get('approver') or 'unknown'} "
              f"(made by {approval.get('made_by') or 'unknown'})")
     if settings is None:
         config = load_config(root)
@@ -470,17 +470,16 @@ class Dispatcher:
             raise DispatchError("the run queue is paused by a usage limit; try again after it resets")
         path = bl.find_spec(self.root, self.story)
         status = bl.status_of(path.read_text(encoding="utf-8"))
-        if not status.lower().startswith(bl.READY):
-            raise DispatchError(f"{self.story} is '{status or 'unmarked'}', not build-ready")
-        check = approvals.verify(self.root, self.story, "spec", path)
-        if not check.valid:
-            raise DispatchError(f"{self.story} has no valid signed approval ({check.reason}); a person must run "
-                                f"'agtoosa spec approve {self.story}'")
+        if not bl.is_ready(status):
+            raise DispatchError(f"{self.story} is '{status or 'unmarked'}', not build-ready; run 'agtoosa spec approve {self.story}'")
+        signature = approvals.spec_signature(self.root, self.story, path)
+        if signature.problem:
+            raise DispatchError(signature.problem)
         try:
             policy = pol.load(self.root)
         except pol.PolicyError as exc:
             raise DispatchError(f"policy.yml is invalid: {exc}") from exc
-        if policy is not None and policy.refuse_agent and (check.record or {}).get("made_by") == "agent":
+        if policy is not None and policy.refuse_agent and (signature.check.record or {}).get("made_by") == "agent":
             raise DispatchError(f"{self.story} approval was made by an agent and the policy refuses agent-made "
                                 "approvals (approvals.refuse_agent)")
         rel = path.relative_to(self.root).as_posix()
@@ -499,8 +498,9 @@ class Dispatcher:
             raise DispatchError(f"{self.story_tree} is not on {self.story_branch}")
         if _git(self.story_tree, "status", "--porcelain", "--untracked-files=no").stdout.strip():
             raise DispatchError(f"{self.story_tree} has uncommitted changes; commit or discard them first")
-        if not approvals.verify(self.root, self.story, "spec", self.story_tree / rel).valid:
-            raise DispatchError(f"the spec on {self.story_branch} differs from the approved one; merge or delete that branch")
+        branch_spec = self.story_tree / rel
+        if not branch_spec.is_file() or approvals.content_digest(branch_spec) != approvals.content_digest(self.root / rel):
+            raise DispatchError(f"the spec on {self.story_branch} differs from the one here; merge or delete that branch")
         return sm.read(self.story_tree, self.story)
 
     def _merged_units(self) -> List[str]:

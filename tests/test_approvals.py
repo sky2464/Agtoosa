@@ -20,6 +20,11 @@ def as_agent(monkeypatch):
     monkeypatch.setattr(approvals, "caller_identity", lambda *, from_hook=False: approvals.AGENT)
 
 
+def require_signatures(root):
+    (root / ".agtoosa").mkdir(exist_ok=True)
+    (root / ".agtoosa" / "policy.yml").write_text("version: 1\napprovals:\n  require_signature: true\n", encoding="utf-8")
+
+
 def test_agent_can_record_signed_spec_approval(tmp_path, monkeypatch):
     story = make(tmp_path)
     as_agent(monkeypatch)
@@ -53,12 +58,13 @@ def test_hand_written_approval_is_rejected(tmp_path):
     rec.write_text(json.dumps(forged))
     assert approvals.verify(tmp_path, story, "spec", path).reason == "bad_signature"
     path.write_text(path.read_text().replace("**Status:** Planned", "**Status:** Build-ready"))
-    with pytest.raises(bl.BuildError, match="signed approval"):
+    with pytest.raises(bl.BuildError, match="bad_signature"):
         bl.complete_task(tmp_path, story, "true")
 
 
-def test_status_edit_alone_does_not_unlock_build(tmp_path):
+def test_status_edit_alone_does_not_unlock_build_when_signatures_are_required(tmp_path):
     story = make(tmp_path)
+    require_signatures(tmp_path)
     path = sa.find_spec(tmp_path, story)
     path.write_text(path.read_text().replace("**Status:** Planned", "**Status:** Build-ready"))
     with pytest.raises(bl.BuildError, match="no_approval"):

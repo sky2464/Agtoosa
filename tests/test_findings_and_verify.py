@@ -126,8 +126,10 @@ def test_plan_gate_flags_a_dead_link(proj, capsys):
     assert code == 1 and data["findings"][0]["rule_id"] == "AGT-VERIFY-PLAN"
 
 
-def test_drift_gate_needs_a_signed_approval_for_build_ready(proj, capsys):
+def test_drift_gate_needs_a_signed_approval_when_the_policy_requires_one(proj, capsys):
     root, story = proj
+    (root / ".agtoosa").mkdir(exist_ok=True)
+    (root / ".agtoosa/policy.yml").write_text("version: 1\napprovals:\n  require_signature: true\n")
     path = sa.find_spec(root, story)
     path.write_text(path.read_text().replace("**Status:** Planned", "**Status:** Build-ready"))
     assert verify(capsys, root, "drift")[0] == 1

@@ -28,7 +28,7 @@ DEFAULT_POLICY: Dict[str, Any] = {
     "commands": {"deny": []},
     "network": {"allow_hosts": []},
     "secrets": {"block_in_content": True},
-    "approvals": {"require_human": ["ship"], "refuse_agent": False},
+    "approvals": {"require_human": ["ship"], "require_signature": False, "refuse_agent": False},
 }
 
 ENFORCED = [
@@ -38,6 +38,7 @@ ENFORCED = [
     "network.allow_hosts (hosts named in Bash commands and fetch tools through the hook)",
     "secrets.block_in_content (writes containing secrets through the hook)",
     "approvals.require_human (deploy, maintenance, checkpoints, overrides and protected memory still need a person on a TTY; enforced by the CLI on every host)",
+    "approvals.require_signature (true: build, dispatch, ship and verify need a signed spec approval; enforced by the CLI on every host)",
 ]
 ADVISORY = [
     "any rule on a host without a pre-tool hook (everything except Claude Code today): instructed only",
@@ -227,6 +228,7 @@ class Policy:
     block_secrets: bool = True
     require_human: List[str] = field(default_factory=list)
     refuse_agent: bool = False
+    require_signature: bool = False
 
 
 def from_dict(data: Dict[str, Any]) -> Policy:
@@ -245,6 +247,8 @@ def from_dict(data: Dict[str, Any]) -> Policy:
         block_secrets=bool(secrets.get("block_in_content", True)) if isinstance(secrets, dict) else True,
         require_human=_str_list(data, "approvals", "require_human"),
         refuse_agent=bool(approvals_block.get("refuse_agent", False)),
+        # Refusing agent-made approvals only means something when an approval is needed at all.
+        require_signature=bool(approvals_block.get("require_signature", False) or approvals_block.get("refuse_agent", False)),
     )
 
 
@@ -254,6 +258,33 @@ def load(root: Path) -> Optional[Policy]:
     if not path.is_file():
         return None
     return from_dict(parse_yaml(path.read_text(encoding="utf-8")))
+
+
+def _main_checkout(root: Path) -> Optional[Path]:
+    """The checkout a linked git worktree belongs to. The policy file is local, so a worktree has no copy."""
+    try:
+        pointer = (root / ".git").read_text(encoding="utf-8").strip()
+    except OSError:
+        return None  # a normal checkout (.git is a directory) or no repository
+    if not pointer.startswith("gitdir:"):
+        return None
+    gitdir = (root / pointer[len("gitdir:"):].strip()).resolve()
+    return gitdir.parents[2] if gitdir.parent.name == "worktrees" else None
+
+
+def signature_required(root: Path) -> bool:
+    """Whether specs need a signed approval before they are built and shipped (DEV-311). Off by default.
+
+    A worktree also follows its main checkout. A policy that cannot be read keeps the requirement on.
+    """
+    for folder in (root, _main_checkout(root)):
+        try:
+            policy = load(folder) if folder else None
+        except (PolicyError, OSError, ValueError):
+            return True
+        if policy is not None and policy.require_signature:
+            return True
+    return False
 
 
 def add_denial(root: Path, section: str, value: str) -> bool:

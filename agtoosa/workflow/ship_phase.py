@@ -63,9 +63,11 @@ def readiness(root: Path, story: str) -> List[Dict[str, str]]:
         note("critical", f"{open_tasks} task(s) are still open")
     if not (re.search(r"^- \[[xX]\] ", text, re.MULTILINE)):
         note("critical", "no completed tasks are recorded, so nothing was built or tracked")
-    approval = approvals.verify(root, story, "spec", path)
-    if not approval.valid:
-        note("critical", f"the spec has no valid signed approval ({approval.reason})")
+    signature = approvals.spec_signature(root, story, path)
+    if signature.problem:
+        note("critical", signature.problem)
+    elif signature.notice:
+        note("warning", signature.notice)
     for msg in checkpoints.blockers(root, story):
         note("critical", msg)
     guard = ev.guard_completion(root, story)

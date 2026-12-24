@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- DEV-311: Specs no longer need a signed approval before they are built or shipped. **This changes the default for every project:** an agent can now plan, build and ship a story no person signed. Set `approvals.require_signature: true` in `.agtoosa/policy.yml` to keep the old rule. Tests, recorded evidence and the architecture gate still apply, a forged approval still stops the work, and deploying still needs a person.
 - DEV-310: `/ag-status` opens with the Master-Plan, `/ag-next` always names a real step, and every slash command was checked against the real command line. `agtoosa graph build` now links each story to its code and tests, and the commands use those links. False dependency loops no longer stop `plan check` or the weekday digest, and `agtoosa audit` flags only this project's own busiest code (`docs/archive/specs/spec-DEV-310-slash-commands-that-do-what-they-say.md`)
 - Release checksums: the Windows `.sha256` file now ends lines the same way as the others, so `shasum -c` reads it on macOS and Linux. The one attached to 0.0.5 has the right hash but fails that command.
 - DEV-170: Agtoosa is distributed on GitHub Releases only. Extension marketplace publishing is dropped, as PyPI was; the `.vsix` stays a download and the unused marketplace workflow is removed (`docs/specs/spec-DEV-170-distribution-standalone-binaries-on-github-releases.md`)

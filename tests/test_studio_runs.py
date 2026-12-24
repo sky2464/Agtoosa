@@ -105,7 +105,7 @@ class ScreenDataTests(RunsCase):
         self.assertIn("## Why it stopped", detail["handoff"]["text"])
         card = self.view().run_overview()["decisions"][0]
         self.assertEqual(card["command"], "agtoosa build DEV-900 --dispatch")
-        self.assertEqual(self.story()["approval"], {"approved": True, "reason": "", "command": card["command"]})
+        self.assertEqual(self.story()["approval"], {"approved": True, "required": False, "reason": "", "command": card["command"]})
 
     def test_fallback_switches(self):
         # DEV-297 AC-1
@@ -137,10 +137,13 @@ class ScreenDataTests(RunsCase):
 
 class ApprovalTests(RunsCase):
     def test_a_missing_approval_shows_the_exact_command(self):
-        # DEV-297 AC-3
+        # DEV-297 AC-3, DEV-311 AC-7
         approvals.revoke(self.root, "DEV-900", "spec")
+        self.assertEqual(self.story()["approval"], {"approved": False, "required": False, "reason": "no_approval",
+                                                    "command": "agtoosa build DEV-900 --dispatch"})
+        (self.root / ".agtoosa" / "policy.yml").write_text("version: 1\napprovals:\n  require_signature: true\n", encoding="utf-8")
         self.assertEqual(self.story()["approval"],
-                         {"approved": False, "reason": "no_approval", "command": "agtoosa spec approve DEV-900"})
+                         {"approved": False, "required": True, "reason": "no_approval", "command": "agtoosa spec approve DEV-900"})
 
     def test_gated_cards_get_a_quoted_command_and_odd_ones_get_none(self):
         # DEV-297 AC-3

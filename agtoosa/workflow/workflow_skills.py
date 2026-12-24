@@ -48,15 +48,15 @@ class WorkflowSkill:
 WORKFLOWS: Tuple[WorkflowSkill, ...] = (
     WorkflowSkill(
         "ag",
-        "Start here (/ag): turn a plain request into an approved spec, or do the one next step.",
+        "Start here (/ag): turn a plain request into a build-ready spec, or do the one next step.",
         """# Agtoosa
 
 Use only these six commands: `agtoosa onboard`, `agtoosa spec`, `agtoosa next`, `agtoosa query`, `agtoosa status`, `agtoosa ship`.
 
 1. No `.agtoosa/` folder yet: `agtoosa onboard`.
 2. The person asked for a change: look at the code with `agtoosa query "<request>"`, then draft it with `agtoosa spec new "<title>" --goal "<goal>"`. It lists the linked code, callers and tests: read them, then name the files that will really change in the tasks. Fill in checkable acceptance criteria and small tasks. Ask at most two questions.
-3. Show the person the goal, criteria and tasks, and ask them to approve. Only after they say yes, run `agtoosa spec approve <DEV-id>` (it refuses a caller that is not a person; then ask them to run it).
-4. Offer `agtoosa next auto`, which builds the approved story on a branch ready for review. Run it only if they accept.
+3. Tell the person the goal, criteria and tasks in a few lines, then run `agtoosa spec approve <DEV-id>`: it checks the spec and marks it ready to build. Do not wait for a signature. If the person objects, change the spec. Only if a command says the policy requires a signed approval, ask the person to run it.
+4. Offer `agtoosa next auto`, which builds the story on a branch ready for review. Run it only if they accept.
 5. No request: `agtoosa next dry` names the one next step and `agtoosa status` shows where things stand. Say it in one sentence, then do it.
 6. Finished work: `agtoosa ship <DEV-id>`.
 
@@ -80,7 +80,7 @@ Aliases: `/Next`, "Naxt", "ag-Next", "Agtoosa Next".
     ),
     WorkflowSkill(
         "ag-plan",
-        "Turn a request into an approved spec with acceptance criteria and tasks. Sets the project up on first use.",
+        "Turn a request into a build-ready spec with acceptance criteria and tasks. Sets the project up on first use.",
         """# Plan the work
 
 0. `agtoosa track` first: follow the plan rules it prints for the current track.
@@ -90,14 +90,14 @@ Aliases: `/Next`, "Naxt", "ag-Next", "Agtoosa Next".
 4. `agtoosa spec new "<title>" --goal "<goal>"`. For a suggestion from a scan: `agtoosa spec new --from-scan <scan id> --item SCAN-n`. Ask at most two questions, only if the goal or the proof is unclear.
 5. Read the linked code, callers and tests it lists; they are suggestions. `agtoosa graph impact <symbol>` shows what else a change would reach. Fill in acceptance criteria that can be checked, and tasks small enough for one sitting that name, in backticks, the files that will change. Those names link the story to its code in the graph.
 6. Run `agtoosa spec clarify <DEV-id>`, `agtoosa spec checklist <DEV-id>` and `agtoosa spec analyze <DEV-id>` until there are no must-fix gaps.
-7. Show the person the goal, criteria and tasks. After they agree, they approve with `agtoosa spec approve <DEV-id>` (defaults to git user.name or the OS user; optional `--by NAME`; it refuses a caller that is not a person). `agtoosa spec verify <DEV-id>` confirms the signed approval.
+7. Tell the person the goal, criteria and tasks in a few lines, then run `agtoosa spec approve <DEV-id>`: it checks the spec again and marks it ready to build. Do not wait for a signature. Only if a command says the policy requires a signed approval, ask the person to run it; `agtoosa spec verify <DEV-id>` confirms that one.
 
-Do not start building before the spec is approved.
+Do not start building before the spec is marked Build-ready.
 """,
     ),
     WorkflowSkill(
         "ag-build",
-        "Build the next task of an approved spec, check it, and tick it off. Includes the architecture review.",
+        "Build the next task of a build-ready spec, check it, and tick it off. Includes the architecture review.",
         """# Build the next task
 
 0. `agtoosa track` first: follow the build rules it prints for the current track.
@@ -117,7 +117,7 @@ If a test fails twice, stop and say what you tried. Do not edit the spec to pass
         "Check a finished story is ready, then release it: changelog, archive, plan update, short retro.",
         """# Ship a story
 
-1. `agtoosa ship <DEV-id> --readiness` lists blockers (open tasks, missing approval, unproven criteria). Report them and stop if any. `agtoosa next dry --story <DEV-id>` shows the story's linked code, tests and criteria no test cites.
+1. `agtoosa ship <DEV-id> --readiness` lists blockers (open tasks, unproven criteria, a forged approval). Report them and stop if any. `agtoosa next dry --story <DEV-id>` shows the story's linked code, tests and criteria no test cites.
 2. With no blockers, do the rest without asking for approval or showing a preview: running `ag-ship` is the go-ahead.
 3. `agtoosa ship <DEV-id> --release`, then `agtoosa ship retro <DEV-id>`. Retro follow-ups stay proposals until a person approves them.
 4. Commit the story's changes on a branch (create one if on `main`). `agtoosa graph build`, then `agtoosa ci review --base-ref origin/main` checks the whole branch as CI does. Push, open a pull request if there is none, wait for CI and merge it into `main` when green.
@@ -188,7 +188,7 @@ If `docs/Master-Plan.md` is missing, say so and point to `ag-plan`.
 0. Run `agtoosa track --request engine`. If it says the track is not engine or this is not the Agtoosa repository, say these skills are for developing Agtoosa itself and stop.
 1. State the claim as a number or a failing case (for example a gold-label recall) before any code.
 2. `agtoosa spec new "<title>"` naming the engine modules touched; criteria must be checkable by a test or by `scripts/evaluate_graph_quality.py`.
-3. Run `agtoosa spec analyze <DEV-id>` until there are no must-fix gaps, then approve with `agtoosa spec approve <DEV-id>`; `agtoosa spec verify <DEV-id>` confirms the signed approval.
+3. Run `agtoosa spec analyze <DEV-id>` until there are no must-fix gaps, then run `agtoosa spec approve <DEV-id>` to mark it ready to build; `agtoosa spec verify <DEV-id>` confirms a signed approval where the policy requires one.
 """,
     ),
     WorkflowSkill(

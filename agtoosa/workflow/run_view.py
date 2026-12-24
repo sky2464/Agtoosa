@@ -165,10 +165,11 @@ class RunView:
     def _approval(self, spec: Dict[str, Any], alive_story: str) -> Dict[str, Any]:
         """Spec approval state and, while work is left, the command a person runs next."""
         story = spec["story"]
-        check = approvals.verify(self.root, story, "spec", self.root / spec["path"])
-        out = {"approved": check.valid, "reason": check.reason, "command": ""}
+        signature = approvals.spec_signature(self.root, story, self.root / spec["path"])
+        out = {"approved": signature.check.valid, "required": signature.required,
+               "reason": signature.check.reason, "command": ""}
         if any(not t["done"] for t in spec["tasks"]):
-            if not check.valid:
+            if signature.problem or not bl.is_ready(spec["status"]):
                 out["command"] = f"agtoosa spec approve {story}"
             elif story != alive_story:
                 out["command"] = f"agtoosa build {story} --dispatch"

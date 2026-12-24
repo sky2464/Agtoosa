@@ -359,7 +359,7 @@ def decide(workspace_root: Path, store: Any = None, story_id: Optional[str] = No
         left = len(story.open_tasks)
         step = decision("build", f"{left} task(s) open. Next: {nxt}. Tick it in {story.path} when it lands.")
         if not spec_status_approved(story.status):
-            step.reason += f" The spec is not approved yet: a person runs `agtoosa spec approve {story.id}` first."
+            step.reason += f" The spec is not marked ready yet: `agtoosa spec approve {story.id}` checks it and does that first."
             step.skill = "/ag-plan"
         return step
     if not story.tasks:
