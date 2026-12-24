@@ -1,7 +1,7 @@
 # DEV-304: Agent instructions and memory that stay correct
 
 > **Cycle:** DEV-304  
-> **Status:** Build-ready  
+> **Status:** Done  
 > **Type:** story
 
 ---
