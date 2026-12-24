@@ -9,6 +9,9 @@ graph. ``collect_inputs`` is the only function that touches the disk and git. A 
   at the base ref no longer does, or its test failed in the supplied JUnit results), or an approved
   spec that the change edits has a criterion with no proof at all.
 
+A spec that the change itself moved into the archive still owns its code (DEV-308); a spec that was
+already archived at the base ref owns nothing, so an old story never approves a new change.
+
 Overrides reuse the logged human approvals of ``agtoosa override`` under the rule ``AGT-SPEC_DRIFT``.
 """
 
@@ -29,6 +32,7 @@ from agtoosa.workflow import work_packages as wp
 RULE_ID = "AGT-SPEC_DRIFT"
 CONFIG_PATH = Path("docs") / "spec-drift.json"
 SPEC_GLOB = "docs/specs/spec-DEV-*.md"
+ARCHIVE_DIR = "docs/archive/specs"
 CODE_SUFFIXES = (".py", ".js", ".ts", ".tsx", ".sh", ".css", ".html")
 # Generated, vendored, test and documentation paths never need an owner spec.
 DEFAULT_ALLOWLIST = (
@@ -279,7 +283,8 @@ def summary_lines(result: Dict[str, Any]) -> List[str]:
 def propose_amendments(result: Dict[str, Any], specs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """For each unspecified change, the nearest approved spec to amend, or a new spec."""
     proposals: List[Dict[str, Any]] = []
-    approved = [s for s in specs if s["approved"] and not s["malformed"]]
+    approved = [s for s in specs if s["approved"] and not s["malformed"]
+                and not s["path"].startswith(f"{ARCHIVE_DIR}/")]
     by_target: Dict[str, List[str]] = {}
     for item in result["unspecified"] + [u["path"] for u in result["unapproved_owner"]]:
         best, best_len = "", 0
@@ -341,10 +346,30 @@ def _read_text(path: Path) -> str:
         return ""
 
 
+def newly_archived_specs(root: Path, base_ref: Optional[str]) -> List[Path]:
+    """Archived specs whose story was not in the archive at ``base_ref``. None when git cannot say.
+
+    Stories are compared by id, from the file name and the heading, so editing or renaming an older
+    archived spec does not make it count again."""
+    if not base_ref:
+        return []
+    listing = _git(root, "ls-tree", "-r", "--name-only", base_ref, "--", ARCHIVE_DIR)
+    if listing is None:
+        return []
+    known = {story for line in listing.splitlines() for story in STORY_ID.findall(line)}
+    fresh = []
+    for path in sorted(root.glob(f"{ARCHIVE_DIR}/spec-DEV-*.md")):
+        heading = HEADING.search(_read_text(path))
+        stories = set(STORY_ID.findall(path.name)) | ({heading.group(1)} if heading else set())
+        if not stories & known:
+            fresh.append(path)
+    return fresh
+
+
 def collect_inputs(root: Path, base_ref: Optional[str]) -> Dict[str, Any]:
     """Spec records, current and base-ref test texts, and the allowlist."""
     specs = []
-    for path in sorted(root.glob(SPEC_GLOB)):
+    for path in sorted(root.glob(SPEC_GLOB)) + newly_archived_specs(root, base_ref):
         specs.append(parse_spec(path.relative_to(root).as_posix(), _read_text(path)))
     tests_now = {p.relative_to(root).as_posix(): _read_text(p) for p in sorted((root / "tests").rglob("*.py"))} \
         if (root / "tests").is_dir() else {}

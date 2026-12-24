@@ -5,6 +5,12 @@ Proof map (one line cites the story and the criterion, which is what the gate re
 - DEV-279 AC-2: test_ac2_lost_proof_blocks_and_names_the_criterion, test_ac2_failing_proof_from_junit_blocks
 - DEV-279 AC-3: test_ac3_spec_drift_proposes_amendment_and_never_edits_a_spec
 - DEV-279 AC-4: test_ac4_override_needs_a_recorded_decision_and_expires, test_pr_comment_carries_the_drift_summary
+- DEV-308 AC-1: test_spec_moved_to_the_archive_with_its_code_passes, test_spec_written_and_archived_in_one_branch_passes
+- DEV-308 AC-2: test_older_archived_spec_never_owns_a_change, test_editing_or_renaming_an_older_archived_spec_does_not_revive_it
+- DEV-308 AC-3: test_archived_specs_do_not_count_without_a_readable_base
+- DEV-308 AC-4: test_archived_spec_keeps_the_other_checks, test_archiving_the_last_spec_keeps_the_gate_on
+- DEV-308 AC-5: test_drift_never_proposes_amending_an_archived_spec
+- DEV-308 AC-6: test_local_review_notes_committed_files_it_did_not_check
 """
 
 import datetime
@@ -236,3 +242,156 @@ def test_pr_comment_carries_the_drift_summary(tmp_path):
     (root / "pkg" / "rogue.py").write_text("x = 1\n", encoding="utf-8")
     text = "\n".join(spec_drift_markdown(drift.public_view(_blocked(root))))
     assert "Spec Drift (🚫 blocked)" in text and "pkg/rogue.py" in text and "override propose AGT-SPEC_DRIFT" in text
+
+
+# --- specs archived in the same change (DEV-308) ---------------------------------------------------
+
+ACTIVE_SPEC = Path("docs") / "specs" / "spec-DEV-901-demo.md"
+ARCHIVE = Path("docs") / "archive" / "specs"
+
+
+def _archive_workspace(tmp_path: Path) -> Path:
+    """A base commit with an active DEV-901 and an archived DEV-800 that owns ``pkg/old.py``."""
+    root = _workspace(tmp_path)
+    (root / ".gitignore").write_text(".agtoosa/\n", encoding="utf-8")
+    (root / ARCHIVE).mkdir(parents=True)
+    old = SPEC.format(status="✅ Shipped").replace("DEV-901", "DEV-800").replace("pkg/calc.py", "pkg/old.py")
+    (root / ARCHIVE / "spec-DEV-800-old.md").write_text(old.replace(" and the `pkg/ops/` package", ""), encoding="utf-8")
+    (root / "pkg" / "old.py").write_text("x = 1\n", encoding="utf-8")
+    (root / "tests" / "test_old.py").write_text(TEST.replace("DEV-901", "DEV-800"), encoding="utf-8")
+    _commit(root, "archive base")
+    _git(root, "branch", "trunk")
+    return root
+
+
+def _commit(root: Path, message: str) -> None:
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", message)
+
+
+def _ship_demo(root: Path) -> None:
+    """What ``agtoosa ship --release`` does to the spec file, next to a code change it owns."""
+    (root / "pkg" / "calc.py").write_text("def add(a, b):\n    return b + a\n", encoding="utf-8")
+    text = (root / ACTIVE_SPEC).read_text(encoding="utf-8").replace("Build-ready", "✅ Shipped")
+    (root / ACTIVE_SPEC).unlink()
+    (root / ARCHIVE / ACTIVE_SPEC.name).write_text(text, encoding="utf-8")
+
+
+def _ci(root: Path, capsys) -> int:
+    assert main(["-C", str(root), "graph", "build"]) == 0
+    code = main(["-C", str(root), "ci", "review", "--base-ref", "trunk"])
+    capsys.readouterr()
+    return code
+
+
+def test_spec_moved_to_the_archive_with_its_code_passes(tmp_path, capsys):
+    root = _archive_workspace(tmp_path)
+    _ship_demo(root)
+    assert not _blocked(root)["blocked"]  # not committed yet
+    _commit(root, "ship")
+    result = _blocked(root, base="trunk")
+    assert not result["blocked"], drift.summary_lines(result)
+    assert [s["story"] for s in result["affected"]] == ["DEV-901"]
+    assert _ci(root, capsys) == 0
+
+
+def test_spec_written_and_archived_in_one_branch_passes(tmp_path, capsys):
+    root = _archive_workspace(tmp_path)
+    text = SPEC.format(status="✅ Shipped").replace("DEV-901", "DEV-902").replace("pkg/calc.py", "pkg/new.py")
+    (root / ARCHIVE / "spec-DEV-902-new.md").write_text(text, encoding="utf-8")
+    (root / "pkg" / "new.py").write_text("x = 1\n", encoding="utf-8")
+    (root / "tests" / "test_new.py").write_text(TEST.replace("DEV-901", "DEV-902"), encoding="utf-8")
+    _commit(root, "ship")
+    assert _ci(root, capsys) == 0
+
+
+def test_older_archived_spec_never_owns_a_change(tmp_path, capsys):
+    root = _archive_workspace(tmp_path)
+    (root / "pkg" / "old.py").write_text("x = 2\n", encoding="utf-8")
+    _ship_demo(root)  # another spec archived in the same change must not help
+    _commit(root, "change old code")
+    result = _blocked(root, base="trunk")
+    assert result["unspecified"] == ["pkg/old.py"]
+    assert "no owning spec" in result["findings"][0].message
+    assert _ci(root, capsys) == 1
+
+
+@pytest.mark.parametrize("new_name", ["spec-DEV-800-old.md", "spec-DEV-800-renamed.md", "spec-DEV-999-other-id.md"])
+def test_editing_or_renaming_an_older_archived_spec_does_not_revive_it(tmp_path, new_name):
+    root = _archive_workspace(tmp_path)
+    (root / "pkg" / "old.py").write_text("x = 2\n", encoding="utf-8")
+    old = root / ARCHIVE / "spec-DEV-800-old.md"
+    text = old.read_text(encoding="utf-8") + "\nA later note.\n"
+    old.unlink()
+    (root / ARCHIVE / new_name).write_text(text, encoding="utf-8")
+    assert _blocked(root)["unspecified"] == ["pkg/old.py"]
+    _commit(root, "touch the archive")
+    assert _blocked(root, base="trunk")["unspecified"] == ["pkg/old.py"]
+
+
+def test_archived_specs_do_not_count_without_a_readable_base(tmp_path):
+    root = _archive_workspace(tmp_path)
+    _ship_demo(root)
+    for base in (None, "no-such-ref"):
+        result = drift.run(root, base_ref=base)
+        assert result["unspecified"] == ["pkg/calc.py"], base
+        assert not [s for s in result["specs"] if s["path"].startswith("docs/archive/")]
+
+
+def test_archived_spec_keeps_the_other_checks(tmp_path):
+    root = _archive_workspace(tmp_path)
+    _ship_demo(root)
+    archived = root / ARCHIVE / ACTIVE_SPEC.name
+    shipped = archived.read_text(encoding="utf-8")
+    archived.write_text(shipped.replace("✅ Shipped", "Planned"), encoding="utf-8")
+    assert _blocked(root)["unapproved_owner"] == [{"path": "pkg/calc.py", "specs": ["DEV-901"]}]
+    archived.write_text(shipped.replace("**AC-", "**XX-"), encoding="utf-8")
+    assert _blocked(root)["malformed"]
+    archived.write_text(shipped.replace("- **AC-2**", "- **AC-3**: untested\n- **AC-2**"), encoding="utf-8")
+    assert [i["criterion"] for i in _blocked(root)["unproven"]] == ["AC-3"]
+
+
+def test_archiving_the_last_spec_keeps_the_gate_on(tmp_path, capsys):
+    root = _archive_workspace(tmp_path)
+    _ship_demo(root)
+    assert not list((root / "docs" / "specs").glob("spec-DEV-*.md"))
+    _commit(root, "ship the last spec")
+    assert _ci(root, capsys) == 0
+    (root / "pkg" / "rogue.py").write_text("x = 1\n", encoding="utf-8")
+    _commit(root, "rogue")
+    assert _ci(root, capsys) == 1
+
+
+def test_drift_never_proposes_amending_an_archived_spec(tmp_path):
+    root = _archive_workspace(tmp_path)
+    _ship_demo(root)
+    (root / "pkg" / "rogue.py").write_text("x = 1\n", encoding="utf-8")
+    result = _blocked(root)
+    assert result["unspecified"] == ["pkg/rogue.py"]
+    assert [(p["action"], p["story"]) for p in drift.propose_amendments(result, result["specs"])] == [("new", "")]
+
+
+def test_local_review_notes_committed_files_it_did_not_check(tmp_path, capsys):
+    root = _archive_workspace(tmp_path)
+    (root / "pkg" / "rogue.py").write_text("x = 1\n", encoding="utf-8")
+    _commit(root, "rogue")
+    assert main(["-C", str(root), "graph", "build"]) == 0
+
+    def review(*extra: str):
+        capsys.readouterr()
+        code = main(["-C", str(root), "review", "--strict", *extra])
+        return code, capsys.readouterr()
+
+    code, seen = review()
+    assert code == 0 and "not checked" not in seen.err  # no remote branch to compare with
+    _git(root, "update-ref", "refs/remotes/origin/main", "trunk")
+    code, noted = review()
+    assert code == 0 and noted.out == seen.out
+    assert "1 committed file(s)" in noted.err and "agtoosa ci review --base-ref origin/main" in noted.err
+    code, as_json = review("--json")
+    assert code == 0 and json.loads(as_json.out)["verdict"] == "APPROVED" and "not checked" in as_json.err
+    code, as_sarif = review("--format", "sarif")
+    assert json.loads(as_sarif.out)["version"] == "2.1.0" and "not checked" in as_sarif.err
+    assert "not checked" not in review("--diff", "origin/main")[1].err
+    _git(root, "update-ref", "refs/remotes/origin/main", "HEAD")
+    assert "not checked" not in review()[1].err  # nothing left unchecked

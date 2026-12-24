@@ -388,3 +388,4 @@ flowchart LR
 | DEV-306 | Explainer video source has an owner | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-306-explainer-video-source-has-an-owner.md) |
 | DEV-307 | Release check reads the latest evidence run | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-307-release-check-reads-the-latest-evidence-run.md) |
 | DEV-170 | Distribution — standalone binaries on GitHub Releases | Shipped 2026-12-24 | [spec](specs/spec-DEV-170-distribution-standalone-binaries-on-github-releases.md) |
+| DEV-308 | Drift gate counts a spec archived in the same change | Shipped 2026-12-24 | [spec](archive/specs/spec-DEV-308-drift-gate-counts-a-spec-archived-in-the-same-change.md) |
