@@ -27,4 +27,4 @@ Limits on what these numbers support:
 - Latency and memory are command-line timings on a corpus of a dozen files and say nothing about large repositories. No model was called, so model tokens and cost are zero. Query output sizes are not comparable without a relevance score, which was not measured.
 
 ## Tooling (DEV-275)
-`scripts/paired_eval.py freeze|measure|ledger` implements the freeze, the Agtoosa-side raw samples and the release gate. A run against an unfrozen cohort or a corpus that changed after the freeze is refused. See the owner steps in `docs/specs/spec-DEV-275-paired-evaluation-evidence-ledger.md`.
+`scripts/paired_eval.py freeze|measure|ledger` implements the freeze, the Agtoosa-side raw samples and the release gate. A run against an unfrozen cohort or a corpus that changed after the freeze is refused. See the owner steps in `docs/archive/specs/spec-DEV-275-paired-evaluation-evidence-ledger.md`.

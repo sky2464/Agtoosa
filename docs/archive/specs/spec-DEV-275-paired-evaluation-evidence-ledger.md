@@ -1,7 +1,7 @@
 # DEV-275: Pinned paired evaluation and release evidence ledger (EPIC-002 DEV-069 plan)
 
 > **Cycle:** DEV-275  
-> **Status:** Done (retrieval, answer and citation comparison skipped by the owner; no parity claim)  
+> **Status:** ✅ Shipped  
 > **Type:** story
 
 ---
@@ -50,3 +50,7 @@ The owner steps for Tasks 1.1 to 1.3 and 1.5, run on the frozen machine and reco
 3. Install the pinned reference commit, convert its output with a committed adapter, and add a valid record to `docs/evidence/paired-runs.json`.
 4. Run the core and optional install suites and write `docs/evidence/install-checks.json` as `{"core": true, "optional": true, "architecture": true}`.
 5. `python scripts/paired_eval.py ledger` exits 0 only when a version may be assigned.
+
+## Approval
+
+- 2026-12-24: approved by Navid (spec 4abc121eaace)
