@@ -138,6 +138,8 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/parser/resolver.py` — Scoped symbol resolution and candidate set disambiguation (DEV-041).
 - `agtoosa/parser/scanner.py` — File scanner with configurable exclusions, security sandboxing, and safety filters.
 - `agtoosa/parser/shell_parser.py` — Lightweight AST extractor for Shell and Bash scripts.
+- `agtoosa/parser/swift_linker.py` — Turn recorded Swift calls into edges, only when exactly one target is possible (DEV-301).
+- `agtoosa/parser/swift_parser.py` — Swift extraction via tree-sitter (DEV-301).
 
 ## agtoosa/refactor
 

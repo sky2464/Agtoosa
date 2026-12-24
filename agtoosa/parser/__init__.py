@@ -14,6 +14,7 @@ from agtoosa.parser.js_ts_parser import JavaScriptTypeScriptParser
 from agtoosa.parser.doc_parser import MarkdownDocParser
 from agtoosa.parser.polyglot_parser import PolyglotParser
 from agtoosa.parser.frameworks import PrismaParser
+from agtoosa.parser.swift_parser import SwiftParser
 from agtoosa.parser.scanner import scan_workspace
 
 
@@ -28,6 +29,7 @@ class ParserEngine:
             MarkdownDocParser(),
             PolyglotParser(),
             PrismaParser(),
+            SwiftParser(),
         ]
 
 

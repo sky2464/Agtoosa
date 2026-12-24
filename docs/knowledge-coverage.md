@@ -57,6 +57,21 @@ OCR/audio verification on real files, larger and independently authored corpora,
 
 Install only what you need: `pip install 'agtoosa[pdf]'`, `'agtoosa[ocr]'` (also needs the `tesseract` binary), `'agtoosa[audio]'`, or `'agtoosa[grammars]'` (tree-sitter, optional grammar-backed parsers). `agtoosa content --adapters` reports what is importable right now. Without an adapter, `agtoosa content` returns `unsupported` and names the extra. Scanned PDF pages with no text layer are reported `partial`, audio reports `unsupported` until the Whisper `tiny` model is already cached locally (it is never downloaded implicitly), and OCR/transcription output is labelled as machine-generated. The PDF path is exercised by a test against pypdf; the OCR and audio adapters are written but not verified against real files in CI (no tesseract or Whisper model there).
 
+## Swift (DEV-301)
+With `agtoosa[grammars]` Swift classes, structs, enums, protocols and actors become type nodes (nested ones as
+`Outer.Inner`), functions and initializers are `Type.method` including those in extensions, and `import` lines
+become import nodes. There is no regex fallback: without `tree-sitter-swift`, `.swift` files are reported as
+`unsupported_language` and `graph build` names the extra.
+
+A call is linked only when its owner is visible in the syntax (`self.m()`, `m()` in the same type or a top-level
+function, `Type.m()`, `Type()`), the argument labels fit and exactly one target exists. **Not linked:** calls
+through variables or properties (`store.save()`), inherited and protocol members, and ambiguous overloads. An
+empty caller or impact list therefore does not prove nothing depends on a symbol. SwiftUI view relationships,
+Objective-C, Xcode project files and compiler-index data are not read.
+
+The Swift fixtures are tiny and written by the parser's author, so their scores are a regression check, not an
+accuracy claim. They are skipped when the grammar is not installed.
+
 ## Held-out partition
 `tests/fixtures/heldout_graph/` holds fixtures and gold labels (python, typescript, go) written after the development corpus, with a content pin in `heldout.lock`. Parsers are never to be tuned against them; run `python scripts/evaluate_graph_quality.py --heldout`. Measured: python nodes 1.0/1.0, python edges P 0.87; TypeScript class methods are missed (recall 0.5); Go receiver methods are unqualified (P/R 0.6). These match the gaps found on the development corpus, which is the point of a held-out check. The same author wrote both splits, so independence is limited, and three families with 17 gold nodes is small. `agtoosa ledger` shows held-out numbers beside the development numbers.
 

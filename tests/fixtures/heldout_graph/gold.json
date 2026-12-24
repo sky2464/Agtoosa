@@ -536,9 +536,101 @@
     ]
    ],
    "negative_edges": []
+  },
+  "swift": {
+   "root": "swift",
+   "requires_grammar": "swift",
+   "edge_types": [
+    "contains",
+    "calls"
+   ],
+   "nodes": [
+    "class:swift/store.swift:Saving",
+    "class:swift/store.swift:Ledger",
+    "class:swift/store.swift:Vault",
+    "func:swift/store.swift:Saving.save",
+    "func:swift/store.swift:Ledger.total",
+    "func:swift/store.swift:Ledger.sum",
+    "func:swift/store.swift:Vault.save",
+    "func:swift/store.swift:Vault.flush",
+    "func:swift/store.swift:audit"
+   ],
+   "negative_nodes": [
+    "func:swift/store.swift:vault.flush"
+   ],
+   "edges": [
+    [
+     "file:swift/store.swift",
+     "contains",
+     "class:swift/store.swift:Saving"
+    ],
+    [
+     "class:swift/store.swift:Saving",
+     "contains",
+     "func:swift/store.swift:Saving.save"
+    ],
+    [
+     "file:swift/store.swift",
+     "contains",
+     "class:swift/store.swift:Ledger"
+    ],
+    [
+     "class:swift/store.swift:Ledger",
+     "contains",
+     "func:swift/store.swift:Ledger.total"
+    ],
+    [
+     "class:swift/store.swift:Ledger",
+     "contains",
+     "func:swift/store.swift:Ledger.sum"
+    ],
+    [
+     "file:swift/store.swift",
+     "contains",
+     "class:swift/store.swift:Vault"
+    ],
+    [
+     "class:swift/store.swift:Vault",
+     "contains",
+     "func:swift/store.swift:Vault.save"
+    ],
+    [
+     "class:swift/store.swift:Vault",
+     "contains",
+     "func:swift/store.swift:Vault.flush"
+    ],
+    [
+     "file:swift/store.swift",
+     "contains",
+     "func:swift/store.swift:audit"
+    ],
+    [
+     "func:swift/store.swift:Ledger.total",
+     "calls",
+     "func:swift/store.swift:Ledger.sum"
+    ],
+    [
+     "func:swift/store.swift:Vault.save",
+     "calls",
+     "func:swift/store.swift:Vault.flush"
+    ],
+    [
+     "func:swift/store.swift:audit",
+     "calls",
+     "func:swift/store.swift:Ledger.total"
+    ]
+   ]
   }
  },
- "ambiguity": [],
+ "ambiguity": [
+  {
+   "query": "Vault.save",
+   "expect": "resolved",
+   "family": "swift",
+   "requires_grammar": "swift",
+   "known_gap": false
+  }
+ ],
  "floors": {
   "python": {
    "node_precision": 1.0,
@@ -601,6 +693,12 @@
    "edge_recall": 0.66
   },
   "dockerfile": {
+   "node_precision": 1.0,
+   "node_recall": 1.0,
+   "edge_precision": 1.0,
+   "edge_recall": 1.0
+  },
+  "swift": {
    "node_precision": 1.0,
    "node_recall": 1.0,
    "edge_precision": 1.0,

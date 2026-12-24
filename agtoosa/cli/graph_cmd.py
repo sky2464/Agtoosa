@@ -8,6 +8,7 @@ from typing import Any, Dict, List
 
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser import ParserEngine
+from agtoosa.parser.swift_parser import missing_grammar_note
 
 
 def get_default_db_path(workspace_root: Path) -> Path:
@@ -48,6 +49,10 @@ def cmd_graph_build(args: Any, workspace_root: Path) -> int:
         print("   • Breakdown by Type:")
         for ntype, count in sorted(stats.node_counts_by_type.items()):
             print(f"     - {ntype}: {count}")
+
+    swift_note = missing_grammar_note(workspace_root)
+    if swift_note:
+        print(f"\nℹ️  {swift_note}")
 
     if stats.files_indexed == 0:
         print("\nℹ️  Note: No source files (.py, .ts, .js, .go, etc.) found in this directory.")

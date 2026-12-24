@@ -30,11 +30,13 @@ _GRAMMAR_MODULES = {
     "kotlin": ("tree_sitter_kotlin", "language"),
     "sql": ("tree_sitter_sql", "language"),
     "dockerfile": ("tree_sitter_dockerfile", "language"),
+    "swift": ("tree_sitter_swift", "language"),
 }
 # Capability family -> grammar keys that must all be importable for the grammar backend to be reported.
 FAMILY_GRAMMARS = {"go": ("go",), "javascript_typescript": ("javascript", "typescript", "tsx"),
                    "rust": ("rust",), "csharp": ("csharp",), "cpp": ("cpp",), "shell": ("shell",),
-                   "jvm": ("java", "kotlin"), "sql": ("sql",), "dockerfile": ("dockerfile",)}
+                   "jvm": ("java", "kotlin"), "sql": ("sql",), "dockerfile": ("dockerfile",),
+                   "swift": ("swift",)}
 # Families where one grammar covers only part of the family. jvm is full when both Java and Kotlin import.
 PARTIAL_FAMILIES = {"jvm": (("java", "java"), ("kotlin", "kotlin"))}  # family -> ((grammar key, label), ...)
 

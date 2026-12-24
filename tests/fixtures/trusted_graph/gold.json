@@ -453,6 +453,74 @@
      "table:Ghost"
     ]
    ]
+  },
+  "swift": {
+   "root": "swift",
+   "requires_grammar": "swift",
+   "edge_types": [
+    "contains",
+    "calls"
+   ],
+   "nodes": [
+    "class:swift/shapes.swift:Canvas",
+    "class:swift/shapes.swift:Canvas.Cursor",
+    "class:swift/shapes.swift:Renderer",
+    "func:swift/shapes.swift:Canvas.draw",
+    "func:swift/shapes.swift:Canvas.reset",
+    "func:swift/shapes.swift:Canvas.prepare",
+    "func:swift/shapes.swift:Renderer.draw"
+   ],
+   "negative_nodes": [
+    "func:swift/shapes.swift:ghostInComment",
+    "func:swift/shapes.swift:ghostInString"
+   ],
+   "edges": [
+    [
+     "file:swift/shapes.swift",
+     "contains",
+     "class:swift/shapes.swift:Canvas"
+    ],
+    [
+     "class:swift/shapes.swift:Canvas",
+     "contains",
+     "class:swift/shapes.swift:Canvas.Cursor"
+    ],
+    [
+     "class:swift/shapes.swift:Canvas",
+     "contains",
+     "func:swift/shapes.swift:Canvas.draw"
+    ],
+    [
+     "class:swift/shapes.swift:Canvas",
+     "contains",
+     "func:swift/shapes.swift:Canvas.reset"
+    ],
+    [
+     "class:swift/shapes.swift:Canvas",
+     "contains",
+     "func:swift/shapes.swift:Canvas.prepare"
+    ],
+    [
+     "file:swift/shapes.swift",
+     "contains",
+     "class:swift/shapes.swift:Renderer"
+    ],
+    [
+     "class:swift/shapes.swift:Renderer",
+     "contains",
+     "func:swift/shapes.swift:Renderer.draw"
+    ],
+    [
+     "func:swift/shapes.swift:Canvas.draw",
+     "calls",
+     "func:swift/shapes.swift:Canvas.prepare"
+    ],
+    [
+     "func:swift/shapes.swift:Canvas.draw",
+     "calls",
+     "func:swift/shapes.swift:Canvas.reset"
+    ]
+   ]
   }
  },
  "ambiguity": [
@@ -468,6 +536,13 @@
    "min_candidates": 2,
    "known_gap": true,
    "note": "Go receiver methods are not extracted as separate symbols, so the name resolves to one candidate."
+  },
+  {
+   "query": "Canvas.draw",
+   "expect": "resolved",
+   "family": "swift",
+   "requires_grammar": "swift",
+   "known_gap": false
   }
  ],
  "floors": {
@@ -532,6 +607,12 @@
    "edge_recall": 1.0
   },
   "prisma": {
+   "node_precision": 1.0,
+   "node_recall": 1.0,
+   "edge_precision": 1.0,
+   "edge_recall": 1.0
+  },
+  "swift": {
    "node_precision": 1.0,
    "node_recall": 1.0,
    "edge_precision": 1.0,
