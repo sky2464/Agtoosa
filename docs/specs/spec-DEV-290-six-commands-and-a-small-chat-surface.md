@@ -1,7 +1,7 @@
 # DEV-290: Six commands and a small chat surface
 
 > **Cycle:** DEV-290  
-> **Status:** Build-ready  
+> **Status:** Done  
 > **Type:** story  
 > **Epic:** [EPIC-005](epic-005-one-connected-product.md)
 
