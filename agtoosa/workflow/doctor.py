@@ -19,7 +19,7 @@ from agtoosa.core import agent_rules as ar
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser.scanner import scan_workspace
 from agtoosa.security import policy as pol
-from agtoosa.workflow import adapters, hook_guard
+from agtoosa.workflow import adapters, hook_guard, instruction_audit
 
 SCHEMA = 1
 GUARD_STALE_SECONDS = 24 * 3600
@@ -229,9 +229,21 @@ def check_key(root: Path) -> Dict[str, str]:
     return _c("approval_key", "ok", "approval key permissions are private")
 
 
+def check_instructions(root: Path) -> Dict[str, str]:
+    try:
+        problems = instruction_audit.audit(root)
+    except OSError as exc:
+        return _c("instructions", "info", f"instruction files could not be read: {exc}")
+    if not problems:
+        return _c("instructions", "ok", f"{len(instruction_audit.instruction_files(root))} agent instruction file(s), no problems")
+    shown = "; ".join(p["text"] for p in problems[:5])
+    more = f" (+{len(problems) - 5} more)" if len(problems) > 5 else ""
+    return _c("instructions", "warn", f"{len(problems)} problem(s): {shown}{more}", "edit the named instruction files; doctor never changes them")
+
+
 CHECKS: List[Callable[[Path], Dict[str, str]]] = [
     check_python, check_install, check_hooks, check_git_hooks, check_guard, check_graph, check_adapters,
-    check_dispatch, check_state, check_writable, check_key,
+    check_dispatch, check_state, check_writable, check_key, check_instructions,
 ]
 
 

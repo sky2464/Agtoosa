@@ -211,6 +211,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/global_install.py` — User-global install and AI CLI detection (DEV-216, DEV-224). The home directory is a parameter, never assumed.
 - `agtoosa/workflow/handoff.py` — Handoff capsules and the result import gate (DEV-235).
 - `agtoosa/workflow/hook_guard.py` — Agent-host hook guard (DEV-200): enforce rules before a tool runs instead of asking in prose.
+- `agtoosa/workflow/instruction_audit.py` — Read-only audit of the instruction files agents load (DEV-304).
 - `agtoosa/workflow/intake.py` — Project intake: context files, goal contracts and readiness gates (DEV-226).
 - `agtoosa/workflow/interchange.py` — Cross-framework interchange with Spec Kit, OpenSpec, BMAD and Kiro, with an explicit loss report (DEV-240).
 - `agtoosa/workflow/investigation.py` — Cited investigation answers with visible uncertainty (DEV-068).

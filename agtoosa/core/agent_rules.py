@@ -55,6 +55,42 @@ CURSOR_MDC_CONTENT = f"""{CURSOR_MDC_HEADER}
 """
 
 
+AGENTS_IMPORT = "@AGENTS.md"
+_IMPORTS_AGENTS = re.compile(r"(?<![\w`])@(?:\./|\.\./)?AGENTS\.md(?![\w`])")
+
+
+def imports_agents(path: Path) -> bool:
+    """True when the instruction file reaches the AGENTS.md beside the workspace root."""
+    if not path.is_file():
+        return False
+    if path.is_symlink() and path.resolve().name == "AGENTS.md":
+        return True
+    text = re.sub(r"```.*?```|`[^`\n]*`", "", path.read_text(encoding="utf-8", errors="ignore"), flags=re.DOTALL)
+    return bool(_IMPORTS_AGENTS.search(text))
+
+
+def _has_rules(path: Path) -> bool:
+    return path.is_file() and RULES_START_TAG in path.read_text(encoding="utf-8", errors="ignore")
+
+
+def install_claude_md(root: Path, header: str, journal: bool = True) -> None:
+    """Write the rules for Claude Code without hiding an existing AGENTS.md (DEV-304).
+
+    Claude Code reads only CLAUDE.md when both exist, so a new CLAUDE.md imports AGENTS.md. When the
+    import already brings the rules block in, CLAUDE.md is left alone.
+    """
+    target, agents = root / "CLAUDE.md", root / "AGENTS.md"
+    if not target.exists() and agents.is_file():
+        body = f"{header}\n\n{AGENTS_IMPORT}\n"
+        if not _has_rules(agents):
+            body += f"\n{AGENT_INSTRUCTIONS_BODY}\n"
+        safe_write.write(target, body, label="agent rules", root=root, journal=journal)
+        return
+    if imports_agents(target) and _has_rules(agents) and not _has_rules(target):
+        return
+    AgentWorkflowEnforcer.inject_or_update(target, AGENT_INSTRUCTIONS_BODY, default_header=header, root=root, journal=journal)
+
+
 class AgentWorkflowEnforcer:
     """Installs and non-destructively manages Agtoosa instructions in agent rule files."""
 
@@ -91,6 +127,8 @@ class AgentWorkflowEnforcer:
                 report[name] = RULES_START_TAG in text
             else:
                 report[name] = False
+        if imports_agents(targets["CLAUDE.md"]) and _has_rules(targets["AGENTS.md"]):
+            report["CLAUDE.md"] = True
 
         return {
             "is_enforced": any(report.values()),
@@ -149,9 +187,8 @@ class AgentWorkflowEnforcer:
 
         # 2. CLAUDE.md (Claude Code)
         if all_targets or "claude" in target_list:
-            p = self.workspace_root / "CLAUDE.md"
             header = f"# Claude Guidelines ({self.workspace_root.name})"
-            self.inject_or_update(p, AGENT_INSTRUCTIONS_BODY, default_header=header, root=self.workspace_root)
+            install_claude_md(self.workspace_root, header)
             installed_files.append("CLAUDE.md")
 
         # 3. Cursor MDC rule

@@ -167,22 +167,62 @@ def cmd_lifecycle_review(args: Any, workspace_root: Path) -> int:
 
 def cmd_review_remember(args: Any, workspace_root: Path) -> int:
     """Record an architectural decision or design invariant into project memory."""
-    from agtoosa.review.memory import ArchitecturalMemory
+    from agtoosa.review.memory import RULES_FILE, ArchitecturalMemory
 
     db_path = get_default_db_path(workspace_root)
     store = GraphStore(db_path)
-    memory = ArchitecturalMemory(store)
+    memory = ArchitecturalMemory(store, workspace_root)
 
     lesson = args.rule
     domain = getattr(args, "domain", None)
     tags = getattr(args, "tags", None)
     tag_list = [t.strip() for t in tags.split(",")] if tags else []
+    paths = getattr(args, "paths", None)
 
-    node = memory.remember(lesson, domain=domain, tags=tag_list)
+    try:
+        node = memory.remember(lesson, domain=domain, tags=tag_list, paths=paths)
+    except (ValueError, OSError) as exc:
+        print(f"❌ {exc}")
+        return 1
     print(f"🧠 Architectural Memory Stored:")
     print(f"   • Rule ID: {node.id}")
     print(f"   • Domain: {domain or 'global'}")
     print(f"   • Invariant: {lesson}")
+    if paths:
+        print(f"   • Applies to: {', '.join(paths)}")
+    print(f"   • Saved in: {RULES_FILE.as_posix()} (commit it to share the rule)")
+    if node.metadata.get("seen", 1) > 1:
+        print(f"\n💡 Recorded {node.metadata['seen']} times. To enforce it instead of only instructing:")
+        print(f"   agtoosa review promote {node.id} --deny-command '<pattern>'   (or --deny-path '<glob>')")
+    return 0
+
+
+def cmd_review_promote(args: Any, workspace_root: Path) -> int:
+    """Turn a remembered rule into a denied path or command in the policy contract (DEV-304)."""
+    from agtoosa.review.memory import ArchitecturalMemory
+    from agtoosa.security import approvals, policy
+    from agtoosa.workflow.hook_guard import claude_hooks_installed
+
+    who = approvals.caller_identity()
+    if who != approvals.HUMAN:
+        print(f"❌ Changing the policy needs a person at an interactive terminal (caller is '{who}').")
+        return 1
+    memory = ArchitecturalMemory(GraphStore(get_default_db_path(workspace_root)), workspace_root)
+    rule = memory.rule_by_id(args.rule_id)
+    if rule is None:
+        print(f"❌ No remembered rule '{args.rule_id}'. List them with 'agtoosa review reflect'.")
+        return 1
+    section, value = ("paths", args.deny_path) if args.deny_path else ("commands", args.deny_command)
+    try:
+        added = policy.add_denial(workspace_root, section, value)
+        memory.record_check(rule["id"], f"{section}.deny:{value}")
+    except (policy.PolicyError, ValueError, OSError) as exc:
+        print(f"❌ {exc}")
+        return 1
+    print(f"✅ {section}.deny {'now includes' if added else 'already includes'} {value!r} in {policy.POLICY_FILE.as_posix()}")
+    hooked = "installed here" if claude_hooks_installed(workspace_root) else "NOT installed here: run 'agtoosa hook install'"
+    print(f"   Enforced: Claude Code with the guard hook ({hooked}).")
+    print("   Instructed only: every other host, which has no pre-tool hook.")
     return 0
 
 
@@ -192,10 +232,11 @@ def cmd_review_reflect(args: Any, workspace_root: Path) -> int:
 
     db_path = get_default_db_path(workspace_root)
     store = GraphStore(db_path)
-    memory = ArchitecturalMemory(store)
+    memory = ArchitecturalMemory(store, workspace_root)
 
     domain = getattr(args, "domain", None)
     rules = memory.reflect(domain=domain)
+    memory.sync_claude_rules()
 
     filter_str = f" for domain '{domain}'" if domain else ""
     print(f"🧠 Institutional Architectural Memory ({len(rules)} rules){filter_str}:\n")

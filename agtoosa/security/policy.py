@@ -16,6 +16,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from agtoosa.core import safe_write
+
 CURRENT_VERSION = 1
 POLICY_FILE = Path(".agtoosa") / "policy.yml"
 
@@ -252,6 +254,31 @@ def load(root: Path) -> Optional[Policy]:
     if not path.is_file():
         return None
     return from_dict(parse_yaml(path.read_text(encoding="utf-8")))
+
+
+def add_denial(root: Path, section: str, value: str) -> bool:
+    """Append ``value`` to ``<section>.deny``, keeping every existing rule. False when it was already there."""
+    if section not in ("paths", "commands"):
+        raise PolicyError("only paths and commands can be denied this way")
+    value = value.strip()
+    if not value or "\n" in value:
+        raise PolicyError("the pattern must be one non-empty line")
+    path = root / POLICY_FILE
+    old = path.read_text(encoding="utf-8") if path.is_file() else default_text()
+    data, _ = migrate(parse_yaml(old))
+    from_dict(data)
+    block = data.get(section) or {}
+    denied = list(block.get("deny") or [])
+    if value in denied and path.is_file():
+        return False
+    data[section] = {**block, "deny": denied if value in denied else denied + [value]}
+    lines = old.split("\n")
+    first = next((i for i, ln in enumerate(lines) if ln.strip() and not ln.lstrip().startswith("#")), 0)
+    text = "".join(ln + "\n" for ln in lines[:first]) + dump_yaml(data)
+    if parse_yaml(text) != data:
+        raise PolicyError(f"this pattern cannot be written safely; add it to {POLICY_FILE.as_posix()} by hand")
+    safe_write.write(path, text, root=root, label="policy")
+    return value not in denied or not old
 
 
 def default_text() -> str:

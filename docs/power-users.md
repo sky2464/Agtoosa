@@ -80,6 +80,26 @@ Index a project from anywhere with `agtoosa -C /path/to/project graph build`.
 | Score the Master-Plan | `agtoosa status plan` |
 | Graph health and freshness | `agtoosa graph status` |
 
+## Architecture rules
+
+```bash
+agtoosa review remember "Validate every request body" --paths "src/api/**"
+agtoosa review reflect
+agtoosa review promote <rule-id> --deny-path "gen/**"        # or --deny-command "<pattern>"
+```
+
+Rules are kept in `docs/architecture-rules.md`; commit it. You can edit or delete bullets there. Rules recorded
+before this file existed are copied into it the first time they are read. A rule with `--paths` reaches a context
+pack only when a file in the pack matches (`*` stays in one folder, `**` crosses folders), and is mirrored to
+`.claude/rules/agtoosa-*.md` for Claude Code. After editing the file by hand, `agtoosa review reflect` refreshes
+that mirror.
+
+Recording the same rule twice suggests `promote`, which adds a denied path or command to `.agtoosa/policy.yml`.
+Only a person at an interactive terminal can run it. The check is enforced on Claude Code with the guard hook;
+other hosts are only instructed. Comments below the top of the policy file are not kept when it is rewritten.
+
+Setup never hides an existing `AGENTS.md`: a new `CLAUDE.md` imports it with `@AGENTS.md`.
+
 ## Use with AI assistants (MCP)
 
 `agtoosa onboard` adds the server to `.mcp.json` in your repo:

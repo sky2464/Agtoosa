@@ -225,6 +225,9 @@ def parity(root: Path) -> Dict[str, Any]:
         text = f.read_text(encoding="utf-8", errors="replace")
         a, b = text.find(ar.RULES_START_TAG), text.find(ar.RULES_END_TAG)
         if a < 0 or b < 0:
+            # A CLAUDE.md that imports AGENTS.md gets the block from there, which is checked on its own.
+            if spec["file"] == "CLAUDE.md" and ar.imports_agents(f) and (root / "AGENTS.md").is_file():
+                continue
             seen[spec["file"]] = {"platform": pid, "state": "no managed block"}
             continue
         block = text[a:b + len(ar.RULES_END_TAG)]

@@ -1,7 +1,7 @@
 # DEV-304: Agent instructions and memory that stay correct
 
 > **Cycle:** DEV-304  
-> **Status:** Draft  
+> **Status:** Build-ready  
 > **Type:** story
 
 ---
@@ -43,13 +43,22 @@ A study of the [Claude Code memory documentation](https://code.claude.com/docs/e
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Import `AGENTS.md` from a new `CLAUDE.md` in `agtoosa/core/agent_rules.py` and `agtoosa/workflow/adapters.py` (AC-1, AC-2)
-- [ ] **Task 1.2**: Add the instruction audit in `agtoosa/workflow/instruction_audit.py` and report it from `agtoosa/workflow/doctor.py` (AC-3, AC-4, AC-5)
-- [ ] **Task 1.3**: Store rules in `docs/architecture-rules.md` and scope them by path in `agtoosa/review/memory.py`, `agtoosa/core/context_compiler.py`, `agtoosa/cli/lifecycle_cmd.py` and `agtoosa/cli/main.py` (AC-6, AC-7, AC-8, AC-9)
-- [ ] **Task 1.4**: Suggest and apply promotion in `agtoosa/review/memory.py`, `agtoosa/security/policy.py`, `agtoosa/cli/lifecycle_cmd.py` and `agtoosa/cli/main.py` (AC-10, AC-11, AC-12)
-- [ ] **Task 1.5**: Date appended entries in `agtoosa/workflow/agent_memory.py` (AC-13)
-- [ ] **Task 1.6**: Update `docs/doctor.md`, `docs/operations.md`, `docs/power-users.md` and `docs/architecture-map.md` (AC-4, AC-6, AC-11)
+- [x] **Task 1.1**: Import `AGENTS.md` from a new `CLAUDE.md` in `agtoosa/core/agent_rules.py` and `agtoosa/workflow/adapters.py` (AC-1, AC-2)
+- [x] **Task 1.2**: Add the instruction audit in `agtoosa/workflow/instruction_audit.py` and report it from `agtoosa/workflow/doctor.py` (AC-3, AC-4, AC-5)
+- [x] **Task 1.3**: Store rules in `docs/architecture-rules.md` and scope them by path in `agtoosa/review/memory.py`, `agtoosa/core/context_compiler.py`, `agtoosa/cli/lifecycle_cmd.py` and `agtoosa/cli/main.py` (AC-6, AC-7, AC-8, AC-9)
+- [x] **Task 1.4**: Suggest and apply promotion in `agtoosa/review/memory.py`, `agtoosa/security/policy.py`, `agtoosa/cli/lifecycle_cmd.py` and `agtoosa/cli/main.py` (AC-10, AC-11, AC-12)
+- [x] **Task 1.5**: Date appended entries in `agtoosa/workflow/agent_memory.py` (AC-13)
+- [x] **Task 1.6**: Update `docs/doctor.md`, `docs/operations.md`, `docs/power-users.md` and `docs/architecture-map.md` (AC-4, AC-6, AC-11)
 
 ## 4. Dependencies
 
 - DEV-237, DEV-252, DEV-253.
+
+## Evidence
+
+- 2026-12-24: `python -m pytest -n auto --dist loadfile` passed (1710 passed, 44 skipped); `tests/test_instructions_memory.py` covers AC-1 to AC-13
+- Also changed: `agtoosa/workflow/devtools.py` (parity accepts an imported rules block), `tests/test_instructions_memory.py`
+
+## Approval
+
+- 2026-12-24: approved by Navid in chat ("approved")

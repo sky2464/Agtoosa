@@ -70,11 +70,15 @@ def render(platform: str) -> str:
 
 def install(root: Path, platforms: Optional[List[str]] = None, journal: bool = True) -> List[str]:
     written = []
-    for pid in platforms or list(PLATFORMS):
+    # CLAUDE.md goes last so it can import an AGENTS.md written in the same run.
+    for pid in sorted(platforms or list(PLATFORMS), key=lambda item: item == "claude-code"):
         spec = PLATFORMS.get(pid)
         if not spec:
             raise AdapterError(f"unknown platform '{pid}'")
-        ar.AgentWorkflowEnforcer.inject_or_update(root / spec["file"], ar.AGENT_INSTRUCTIONS_BODY, default_header=spec["header"], root=root, journal=journal)
+        if spec["file"] == "CLAUDE.md":
+            ar.install_claude_md(root, spec["header"], journal=journal)
+        else:
+            ar.AgentWorkflowEnforcer.inject_or_update(root / spec["file"], ar.AGENT_INSTRUCTIONS_BODY, default_header=spec["header"], root=root, journal=journal)
         if spec["file"] not in written:
             written.append(spec["file"])
     return written
