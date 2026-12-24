@@ -1,7 +1,7 @@
 # DEV-290: Six commands and a small chat surface
 
 > **Cycle:** DEV-290  
-> **Status:** Planned  
+> **Status:** Build-ready  
 > **Type:** story  
 > **Epic:** [EPIC-005](epic-005-one-connected-product.md)
 
@@ -31,7 +31,7 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Record the current command and MCP tool names as a compatibility fixture (AC-2, AC-4).
+- [x] **Task 1.1**: Record the current command and MCP tool names as a compatibility fixture (AC-2, AC-4).
 - [ ] **Task 1.2**: Group the help output and add `help all` (AC-1, AC-2).
 - [ ] **Task 1.3**: Add the no-argument state line from the shared snapshot (AC-3).
 - [ ] **Task 1.4**: Add the default MCP tool set and `--all-tools` (AC-4).
@@ -69,3 +69,7 @@
 ## Approval
 
 - 2026-12-23: approved by Navid (spec fca7c2153954)
+
+## Evidence
+
+- 2026-12-23 Task 1.1: `python -m pytest tests/test_simple_surface.py -q` passed (exit 0)
