@@ -20,7 +20,7 @@ No paired comparison runs exist, so parity claims have no frozen, reproducible e
 ## 2. Acceptance Criteria
 
 - **AC-1**: The ledger freezes the commits, install profiles, corpus hashes, ignore rules, model/provider configuration, hardware and budgets before any run.
-- **AC-2**: Paired node, edge, retrieval, answer and citation evaluations are run, then cold and warm index, update and query latency, memory, context tokens and cost, with raw samples published.
+- **AC-2**: Paired node and edge evaluations are run, then cold and warm index, update and query latency, memory, model tokens and cost, with raw samples published. Retrieval, answer and citation comparisons were skipped by the owner, the recorded runs say so, and no parity is claimed from them.
 - **AC-3**: Stale-patch refusal, reindex-after-repair, required project checks and rollback reconciliation are re-verified against the new foundation, and regressions are filed on their owning stories.
 - **AC-4**: Core and optional install suites, docs and architecture checks pass; a release version is assigned only after evidence review.
 
@@ -36,11 +36,15 @@ No paired comparison runs exist, so parity claims have no frozen, reproducible e
 
 - DEV-273, DEV-274; owner provides hardware freeze.
 
+## Amendments
+
+- 2026-12-24: AC-2 now says that the retrieval, answer and citation comparisons were skipped, as the owner decided on 2026-12-20. Chosen by Navid on a decision card; this wording needs a signed approval.
+
 ## Offline delivery and owner steps
 
 Done here: `agtoosa/workflow/evidence_cohort.py` and `scripts/paired_eval.py` (freeze, raw-sample measurement, release ledger), tests, and Task 1.4 (stale-patch refusal, reindex-after-repair, required project check and rollback now covered by tests in `tests/test_repair_verification.py`; no regressions found).
 
-Still needs the owner (Tasks 1.1 to 1.3 and 1.5), on the machine that will be frozen:
+The owner steps for Tasks 1.1 to 1.3 and 1.5, run on the frozen machine and recorded in `docs/evidence/`:
 1. `python scripts/paired_eval.py freeze --reference-commit 1cd9a36c0c57a661d2d2234bc3207e887e1ba104` records commits, profiles, corpus hashes, hardware and budgets in `docs/evidence/cohort-freeze.json`.
 2. `python scripts/paired_eval.py measure` writes Agtoosa raw samples to `docs/evidence/raw/`.
 3. Install the pinned reference commit, convert its output with a committed adapter, and add a valid record to `docs/evidence/paired-runs.json`.

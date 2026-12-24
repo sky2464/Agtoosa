@@ -187,12 +187,14 @@ class TestMetrics(unittest.TestCase):
         return MetricsEngine(self.store).compute_all()["health_scorecard"]
 
     def test_verified_ratio_below_80_percent_band_is_deducted(self):
+        # DEV-272 AC-5
         health = self._scorecard_with_verified(7)
         self.assertEqual(health["verified_units_ratio"], 0.70)
         self.assertEqual(health["score"], 95)
         self.assertTrue(any("Minor test verification gap" in w for w in health["warnings"]))
 
     def test_verified_ratio_at_or_above_80_percent_band_has_no_deduction(self):
+        # DEV-272 AC-5
         health = self._scorecard_with_verified(8)
         self.assertEqual(health["verified_units_ratio"], 0.80)
         self.assertEqual(health["score"], 100)

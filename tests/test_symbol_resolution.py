@@ -191,7 +191,7 @@ def test_test_import_resolves_by_module_scope_over_global_short_name():
 
 
 def test_ambiguous_test_calls_never_verify_while_unique_scoped_calls_do():
-    """DEV-270 AC-4: ambiguous calls emit no verifies edge; a unique scoped method does."""
+    """DEV-270 AC-4, DEV-272 AC-2: ambiguous calls emit no verifies edge; a unique scoped method does."""
     with tempfile.TemporaryDirectory() as tmpdir:
         store = GraphStore(Path(tmpdir) / "test.db")
         _, method_a = _add_class_method(store, "app/a.py", "A", "run")
