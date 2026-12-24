@@ -21,6 +21,9 @@ def cmd_context_compile(args: Any, workspace_root: Path) -> int:
         return 1
 
     store = GraphStore(db_path)
+    from agtoosa.workflow import auto_refresh
+    auto_refresh.refresh_for_read(workspace_root, store, no_refresh=getattr(args, "no_refresh", False),
+                                  json_output=getattr(args, "json", False))
     compiler = ContextCompiler(store, workspace_root)
 
     radius = getattr(args, "radius", 2)
@@ -221,6 +224,8 @@ def cmd_lifecycle_ship(args: Any, workspace_root: Path) -> int:
         return 1
 
     store = GraphStore(db_path)
+    from agtoosa.workflow import plan_sync
+    plan_sync.sync_safely(workspace_root, "ship")
     lifecycle = LifecycleEngine(store, workspace_root)
     target = getattr(args, "story", "all") or "all"
 

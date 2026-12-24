@@ -8,8 +8,11 @@ are kept, and re-running refreshes the managed blocks and the graph.
 """
 
 import json
+import re
+import shutil
+import sys
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from agtoosa.core.agent_rules import AgentWorkflowEnforcer
 from agtoosa.graph.store import GraphStore
@@ -21,6 +24,85 @@ from agtoosa.workflow import workflow_skills as ws
 
 MCP_FILE = ".mcp.json"
 MCP_SERVER: Dict[str, Any] = {"command": "agtoosa", "args": ["mcp"]}
+DISPATCH_FILE = Path(".agtoosa") / "dispatch.json"
+DISPATCH_PRESETS: Dict[str, Dict[str, Any]] = {
+    "claude-code": {"label": "Claude Code", "binaries": ["claude"], "argv": ["claude", "-p"]},
+    "codex": {"label": "Codex CLI", "binaries": ["codex"], "argv": ["codex", "exec"]},
+    "gemini-cli": {"label": "Gemini CLI", "binaries": ["gemini"], "argv": ["gemini"]},
+    "opencode": {"label": "OpenCode", "binaries": ["opencode"], "argv": ["opencode", "run", "--standalone"]},
+}
+# A dispatch preset must never turn the tool's own permission checks off.
+UNSAFE_FLAG = re.compile(
+    r"(?i)^(?:--?)?(?:dangerously|danger-full-access|full-auto|yolo|skip[-_]?permission|no[-_]?permission|"
+    r"bypass|allow[-_]?all|never[-_]?ask|ask[-_]?for[-_]?approval(?:=|$)\s*never)")
+_CLI_ACCEPT: Optional[str] = None
+LAST_DISPATCH: Dict[str, Any] = {}
+
+
+class DispatchPresetError(ValueError):
+    pass
+
+
+def unsafe_flags(argv: List[str]) -> List[str]:
+    """Flags in an argv list that disable a tool's permission checks or sandbox."""
+    bad = []
+    for arg in argv:
+        text = str(arg)
+        if UNSAFE_FLAG.match(text) or re.search(r"(?i)--dangerously|--yolo|skip-permissions|bypass-approvals|danger-full-access", text):
+            bad.append(text)
+    return bad
+
+
+def detect_dispatch_tools() -> List[Dict[str, Any]]:
+    """Supported AI CLI tools installed on PATH, each with its safe dispatch preset."""
+    found = []
+    for tool, spec in DISPATCH_PRESETS.items():
+        binary = next((b for b in spec["binaries"] if shutil.which(b)), None)
+        if not binary:
+            continue
+        argv = [binary] + list(spec["argv"][1:])
+        if unsafe_flags(argv):
+            continue
+        found.append({"tool": tool, "label": spec["label"], "binary": binary, "argv": argv})
+    return found
+
+
+def _default_test_command(root: Path) -> str:
+    if any(root.glob("tests/test_*.py")) or (root / "pyproject.toml").is_file():
+        if (root / ".venv" / "bin" / "python").is_file():
+            return ".venv/bin/python -m pytest -q"
+        return "python -m pytest -q"
+    if (root / "package.json").is_file():
+        return "npm test"
+    return "python -m pytest -q"
+
+
+def dispatch_preset(root: Path, tool: str) -> Dict[str, Any]:
+    """The .agtoosa/dispatch.json content for one supported tool; refuses unsafe flags."""
+    spec = DISPATCH_PRESETS.get(tool)
+    if spec is None:
+        raise DispatchPresetError(f"unknown dispatch tool '{tool}' (supported: {', '.join(sorted(DISPATCH_PRESETS))})")
+    binary = next((b for b in spec["binaries"] if shutil.which(b)), None) or spec["binaries"][0]
+    argv = [binary] + list(spec["argv"][1:])
+    bad = unsafe_flags(argv)
+    if bad:
+        raise DispatchPresetError(f"refusing unsafe flag(s) in the {tool} preset: {', '.join(bad)}")
+    return {
+        "default": tool,
+        "adapters": {tool: {"argv": argv}},
+        "test_command": _default_test_command(root),
+    }
+
+
+def write_dispatch_preset(root: Path, tool: str) -> Dict[str, Any]:
+    """Write the preset only when asked to; never overwrite an existing config."""
+    path = root / DISPATCH_FILE
+    if path.is_file():
+        return {"tool": tool, "path": DISPATCH_FILE.as_posix(), "status": "kept", "config": None}
+    config = dispatch_preset(root, tool)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+    return {"tool": tool, "path": DISPATCH_FILE.as_posix(), "status": "created", "config": config}
 
 
 def write_mcp_config(root: Path, entry: Optional[Dict[str, Any]] = None) -> str:
@@ -64,9 +146,15 @@ def onboard(
     clean: bool = False,
     with_git_hooks: bool = True,
     with_mcp: bool = True,
+    accept_dispatch: Optional[str] = None,
+    prompt: bool = True,
 ) -> Dict[str, Any]:
     """Set up AgToosa in ``root`` in one idempotent pass and return a JSON-friendly report."""
+    global _CLI_ACCEPT, LAST_DISPATCH
     root = Path(root).resolve()
+    if accept_dispatch is None:
+        accept_dispatch = _CLI_ACCEPT
+        _CLI_ACCEPT = None
     init_result = intake.init(root, dict(answers or {}))
 
     # Agent guardrails (same contract as `agtoosa setup` / `agtoosa agent-init`).
@@ -91,6 +179,33 @@ def onboard(
 
     mcp_status = write_mcp_config(root) if with_mcp else "skipped"
 
+    detected = detect_dispatch_tools()
+    if accept_dispatch is None and prompt and detected and sys.stdin.isatty() and sys.stdout.isatty():
+        first = detected[0]
+        try:
+            answer = input(f"Write a safe dispatch preset for {first['label']} to {DISPATCH_FILE.as_posix()}? [y/N] ")
+        except EOFError:
+            answer = ""
+        if answer.strip().lower() in ("y", "yes"):
+            accept_dispatch = first["tool"]
+    dispatch: Dict[str, Any] = {"detected": [d["tool"] for d in detected], "offers": detected,
+                                "accepted": False, "written": False, "status": "none",
+                                "path": DISPATCH_FILE.as_posix(), "config": None, "kept": False}
+    if accept_dispatch:
+        if accept_dispatch not in {d["tool"] for d in detected}:
+            dispatch.update(accepted=True, status="not_detected", error=f"{accept_dispatch} is not installed on PATH")
+        else:
+            try:
+                written = write_dispatch_preset(root, accept_dispatch)
+                dispatch.update(accepted=True, written=written["status"] == "created",
+                                status=written["status"], config=written["config"],
+                                kept=written["status"] == "kept")
+            except DispatchPresetError as exc:
+                dispatch.update(accepted=True, status="refused", error=str(exc))
+    elif detected:
+        dispatch["status"] = "offered"
+    LAST_DISPATCH = dispatch
+
     graph: Dict[str, Any] = {"built": False}
     if build_graph:
         db_path = root / ".agtoosa" / "graph.db"
@@ -108,6 +223,7 @@ def onboard(
         "workspace": str(root),
         "mode": init_result["mode"],
         "init": init_result,
+        "placeholders": intake.unfilled_context(root),
         "agents": {
             "installed_files": agents["installed_files"],
             "workflow_files": workflows["installed_files"],
@@ -117,5 +233,6 @@ def onboard(
             "claude_hook": claude_hook,
         },
         "mcp": {"file": MCP_FILE, "status": mcp_status},
+        "dispatch": dispatch,
         "graph": graph,
     }

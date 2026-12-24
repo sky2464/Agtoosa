@@ -2,8 +2,12 @@
 
 import json
 import subprocess
+from pathlib import Path
+
+import pytest
 
 from agtoosa.cli.main import main
+from agtoosa.workflow import doctor, intake
 from agtoosa.workflow import onboard as ob
 
 
@@ -111,3 +115,106 @@ def test_onboard_human_output_names_next_steps(tmp_path, capsys):
     assert "AgToosa onboarding" in out
     assert "agtoosa graph view --serve --open" in out
     assert "agtoosa status readiness" in out
+
+
+def test_onboard_report_names_placeholders_and_blocking_hooks(tmp_path, capsys):
+    # DEV-299 AC-1 AC-2
+    _git(tmp_path, "init", "-q")
+
+    assert main(["-C", str(tmp_path), "onboard", "--no-graph"]) == 0
+
+    out = capsys.readouterr().out
+    for name in ("product.md", "tech-stack.md", "workflow.md"):
+        assert f"- docs/context/{name} (" in out
+    assert "- docs/Master-Plan.md (" in out
+    assert "pre-commit can block a commit and pre-push can block a push" in out
+    assert "every worktree" in out
+    assert "--no-git-hooks" in out
+
+
+def test_onboard_report_omits_filled_files_and_hooks_it_did_not_install(tmp_path, capsys):
+    # DEV-299 AC-1 AC-2
+    _git(tmp_path, "init", "-q")
+    own_hook = tmp_path / ".git" / "hooks" / "pre-commit"
+    own_hook.parent.mkdir(parents=True, exist_ok=True)
+    own_hook.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    product = tmp_path / "docs/context/product.md"
+    product.parent.mkdir(parents=True)
+    product.write_text("# Product\n\nFilled in.\n", encoding="utf-8")
+
+    assert main(["-C", str(tmp_path), "onboard", "--no-graph"]) == 0
+
+    out = capsys.readouterr().out
+    assert "- docs/context/product.md (" not in out
+    assert "pre-commit can block" not in out
+    assert "pre-push can block a push" in out
+
+
+def test_readiness_fix_hints_name_onboard(tmp_path):
+    # DEV-299 AC-3
+    fixes = {g["gate"]: g["fix"] for g in intake.readiness(tmp_path)["gates"]}
+    for gate in ("context:product.md", "context:tech-stack.md", "context:workflow.md", "specs-dir", "guardrails"):
+        assert fixes[gate] == "agtoosa onboard"
+
+
+def test_readme_section_two_says_what_onboarding_changes():
+    # DEV-299 AC-4
+    readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+    section = readme.split("## 🧭 2.", 1)[1].split("## 🔄 3.", 1)[0]
+    for phrase in ("AGENTS.md", "git hooks that can block a commit or push", "[TODO]"):
+        assert phrase in section
+
+
+def test_onboard_offers_detected_dispatch_presets_and_writes_only_after_accept(tmp_path, capsys, monkeypatch):
+    # DEV-289 AC-4
+    monkeypatch.setattr("shutil.which", lambda name: f"/fake/bin/{name}" if name in ("claude", "codex") else None)
+    (tmp_path / "app.py").write_text("x = 1\n", encoding="utf-8")
+    base = ["-C", str(tmp_path), "onboard", "--no-graph", "--no-git-hooks", "--no-mcp", "--json"]
+    assert main(base) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["dispatch"]["status"] == "offered" and report["dispatch"]["written"] is False
+    offers = {o["tool"]: o for o in report["dispatch"]["offers"]}
+    assert {"claude-code", "codex"} <= set(offers)
+    assert offers["claude-code"]["argv"] == ["claude", "-p"]
+    assert ob.unsafe_flags(offers["claude-code"]["argv"]) == []
+    assert not (tmp_path / ".agtoosa" / "dispatch.json").exists()
+
+    assert main(base + ["--dispatch-preset", "claude-code"]) == 0
+    accepted = json.loads(capsys.readouterr().out)
+    assert accepted["dispatch"]["written"] is True and accepted["dispatch"]["status"] == "created"
+    config = json.loads((tmp_path / ".agtoosa" / "dispatch.json").read_text(encoding="utf-8"))
+    assert config["default"] == "claude-code"
+    assert config["adapters"]["claude-code"]["argv"] == ["claude", "-p"]
+    for argv in (a["argv"] for a in config["adapters"].values()):
+        assert ob.unsafe_flags(argv) == []
+    assert main(base + ["--dispatch-preset", "claude-code"]) == 0
+    kept = json.loads(capsys.readouterr().out)
+    assert kept["dispatch"]["status"] == "kept" and kept["dispatch"]["written"] is False
+
+
+def test_dispatch_preset_refuses_flags_that_turn_permission_checks_off(monkeypatch):
+    # DEV-289 AC-4
+    for spec in ob.DISPATCH_PRESETS.values():
+        assert ob.unsafe_flags(spec["argv"]) == []
+    assert ob.unsafe_flags(["claude", "--dangerously-skip-permissions"])
+    assert ob.unsafe_flags(["codex", "--full-auto"])
+    assert ob.unsafe_flags(["gemini", "--yolo"])
+    monkeypatch.setattr(ob, "DISPATCH_PRESETS", {**ob.DISPATCH_PRESETS,
+                                                 "bad": {"label": "Bad", "binaries": ["bad"], "argv": ["bad", "--yolo"]}})
+    with pytest.raises(ob.DispatchPresetError, match="unsafe"):
+        ob.dispatch_preset(Path("/tmp"), "bad")
+
+
+def test_doctor_reports_detected_dispatch_tools_and_unsafe_config(tmp_path, monkeypatch):
+    monkeypatch.setattr("shutil.which", lambda name: "/fake/bin/gemini" if name == "gemini" else None)
+    found = doctor.check_dispatch(tmp_path)
+    assert found["status"] == "info" and "gemini-cli" in found["message"]
+    assert "--dispatch-preset gemini-cli" in found["fix"]
+    path = tmp_path / ".agtoosa" / "dispatch.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps({"default": "gemini-cli", "adapters": {"gemini-cli": {"argv": ["gemini"]}}}), encoding="utf-8")
+    assert doctor.check_dispatch(tmp_path)["status"] == "ok"
+    path.write_text(json.dumps({"default": "gemini-cli", "adapters": {"gemini-cli": {"argv": ["gemini", "--yolo"]}}}),
+                    encoding="utf-8")
+    unsafe = doctor.check_dispatch(tmp_path)
+    assert unsafe["status"] == "fail" and "--yolo" in unsafe["message"]

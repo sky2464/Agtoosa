@@ -120,6 +120,7 @@ if [ ! -x "$AGTOOSA_CMD" ] && command -v agtoosa >/dev/null 2>&1; then
 fi
 
 echo -e "${BOLD}${GREEN}✅ AgToosa installed successfully!${RESET}"
+# 'version' also names older or broken copies and how to remove them; it removes nothing.
 "$AGTOOSA_CMD" version 2>/dev/null || true
 
 ACTIVE_DIR="$(pwd)"

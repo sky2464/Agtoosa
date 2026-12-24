@@ -6,7 +6,7 @@ import time
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Set
 
 from agtoosa.core.security import (
     is_safe_path, is_sensitive_filename, load_gitignore_patterns, matches_gitignore, redact_secrets,
@@ -280,18 +280,29 @@ def _looks_binary(path: Path) -> bool:
         return True
 
 
-def scan_workspace_report(workspace_root: Path, limits: Optional[ScanLimits] = None) -> ScanReport:
+def scan_workspace_report(workspace_root: Path, limits: Optional[ScanLimits] = None,
+                          known_files: Optional[Set[str]] = None) -> ScanReport:
     """Read-only walk of a workspace. Nothing in the target is executed, imported or followed outside it.
 
     Symlinks (file or directory), paths that resolve outside the root, devices, FIFOs, sockets, oversized
     files and binary blobs are skipped and counted. The walk stops, and says why, at the configured file
     count, total size or time limit.
+
+    ``known_files`` are relative paths already fingerprinted by the graph; their bytes were accepted as
+    text before, so the binary sniff is skipped for them (a content change is caught by the fingerprint
+    check and the full index run still scans the new bytes).
     """
     limits = limits or ScanLimits.from_env()
+    known = known_files or set()
     report = ScanReport()
     started = time.monotonic()
     gitignore_patterns = load_gitignore_patterns(workspace_root)
     root_depth = len(Path(workspace_root).parts)
+    try:
+        canonical_root = workspace_root.resolve(strict=True)
+    except (OSError, RuntimeError):
+        canonical_root = workspace_root.resolve()
+    realpath = os.path.realpath
 
     def _stop(reason: str) -> bool:
         report.truncated = report.truncated or reason
@@ -352,7 +363,11 @@ def scan_workspace_report(workspace_root: Path, limits: Optional[ScanLimits] = N
                 continue
 
             # 2. Zero-trust path sandboxing (belt and braces: resolved path must stay inside the root)
-            if not is_safe_path(file_path, workspace_root):
+            try:
+                if not Path(realpath(str(file_path))).is_relative_to(canonical_root):
+                    report.skipped[SKIP_ESCAPE] += 1
+                    continue
+            except (ValueError, OSError, RuntimeError):
                 report.skipped[SKIP_ESCAPE] += 1
                 continue
 
@@ -390,13 +405,14 @@ def scan_workspace_report(workspace_root: Path, limits: Optional[ScanLimits] = N
                 return _finish(report)
 
             # 7. Binary blobs
-            try:
-                if _looks_binary(file_path):
-                    report.skipped[SKIP_BINARY] += 1
+            if rel_path_str not in known:
+                try:
+                    if _looks_binary(file_path):
+                        report.skipped[SKIP_BINARY] += 1
+                        continue
+                except OSError:
+                    report.skipped[SKIP_UNREADABLE] += 1
                     continue
-            except OSError:
-                report.skipped[SKIP_UNREADABLE] += 1
-                continue
 
             report.files.append(file_path)
             report.total_bytes += st.st_size
@@ -409,9 +425,10 @@ def _finish(report: ScanReport) -> ScanReport:
     return report
 
 
-def scan_workspace(workspace_root: Path, limits: Optional[ScanLimits] = None) -> List[Path]:
+def scan_workspace(workspace_root: Path, limits: Optional[ScanLimits] = None,
+                   known_files: Optional[Set[str]] = None) -> List[Path]:
     """Scan workspace directory and return list of processable source files with security sandboxing."""
-    return scan_workspace_report(workspace_root, limits).files
+    return scan_workspace_report(workspace_root, limits, known_files=known_files).files
 
 
 def mark_scan_content(rel_path: str, text: str, limit: int = 2000) -> str:

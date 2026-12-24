@@ -15,6 +15,7 @@ from agtoosa.graph.store import GraphStore
 from agtoosa.refactor.engine import PatchAction, PatchPlan, RefactorEngine, UnsafePathError
 
 SOURCE = "def zombie():\n    return 'dead'\n\ndef keep():\n    return 1\n"
+TOKENS = {}
 PRUNE = {"path": "svc.py", "name": "zombie", "start_line": 1, "end_line": 2}
 
 
@@ -29,6 +30,7 @@ def studio(tmp_path):
     server = run_studio_server(store, root, port=0)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
+    TOKENS[server.server_address[1]] = server.session_token
     yield root, server.server_address[1]
     server.shutdown()
     server.server_close()
@@ -37,6 +39,8 @@ def studio(tmp_path):
 def call(port, path, payload=None, headers=None, raw=None):
     data = raw if raw is not None else (json.dumps(payload).encode() if payload is not None else None)
     sent = {"Content-Type": "application/json"} if data is not None else {}
+    if port in TOKENS:
+        sent["X-Agtoosa-Token"] = TOKENS[port]
     sent.update(headers or {})
     req = urllib.request.Request(f"http://127.0.0.1:{port}{path}", data=data, headers=sent)
     try:
@@ -82,6 +86,7 @@ def test_read_only_studio_applies_the_same_checks_and_refuses_changes(tmp_path):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         port = server.server_address[1]
+        TOKENS[port] = server.session_token
         status, _, body = call(port, "/api/refactor/prune", PRUNE)
         assert status == 403 and b"read-only" in body
         status, _, body = call(port, "/api/refactor/prune", PRUNE, {"Origin": "https://evil.example"})

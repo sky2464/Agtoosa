@@ -567,8 +567,8 @@ class VisualizerEngine:
 
         # Bundle JavaScript
         js_files = [
-            "state.js", "playbooks.js", "swimlane_layout.js", "lod_engine.js", "feature_lens.js", "project_lens.js", "c4_view.js", "network_view.js", "blast_view.js",
-            "radar_view.js", "delivery_view.js", "drawer.js", "app.js"
+            "state.js", "session.js", "playbooks.js", "swimlane_layout.js", "lod_engine.js", "feature_lens.js", "project_lens.js", "c4_view.js", "network_view.js", "blast_view.js",
+            "radar_view.js", "delivery_view.js", "runs_view.js", "home_view.js", "specs_view.js", "plan_view.js", "agents_view.js", "drawer.js", "app.js"
         ]
         injected_data_script = f"    window.GRAPH_DATA = {_safe_json(data)};"
         js_bundle = "\n".join(

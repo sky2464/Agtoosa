@@ -127,6 +127,36 @@ def check_adapters(root: Path) -> Dict[str, str]:
     return _c("adapters", "ok", f"{installed} adapter file(s) current")
 
 
+def check_dispatch(root: Path) -> Dict[str, str]:
+    """Dispatch config health plus safe presets for detected AI CLI tools."""
+    from agtoosa.workflow import onboard as ob
+    path = root / ob.DISPATCH_FILE
+    if path.is_file():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return _c("dispatch", "warn", f"{ob.DISPATCH_FILE.as_posix()} is not valid JSON",
+                      f"fix or remove {ob.DISPATCH_FILE.as_posix()}")
+        adapters = data.get("adapters") if isinstance(data, dict) else None
+        if not isinstance(adapters, dict) or not adapters:
+            return _c("dispatch", "warn", f"{ob.DISPATCH_FILE.as_posix()} has no adapters",
+                      f"run `agtoosa onboard --dispatch-preset <tool>`")
+        for name, spec in adapters.items():
+            argv = (spec or {}).get("argv") if isinstance(spec, dict) else None
+            bad = ob.unsafe_flags(argv) if isinstance(argv, list) else []
+            if bad:
+                return _c("dispatch", "fail", f"adapter '{name}' uses unsafe flag(s): {', '.join(bad)}",
+                          "remove flags that turn off the tool's permission checks; Agtoosa presets never add them")
+        return _c("dispatch", "ok", f"dispatch configured (default: {data.get('default') or next(iter(adapters))})")
+    detected = ob.detect_dispatch_tools()
+    if detected:
+        names = ", ".join(f"{d['tool']} ({d['binary']})" for d in detected)
+        return _c("dispatch", "info", f"AI CLI tool(s) detected: {names}",
+                  f"run `agtoosa onboard --dispatch-preset {detected[0]['tool']}` to write a safe preset")
+    return _c("dispatch", "info", "no supported AI CLI tools detected on PATH",
+              "install claude, codex, gemini or opencode, then run `agtoosa onboard`")
+
+
 JSON_STATE = {"docs/plan/plan.json": 1, "docs/maintainer/state.json": 1}
 
 
@@ -201,7 +231,7 @@ def check_key(root: Path) -> Dict[str, str]:
 
 CHECKS: List[Callable[[Path], Dict[str, str]]] = [
     check_python, check_install, check_hooks, check_git_hooks, check_guard, check_graph, check_adapters,
-    check_state, check_writable, check_key,
+    check_dispatch, check_state, check_writable, check_key,
 ]
 
 

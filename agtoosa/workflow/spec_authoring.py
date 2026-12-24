@@ -227,7 +227,7 @@ def default_approver(root: Path) -> str:
         return "human"
 
 
-def approve(root: Path, story_id: str, approver: str = "") -> Dict[str, Any]:
+def approve(root: Path, story_id: str, approver: str = "", made_by: Optional[str] = None) -> Dict[str, Any]:
     approver = _line(approver) or default_approver(root)
     if not approver:
         raise SpecError("an approver name is required")
@@ -243,10 +243,10 @@ def approve(root: Path, story_id: str, approver: str = "") -> Dict[str, Any]:
     text = _set_status(text, "Build-ready")
     text = _append(text, "Approval", f"- {day}: approved by {approver} (spec {digest})")
     safe_write.write(path, text, root=root, label="spec approve")
-    approvals.create(root, story_id, "spec", path, approver)
+    record = approvals.create(root, story_id, "spec", path, approver, made_by=made_by)
     plan_updated = _mark_plan_build_ready(root, story_id)
     return {"story": story_id, "path": str(path.relative_to(root)), "approved_by": approver,
-            "digest": digest, "plan_updated": plan_updated}
+            "made_by": record.get("made_by"), "digest": digest, "plan_updated": plan_updated}
 
 
 def amend(root: Path, story_id: str, note: str) -> Dict[str, Any]:

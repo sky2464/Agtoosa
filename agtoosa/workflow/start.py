@@ -3,7 +3,7 @@
 import json
 import os
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from agtoosa.workflow import decision_step as ds
 from agtoosa.workflow import experience as xp
@@ -53,3 +53,47 @@ def hello(root: Path, home: Path, pick: Optional[str] = None) -> Dict[str, Any]:
     if len(known) > 1 and pick is None:
         steps.append("Switch project with `agtoosa hello --pick NAME`.")
     return {"greeting": greeting, "question": "", "projects": sorted(known), "next_steps": steps[:2], "level": level}
+
+
+# The plain first screen: one state line and at most two next steps (DEV-290).
+MAX_LINE = 160
+
+
+def one_line(text: Any, limit: int = MAX_LINE) -> str:
+    """Project text made safe for one terminal line: printable, single line, bounded."""
+    cleaned = "".join(ch if ch.isprintable() else " " for ch in str(text or ""))
+    cleaned = " ".join(cleaned.split())
+    return cleaned if len(cleaned) <= limit else cleaned[: limit - 1].rstrip() + "…"
+
+
+def advised_command(snapshot: Dict[str, Any]) -> Optional[Tuple[str, str]]:
+    """The one advanced command a finding calls for, or None when nothing needs one."""
+    graph = snapshot.get("graph") or {}
+    if not graph.get("built"):
+        return "The code graph is not built yet.", "agtoosa graph build"
+    if (graph.get("review") or {}).get("verdict") not in (None, "", "APPROVED"):
+        return "The last architecture review found problems.", "agtoosa review"
+    queue = (snapshot.get("runs") or {}).get("queue") or {}
+    if queue.get("paused"):
+        return "The agent run queue is paused.", "agtoosa queue status"
+    return None
+
+
+def next_steps(snapshot: Dict[str, Any]) -> List[str]:
+    """At most two runnable commands: the next step, then the advanced command a finding needs."""
+    decision = snapshot.get("next") or {}
+    steps: List[str] = []
+    if decision.get("command"):
+        steps.append(" ".join(decision["command"]))
+    elif decision.get("story"):
+        steps.append("agtoosa next")
+    finding = advised_command(snapshot)
+    if finding and finding[1] not in steps:
+        steps.append(finding[1])
+    return steps[:2]
+
+
+def state_line(snapshot: Dict[str, Any]) -> str:
+    decision = snapshot.get("next") or {}
+    story = f" · {decision['story']} {decision.get('title') or ''}" if decision.get("story") else ""
+    return one_line(f"{str(decision.get('phase') or 'idle').upper()}{story}: {decision.get('reason') or ''}")

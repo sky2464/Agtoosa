@@ -45,6 +45,8 @@ Open the folder in your AI assistant and type `/ag`. It tells you the next step.
 
 Go into your project folder, then run one line. Your files and your own edits are kept.
 
+Setup adds rules to your AI agent files (such as `AGENTS.md` and `CLAUDE.md`) and installs git hooks that can block a commit or push. It also leaves `[TODO]` placeholders in `docs/` for you to fill in, and lists them when it finishes.
+
 **macOS / Linux**
 
 ```bash
@@ -71,6 +73,21 @@ agtoosa graph view --serve --open
 agtoosa update     # get the newest version
 agtoosa onboard    # run inside each project to refresh its setup
 ```
+
+---
+
+## 🖐️ Six commands
+
+| Command | What it does |
+|---|---|
+| `agtoosa onboard` | Set up this repository |
+| `agtoosa spec` | Write and approve what you want built |
+| `agtoosa next` | Do the one next step (`next auto` builds an approved spec to a branch ready for review) |
+| `agtoosa query "..."` | Ask about the code |
+| `agtoosa status` | See where the project stands |
+| `agtoosa ship` | Check finished work and release it |
+
+Run `agtoosa` alone to see where you are. Every other command still works: `agtoosa help all` lists them. Add `--explain` to `query`, `next` or `status` to see how the answer was worked out. The MCP server lists eight everyday tools; `agtoosa mcp --all-tools` lists them all.
 
 ---
 

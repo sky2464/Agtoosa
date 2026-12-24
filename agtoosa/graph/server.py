@@ -7,14 +7,25 @@ Exposes two-way interactive studio actions:
 - POST /api/refactor/decouple: Generates and writes interface abstraction.
 - POST /api/refactor/rollback: Restores original files from backup snapshot.
 - GET /api/refactor/backups: Lists all rollback snapshots.
+- GET /api/studio/session: Tells the page whether its session token lets it make changes.
+- GET /api/runs, /api/runs/<run-id>: Agent runs, waiting decisions and approval state (never in a read-only Studio).
+- GET /api/studio/home|specs|plan|agents: Data for those screens. Without the token, home, specs and plan
+  leave out approvals and decision text, and agents is refused.
+- POST /api/studio/session|approve|run: Exchange the one-time code, approve a spec, start a dispatch. Approve
+  and run need the cookie that only a person's session link gives, and answer 403 without it.
+
+Every POST, and every /api/ GET outside OPEN_API_PATHS, needs the launch's token
+in the X-Agtoosa-Token header.
 """
 
 import errno
+import hmac
 from http.server import HTTPServer, ThreadingHTTPServer, BaseHTTPRequestHandler
 import ipaddress
 import json
 from pathlib import Path
 import re
+import secrets
 import sys
 from typing import Any, Dict, Optional
 import urllib.parse
@@ -26,6 +37,15 @@ from agtoosa.refactor.engine import RefactorEngine, PatchPlan, PatchAction
 
 LOOPBACK_NAMES = {"127.0.0.1", "localhost", "::1"}
 ANY_ADDRESS = {"", "0.0.0.0", "::"}
+TOKEN_HEADER = "X-Agtoosa-Token"
+TOKEN_REFUSAL = "Changes need the link Studio printed when it started."
+# Reads that only describe the graph. Any other /api/ read needs the token, so a new
+# endpoint returning run logs, diffs or approvals is protected unless listed here.
+OPEN_API_PATHS = {"/api/graph", "/api/investigate", "/api/spectral", "/api/curvature", "/api/studio/session",
+                  # Spec and plan text is repository content. These leave approvals out without the token.
+                  "/api/studio/home", "/api/studio/specs", "/api/studio/plan"}
+ACT_PATHS = {"/api/studio/approve", "/api/studio/run"}
+ACT_REFUSAL = "Approve and Run need the session link printed when a person starts Studio at a terminal."
 
 
 def _is_ip_literal(name: str) -> bool:
@@ -40,7 +60,61 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
     store: GraphStore
     workspace_root: Path
     read_only: bool = False  # scan graphs: the target is not ours to change
+    runs: Any = None  # read model over agent runs, passed in at launch; None leaves the endpoints out
     bound_host: str = "127.0.0.1"
+    session_token: str = ""  # set per launch by run_studio_server; empty refuses everything
+
+    def _has_token(self) -> bool:
+        sent = self.headers.get(TOKEN_HEADER) or ""
+        if not self.session_token or not sent:
+            return False
+        return hmac.compare_digest(sent.encode("utf-8", "replace"), self.session_token.encode("utf-8"))
+
+    studio: Any = None  # screens and actions, passed in at launch; None leaves them out
+    act_state: Dict[str, str] = {}  # one-time "code" for the session link and the "cookie" it becomes
+
+    def _cookie_name(self) -> str:
+        return f"agtoosa_act_{self.server.server_address[1]}"
+
+    def _can_act(self) -> bool:
+        secret = self.act_state.get("cookie") or ""
+        if not secret or self.read_only or not self._has_token():
+            return False
+        for part in (self.headers.get("Cookie") or "").split(";"):
+            name, _, value = part.strip().partition("=")
+            if name == self._cookie_name():
+                return hmac.compare_digest(value.encode("utf-8", "replace"), secret.encode("utf-8"))
+        return False
+
+    def _claim_session(self, code: str) -> None:
+        """Exchange the one-time code for a same-site, script-proof cookie."""
+        expected = self.act_state.pop("code", "")
+        if not expected or not hmac.compare_digest(code.encode("utf-8", "replace"), expected.encode("utf-8")):
+            if expected:
+                self.act_state["code"] = expected
+            self._send_json({"error": ACT_REFUSAL}, status=403)
+            return
+        self.act_state["cookie"] = secrets.token_urlsafe(32)
+        payload = b'{"can_act": true}'
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(payload)))
+        self.send_header("Set-Cookie", f"{self._cookie_name()}={self.act_state['cookie']}; "
+                                       "HttpOnly; SameSite=Strict; Path=/api/studio")
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def _studio_view(self, path: str) -> None:
+        private = self._has_token()
+        name = path.rsplit("/", 1)[-1]
+        if name == "home":
+            self._send_json(self.studio.home(private))
+        elif name == "specs":
+            self._send_json(dict(self.studio.specs(private), can_act=self._can_act()))
+        elif name == "plan":
+            self._send_json(self.studio.plan())
+        else:
+            self._send_json(dict(self.studio.agents(), can_act=self._can_act()))
 
     def _refusal(self, write: bool = False) -> Optional[str]:
         """Why this request is refused, or None. Studio has no login, so it trusts only its own pages."""
@@ -103,6 +177,9 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
         if reason:
             self._send_json({"error": reason}, status=403)
             return
+        if parsed.path.startswith("/api/") and parsed.path not in OPEN_API_PATHS and not self._has_token():
+            self._send_json({"error": TOKEN_REFUSAL}, status=401)
+            return
 
         if parsed.path in ("/", "/graph_view.html"):
             try:
@@ -123,6 +200,30 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
         elif parsed.path == "/favicon.ico":
             self.send_response(204)
             self.end_headers()
+            return
+
+        elif parsed.path == "/api/studio/session":
+            state = {"read_only": self.read_only, "authorized": self._has_token(), "runs": self.runs is not None}
+            if self.studio is not None:
+                state["can_act"] = self._can_act()
+            self._send_json(state)
+            return
+
+        elif self.studio is not None and parsed.path in (
+                "/api/studio/home", "/api/studio/specs", "/api/studio/plan", "/api/studio/agents"):
+            self._studio_view(parsed.path)
+            return
+
+        elif self.runs is not None and parsed.path == "/api/runs":
+            self._send_json(self.runs.run_overview())
+            return
+
+        elif self.runs is not None and parsed.path.startswith("/api/runs/"):
+            found = self.runs.run_detail(urllib.parse.unquote(parsed.path[len("/api/runs/"):]))
+            if found is None:
+                self._send_json({"error": "no such run"}, status=404)
+            else:
+                self._send_json(found)
             return
 
         elif parsed.path == "/api/graph":
@@ -191,6 +292,13 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
         if self.read_only:
             self._send_json({"error": "This Studio is read-only: it shows a scan and never writes to the scanned repository."}, status=403)
             return
+        path = urllib.parse.urlparse(self.path).path
+        if path in ACT_PATHS and not self._can_act():
+            self._send_json({"error": ACT_REFUSAL}, status=403)
+            return
+        if not self._has_token():
+            self._send_json({"error": TOKEN_REFUSAL}, status=401)
+            return
         # A JSON content type makes any cross-origin caller send a preflight, which fails.
         if self.headers.get("Content-Type", "").split(";")[0].strip().lower() != "application/json":
             self._send_json({"error": "Content-Type must be application/json"}, status=415)
@@ -205,6 +313,15 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
 
     def _handle_post(self, req_data: Dict[str, Any]) -> None:
         parsed = urllib.parse.urlparse(self.path)
+
+        if self.studio is not None and parsed.path == "/api/studio/session":
+            self._claim_session(str(req_data.get("code") or ""))
+            return
+
+        if self.studio is not None and parsed.path in ACT_PATHS:
+            action = self.studio.approve if parsed.path.endswith("approve") else self.studio.start_run
+            self._send_json(action(req_data.get("story")))  # a refusal is a ValueError, answered as 400
+            return
 
         if parsed.path == "/api/refactor/prune":
             # Expects: { node_id, path, name, start_line, end_line, dry_run? }
@@ -310,21 +427,36 @@ def run_studio_server(
     auto_port: bool = True,
     max_retries: int = 100,
     read_only: bool = False,
+    runs: Any = None,
+    studio: Any = None,
+    can_act: bool = False,
 ) -> HTTPServer:
     """Create and start the Agtoosa Studio HTTP server.
+
+    The returned server's session_token is the secret every change must present.
+
+    ``can_act`` is true only when a person started Studio at a terminal; ``server.act_code`` is then
+    the one-time code for the session link, and is empty otherwise.
 
     If auto_port is True and the requested port is already in use,
     automatically probes and binds to the next available port up to max_retries.
     """
+    token = secrets.token_urlsafe(32)  # this launch only; never written to disk
+    studio = None if read_only else studio
+    act_state: Dict[str, str] = {"code": secrets.token_urlsafe(32)} if studio is not None and can_act else {}
+    act_code = act_state.get("code", "")
     handler_cls = type(
         "ConfiguredStudioHandler",
         (StudioHTTPHandler,),
-        {"store": store, "workspace_root": workspace_root, "bound_host": host, "read_only": read_only}
+        {"store": store, "workspace_root": workspace_root, "bound_host": host, "read_only": read_only, "session_token": token,
+         "runs": None if read_only else runs,
+         "studio": studio, "act_state": act_state}
     )
 
     if port == 0:
         server = ThreadingHTTPServer((host, 0), handler_cls)
         server.daemon_threads = True
+        server.session_token, server.act_code = token, act_code
         return server
 
     current_port = port
@@ -333,6 +465,7 @@ def run_studio_server(
         try:
             server = ThreadingHTTPServer((host, current_port), handler_cls)
             server.daemon_threads = True
+            server.session_token, server.act_code = token, act_code
             if current_port != port:
                 print(f"⚠️  Port {port} is already in use. Switched to port {current_port}.", flush=True)
             return server

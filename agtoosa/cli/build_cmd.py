@@ -13,6 +13,8 @@ def cmd_build_story(args: Any, workspace_root: Path) -> int:
     try:
         if args.done:
             result = bl.complete_task(workspace_root, args.story, args.test or "", expedite=args.expedite)
+            from agtoosa.workflow import plan_sync
+            plan_sync.sync_safely(workspace_root, "build")
             message = (f"✅ {result['task']} done and committed as {result['commit']} "
                        f"({result['done']}/{result['total']})")
         else:
@@ -36,21 +38,33 @@ def cmd_dispatch(args: Any, workspace_root: Path) -> int:
     try:
         if args.done or args.expedite:
             raise dp.DispatchError("--dispatch cannot be combined with --done or --expedite")
+        if getattr(args, "recover", False):
+            return _report_recovery(dp.recover(workspace_root), args.json)
         config = dp.load_config(workspace_root)
-        dispatcher = dp.Dispatcher(workspace_root, args.story, dp.adapter_from(config, args.agent),
+        adapter = dp.adapter_from(config, args.agent)
+        dispatcher = dp.Dispatcher(workspace_root, args.story, adapter,
                                    dp.settings_from(config, args.test or "", args.parallel),
-                                   context_for=_context_packets(workspace_root))
+                                   context_for=_context_packets(workspace_root),
+                                   fallbacks=dp.fallbacks_from(config, adapter.name))
         result = dispatcher.run()
+        from agtoosa.workflow import plan_sync
+        plan_sync.sync_safely(workspace_root, "dispatch")
     except (dp.DispatchError, bl.BuildError, OSError) as exc:
         print(json.dumps({"error": str(exc)}) if args.json else f"❌ {exc}")
         return 1
     if args.json:
         print(json.dumps(result, indent=2))
     else:
+        for item in result["recovered"]:
+            print(f"↻ {item}")
         for run in result["runs"]:
+            for switch in run.get("switches", []):
+                print(f"↪ {run['unit']}: {switch['from']} → {switch['to']} ({switch['reason']})")
             mark = "✅" if run["status"] == "passed" else "❌"
             print(f"{mark} {run['unit']}: {run['status']} after {run['attempts']} attempt(s), ~{run['tokens']} tokens"
-                  + ("" if run["status"] == "passed" else f"\n   {run['summary'].splitlines()[0]}\n   log: {run['log']}"))
+                  + ("" if run["status"] == "passed" else f"\n   {run['summary'].splitlines()[0]}\n   log: {run['log']}\n   handoff: {run['handoff']}"))
+        for reason in result.get("serial_reasons", []):
+            print(f"↔️ sequential: {reason}")
         if result["not_dispatched"]:
             print(f"Not dispatched (waiting on the above): {', '.join(result['not_dispatched'])}")
         if result["open_tasks"]:
@@ -59,6 +73,19 @@ def cmd_dispatch(args: Any, workspace_root: Path) -> int:
         if result["needs_human"]:
             print("A decision is waiting for you: agtoosa plan report --digest")
     return 1 if result["needs_human"] else 0
+
+
+def _report_recovery(report: Any, as_json: bool) -> int:
+    if as_json:
+        print(json.dumps(report, indent=2))
+    else:
+        for item in report["recovered"]:
+            print(f"↻ recovered: {item}")
+        for item in report["refused"]:
+            print(f"❌ refused: {item}")
+        if not report["recovered"] and not report["refused"]:
+            print("Nothing to recover.")
+    return 1 if report["refused"] else 0
 
 
 def _context_packets(workspace_root: Path):

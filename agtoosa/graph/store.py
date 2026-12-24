@@ -25,7 +25,7 @@ from agtoosa.core.security import redact_secrets
 class GraphStore:
     """Manages the SQLite-backed knowledge graph at .agtoosa/graph.db."""
 
-    SCHEMA_VERSION = 2
+    SCHEMA_VERSION = 3
 
     # Records a person or an ingest pass owns. Re-indexing never drops them (DEV-042, DEV-278).
     MANUAL_RECORD_NODE_TYPES = {
@@ -81,7 +81,8 @@ class GraphStore:
                 CREATE TABLE IF NOT EXISTS file_fingerprints (
                     path TEXT PRIMARY KEY,
                     content_hash TEXT NOT NULL,
-                    mtime REAL NOT NULL
+                    mtime REAL NOT NULL,
+                    size INTEGER
                 );
 
                 CREATE TABLE IF NOT EXISTS edges (
@@ -187,12 +188,16 @@ class GraphStore:
 
         Version 2 adds the project-record node and edge kinds (no column changes) and the
         ``project_sources`` table, which ``CREATE TABLE IF NOT EXISTS`` has already made.
+        Version 3 adds the file size to fingerprints for the stat-first changed-file check.
         """
         row = conn.execute("SELECT value FROM metadata WHERE key = 'schema_version';").fetchone()
         try:
             stored = int(row["value"]) if row else 0
         except (TypeError, ValueError):
             stored = 0
+        columns = {r[1] for r in conn.execute("PRAGMA table_info(file_fingerprints);").fetchall()}
+        if "size" not in columns:
+            conn.execute("ALTER TABLE file_fingerprints ADD COLUMN size INTEGER;")
         if stored < self.SCHEMA_VERSION:
             conn.execute(
                 "INSERT OR REPLACE INTO metadata (key, value) VALUES ('schema_version', ?);",
@@ -222,12 +227,22 @@ class GraphStore:
                 conn.execute("DELETE FROM node_embeddings;")
             conn.execute("INSERT INTO nodes_fts(nodes_fts) VALUES('rebuild');")
 
+    @staticmethod
+    def _fingerprint_rows(fingerprints: Dict[str, Tuple]) -> List[Tuple[str, str, float, Optional[int]]]:
+        """Accept ``(hash, mtime)`` or ``(hash, mtime, size)`` so older callers keep working."""
+        rows = []
+        for path, record in fingerprints.items():
+            content_hash, mtime = record[0], record[1]
+            size = record[2] if len(record) > 2 else None
+            rows.append((path, content_hash, mtime, size))
+        return rows
+
     def publish_atomic_snapshot(
         self,
         snapshot_id: str,
         nodes: List[Node],
         edges: List[Edge],
-        fingerprints: Dict[str, Tuple[str, float]],
+        fingerprints: Dict[str, Tuple],
         source_hash: str = "",
         preserve_manual: bool = True
     ) -> str:
@@ -288,10 +303,9 @@ class GraphStore:
 
             # 4. Insert fingerprints
             if fingerprints:
-                fp_data = [(p, h, m) for p, (h, m) in fingerprints.items()]
                 conn.executemany(
-                    "INSERT OR REPLACE INTO file_fingerprints (path, content_hash, mtime) VALUES (?, ?, ?);",
-                    fp_data
+                    "INSERT OR REPLACE INTO file_fingerprints (path, content_hash, mtime, size) VALUES (?, ?, ?, ?);",
+                    self._fingerprint_rows(fingerprints)
                 )
 
             # 5. Record snapshot
@@ -328,11 +342,17 @@ class GraphStore:
             rows = conn.execute("SELECT path, content_hash FROM file_fingerprints;").fetchall()
             return {r[0]: r[1] for r in rows}
 
-    def set_fingerprint(self, path: str, content_hash: str, mtime: float) -> None:
+    def get_fingerprint_records(self) -> Dict[str, Tuple[str, float, Optional[int]]]:
+        """Return mapping of rel_path -> (content_hash, mtime, size)."""
+        with self._get_connection() as conn:
+            rows = conn.execute("SELECT path, content_hash, mtime, size FROM file_fingerprints;").fetchall()
+            return {r[0]: (r[1], r[2], r[3]) for r in rows}
+
+    def set_fingerprint(self, path: str, content_hash: str, mtime: float, size: Optional[int] = None) -> None:
         with self._get_connection() as conn:
             conn.execute(
-                "INSERT OR REPLACE INTO file_fingerprints (path, content_hash, mtime) VALUES (?, ?, ?);",
-                (path, content_hash, mtime)
+                "INSERT OR REPLACE INTO file_fingerprints (path, content_hash, mtime, size) VALUES (?, ?, ?, ?);",
+                (path, content_hash, mtime, size)
             )
 
     def get_dependent_files(self, rel_path: str) -> List[str]:
@@ -610,7 +630,7 @@ class GraphStore:
         deleted_paths: List[str],
         nodes: List[Node],
         edges: List[Edge],
-        fingerprints: Dict[str, Tuple[str, float]],
+        fingerprints: Dict[str, Tuple],
         metadata: Dict[str, str],
         post_publish: Optional[Any] = None,
     ) -> None:
@@ -629,8 +649,8 @@ class GraphStore:
                 self._insert_rows(conn, nodes, edges)
             if fingerprints:
                 conn.executemany(
-                    "INSERT OR REPLACE INTO file_fingerprints (path, content_hash, mtime) VALUES (?, ?, ?);",
-                    [(p, h, m) for p, (h, m) in fingerprints.items()]
+                    "INSERT OR REPLACE INTO file_fingerprints (path, content_hash, mtime, size) VALUES (?, ?, ?, ?);",
+                    self._fingerprint_rows(fingerprints)
                 )
             for key, value in metadata.items():
                 conn.execute("INSERT OR REPLACE INTO metadata (key, value) VALUES (?, ?);", (key, str(value)))

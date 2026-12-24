@@ -11,6 +11,9 @@
 </head>
 <body>
 
+  <div id="studio-session-notice" role="status" hidden
+    style="padding:8px 16px;background:#78350f;color:#fef3c7;font-size:0.85rem;text-align:center;"></div>
+
   <!-- Top Command Header -->
   <header>
     <div class="brand-section">
@@ -22,26 +25,13 @@
     </div>
 
     <!-- Perspective Switcher Tabs -->
-    <div class="perspective-switcher">
-      <button class="tab-btn active" data-view="overview">
-        <span>📊</span> Overview
-      </button>
-      <button class="tab-btn" data-view="c4">
-        <span>🏛️</span> Architecture Map
-      </button>
-      <button class="tab-btn" data-view="network">
-        <span>🌐</span> Dependency Graph
-      </button>
-      <button class="tab-btn advanced-tab" data-view="radar">
-        <span>⚡</span> Risk &amp; Health
-      </button>
-      <button class="tab-btn advanced-tab" data-view="pipeline">
-        <span>🛡️</span> Delivery Assurance
-      </button>
-      <button class="tab-btn advanced-tab" data-view="blast">
-        <span>🎯</span> Blast Radius
-      </button>
-    </div>
+    <nav class="perspective-switcher" aria-label="Sections">
+      <button class="tab-btn section-btn" type="button" data-view="home" data-section="home"><span aria-hidden="true">🏠</span> Home</button>
+      <button class="tab-btn section-btn active" type="button" data-view="overview" data-section="graph"><span aria-hidden="true">🌐</span> Graph</button>
+      <button class="tab-btn section-btn" type="button" data-view="specs" data-section="specs"><span aria-hidden="true">📄</span> Specs</button>
+      <button class="tab-btn section-btn" type="button" data-view="plan" data-section="plan"><span aria-hidden="true">🗓️</span> Plan</button>
+      <button class="tab-btn section-btn" type="button" data-view="runs" id="tab-runs" hidden data-section="agents"><span aria-hidden="true">🤖</span> Agents</button>
+    </nav>
 
     <!-- Quick Controls & Omni-Search -->
     <div class="controls-bar">
@@ -58,6 +48,21 @@
       <button id="btn-export-hdr" class="primary" style="padding: 6px 11px;" title="Export Context Pack or Graph">📥 Export</button>
     </div>
   </header>
+
+  <nav id="graph-subnav" class="graph-subnav" aria-label="Graph views">
+    <button class="tab-btn sub-btn active" type="button" data-view="overview">Overview</button>
+    <button class="tab-btn sub-btn" type="button" data-view="c4">Architecture Map</button>
+    <button class="tab-btn sub-btn" type="button" data-view="network">Dependency Graph</button>
+    <details class="graph-advanced">
+      <summary class="tab-btn">Advanced</summary>
+      <div class="graph-advanced-menu">
+        <button class="tab-btn sub-btn" type="button" data-view="radar">Risk &amp; Health</button>
+        <button class="tab-btn sub-btn" type="button" data-view="pipeline">Delivery Assurance</button>
+        <button class="tab-btn sub-btn" type="button" data-view="blast">Blast Radius</button>
+      </div>
+    </details>
+  </nav>
+
 
   <!-- Executive Governance KPI Strip (Dedicated Full-Width Ribbon) -->
   <div class="kpi-strip">
@@ -93,6 +98,18 @@
 
   <!-- Main Viewport -->
   <div id="main-viewport">
+
+    <div class="view-panel" id="view-home">
+      <div class="studio-page"><h1 class="studio-title">Home</h1><div id="home-content" class="studio-grid"></div></div>
+    </div>
+
+    <div class="view-panel" id="view-specs">
+      <div class="studio-page"><h1 class="studio-title">Specs</h1><div id="specs-content" class="studio-grid"></div></div>
+    </div>
+
+    <div class="view-panel" id="view-plan">
+      <div class="studio-page"><h1 class="studio-title">Plan</h1><div id="plan-content" class="studio-grid"></div></div>
+    </div>
 
     <!-- 0A. GENESIS LANDING VIEW: Project Inception Launchpad (DEV-058) -->
     <div class="view-panel" id="view-genesis">
@@ -737,6 +754,15 @@
       </div>
     </div>
 
+    <!-- Agent runs (DEV-297): filled by runs_view.js with text nodes only -->
+    <div class="view-panel" id="view-runs">
+      <div id="agents-content" class="studio-grid agents-summary"></div>
+      <div class="runs-layout">
+        <div id="runs-list"></div>
+        <div id="runs-detail"></div>
+      </div>
+    </div>
+
     <!-- 4. Focused Blast Radius Explorer -->
     <div class="view-panel" id="view-blast">
       <div class="blast-toolbar">
@@ -870,6 +896,7 @@
 
   <div id="project-lens-panel" class="project-lens-panel" style="display: none;" role="region" aria-label="Project lens"></div>
   <script src="js/state.js"></script>
+  <script src="js/session.js"></script>
   <script src="js/playbooks.js"></script>
   <script src="js/swimlane_layout.js"></script>
   <script src="js/lod_engine.js"></script>
@@ -880,6 +907,11 @@
   <script src="js/blast_view.js"></script>
   <script src="js/radar_view.js"></script>
   <script src="js/delivery_view.js"></script>
+  <script src="js/runs_view.js"></script>
+  <script src="js/home_view.js"></script>
+  <script src="js/specs_view.js"></script>
+  <script src="js/plan_view.js"></script>
+  <script src="js/agents_view.js"></script>
   <script src="js/drawer.js"></script>
   <script src="js/app.js"></script>
 </body>

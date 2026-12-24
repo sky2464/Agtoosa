@@ -85,11 +85,12 @@ def cmd_graph_status(args: Any, workspace_root: Path) -> int:
         for ntype, count in sorted(stats.node_counts_by_type.items()):
             print(f"     - {ntype}: {count}")
 
-    print("\n💡 Suggested Next Actions:")
-    print("   • Health & Centrality:  agtoosa graph report")
-    print("   • Socratic Audit:       agtoosa audit")
-    print("   • Dead Code Pruning:    agtoosa refactor dead-code --dry-run")
-    print("   • Interactive Studio:   agtoosa graph view --serve --open")
+    if not getattr(args, "plain", False):
+        print("\n💡 Suggested Next Actions:")
+        print("   • Health & Centrality:  agtoosa graph report")
+        print("   • Socratic Audit:       agtoosa audit")
+        print("   • Dead Code Pruning:    agtoosa refactor dead-code --dry-run")
+        print("   • Interactive Studio:   agtoosa graph view --serve --open")
 
     return 0
 
@@ -105,6 +106,9 @@ def cmd_graph_query(args: Any, workspace_root: Path) -> int:
     query_str = args.query
     limit = getattr(args, "limit", 15)
     store = GraphStore(db_path)
+    from agtoosa.workflow import auto_refresh
+    auto_refresh.refresh_for_read(workspace_root, store, no_refresh=getattr(args, "no_refresh", False),
+                                  json_output=getattr(args, "json", False))
 
     if getattr(args, "hybrid", False):
         from agtoosa.graph.query import hybrid_search
@@ -197,12 +201,17 @@ def cmd_graph_view(args: Any, workspace_root: Path) -> int:
 
     if getattr(args, "serve", False):
         from agtoosa.graph.server import run_studio_server
+        from agtoosa.security import approvals
+        from agtoosa.workflow.run_view import RunView
+        from agtoosa.workflow.studio_data import StudioData
         port = getattr(args, "port", 8080) or 8080
         host = getattr(args, "host", "127.0.0.1") or "127.0.0.1"
         strict_port = getattr(args, "strict_port", False)
 
         try:
-            server = run_studio_server(store, workspace_root, port=port, host=host, auto_port=not strict_port)
+            server = run_studio_server(store, workspace_root, port=port, host=host, auto_port=not strict_port,
+                                       runs=RunView(workspace_root), studio=StudioData(workspace_root, store),
+                                       can_act=approvals.caller_identity() == approvals.HUMAN)
         except OSError as exc:
             print(f"❌ Error starting Agtoosa Studio: port {port} is unavailable ({exc}).")
             print(f"   Specify a different port using: agtoosa graph view --serve --port <port>")
@@ -210,9 +219,18 @@ def cmd_graph_view(args: Any, workspace_root: Path) -> int:
 
         actual_port = server.server_address[1]
         display_host = "127.0.0.1" if host in ("0.0.0.0", "") else host
-        url = f"http://{display_host}:{actual_port}/"
+        # The token rides in the fragment, which the browser never sends to the server.
+        url = f"http://{display_host}:{actual_port}/#token={server.session_token}"
+        act_code = getattr(server, "act_code", "")
+        if isinstance(act_code, str) and act_code:
+            url += f"&session={act_code}"
         print(f"🚀 Agtoosa Studio Command Center live at: {url}", flush=True)
         print(f"   Two-way interactive refactoring API enabled.", flush=True)
+        print(f"   Keep this link private: it is what lets the page make changes.", flush=True)
+        if isinstance(act_code, str) and act_code:
+            print("   Approve and Run work from this link, once. Restart Studio for a new one.", flush=True)
+        else:
+            print("   Approve and Run are off: a person must start Studio at a terminal to use them.", flush=True)
         print(f"   Press Ctrl+C to stop.", flush=True)
         if open_browser:
             import webbrowser
@@ -344,6 +362,9 @@ def cmd_graph_impact(args: Any, workspace_root: Path) -> int:
         return 1
 
     store = GraphStore(db_path)
+    from agtoosa.workflow import auto_refresh
+    auto_refresh.refresh_for_read(workspace_root, store, no_refresh=getattr(args, "no_refresh", False),
+                                  json_output=getattr(args, "json", False))
     depth = getattr(args, "depth", 3)
     federated = getattr(args, "federated", False)
     production = getattr(args, "production", False)
@@ -916,8 +937,8 @@ def cmd_graph_capabilities(args: Any, workspace_root: Path) -> int:
 
 def cmd_graph_verify(args: Any, workspace_root: Path) -> int:
     """Verify knowledge graph integrity and source hash freshness (DEV-043)."""
-    import hashlib
     from agtoosa.core.model import ContractEnvelope, ResolutionStatus
+    from agtoosa.review.freshness import workspace_changes
 
     db_path = get_default_db_path(workspace_root)
     as_json = getattr(args, "json", False)
@@ -939,38 +960,12 @@ def cmd_graph_verify(args: Any, workspace_root: Path) -> int:
 
     store = GraphStore(db_path)
     latest_snap = store.get_latest_snapshot()
-    fingerprints = store.get_fingerprints()
 
-    stale_files: List[str] = []
-    missing_files: List[str] = []
-    verified_files: int = 0
-
-    for rel_path, stored_hash in fingerprints.items():
-        file_path = workspace_root / rel_path
-        if not file_path.exists():
-            missing_files.append(rel_path)
-            continue
-        try:
-            content_bytes = file_path.read_bytes()
-            current_hash = hashlib.sha256(content_bytes).hexdigest()
-            if current_hash != stored_hash:
-                stale_files.append(rel_path)
-            else:
-                verified_files += 1
-        except Exception:
-            missing_files.append(rel_path)
-
-    # Check for unindexed new files
-    from agtoosa.parser.scanner import scan_workspace
-    workspace_files = scan_workspace(workspace_root)
-    unindexed_files: List[str] = []
-    for f in workspace_files:
-        try:
-            rel = str(f.relative_to(workspace_root))
-            if rel not in fingerprints:
-                unindexed_files.append(rel)
-        except ValueError:
-            pass
+    changes = workspace_changes(store, workspace_root, use_stat=False)
+    stale_files: List[str] = changes.modified
+    missing_files: List[str] = changes.deleted + changes.unreadable
+    unindexed_files: List[str] = changes.added
+    verified_files: int = changes.unchanged
 
     is_fresh = (len(stale_files) == 0 and len(missing_files) == 0 and len(unindexed_files) == 0)
     freshness = "fresh" if is_fresh else "stale"
@@ -1285,10 +1280,13 @@ def cmd_budgeted_query(args: Any, workspace_root: Path) -> int:
     """Run token-budgeted topology query with AST skeleton extraction (DEV-037)."""
     db_path = get_default_db_path(workspace_root)
     if not db_path.exists():
-        print(f"❌ Knowledge graph database not found at {db_path}.")
+        print(f"❌ Knowledge graph database not found at {db_path}. Run 'agtoosa graph build' first.")
         return 1
 
     store = GraphStore(db_path)
+    from agtoosa.workflow import auto_refresh
+    auto_refresh.refresh_for_read(workspace_root, store, no_refresh=getattr(args, "no_refresh", False),
+                                  json_output=getattr(args, "json", False))
     raw_query = getattr(args, "query", "")
     parts = raw_query if isinstance(raw_query, list) else [raw_query]
     if len(parts) > 1 and parts[0] == "project":
@@ -1315,6 +1313,9 @@ def cmd_budgeted_query(args: Any, workspace_root: Path) -> int:
         print(f"Selection:      at least {int(pack.certified_ratio * 100)}% of the best possible coverage score for this budget")
         print("=" * 75)
         print(pack.content)
+        if getattr(args, "explain", False):
+            from agtoosa.cli import help_cmd
+            help_cmd.print_query_method(pack)
 
     return 0
 

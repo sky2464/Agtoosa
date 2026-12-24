@@ -26,7 +26,7 @@ DEFAULT_POLICY: Dict[str, Any] = {
     "commands": {"deny": []},
     "network": {"allow_hosts": []},
     "secrets": {"block_in_content": True},
-    "approvals": {"require_human": ["ship"]},
+    "approvals": {"require_human": ["ship"], "refuse_agent": False},
 }
 
 ENFORCED = [
@@ -224,6 +224,7 @@ class Policy:
     allow_hosts: List[str] = field(default_factory=list)
     block_secrets: bool = True
     require_human: List[str] = field(default_factory=list)
+    refuse_agent: bool = False
 
 
 def from_dict(data: Dict[str, Any]) -> Policy:
@@ -232,6 +233,7 @@ def from_dict(data: Dict[str, Any]) -> Policy:
     if unknown:
         raise PolicyError(f"unknown top-level key(s): {', '.join(sorted(unknown))}")
     secrets = data.get("secrets") or {}
+    approvals_block = data.get("approvals") if isinstance(data.get("approvals"), dict) else {}
     return Policy(
         path_allow=_str_list(data, "paths", "allow"),
         path_deny=_str_list(data, "paths", "deny"),
@@ -240,6 +242,7 @@ def from_dict(data: Dict[str, Any]) -> Policy:
         allow_hosts=[h.lower() for h in _str_list(data, "network", "allow_hosts")],
         block_secrets=bool(secrets.get("block_in_content", True)) if isinstance(secrets, dict) else True,
         require_human=_str_list(data, "approvals", "require_human"),
+        refuse_agent=bool(approvals_block.get("refuse_agent", False)),
     )
 
 

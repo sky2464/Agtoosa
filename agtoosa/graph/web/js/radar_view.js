@@ -185,7 +185,7 @@
     window.triggerStudioPrune = async function(nodeId, path, name, startLine, endLine) {
       if (!confirm(`Execute safe dead-code pruning for '${name}' in ${path}:L${startLine}-${endLine}?`)) return;
       try {
-        const res = await fetch('/api/refactor/prune', {
+        const res = await studioFetch('/api/refactor/prune', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ node_id: nodeId, path: path, name: name, start_line: startLine, end_line: endLine })
@@ -198,6 +198,8 @@
             row.style.opacity = '0.35';
             row.style.textDecoration = 'line-through';
           }
+        } else if (res.status === 401) {
+          showToast(STUDIO_TOKEN_NOTICE);
         } else {
           showToast(`Run: agtoosa refactor dead-code --apply`);
         }
@@ -209,7 +211,7 @@
     window.triggerStudioDecouple = async function(interfaceName, codeStubEncoded) {
       const codeStub = decodeURIComponent(codeStubEncoded);
       try {
-        const res = await fetch('/api/refactor/decouple', {
+        const res = await studioFetch('/api/refactor/decouple', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ proposed_interface_name: interfaceName, generated_code_stub: codeStub })
@@ -217,6 +219,8 @@
         if (res.ok) {
           const data = await res.json();
           showToast(`💡 Generated interface '${interfaceName}'! Backup: ${data.backup_id}`);
+        } else if (res.status === 401) {
+          showToast(STUDIO_TOKEN_NOTICE);
         } else {
           showToast(`Run: agtoosa refactor decouple --apply`);
         }
