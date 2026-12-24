@@ -306,6 +306,8 @@ def decide(workspace_root: Path, store: Any = None, story_id: Optional[str] = No
             return Decision("idle", f"Story '{story_id}' not found in docs/specs or the Master-Plan queue.")
     else:
         candidates = backlog(stories)
+        if not stories:
+            return Decision("idle", 'No stories yet. Describe the first change: agtoosa spec new "My first change"')
         if not candidates:
             return Decision("idle", "No open stories. Everything in docs/specs is recorded as done.")
         story, note = _select_story(stories, candidates)

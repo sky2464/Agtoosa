@@ -38,7 +38,7 @@
 - [x] **Task 1.5**: Map findings to one advanced command each and show it only when needed (AC-7).
 - [x] **Task 1.6**: Move method terms behind `--explain` and add the wording test (AC-6).
 - [x] **Task 1.7**: Rewrite the `/ag` skills around the six commands (AC-5).
-- [ ] **Task 1.8**: Rewrite the README quick start and the simple-flow page, and test the first run (AC-8).
+- [x] **Task 1.8**: Rewrite the README quick start and the simple-flow page, and test the first run (AC-8).
 
 ### Files
 
@@ -79,3 +79,4 @@
 - 2026-12-23 Task 1.5: `python -m pytest tests/test_simple_surface.py -q` passed (exit 0)
 - 2026-12-23 Task 1.6: `python -m pytest tests/test_simple_surface.py -q` passed (exit 0)
 - 2026-12-23 Task 1.7: `python -m pytest tests/test_simple_surface.py -q` passed (exit 0)
+- 2026-12-23 Task 1.8: `python -m pytest tests/test_simple_surface.py -q` passed (exit 0)

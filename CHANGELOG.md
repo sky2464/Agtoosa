@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- DEV-290: six commands up front (`onboard`, `spec`, `next`, `query`, `status`, `ship`). `agtoosa` alone prints where the project stands, `agtoosa help all` lists the rest, and no command was removed. `--explain` shows how `query`, `next` and `status` reach their answers.
+- DEV-290: the MCP server lists eight everyday tools, including a new next-work-order tool. `agtoosa mcp --all-tools` lists all of them, and a hidden tool still runs when called by name.
 Security and correctness fixes from a codebase review.
 
 - DEV-300: `agtoosa version` and both installers name other AgToosa copies on PATH and broken pipx installs, with the command that removes each; nothing is removed for you. `Formula/agtoosa.rb` now names the 0.0.4 release with its real checksums.

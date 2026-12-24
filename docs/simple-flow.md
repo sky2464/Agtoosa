@@ -1,10 +1,12 @@
 # The simple flow: plan, build, ship
 
+From a terminal there are six commands: `onboard`, `spec`, `next`, `query`, `status` and `ship`. `agtoosa` alone prints one state line and at most two next steps, and `agtoosa help all` lists every other command. `/ag` uses only these six.
+
 Three steps and one entry point, installed as portable `SKILL.md` skills with `python -m agtoosa skill install --workflows` (default writes `.agents/skills`, `.opencode/skills`, `.claude/skills` and every workflow as an OpenCode slash command in `.opencode/commands/<name>.md`; `-t agents` writes only the portable `.agents/skills` location, and `-t opencode` adds the `.opencode/commands/` slash commands). `agtoosa setup` installs the same workflow skills and OpenCode slash commands for the chosen target, including `-t opencode`. `/ag-handoff` saves local state between sessions. This repository checks in its own `.opencode/commands/` files (dogfood).
 
 | Skill | What it does | CLI underneath |
 |---|---|---|
-| `ag` | Looks at the project and names the one next step | `next dry`, `hello` |
+| `ag` | Takes a plain request to a spec you approve, then offers to build it; with no request, names the one next step | `onboard`, `query`, `spec`, `next`, `status`, `ship` |
 | `ag-next` | Reviews the Master-Plan and says which skill takes the next step: `/ag-plan` (spec), `/ag-build` or `/ag-ship` (aliases `/Next`, `Naxt`, `ag-Next`, `Agtoosa Next`) | `status plan`, `status git`, `next dry` |
 | `ag-plan` | Request to approved spec; sets the project up the first time; quick bugs become tasks | `init`, `spec new/analyze`, `spec approve`, `task` |
 | `ag-build` | Builds one task, runs the test, ticks it, runs the architecture review | `build --done --test`, `review --strict`, `checkpoint` |
