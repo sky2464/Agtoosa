@@ -93,7 +93,8 @@ def create_release_archive(
     # Compute checksum
     digest = compute_sha256(archive_path)
     checksum_path = Path(str(archive_path) + ".sha256")
-    checksum_path.write_text(f"{digest}  {archive_name}\n", encoding="utf-8")
+    # LF even on Windows: a CRLF makes `shasum -c` look for a name ending in "\r".
+    checksum_path.write_text(f"{digest}  {archive_name}\n", encoding="utf-8", newline="\n")
 
     return archive_path, digest
 

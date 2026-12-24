@@ -1,4 +1,4 @@
-"""The release workflows must publish only from tags, with checked versions and honest skips."""
+"""The release workflows must publish only from tags, to GitHub only, with checked versions."""
 
 import hashlib
 import json
@@ -15,7 +15,6 @@ from agtoosa.mcp.server import MCPServer
 
 ROOT = Path(__file__).resolve().parent.parent
 WF = (ROOT / ".github" / "workflows" / "release-binaries.yml").read_text(encoding="utf-8")
-MWF = (ROOT / ".github" / "workflows" / "marketplace-release.yml").read_text(encoding="utf-8")
 
 
 def job(name: str) -> str:
@@ -65,27 +64,6 @@ def run_verify_version(tmp_path: Path, tag: str, pyproject: str = "1.0.0", packa
     return subprocess.run(
         [sys.executable, "-"], input=script, text=True, cwd=tmp_path, env=env, capture_output=True
     )
-
-
-def run_marketplace_credentials(tmp_path: Path, event: str, ref: str, vsce: str = "", ovsx: str = ""):
-    call_dir = tmp_path / f"call-{len(list(tmp_path.iterdir()))}"
-    call_dir.mkdir()
-    output = call_dir / "github_output.txt"
-    summary = call_dir / "github_summary.md"
-    env = {
-        **os.environ,
-        "EVENT_NAME": event,
-        "REF": ref,
-        "VSCE_PAT": vsce,
-        "OVSX_PAT": ovsx,
-        "GITHUB_OUTPUT": str(output),
-        "GITHUB_STEP_SUMMARY": str(summary),
-    }
-    script = step_run(MWF, "Check marketplace credentials")
-    result = subprocess.run(["bash", "-c", script], cwd=tmp_path, env=env, text=True, capture_output=True)
-    assert result.returncode == 0, result.stderr
-    outputs = dict(line.split("=", 1) for line in output.read_text(encoding="utf-8").splitlines() if "=" in line)
-    return outputs, summary.read_text(encoding="utf-8")
 
 
 def release_assets(version: str = "1.0.0") -> list[str]:
@@ -183,6 +161,17 @@ def test_release_asset_list_and_checksums(tmp_path):
     )
     assert tampered.returncode != 0 and "checksum mismatch" in (tampered.stdout + tampered.stderr)
 
+    # v0.0.5 shipped a CRLF checksum for Windows that `shasum -c` could not read.
+    target = bad_assets / "agtoosa-v1.0.0-windows-x86_64.zip"
+    digest = hashlib.sha256(target.read_bytes()).hexdigest()
+    Path(str(target) + ".sha256").write_bytes(f"{digest}  {target.name}\r\n".encode())
+    (bad_assets / "agtoosa-v1.0.0-darwin-arm64.tar.gz.sha256").unlink()
+    crlf = subprocess.run(
+        [sys.executable, "-"], input=script, text=True, cwd=bad_checksum_dir, env=env, capture_output=True
+    )
+    assert crlf.returncode != 0 and "Windows line endings" in crlf.stderr
+    assert 'newline="\\n"' in (ROOT / "scripts" / "build_standalone.py").read_text(encoding="utf-8")
+
     release = job("publish-release")
     assert "scripts/generate_homebrew_formula.py" in release and "--dist-dir final_assets" in release
     assert "Formula/agtoosa.rb" in release and "final_assets/*" in release
@@ -201,8 +190,8 @@ def test_readme_and_release_doc_describe_the_no_clone_install():
     assert "docs/releasing.md" in readme
     doc = (ROOT / "docs" / "releasing.md").read_text(encoding="utf-8")
     assert "release-binaries.yml" in doc and "not published to PyPI" in doc
-    for needle in ("marketplace-release.yml", "VSCE_PAT", "OVSX_PAT", "Open VSX",
-                   "workflow_dispatch", "owner-gated", "Formula/agtoosa.rb"):
+    assert "marketplace-release.yml" not in doc and "_PAT" not in doc
+    for needle in ("VS Code Marketplace or Open VSX", "code --install-extension", "workflow_dispatch", "owner-gated", "Formula/agtoosa.rb"):
         assert needle in doc, needle
 
 
@@ -217,52 +206,11 @@ def test_version_strings_are_aligned_across_release_surfaces():
     assert init["result"]["serverInfo"]["version"] == __version__
 
 
-def test_marketplace_missing_tokens_report_skipped_not_success():
-    assert "secrets.VSCE_PAT" in MWF and "secrets.OVSX_PAT" in MWF
-    assert "skipped: VSCE_PAT secret is not configured" in MWF
-    assert "skipped: OVSX_PAT secret is not configured" in MWF
-    assert "GITHUB_STEP_SUMMARY" in MWF
-    assert "|| echo" not in MWF  # a configured publish failure must fail the job
-    assert "contents: read" in MWF.split("jobs:")[0]
-
-
-def test_marketplace_credentials_guards(tmp_path):
-    # AC-4: manual runs publish nothing, even with tokens configured.
-    outputs, summary = run_marketplace_credentials(
-        tmp_path, "workflow_dispatch", "refs/tags/v1.0.0", vsce="vsce-token", ovsx="ovsx-token"
-    )
-    assert outputs["publish"] == "false"
-    assert outputs["vsce"] == "skipped: manual run publishes nothing"
-    assert outputs["ovsx"] == "skipped: manual run publishes nothing"
-    assert "skipped: manual run publishes nothing" in summary
-
-    # Tags without tokens skip each marketplace and say so in the summary.
-    outputs, summary = run_marketplace_credentials(tmp_path, "push", "refs/tags/v1.0.0")
-    assert outputs["publish"] == "true"
-    assert outputs["vsce"] == "skipped: VSCE_PAT secret is not configured"
-    assert outputs["ovsx"] == "skipped: OVSX_PAT secret is not configured"
-    assert "skipped: VSCE_PAT secret is not configured" in summary
-    assert "skipped: OVSX_PAT secret is not configured" in summary
-
-    # A configured token enables only its own marketplace.
-    outputs, _ = run_marketplace_credentials(
-        tmp_path, "push", "refs/tags/v1.0.0", vsce="vsce-token"
-    )
-    assert (outputs["publish"], outputs["vsce"], outputs["ovsx"]) == (
-        "true",
-        "configured",
-        "skipped: OVSX_PAT secret is not configured",
-    )
-
-
-def test_marketplace_publishes_only_on_tags_when_the_matching_token_is_configured():
-    assert "workflow_dispatch:" in MWF
-    assert 'if [ "$EVENT_NAME" = "push" ] && [[ "$REF" == refs/tags/v* ]]; then' in MWF
-    assert "skipped: manual run publishes nothing" in MWF
-    assert "npx -y @vscode/vsce publish --packagePath dist/*.vsix -p \"$VSCE_PAT\"" in MWF
-    assert "npx -y ovsx publish dist/*.vsix -p \"$OVSX_PAT\"" in MWF
-    publish_steps = [step for step in MWF.split("- name: ") if step.startswith(("Publish to VS Code", "Publish to Open VSX"))]
-    assert len(publish_steps) == 2
-    for step in publish_steps:
-        assert "steps.credentials.outputs.publish == 'true'" in step
-        assert "steps.credentials.outputs.vsce == 'configured'" in step or "steps.credentials.outputs.ovsx == 'configured'" in step
+def test_no_workflow_publishes_the_extension_to_a_marketplace():
+    # DEV-170 AC-4: the VSIX is a GitHub Release asset only.
+    workflows = sorted((ROOT / ".github" / "workflows").glob("*.y*ml"))
+    assert workflows
+    for path in workflows:
+        text = path.read_text(encoding="utf-8")
+        for needle in ("vsce publish", "ovsx publish", "VSCE_PAT", "OVSX_PAT"):
+            assert needle not in text, f"{path.name}: {needle}"

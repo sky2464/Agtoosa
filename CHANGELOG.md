@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Release checksums: the Windows `.sha256` file now ends lines the same way as the others, so `shasum -c` reads it on macOS and Linux. The one attached to 0.0.5 has the right hash but fails that command.
+- DEV-170: Agtoosa is distributed on GitHub Releases only. Extension marketplace publishing is dropped, as PyPI was; the `.vsix` stays a download and the unused marketplace workflow is removed (`docs/specs/spec-DEV-170-distribution-standalone-binaries-on-github-releases.md`)
+
 ## 0.0.5 - 2026-12-23
 
 Fifth GitHub-hosted release. PyPI and extension marketplace publishing stay off; assets are attached to the GitHub Release only.

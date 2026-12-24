@@ -175,6 +175,8 @@ jobs:
               checksum = Path(str(archive) + ".sha256")
               digest = hashlib.sha256(archive.read_bytes()).hexdigest()
               if checksum.is_file():
+                  if b"\r" in checksum.read_bytes():
+                      raise SystemExit(f"checksum file for {archive.name} has Windows line endings")
                   recorded = checksum.read_text(encoding="utf-8").strip().split()[0]
                   if recorded != digest:
                       raise SystemExit(f"checksum mismatch for {archive.name}")

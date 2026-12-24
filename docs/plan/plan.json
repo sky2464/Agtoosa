@@ -961,19 +961,22 @@
       "title": "Feature & User Story Slice Lens"
     },
     "DEV-170": {
+      "actual": 5.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 5.0,
         "depends_on": [],
-        "status": "backlog",
-        "title": "Distribution \u2014 standalone binaries and extension marketplaces"
+        "status": "done",
+        "title": "Distribution \u2014 standalone binaries on GitHub Releases"
       },
-      "title": "Distribution \u2014 standalone binaries and extension marketplaces"
+      "title": "Distribution \u2014 standalone binaries on GitHub Releases"
     },
     "DEV-180": {
       "depends_on": [],
