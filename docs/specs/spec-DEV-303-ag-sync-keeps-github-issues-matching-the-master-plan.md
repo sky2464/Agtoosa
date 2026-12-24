@@ -1,7 +1,7 @@
 # DEV-303: ag-sync keeps GitHub issues matching the Master-Plan
 
 > **Cycle:** DEV-303  
-> **Status:** Build-ready  
+> **Status:** Done  
 > **Type:** story
 
 ---
