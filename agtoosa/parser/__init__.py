@@ -1,6 +1,7 @@
 """Parser subsystem orchestrating AST extractors and file scanning."""
 
 import json
+import time
 from pathlib import Path
 from typing import List, Optional, Tuple
 
@@ -31,13 +32,21 @@ class ParserEngine:
 
 
     def index_workspace(self, workspace_root: Path, store: GraphStore, clean: bool = False,
-                        files: Optional[List[Path]] = None) -> GraphStats:
+                        files: Optional[List[Path]] = None,
+                        deadline: Optional[float] = None) -> GraphStats:
         """Scan workspace, extract AST nodes/edges, and persist into SQLite graph.
 
         ``files`` lets a caller that already walked the tree (the scanner, with its own limits) reuse that walk.
+        ``deadline`` is an absolute ``time.monotonic()`` limit: when it passes, staging aborts with
+        ``TimeoutError`` before publishing, leaving the previous complete snapshot untouched.
         """
         import hashlib
 
+        def _check_deadline() -> None:
+            if deadline is not None and time.monotonic() > deadline:
+                raise TimeoutError("graph refresh exceeded its time limit")
+
+        _check_deadline()
         if clean:
             store.clear()
 
@@ -55,17 +64,19 @@ class ParserEngine:
         scanned = {}
         changed = set()
         for file_path in files:
+            _check_deadline()
             rel_path = str(file_path.relative_to(workspace_root))
             current_rel_paths.add(rel_path)
 
             try:
                 content_bytes = file_path.read_bytes()
                 content_hash = hashlib.sha256(content_bytes).hexdigest()
-                mtime = file_path.stat().st_mtime
+                stat = file_path.stat()
+                mtime, size = stat.st_mtime, stat.st_size
             except (OSError, PermissionError):
                 continue
 
-            scanned[rel_path] = (file_path, content_hash, mtime)
+            scanned[rel_path] = (file_path, content_hash, mtime, size)
             if rel_path in existing_fingerprints and existing_fingerprints[rel_path] == content_hash:
                 # Unchanged - skip parsing
                 continue
@@ -89,7 +100,8 @@ class ParserEngine:
         failures = self._load_failures(store)
         failures -= set(deleted)
         for rel_path in sorted(to_reparse):
-            file_path, content_hash, mtime = scanned[rel_path]
+            _check_deadline()
+            file_path, content_hash, mtime, size = scanned[rel_path]
             failures.discard(rel_path)
             parsed = False
             result = None
@@ -101,25 +113,31 @@ class ParserEngine:
                     except Exception:
                         failures.add(rel_path)  # recorded so reviews can report it as not examined (DEV-245)
                     break
+            if parsed and result and any((n.metadata or {}).get("parse_warning") for n in result[0]):
+                # A parser that reports a syntax warning failed to parse the file (DEV-287 AC-3):
+                # keep the file's previous graph data and retry it next run instead of replacing it.
+                failures.add(rel_path)
             if rel_path in failures:
                 continue
             if not parsed:
                 result = ([Node(id=f"file:{rel_path}", name=file_path.name,
                                 node_type=NodeType.FILE, path=rel_path)], [])
-            staged.append((rel_path, content_hash, mtime, result))
+            staged.append((rel_path, content_hash, mtime, size, result))
+            _check_deadline()
 
         all_nodes: List[Node] = []
         all_edges: List[Edge] = []
         fingerprints = {}
-        for rel_path, content_hash, mtime, (nodes, edges) in staged:
+        for rel_path, content_hash, mtime, size, (nodes, edges) in staged:
             all_nodes.extend(nodes)
             all_edges.extend(edges)
-            fingerprints[rel_path] = (content_hash, mtime)
+            fingerprints[rel_path] = (content_hash, mtime, size)
 
         # One transaction publishes removals, new rows, fingerprints, run metadata and
         # cross-file resolution together (DEV-066), so readers never see a half-built graph
         # and an error leaves the previous complete snapshot untouched.
         from agtoosa.parser.resolver import SymbolResolver
+        _check_deadline()
         resolver = SymbolResolver(store, workspace_root=workspace_root)
         store.publish_index_run(
             replaced_paths=[r[0] for r in staged],

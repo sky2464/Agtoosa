@@ -19,6 +19,7 @@ secrets:
   block_in_content: true                                # block writes that contain secrets
 approvals:
   require_human: [ship]
+  refuse_agent: false                                  # true: dispatch refuses approvals recorded as made by an agent
 ```
 
 The policy file and `.agtoosa/approvals/` are protected: the hook refuses agent writes to them
@@ -36,6 +37,7 @@ from a newer AgToosa is refused.
 | `network.allow_hosts` | Enforced for hosts visible in the command or fetch URL | Advisory |
 | `secrets.block_in_content` | Enforced on writes | Advisory |
 | `approvals.require_human` | Enforced by the CLI on every host (TTY identity check for deploy, maintenance, checkpoints, overrides and protected memory; spec approvals are signed content-bound records) | Enforced by the CLI |
+| `approvals.refuse_agent` | Enforced by the CLI on every host: dispatch refuses a spec approval whose signed record says it was made by an agent | Enforced by the CLI |
 
 Not covered anywhere: reads, network calls made inside a script an agent runs, and anything a process
 running as the same OS user does outside the hook. See [threat-model-approvals.md](threat-model-approvals.md).

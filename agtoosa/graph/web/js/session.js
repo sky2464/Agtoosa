@@ -3,10 +3,16 @@
     const STUDIO_TOKEN_KEY = "agtoosa_studio_token";
     const STUDIO_TOKEN_NOTICE = "Changes need the link Studio printed when it started.";
 
+    let studioClaim = null;
+
     function takeStudioToken() {
-      const match = /^#token=([A-Za-z0-9_-]+)$/.exec(window.location.hash);
+      const match = /^#token=([A-Za-z0-9_-]+)(?:&session=([A-Za-z0-9_-]+))?$/.exec(window.location.hash);
       if (!match) return false;
       sessionStorage.setItem(STUDIO_TOKEN_KEY, match[1]);
+      // The second part is used once: the server answers with a cookie scripts cannot read.
+      if (match[2]) studioClaim = studioFetch("/api/studio/session", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: match[2] })
+      }).catch(err => console.debug("Could not claim the session", err));
       // Drop it from the address bar so it is not shared by accident.
       history.replaceState(null, "", window.location.pathname + window.location.search);
       return true;

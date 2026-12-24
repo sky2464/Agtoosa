@@ -10,10 +10,11 @@ A phase never chains into the next: ship is only offered after a review the grap
 APPROVED, and a review that reported findings routes to ``fix``.
 """
 
+import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Set
 
 from agtoosa.core.model import NodeType
 from agtoosa.parser.doc_parser import MarkdownDocParser
@@ -42,11 +43,17 @@ class Story:
     wave: Optional[int] = None
     queue_rank: Optional[int] = None
     has_spec: bool = True
+    depends_on: List[str] = field(default_factory=list)
+    plan_status: str = ""
 
     @property
     def done_status(self) -> bool:
         status = self.status.strip().lower().lstrip("✅✔ ").strip()
         return status.startswith(DONE_PREFIXES)
+
+    @property
+    def is_done(self) -> bool:
+        return self.done_status or self.plan_status.strip().lower() == "done"
 
     @property
     def backlogged(self) -> bool:
@@ -107,7 +114,42 @@ def load_stories(workspace_root: Path) -> Dict[str, Story]:
                 ],
             )
     _apply_queue(workspace_root, stories)
+    _apply_dependencies(workspace_root, stories)
     return stories
+
+
+def _apply_dependencies(workspace_root: Path, stories: Dict[str, Story]) -> None:
+    """Load dependencies from docs/plan/plan.json, falling back to the spec dependency sections."""
+    plan_path = workspace_root / "docs" / "plan" / "plan.json"
+    if plan_path.is_file():
+        try:
+            data = json.loads(plan_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            data = None
+        if isinstance(data, dict) and isinstance(data.get("stories"), dict):
+            for sid, story in stories.items():
+                entry = data["stories"].get(sid)
+                if not isinstance(entry, dict):
+                    continue
+                deps = entry.get("depends_on")
+                if isinstance(deps, list):
+                    story.depends_on = [d for d in deps if isinstance(d, str) and d != sid]
+                status = entry.get("status")
+                if isinstance(status, str):
+                    story.plan_status = status
+            return
+    try:
+        from agtoosa.workflow import plan_sync
+    except Exception:
+        return
+    specs_dir = workspace_root / "docs" / "specs"
+    if not specs_dir.is_dir():
+        return
+    for path in sorted(specs_dir.glob("spec-DEV-*.md")):
+        parsed = plan_sync.parse_spec(path)
+        if not parsed or parsed["id"] not in stories:
+            continue
+        stories[parsed["id"]].depends_on = [d for d in parsed["depends_on"] if d != parsed["id"]]
 
 
 def _apply_queue(workspace_root: Path, stories: Dict[str, Story]) -> None:
@@ -153,8 +195,93 @@ def _number(story_id: str) -> int:
 
 def backlog(stories: Dict[str, Story]) -> List[Story]:
     open_stories = [s for s in stories.values()
-                    if not s.backlogged and (not s.done_status or s.open_tasks)]
+                    if not s.backlogged and (not s.is_done or s.open_tasks)]
     return sorted(open_stories, key=_sort_key)
+
+
+def dependency_cycles(stories: Dict[str, Story], open_ids: Optional[Set[str]] = None) -> List[List[str]]:
+    """Cycles in the open dependency graph, each as a path of story ids."""
+    open_ids = set(open_ids if open_ids is not None else stories)
+    deps = {}
+    for sid in open_ids:
+        if sid in stories:
+            deps[sid] = [d for d in stories[sid].depends_on if d in open_ids]
+    state: Dict[str, int] = {}
+    stack: List[str] = []
+    cycles: List[List[str]] = []
+    seen: Set[tuple] = set()
+
+    def visit(sid: str) -> None:
+        state[sid] = 1
+        stack.append(sid)
+        for dep in sorted(deps.get(sid, [])):
+            if state.get(dep, 0) == 0:
+                visit(dep)
+            elif state.get(dep) == 1:
+                cycle = stack[stack.index(dep):] + [dep]
+                key = tuple(sorted(set(cycle[:-1])))
+                if key not in seen:
+                    seen.add(key)
+                    cycles.append(cycle)
+        stack.pop()
+        state[sid] = 2
+
+    for sid in sorted(open_ids):
+        if state.get(sid, 0) == 0:
+            visit(sid)
+    return cycles
+
+
+def _select_story(stories: Dict[str, Story], candidates: List[Story]) -> tuple:
+    """Pick within the owner's wave order; inside one wave prefer the longest dependent chain.
+
+    Returns ``(story, note)`` where note explains chain choice or a dependency cycle fallback.
+    """
+    open_ids = {s.id for s in candidates}
+    cycles = dependency_cycles(stories, open_ids)
+    if cycles:
+        shown = "; ".join(" -> ".join(c) for c in cycles[:3])
+        return candidates[0], f"Dependency cycle: {shown}; using queue order."
+    in_progress = [s for s in candidates if s.in_progress]
+    if in_progress:
+        return in_progress[0], ""
+    ready = [s for s in candidates if all(d not in open_ids for d in s.depends_on)]
+    pool = ready or candidates
+    dependents: Dict[str, List[str]] = {sid: [] for sid in open_ids}
+    for sid in sorted(open_ids):
+        for dep in stories[sid].depends_on:
+            if dep in open_ids:
+                dependents[dep].append(sid)
+    for sid in dependents:
+        dependents[sid].sort(key=lambda x: (_sort_key(stories[x]), _number(x)))
+    memo: Dict[str, List[str]] = {}
+
+    def longest(sid: str) -> List[str]:
+        if sid in memo:
+            return memo[sid]
+        best = [sid]
+        for child in dependents.get(sid, []):
+            path = [sid] + longest(child)
+            if len(path) > len(best):
+                best = path
+        memo[sid] = best
+        return best
+
+    groups: Dict[Optional[int], List[Story]] = {}
+    for story in pool:
+        groups.setdefault(story.wave, []).append(story)
+    ordered = sorted(groups.items(), key=lambda item: min(_sort_key(s) for s in item[1]))
+    group = ordered[0][1]
+    best_story, best_chain = None, []
+    for story in group:
+        chain = longest(story.id)
+        if best_story is None or len(chain) > len(best_chain):
+            best_story, best_chain = story, chain
+    if best_story is None:
+        best_story = candidates[0]
+    note = (f"Ready with the longest remaining dependent chain ({len(best_chain)} "
+            f"{'story' if len(best_chain) == 1 else 'stories'}): {' -> '.join(best_chain)}.")
+    return best_story, note
 
 
 def _review_state(store: Any) -> Dict[str, Any]:
@@ -172,45 +299,50 @@ def decide(workspace_root: Path, store: Any = None, story_id: Optional[str] = No
            tributary: Optional[str] = None) -> Decision:
     """Pick the active story and the one phase it needs next."""
     stories = load_stories(workspace_root)
+    note = ""
     if story_id:
         story = stories.get(story_id)
         if story is None:
             return Decision("idle", f"Story '{story_id}' not found in docs/specs or the Master-Plan queue.")
     else:
         candidates = backlog(stories)
+        if not stories:
+            return Decision("idle", 'No stories yet. Describe the first change: agtoosa spec new "My first change"')
         if not candidates:
             return Decision("idle", "No open stories. Everything in docs/specs is recorded as done.")
-        story = candidates[0]
+        story, note = _select_story(stories, candidates)
+
+    def decision(phase: str, reason: str, command: Optional[List[str]] = None) -> Decision:
+        return Decision(phase, f"{note} {reason}".strip() if note else reason, story, command)
 
     if tributary in TRIBUTARIES:
-        return Decision(tributary, TRIBUTARY_REASONS[tributary], story)
+        return decision(tributary, TRIBUTARY_REASONS[tributary])
 
     if not story.has_spec:
-        return Decision("spec", "Queued but tracker-only: write its spec "
-                        f"(docs/specs/spec-{story.id}-<slug>.md) with acceptance criteria and tasks.", story)
+        return decision("spec", "Queued but tracker-only: write its spec "
+                        f"(docs/specs/spec-{story.id}-<slug>.md) with acceptance criteria and tasks.")
     if story.criteria == 0:
-        return Decision("spec", "The spec has no acceptance criteria (`- **AC-1**: ...`). Add them first.", story)
+        return decision("spec", "The spec has no acceptance criteria (`- **AC-1**: ...`). Add them first.")
     if story.open_tasks:
         nxt = story.open_tasks[0]["name"]
         left = len(story.open_tasks)
-        return Decision("build", f"{left} task(s) open. Next: {nxt}. Tick it in {story.path} when it lands.", story)
+        return decision("build", f"{left} task(s) open. Next: {nxt}. Tick it in {story.path} when it lands.")
     if not story.tasks:
-        return Decision("spec", "The spec has no tasks (`- [ ] **Task 1.1**: ...`). Add them so progress is trackable.", story)
+        return decision("spec", "The spec has no tasks (`- [ ] **Task 1.1**: ...`). Add them so progress is trackable.")
 
     if store is None:
-        return Decision("graph", "All tasks are done but there is no knowledge graph yet. Index first.", story,
+        return decision("graph", "All tasks are done but there is no knowledge graph yet. Index first.",
                         ["graph", "build"])
     review = _review_state(store)
     verdict = review.get("verdict")
     if not verdict:
-        return Decision("review", "All tasks are done and no review has been recorded.", story, ["review"])
+        return decision("review", "All tasks are done and no review has been recorded.", ["review"])
     if verdict != "APPROVED":
         count = review.get("findings")
         detail = f"{count} finding(s)" if count is not None else "findings"
-        return Decision(
+        return decision(
             "fix",
             f"The last review verdict was {verdict} with {detail}. Fix them, then rerun `agtoosa review`. "
             "Shipping stays blocked until a review is APPROVED.",
-            story,
         )
-    return Decision("ship", "All tasks are done and the last review was APPROVED.", story, ["ship", story.id])
+    return decision("ship", "All tasks are done and the last review was APPROVED.", ["ship", story.id])

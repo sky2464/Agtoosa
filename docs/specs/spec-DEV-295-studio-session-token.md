@@ -3,7 +3,7 @@
 > **Cycle:** DEV-295
 > **Status:** Done
 > **Type:** story
-> **Epic:** [EPIC-005](epic-005-safe-visible-agent-runs.md)
+> **Epic:** [EPIC-006](epic-006-safe-visible-agent-runs.md)
 
 ---
 

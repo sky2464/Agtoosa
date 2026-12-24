@@ -12,7 +12,7 @@
 | Repository | `https://github.com/sky2464/Agtoosa` |
 | Version | `1.0.0` (Active Frontier) |
 | Core Engine | Python 3.11+ (SQLite FTS5, Zero-Dependency Standard Library) |
-| Active Milestone | `v1.0.0` — **GA delivered; active work is Milestone 21 (EPIC-002/EPIC-003) acceptance and legacy workflow migration (Waves 5–6, DEV-262–DEV-275)** |
+| Active Milestone | `v1.0.0` — **GA delivered; active work is Milestone 23 (EPIC-005, see Wave 8); EPIC-002 acceptance gaps remain open** |
 | Foundation Gate | [**EPIC-001 — Trusted Knowledge Intelligence**](specs/epic-001-trusted-knowledge-intelligence.md) (DEV-040–049) — implementation recorded; all-language acceptance gaps reopened by the [2026-09-30 review](research/2026-09-30-parity-revalidation.md) |
 | Delivered Milestones | Milestone 1–12, 14, 15, 17, 18 & EPIC-001 (All 55 Stages Delivered & Verified) |
 
@@ -41,7 +41,7 @@ Source of truth for **what to build next**. `agtoosa next` (DEV-225) reads this 
 
 **Track B (parallel, engine accuracy):** DEV-064 to DEV-069 from [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md), tracker [#87](https://github.com/sky2464/Agtoosa/issues/87). Umbrellas [#20](https://github.com/sky2464/Agtoosa/issues/20), [#23](https://github.com/sky2464/Agtoosa/issues/23), [#32](https://github.com/sky2464/Agtoosa/issues/32).
 
-**Status (2026-12-20):** Waves 1 and 2 are delivered and their issues closed (PRs #121 to #159). **Open:** Wave 3 `DEV-170` (publishing preparation; issue [#27](https://github.com/sky2464/Agtoosa/issues/27) is owner-gated and parked in the backlog, so `agtoosa next` skips it), EPIC-002 remaining acceptance (grammar-backed adapters, PDF/image/audio adapters, gold corpora for other families, paired comparison runs; see [knowledge-coverage](knowledge-coverage.md)), Wave 7 EPIC-004 stories `DEV-278`–`DEV-285` (planned; see Wave 7), and owner-gated archiving of the source AFC repository (#54).
+**Status (2026-12-23):** Waves 1 and 2 are delivered and their issues closed (PRs #121 to #159). **Open:** Wave 3 `DEV-170` (publishing preparation; issue [#27](https://github.com/sky2464/Agtoosa/issues/27) is owner-gated and parked in the backlog, so `agtoosa next` skips it), EPIC-002 remaining acceptance (grammar-backed adapters, PDF/image/audio adapters, gold corpora for other families, paired comparison runs; see [knowledge-coverage](knowledge-coverage.md)), Wave 8 EPIC-005 stories `DEV-287`–`DEV-291` (planned; see Wave 8), and owner-gated archiving of the source AFC repository (#54).
 
 ### Wave 1 — make AgToosa a complete workflow tool
 
@@ -80,25 +80,22 @@ Order: Wave 5 first, then DEV-273, DEV-274, and DEV-275 last (needs frozen corpo
 | 29 | DEV-275 | Pinned paired evaluation and release evidence ledger | — | [spec](specs/spec-DEV-275-paired-evaluation-evidence-ledger.md) |
 | 30 | DEV-276 | Gold corpora with development and held-out partitions | — | [spec](specs/spec-DEV-276-gold-corpora-dev-held-out-partitions.md) |
 
-### Wave 7 — EPIC-004 end-state knowledge OS (planned 2026-12-21)
+### Wave 7 — EPIC-004 end-state knowledge OS (delivered 2026-12-23)
 
-[EPIC-004](specs/epic-004-end-state-knowledge-os.md): one graph for the project, spec-driven enforcement, agentic project management, a measured coding optimizer, and a scanner that builds graphs for other projects. Order: DEV-278 and DEV-284 first, then DEV-279, DEV-282, DEV-283, then DEV-280, then DEV-281 and DEV-285.
+[EPIC-004](specs/epic-004-end-state-knowledge-os.md): one graph for the project, spec-driven enforcement, agentic project management, a measured coding optimizer, and a scanner that builds graphs for other projects. DEV-278 to DEV-286 are merged and listed under Delivered. The DEV-281 dispatcher was tested with a fake adapter; its first run with a real coding agent is DEV-289 AC-9.
+
+### Wave 8 — EPIC-005 one connected product (planned 2026-12-23)
+
+[EPIC-005](specs/epic-005-one-connected-product.md) joins the graph, specs, plan and optimizer into one loop behind six commands, `/ag` chat and Studio. Order: land `fix/critical-review-findings` first, then DEV-287 and DEV-288 (independent), DEV-289, DEV-290 and DEV-291. Advanced commands are hidden from the default lists, not retired.
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
-| 31 | DEV-278 | Unified project knowledge graph | — | [spec](specs/spec-DEV-278-unified-project-knowledge-graph.md) |
-| 32 | DEV-284 | Safe scanning of untrusted repositories | — | [spec](specs/spec-DEV-284-untrusted-repository-safety.md) |
-| 33 | DEV-279 | Spec-driven enforcement: spec-to-code drift gate | — | [spec](specs/spec-DEV-279-spec-code-drift-gate.md) |
-| 34 | DEV-282 | Measured agentic coding optimizer | — | [spec](specs/spec-DEV-282-measured-context-optimizer.md) |
-| 35 | DEV-283 | Scan any repository into a graph | — | [spec](specs/spec-DEV-283-scan-any-repository.md) |
-| 36 | DEV-280 | Agentic project manager | — | [spec](specs/spec-DEV-280-agentic-project-manager.md) |
-| 37 | DEV-281 | Agent run orchestration from specs | — | [spec](specs/spec-DEV-281-agent-run-orchestration.md) |
-| 38 | DEV-285 | Scan fleet, baselines and continuous rescan | — | [spec](specs/spec-DEV-285-scan-fleet-and-continuous-rescan.md) |
-| 39 | DEV-286 | One bounded context optimizer with a certificate per pack | — | [spec](specs/spec-DEV-286-one-bounded-context-optimizer-with-a-certificate-per-pack.md) |
+| 43 | DEV-290 | Six commands and a small chat surface | — | [spec](specs/spec-DEV-290-six-commands-and-a-small-chat-surface.md) |
+| 44 | DEV-291 | Studio as the full product | — | [spec](specs/spec-DEV-291-studio-as-the-full-product.md) |
 
-### Wave 8 — EPIC-005 safe, visible agent runs (planned 2026-12-23)
+### Wave 9 — EPIC-006 safe, visible agent runs (planned 2026-12-23)
 
-[EPIC-005](specs/epic-005-safe-visible-agent-runs.md): recovery for interrupted dispatches, a Studio session token, handoff notes with agent fallback, and a read-only Studio view of runs. Order: DEV-294 and DEV-295 first, then DEV-296, then DEV-297. Specs only; building starts when asked.
+[EPIC-006](specs/epic-006-safe-visible-agent-runs.md): recovery for interrupted dispatches, a Studio session token, handoff notes with agent fallback, and a read-only Studio view of runs. Order: DEV-294 and DEV-295 first, then DEV-296, then DEV-297. Specs only; building starts when asked.
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
@@ -371,3 +368,15 @@ flowchart LR
 | DEV-273 | Trusted, current answers (EPIC-002 DEV-068 remainder) | Shipped 2026-12-21 | [spec](archive/specs/spec-DEV-273-trusted-current-answers.md) |
 | DEV-274 | Complete content coverage: PDF, image, audio and manual-record preservation (EPIC-002 DEV-067/066 remainder) | Shipped 2026-12-21 | [spec](archive/specs/spec-DEV-274-complete-content-coverage.md) |
 | DEV-277 | One-command onboarding for a new or existing repository | Shipped 2026-12-21 | [spec](specs/spec-DEV-277-one-command-new-repo-onboarding.md) |
+| DEV-278 | Unified project knowledge graph | Delivered 2026-12-23 (PR #204) | [spec](specs/spec-DEV-278-unified-project-knowledge-graph.md) |
+| DEV-279 | Spec-driven enforcement: spec-to-code drift gate | Delivered 2026-12-23 (PR #208) | [spec](specs/spec-DEV-279-spec-code-drift-gate.md) |
+| DEV-280 | Agentic project manager | Delivered 2026-12-23 (PR #210) | [spec](specs/spec-DEV-280-agentic-project-manager.md) |
+| DEV-281 | Agent run orchestration from specs | Delivered 2026-12-23 (PR #213) | [spec](specs/spec-DEV-281-agent-run-orchestration.md) |
+| DEV-282 | Measured agentic coding optimizer | Shipped 2026-12-23 (PR #207) | [spec](specs/spec-DEV-282-measured-context-optimizer.md) |
+| DEV-283 | Scan any repository into a graph | Shipped 2026-12-23 (PR #205) | [spec](specs/spec-DEV-283-scan-any-repository.md) |
+| DEV-284 | Safe scanning of untrusted repositories | Shipped 2026-12-23 (PR #201) | [spec](specs/spec-DEV-284-untrusted-repository-safety.md) |
+| DEV-285 | Scan fleet, baselines and continuous rescan | Shipped 2026-12-23 (PR #209) | [spec](specs/spec-DEV-285-scan-fleet-and-continuous-rescan.md) |
+| DEV-286 | One bounded context optimizer with a certificate per pack | Shipped 2026-12-23 (PR #212) | [spec](specs/spec-DEV-286-one-bounded-context-optimizer-with-a-certificate-per-pack.md) |
+| DEV-287 | Graph that keeps itself current | Shipped 2026-12-23 | [spec](specs/spec-DEV-287-graph-that-keeps-itself-current.md) |
+| DEV-288 | Plan that maintains itself, with a forecast | Shipped 2026-12-23 | [spec](specs/spec-DEV-288-plan-that-maintains-itself-with-a-forecast.md) |
+| DEV-289 | One work order per step, through to a ready branch | Shipped 2026-12-23 | [spec](specs/spec-DEV-289-one-work-order-per-step-through-to-a-ready-branch.md) |
