@@ -81,6 +81,25 @@ def cmd_context_eval(args: Any, workspace_root: Path) -> int:
     return 1 if any(not r["resolved"] for r in report["tasks"]) else 0
 
 
+def _note_unchecked_commits(workspace_root: Path) -> None:
+    """Say on stderr when committed files were not part of a local review (DEV-308). Never a finding."""
+    import subprocess
+
+    def git_out(*argv: str) -> Optional[str]:
+        try:
+            res = subprocess.run(["git", *argv], cwd=workspace_root, capture_output=True, text=True, timeout=30)
+        except (subprocess.SubprocessError, OSError):
+            return None
+        return res.stdout if res.returncode == 0 else None
+
+    base = (git_out("symbolic-ref", "--short", "refs/remotes/origin/HEAD") or "").strip() or "origin/main"
+    names = git_out("diff", "--name-only", f"{base}...HEAD")
+    count = len((names or "").splitlines())
+    if count:
+        print(f"ℹ️  Only uncommitted files were reviewed as changes. {count} committed file(s) that differ from {base} "
+              f"were not checked. Run: agtoosa ci review --base-ref {base}", file=sys.stderr)
+
+
 def cmd_lifecycle_review(args: Any, workspace_root: Path) -> int:
     """Review repository working tree and PR diff against graph invariants with intelligence alarms."""
     import json
@@ -88,6 +107,8 @@ def cmd_lifecycle_review(args: Any, workspace_root: Path) -> int:
 
     db_path = get_default_db_path(workspace_root)
     from agtoosa.cli import output as out
+    if not getattr(args, "diff", None):
+        _note_unchecked_commits(workspace_root)
     if out.wants_machine_output(args):
         if not db_path.exists():
             return out.tool_error(args, "review", "knowledge graph not found; run 'agtoosa graph build'")

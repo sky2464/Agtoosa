@@ -29,7 +29,7 @@
 ## 3. Tasks
 
 - [x] **Task 1.1**: Load specs newly archived since the base ref in `agtoosa/workflow/spec_drift.py`, skip them in amendment proposals, and run the gate for them in `agtoosa/review/intelligence.py`; prove it in `tests/test_spec_drift.py` with the failure paths for an old, edited or renamed archived spec and an unreadable base ref (AC-1 to AC-5)
-- [ ] **Task 1.2**: Print the unchecked-commits note from `agtoosa/cli/lifecycle_cmd.py`, proven in `tests/test_spec_drift.py` (AC-6)
+- [x] **Task 1.2**: Print the unchecked-commits note from `agtoosa/cli/lifecycle_cmd.py`, proven in `tests/test_spec_drift.py` (AC-6)
 - [ ] **Task 1.3**: Describe both behaviours in `docs/spec-drift.md`, and give the branch-wide command beside the local one in `AGENTS.md` and `CLAUDE.md` (AC-1, AC-2, AC-6)
 
 ## 4. Dependencies
@@ -43,3 +43,4 @@
 ## Evidence
 
 - 2026-12-24 Task 1.1: `.venv/bin/python -m pytest tests/test_spec_drift.py -q -n 8` passed (exit 0)
+- 2026-12-24 Task 1.2: `.venv/bin/python -m pytest tests/test_spec_drift.py -q -n 8` passed (exit 0)
