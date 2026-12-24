@@ -19,6 +19,10 @@ Without `--events` it reads recent git commits. `FILE` is JSON with `commits`, `
 
 Done stories are never reopened and unknown story ids are listed, not added. A run is a dry run unless `--apply`. `--undo` reverses the last applied run and leaves any field a person edited since.
 
+## Dependencies
+
+Plan sync reads each spec's Dependencies section. Text that says a story feeds, gates, is used by, is independent of or does not require another is not a dependency. A loop among finished stories is ignored; a loop among open stories stops the schedule and the digest and is reported by `agtoosa status plan` (DEV-310). `agtoosa plan sync --dry-run` shows how many stories would change.
+
 ## Digest
 
 `agtoosa plan report --digest [--weekly] [--events FILE]` lists blocked, stale (no activity for 7 days), over-estimate and dependency-slip work, the next story to start, and decision cards waiting for a person. `agtoosa maintainer plan --events FILE [--apply-plan]` prints the same digest and reconciles as part of the maintainer routine. The scheduled workflow `.github/workflows/agtoosa-project-manager.yml` posts a dry-run reconcile and digest to the job summary each weekday.

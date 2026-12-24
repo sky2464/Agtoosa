@@ -7,12 +7,12 @@ Three steps and one entry point, installed as portable `SKILL.md` skills with `p
 | Skill | What it does | CLI underneath |
 |---|---|---|
 | `ag` | Takes a plain request to a spec you approve, then offers to build it; with no request, names the one next step | `onboard`, `query`, `spec`, `next`, `status`, `ship` |
-| `ag-next` | Reviews the Master-Plan and says which skill takes the next step: `/ag-plan` (spec), `/ag-build` or `/ag-ship` (aliases `/Next`, `Naxt`, `ag-Next`, `Agtoosa Next`) | `status plan`, `status git`, `next dry` |
-| `ag-plan` | Request to approved spec; sets the project up the first time; quick bugs become tasks | `init`, `spec new/analyze`, `spec approve`, `task` |
-| `ag-build` | Builds one task, runs the test, ticks it, runs the architecture review | `build --done --test`, `review --strict`, `checkpoint` |
-| `ag-ship` | Readiness check, then release, retro, commit and merge to `main` | `ship --readiness`, `--release`, `ship retro` |
+| `ag-next` | Names the one next step with its linked code and tests, and which skill takes it; with nothing open it offers untested code from the graph: `/ag-plan` (spec), `/ag-build` or `/ag-ship` (aliases `/Next`, `Naxt`, `ag-Next`, `Agtoosa Next`) | `status plan`, `status git`, `next dry` |
+| `ag-plan` | Request to approved spec; sets the project up the first time; quick bugs become tasks | `init`, `graph build`, `spec new/analyze`, `spec approve`, `task add` |
+| `ag-build` | Builds one task from its work order, runs the architecture review, then the test, and ticks it | `next dry --json`, `graph impact`, `review --strict`, `build --done --test`, `checkpoint` |
+| `ag-ship` | Readiness check, then release, retro, commit and merge to `main` | `ship --readiness`, `--release`, `ship retro`, `ci review` |
 | `ag-handoff` | Writes `docs/handoffs/SESSION.md` so a fresh AI session knows what is done and what is next | `handoff --session` |
-| `ag-status` | Read-only review of `docs/Master-Plan.md`: health score, findings with fixes, git activity and the one next step | `status plan`, `status git`, `next dry` |
+| `ag-status` | Shows `docs/Master-Plan.md` read-only: open and delivered work with linked code and tests, health score, findings with fixes, git activity and the one next step | `status plan`, `status git`, `next dry` |
 
 Review is a step inside build and the guard hooks, not a separate command. `/ag-status` reviews the plan itself (ported from legacy `/agtoosa-status`), not code changes. Spec approval records a signed approval record with `agtoosa spec approve <DEV-id>` (defaulting the approver to git user.name or the OS user); this replaces the legacy `/agtoosa-next` sequential approval contract. `ag-ship` asks for no go-ahead: once readiness passes it releases, commits, pushes and merges to `main` on green CI. Confirming a checkpoint, deploying and maintenance stay with a person. The router (`agtoosa skill route "<phrase>"`) maps plain phrases such as "plan this", "build the next task", "ship it" or "what next" to these skills. The earlier `agtoosa-spec`, `agtoosa-review`, `agtoosa-explore`, `agtoosa-refactor` and `agtoosa-architecture` skills remain.
 

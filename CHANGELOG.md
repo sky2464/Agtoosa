@@ -2,8 +2,10 @@
 
 ## Unreleased
 
+- DEV-310: `/ag-status` opens with the Master-Plan, `/ag-next` always names a real step, and every slash command was checked against the real command line. `agtoosa graph build` now links each story to its code and tests, and the commands use those links. False dependency loops no longer stop `plan check` or the weekday digest, and `agtoosa audit` flags only this project's own busiest code (`docs/specs/spec-DEV-310-slash-commands-that-do-what-they-say.md`)
 - Release checksums: the Windows `.sha256` file now ends lines the same way as the others, so `shasum -c` reads it on macOS and Linux. The one attached to 0.0.5 has the right hash but fails that command.
 - DEV-170: Agtoosa is distributed on GitHub Releases only. Extension marketplace publishing is dropped, as PyPI was; the `.vsix` stays a download and the unused marketplace workflow is removed (`docs/specs/spec-DEV-170-distribution-standalone-binaries-on-github-releases.md`)
+- DEV-308: Drift gate counts a spec archived in the same change (`docs/archive/specs/spec-DEV-308-drift-gate-counts-a-spec-archived-in-the-same-change.md`)
 
 Fixes from running 0.0.5 on an existing project with the older AgToosa layout.
 

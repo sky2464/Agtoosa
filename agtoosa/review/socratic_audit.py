@@ -20,15 +20,11 @@ from agtoosa.core.model import Node, Edge, NodeType, EdgeType
 from agtoosa.graph.store import GraphStore
 from agtoosa.refactor.decoupler import CycleDecouplerEngine, DecouplingReport
 from agtoosa.refactor.dead_code import DeadCodePruner
+from agtoosa.workflow.scan_report import is_test_path
 
 
 CODE_SYMBOLS = ("class", "function", "method")
 NOT_COUPLING = ("contains", "references", "verifies", "evidenced_by")
-
-
-def _in_tests(path: str) -> bool:
-    parts = path.replace("\\", "/").split("/")
-    return any(p in ("tests", "test") for p in parts[:-1]) or parts[-1].startswith("test_")
 
 
 @dataclass
@@ -75,17 +71,20 @@ class SocraticAuditEngine:
         self.decoupler = CycleDecouplerEngine(store, self.workspace_root)
         self.dead_code_pruner = DeadCodePruner(store, self.workspace_root)
 
-    def detect_god_nodes(self, degree_threshold: Optional[int] = None) -> List[GodNode]:
-        """Detect code symbols with far more dependencies than their peers.
+    def detect_god_nodes(self, degree_threshold: int = 5, product_code_only: bool = False) -> List[GodNode]:
+        """Detect architectural God nodes based on degree centrality.
 
-        Docs, whole files and tests are left out, and so are containment and documentation links: none of them is
-        coupling. Without a threshold, a symbol must be two standard deviations above the average, and at least 5.
+        ``product_code_only`` compares this project's code symbols with their peers: docs, whole files, tests,
+        containment and documentation links are left out. A symbol must then be two standard deviations above the
+        average and, on a large graph, in its most connected one percent (DEV-309, DEV-310).
         """
-        nodes = [n for n in self.store.get_all_nodes()
-                 if n.get("node_type") in CODE_SYMBOLS and not _in_tests(n.get("path") or "")]
-        code_ids = {n["id"] for n in nodes}
-        edges = [e for e in self.store.get_all_edges() if e["edge_type"] not in NOT_COUPLING
-                 and e["source_id"] in code_ids and e["target_id"] in code_ids]
+        nodes = self.store.get_all_nodes()
+        edges = self.store.get_all_edges()
+        if product_code_only:
+            nodes = [n for n in nodes if n.get("node_type") in CODE_SYMBOLS and not is_test_path(n.get("path") or "")]
+            code_ids = {n["id"] for n in nodes}
+            edges = [e for e in edges if e["edge_type"] not in NOT_COUPLING
+                     and e["source_id"] in code_ids and e["target_id"] in code_ids]
 
         if not nodes:
             return []
@@ -101,11 +100,15 @@ class SocraticAuditEngine:
                 out_degrees[src] += 1
                 in_degrees[tgt] += 1
 
-        if degree_threshold is None:
-            totals = [t for t in (in_degrees[i] + out_degrees[i] for i in node_map) if t]
-            mean = sum(totals) / len(totals) if totals else 0.0
-            spread = math.sqrt(sum((t - mean) ** 2 for t in totals) / len(totals)) if totals else 0.0
-            degree_threshold = max(5, math.ceil(mean + 2 * spread))
+        if product_code_only:
+            degrees = sorted((in_degrees[i] + out_degrees[i] for i in node_map), reverse=True)
+            linked = [d for d in degrees if d]
+            if linked:
+                mean = sum(linked) / len(linked)
+                spread = math.sqrt(sum((d - mean) ** 2 for d in linked) / len(linked))
+                degree_threshold = max(degree_threshold, math.ceil(mean + 2 * spread))
+            if len(degrees) >= 100:
+                degree_threshold = max(degree_threshold, degrees[len(degrees) // 100])
 
         god_nodes: List[GodNode] = []
         for nid, n in node_map.items():
@@ -205,7 +208,7 @@ class SocraticAuditEngine:
 
     def run_full_audit(self, generate_blueprints: bool = True) -> Dict[str, Any]:
         """Execute comprehensive architectural audit."""
-        god_nodes = self.detect_god_nodes()
+        god_nodes = self.detect_god_nodes(product_code_only=True)
         latent_couplings = self.audit_cross_modality_couplings()
         cycles_report = self.decoupler.analyze_cycles()
 

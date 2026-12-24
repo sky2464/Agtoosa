@@ -63,6 +63,27 @@ def _known_ids(store: GraphStore) -> Set[str]:
     return {n["id"] for n in store.get_all_nodes()}
 
 
+def _spec_links(workspace_root: Path, nodes: List[Dict[str, Any]]) -> List[Edge]:
+    """Links between specs and the code and tests of this workspace, read from the files on disk (DEV-310)."""
+    from agtoosa.workflow import spec_drift
+
+    def text_of(rel: str) -> str:
+        try:
+            return (workspace_root / rel).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return ""
+
+    local = [n for n in nodes if not n["id"].startswith("repo:")]
+    specs = {_meta(n).get("story_id") or n["id"].replace("story:", ""): n["path"] for n in local if n["node_type"] == "story"}
+    named = {story: [p for p in spec_drift.owner_patterns(text_of(path)) if p.endswith(spec_drift.CODE_SUFFIXES)]
+             for story, path in specs.items()}
+    tests = sorted({n["path"] for n in local if n["id"].startswith("file:")
+                    and (n["path"].startswith("tests/") or "/tests/" in n["path"])
+                    and n["path"].endswith(spec_drift.CODE_SUFFIXES)})
+    cited = spec_drift.proof_pairs({path: text_of(path) for path in tests}) if specs else {}
+    return records.spec_link_edges(named, cited, {n["id"] for n in local})
+
+
 def ingest_project_records(workspace_root: Path, store: GraphStore) -> Dict[str, Any]:
     """Read project records into the graph; a failed source keeps its previous records."""
     known = _known_ids(store)
@@ -107,6 +128,7 @@ def ingest_project_records(workspace_root: Path, store: GraphStore) -> Dict[str,
         if e["edge_type"] == "evidenced_by" and node_types.get(e["target_id"]) == "evidence":
             edges.append(Edge(source_id=e["target_id"], target_id=e["source_id"],
                               edge_type=EdgeType.PROVES, provenance="derived"))
+    edges += _spec_links(workspace_root, store.get_all_nodes())
 
     store.publish_project_records(replaced, nodes, edges, sources)
     store.set_metadata("project_ingest_failures", json.dumps(failures))
@@ -192,11 +214,14 @@ def _neighbourhood(store: GraphStore, anchors: List[Dict[str, Any]], depth: int 
     """Nodes within ``depth`` chain edges of the anchors. Code nodes only expand through project edges."""
     reached: Dict[str, Dict[str, Any]] = {a["id"]: a for a in anchors}
     frontier = [a for a in anchors]
+    start = set(reached)
     for _ in range(depth):
         nxt: List[Dict[str, Any]] = []
         for node in frontier:
             allowed = CODE_EDGE_TYPES if node["node_type"] in CODE_TYPES else CHAIN_EDGE_TYPES
             for nb in store.get_neighbors(node["id"], direction="both"):
+                if nb.get("provenance") == records.SPEC_LINK_PROVENANCE and node["node_type"] in CODE_TYPES and node["id"] not in start:
+                    continue  # a shared file must not pull every other story that names it into this one's answer
                 if nb.get("edge_type") in allowed and nb["id"] not in reached:
                     reached[nb["id"]] = nb
                     nxt.append(nb)

@@ -135,7 +135,10 @@ def workdays_between(plan: Dict[str, Any], first: datetime.date, last: datetime.
 # ---- dependencies, schedule, critical path ------------------------------------------------------
 
 def order(plan: Dict[str, Any]) -> List[str]:
-    """Topological order, stable by id. Raises PlanError naming the cycle."""
+    """Topological order, stable by id. Raises PlanError naming the cycle.
+
+    A finished story waits for nothing, so its dependencies no longer order anything and cannot form a cycle.
+    """
     stories = plan["stories"]
     state: Dict[str, int] = {}
     out: List[str] = []
@@ -147,7 +150,8 @@ def order(plan: Dict[str, Any]) -> List[str]:
             cyc = path[path.index(sid):] + [sid]
             raise PlanError("dependency cycle: " + " -> ".join(cyc))
         state[sid] = 1
-        for dep in sorted(stories[sid].get("depends_on", [])):
+        waits_for = [] if stories[sid].get("status") == "done" else stories[sid].get("depends_on", [])
+        for dep in sorted(waits_for):
             visit(dep, path + [sid])
         state[sid] = 2
         out.append(sid)

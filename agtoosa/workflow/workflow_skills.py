@@ -33,7 +33,7 @@ class WorkflowSkill:
 
     def render(self) -> str:
         return (
-            f"---\nname: {self.name}\ndescription: {self.description}\n---\n\n"
+            f"---\nname: {self.name}\ndescription: {json.dumps(self.description, ensure_ascii=False)}\n---\n\n"
             f"{MANAGED_MARKER}\n{self.body.strip()}\n"
         )
 
@@ -71,10 +71,11 @@ Do one step per turn.
 Aliases: `/Next`, "Naxt", "ag-Next", "Agtoosa Next".
 
 0. `agtoosa track` first: follow the rules it prints for the current track.
-1. `agtoosa status plan` reviews `docs/Master-Plan.md` read-only: health score, findings with fixes, stale work and plan/spec drift. `agtoosa status git` summarises story activity.
-2. `agtoosa next dry` names the one next step and why. Report the plan findings and the one next step in a short summary.
-3. Suggest which skill should take that step: `/ag-plan` when the story needs a spec, `/ag-build` when tasks are open, or `/ag-ship` when all tasks are done and the review is approved.
-4. Never edit the plan or start more than one step. Say the one next step and the skill it goes to, then do it.
+1. `agtoosa next dry` names the one next step, why, the code and tests the project graph links to it, and the slash command that takes it.
+2. `agtoosa status plan` reviews `docs/Master-Plan.md` read-only and `agtoosa status git` summarises story activity. Mention a finding only if it changes the next step.
+3. Hand off to the slash command it names: `/ag-plan` when the story needs a spec, `/ag-build` when tasks are open or a review is due, `/ag-ship` when all tasks are done, or when a finished story is still in the queue.
+4. Nothing open: say so, then offer the code it suggests from the graph, or one plan finding to fix, as the next `/ag-plan` request. Let the person pick.
+5. Never edit the plan or start more than one step. Say the one next step and the slash command it goes to, then do it.
 """,
     ),
     WorkflowSkill(
@@ -84,11 +85,12 @@ Aliases: `/Next`, "Naxt", "ag-Next", "Agtoosa Next".
 
 0. `agtoosa track` first: follow the plan rules it prints for the current track.
 1. First use only: `agtoosa init --no-input --name <name> --goal "<one sentence>"` (skip if `.agtoosa/` exists).
-2. Small bug or chore with no spec needed: `agtoosa task "<what>"`, then stop.
-3. Otherwise: `agtoosa spec new "<title>" --goal "<goal>"`. For a suggestion from a scan: `agtoosa spec new --from-scan <scan id> --item SCAN-n`. Ask at most two questions, only if the goal or the proof is unclear.
-4. Read the linked code, callers and tests it lists; they are suggestions. Fill in acceptance criteria that can be checked, and tasks small enough for one sitting that name, in backticks, the files that will change.
-5. Run `agtoosa spec clarify <DEV-id>`, `agtoosa spec checklist <DEV-id>` and `agtoosa spec analyze <DEV-id>` until there are no must-fix gaps.
-6. Approve with `agtoosa spec approve <DEV-id>` (defaults to git user.name or the OS user; optional `--by NAME`); `agtoosa spec verify <DEV-id>` confirms the signed approval.
+2. Small bug or chore with no spec needed: `agtoosa task add "<what>"`, then stop.
+3. `agtoosa graph build`, so the spec starts from the code as it is now.
+4. `agtoosa spec new "<title>" --goal "<goal>"`. For a suggestion from a scan: `agtoosa spec new --from-scan <scan id> --item SCAN-n`. Ask at most two questions, only if the goal or the proof is unclear.
+5. Read the linked code, callers and tests it lists; they are suggestions. `agtoosa graph impact <symbol>` shows what else a change would reach. Fill in acceptance criteria that can be checked, and tasks small enough for one sitting that name, in backticks, the files that will change. Those names link the story to its code in the graph.
+6. Run `agtoosa spec clarify <DEV-id>`, `agtoosa spec checklist <DEV-id>` and `agtoosa spec analyze <DEV-id>` until there are no must-fix gaps.
+7. Show the person the goal, criteria and tasks. After they agree, they approve with `agtoosa spec approve <DEV-id>` (defaults to git user.name or the OS user; optional `--by NAME`; it refuses a caller that is not a person). `agtoosa spec verify <DEV-id>` confirms the signed approval.
 
 Do not start building before the spec is approved.
 """,
@@ -99,12 +101,13 @@ Do not start building before the spec is approved.
         """# Build the next task
 
 0. `agtoosa track` first: follow the build rules it prints for the current track.
-1. `agtoosa next dry` or `agtoosa spec <DEV-id>` to find the open task. Build one task only.
-2. `agtoosa graph build`, then make the change.
-3. `agtoosa build <DEV-id> --done --test "<test command>"` runs the test and, if green, ticks the task and commits with a `Task:` trailer.
-4. `agtoosa review --strict` must pass before moving on. Fix the cause, not the check.
-5. Stop at a human checkpoint if the spec has one: `agtoosa checkpoint status <DEV-id>`.
-6. Repeat from step 1 until no tasks are open, then suggest `ag-ship`.
+1. `agtoosa graph build`, then `agtoosa next dry --json`. For an open task it holds the work order: the task, its criteria, the code to read and the tests that cover it. `agtoosa spec <DEV-id>` shows the whole story. Build one task only.
+2. Before changing shared code: `agtoosa graph impact <symbol>` for what depends on it.
+3. Make the change, with a test that cites the story and criterion (`# DEV-n AC-n`), so the graph links the proof.
+4. `agtoosa graph build`, then `agtoosa review --strict` must pass. Run it before step 5: it reads uncommitted files only. Fix the cause, not the check.
+5. Stage the change with `git add`. `agtoosa build <DEV-id> --done --test "<test command>"` runs the test and, if green, ticks the task and commits with a `Task:` trailer.
+6. Stop at a human checkpoint if the spec has one: `agtoosa checkpoint status <DEV-id>`.
+7. Repeat from step 1 until no tasks are open, then suggest `ag-ship`.
 
 If a test fails twice, stop and say what you tried. Do not edit the spec to pass.
 """,
@@ -114,10 +117,10 @@ If a test fails twice, stop and say what you tried. Do not edit the spec to pass
         "Check a finished story is ready, then release it: changelog, archive, plan update, short retro.",
         """# Ship a story
 
-1. `agtoosa ship <DEV-id> --readiness` lists blockers (open tasks, missing approval, unproven criteria). Report them and stop if any.
+1. `agtoosa ship <DEV-id> --readiness` lists blockers (open tasks, missing approval, unproven criteria). Report them and stop if any. `agtoosa next dry --story <DEV-id>` shows the story's linked code, tests and criteria no test cites.
 2. With no blockers, do the rest without asking for approval or showing a preview: running `ag-ship` is the go-ahead.
 3. `agtoosa ship <DEV-id> --release`, then `agtoosa ship retro <DEV-id>`. Retro follow-ups stay proposals until a person approves them.
-4. Commit the story's changes on a branch (create one if on `main`), push, open a pull request if there is none, wait for CI and merge it into `main` when green.
+4. Commit the story's changes on a branch (create one if on `main`). `agtoosa graph build`, then `agtoosa ci review --base-ref origin/main` checks the whole branch as CI does. Push, open a pull request if there is none, wait for CI and merge it into `main` when green.
 5. Stop and report instead of merging if CI fails, there is a conflict or the merge is refused. Never force-push or bypass branch protection.
 6. Deploying (`--deploy`) is only for a person at a terminal. Never run it yourself.
 
@@ -131,22 +134,28 @@ Say what shipped and what the follow-ups are in a few lines.
 
 0. `agtoosa track` first: follow the plan, build and ship rules it prints for the current track.
 1. `agtoosa handoff --session` writes `docs/handoffs/SESSION.md` with the next lifecycle decision, active story, recent commits, uncommitted files and plan state.
-2. Add what only this session knows with repeated `--note "..."` options: decisions made, failed attempts, files touched, next command. Never include secrets, tokens, private URLs or raw transcripts.
-3. Read the handoff back once and confirm it names one next step and no stale claims; the Master-Plan and spec files remain the source of truth for done work.
-4. Say the handoff path and the single next command to run in a fresh session. Suggest committing `docs/handoffs/SESSION.md` when the person wants it shared.
+2. `agtoosa next dry` shows the active story's linked code and tests from the graph. Name the ones the next session should open first in a note.
+3. Add what only this session knows by running it again with repeated `--note "..."` options: decisions made, failed attempts, files touched, next command. Never include secrets, tokens, private URLs or raw transcripts.
+4. Read the handoff back once and confirm it names one next step and no stale claims; the Master-Plan and spec files remain the source of truth for done work.
+5. Say the handoff path and the single next command to run in a fresh session. Suggest committing `docs/handoffs/SESSION.md` when the person wants it shared.
 """,
     ),
     WorkflowSkill(
         "ag-status",
-        "Review the Master-Plan (/ag-status): health score, findings with fixes, git activity and the one next step; read-only.",
-        """# Review the Master-Plan
+        "Show the Master-Plan (/ag-status): what is open and delivered, linked code and tests, plan health with fixes, and the one next step; read-only.",
+        """# Show the Master-Plan and how healthy it is
 
 0. `agtoosa track` first: follow the rules it prints for the current track.
-1. Read-only: never edit `docs/Master-Plan.md`, specs, git state or any file. Report findings and tick nothing; every finding names the command that fixes it.
-2. `agtoosa status plan` parses `docs/Master-Plan.md` and scores it from independent factors: story rows, spec links, orphan specs, rows without specs, plan/spec status agreement, stale in-progress work and evidence. Unknown factors stay unknown; never count them as healthy.
+1. Read-only: never edit `docs/Master-Plan.md`, specs, git state or any file. Tick nothing; every finding names the command that fixes it.
+2. `agtoosa status plan` prints the plan from `docs/Master-Plan.md`: each wave and open epic with its state, then every open story with its tasks and, from the project graph, its code, tests and criteria no test cites. Below that is the health score. Unknown factors stay unknown; never count them as healthy. If it says there is no graph, run `agtoosa graph build` and repeat.
 3. `agtoosa status git` summarises story activity from commit subjects, and `agtoosa next dry` names the one next step.
-4. Read `docs/Master-Plan.md` too for the legacy review checks the score does not cover (AgToosa-legacy `docs/AgToosa_Status.md`, commit `3f0ea7a`): placeholder values like `[name]`, `[YYYY-MM-DD]` or `[DEV-XX]`, delivered stories missing a done note, blocked or stale items, and status drift between the queue and specs. Cite the file or command behind each finding.
-5. Present a short review: the health score and factors, findings grouped as errors, warnings and info (each with `Fix with:` and a command), git activity, and the one next step. If `docs/Master-Plan.md` is missing, say so and point to `ag-plan`.
+4. Read `docs/Master-Plan.md` for what the score does not cover (from AgToosa-legacy `docs/AgToosa_Status.md`, commit `3f0ea7a`): placeholder values like `[name]` or `[YYYY-MM-DD]`, and text that no longer matches the work.
+5. Answer in this order:
+   - The plan table, always shown, then the open stories with their linked code and tests.
+   - Findings, worst first, each with `Fix with:` and a command.
+   - The one next step and the slash command that takes it.
+
+If `docs/Master-Plan.md` is missing, say so and point to `ag-plan`.
 """,
     ),
     WorkflowSkill(
@@ -155,7 +164,7 @@ Say what shipped and what the follow-ups are in a few lines.
         """# Agtoosa internal: what is next?
 
 0. Run `agtoosa track --request engine`. If it says the track is not engine or this is not the Agtoosa repository, say these skills are for developing Agtoosa itself and stop.
-1. Read the engine rules it prints, use `agtoosa next dry` to show the next engine step, and read `docs/specs/epic-002-measured-parity-and-knowledge-coverage.md` for what is open.
+1. Read the engine rules it prints, use `agtoosa next dry` to see what the plan has next (take it only if it is engine work), and read `docs/specs/epic-002-measured-parity-and-knowledge-coverage.md` for what is open.
 2. `docs/knowledge-coverage.md` lists what is measured and what is not. Pick the item with a measurable claim.
 3. Name the one next step: `agi-plan` if no spec covers it, `agi-build` if a spec has open tasks, `agi-ship` if done.
 """,
@@ -216,6 +225,7 @@ Say what shipped and what the follow-ups are in a few lines.
 3. Understand one symbol: `agtoosa graph explain <symbol>` for definition, callers, callees.
 4. Connect two things: `agtoosa graph path <from> <to>`.
 5. Before changing something: `agtoosa graph impact <symbol>` for upstream blast radius.
+6. Which code and tests belong to a story: `agtoosa query project "which code and tests support DEV-n?"`.
 
 If a name is ambiguous the command lists candidates. Rerun with the exact node id.
 """,
@@ -227,9 +237,10 @@ If a name is ambiguous the command lists candidates. Rerun with the exact node i
 
 1. `agtoosa graph build` so the graph matches the working tree.
 2. `agtoosa review` for cycles and layer-boundary violations. Do not commit if it fails.
-3. `agtoosa guard` for the pre-push drift check.
-4. `agtoosa ci check` to run the same gate CI runs.
-5. `agtoosa ci pr-bot` for a blast-radius review of a pull request.
+   This reads uncommitted files only.
+3. `agtoosa ci review --base-ref origin/main` checks the whole branch: the gate CI runs.
+4. `agtoosa guard` for the pre-push drift check.
+5. `agtoosa ci pr-bot` for a blast-radius review of the branch.
 
 Report each failure with the rule it broke and the files involved. Fix the cause, not the check.
 """,
@@ -256,7 +267,7 @@ A story with no tasks and no recorded done status cannot ship. Do not edit a spe
 2. Cycles: `agtoosa refactor decouple` proposes dependency-injection blueprints.
 3. Dead code: `agtoosa refactor dead-code` is a dry run. Read it before applying anything.
 4. Verify after each step: rebuild the graph, rerun `agtoosa review` and the tests.
-5. Undo: `agtoosa refactor backups` then `agtoosa refactor rollback`.
+5. Undo: `agtoosa refactor backups` lists the ids, then `agtoosa refactor rollback <backup-id>`.
 
 Apply one change at a time so a rollback is small.
 """,
@@ -267,9 +278,9 @@ Apply one change at a time so a rollback is small.
         """# Architecture docs and audit
 
 1. `agtoosa wiki build` generates the living C4 wiki. `agtoosa wiki metrics` shows coupling.
-2. `agtoosa c4` exports C4 diagrams.
-3. `agtoosa audit` reviews god nodes and dependency cycles.
-4. `agtoosa graph drift` compares documented architecture to the code.
+2. `agtoosa c4 export` prints C4 diagrams; `-o <file>` saves one.
+3. `agtoosa audit -o <file>` reviews god nodes and dependency cycles. Without `-o` it overwrites `GRAPH_REPORT.md`.
+4. `agtoosa graph drift visual` compares documented diagrams to the code.
 5. `agtoosa attest generate` / `verify` records and checks a signed architecture attestation.
 """,
     ),

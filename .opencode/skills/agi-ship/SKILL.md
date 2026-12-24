@@ -1,6 +1,6 @@
 ---
 name: agi-ship
-description: Internal track (Agtoosa repo only): ship an engine change and record what is still unverified.
+description: "Internal track (Agtoosa repo only): ship an engine change and record what is still unverified."
 ---
 
 <!-- agtoosa-managed-skill -->

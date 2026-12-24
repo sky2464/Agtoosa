@@ -7,7 +7,7 @@ Agtoosa: a graph-native engineering OS (Python 3.11+, zero runtime dependencies)
 - All tests: `python -m pytest -n auto --dist loadfile`; focused: `python -m pytest tests/test_parser.py -q`
 - Re-run only failing tests while fixing; run the whole suite once before pushing.
 - Index: `agtoosa graph build`; Studio: `agtoosa graph view --serve --open` (port 8080)
-- Architecture gate (must be green before merge): `agtoosa graph build` then `agtoosa review --strict`
+- Architecture gate (must be green before merge): `agtoosa graph build` then `agtoosa review --strict` (uncommitted files only); whole branch, as CI: `agtoosa ci review --base-ref origin/main`
 - After adding modules: `arch-map init --update`
 - Build dists: `uv build`
 

@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List
 
 from agtoosa.graph.store import GraphStore
-from agtoosa.workflow import project_state, start
+from agtoosa.workflow import plan_overview, project_state, start
 
 SIX = (
     ("onboard", "Set up this repository"),
@@ -79,6 +79,9 @@ def print_next_notes(args: Any, snap: Dict[str, Any]) -> None:
 
 def print_status_notes(args: Any, workspace_root: Path) -> None:
     snap = project_state.snapshot(workspace_root)
+    plan_line = plan_overview.summary_line(plan_overview.overview(workspace_root))
+    if plan_line:
+        print(f"\n{plan_line}\nNext step: {start.state_line(snap)}")
     finding = start.advised_command(snap)
     if finding:
         print(f"\n{finding[0]} Run: {finding[1]}")

@@ -270,7 +270,8 @@ class ReviewIntelligenceEngine:
         """Spec-to-code drift gate (DEV-279): unowned code and lost criterion proof block the change."""
         from agtoosa.workflow import spec_drift
 
-        if not any(self.workspace_root.glob(spec_drift.SPEC_GLOB)):
+        if not any(self.workspace_root.glob(spec_drift.SPEC_GLOB)) and \
+                not spec_drift.newly_archived_specs(self.workspace_root, diff_base or "HEAD"):
             return [], None
         try:
             result = spec_drift.run(self.workspace_root, base_ref=diff_base or "HEAD", junit_path=self.junit_path,
@@ -288,6 +289,8 @@ class ReviewIntelligenceEngine:
         for edge in self.store.get_all_edges():
             if edge.get("edge_type") not in ("implements", "verifies", "evidenced_by"):
                 continue
+            if edge.get("provenance") == "spec-link":
+                continue  # read from the spec text, which the drift gate judges itself (DEV-310)
             ends = (nodes.get(edge["source_id"]), nodes.get(edge["target_id"]))
             for spec_end, code_end in (ends, ends[::-1]):
                 if spec_end and code_end and spec_end.get("node_type") in ("story", "criterion", "task") and code_end.get("path"):

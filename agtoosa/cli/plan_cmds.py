@@ -49,8 +49,10 @@ def _run(args: Any, root: Path) -> int:
         return _rules(args, root)
     if act == "sync":
         from agtoosa.workflow import plan_sync
-        res = plan_sync.sync(root, trigger=getattr(args, "trigger", None) or "cli")
-        if res["created"]:
+        res = plan_sync.sync(root, trigger=getattr(args, "trigger", None) or "cli", write=not args.dry_run)
+        if args.dry_run:
+            text = f"🔍 Dry run: {len(res['changed'])} story(s) would change ({res['stories']} total); nothing was written\n"
+        elif res["created"]:
             text = f"✅ Created {pl.PLAN} with {res['stories']} stories\n"
         elif res["written"]:
             text = f"✅ Synced {pl.PLAN}: {len(res['changed'])} story(s) changed ({res['stories']} total)\n"

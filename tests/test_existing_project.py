@@ -169,7 +169,7 @@ def test_audit_ignores_docs_tests_and_ordinary_functions(tmp_path):  # DEV-309 A
     edges += [call(f"func:pkg/m.py:f{i}", f"func:pkg/m.py:f{(i + k) % 40}") for i in range(40) for k in (1, 2)]
     edges += [call(f"func:tests/test_m.py:t{i}", "func:tests/test_m.py:helper") for i in range(30)]
     edges += [Edge(source_id="doc:README.md", target_id=f"func:pkg/m.py:f{i}", edge_type=EdgeType.REFERENCES) for i in range(40)]
-    gods = SocraticAuditEngine(graph_of(tmp_path, nodes, edges), tmp_path).detect_god_nodes()
+    gods = SocraticAuditEngine(graph_of(tmp_path, nodes, edges), tmp_path).detect_god_nodes(product_code_only=True)
     assert [g.name for g in gods] == ["hub"]
 
 

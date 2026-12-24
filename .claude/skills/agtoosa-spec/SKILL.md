@@ -1,6 +1,6 @@
 ---
 name: agtoosa-spec
-description: Read a story's acceptance criteria and tasks, then verify it can ship.
+description: "Read a story's acceptance criteria and tasks, then verify it can ship."
 ---
 
 <!-- agtoosa-managed-skill -->
