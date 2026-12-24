@@ -117,6 +117,7 @@ Order: Wave 5 first, then DEV-273, DEV-274, and DEV-275 last (needs frozen corpo
 | 45 | DEV-299 | Onboarding says what it changed and what is left | — | [spec](specs/spec-DEV-299-onboarding-says-what-it-changed-and-what-is-left.md) |
 | 46 | DEV-300 | Warn about old Agtoosa copies and fix the Homebrew formula | — | [spec](specs/spec-DEV-300-warn-about-old-agtoosa-copies-and-fix-the-homebrew-formula.md) |
 | 47 | DEV-301 | Swift support: structure and owner-safe calls | — | [spec](specs/spec-DEV-301-swift-support-structure-and-owner-safe-calls.md) |
+| 48 | DEV-303 | ag-sync keeps GitHub issues matching the Master-Plan | — | [spec](specs/spec-DEV-303-ag-sync-keeps-github-issues-matching-the-master-plan.md) |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 

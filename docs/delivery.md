@@ -1,6 +1,6 @@
 # Delivery tools: handoff, lanes, tracker, baseline, registry, interchange
 
-Network matrix: everything below is **offline** except `registry --online` (an https index, only if the policy allows the host), `tracker sync --apply` (the `gh` CLI, only when you pass `--apply`) and nothing else.
+Network matrix: everything below is **offline** except `registry --online` (an https index, only if the policy allows the host), `tracker sync` (reads issues through the `gh` CLI unless you pass `--existing`; writes only with `--apply`) and nothing else.
 
 ## Handoff capsules (DEV-235)
 `agtoosa handoff DEV-n [--files GLOB]... [-o file]` writes a capsule: acceptance criteria, open tasks, owned files (default: the spec's work packages), budgets and verify commands. It refuses protected paths (`.agtoosa/`, `.git/`, outside the repository), paths the policy denies, and anything that looks like a credential.
@@ -14,7 +14,9 @@ The agent returns an envelope: `{"capsule_id", "changed_files", "evidence": [{"a
 Add a `## Work packages` section to a spec: `- **WP-1**: Title | files: src/api/** | depends: WP-2`. Overlapping ownership between unordered packages is rejected at plan time. `agtoosa lane plan|create|status|merge DEV-n` wraps git worktrees under `.agtoosa/lanes/` and merges in dependency order; it refuses a dirty tree and aborts a conflicting merge. When worktrees are unavailable (or `AGTOOSA_LANES=off`) the plan falls back to sequential and logs why in `.agtoosa/lanes/log.jsonl`.
 
 ## Tracker mirror (DEV-238)
-`agtoosa tracker export` writes a deterministic neutral JSON; `tracker sync [--existing issues.json] [--apply --repo o/r]` plans create/update by the `<!-- agtoosa-story-id: DEV-n -->` marker, so reruns never duplicate. `tracker import FILE` only writes a pending proposal under `.agtoosa/proposals/`; accept changes with `spec amend`.
+`agtoosa tracker export` writes a deterministic neutral JSON. `tracker import FILE` only writes a pending proposal under `.agtoosa/proposals/`; accept changes with `spec amend`.
+
+`tracker sync` keeps GitHub issues matching `docs/Master-Plan.md`, which stays the source of truth. It previews by default. It matches existing issues (story marker, `agtoosa:DEV-n` label, title, epic range) before creating any, leaves similar wording for you to decide with `--link DEV-n=123` or `--create DEV-n`, and reports changes made on GitHub as proposals (`--decline DEV-n` pushes the plan's value). `--apply` writes only its managed block, the status and story labels, a missing title prefix and the open or closed state. `agtoosa tracker enable` installs the opt-in `ag-sync` skill; nothing runs it automatically.
 
 ## Baseline and drift (DEV-239)
 `agtoosa baseline freeze` records file hashes; `agtoosa drift assess` reports added, changed and removed files and suggests rigor `light`, `normal` or `deep` (using graph dependents when a graph exists). It never blocks unless `.agtoosa/rigor.json` says `{"block_on": "deep"}`.

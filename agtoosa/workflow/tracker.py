@@ -1,4 +1,4 @@
-"""Tracker mirror: neutral export, GitHub issue payloads, idempotent sync plan and proposal-only import (DEV-238)."""
+"""Tracker mirror: neutral export, GitHub/Linear payloads and proposal-only import (DEV-238). Live sync is in issue_sync."""
 
 import json
 import re
@@ -10,7 +10,6 @@ from agtoosa.workflow import spec_model as sm
 
 PROPOSALS = Path(".agtoosa") / "proposals"
 MARKER = "<!-- agtoosa-story-id: {id} -->"
-MARKER_RE = re.compile(r"<!-- agtoosa-story-id: (DEV-\d+) -->")
 FIELDS = ("title", "status")
 
 
@@ -42,24 +41,6 @@ def issue_payload(story: Dict[str, Any]) -> Dict[str, Any]:
     return {"title": f"{story['id']}: {story['title']}", "body": "\n".join(body), "labels": ["story", "status:done" if done else "status:open"], "state": "closed" if done else "open"}
 
 
-def sync_plan(desired: List[Dict[str, Any]], existing: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Create, update or leave alone, found by the story-id marker so reruns never duplicate."""
-    by_story: Dict[str, Dict[str, Any]] = {}
-    for issue in existing:
-        m = MARKER_RE.search(str(issue.get("body", "")))
-        if m:
-            by_story.setdefault(m.group(1), issue)
-    ops = []
-    for s in desired:
-        want = issue_payload(s)
-        have = by_story.get(s["id"])
-        if have is None:
-            ops.append({"op": "create", "story": s["id"], "payload": want})
-        elif have.get("body") != want["body"] or have.get("title") != want["title"] or have.get("state") != want["state"]:
-            ops.append({"op": "update", "story": s["id"], "number": have["number"], "payload": want})
-    return ops
-
-
 def linear_payload(story: Dict[str, Any]) -> Dict[str, Any]:
     p = issue_payload(story)
     return {"title": p["title"], "description": p["body"], "labels": p["labels"], "externalId": story["id"]}
@@ -84,20 +65,3 @@ def import_proposals(root: Path, doc: Dict[str, Any]) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"status": "pending", "proposals": props}, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return path
-
-
-def apply_github(ops: List[Dict[str, Any]], repo: str, runner: Any) -> List[str]:
-    """Run the planned operations through the GitHub CLI. ``runner(argv, input_text)`` returns the exit code."""
-    if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
-        raise TrackerError("repo must look like owner/name")
-    done = []
-    for op in ops:
-        p = op["payload"]
-        data = json.dumps({"title": p["title"], "body": p["body"], "labels": p["labels"], "state": p["state"]} if op["op"] == "update"
-                          else {"title": p["title"], "body": p["body"], "labels": p["labels"]})
-        argv = ["gh", "api", "-X", "PATCH" if op["op"] == "update" else "POST",
-                f"repos/{repo}/issues/{op['number']}" if op["op"] == "update" else f"repos/{repo}/issues", "--input", "-"]
-        if runner(argv, data) != 0:
-            raise TrackerError(f"{op['op']} of {op['story']} failed; stopped after {len(done)} operation(s)")
-        done.append(f"{op['op']} {op['story']}")
-    return done

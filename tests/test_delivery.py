@@ -167,20 +167,10 @@ def test_capsules_are_secret_scanned_and_refuse_protected_paths(tmp_path):
 
 
 # ---- DEV-238 tracker ----
-def test_export_and_sync_are_idempotent_and_import_is_proposal_only(tmp_path):
+def test_export_is_stable_and_import_is_proposal_only(tmp_path):
     root = mk(tmp_path)
     assert json.dumps(tk.neutral(root), sort_keys=True) == json.dumps(tk.neutral(root), sort_keys=True)
     desired = tk.stories(root)
-    ops = tk.sync_plan(desired, [])
-    assert [o["op"] for o in ops] == ["create"] and "agtoosa-story-id: DEV-901" in ops[0]["payload"]["body"]
-    issues = [dict(number=7, **{k: ops[0]["payload"][k] for k in ("title", "body", "state")})]
-    assert tk.sync_plan(desired, issues) == []
-    issues[0]["body"] += "\nedited"
-    assert [o["op"] for o in tk.sync_plan(desired, issues)] == ["update"]
-    calls = []
-    assert tk.apply_github(ops, "o/r", lambda argv, data: calls.append(argv) or 0) == ["create DEV-901"] and calls[0][:3] == ["gh", "api", "-X"]
-    with pytest.raises(tk.TrackerError):
-        tk.apply_github(ops, "bad repo", lambda a, d: 0)
     spec = root / "docs/specs/spec-DEV-901-sample-story.md"
     before = spec.read_bytes()
     edited = tk.neutral(root)
@@ -295,7 +285,8 @@ def test_cli_flow(tmp_path, monkeypatch, capsys):
     assert main(["import", "run", "cap.json", "res.json"]) == 1
     assert main(["lane", "plan", "DEV-901"]) == 0
     assert main(["registry", "list", "--all"]) == 0 and main(["registry", "install", "api"]) == 3 and main(["registry", "install", "api", "--yes"]) == 0
-    assert main(["catalog"]) == 0 and main(["tracker", "sync"]) == 0 and main(["tracker", "export", "-o", "n.json"]) == 0
+    (root / "i.json").write_text("[]")
+    assert main(["catalog"]) == 0 and main(["tracker", "sync", "--existing", "i.json"]) == 0 and main(["tracker", "export", "-o", "n.json"]) == 0
     assert main(["tracker", "import", "n.json"]) == 0
     assert main(["baseline", "freeze"]) == 0 and main(["drift", "assess"]) == 0
     assert main(["interchange", "export", "bmad", "DEV-901", "-o", "out"]) == 0 and main(["interchange", "import", "bmad", "out"]) == 0

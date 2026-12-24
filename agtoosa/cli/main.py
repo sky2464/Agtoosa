@@ -548,13 +548,16 @@ def main(argv=None) -> int:
 
     subparsers.add_parser("catalog", help="Browse extensions and presets")
 
-    trk_p = subparsers.add_parser("tracker", help="Mirror stories to GitHub Issues or Linear; imports are proposals only")
-    trk_p.add_argument("tracker_action", choices=["export", "sync", "import"])
+    trk_p = subparsers.add_parser("tracker", help="Keep GitHub Issues matching the plan (opt-in /ag-sync); export and import stories")
+    trk_p.add_argument("tracker_action", choices=["export", "sync", "import", "enable"])
     trk_p.add_argument("file", nargs="?", help="With import: the neutral JSON file")
     trk_p.add_argument("-o", "--output", type=str)
-    trk_p.add_argument("--existing", type=str, help="With sync: JSON list of existing issues (number, title, body, state)")
-    trk_p.add_argument("--apply", action="store_true", help="With sync: run the operations through the gh CLI")
+    trk_p.add_argument("--existing", type=str, help="With sync: preview against a JSON list of issues instead of GitHub")
+    trk_p.add_argument("--apply", action="store_true", help="With sync: write the previewed changes through the gh CLI")
     trk_p.add_argument("--repo", type=str)
+    trk_p.add_argument("--decline", action="append", default=[], metavar="DEV-n", help="With sync: reject GitHub's change; push the plan's value")
+    trk_p.add_argument("--link", action="append", default=[], metavar="DEV-n=NUMBER", help="With sync: this issue is that story")
+    trk_p.add_argument("--create", action="append", default=[], metavar="DEV-n", help="With sync: create an issue despite similar ones")
 
     bl_p = subparsers.add_parser("baseline", help="Freeze an allowlist baseline of the working tree")
     bl_p.add_argument("baseline_action", choices=["freeze"])
