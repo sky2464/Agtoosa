@@ -10,9 +10,11 @@ from agtoosa.workflow import spec_authoring as sa
 from agtoosa.core.model import NodeType
 from agtoosa.parser.doc_parser import MarkdownDocParser
 
+from interview_record import ANSWERS, record_answers
+
 
 def make(root, title="Add export", **kw):
-    args = dict(goal="Users can export", proof="file appears", criteria=["a CSV is written"], tasks=["write CSV"])
+    args = dict(goal="Users can export", proof="file appears", criteria=["a CSV is written"], tasks=["write CSV"], interview=ANSWERS)
     args.update(kw)
     return sa.create(root, title, **args)
 
@@ -108,6 +110,7 @@ def test_queue_copy_real_master_plan_new_approve_and_quality_commands(tmp_path, 
     for action in ("clarify", "checklist", "analyze"):
         assert main(root + ["spec", action, sid, "--json"]) == 0
         capsys.readouterr()
+    record_answers(tmp_path, sid)
     assert main(root + ["spec", "approve", sid, "--by", "Navid", "--json"]) == 0
     capsys.readouterr()
     assert (tmp_path / "docs" / "Master-Plan.md").read_text(encoding="utf-8") == plan
@@ -130,6 +133,7 @@ def test_cli_flow_and_existing_query_still_work(tmp_path, capsys):
     assert main(root + ["spec", "new", "Add", "export", "--goal", "g", "--proof", "p",
                         "--criterion", "c", "--task", "t", "--json"]) == 0
     sid = json.loads(capsys.readouterr().out)["story"]
+    record_answers(tmp_path, sid)
     assert main(root + ["spec", "approve", sid, "--by", "me", "--json"]) == 0
     assert main(root + ["spec", "amend", sid, "--note", "n", "--json"]) == 0
     assert main(root + ["spec", "approve", "DEV-999", "--by", "me"]) == 1
@@ -144,6 +148,7 @@ def test_cli_approve_without_by_uses_default_approver_and_does_not_prompt(tmp_pa
     assert main(root + ["spec", "new", "Add", "export", "--goal", "g", "--proof", "p",
                         "--criterion", "c", "--task", "t", "--json"]) == 0
     sid = json.loads(capsys.readouterr().out)["story"]
+    record_answers(tmp_path, sid)
     assert main(root + ["spec", "approve", sid, "--json"]) == 0
     out = json.loads(capsys.readouterr().out)
     assert out["story"] == sid and out["approved_by"]
@@ -156,6 +161,7 @@ def test_cli_approve_with_bare_by_uses_default_approver(tmp_path, capsys):
     assert main(root + ["spec", "new", "Add", "export", "--goal", "g", "--proof", "p",
                         "--criterion", "c", "--task", "t", "--json"]) == 0
     sid = json.loads(capsys.readouterr().out)["story"]
+    record_answers(tmp_path, sid)
     assert main(root + ["spec", "approve", sid, "--by", "--json"]) == 0
     out = json.loads(capsys.readouterr().out)
     assert out["approved_by"]
@@ -171,3 +177,33 @@ def test_spec_checklist_exit_code_counts_only_failed_must_fix_items(tmp_path, ca
     payload = json.loads(capsys.readouterr().out)
     assert payload["blocking"] == 0
     assert all(item["pass"] for item in payload["items"] if item["severity"] == "must-fix")
+
+
+def test_a_full_spec_records_the_interview_and_still_parses(tmp_path):
+    # DEV-316 AC-7
+    res = sa.create(tmp_path, "Export", goal="g", proof="p", criteria=["a"], tasks=["t"])
+    text = (tmp_path / res["path"]).read_text(encoding="utf-8")
+    assert "\n> **Interview:** required\n" in text
+    assert text.index("## Interview") < text.index("### Found without asking") < text.index("### Asked and answered") \
+        < text.index("### Assumptions") < text.index("## 1. Goal Contract")
+    nodes = parsed(tmp_path, res)
+    assert [len(nodes[t]) for t in (NodeType.STORY, NodeType.CRITERION, NodeType.TASK)] == [1, 1, 1]
+
+
+def test_a_quick_spec_has_no_interview(tmp_path):
+    # DEV-316 AC-9
+    res = sa.create(tmp_path, "Fix typo", quick=True)
+    assert "Interview" not in (tmp_path / res["path"]).read_text(encoding="utf-8")
+    assert sa.approve(tmp_path, res["story"], "me")["story"] == res["story"]
+
+
+def test_what_a_person_types_in_the_terminal_is_their_interview(tmp_path, monkeypatch, capsys):
+    # DEV-316 AC-10
+    typed = iter(["People can export", "A file appears", "a CSV file is written", "", "write it", ""])
+    monkeypatch.setattr("builtins.input", lambda _prompt="": next(typed))
+    monkeypatch.setattr("sys.stdin.isatty", lambda: True)
+    assert main(["-C", str(tmp_path), "spec", "new", "Export", "--no-links"]) == 0
+    text = sa.find_spec(tmp_path, "DEV-001").read_text(encoding="utf-8")
+    assert "- **Q1**: What will be true when it is done? — **Answer:** People can export" in text
+    assert "- **Q2**: How will that be shown? — **Answer:** A file appears" in text
+    assert sa.approve(tmp_path, "DEV-001", "me")["story"] == "DEV-001"

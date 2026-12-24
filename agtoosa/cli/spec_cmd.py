@@ -60,6 +60,7 @@ def _author(args: Any, workspace_root: Path, subject: str, interactive: bool) ->
     title, quick = subject, args.target == "quick"
     goal, proof, criteria, tasks = args.goal, args.proof, args.criterion, args.task
     sections, extra_text, notes = [], "", []
+    typed: List[Tuple[str, str]] = []
     if args.from_scan or args.item:
         if quick:
             raise sa.SpecError("--from-scan works with 'spec new', not 'spec quick'")
@@ -72,8 +73,12 @@ def _author(args: Any, workspace_root: Path, subject: str, interactive: bool) ->
         extra_text = " ".join([found["title"], found["reason"], *here])
     if not quick and interactive:
         title = title or input("Story title?\n> ").strip()
-        goal = goal or input("What will be true when it is done?\n> ").strip()
-        proof = proof or input("How will that be shown?\n> ").strip()
+        if not goal:
+            goal = input("What will be true when it is done?\n> ").strip()
+            typed.append(("What will be true when it is done?", goal))
+        if not proof:
+            proof = input("How will that be shown?\n> ").strip()
+            typed.append(("How will that be shown?", proof))
         criteria = criteria or _ask_many("Acceptance criteria")
         tasks = tasks or _ask_many("Tasks, as thin slices")
     linked: List[Dict[str, Any]] = []
@@ -82,7 +87,8 @@ def _author(args: Any, workspace_root: Path, subject: str, interactive: bool) ->
         words = " ".join([title, goal or "", *(criteria or []), *(tasks or []), extra_text])
         linked, note = _linked_for(workspace_root, words)
         sections.append(sx.render_section(linked, note))
-    result = sa.create(workspace_root, title, goal or "", proof or "", criteria, tasks, quick=quick, extra_sections=sections)
+    result = sa.create(workspace_root, title, goal or "", proof or "", criteria, tasks, quick=quick, extra_sections=sections,
+                       interview=typed)
     lines = [f"✅ {result['story']} written to {result['path']}"]
     lines += [t for t in ("" if args.no_links else sx.render_text(linked, note), *(f"   ⚠️  {n}" for n in notes)) if t]
     lines.append(f"   Next: agtoosa spec approve {result['story']}")
