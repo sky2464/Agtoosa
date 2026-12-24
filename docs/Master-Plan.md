@@ -99,6 +99,16 @@ Order: Wave 5 first, then DEV-273, DEV-274, and DEV-275 last (needs frozen corpo
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
+| 31 | DEV-278 | Unified project knowledge graph | — | [spec](specs/spec-DEV-278-unified-project-knowledge-graph.md) |
+| 32 | DEV-284 | Safe scanning of untrusted repositories | — | [spec](specs/spec-DEV-284-untrusted-repository-safety.md) |
+| 33 | DEV-279 | Spec-driven enforcement: spec-to-code drift gate | — | [spec](specs/spec-DEV-279-spec-code-drift-gate.md) |
+| 34 | DEV-282 | Measured agentic coding optimizer | — | [spec](specs/spec-DEV-282-measured-context-optimizer.md) |
+| 35 | DEV-283 | Scan any repository into a graph | — | [spec](specs/spec-DEV-283-scan-any-repository.md) |
+| 36 | DEV-280 | Agentic project manager | — | [spec](specs/spec-DEV-280-agentic-project-manager.md) |
+| 37 | DEV-281 | Agent run orchestration from specs | — | [spec](specs/spec-DEV-281-agent-run-orchestration.md) |
+| 38 | DEV-285 | Scan fleet, baselines and continuous rescan | — | [spec](specs/spec-DEV-285-scan-fleet-and-continuous-rescan.md) |
+| 39 | DEV-286 | One bounded context optimizer with a certificate per pack | — | [spec](specs/spec-DEV-286-one-bounded-context-optimizer-with-a-certificate-per-pack.md) |
+| 40 | DEV-293 | Plan health counts finished stories left in the queue | — | [spec](specs/spec-DEV-293-plan-health-counts-finished-stories-left-in-the-queue.md) |
 | 40 | DEV-294 | Recover an interrupted dispatch | — | [spec](specs/spec-DEV-294-recover-interrupted-dispatch.md) |
 | 41 | DEV-295 | Require a session token for Studio writes | — | [spec](specs/spec-DEV-295-studio-session-token.md) |
 | 42 | DEV-296 | Handoff notes and agent fallback | — | [spec](specs/spec-DEV-296-handoff-notes-and-agent-fallback.md) |
