@@ -2902,43 +2902,49 @@
       "title": "One work order per step, through to a ready branch"
     },
     "DEV-290": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-289"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-289"
         ],
-        "status": "ready",
+        "status": "done",
         "title": "Six commands and a small chat surface"
       },
       "title": "Six commands and a small chat surface"
     },
     "DEV-291": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-288",
         "DEV-289",
         "DEV-290"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-288",
           "DEV-289",
           "DEV-290"
         ],
-        "status": "ready",
+        "status": "done",
         "title": "Studio as the full product"
       },
       "title": "Studio as the full product"
@@ -3132,6 +3138,61 @@
         "title": "Warn about old Agtoosa copies and fix the Homebrew formula"
       },
       "title": "Warn about old Agtoosa copies and fix the Homebrew formula"
+    },
+    "DEV-301": {
+      "actual": 1.0,
+      "depends_on": [
+        "DEV-065"
+      ],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [
+          "DEV-065"
+        ],
+        "status": "done",
+        "title": "Swift support: structure and owner-safe calls"
+      },
+      "title": "Swift support: structure and owner-safe calls"
+    },
+    "DEV-302": {
+      "actual": 1.0,
+      "depends_on": [],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "Plan health counts finished stories left in the queue"
+      },
+      "title": "Plan health counts finished stories left in the queue"
+    },
+    "DEV-303": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "ag-sync keeps GitHub issues matching the Master-Plan"
+      },
+      "title": "ag-sync keeps GitHub issues matching the Master-Plan"
     }
   },
   "version": 1

@@ -1,6 +1,7 @@
 """handoff, import, lane, registry, catalog, tracker, baseline, drift and interchange commands (DEV-234 to DEV-240)."""
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -9,12 +10,15 @@ from typing import Any, Dict
 from agtoosa.workflow import baseline as bl
 from agtoosa.workflow import handoff as ho
 from agtoosa.workflow import interchange as ix
+from agtoosa.workflow import issue_sync as isy
 from agtoosa.workflow import official_packs as op
+from agtoosa.workflow import plan_sync
 from agtoosa.workflow import registry as rg
 from agtoosa.workflow import spec_authoring as sa
 from agtoosa.workflow import spec_model as sm
 from agtoosa.workflow import tracker as tk
 from agtoosa.workflow import work_packages as wp
+from agtoosa.workflow import workflow_skills as ws
 
 ERRORS = (ho.HandoffError, wp.LaneError, rg.RegistryError, tk.TrackerError, bl.BaselineError, ix.InterchangeError, sa.SpecError, OSError, ValueError)
 
@@ -138,7 +142,28 @@ def cmd_catalog(args: Any, root: Path) -> int:
 
 
 def _gh(argv, text):
-    return subprocess.run(argv, input=text, text=True, capture_output=True, timeout=60).returncode
+    res = subprocess.run(argv, input=text, text=True, capture_output=True, timeout=120)
+    return res.returncode, res.stdout
+
+
+def _show_sync(plan, stories) -> None:
+    for op in plan["ops"]:
+        payload = op["payload"]
+        where = f"#{op['number']}" if "number" in op else f"\"{payload['title']}\""
+        changes = [f"close as {payload['state_reason']}" if payload.get("state") == "closed" else "reopen" if "state" in payload else "",
+                   *[k for k in ("title", "labels", "body") if k in payload and op["op"] == "update"]]
+        print(f"{op['op']} {op['story']} {where}" + (": " + ", ".join(c for c in changes if c) if op["op"] == "update" else ""))
+    for p in plan["proposals"]:
+        detail = f" \"{p['github']}\"" if p.get("github") else ""
+        print(f"PROPOSAL {p['kind']} {p['story'] or '-'} #{p['number']}{detail}")
+    for r in plan["review"]:
+        print(f"REVIEW {r['story']} \"{r['title']}\" may already be: " +
+              "; ".join(f"#{c['number']} ({c['state']}) \"{c['title']}\"" for c in r["candidates"]))
+    for sid, s in stories.items():
+        if "spec_disagrees" in s:
+            print(f"NOTE {sid}: the Master-Plan says {s['status']}, its spec says {s['spec_disagrees']}; the Master-Plan wins")
+    if not any(plan.values()):
+        print("Nothing to sync.")
 
 
 @guarded
@@ -155,16 +180,31 @@ def cmd_tracker(args: Any, root: Path) -> int:
     if act == "import":
         print(f"✅ Proposals written to {tk.import_proposals(root, _json(args.file)).relative_to(root)}; nothing was changed")
         return 0
-    existing = _json(args.existing) if args.existing else []
-    ops = tk.sync_plan(tk.stories(root), existing if isinstance(existing, list) else [])
-    for op in ops:
-        print(f"{op['op']} {op['story']}")
-    if not ops:
-        print("Nothing to sync.")
-    if args.apply:
-        if not args.repo:
-            return _fail("--repo owner/name is required with --apply")
-        print("✅ " + ", ".join(tk.apply_github(ops, args.repo, _gh) or ["nothing"]))
+    if act == "enable":
+        res = ws.install_workflows(root, optional=["ag-sync"])
+        for path in res["skipped_user_files"]:
+            print(f"⚠️  Kept your own file: {path}")
+        print("✅ /ag-sync is installed for this project. Nothing runs it unless you do.")
+        return 0
+    link = {}
+    for pair in args.link:
+        m = re.fullmatch(r"(DEV-\d+)=#?(\d+)", pair)
+        if not m:
+            return _fail("--link takes DEV-n=NUMBER")
+        link[m.group(1)] = int(m.group(2))
+    if args.apply and args.existing:
+        return _fail("--apply reads the live issues; drop --existing")
+    repo = "" if args.existing else isy._check_repo(args.repo) if args.repo else isy.detect_repo(_gh)
+    issues = _json(args.existing) if args.existing else isy.fetch(repo, _gh)
+    stories = isy.plan_stories(root)
+    plan = isy.build(stories, issues, args.decline, link, args.create)
+    _show_sync(plan, stories)
+    if not args.apply:
+        print(f"\nPreview only: {len(plan['ops'])} change(s), {len(plan['proposals'])} proposal(s), {len(plan['review'])} to review.")
+        return 0
+    done = isy.apply(plan["ops"], repo, _gh)
+    plan_sync.sync_safely(root, "tracker")
+    print(f"\n✅ Applied {len(done)} change(s) to {repo}.")
     return 0
 
 
