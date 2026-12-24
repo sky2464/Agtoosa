@@ -8,7 +8,7 @@ Each gate runs alone by name or number. Exit codes follow [exit-codes.md](exit-c
 | 1 | `plan` | The Master-Plan links a spec file that does not exist |
 | 2 | `drift` | A spec marked Build-ready or In progress has no valid signed approval (DEV-243) |
 | 3 | `evidence` | A Done story at an assurance level that needs evidence has unproven criteria (DEV-217) |
-| 4 | `fingerprints` | A file cited with `agtoosa evidence run ... --cite FILE` changed or vanished |
+| 4 | `fingerprints` | A file cited with `agtoosa evidence run ... --cite FILE` changed or vanished since the criterion's latest run |
 | 5 | `release` | The architecture review is BLOCKED. Needs the graph; skipped in a full run it counts as incomplete (exit 2) |
 
 ## Assurance profile
