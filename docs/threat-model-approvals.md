@@ -56,3 +56,17 @@ The token does **not** stop:
   arguments, including another local user on a shared machine. Without `--open`, the link is only printed.
 - Anyone who can write the workspace or run commands as the person. They do not need Studio at all.
 - Reading the graph. `/` and the graph endpoints stay open, because the page embeds the graph data.
+
+## Studio Approve and Run (DEV-291)
+
+Studio can approve a spec and start an agent run. Both need a cookie that is issued only once, in
+exchange for the `session=` code in the link printed by `agtoosa graph view --serve`.
+
+- The code is created only when `approvals.caller_identity()` reports a person, so Studio started by
+  an agent is view-only and the two actions return 403.
+- The code works once. The cookie is HttpOnly, SameSite=Strict, limited to `/api/studio`, and stops
+  working when Studio stops. The Host, Origin and token checks still apply.
+- Read-only scan graphs have no actions, and Studio has no merge, release or deploy action.
+- Each approve or run request is logged in `.agtoosa/studio-actions.jsonl` without the code.
+- Not covered: a process that can read the terminal where the link was printed, or the approval key,
+  can act as the person. This is the same residual risk as the command line.
