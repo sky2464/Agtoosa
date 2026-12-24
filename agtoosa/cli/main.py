@@ -190,6 +190,13 @@ def main(argv=None) -> int:
             return 1
 
 
+    bare = [a for i, a in enumerate(argv)
+            if a not in ("-C", "--workspace") and not (i and argv[i - 1] in ("-C", "--workspace"))]
+    if bare in (["-h"], ["--help"]):
+        from agtoosa.cli import help_cmd
+        print(help_cmd.short_help())
+        return 0
+
     parser = argparse.ArgumentParser(
         prog="agtoosa",
         description="AgToosa: Unified Graph-Native Engineering Operating System"
@@ -375,6 +382,7 @@ def main(argv=None) -> int:
     top_status_p = subparsers.add_parser("status", help="Display knowledge graph status and health metrics (alias for 'agtoosa graph status'); 'status readiness' audits project gates")
     top_status_p.add_argument("section", nargs="?", choices=["readiness", "plan", "git", "metrics"], help="readiness: audit gates; plan: plan health score; git: story activity from git; metrics: finished task measurements")
     top_status_p.add_argument("--json", action="store_true", help="Output as JSON")
+    top_status_p.add_argument("--explain", action="store_true", help="Also show how the forecast and graph figures are worked out")
     top_status_p.add_argument("--html", type=str, help="With 'plan': write an offline HTML dashboard to this file")
     top_status_p.add_argument("--accept-budget", action="store_true", help="Accept the proposed slice budget change")
     top_status_p.add_argument("--ignore-budget", action="store_true", help="Ignore the proposed slice budget change")
@@ -774,6 +782,7 @@ def main(argv=None) -> int:
     budget_query_p.add_argument("-b", "--budget", type=int, default=1500, help="Maximum token budget (default: 1500)")
     budget_query_p.add_argument("-s", "--strategy", type=str, default="hybrid", choices=["pagerank", "bfs", "dfs", "hybrid"], help="Traversal ranking strategy (default: hybrid)")
     budget_query_p.add_argument("--json", action="store_true", help="Output context pack as JSON")
+    budget_query_p.add_argument("--explain", action="store_true", help="Also show how the answer was chosen, with its numbers")
     budget_query_p.add_argument("--no-refresh", action="store_true", help="Skip the changed-file check and answer from the stored snapshot")
 
     # agtoosa skill ... (DEV-037)
@@ -1056,6 +1065,7 @@ def main(argv=None) -> int:
     next_p.add_argument("--story", type=str, help="Route a specific story instead of the highest-priority one")
     next_p.add_argument("--limit", type=int, default=10, help="Candidates to list with 'pick' (default: 10)")
     next_p.add_argument("--json", action="store_true", help="Output the decision as JSON")
+    next_p.add_argument("--explain", action="store_true", help="Also show how the next step was chosen")
     next_p.add_argument("--no-refresh", action="store_true", help="Skip the changed-file check and use the stored graph snapshot")
     next_p.add_argument("--test", type=str, help="With 'auto': test command for dispatched runs")
     next_p.add_argument("--agent", type=str, help="With 'auto': adapter name from .agtoosa/dispatch.json")
@@ -1176,6 +1186,7 @@ def main(argv=None) -> int:
 
     # agtoosa mcp
     mcp_p = subparsers.add_parser("mcp", help="Launch native Model Context Protocol (MCP) server on stdio")
+    mcp_p.add_argument("--all-tools", action="store_true", help="List every MCP tool instead of the eight everyday ones")
     mcp_p.add_argument("--scan", help="Serve a read-only scan (id or directory from 'agtoosa scan') instead of this workspace")
 
     # agtoosa scan (DEV-283): read-only graph and report for a repository you do not own
@@ -1201,6 +1212,9 @@ def main(argv=None) -> int:
     # agtoosa update / upgrade
     subparsers.add_parser("update", help="Update AgToosa to the latest version from GitHub")
     subparsers.add_parser("upgrade", help="Alias for update")
+
+    help_p = subparsers.add_parser("help", help="Show the six commands, or 'help all' for every command")
+    help_p.add_argument("topic", nargs="?", choices=["all"])
 
     args = parser.parse_args(argv)
 
@@ -1404,10 +1418,13 @@ def main(argv=None) -> int:
             print(json.dumps(report, indent=2) if getattr(args, "json", False) else _rm.render_status(report))
             return 0
         from agtoosa.cli.graph_cmd import cmd_graph_status
+        args.plain = True
         code = cmd_graph_status(args, workspace_root)
         report = _rm.status_report(workspace_root)
         print()
         print(_rm.render_status(report))
+        from agtoosa.cli import help_cmd
+        help_cmd.print_status_notes(args, workspace_root)
         return 0 if report["summary"]["task_count"] else code
     elif args.command == "ingest":
         from agtoosa.cli.graph_cmd import cmd_ingest
@@ -1575,9 +1592,10 @@ def main(argv=None) -> int:
             except scan_wf.ScanError as exc:
                 print(f"❌ {exc}", file=sys.stderr)
                 return 1
-            server = MCPServer(Path(meta["root"]), db_path=Path(meta["graph_db"]), read_only=True)
+            server = MCPServer(Path(meta["root"]), db_path=Path(meta["graph_db"]), read_only=True,
+                               all_tools=args.all_tools)
         else:
-            server = MCPServer(workspace_root)
+            server = MCPServer(workspace_root, all_tools=args.all_tools)
         server.run_stdio()
         return 0
     elif args.command == "scan":
@@ -1586,6 +1604,12 @@ def main(argv=None) -> int:
     elif args.command in ("update", "upgrade"):
         return cmd_update(args, workspace_root)
 
+    from agtoosa.cli import help_cmd
+    if args.command is None:
+        return help_cmd.cmd_first_screen(workspace_root)
+    if args.command == "help":
+        print(help_cmd.full_help(subparsers.choices) if args.topic == "all" else help_cmd.short_help())
+        return 0
     parser.print_help()
     return 0
 
