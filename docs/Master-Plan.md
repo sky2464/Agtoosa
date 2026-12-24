@@ -101,12 +101,6 @@ Order: Wave 5 first, then DEV-273, DEV-274, and DEV-275 last (needs frozen corpo
 |---|---|---|---|---|
 | 45 | DEV-310 | Slash commands do what they say, using the project graph | — | [spec](specs/spec-DEV-310-slash-commands-that-do-what-they-say.md) |
 
-### Wave 11 — existing projects with the older layout (planned 2026-12-24)
-
-| # | Story | Title | Issue | Spec |
-|---|---|---|---|---|
-| 46 | DEV-309 | An existing project with the older layout works after onboarding | — | [spec](specs/spec-DEV-309-an-existing-project-with-the-older-layout-works.md) |
-
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
 ---
@@ -401,3 +395,4 @@ flowchart LR
 | DEV-307 | Release check reads the latest evidence run | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-307-release-check-reads-the-latest-evidence-run.md) |
 | DEV-170 | Distribution — standalone binaries on GitHub Releases | Shipped 2026-12-24 | [spec](specs/spec-DEV-170-distribution-standalone-binaries-on-github-releases.md) |
 | DEV-308 | Drift gate counts a spec archived in the same change | Shipped 2026-12-24 | [spec](archive/specs/spec-DEV-308-drift-gate-counts-a-spec-archived-in-the-same-change.md) |
+| DEV-309 | An existing project with the older layout works after onboarding | Shipped 2026-12-24 | [spec](archive/specs/spec-DEV-309-an-existing-project-with-the-older-layout-works.md) |

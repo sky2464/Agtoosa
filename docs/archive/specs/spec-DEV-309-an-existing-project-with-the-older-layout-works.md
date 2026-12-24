@@ -1,7 +1,7 @@
 # DEV-309: An existing project with the older layout works after onboarding
 
 > **Cycle:** DEV-309  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Type:** story
 
 ---

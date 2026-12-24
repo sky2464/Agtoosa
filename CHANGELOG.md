@@ -17,6 +17,7 @@ Fixes from running 0.0.5 on an existing project with the older AgToosa layout.
 - The internal `/agi-*` skills are installed only in the Agtoosa repository.
 - `migrate legacy` no longer moves the skills that the current version installs.
 - Studio shows the installed version and the last review verdict instead of a fixed "Production Ready • v1.0.0".
+- DEV-309: An existing project with the older layout works after onboarding (`docs/archive/specs/spec-DEV-309-an-existing-project-with-the-older-layout-works.md`)
 
 ## 0.0.5 - 2026-12-23
 
