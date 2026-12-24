@@ -2931,14 +2931,14 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "ready",
       "synced": {
         "depends_on": [
           "DEV-288",
           "DEV-289",
           "DEV-290"
         ],
-        "status": "backlog",
+        "status": "ready",
         "title": "Studio as the full product"
       },
       "title": "Studio as the full product"
