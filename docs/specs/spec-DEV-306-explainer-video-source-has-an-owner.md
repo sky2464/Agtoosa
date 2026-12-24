@@ -1,7 +1,7 @@
 # DEV-306: Explainer video source has an owner
 
 > **Cycle:** DEV-306  
-> **Status:** Planned  
+> **Status:** Done  
 > **Type:** story
 
 ---
@@ -20,10 +20,18 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Name the video source as owned by this spec: `video/src/Explainer.tsx`, `video/src/Root.tsx`, `video/src/index.ts`, `video/src/theme.ts` and `video/remotion.config.ts`
-- [ ] **Task 1.2**: Prove the four criteria in `tests/test_explainer_video.py` (AC-1, AC-2, AC-3, AC-4)
-- [ ] **Task 1.3**: Remove the `video/*` entry from `docs/spec-drift.json` (AC-4)
+- [x] **Task 1.1**: Name the video source as owned by this spec: `video/src/Explainer.tsx`, `video/src/Root.tsx`, `video/src/index.ts`, `video/src/theme.ts` and `video/remotion.config.ts`
+- [x] **Task 1.2**: Prove the four criteria in `tests/test_explainer_video.py` (AC-1, AC-2, AC-3, AC-4)
+- [x] **Task 1.3**: Remove the `video/*` entry from `docs/spec-drift.json` (AC-4)
 
 ## 4. Dependencies
 
 - None recorded.
+
+## Evidence
+
+- 2026-12-24: `tests/test_explainer_video.py` covers AC-1 to AC-4 (PR #242)
+
+## Approval
+
+- 2026-12-24: approved by Navid, who confirmed in chat that the signing commands were run on their Mac

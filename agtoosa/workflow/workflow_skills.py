@@ -53,7 +53,7 @@ WORKFLOWS: Tuple[WorkflowSkill, ...] = (
 Use only these six commands: `agtoosa onboard`, `agtoosa spec`, `agtoosa next`, `agtoosa query`, `agtoosa status`, `agtoosa ship`.
 
 1. No `.agtoosa/` folder yet: `agtoosa onboard`.
-2. The person asked for a change: look at the code with `agtoosa query "<request>"`, then draft it with `agtoosa spec new "<title>"`. Fill in checkable acceptance criteria and small tasks. Ask at most two questions.
+2. The person asked for a change: look at the code with `agtoosa query "<request>"`, then draft it with `agtoosa spec new "<title>" --goal "<goal>"`. It lists the linked code, callers and tests: read them, then name the files that will really change in the tasks. Fill in checkable acceptance criteria and small tasks. Ask at most two questions.
 3. Show the person the goal, criteria and tasks, and ask them to approve. Only after they say yes, run `agtoosa spec approve <DEV-id>` (it refuses a caller that is not a person; then ask them to run it).
 4. Offer `agtoosa next auto`, which builds the approved story on a branch ready for review. Run it only if they accept.
 5. No request: `agtoosa next dry` names the one next step and `agtoosa status` shows where things stand. Say it in one sentence, then do it.
@@ -84,8 +84,8 @@ Aliases: `/Next`, "Naxt", "ag-Next", "Agtoosa Next".
 0. `agtoosa track` first: follow the plan rules it prints for the current track.
 1. First use only: `agtoosa init --no-input --name <name> --goal "<one sentence>"` (skip if `.agtoosa/` exists).
 2. Small bug or chore with no spec needed: `agtoosa task "<what>"`, then stop.
-3. Otherwise: `agtoosa spec new "<title>"`. Ask at most two questions, only if the goal or the proof is unclear.
-4. Fill in acceptance criteria that can be checked, and tasks small enough for one sitting.
+3. Otherwise: `agtoosa spec new "<title>" --goal "<goal>"`. For a suggestion from a scan: `agtoosa spec new --from-scan <scan id> --item SCAN-n`. Ask at most two questions, only if the goal or the proof is unclear.
+4. Read the linked code, callers and tests it lists; they are suggestions. Fill in acceptance criteria that can be checked, and tasks small enough for one sitting that name, in backticks, the files that will change.
 5. Run `agtoosa spec clarify <DEV-id>`, `agtoosa spec checklist <DEV-id>` and `agtoosa spec analyze <DEV-id>` until there are no must-fix gaps.
 6. Approve with `agtoosa spec approve <DEV-id>` (defaults to git user.name or the OS user; optional `--by NAME`); `agtoosa spec verify <DEV-id>` confirms the signed approval.
 

@@ -1,7 +1,7 @@
 # DEV-305: New specs show the linked code and tests
 
 > **Cycle:** DEV-305  
-> **Status:** Planned  
+> **Status:** Done  
 > **Type:** story
 
 ---
@@ -21,11 +21,21 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Pick and format linked code from plain data, with no GraphStore calls (AC-1, AC-2, AC-3) in `agtoosa/workflow/spec_context.py` and `tests/test_spec_context.py`
-- [ ] **Task 1.2**: Read the graph in the command, print and save the list, add `--no-links` (AC-1, AC-2, AC-3, AC-5) in `agtoosa/cli/spec_cmd.py`, `agtoosa/workflow/spec_authoring.py`, `agtoosa/cli/main.py` and `tests/test_spec_cli.py`
-- [ ] **Task 1.3**: Start a spec from a scan suggestion (AC-4) in `agtoosa/workflow/spec_context.py`, `agtoosa/cli/spec_cmd.py`, `agtoosa/cli/main.py` and `tests/test_spec_context.py`
-- [ ] **Task 1.4**: Tell the AI to use the list and update the worked example in `agtoosa/workflow/workflow_skills.py`, `docs/how-it-works.md` and `docs/power-users.md`
+- [x] **Task 1.1**: Pick and format linked code from plain data, with no GraphStore calls (AC-1, AC-2, AC-3) in `agtoosa/workflow/spec_context.py` and `tests/test_spec_context.py`
+- [x] **Task 1.2**: Read the graph in the command, print and save the list, add `--no-links` (AC-1, AC-2, AC-3, AC-5) in `agtoosa/cli/spec_cmd.py`, `agtoosa/workflow/spec_authoring.py`, `agtoosa/cli/main.py` and `tests/test_spec_cli.py`
+- [x] **Task 1.3**: Start a spec from a scan suggestion (AC-4) in `agtoosa/workflow/spec_context.py`, `agtoosa/cli/spec_cmd.py`, `agtoosa/cli/main.py` and `tests/test_spec_context.py`
+- [x] **Task 1.4**: Tell the AI to use the list and update the worked example in `agtoosa/workflow/workflow_skills.py`, `docs/how-it-works.md` and `docs/power-users.md`
 
 ## 4. Dependencies
 
 - None recorded.
+
+## Evidence
+
+- 2026-12-24: `tests/test_spec_context.py` covers AC-1 to AC-5
+- 2026-12-24: on a sample shop, `agtoosa spec new "Discount codes"` listed `cart_total`, its caller `checkout` and its test `test_total`
+- The command tests are in `tests/test_spec_context.py` rather than `tests/test_spec_cli.py`, which covers reading specs
+
+## Approval
+
+- 2026-12-24: approved by Navid, who confirmed in chat that the signing commands were run on their Mac
