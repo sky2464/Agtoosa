@@ -25,6 +25,9 @@ PLAN_ROW = re.compile(r"^\|\s*(\d+)\s*\|\s*(DEV-\d+)\s*\|\s*([^|]+?)\s*\|(.*)\|\
 WAVE_HEADING = re.compile(r"^###?\s+(Wave\s+\d+[^\n]*)$", re.MULTILINE)
 
 
+SPEC_LINK_PROVENANCE = "spec-link"
+
+
 class RecordSourceError(ValueError):
     """A source could not be read as records; its earlier records must be kept."""
 
@@ -188,6 +191,24 @@ def extract_decision_journal(rel_path: str, text: str, content_hash: str, known_
                             rel_path, content_hash, "manual")))
         edges += _edges(node_id, EdgeType.DECIDES, resolve_refs(_listed(row, "decides", "stories", "files"), known_ids))
     return nodes, edges
+
+
+def spec_link_edges(named: Dict[str, Iterable[str]], cited: Dict[Tuple[str, str], Iterable[str]],
+                    known_ids: Set[str]) -> List[Edge]:
+    """Edges from code and tests to the specs that name them (DEV-310).
+
+    ``named`` is story -> paths its spec names; ``cited`` is (story, criterion) -> test files that cite it.
+    Code ``implements`` its story and a test ``verifies`` its criterion. An edge is drawn only between nodes that exist.
+    """
+    pairs = []
+    for story, paths in named.items():
+        for path in paths:
+            is_test = path.startswith("tests/") or "/tests/" in path
+            pairs.append((f"file:{path}", f"story:{story}", EdgeType.VERIFIES if is_test else EdgeType.IMPLEMENTS))
+    for (story, criterion), paths in cited.items():
+        pairs += [(f"file:{path}", f"criterion:{story}:{criterion}", EdgeType.VERIFIES) for path in paths]
+    return [Edge(source_id=s, target_id=t, edge_type=kind, provenance=SPEC_LINK_PROVENANCE)
+            for s, t, kind in sorted(set(pairs)) if s in known_ids and t in known_ids]
 
 
 EXTRACTORS = {

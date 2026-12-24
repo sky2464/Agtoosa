@@ -114,10 +114,10 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "async event lineage"
       },
       "title": "async event lineage"
@@ -129,10 +129,10 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "gutter lens and packaging"
       },
       "title": "gutter lens and packaging"
@@ -144,10 +144,10 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "c4 architecture as code"
       },
       "title": "c4 architecture as code"
@@ -159,10 +159,10 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "pr review bot"
       },
       "title": "pr review bot"
@@ -174,10 +174,10 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "distributed trace topology"
       },
       "title": "distributed trace topology"
@@ -189,10 +189,10 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "ai pr repair agent"
       },
       "title": "ai pr repair agent"
@@ -204,10 +204,10 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "continuous performance benchmarking ci"
       },
       "title": "continuous performance benchmarking ci"
@@ -282,7 +282,7 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
         "depends_on": [
           "DEV-040",
@@ -290,7 +290,7 @@
           "DEV-043",
           "DEV-049"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "Zero-Trust Multi-Agent Semantic Extraction & Hallucination Guard"
       },
       "title": "Zero-Trust Multi-Agent Semantic Extraction & Hallucination Guard"
@@ -307,7 +307,7 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
         "depends_on": [
           "DEV-033",
@@ -315,7 +315,7 @@
           "DEV-044",
           "DEV-048"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "Socratic Architecture Audit & 1-Click God-Node Refactoring Blueprints"
       },
       "title": "Socratic Architecture Audit & 1-Click God-Node Refactoring Blueprints"
@@ -335,7 +335,7 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
         "depends_on": [
           "DEV-033",
@@ -346,7 +346,7 @@
           "DEV-043",
           "DEV-048"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "Universal Multi-Host Agent Skill & Token-Budgeted Topology Traversal"
       },
       "title": "Universal Multi-Host Agent Skill & Token-Budgeted Topology Traversal"
@@ -564,9 +564,6 @@
     },
     "DEV-049": {
       "depends_on": [
-        "DEV-033",
-        "DEV-035",
-        "DEV-036",
         "DEV-043"
       ],
       "origins": {
@@ -577,9 +574,6 @@
       "status": "done",
       "synced": {
         "depends_on": [
-          "DEV-033",
-          "DEV-035",
-          "DEV-036",
           "DEV-043"
         ],
         "status": "done",
@@ -1625,13 +1619,7 @@
       "title": "Detect installed AI CLIs and install only their adapters"
     },
     "DEV-225": {
-      "depends_on": [
-        "DEV-226",
-        "DEV-227",
-        "DEV-228",
-        "DEV-229",
-        "DEV-230"
-      ],
+      "depends_on": [],
       "origins": {
         "depends_on": "sync",
         "status": "sync",
@@ -1639,13 +1627,7 @@
       },
       "status": "done",
       "synced": {
-        "depends_on": [
-          "DEV-226",
-          "DEV-227",
-          "DEV-228",
-          "DEV-229",
-          "DEV-230"
-        ],
+        "depends_on": [],
         "status": "done",
         "title": "`agtoosa next` \u2014 one-phase lifecycle router over Master-Plan and specs"
       },
@@ -2295,11 +2277,7 @@
     },
     "DEV-262": {
       "actual": 1.0,
-      "depends_on": [
-        "DEV-263",
-        "DEV-264",
-        "DEV-267"
-      ],
+      "depends_on": [],
       "origins": {
         "actual": "derived",
         "depends_on": "sync",
@@ -2309,11 +2287,7 @@
       "status": "done",
       "synced": {
         "actual": 1.0,
-        "depends_on": [
-          "DEV-263",
-          "DEV-264",
-          "DEV-267"
-        ],
+        "depends_on": [],
         "status": "done",
         "title": "Master-Plan truth and legacy design reference"
       },
@@ -2414,9 +2388,7 @@
     "DEV-267": {
       "actual": 1.0,
       "depends_on": [
-        "DEV-225",
-        "DEV-262",
-        "DEV-265"
+        "DEV-262"
       ],
       "origins": {
         "actual": "derived",
@@ -2428,9 +2400,7 @@
       "synced": {
         "actual": 1.0,
         "depends_on": [
-          "DEV-225",
-          "DEV-262",
-          "DEV-265"
+          "DEV-262"
         ],
         "status": "done",
         "title": "Align spec authoring and parsing with SPEC-FORMAT and the Master-Plan queue"
@@ -2564,8 +2534,7 @@
       "depends_on": [
         "DEV-270",
         "DEV-271",
-        "DEV-272",
-        "DEV-273"
+        "DEV-272"
       ],
       "origins": {
         "actual": "derived",
@@ -2579,8 +2548,7 @@
         "depends_on": [
           "DEV-270",
           "DEV-271",
-          "DEV-272",
-          "DEV-273"
+          "DEV-272"
         ],
         "status": "done",
         "title": "Complete content coverage: PDF, image, audio and manual-record preservation (EPIC-002 DEV-067/066 remainder)"
@@ -2610,11 +2578,7 @@
     },
     "DEV-276": {
       "actual": 1.0,
-      "depends_on": [
-        "DEV-065",
-        "DEV-067",
-        "DEV-275"
-      ],
+      "depends_on": [],
       "origins": {
         "actual": "derived",
         "depends_on": "sync",
@@ -2624,11 +2588,7 @@
       "status": "done",
       "synced": {
         "actual": 1.0,
-        "depends_on": [
-          "DEV-065",
-          "DEV-067",
-          "DEV-275"
-        ],
+        "depends_on": [],
         "status": "done",
         "title": "Gold corpora with development and held-out partitions (EPIC-002 DEV-064 remainder)"
       },
@@ -2961,8 +2921,7 @@
         "DEV-278",
         "DEV-279",
         "DEV-283",
-        "DEV-284",
-        "DEV-291"
+        "DEV-284"
       ],
       "origins": {
         "actual": "derived",
@@ -2977,8 +2936,7 @@
           "DEV-278",
           "DEV-279",
           "DEV-283",
-          "DEV-284",
-          "DEV-291"
+          "DEV-284"
         ],
         "status": "done",
         "title": "Close critical Studio, gate and federation gaps"
@@ -3074,7 +3032,6 @@
     "DEV-297": {
       "actual": 1.0,
       "depends_on": [
-        "DEV-294",
         "DEV-295",
         "DEV-296"
       ],
@@ -3088,7 +3045,6 @@
       "synced": {
         "actual": 1.0,
         "depends_on": [
-          "DEV-294",
           "DEV-295",
           "DEV-296"
         ],
@@ -3306,6 +3262,27 @@
         "title": "Drift gate counts a spec archived in the same change"
       },
       "title": "Drift gate counts a spec archived in the same change"
+    },
+    "DEV-310": {
+      "depends_on": [
+        "DEV-278",
+        "DEV-305"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-278",
+          "DEV-305"
+        ],
+        "status": "done",
+        "title": "Slash commands do what they say, using the project graph"
+      },
+      "title": "Slash commands do what they say, using the project graph"
     }
   },
   "version": 1

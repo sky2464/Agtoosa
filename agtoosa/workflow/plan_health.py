@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from agtoosa.core import evidence as ev
+from agtoosa.workflow import plan_sync, planning
 
 STORY = re.compile(r"\bDEV-\d+\b")
 LINK = re.compile(r"\]\(((?:archive/)?specs/[^)\s]+\.md)\)")
@@ -99,8 +100,7 @@ def _specs(root: Path) -> Dict[str, Path]:
 
 
 def _spec_status(path: Path) -> str:
-    m = re.search(r"^>?\s*\*\*Status:\*\*\s*([^\n]*)$", path.read_text(encoding="utf-8"), re.MULTILINE)
-    return (m.group(1).strip().lstrip("✅✔ ") if m else "").lower()
+    return plan_sync.spec_status(path.read_text(encoding="utf-8")).lstrip("✅✔ ").lower()
 
 
 def factor_parse(plan: Dict[str, Any]) -> Factor:
@@ -197,10 +197,58 @@ def factor_evidence(root: Path) -> Factor:
     return Factor("evidence is proven", 1 - len(open_) / len(stories), f"{len(stories) - len(open_)} of {len(stories)} stories with a ledger are fully proven", open_)
 
 
+NOT_FINISHED = re.compile(r"\b(?:planned|active|in progress|proposed)\b", re.IGNORECASE)
+CHILDREN = re.compile(r"^\*\*Children:\*\*\s*([^\n]+)$", re.MULTILINE)
+
+
+def factor_headings(root: Path, plan: Dict[str, Any]) -> Factor:
+    """Wave headings and epic statuses that still say planned or active after every story they name is finished."""
+    name = "headings match the work"
+    if not plan["present"]:
+        return Factor(name, None, "docs/Master-Plan.md not found")
+    done = {sid for sid, story in plan_sync.collect(root).items() if story["status"] == "done"}
+    queued = {r["id"] for r in plan["rows"] if r["queued"]}
+    text = (root / "docs" / "Master-Plan.md").read_text(encoding="utf-8")
+    parts = []  # (where, the words that state progress, the stories covered)
+    for block in re.split(r"^(?=#{2,3} )", text, flags=re.MULTILINE):
+        heading, _, body = block.partition("\n")
+        if re.match(r"^### Wave\s+\d+", heading, re.IGNORECASE):
+            parts.append((f"docs/Master-Plan.md '{heading.lstrip('# ').strip()}'", " ".join(re.findall(r"\(([^)]*)\)", heading)), body))
+    for path in sorted((root / "docs" / "specs").glob("epic-*.md")):
+        epic = path.read_text(encoding="utf-8")
+        children = CHILDREN.search(epic)
+        if children:
+            parts.append((f"docs/specs/{path.name}", plan_sync.spec_status(epic), children.group(1)))
+    checked, stale = 0, []
+    for where, words, covers in parts:
+        ids = set(plan_sync._extract_ids(covers))
+        if not ids:
+            continue
+        checked += 1
+        if NOT_FINISHED.search(words) and ids <= done and not ids & queued:
+            stale.append({"item": f"{where} still says '{words.strip()[:80]}', but every story it names is done",
+                          "fix": "change it to delivered, with the date"})
+    if not checked:
+        return Factor(name, None, "no wave or epic names its stories")
+    return Factor(name, 1 - len(stale) / checked, f"{checked - len(stale)} of {checked} headings are up to date", stale)
+
+
+def factor_cycles(root: Path) -> Factor:
+    """Dependencies between open stories must have an order; a loop stops scheduling and the weekday digest."""
+    name = "dependencies have no loops"
+    if not (root / planning.PLAN).is_file():
+        return Factor(name, None, f"no {planning.PLAN.as_posix()}")
+    try:
+        planning.order(planning.load(root))
+    except planning.PlanError as exc:
+        return Factor(name, 0.0, str(exc), [{"item": str(exc), "fix": "correct the Dependencies section of one of these specs, then run `agtoosa plan sync`"}])
+    return Factor(name, 1.0, "every open story can be scheduled")
+
+
 def health(root: Path) -> Dict[str, Any]:
     plan = parse_plan(root)
     factors = [factor_parse(plan), factor_links(root, plan), factor_orphans(root, plan), factor_untracked_rows(root, plan),
-               factor_consistency(root, plan), factor_freshness(root, plan), factor_evidence(root)]
+               factor_consistency(root, plan), factor_headings(root, plan), factor_cycles(root), factor_freshness(root, plan), factor_evidence(root)]
     known = [f.value for f in factors if f.value is not None]
     score = round(100 * sum(known) / len(known)) if known else None
     if known and min(known) < 1.0:

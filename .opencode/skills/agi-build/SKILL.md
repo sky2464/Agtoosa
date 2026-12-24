@@ -1,6 +1,6 @@
 ---
 name: agi-build
-description: Internal track (Agtoosa repo only): build one engine task test-first and keep the measurements honest.
+description: "Internal track (Agtoosa repo only): build one engine task test-first and keep the measurements honest."
 ---
 
 <!-- agtoosa-managed-skill -->

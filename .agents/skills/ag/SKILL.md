@@ -1,6 +1,6 @@
 ---
 name: ag
-description: Start here (/ag): turn a plain request into an approved spec, or do the one next step.
+description: "Start here (/ag): turn a plain request into an approved spec, or do the one next step."
 ---
 
 <!-- agtoosa-managed-skill -->

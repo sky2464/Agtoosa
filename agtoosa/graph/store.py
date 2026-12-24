@@ -676,6 +676,8 @@ class GraphStore:
             conn.execute("BEGIN IMMEDIATE;")
             # Mirrored evidence edges are rebuilt from current evidenced_by edges on every run.
             conn.execute("DELETE FROM edges WHERE edge_type = 'proves' AND provenance = 'derived';")
+            # Spec links are read from the files again on every run, so a dropped mention drops its link (DEV-310).
+            conn.execute("DELETE FROM edges WHERE provenance = 'spec-link';")
             for rel_path in replaced_sources:
                 ids = [r[0] for r in conn.execute(
                     f"SELECT id FROM nodes WHERE path = ? AND node_type IN ({marks});",

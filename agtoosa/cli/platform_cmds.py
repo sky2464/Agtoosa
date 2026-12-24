@@ -9,6 +9,8 @@ from agtoosa.workflow import global_install as gi
 from agtoosa.workflow import doctor as dr
 from agtoosa.workflow import legacy_migrate as lm
 from agtoosa.workflow import plan_health as ph
+from agtoosa.workflow import plan_overview as po
+from agtoosa.workflow import project_state
 
 
 def _emit(args: Any, data: Any, text: str) -> None:
@@ -99,12 +101,14 @@ def cmd_status_plan(args: Any, root: Path) -> int:
         return 0
     if getattr(args, "html", None):
         Path(args.html).write_text(ph.dashboard_html(report, git), encoding="utf-8")
-    lines = [f"Plan health: {report['score'] if report['score'] is not None else 'unknown'} ({report['stories']} stories)"]
+    store = project_state.open_store(root)
+    view = po.overview(root, po.story_links(store.get_all_nodes(), store.get_all_edges()) if store is not None else None)
+    lines = [po.render(view), "", f"Plan health: {report['score'] if report['score'] is not None else 'unknown'} ({report['stories']} stories)"]
     for f in report["factors"]:
         val = "unknown" if not f["known"] else f"{round(f['value'] * 100)}%"
         lines.append(f"  {f['name']}: {val} - {f['detail']}")
         lines.extend(f"      {i['item']} -> {i['fix']}" for i in f["items"])
-    _emit(args, {"health": report, "git": git}, "\n".join(lines))
+    _emit(args, {"overview": view, "health": report, "git": git}, "\n".join(lines))
     return 0
 
 
