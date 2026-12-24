@@ -41,7 +41,7 @@ Source of truth for **what to build next**. `agtoosa next` (DEV-225) reads this 
 
 **Track B (parallel, engine accuracy):** DEV-064 to DEV-069 from [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md), tracker [#87](https://github.com/sky2464/Agtoosa/issues/87). Umbrellas [#20](https://github.com/sky2464/Agtoosa/issues/20), [#23](https://github.com/sky2464/Agtoosa/issues/23), [#32](https://github.com/sky2464/Agtoosa/issues/32).
 
-**Status (2026-12-23):** Waves 1 and 2 are delivered and their issues closed (PRs #121 to #159). **Open:** Wave 3 `DEV-170` (publishing preparation; issue [#27](https://github.com/sky2464/Agtoosa/issues/27) is owner-gated and parked in the backlog, so `agtoosa next` skips it), EPIC-002 remaining acceptance (grammar-backed adapters, PDF/image/audio adapters, gold corpora for other families, paired comparison runs; see [knowledge-coverage](knowledge-coverage.md)), Wave 8 EPIC-005 stories `DEV-287`–`DEV-291` (planned; see Wave 8), and owner-gated archiving of the source AFC repository (#54).
+**Status (2026-12-23):** Waves 1 and 2 are delivered and their issues closed (PRs #121 to #159). Wave 3 is closed too: `DEV-170` shipped on GitHub Releases only (issue [#27](https://github.com/sky2464/Agtoosa/issues/27)). **Open:** EPIC-002 remaining acceptance (grammar-backed adapters, PDF/image/audio adapters, gold corpora for other families, paired comparison runs; see [knowledge-coverage](knowledge-coverage.md)), Wave 8 EPIC-005 stories `DEV-287`–`DEV-291` (planned; see Wave 8), and owner-gated archiving of the source AFC repository (#54).
 
 ### Wave 1 — make AgToosa a complete workflow tool
 
@@ -56,9 +56,7 @@ Wave 2 delivered so far (2026-12-16, one PR): DEV-243 (#107), DEV-237 (#101), DE
 
 ### Wave 3 — operate and extend
 
-| # | Story | Title | Issue | Spec |
-|---|---|---|---|---|
-| 22 | DEV-170 | Distribution — standalone binaries and extension marketplaces | [#27](https://github.com/sky2464/Agtoosa/issues/27) | [spec](specs/spec-DEV-170-distribution-standalone-binaries-and-extension-marketplaces.md) |
+Nothing open. DEV-170 shipped 2026-12-24.
 
 ### Wave 4 — planning views and long tail
 
@@ -132,7 +130,7 @@ The [legacy migration ledger](legacy-migration-ledger.md) maps every legacy id f
 
 - Epics carried by their story ranges: `DEV-157`, `DEV-158`, `DEV-197`, `DEV-198`.
 - Delivered through the Agtoosa2 source stories: `DEV-159`, `DEV-160`, `DEV-161`, `DEV-162`, `DEV-163`, `DEV-164`, `DEV-165`, `DEV-166`, `DEV-167`, `DEV-168`, `DEV-169`, `DEV-171`, `DEV-172`, `DEV-173`, `DEV-174`, `DEV-175`, `DEV-176`, `DEV-177`, `DEV-178`, `DEV-179`.
-- Ported and open (backlog, owner-gated): `DEV-170` (issue #27).
+- Ported and shipped: `DEV-170` (issue #27).
 - Ported and Done: `DEV-180`, `DEV-181`, `DEV-182`, `DEV-183`, `DEV-184`, `DEV-185`, `DEV-186`, `DEV-187`, `DEV-188`, `DEV-189`, `DEV-190`, `DEV-191`, `DEV-192`, `DEV-193`, `DEV-194`, `DEV-195`, `DEV-196`, `DEV-202`, `DEV-203`, `DEV-204`, `DEV-205`, `DEV-206`, `DEV-207`, `DEV-208`, `DEV-209`, `DEV-210`, `DEV-211`, `DEV-212`, `DEV-213`, `DEV-214`, `DEV-215`, `DEV-216`, `DEV-217`, `DEV-218`, `DEV-219`, `DEV-221`, `DEV-222`, `DEV-223`, `DEV-224`.
 - Superseded by the AgToosa v1.0.0 Python core: `DEV-199`.
 - Delivered with spec records: `DEV-200` ([spec](specs/spec-DEV-200-hook-guard-layer.md)), `DEV-201` ([spec](specs/spec-DEV-201-workflows-as-on-demand-skills.md)), `DEV-220` ([spec](specs/spec-DEV-220-ag2sa-defect-fixes.md)).
@@ -389,3 +387,4 @@ flowchart LR
 | DEV-305 | New specs show the linked code and tests | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-305-new-specs-show-the-linked-code-and-tests.md) |
 | DEV-306 | Explainer video source has an owner | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-306-explainer-video-source-has-an-owner.md) |
 | DEV-307 | Release check reads the latest evidence run | Shipped 2026-12-23 | [spec](archive/specs/spec-DEV-307-release-check-reads-the-latest-evidence-run.md) |
+| DEV-170 | Distribution — standalone binaries on GitHub Releases | Shipped 2026-12-24 | [spec](archive/specs/spec-DEV-170-distribution-standalone-binaries-on-github-releases.md) |

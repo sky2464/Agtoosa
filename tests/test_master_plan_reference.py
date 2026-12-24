@@ -12,9 +12,11 @@ def test_charter_shows_product_and_version():
     assert "| Version | `1.0.0`" in PLAN
 
 
-def test_wave_status_lists_dev_170_as_open():
+def test_wave_status_records_dev_170_as_shipped():
     status = next(line for line in PLAN.splitlines() if line.startswith("**Status ("))
-    assert "Wave 3 `DEV-170`" in status and "#27" in status and "open" in status.lower()
+    closed, open_work = status.split("**Open:**", 1)
+    assert "`DEV-170` shipped" in closed and "#27" in closed
+    assert "DEV-170" not in open_work
 
 
 def test_legacy_reference_pins_source_and_rename_map():
