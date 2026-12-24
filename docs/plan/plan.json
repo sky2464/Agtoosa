@@ -2606,18 +2606,21 @@
       "title": "Pinned paired evaluation and release evidence ledger (EPIC-002 DEV-069 plan)"
     },
     "DEV-276": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-065",
         "DEV-067",
         "DEV-275"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
       "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-065",
           "DEV-067",
@@ -3020,16 +3023,19 @@
       "title": "Recover an interrupted dispatch"
     },
     "DEV-295": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-292"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
       "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-292"
         ],
@@ -3089,14 +3095,17 @@
       "title": "Studio view of agent runs"
     },
     "DEV-298": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
       "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
         "status": "done",
         "title": "Guard allows Claude memory and scratch writes"
@@ -3180,19 +3189,102 @@
       "title": "Plan health counts finished stories left in the queue"
     },
     "DEV-303": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "ready",
+        "status": "done",
         "title": "ag-sync keeps GitHub issues matching the Master-Plan"
       },
       "title": "ag-sync keeps GitHub issues matching the Master-Plan"
+    },
+    "DEV-304": {
+      "actual": 1.0,
+      "depends_on": [
+        "DEV-237",
+        "DEV-252",
+        "DEV-253"
+      ],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [
+          "DEV-237",
+          "DEV-252",
+          "DEV-253"
+        ],
+        "status": "done",
+        "title": "Agent instructions and memory that stay correct"
+      },
+      "title": "Agent instructions and memory that stay correct"
+    },
+    "DEV-305": {
+      "actual": 1.0,
+      "depends_on": [],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "New specs show the linked code and tests"
+      },
+      "title": "New specs show the linked code and tests"
+    },
+    "DEV-306": {
+      "actual": 1.0,
+      "depends_on": [],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "Explainer video source has an owner"
+      },
+      "title": "Explainer video source has an owner"
+    },
+    "DEV-307": {
+      "actual": 1.0,
+      "depends_on": [],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "Release check reads the latest evidence run"
+      },
+      "title": "Release check reads the latest evidence run"
     }
   },
   "version": 1
