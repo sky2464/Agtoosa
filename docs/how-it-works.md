@@ -14,6 +14,22 @@ Agtoosa joins three things: a map of your project (the graph), a plan for each p
 | 4. Build | The AI builds one task, runs the tests, ticks the task, and the architecture review checks the change. `agtoosa build DEV-n --dispatch` can run agents on isolated branches instead. | `/ag-build` | Task ticks in the spec, `.agtoosa/runs.jsonl` |
 | 5. Prove | A criterion counts as proven when a test cites it (`# DEV-n AC-2`). Strict review blocks code that no approved spec owns and criteria that lost their proof. Ship checks approval, tasks and evidence, then releases. | `agtoosa review --strict`, `/ag-ship` | `.agtoosa/evidence/`, changelog, retro |
 
+## A small example
+
+You ask for discount codes in a small shop app.
+
+1. **Scan.** Agtoosa indexes `cart.py`, `checkout.py` and `tests/test_cart.py`.
+2. **Spec.** Your AI drafts `DEV-001: Discount codes`. Criterion `AC-1` says the cart applies a valid code, and the task names `cart.py` as the file to change. You approve it.
+3. **Context.** `agtoosa graph impact cart_total` shows that `checkout()` calls the function and `test_total()` tests it, so your AI knows what the change can break.
+4. **Build.** Your AI edits `cart.py` and adds a test marked `# DEV-001 AC-1`.
+5. **Prove.** The strict review passes. If the AI also changes `checkout.py`, which the spec never named, the review stops it:
+
+```text
+Architecture Review Verdict: 🚫 [BLOCKED]
+   - DEV-001 Discount codes: AC-1=proven
+   - Code change has no owning spec: 'checkout.py' is not listed in any approved spec task.
+```
+
 ## What the graph holds
 
 Code files and symbols, specs with their criteria and tasks, tests, decisions (ADRs), plan items, pull requests, agent runs and evidence. Links join them: a story has criteria, a criterion is proven by a test, a test covers code, a decision explains a choice. So one question gets one cited answer:

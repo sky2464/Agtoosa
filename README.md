@@ -107,7 +107,7 @@ Run `agtoosa` alone to see where you are. Every other command still works: `agto
 4. **Build.** Your AI builds one task at a time, runs the tests, and Agtoosa checks the change fits your architecture.
 5. **Prove.** Every goal needs a test that proves it. If code changes with no approved spec behind it, or a proof goes missing, the strict check stops it. When everything passes, `/ag-ship`.
 
-Looking at code that is not yours? `agtoosa scan <folder or URL>` builds the same map without changing anything, and suggests specs worth writing. Details: [How it works](docs/how-it-works.md).
+Looking at code that is not yours? `agtoosa scan <folder or URL>` builds the same map without changing anything, and suggests specs worth writing. Details and a worked example: [How it works](docs/how-it-works.md).
 
 ## 🎬 See it in 40 seconds
 
