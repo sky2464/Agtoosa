@@ -3288,6 +3288,21 @@
         "title": "Release check reads the latest evidence run"
       },
       "title": "Release check reads the latest evidence run"
+    },
+    "DEV-308": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "Drift gate counts a spec archived in the same change"
+      },
+      "title": "Drift gate counts a spec archived in the same change"
     }
   },
   "version": 1

@@ -1,7 +1,7 @@
 # DEV-308: Drift gate counts a spec archived in the same change
 
 > **Cycle:** DEV-308  
-> **Status:** Planned  
+> **Status:** Build-ready  
 > **Type:** story
 
 ---
@@ -35,3 +35,7 @@
 ## 4. Dependencies
 
 - None recorded.
+
+## Approval
+
+- 2026-12-24: approved by Navid (spec 9d273c809c84)
