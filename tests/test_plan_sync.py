@@ -260,7 +260,8 @@ def test_cli_dispatch_triggers_plan_sync(tmp_path, monkeypatch):
         def run(self):
             return {"runs": [], "not_dispatched": [], "open_tasks": [], "branch": "b", "needs_human": False}
     monkeypatch.setattr(bc.dp, "load_config", lambda root: {})
-    monkeypatch.setattr(bc.dp, "adapter_from", lambda cfg, agent: None)
+    monkeypatch.setattr(bc.dp, "adapter_from", lambda cfg, agent: SimpleNamespace(name="fake"))
+    monkeypatch.setattr(bc.dp, "fallbacks_from", lambda cfg, name: [])
     monkeypatch.setattr(bc.dp, "settings_from", lambda cfg, test, par: None)
     monkeypatch.setattr(bc.dp, "Dispatcher", FakeDispatcher)
     args = SimpleNamespace(done=False, expedite=False, json=True, story="DEV-001", test="", parallel=None, agent=None)
