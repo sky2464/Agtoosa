@@ -111,7 +111,8 @@ def gate_fingerprints(root: Path) -> List[Finding]:
     ledgers = sorted((root / ev.EVIDENCE_DIR).glob("DEV-*.jsonl")) if (root / ev.EVIDENCE_DIR).is_dir() else []
     for ledger in ledgers:
         story = ledger.stem
-        for entry in ev._read_ledger(root, story):
+        latest = {e.get("criterion"): e for e in ev._read_ledger(root, story) if e.get("kind") == "run"}
+        for entry in latest.values():
             for rel, recorded in (entry.get("files") or {}).items():
                 current = ev.file_sha256(root, rel)
                 if current != recorded:

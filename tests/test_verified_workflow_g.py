@@ -212,3 +212,23 @@ def test_workflow_skills_catalog():
     first = workflow_skills.WORKFLOWS[0]
     rendered = first.render()
     assert rendered.startswith("---\nname: ") and workflow_skills.MANAGED_MARKER in rendered
+
+
+def test_fingerprints_judge_only_the_latest_run_of_each_criterion(tmp_path):
+    """DEV-307 AC-1."""
+    cited = tmp_path / "proof.txt"
+    ledger = tmp_path / verify.ev.EVIDENCE_DIR / "DEV-001.jsonl"
+    ledger.parent.mkdir(parents=True)
+
+    def record(criterion, kind="run"):
+        files = {"proof.txt": verify.ev.file_sha256(tmp_path, "proof.txt")} if kind == "run" else {}
+        with ledger.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps({"criterion": criterion, "kind": kind, "files": files}) + "\n")
+
+    cited.write_text("first", encoding="utf-8")
+    record("AC-1")
+    record("AC-2")
+    cited.write_text("second", encoding="utf-8")
+    record("AC-1")
+    record("AC-2", kind="claim")  # a claim cites nothing and must not hide a stale run
+    assert [f.message.split(":")[0] for f in verify.gate_fingerprints(tmp_path)] == ["DEV-001 AC-2"]

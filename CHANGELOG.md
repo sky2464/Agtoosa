@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Release and verify gates: the cited-file check reads only the latest run of each criterion, so running it again clears a stale citation.
 - DEV-290: six commands up front (`onboard`, `spec`, `next`, `query`, `status`, `ship`). `agtoosa` alone prints where the project stands, `agtoosa help all` lists the rest, and no command was removed. `--explain` shows how `query`, `next` and `status` reach their answers.
 - DEV-290: the MCP server lists eight everyday tools, including a new next-work-order tool. `agtoosa mcp --all-tools` lists all of them, and a hidden tool still runs when called by name.
 - DEV-291: Studio opens on Home and has Specs, Plan and Agents screens. Approve and Run work only from the one-time link printed when a person starts `agtoosa graph view --serve` at a terminal; otherwise the page is view-only. Studio never offers merge, release or deploy.
