@@ -1,7 +1,7 @@
 # DEV-291: Studio as the full product
 
 > **Cycle:** DEV-291  
-> **Status:** Planned  
+> **Status:** Build-ready  
 > **Type:** story  
 > **Epic:** [EPIC-005](epic-005-one-connected-product.md)
 
@@ -30,7 +30,7 @@ Studio shows the code graph well, but it has no spec, plan or agent screens, and
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Add the read endpoints for home, specs, plan and agents over the shared snapshot, with the parity test (AC-6).
+- [x] **Task 1.1**: Add the read endpoints for home, specs, plan and agents over the shared snapshot, with the parity test (AC-6).
 - [ ] **Task 1.2**: Add the session link, its checks and the 403 tests (AC-4, AC-5).
 - [ ] **Task 1.3**: Add the five-section navigation and move the advanced views (AC-2).
 - [ ] **Task 1.4**: Build the Home view with empty states (AC-1).
@@ -72,3 +72,7 @@ Studio shows the code graph well, but it has no spec, plan or agent screens, and
 ## Approval
 
 - 2026-12-23: approved by Navid (spec b5a957afe448)
+
+## Evidence
+
+- 2026-12-23 Task 1.1: `python -m pytest tests/test_studio_api.py -q` passed (exit 0)
