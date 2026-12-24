@@ -274,6 +274,14 @@ class RunState:
                 entry["groups"].append({"pgid": pgid, "start": start_identity(pgid)})
             self._save()
 
+    def progress(self, unit_id: str, **used: Any) -> None:
+        with self._mutex:
+            entry = self.data["units"].get(unit_id)
+            if entry is None:
+                return
+            entry.update(used)
+            self._save()
+
     def switch(self, unit_id: str, switch: Dict[str, str]) -> None:
         with self._mutex:
             entry = self.data["units"].get(unit_id)
@@ -564,7 +572,7 @@ def write_interrupted(root: Path, item: Dict[str, Any]) -> Dict[str, Any]:
         "id": run_id, "agent": item["agent"], "status": "interrupted", "started_at": entry.get("started_at", ""),
         "summary": item["summary"], "stories": [story], "tasks": [f"task:{story}:Task_{t}" for t in tasks], "ticked": [],
         "files": item["files"], "tests": [f for f in item["files"] if f.startswith("tests/")], "unit": unit["id"],
-        "branch": entry["branch"], "attempts": 1, "tokens": 0, "seconds": 0.0, "diff": diff.as_posix(), "log": "",
+        "branch": entry["branch"], "attempts": entry.get("attempts") or 1, "tokens": entry.get("tokens") or 0, "seconds": 0.0, "diff": diff.as_posix(), "log": "",
         "handoff": note.as_posix(),
     }
     if item.get("switches"):

@@ -97,6 +97,7 @@ class Outcome:
     commit: str = ""
     agent: str = ""  # the adapter that did the latest work
     switches: List[Dict[str, str]] = field(default_factory=list)
+    checks: List[Dict[str, Any]] = field(default_factory=list)
 
 
 # ---- configuration -------------------------------------------------------------------------------
@@ -464,6 +465,7 @@ class Dispatcher:
                 return
             out.attempts += 1
             attempt = out.attempts
+            self._progress(out)
             self._set_state(unit["id"], f"running attempt {attempt}")
             started = self.clock()
             result = adapter.run(aa.AgentRequest(out.run_id, self.story, unit["id"], attempt, prompt, lane,
@@ -472,6 +474,7 @@ class Dispatcher:
             out.seconds += spent
             out.tokens += result.tokens_used if result.tokens_used is not None else aa.estimate_tokens(prompt, result.output)
             out.log.append(f"== attempt {attempt}: {adapter.name} exit {result.exit_code}\n{_tail(result.output, 40)}")
+            self._progress(out)
 
             # Guard first: nothing below may run git against settings or a link the run rewrote.
             if _digest(lane / ".git") != link or _git_settings(_git_dir(self.root)) != git_settings:
@@ -511,7 +514,7 @@ class Dispatcher:
                 continue
             self._set_state(unit["id"], "checking")
             staged = _must(lane, "write-tree").strip()
-            ok, detail = self._checks(lane, out.log)
+            ok, detail = self._checks(lane, out, "run")
             if not ok:
                 failures += 1
                 feedback = out.reason = detail
@@ -526,6 +529,11 @@ class Dispatcher:
             out.status, out.reason = "passed", ""
             return
         out.status = "failed"
+
+    def _progress(self, out: Outcome) -> None:
+        """Keep what a run has used so far where Studio and recovery can read it."""
+        if self.run_state:
+            self.run_state.progress(out.unit["id"], agent=out.agent, attempts=out.attempts, tokens=out.tokens)
 
     def _switch(self, out: Outcome, spec: Dict[str, Any], old: Any, new: Any) -> Any:
         """Record the move to the next adapter before it runs, so that a crash does not lose it."""
@@ -560,14 +568,22 @@ class Dispatcher:
         refused += [f"{p} is a symbolic link" for p in out.files if (lane / p).is_symlink()]
         return refused
 
-    def _checks(self, tree: Path, log: List[str]) -> Tuple[bool, str]:
+    def _checks(self, tree: Path, out: Outcome, stage: str) -> Tuple[bool, str]:
+        """Run the test command and the gate in ``tree``. ``stage`` says whether it is the run's own or merged work."""
+        log = out.log
+
+        def judged(name: str, passed: bool) -> None:
+            out.checks.append({"name": name, "ok": passed, "stage": stage, "attempt": out.attempts})
+
         _local_settings(self.root, tree)
         timeout = self.settings.check_timeout_seconds
         code, output, timed_out = aa.bounded_run(shlex.split(self.settings.test_command), tree, _check_env(), timeout)
         log.append(f"== tests exit {code}\n{_tail(output, 40)}")
+        judged("tests", code == 0 and not timed_out)
         if code != 0 or timed_out:
             return False, f"tests are red (exit {code})\n{_tail(output)}"
         ok, detail = self.gate(tree, timeout)
+        judged("gate", ok)
         log.append(f"== gate {'passed' if ok else 'failed'}\n{detail}")
         return ok, "" if ok else detail
 
@@ -592,7 +608,7 @@ class Dispatcher:
             return undo("merging into the story branch conflicted")
         self.run_state.integration_note("merged", _must(self.story_tree, "write-tree").strip())
         with self._tracking(unit["id"]):
-            ok, detail = self._checks(self.story_tree, out.log)
+            ok, detail = self._checks(self.story_tree, out, "merged")
         if not ok:
             return undo("checks failed after merging with earlier work\n" + detail)
 
@@ -646,6 +662,8 @@ class Dispatcher:
             "attempts": out.attempts, "tokens": out.tokens, "seconds": round(out.seconds, 1),
             "diff": (RUNS / f"{out.run_id}.diff").as_posix(), "log": (RUNS / f"{out.run_id}.log").as_posix(),
         }
+        if out.checks:
+            record["checks"] = out.checks
         if out.switches:
             record["switches"] = out.switches
         if out.status != "passed":

@@ -25,6 +25,9 @@
         document.getElementById("view-pipeline")?.classList.add("active");
       } else if (viewName === "blast") {
         document.getElementById("view-blast")?.classList.add("active");
+      } else if (viewName === "runs") {
+        document.getElementById("view-runs")?.classList.add("active");
+        showRuns();
       }
     }
     window.switchView = switchView;

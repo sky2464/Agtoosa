@@ -234,6 +234,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/revert.py` — Logical-unit revert (DEV-231): undo a story, a phase or a task, not a commit hash.
 - `agtoosa/workflow/roles.py` — Role agents and per-job model routing (DEV-182). Tiers are fixed; model names come from the project's config.
 - `agtoosa/workflow/run_queue.py` — Usage-limit-aware run queue for unattended agent work (DEV-249).
+- `agtoosa/workflow/run_view.py` — What Studio shows about agent runs (DEV-297): a read-only model over the dispatcher's local files.
 - `agtoosa/workflow/sbom.py` — CycloneDX software bill of materials from manifests and lockfiles (DEV-247).
 - `agtoosa/workflow/scaffold.py` — Architecture-first scaffolding and pattern validation (DEV-210). Python import direction only.
 - `agtoosa/workflow/scan.py` — ``agtoosa scan``: read-only graph and report for a repository Agtoosa will not modify (DEV-283).

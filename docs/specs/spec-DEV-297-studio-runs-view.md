@@ -1,7 +1,7 @@
 # DEV-297: Studio view of agent runs
 
 > **Cycle:** DEV-297
-> **Status:** Planned
+> **Status:** Done
 > **Type:** story
 > **Epic:** [EPIC-005](epic-005-safe-visible-agent-runs.md)
 
@@ -28,9 +28,9 @@ Agent runs, their checks, handoff notes and waiting decisions are spread across 
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: A read model over run records that is passed in to the server, without new `GraphStore` calls from core.
-- [ ] **Task 1.2**: Endpoints in `agtoosa/graph/server.py` and the view in `agtoosa/graph/web/`.
-- [ ] **Task 1.3**: Tests in `tests/test_studio_runs.py`, including path traversal and markup in logs.
+- [x] **Task 1.1**: A read model over run records that is passed in to the server, without new `GraphStore` calls from core.
+- [x] **Task 1.2**: Endpoints in `agtoosa/graph/server.py` and the view in `agtoosa/graph/web/`.
+- [x] **Task 1.3**: Tests in `tests/test_studio_runs.py`, including path traversal and markup in logs.
 
 ## 4. Dependencies
 
@@ -39,3 +39,12 @@ DEV-295, DEV-296. Shows DEV-294 interrupted runs when present.
 ## 5. Notes
 
 Approving from the browser would change the human-only approval rule and needs its own spec.
+
+## 6. Evidence
+
+- 2026-12-23: `python -m pytest tests/test_studio_runs.py` passed with stand-in agents: screen data for running, passed, stopped and interrupted runs, token and read-only refusals, path traversal and hostile text. The screen was also rendered in headless Chromium against a sample workspace. No real agent was run.
+- Files: `agtoosa/workflow/run_view.py`, `agtoosa/graph/server.py`, `agtoosa/graph/visualizer.py`, `agtoosa/graph/web/index.html`, `agtoosa/graph/web/js/runs_view.js`, `agtoosa/graph/web/js/app.js`, `agtoosa/graph/web/css/views.css`, `agtoosa/cli/graph_cmd.py`, `agtoosa/workflow/dispatch.py`, `agtoosa/workflow/dispatch_recovery.py`.
+
+## Approval
+
+- 2026-12-23: approved by Navid (spec f285a1181b9c)

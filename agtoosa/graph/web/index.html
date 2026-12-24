@@ -44,6 +44,9 @@
       <button class="tab-btn advanced-tab" data-view="blast">
         <span>🎯</span> Blast Radius
       </button>
+      <button class="tab-btn" data-view="runs" id="tab-runs" hidden>
+        <span>🤖</span> Agent Runs
+      </button>
     </div>
 
     <!-- Quick Controls & Omni-Search -->
@@ -740,6 +743,14 @@
       </div>
     </div>
 
+    <!-- Agent runs (DEV-297): filled by runs_view.js with text nodes only -->
+    <div class="view-panel" id="view-runs">
+      <div class="runs-layout">
+        <div id="runs-list"></div>
+        <div id="runs-detail"></div>
+      </div>
+    </div>
+
     <!-- 4. Focused Blast Radius Explorer -->
     <div class="view-panel" id="view-blast">
       <div class="blast-toolbar">
@@ -884,6 +895,7 @@
   <script src="js/blast_view.js"></script>
   <script src="js/radar_view.js"></script>
   <script src="js/delivery_view.js"></script>
+  <script src="js/runs_view.js"></script>
   <script src="js/drawer.js"></script>
   <script src="js/app.js"></script>
 </body>
