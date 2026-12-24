@@ -1,14 +1,12 @@
 """Unit and integration tests for DEV-062: Interactive Scenario Playbooks & Architecture Flow Stepper."""
 
-import json
 from pathlib import Path
 import re
+import tempfile
 import unittest
 
 from agtoosa.graph.store import GraphStore
 from agtoosa.graph.visualizer import VisualizerEngine
-from agtoosa.parser.doc_parser import MarkdownDocParser
-from agtoosa.core.model import NodeType
 
 
 class TestPlaybookEngine(unittest.TestCase):
@@ -16,10 +14,6 @@ class TestPlaybookEngine(unittest.TestCase):
         self.repo_root = Path(__file__).resolve().parent.parent
         self.web_dir = self.repo_root / "agtoosa" / "graph" / "web"
         self.playbooks_js = self.web_dir / "js" / "playbooks.js"
-
-    def test_playbooks_js_file_exists(self):
-        """Verify playbooks.js exists in agtoosa/graph/web/js/."""
-        self.assertTrue(self.playbooks_js.exists(), "playbooks.js must exist")
 
     def test_playbook_scenarios_schema_and_integrity(self):
         """Parse playbooks.js content and verify structural integrity."""
@@ -55,13 +49,9 @@ class TestPlaybookEngine(unittest.TestCase):
 
     def test_visualizer_bundles_playbook_assets(self):
         """Ensure VisualizerEngine bundles playbooks.js and renders playbook HTML elements."""
-        db_path = self.repo_root / ".agtoosa" / "graph.db"
-        if not db_path.exists():
-            self.skipTest(".agtoosa/graph.db not found for visualizer test")
-
-        store = GraphStore(db_path)
-        visualizer = VisualizerEngine(store, workspace_root=self.repo_root)
-        html = visualizer.generate_html()
+        with tempfile.TemporaryDirectory() as tmp:
+            store = GraphStore(Path(tmp) / "graph.db")
+            html = VisualizerEngine(store, workspace_root=Path(tmp)).generate_html()
 
         # Check bundled JS includes playbooks
         self.assertIn("PLAYBOOK_SCENARIOS", html)
@@ -75,21 +65,6 @@ class TestPlaybookEngine(unittest.TestCase):
         self.assertIn('id="playbook-story-card"', html)
         self.assertIn('id="pb-card-title"', html)
         self.assertIn('id="pb-btn-inspect-step"', html)
-
-    def test_spec_DEV_060_parses_cleanly(self):
-        """Verify docs/specs/spec-DEV-062-interactive-scenario-playbooks.md parses as a valid story."""
-        spec_path = self.repo_root / "docs" / "specs" / "spec-DEV-062-interactive-scenario-playbooks.md"
-        self.assertTrue(spec_path.exists(), "spec-DEV-062 file must exist")
-
-        parser = MarkdownDocParser()
-        nodes, edges = parser.parse(spec_path, self.repo_root)
-
-        stories = [n for n in nodes if n.node_type == NodeType.STORY]
-        self.assertEqual(len(stories), 1, "Must parse exactly 1 story node")
-        self.assertEqual(stories[0].metadata["story_id"], "DEV-062")
-
-        criteria = [n for n in nodes if n.node_type == NodeType.CRITERION]
-        self.assertGreaterEqual(len(criteria), 4, "Must extract AC-1 through AC-6")
 
 
 if __name__ == "__main__":

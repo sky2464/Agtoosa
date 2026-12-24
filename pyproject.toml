@@ -60,7 +60,8 @@ grammars = [
     "tree-sitter-dockerfile>=0.2"
 ]
 dev = [
-    "pytest>=7.0"
+    "pytest>=7.0",
+    "pytest-xdist>=3.0"
 ]
 
 [project.scripts]

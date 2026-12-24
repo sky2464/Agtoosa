@@ -4,7 +4,7 @@ Agtoosa: a graph-native engineering OS (Python 3.11+, zero runtime dependencies)
 
 ## Commands (run from repo root)
 - Setup: `python3 -m venv .venv && source .venv/bin/activate && python -m pip install -e '.[dev]'`
-- All tests: `python -m pytest`; focused: `python -m pytest tests/test_parser.py -q`
+- All tests: `python -m pytest -n auto --dist loadfile`; focused: `python -m pytest tests/test_parser.py -q`
 - Re-run only failing tests while fixing; run the whole suite once before pushing.
 - Index: `agtoosa graph build`; Studio: `agtoosa graph view --serve --open` (port 8080)
 - Architecture gate (must be green before merge): `agtoosa graph build` then `agtoosa review --strict`

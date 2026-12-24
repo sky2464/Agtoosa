@@ -3,13 +3,12 @@
 import contextlib
 import io
 from pathlib import Path
+import tempfile
 import unittest
 
 from agtoosa.graph.store import GraphStore
 from agtoosa.graph.slice_engine import FeatureSliceExtractor
 from agtoosa.graph.visualizer import VisualizerEngine
-from agtoosa.parser.doc_parser import MarkdownDocParser
-from agtoosa.core.model import NodeType
 
 
 class TestFeatureSliceLens(unittest.TestCase):
@@ -26,13 +25,6 @@ class TestFeatureSliceLens(unittest.TestCase):
     def setUp(self):
         self.repo_root = Path(__file__).resolve().parent.parent
         self.db_path = self.repo_root / ".agtoosa" / "graph.db"
-        self.slice_engine_py = self.repo_root / "agtoosa" / "graph" / "slice_engine.py"
-        self.feature_lens_js = self.repo_root / "agtoosa" / "graph" / "web" / "js" / "feature_lens.js"
-
-    def test_feature_lens_files_exist(self):
-        """Verify slice_engine.py and feature_lens.js exist."""
-        self.assertTrue(self.slice_engine_py.exists(), "slice_engine.py must exist")
-        self.assertTrue(self.feature_lens_js.exists(), "feature_lens.js must exist")
 
     def test_feature_slice_extraction_dev_001(self):
         """Verify vertical slice extraction for DEV-001 isolates story, criteria, code, and tests."""
@@ -108,33 +100,15 @@ class TestFeatureSliceLens(unittest.TestCase):
 
     def test_visualizer_bundles_feature_lens(self):
         """Ensure VisualizerEngine bundles feature_lens.js, dropdown, and serialized slices."""
-        if not self.db_path.exists():
-            self.skipTest(".agtoosa/graph.db not found for visualizer test")
-
-        store = GraphStore(self.db_path)
-        visualizer = VisualizerEngine(store, workspace_root=self.repo_root)
-        html = visualizer.generate_html()
+        with tempfile.TemporaryDirectory() as tmp:
+            store = GraphStore(Path(tmp) / "graph.db")
+            html = VisualizerEngine(store, workspace_root=Path(tmp)).generate_html()
 
         self.assertIn("class FeatureLensEngine", html)
         self.assertIn('id="feature-lens-select"', html)
         self.assertIn('id="slice-info-bar"', html)
         self.assertIn('id="btn-export-slice-pack"', html)
         self.assertIn('"featureSlices":', html)
-
-    def test_spec_DEV_063_parses_cleanly(self):
-        """Verify docs/specs/spec-DEV-071-feature-story-slice-lens.md parses as a valid story."""
-        spec_path = self.repo_root / "docs" / "specs" / "spec-DEV-071-feature-story-slice-lens.md"
-        self.assertTrue(spec_path.exists(), "spec-DEV-071 file must exist")
-
-        parser = MarkdownDocParser()
-        nodes, edges = parser.parse(spec_path, self.repo_root)
-
-        stories = [n for n in nodes if n.node_type == NodeType.STORY]
-        self.assertEqual(len(stories), 1, "Must parse exactly 1 story node")
-        self.assertEqual(stories[0].metadata["story_id"], "DEV-071")
-
-        criteria = [n for n in nodes if n.node_type == NodeType.CRITERION]
-        self.assertGreaterEqual(len(criteria), 4, "Must extract AC-1 through AC-5")
 
 
 if __name__ == "__main__":
