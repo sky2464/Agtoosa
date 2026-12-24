@@ -98,3 +98,4 @@ Suggested by the project graph from this spec's own words. Treat it as a startin
 - 2026-12-24 Task 1.2: `.venv/bin/python -m pytest -q -n 4 tests/test_spec_authoring.py tests/test_spec_cli.py tests/test_spec_format.py` passed (exit 0)
 - 2026-12-24 Task 1.3: `.venv/bin/python -m pytest -q -n 4 tests/test_spec_gates.py tests/test_spec_authoring.py tests/test_approvals.py tests/test_insight.py` passed (exit 0)
 - 2026-12-24 Task 1.4: `.venv/bin/python -m pytest -q -n 4 tests/test_workflow_skills.py tests/test_slash_commands.py` passed (exit 0)
+- 2026-12-24 Trial by a person: Navid ran `/ag-plan` in a new session and confirmed in chat that the second question built on the first answer.
