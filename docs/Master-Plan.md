@@ -120,6 +120,7 @@ Order: Wave 5 first, then DEV-273, DEV-274, and DEV-275 last (needs frozen corpo
 | 48 | DEV-303 | ag-sync keeps GitHub issues matching the Master-Plan | — | [spec](specs/spec-DEV-303-ag-sync-keeps-github-issues-matching-the-master-plan.md) |
 | 49 | DEV-304 | Agent instructions and memory that stay correct | — | [spec](specs/spec-DEV-304-agent-instructions-and-memory.md) |
 | 50 | DEV-305 | New specs show the linked code and tests | — | [spec](specs/spec-DEV-305-new-specs-show-the-linked-code-and-tests.md) |
+| 51 | DEV-306 | Explainer video source has an owner | — | [spec](specs/spec-DEV-306-explainer-video-source-has-an-owner.md) |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
