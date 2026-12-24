@@ -1,10 +1,10 @@
 # Epic EPIC-004: End-State Knowledge OS
 
-**Status:** Planned (2026-12-21). No story started.
+**Status:** All stories merged (2026-12-23). The DEV-281 dispatcher has been tested with a fake adapter only; a run with a real coding agent is DEV-289 AC-9. Follow-on: [EPIC-005](epic-005-one-connected-product.md).
 **Milestone:** 22 — from a graph tool to a project operating system and a scanner for other projects.
 **Parent roadmap:** [Master Plan](../Master-Plan.md), Wave 7.
 **Predecessors:** [EPIC-001](epic-001-trusted-knowledge-intelligence.md), [EPIC-002](epic-002-measured-parity-and-knowledge-coverage.md). EPIC-003 stories DEV-273 to DEV-276 are delivered.
-**Children:** DEV-278–DEV-285.
+**Children:** DEV-278–DEV-286.
 
 ## 1. Goal and end state
 

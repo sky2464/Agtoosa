@@ -9,6 +9,11 @@ from typing import Any, Dict, List, Optional
 
 LANES = Path(".agtoosa") / "lanes"
 GLOB = set("*?[")
+DEPENDENCY_EDGES = {
+    "imports", "references", "calls", "inherits", "implements", "depends_on", "uses", "extends", "includes",
+    "renders", "routes_to", "re_exports",
+}
+NON_DEPENDENCY_EDGES = {"contains", "verifies", "evidenced_by", "documents", "defined_in"} 
 
 
 class LaneError(ValueError):
@@ -101,6 +106,89 @@ def order(packages: List[Dict[str, Any]]) -> List[List[str]]:
     return levels
 
 
+def graph_snapshot(root: Path) -> Optional[tuple]:
+    """Nodes and edges of the existing knowledge graph, or None when it has not been built."""
+    db = root / ".agtoosa" / "graph.db"
+    if not db.is_file():
+        return None
+    from agtoosa.graph.store import GraphStore
+    store = GraphStore(db)
+    return store.get_all_nodes(), store.get_all_edges()
+
+
+def package_scope(package: Dict[str, Any], nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Owned indexed files, their direct dependents, and unresolved links inside the package."""
+    patterns = package.get("files") or []
+    owned = sorted({n["path"] for n in nodes if n.get("path") and any(owns(pat, n["path"]) for pat in patterns)})
+    owned_set = set(owned)
+    by_id = {n["id"]: n for n in nodes}
+    unresolved: set = set()
+    linked_imports = {e["source_id"] for e in edges
+                      if e.get("edge_type") == "references" and e.get("provenance") in ("resolved", "ambiguous")}
+    for node in nodes:
+        if node.get("path") not in owned_set:
+            continue
+        for edge in edges:
+            if edge.get("source_id") == node["id"] and edge.get("provenance") == "unresolved":
+                unresolved.add(f"{node['path']}: unresolved {edge.get('edge_type') or 'link'}")
+        if node.get("node_type") == "import" and node["id"] not in linked_imports:
+            unresolved.add(f"{node['path']}: unresolved import {node.get('name', '')}".strip())
+    dependents: set = set()
+    for edge in edges:
+        edge_type = edge.get("edge_type")
+        if edge_type in NON_DEPENDENCY_EDGES or edge_type not in DEPENDENCY_EDGES:
+            continue
+        if edge.get("provenance") == "unresolved":
+            continue
+        source, target = by_id.get(edge.get("source_id")), by_id.get(edge.get("target_id"))
+        if not source or not target:
+            continue
+        if target.get("path") in owned_set and source.get("path") and source["path"] not in owned_set:
+            dependents.add(source["path"])
+    return {"owned": owned, "dependents": sorted(dependents), "unresolved": sorted(unresolved)}
+
+
+def conflict_reason(first: str, second: str, scopes: Dict[str, Dict[str, Any]]) -> str:
+    """Why two packages may not run at the same time; empty when they may."""
+    a, b = scopes.get(first, {}), scopes.get(second, {})
+    for name, scope in ((first, a), (second, b)):
+        if scope.get("unresolved"):
+            return f"{name} has an unresolved link ({scope['unresolved'][0]}), so packages run one at a time"
+    hits = sorted(
+        (set(a.get("owned", [])) & set(b.get("owned", [])))
+        | (set(a.get("owned", [])) & set(b.get("dependents", [])))
+        | (set(b.get("owned", [])) & set(a.get("dependents", [])))
+        | (set(a.get("dependents", [])) & set(b.get("dependents", [])))
+    )
+    if hits:
+        return f"{first} and {second} overlap in the graph at {hits[0]}, so packages run one at a time"
+    return ""
+
+
+def parallel_issues(packages: List[Dict[str, Any]], nodes: List[Dict[str, Any]],
+                    edges: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Scopes plus conflict reasons for a package set. No issue means parallel is allowed."""
+    scopes = {p["id"]: package_scope(p, nodes, edges) for p in packages}
+    issues: List[Dict[str, Any]] = []
+    for i, a in enumerate(packages):
+        if scopes[a["id"]]["unresolved"]:
+            issues.append({"packages": [a["id"]], "kind": "unresolved", "files": scopes[a["id"]]["unresolved"],
+                           "reason": conflict_reason(a["id"], a["id"], scopes)})
+        for b in packages[i + 1:]:
+            if b["id"] in (a.get("depends") or []) or a["id"] in (b.get("depends") or []):
+                continue
+            reason = conflict_reason(a["id"], b["id"], scopes)
+            if reason:
+                hits = sorted((set(scopes[a["id"]]["owned"]) & set(scopes[b["id"]]["owned"]))
+                              | (set(scopes[a["id"]]["owned"]) & set(scopes[b["id"]]["dependents"]))
+                              | (set(scopes[b["id"]]["owned"]) & set(scopes[a["id"]]["dependents"]))
+                              | (set(scopes[a["id"]]["dependents"]) & set(scopes[b["id"]]["dependents"])))
+                issues.append({"packages": [a["id"], b["id"]],
+                               "kind": "unresolved" if any(scopes[p["id"]]["unresolved"] for p in (a, b)) else "overlap",
+                               "files": hits, "reason": reason})
+    return {"scopes": scopes, "issues": issues, "safe": not issues}
+
+
 def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, timeout=60)
 
@@ -133,6 +221,13 @@ def plan(root: Path, story: str, packages: List[Dict[str, Any]]) -> Dict[str, An
     if errors:
         raise LaneError("; ".join(errors))
     levels = order(packages)
+    snapshot = graph_snapshot(root)
+    issues = parallel_issues(packages, snapshot[0], snapshot[1])["issues"] if snapshot else []
+    if issues:
+        flat = [i for lvl in levels for i in lvl]
+        reason = issues[0]["reason"]
+        write_log(root, {"story": story, "mode": "sequential", "reason": reason, "issues": issues})
+        return {"mode": "sequential", "reason": reason, "levels": [[i] for i in flat], "issues": issues}
     reason = can_use_worktrees(root)
     if reason:
         flat = [i for lvl in levels for i in lvl]

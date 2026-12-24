@@ -86,6 +86,12 @@ def test_migration_from_v0_and_future_versions(tmp_path):
     assert pol.load(tmp_path).path_deny == ["secrets/**"] and f.with_suffix(".yml.bak").exists()
 
 
+def test_parser_reads_agent_approval_refusal_setting():
+    assert pol.from_dict({"version": 1}).refuse_agent is False
+    policy = pol.from_dict({"version": 1, "approvals": {"require_human": ["ship"], "refuse_agent": True}})
+    assert policy.refuse_agent is True and policy.require_human == ["ship"]
+
+
 def test_cli_init_check_show(tmp_path, capsys):
     assert main(["-C", str(tmp_path), "policy", "init"]) == 0
     assert main(["-C", str(tmp_path), "policy", "init"]) == 1

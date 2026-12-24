@@ -123,6 +123,15 @@ def next_workday(day: datetime.date, plan: Dict[str, Any]) -> datetime.date:
     return cur
 
 
+def workdays_between(plan: Dict[str, Any], first: datetime.date, last: datetime.date) -> int:
+    """Inclusive count of working days between two dates, at least one."""
+    count, cur = 0, first
+    while cur <= last:
+        count += 1 if is_workday(cur, plan) else 0
+        cur += datetime.timedelta(days=1)
+    return max(count, 1)
+
+
 # ---- dependencies, schedule, critical path ------------------------------------------------------
 
 def order(plan: Dict[str, Any]) -> List[str]:

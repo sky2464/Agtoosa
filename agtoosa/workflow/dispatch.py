@@ -17,6 +17,7 @@ import fnmatch
 import hashlib
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -30,12 +31,14 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from agtoosa.core.security import is_sensitive_filename, redact_secrets
 from agtoosa.core.untrusted import CREDENTIAL_ENV, quote_for_prompt
 from agtoosa.security import approvals
+from agtoosa.security import policy as pol
 from agtoosa.security.maintenance import FRAMEWORK_GLOBS
 from agtoosa.workflow import agent_adapters as aa
 from agtoosa.workflow import build_loop as bl
 from agtoosa.workflow import dispatch_recovery as dr
 from agtoosa.workflow import handoff as ho
 from agtoosa.workflow import live_status as ls
+from agtoosa.workflow import run_metrics as rm
 from agtoosa.workflow import run_queue as rq
 from agtoosa.workflow import spec_model as sm
 from agtoosa.workflow import work_packages as wp
@@ -260,6 +263,120 @@ def _tail(text: str, lines: int = 15) -> str:
     return redact_secrets("\n".join(text.strip().splitlines()[-lines:]))[-4000:]
 
 
+def _default_packets(root: Path) -> ContextFor:
+    """The cited context pack for a story, compiled once from a fresh index."""
+    from agtoosa.core.context_compiler import ContextCompiler
+    from agtoosa.graph.store import GraphStore
+    from agtoosa.parser import ParserEngine
+
+    cache: Dict[str, str] = {}
+
+    def packet(story: str, unit: Any) -> str:
+        if story not in cache:
+            store = GraphStore(root / ".agtoosa" / "graph.db")
+            ParserEngine().index_workspace(root, store)
+            cache[story] = ContextCompiler(store, root).compile_context(story) or ""
+        return cache[story]
+
+    return packet
+
+
+def _draft_pr_text(root: Path, story: str, title: str, result: Dict[str, Any],
+                   readiness_items: List[Dict[str, str]]) -> str:
+    lines = [f"# {story}: {title}", "", f"Branch: `{result['branch']}`",
+             "", "## Summary", f"- Runs: {len(result.get('runs', []))}",
+             f"- Open tasks: {', '.join(result.get('open_tasks') or []) or 'none'}"]
+    if result.get("not_dispatched"):
+        lines.append(f"- Not dispatched: {', '.join(result['not_dispatched'])}")
+    if result.get("runs"):
+        lines += ["", "## Runs"]
+        for run in result["runs"]:
+            lines.append(f"- `{run.get('unit')}`: {run.get('status')} in {run.get('attempts', 0)} attempt(s), "
+                         f"~{run.get('tokens', 0)} tokens, {run.get('seconds', 0)}s")
+    lines += ["", "## Readiness"]
+    if readiness_items:
+        for item in readiness_items:
+            lines.append(f"- {item.get('severity')}: {item.get('message')}")
+    else:
+        lines.append("- no blockers reported")
+    lines += ["", "## Notes",
+              "A person opens the pull request. Agtoosa did not push, merge into the checked-out branch, release or deploy anything."]
+    return "\n".join(lines) + "\n"
+
+
+def auto(root: Path, story: Optional[str] = None, adapter: Any = None, settings: Optional[Settings] = None,
+         test_command: str = "", parallel: Optional[int] = None, agent: Optional[str] = None,
+         context_for: Optional[ContextFor] = None, gate: Checks = architecture_gate,
+         emit: Optional[Callable[[str], None]] = None, clock: Callable[[], float] = time.monotonic) -> Dict[str, Any]:
+    """``agtoosa next auto``: dispatch an approved story, check readiness and draft the PR text.
+
+    Stops at the story branch. It never pushes, merges into the checked-out branch, releases or deploys.
+    """
+    root = Path(root).resolve()
+    if not story:
+        from agtoosa.workflow import next_router, project_state
+        decision = next_router.decide(root, project_state.open_store(root))
+        if decision.story is None:
+            raise DispatchError(decision.reason)
+        story = decision.story.id
+    path = bl.find_spec(root, story)
+    check = approvals.verify(root, story, "spec", path)
+    if not check.valid:
+        raise DispatchError(f"{story} has no valid signed approval ({check.reason}); a person must run "
+                            f"'agtoosa spec approve {story}'")
+    approval = check.to_dict()
+    if emit:
+        emit(f"Approval: {story} approved by {approval.get('approver') or 'unknown'} "
+             f"(made by {approval.get('made_by') or 'unknown'})")
+    if settings is None:
+        config = load_config(root)
+        adapter = adapter or adapter_from(config, agent)
+        settings = settings_from(config, test_command, parallel)
+    if adapter is None:
+        raise DispatchError("an adapter is required when settings are passed")
+    dispatcher = Dispatcher(root, story, adapter, settings, context_for=context_for or _default_packets(root),
+                            gate=gate, clock=clock)
+    result = dispatcher.run()
+    from agtoosa.workflow import ship_phase
+    tree = dispatcher.story_tree if dispatcher.story_tree.exists() else None
+    if tree is not None:
+        # Approvals, evidence and checkpoints are local state in the checkout; copy this story's
+        # records next to the story branch so readiness checks the ticked branch spec.
+        for sub in ("approvals", "evidence", "checkpoints"):
+            source = root / ".agtoosa" / sub
+            if not source.is_dir():
+                continue
+            for record in sorted(source.glob(f"{story}*")):
+                target = tree / ".agtoosa" / sub / record.name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(record, target)
+        readiness_items = ship_phase.readiness(tree, story)
+    else:
+        readiness_items = ship_phase.readiness(root, story)
+    title = story
+    m = re.search(r"^# DEV-\d+: (.+)$", path.read_text(encoding="utf-8"), re.MULTILINE)
+    if m:
+        title = m.group(1).strip()
+    draft_text = _draft_pr_text(root, story, title, result, readiness_items)
+    draft_path = root / RUNS / f"{story}-pr.md"
+    draft_path.parent.mkdir(parents=True, exist_ok=True)
+    draft_path.write_text(draft_text, encoding="utf-8")
+    critical = [i for i in readiness_items if i.get("severity") == "critical"]
+    result.update({
+        "approval": approval,
+        "readiness": readiness_items,
+        "ready": not critical,
+        "draft_pr": draft_path.relative_to(root).as_posix(),
+        "draft_pr_text": draft_text,
+        "stopped_at": result["branch"],
+        "pushed": False,
+        "merged": False,
+        "released": False,
+        "deployed": False,
+    })
+    return result
+
+
 def _local_settings(root: Path, worktree: Path) -> None:
     """Give a worktree the same gate settings as the main checkout, and nothing a run left behind.
 
@@ -338,6 +455,7 @@ class Dispatcher:
         self.story_branch = f"agtoosa/story/{story}"
         self.story_tree = self.root / wp.LANES / f"{story.lower()}-story"
         self.states: Dict[str, str] = {}
+        self.serial_reasons: List[str] = []
         self.run_state: Optional[dr.RunState] = None
         self.recovery: Dict[str, Any] = {"story": "", "recovered": [], "refused": []}
         self.stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M%S%f")
@@ -358,6 +476,13 @@ class Dispatcher:
         if not check.valid:
             raise DispatchError(f"{self.story} has no valid signed approval ({check.reason}); a person must run "
                                 f"'agtoosa spec approve {self.story}'")
+        try:
+            policy = pol.load(self.root)
+        except pol.PolicyError as exc:
+            raise DispatchError(f"policy.yml is invalid: {exc}") from exc
+        if policy is not None and policy.refuse_agent and (check.record or {}).get("made_by") == "agent":
+            raise DispatchError(f"{self.story} approval was made by an agent and the policy refuses agent-made "
+                                "approvals (approvals.refuse_agent)")
         rel = path.relative_to(self.root).as_posix()
         if _git(self.root, "ls-files", "--error-unmatch", rel).returncode or _git(self.root, "status", "--porcelain", "--", rel).stdout.strip():
             raise DispatchError(f"commit {rel} first: runs start from committed files")
@@ -648,7 +773,7 @@ class Dispatcher:
 
     # -- records ---------------------------------------------------------------------------------
 
-    def _record(self, out: Outcome, spec: Dict[str, Any], ticked: List[str]) -> Dict[str, Any]:
+    def _record(self, out: Outcome, spec: Dict[str, Any], ticked: List[str], packet: str = "") -> Dict[str, Any]:
         runs = self.root / RUNS
         runs.mkdir(parents=True, exist_ok=True)
         (runs / f"{out.run_id}.diff").write_text(redact_secrets(out.diff), encoding="utf-8")
@@ -676,6 +801,20 @@ class Dispatcher:
             for task in tasks or [""]:
                 fh.write(json.dumps({"kind": "agent_run", "task": task, "run": out.run_id, "status": out.status,
                                      "ticked": task in ticked, "at": out.started_at}, sort_keys=True) + "\n")
+        if out.status == "passed":
+            pack_files = rm.pack_files_from_pack(packet) if packet else None
+            commit = out.commit
+            try:
+                if self.story_tree.exists():
+                    commit = _git(self.story_tree, "rev-parse", "--short", "HEAD").stdout.strip() or commit
+            except Exception:
+                pass
+            labels = [f"Task {t}" for t in ticked] or [str(out.unit["id"])]
+            for label in labels:
+                rm.record_task(
+                    self.root, self.story, label, duration_seconds=out.seconds, model_tokens=out.tokens,
+                    changed_files=out.files, pack_files=pack_files, commit=commit, source="dispatch",
+                )
         return record
 
     # -- the loop --------------------------------------------------------------------------------
@@ -718,8 +857,10 @@ class Dispatcher:
         satisfied = {u["id"] for u in units} - {u["id"] for u in pending}
         records: List[Dict[str, Any]] = []
         halted = False
+        graph = wp.graph_snapshot(self.root)
         while pending and not halted:
-            ready = [u for u in pending if set(u["depends"]) <= satisfied][: self.settings.parallel]
+            ready_all = [u for u in pending if set(u["depends"]) <= satisfied]
+            ready = self._ready_batch(ready_all, graph)
             if not ready:
                 break
             lanes = [self._lane(u) for u in ready]  # git bookkeeping stays on one thread
@@ -746,7 +887,7 @@ class Dispatcher:
             if moved:
                 for out in outcomes:
                     out.status, out.reason = "violation", "changed outside the run's worktree: " + ", ".join(moved[:5])
-            for out, (lane, _) in zip(outcomes, lanes):
+            for out, (lane, _), packet in zip(outcomes, lanes, packets):
                 ticked: List[str] = []
                 if out.status == "passed":
                     ticked = self._integrate(out, spec, done_units, units)
@@ -756,7 +897,7 @@ class Dispatcher:
                     _git(self.root, "worktree", "remove", "--force", str(lane))
                 halted = halted or out.status in ("violation", "paused")
                 self._set_state(out.unit["id"], out.status)
-                records.append(self._record(out, spec, ticked))
+                records.append(self._record(out, spec, ticked, packet))
                 self.run_state.close_unit(out.unit["id"])
                 pending = [u for u in pending if u["id"] != out.unit["id"]]
         stopped = [r for r in records if r["status"] != "passed"]
@@ -764,4 +905,32 @@ class Dispatcher:
         blocked = [u["id"] for u in pending]
         open_tasks = [t["id"] for t in spec["tasks"] if not t["done"]]
         return {"story": self.story, "branch": self.story_branch, "runs": records, "not_dispatched": blocked,
-                "open_tasks": open_tasks, "needs_human": bool(stopped or blocked)}
+                "open_tasks": open_tasks, "needs_human": bool(stopped or blocked),
+                "serial_reasons": list(self.serial_reasons)}
+
+    def _ready_batch(self, ready: List[Dict[str, Any]], graph: Optional[tuple]) -> List[Dict[str, Any]]:
+        limit = max(1, self.settings.parallel)
+        if not ready or limit == 1 or len(ready) == 1:
+            return ready[:limit]
+        if graph is None:
+            return ready[:limit]
+        nodes, edges = graph
+        scopes = {u["id"]: wp.package_scope(u, nodes, edges) for u in ready}
+        batch: List[Dict[str, Any]] = []
+        for unit in ready:
+            if len(batch) >= limit:
+                break
+            if not batch:
+                batch.append(unit)
+                continue
+            reason = ""
+            for chosen in batch:
+                reason = wp.conflict_reason(chosen["id"], unit["id"], scopes)
+                if reason:
+                    break
+            if reason:
+                if reason not in self.serial_reasons:
+                    self.serial_reasons.append(reason)
+                continue
+            batch.append(unit)
+        return batch

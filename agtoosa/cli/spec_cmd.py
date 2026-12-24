@@ -42,6 +42,8 @@ def cmd_spec_authoring(args: Any, workspace_root: Path) -> int:
             message = f"✅ {result['story']} written to {result['path']}\n   Next: agtoosa spec approve {result['story']}"
         elif action == "approve":
             result = sa.approve(workspace_root, subject, args.by or "")
+            from agtoosa.workflow import plan_sync
+            plan_sync.sync_safely(workspace_root, "approve")
             message = f"✅ {result['story']} approved and build-ready"
         elif action in ("clarify", "checklist", "analyze"):
             from agtoosa.workflow import spec_quality as sq

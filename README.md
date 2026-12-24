@@ -76,6 +76,21 @@ agtoosa onboard    # run inside each project to refresh its setup
 
 ---
 
+## 🖐️ Six commands
+
+| Command | What it does |
+|---|---|
+| `agtoosa onboard` | Set up this repository |
+| `agtoosa spec` | Write and approve what you want built |
+| `agtoosa next` | Do the one next step (`next auto` builds an approved spec to a branch ready for review) |
+| `agtoosa query "..."` | Ask about the code |
+| `agtoosa status` | See where the project stands |
+| `agtoosa ship` | Check finished work and release it |
+
+Run `agtoosa` alone to see where you are. Every other command still works: `agtoosa help all` lists them. Add `--explain` to `query`, `next` or `status` to see how the answer was worked out. The MCP server lists eight everyday tools; `agtoosa mcp --all-tools` lists them all.
+
+---
+
 ## 💬 Then just talk to your AI
 
 <img alt="Plan with /ag-plan, build with /ag-build, ship with /ag-ship." src="docs/assets/readme-flow.png">

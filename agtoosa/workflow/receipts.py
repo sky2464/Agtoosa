@@ -69,10 +69,10 @@ def build_receipt(store: GraphStore, root: Path, scope: Optional[List[str]] = No
             unexamined.append(Unexamined(rel, SIZE_LIMIT, require_all))
         elif rel not in scanned:
             continue  # excluded by the scanner on purpose (ignored dir, binary, secret file): not in scope
-        elif rel not in fingerprints:
-            unexamined.append(Unexamined(rel, NOT_INDEXED, True))
         elif rel in failed:
             unexamined.append(Unexamined(rel, PARSE_FAILURE, True))
+        elif rel not in fingerprints:
+            unexamined.append(Unexamined(rel, NOT_INDEXED, True))
         elif not any(p.can_parse(Path(rel)) for p in parsers):
             unexamined.append(Unexamined(rel, UNSUPPORTED, require_all))
         else:
