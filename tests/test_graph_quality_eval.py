@@ -100,17 +100,21 @@ def test_regression_and_wrong_concrete_guess_fail(tmp_path):
 
 
 def test_every_current_family_is_labelled_and_reported_separately():
+    from agtoosa.parser import grammar_adapters
     from agtoosa.parser.capabilities import CAPABILITY_REGISTRY
     res = ev.run_evaluation(FIXTURES)
     assert res["verdict"] == "PASSED", res["regressions"]
     mapped = {"javascript_typescript": "typescript"}
     declared = {mapped.get(c.family_id, c.family_id) for c in CAPABILITY_REGISTRY.list_all() if c.family_id != "markdown"}
+    if not grammar_adapters.available("swift"):
+        declared.discard("swift")  # DEV-301: without its grammar no Swift case can run
     assert declared <= set(res["families"]), declared - set(res["families"])
     for fam in res["families"].values():
         assert fam["nodes"]["gold_total"] > 0 and fam["edges"]["gold_total"] > 0
 
 
 def test_known_ghost_and_qualification_gaps_are_reported():
+    from agtoosa.parser import grammar_adapters
     from agtoosa.parser.capabilities import CAPABILITY_REGISTRY
     res = ev.run_evaluation(FIXTURES)
     assert not res["families"]["sql"]["nodes"]["false_positives"], "SQL comment ghosts were fixed"
