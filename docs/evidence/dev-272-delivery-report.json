@@ -2,6 +2,8 @@
   "commit": "c7cff2a",
   "measured_at": "2026-12-24",
   "how": "git archive of the commit, then agtoosa graph build and agtoosa graph report run from that copy",
+  "install_profile": "core (no optional grammar packages)",
+  "with_grammars_installed": {"score": 95, "verified_ratio": 0.78},
   "grade": "A+",
   "score": 100,
   "circular_dependency_chains": 0,
