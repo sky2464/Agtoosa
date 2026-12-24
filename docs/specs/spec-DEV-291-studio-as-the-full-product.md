@@ -31,7 +31,7 @@ Studio shows the code graph well, but it has no spec, plan or agent screens, and
 ## 3. Tasks
 
 - [x] **Task 1.1**: Add the read endpoints for home, specs, plan and agents over the shared snapshot, with the parity test (AC-6).
-- [ ] **Task 1.2**: Add the session link, its checks and the 403 tests (AC-4, AC-5).
+- [x] **Task 1.2**: Add the session link, its checks and the 403 tests (AC-4, AC-5).
 - [ ] **Task 1.3**: Add the five-section navigation and move the advanced views (AC-2).
 - [ ] **Task 1.4**: Build the Home view with empty states (AC-1).
 - [ ] **Task 1.5**: Build the Specs view with Approve (AC-3).
@@ -76,3 +76,4 @@ Studio shows the code graph well, but it has no spec, plan or agent screens, and
 ## Evidence
 
 - 2026-12-23 Task 1.1: `python -m pytest tests/test_studio_api.py -q` passed (exit 0)
+- 2026-12-23 Task 1.2: `python -m pytest tests/test_studio_api.py -q` passed (exit 0)

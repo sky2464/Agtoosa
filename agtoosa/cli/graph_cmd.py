@@ -201,14 +201,17 @@ def cmd_graph_view(args: Any, workspace_root: Path) -> int:
 
     if getattr(args, "serve", False):
         from agtoosa.graph.server import run_studio_server
+        from agtoosa.security import approvals
         from agtoosa.workflow.run_view import RunView
+        from agtoosa.workflow.studio_data import StudioData
         port = getattr(args, "port", 8080) or 8080
         host = getattr(args, "host", "127.0.0.1") or "127.0.0.1"
         strict_port = getattr(args, "strict_port", False)
 
         try:
             server = run_studio_server(store, workspace_root, port=port, host=host, auto_port=not strict_port,
-                                       runs=RunView(workspace_root))
+                                       runs=RunView(workspace_root), studio=StudioData(workspace_root, store),
+                                       can_act=approvals.caller_identity() == approvals.HUMAN)
         except OSError as exc:
             print(f"❌ Error starting Agtoosa Studio: port {port} is unavailable ({exc}).")
             print(f"   Specify a different port using: agtoosa graph view --serve --port <port>")
@@ -218,9 +221,16 @@ def cmd_graph_view(args: Any, workspace_root: Path) -> int:
         display_host = "127.0.0.1" if host in ("0.0.0.0", "") else host
         # The token rides in the fragment, which the browser never sends to the server.
         url = f"http://{display_host}:{actual_port}/#token={server.session_token}"
+        act_code = getattr(server, "act_code", "")
+        if isinstance(act_code, str) and act_code:
+            url += f"&session={act_code}"
         print(f"🚀 Agtoosa Studio Command Center live at: {url}", flush=True)
         print(f"   Two-way interactive refactoring API enabled.", flush=True)
         print(f"   Keep this link private: it is what lets the page make changes.", flush=True)
+        if isinstance(act_code, str) and act_code:
+            print("   Approve and Run work from this link, once. Restart Studio for a new one.", flush=True)
+        else:
+            print("   Approve and Run are off: a person must start Studio at a terminal to use them.", flush=True)
         print(f"   Press Ctrl+C to stop.", flush=True)
         if open_browser:
             import webbrowser
