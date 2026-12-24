@@ -103,14 +103,20 @@ class RecoveryCase(DispatchCase):
                                  stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         if stage == "agent":
             deadline = time.monotonic() + 60
-            while not (self.pidfile.is_file() and self.pidfile.read_text()):
-                self.assertLess(time.monotonic(), deadline, "the agent never started")
+            while not self.agent_recorded():  # the agent can write its pid before the dispatch records its group
+                self.assertLess(time.monotonic(), deadline, "the agent never started or was never recorded")
                 self.assertIsNone(child.poll())
                 time.sleep(0.05)
             child.kill()
         _, err = child.communicate(timeout=90)
         self.assertEqual(child.returncode, -signal.SIGKILL, err.decode())
         self.assertTrue((self.root / dr.LOCK).is_dir())
+
+    def agent_recorded(self):
+        if not (self.pidfile.is_file() and self.pidfile.read_text()):
+            return False
+        units = json.loads((self.root / dr.STATE).read_text())["units"].values()
+        return int(self.pidfile.read_text()) in [g["pgid"] for unit in units for g in unit["groups"]]
 
     def journal(self):
         path = self.root / dp.JOURNAL
