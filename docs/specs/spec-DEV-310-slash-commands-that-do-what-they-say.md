@@ -1,7 +1,7 @@
 # DEV-310: Slash commands do what they say, using the project graph
 
 > **Cycle:** DEV-310  
-> **Status:** Planned  
+> **Status:** Build-ready  
 > **Type:** story
 
 ---
@@ -61,4 +61,4 @@ Every command was run on main at `697ed8d`:
 
 ## Approval
 
-Not approved yet. Continuous integration stays red until Navid approves this spec.
+- 2026-12-24: approved by Navid on a decision card in chat ("Approve and merge"). No signed record from `agtoosa spec approve` exists yet; `agtoosa ship` needs one.

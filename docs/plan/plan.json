@@ -3273,13 +3273,13 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "ready",
       "synced": {
         "depends_on": [
           "DEV-278",
           "DEV-305"
         ],
-        "status": "backlog",
+        "status": "ready",
         "title": "Slash commands do what they say, using the project graph"
       },
       "title": "Slash commands do what they say, using the project graph"
