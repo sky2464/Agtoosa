@@ -3304,6 +3304,127 @@
         "title": "Slash commands do what they say, using the project graph"
       },
       "title": "Slash commands do what they say, using the project graph"
+    },
+    "DEV-311": {
+      "depends_on": [
+        "DEV-243",
+        "DEV-281",
+        "DEV-291"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-243",
+          "DEV-281",
+          "DEV-291"
+        ],
+        "status": "done",
+        "title": "Building and shipping no longer wait for a signature"
+      },
+      "title": "Building and shipping no longer wait for a signature"
+    },
+    "DEV-312": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "Refactor deletes only the symbol it was asked to delete"
+      },
+      "title": "Refactor deletes only the symbol it was asked to delete"
+    },
+    "DEV-313": {
+      "depends_on": [
+        "DEV-312"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-312"
+        ],
+        "status": "backlog",
+        "title": "Every refactor keeps its own backup"
+      },
+      "title": "Every refactor keeps its own backup"
+    },
+    "DEV-314": {
+      "depends_on": [
+        "DEV-317"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-317"
+        ],
+        "status": "backlog",
+        "title": "The GitHub Action works in any repository"
+      },
+      "title": "The GitHub Action works in any repository"
+    },
+    "DEV-315": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "One bad request cannot stop the MCP server"
+      },
+      "title": "One bad request cannot stop the MCP server"
+    },
+    "DEV-316": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "Planning interviews you and builds on each answer"
+      },
+      "title": "Planning interviews you and builds on each answer"
+    },
+    "DEV-317": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "CI gate reviews the files the pull request changed"
+      },
+      "title": "CI gate reviews the files the pull request changed"
     }
   },
   "version": 1
