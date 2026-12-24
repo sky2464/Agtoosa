@@ -22,6 +22,7 @@ def test_delivery_commit_reached_the_80_percent_target():
     report = _load("dev-272-delivery-report.json")
     units = report["code_units"]
     assert report["commit"] == "c7cff2a"
+    assert report["install_profile"].startswith("core")
     assert (report["grade"], report["score"]) == ("A+", 100)
     assert (report["circular_dependency_chains"], report["disconnected_nodes"]) == (0, 0)
     assert units["verified"] / units["total"] >= 0.80
