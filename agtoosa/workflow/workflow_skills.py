@@ -342,7 +342,7 @@ _HOST_DIRS = {
 ALL_HOSTS = ("agents", "opencode", "claude")
 
 
-def _is_internal(w: "Workflow") -> bool:
+def _is_internal(w: WorkflowSkill) -> bool:
     return w.name == INTERNAL_ENTRY or w.name.startswith(INTERNAL_PREFIX)
 
 
