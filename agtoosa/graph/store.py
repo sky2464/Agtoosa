@@ -634,7 +634,8 @@ class GraphStore:
                 )
             for key, value in metadata.items():
                 conn.execute("INSERT OR REPLACE INTO metadata (key, value) VALUES (?, ?);", (key, str(value)))
-            if post_publish is not None and (nodes or edges):
+            # Removing a Swift file can make another call unambiguous again (DEV-301).
+            if post_publish is not None and (nodes or edges or any(p.endswith(".swift") for p in deleted_paths)):
                 post_publish(conn)
 
     def publish_project_records(

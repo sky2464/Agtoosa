@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple, Any
 
 from agtoosa.graph.store import GraphStore
+from agtoosa.parser.swift_linker import connect_swift_edges
 
 
 class ResolutionStatus(str, Enum):
@@ -457,7 +458,7 @@ class SymbolResolver:
             # 1. Build multi-candidate symbol map
             symbol_rows = conn.execute(
                 "SELECT id, name, node_type, path FROM nodes WHERE node_type IN ('class', 'function', 'endpoint', 'service') "
-                "AND id NOT LIKE 'repo:%';"
+                "AND id NOT LIKE 'repo:%' AND COALESCE(path, '') NOT LIKE '%.swift';"
             ).fetchall()
 
             # Map: short_name -> List[ResolutionCandidate]
@@ -486,7 +487,8 @@ class SymbolResolver:
 
             # 2. Build import map per file: file_path -> {imported_name: target_module_or_name}
             import_rows = conn.execute(
-                "SELECT id, name, path, metadata_json FROM nodes WHERE node_type = 'import' AND id NOT LIKE 'repo:%';"
+                "SELECT id, name, path, metadata_json FROM nodes WHERE node_type = 'import' AND id NOT LIKE 'repo:%' "
+                "AND COALESCE(path, '') NOT LIKE '%.swift';"
             ).fetchall()
 
             file_imports: Dict[str, Dict[str, str]] = defaultdict(dict)
@@ -751,6 +753,9 @@ class SymbolResolver:
                             """,
                             (src_id, resolved_cand.node_id, json.dumps({"verified_target": resolved_cand.name, "caller": src_id}))
                         )
+
+            # Swift links only owner-proven targets, never the name matching above (DEV-301).
+            connect_swift_edges(conn)
 
         return stats
 

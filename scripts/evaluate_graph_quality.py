@@ -123,9 +123,20 @@ def _gap_applies(case: dict) -> bool:
     return True
 
 
+def _missing_grammar(spec: dict) -> bool:
+    """True for a case that only an absent optional grammar could produce (DEV-301)."""
+    family = spec.get("requires_grammar")
+    if not family:
+        return False
+    from agtoosa.parser import grammar_adapters
+    return not grammar_adapters.available(family)
+
+
 def evaluate_ambiguity(store: GraphStore, cases: list[dict]) -> list[dict]:
     out = []
     for case in cases:
+        if _missing_grammar(case):
+            continue
         res = resolve_node_candidates(store, case["query"])
         ok = res.status.value == case["expect"] and len(res.candidates) >= case.get("min_candidates", 0)
         wrong_concrete = res.status == ResolutionStatus.RESOLVED and case["expect"] == "ambiguous"
@@ -152,6 +163,8 @@ def run_evaluation(fixtures_dir: Path, manifest_path: Path | None = None) -> dic
     try:
         families: dict[str, Any] = {}
         for name, fam in manifest["families"].items():
+            if _missing_grammar(fam):
+                continue
             prefix = fam["root"].rstrip("/") + "/"
             pred_nodes = {n["id"] for n in nodes
                           if n["node_type"] in SCORED_NODE_TYPES and str(n["path"]).startswith(prefix)}
@@ -161,14 +174,15 @@ def run_evaluation(fixtures_dir: Path, manifest_path: Path | None = None) -> dic
             in_family = lambda i: (i.startswith("file:" + prefix) or i.split(":", 1)[-1].startswith(prefix)
                                    or node_path.get(i, "").startswith(prefix))
             pred_edges = {(e["source_id"], e["edge_type"], e["target_id"]) for e in edges
-                          if in_family(e["source_id"])}
+                          if in_family(e["source_id"]) and not str(e["target_id"]).startswith("swift_call:")}
             families[name] = score_family(fam, pred_nodes, pred_edges)
         ambiguity = evaluate_ambiguity(store, manifest.get("ambiguity", []))
     finally:
         store.close() if hasattr(store, "close") else None
         tmp.cleanup()
 
-    regressions = check_floors(families, manifest["floors"])
+    floors = {k: v for k, v in manifest["floors"].items() if not _missing_grammar(manifest["families"].get(k, {}))}
+    regressions = check_floors(families, floors)
     hard_ambiguity_fail = [a for a in ambiguity if not a["known_gap"] and not a["ok"]]
     wrong_guesses = [a["query"] for a in ambiguity if a["wrong_concrete"]]
     blocking_wrong = [a["query"] for a in ambiguity if a["wrong_concrete"] and not a["known_gap"]]

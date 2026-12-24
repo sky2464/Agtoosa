@@ -17,6 +17,7 @@ class ParserBackend(str, Enum):
     TREE_SITTER = "tree_sitter"
     MARKDOWN_PROSE = "markdown_prose"
     SPECIALIZED = "specialized"
+    UNAVAILABLE = "unavailable"
 
 
 class CoverageTier(str, Enum):
@@ -266,6 +267,20 @@ class ParserCapabilityRegistry:
             supports_type_signatures=False,
             supports_rationale_markers=True,
             limitations=["General prose unindexed; specifically parses EARS criteria, story tags, task lists"]
+        ))
+        # Swift has no fallback parser: without the grammar it is not examined at all (DEV-301).
+        self.register(LanguageCapability(
+            family_id="swift",
+            display_name="Swift",
+            file_extensions=[".swift"],
+            active_backend=ParserBackend.UNAVAILABLE,
+            coverage_tier=CoverageTier.PLANNED,
+            extracted_node_types=["file", "class", "function", "import"],
+            extracted_edge_types=["contains", "calls", "imports"],
+            supports_nested_functions=False,
+            supports_type_signatures=False,
+            supports_rationale_markers=False,
+            limitations=["Needs the grammars extra; calls through variables, inheritance and protocols are not linked"]
         ))
 
     def register(self, cap: LanguageCapability):
