@@ -139,7 +139,34 @@ agtoosa review --strict
 
 `agtoosa ci review --base-ref origin/main` reviews every file your branch changed since it left the base branch, together with uncommitted files. If the base branch or the shared history is missing, as in a default CI checkout, it is downloaded from the repository's own remote, on your computer too. The download never asks for a login and stops after 120 seconds. If that fails, the report says "Not checked" and why; the build passes with a warning, and fails with `--strict`. Code that many others use is listed and never fails the check. To be warned about it, or blocked with `--strict`, set a limit: `agtoosa guard --max-blast-radius 20`. The pull request bot and `agtoosa guard --base-ref` follow the same rules.
 
-A reusable GitHub Action is defined in [`action.yml`](../action.yml). A VS Code and Cursor extension lives in [`extension/`](../extension/README.md).
+A reusable GitHub Action is defined in [`action.yml`](../action.yml). It works in any repository, whatever its language. Copy this workflow into `.github/workflows/agtoosa.yml`:
+
+```yaml
+name: Agtoosa
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  architecture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: sky2464/Agtoosa@v0.0.6
+        with:
+          base-ref: origin/${{ github.base_ref }}
+```
+
+You can pin a commit hash instead of the tag, so a moved tag never changes the code that runs.
+
+A VS Code and Cursor extension lives in [`extension/`](../extension/README.md).
 
 ## How it works
 
