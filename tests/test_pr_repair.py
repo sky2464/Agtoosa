@@ -1,10 +1,13 @@
 """Automated test suite for DEV-031: AI Automated PR Repair & Code Review Agent."""
 
 import argparse
+import contextlib
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from agtoosa.core.model import Node, Edge, NodeType, EdgeType
 from agtoosa.graph.store import GraphStore
@@ -152,6 +155,28 @@ class TestPRRepairAgent(unittest.TestCase):
 
         # Restore guard
         self.engine.guard.audit = original_audit
+
+    def test_a_refused_patch_is_reported_as_not_applied(self):
+        # DEV-312 AC-12
+        issue = RepairIssue(issue_id="stale", issue_type="dead_code", severity="WARNING",
+                            symbols=["function:app/service_a.py:unused_helper"], description="Dead code",
+                            suggested_action="prune_symbol")
+        plan = self.engine.synthesize_repair(issue)
+        refusal = {"plan_id": "p", "status": "stale_target", "error": "'x' is not there any more.", "files_affected": 0, "diffs": {}}
+        with patch.object(self.engine.refactor, "apply_plan", return_value=refusal), \
+                patch("agtoosa.parser.ParserEngine.index_workspace") as rescan:
+            res = self.engine.apply_and_verify(plan)
+        self.assertEqual((res["success"], res["rolled_back"], res["stale"], res["verified"]), (False, False, True, False))
+        self.assertFalse(plan.applied)
+        rescan.assert_not_called()
+
+        out = io.StringIO()
+        with patch("agtoosa.repair.agent.PRAgentRepairEngine.diagnose", return_value=[issue]), \
+                patch("agtoosa.refactor.engine.RefactorEngine.apply_plan", return_value=refusal), \
+                contextlib.redirect_stdout(out):
+            cmd_ci_repair(argparse.Namespace(apply=True, dry_run=False, json=False), self.workspace)
+        self.assertIn("Not applied: 'x' is not there any more.", out.getvalue())
+        self.assertNotIn("rollback", out.getvalue())
 
     def test_cli_ci_repair(self):
         """Test 'agtoosa ci repair' CLI entrypoint."""

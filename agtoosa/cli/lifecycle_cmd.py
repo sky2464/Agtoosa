@@ -656,8 +656,10 @@ def cmd_ci_repair(args: Any, workspace_root: Path) -> int:
                     else:
                         print(f"       ⚠️ Git commit failed: {commit_res.get('error')}")
                 print()
-            else:
+            elif apply_res.get("rolled_back"):
                 print(f"       ❌ Verification failed! Atomic rollback executed: {apply_res.get('reason')}\n")
+            else:
+                print(f"       ❌ Not applied: {apply_res.get('reason') or apply_res.get('error')}\n")
 
             results.append({
                 "issue": issue.to_dict(),

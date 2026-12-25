@@ -298,6 +298,16 @@ class PRAgentRepairEngine:
 
         # 2. Apply plan with atomic backup
         apply_res = self.refactor.apply_plan(plan.underlying_plan, dry_run=False)
+        if apply_res["status"] in ("stale_target", "noop"):
+            why = apply_res.get("error") or "The plan changes nothing."
+            return {
+                "success": False,
+                "rolled_back": False,
+                "stale": apply_res["status"] == "stale_target",
+                "verified": False,
+                "reason": why,
+                "error": why
+            }
         backup_id = apply_res.get("backup_id")
         plan.backup_id = backup_id
         plan.applied = True
