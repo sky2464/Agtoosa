@@ -45,8 +45,13 @@ def test_every_named_command_is_accepted(skill, command, monkeypatch, tmp_path):
         raise Accepted(real(self, args, namespace))
 
     monkeypatch.setattr(argparse.ArgumentParser, "parse_args", parse_only)
+    words = shlex.split(command)[1:]
+    if words[:2] == ["refactor", "rollback"]:
+        # DEV-313 AC-6: the emergency rollback path answers before argparse, even with -C.
+        assert main(["-C", str(tmp_path)] + words) == 1
+        return
     with pytest.raises(Accepted):
-        main(["-C", str(tmp_path)] + shlex.split(command)[1:])
+        main(["-C", str(tmp_path)] + words)
 
 
 @pytest.mark.parametrize("skill", ALL, ids=lambda s: s.name)
