@@ -23,6 +23,7 @@ from agtoosa.parser import ParserEngine
 from agtoosa.review.intelligence import ReviewIntelligenceEngine, DriftFinding
 from agtoosa.review.monorepo import MonorepoBoundaryEngine
 from agtoosa.watcher.watcher import WorkspaceWatcher
+from agtoosa.workflow.change_base import find_change_base
 
 
 @dataclass
@@ -99,21 +100,8 @@ class ArchitecturalGuard:
 
         # 1. Base ref diff if specified
         if base_ref:
-            try:
-                res = subprocess.run(
-                    ["git", "diff", "--name-only", base_ref],
-                    cwd=self.workspace_root,
-                    capture_output=True,
-                    text=True,
-                    check=False
-                )
-                if res.returncode == 0:
-                    for line in res.stdout.splitlines():
-                        if line.strip():
-                            files.add(line.strip())
-                    return sorted(list(files))
-            except (subprocess.SubprocessError, FileNotFoundError):
-                pass
+            from agtoosa.workflow.spec_drift import changed_files  # here: spec_drift imports this package too
+            return changed_files(self.workspace_root, base_ref)
 
         # 2. Local uncommitted & untracked changes
         for f in self.intel.get_git_modified_files():
@@ -143,10 +131,12 @@ class ArchitecturalGuard:
     def audit(
         self,
         base_ref: Optional[str] = None,
-        max_blast_radius: int = 5,
+        max_blast_radius: Optional[int] = None,
         strict: bool = False
     ) -> GuardReport:
-        """Perform comprehensive architectural invariant audit."""
+        """Perform comprehensive architectural invariant audit.
+
+        Widely used code is listed only. It warns, or blocks under strict, when a limit is given (DEV-317)."""
         start_time = time.perf_counter()
         modified_files = self._get_changed_files(base_ref)
         findings: List[GuardFinding] = [
@@ -154,6 +144,16 @@ class ArchitecturalGuard:
                          remediation="Run 'agtoosa graph build'." if f.category == "STALE_GRAPH" else "Fix the syntax error.")
             for f in self.intel.check_graph_integrity()
         ]
+
+        unseen = find_change_base(self.workspace_root, base_ref).reason if base_ref else ""
+        if unseen:
+            findings.append(GuardFinding(
+                severity="WARNING",
+                category="CHECK_FAILED",
+                message=f"Not checked: the change since '{base_ref}' could not be read. {unseen}",
+                symbol_or_path="",
+                remediation="Check the base ref, or download the history by hand."
+            ))
 
         # 1. Tarjan Circular Dependencies (Always ERROR)
         cycle_findings = self.intel.check_cycles()
@@ -178,10 +178,10 @@ class ArchitecturalGuard:
             ))
 
         # 3. Blast Radius Circuit Breaker
-        blast_findings = self.intel.check_blast_radius(modified_files, max_impact_threshold=max_blast_radius)
+        blast_findings = self.intel.check_blast_radius(modified_files, max_impact_threshold=5 if max_blast_radius is None else max_blast_radius)
         for bf in blast_findings:
             findings.append(GuardFinding(
-                severity="ERROR" if strict else "WARNING",
+                severity="INFO" if max_blast_radius is None else ("ERROR" if strict else "WARNING"),
                 category="BLAST_RADIUS",
                 message=bf.message,
                 symbol_or_path=bf.symbol_or_path,
@@ -208,7 +208,7 @@ class ArchitecturalGuard:
         stats = {
             "cycles": len(cycle_findings),
             "layer_violations": len(layer_findings),
-            "blast_radius_violations": len(blast_findings),
+            "blast_radius_violations": 0 if max_blast_radius is None else len(blast_findings),
             "boundary_leaks": boundary_leaks
         }
 
@@ -241,7 +241,7 @@ class ArchitecturalGuard:
     def run_daemon(
         self,
         interval: float = 3.0,
-        max_blast_radius: int = 5,
+        max_blast_radius: Optional[int] = None,
         strict: bool = False,
         max_ticks: Optional[int] = None,
         on_tick: Optional[Callable[[GuardReport], None]] = None

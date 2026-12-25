@@ -1142,7 +1142,7 @@ def main(argv=None) -> int:
     # agtoosa guard ...
     guard_parser = subparsers.add_parser("guard", help="Pre-push architectural guard, drift linter & background daemon")
     guard_parser.add_argument("--strict", action="store_true", help="Fail with exit code 1 on any warning or threshold breach")
-    guard_parser.add_argument("--max-blast-radius", type=int, default=5, help="Maximum allowed upstream dependents before alert (default: 5)")
+    guard_parser.add_argument("--max-blast-radius", type=int, default=None, help="Warn when a changed file has this many callers, and block with --strict (default: list only)")
     guard_parser.add_argument("--base-ref", type=str, help="Base Git ref for diff evaluation (e.g. origin/main)")
     guard_parser.add_argument("--daemon", action="store_true", help="Run in continuous background monitoring daemon mode")
     guard_parser.add_argument("--interval", type=float, default=3.0, help="Daemon polling interval in seconds (default: 3.0)")
