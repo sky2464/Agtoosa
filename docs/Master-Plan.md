@@ -410,3 +410,4 @@ flowchart LR
 | DEV-313 | Every refactor keeps its own backup | Shipped 2026-12-25 | [spec](archive/specs/spec-DEV-313-every-refactor-keeps-its-own-backup.md) |
 | DEV-314 | The GitHub Action works in any repository | Shipped 2026-12-25 | [spec](archive/specs/spec-DEV-314-the-github-action-works-in-any-repository.md) |
 | DEV-315 | One bad request cannot stop the MCP server | Shipped 2026-12-25 | [spec](archive/specs/spec-DEV-315-one-bad-request-cannot-stop-the-mcp-server.md) |
+| DEV-318 | Slash commands installed for every AI tool in the project | Shipped 2026-12-25 | [spec](archive/specs/spec-DEV-318-slash-commands-installed-for-every-ai-tool-in-the-project.md) |

@@ -23,6 +23,14 @@ ENTRY_SKILL = "ag"
 MANAGED_MARKER = "<!-- agtoosa-managed-skill -->"
 COMMAND_MARKER = "<!-- agtoosa-managed-command -->"
 OPENCODE_COMMANDS_DIR = Path(".opencode") / "commands"
+# Project-level slash-command folders each agent tool reads: (folder, file suffix, format).
+COMMAND_HOSTS: Dict[str, Tuple[Path, str, str]] = {
+    "opencode": (OPENCODE_COMMANDS_DIR, ".md", "md"),
+    "cursor": (Path(".cursor") / "commands", ".md", "md"),
+    "copilot": (Path(".github") / "prompts", ".prompt.md", "md"),
+    "windsurf": (Path(".windsurf") / "workflows", ".md", "md"),
+    "gemini": (Path(".gemini") / "commands", ".toml", "toml"),
+}
 
 
 @dataclass(frozen=True)
@@ -37,8 +45,11 @@ class WorkflowSkill:
             f"{MANAGED_MARKER}\n{self.body.strip()}\n"
         )
 
-    def render_command(self) -> str:
-        """Render an OpenCode slash command whose prompt template is the workflow body."""
+    def render_command(self, fmt: str = "md") -> str:
+        """Render a slash command whose prompt template is the workflow body (Markdown or Gemini TOML)."""
+        if fmt == "toml":
+            body = f"{COMMAND_MARKER}\n{self.body.strip()}\n\n{{{{args}}}}\n".replace('"""', '\\"\\"\\"')
+            return f"# {COMMAND_MARKER}\ndescription = {json.dumps(self.description, ensure_ascii=False)}\nprompt = \"\"\"\n{body}\"\"\"\n"
         return (
             f"---\ndescription: {json.dumps(self.description)}\n---\n\n"
             f"{COMMAND_MARKER}\n{self.body.strip()}\n"
@@ -378,8 +389,8 @@ def _remove_internal(workspace_root: Path, base: Path, host: str) -> None:
     """Delete internal skill files that carry our marker, and their folder when nothing else is in it."""
     for w in filter(_is_internal, WORKFLOWS):
         targets = [(base / w.name / "SKILL.md", MANAGED_MARKER)]
-        if host == "opencode":
-            targets.append((workspace_root / OPENCODE_COMMANDS_DIR / f"{w.name}.md", COMMAND_MARKER))
+        for folder, suffix, _fmt in COMMAND_HOSTS.values():
+            targets.append((workspace_root / folder / f"{w.name}{suffix}", COMMAND_MARKER))
         for path, marker in targets:
             if path.is_file() and marker in path.read_text(encoding="utf-8", errors="ignore"):
                 path.unlink()
@@ -399,8 +410,13 @@ def install_workflows(workspace_root: Path, target: str = "all", optional: Seque
     installed_commands: List[str] = []
     skipped: List[str] = []
     seen = set()
+    chosen_all: Dict[str, WorkflowSkill] = {}
+    if not internal and target == "all":
+        _remove_internal(workspace_root, workspace_root / ".agents" / "skills", "agents")
     for host in hosts:
         if host not in _HOST_DIRS:
+            if host in COMMAND_HOSTS:
+                chosen_all.update({w.name: w for w in WORKFLOWS if internal or not _is_internal(w)})
             continue
         base = workspace_root.joinpath(*_HOST_DIRS[host])
         if base in seen:
@@ -410,6 +426,7 @@ def install_workflows(workspace_root: Path, target: str = "all", optional: Seque
             _remove_internal(workspace_root, base, host)
         chosen = tuple(w for w in WORKFLOWS if internal or not _is_internal(w)) + tuple(w for w in OPTIONAL_WORKFLOWS
                                    if w.name in optional or (base / w.name / "SKILL.md").exists())
+        chosen_all.update({w.name: w for w in chosen})
         for w in chosen:
             path = base / w.name / "SKILL.md"
             if path.exists() and MANAGED_MARKER not in path.read_text(encoding="utf-8", errors="ignore"):
@@ -418,16 +435,17 @@ def install_workflows(workspace_root: Path, target: str = "all", optional: Seque
             path.parent.mkdir(parents=True, exist_ok=True)
             safe_write.write(path, w.render(), root=workspace_root, label="skill install")
             installed.append(str(path))
-        if host == "opencode":
-            commands_dir = workspace_root / OPENCODE_COMMANDS_DIR
-            for w in chosen:
-                path = commands_dir / f"{w.name}.md"
-                if path.exists() and COMMAND_MARKER not in path.read_text(encoding="utf-8", errors="ignore"):
-                    skipped.append(str(path))
-                    continue
-                path.parent.mkdir(parents=True, exist_ok=True)
-                safe_write.write(path, w.render_command(), root=workspace_root, label="command install")
-                installed_commands.append(str(path))
+    command_hosts = list(COMMAND_HOSTS) if target == "all" else [h for h in hosts if h in COMMAND_HOSTS]
+    for host in command_hosts:
+        folder, suffix, fmt = COMMAND_HOSTS[host]
+        for w in chosen_all.values():
+            path = workspace_root / folder / f"{w.name}{suffix}"
+            if path.exists() and COMMAND_MARKER not in path.read_text(encoding="utf-8", errors="ignore"):
+                skipped.append(str(path))
+                continue
+            path.parent.mkdir(parents=True, exist_ok=True)
+            safe_write.write(path, w.render_command(fmt), root=workspace_root, label="command install")
+            installed_commands.append(str(path))
     return {
         "target": target,
         "installed_files": installed,
