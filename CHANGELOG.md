@@ -21,6 +21,7 @@ Fixes from running 0.0.5 on an existing project with the older AgToosa layout.
 - DEV-309: An existing project with the older layout works after onboarding (`docs/archive/specs/spec-DEV-309-an-existing-project-with-the-older-layout-works.md`)
 - DEV-272: Raise verified code-unit ratio to the 80 percent target with direct test proof (`docs/archive/specs/spec-DEV-272-raise-verified-code-unit-ratio-to-the-80-percent-target-with.md`)
 - DEV-275: Pinned paired evaluation and release evidence ledger (EPIC-002 DEV-069 plan) (`docs/archive/specs/spec-DEV-275-paired-evaluation-evidence-ledger.md`)
+- DEV-316: Planning interviews you and builds on each answer (`docs/archive/specs/spec-DEV-316-planning-interviews-you-and-builds-on-each-answer.md`)
 
 ## 0.0.5 - 2026-12-23
 
