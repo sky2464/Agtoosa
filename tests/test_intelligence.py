@@ -82,8 +82,8 @@ def test_blast_radius_warning(tmp_path: Path):
 
     assert len(findings) == 1
     assert findings[0].category == "BLAST_RADIUS"
-    assert findings[0].severity == "WARNING"
-    assert "6 upstream dependents" in findings[0].message
+    assert findings[0].severity == "INFO"
+    assert "6 direct callers" in findings[0].message
 
 
 def test_review_pipeline_verdicts(tmp_path: Path):
@@ -138,3 +138,36 @@ def test_architectural_memory_and_context_injection(tmp_path: Path):
     assert pack is not None
     assert "Architectural Invariants & Memory" in pack
     assert "Never allow circular dependencies between parser and core." in pack
+
+
+def used_file(tmp_path: Path, callers: int) -> ReviewIntelligenceEngine:
+    """``used.py`` holds one function that ``callers`` functions in other files call, as real code does."""
+    store = GraphStore(tmp_path / f"used{callers}.db")
+    nodes = [Node(id="file:used.py", name="used.py", node_type=NodeType.FILE, path="used.py"),
+             Node(id="fn:used", name="used", node_type=NodeType.FUNCTION, path="used.py", start_line=1, end_line=2),
+             Node(id="fn:same", name="same", node_type=NodeType.FUNCTION, path="used.py", start_line=4, end_line=5),
+             Node(id="doc:a", name="a.md", node_type=NodeType.DOC, path="a.md")]
+    edges = [Edge(source_id="fn:same", target_id="fn:used", edge_type=EdgeType.CALLS),
+             Edge(source_id="doc:a", target_id="fn:used", edge_type=EdgeType.REFERENCES)]
+    for i in range(callers):
+        nodes.append(Node(id=f"fn:c{i}", name=f"c{i}", node_type=NodeType.FUNCTION, path=f"c{i}.py"))
+        edges.append(Edge(source_id=f"fn:c{i}", target_id="fn:used", edge_type=EdgeType.CALLS))
+    store.insert_batch(nodes, edges)
+    return ReviewIntelligenceEngine(store, tmp_path)
+
+
+def test_widely_used_code_is_counted_by_the_callers_of_its_functions(tmp_path):
+    # DEV-317 AC-7
+    findings = used_file(tmp_path, 6).check_blast_radius(["used.py"])
+    assert [(f.severity, f.symbol_or_path) for f in findings] == [("INFO", "used.py")]
+    assert "6 direct callers" in findings[0].message and "c0 (c0.py)" in findings[0].message
+    assert used_file(tmp_path, 4).check_blast_radius(["used.py"]) == []
+
+
+def test_most_used_code_is_listed_first(tmp_path):
+    # DEV-317 AC-7
+    engine = used_file(tmp_path, 6)
+    nodes = [Node(id="fn:big", name="big", node_type=NodeType.FUNCTION, path="z_big.py")]
+    nodes += [Node(id=f"fn:b{i}", name=f"b{i}", node_type=NodeType.FUNCTION, path=f"b{i}.py") for i in range(9)]
+    engine.store.insert_batch(nodes, [Edge(source_id=f"fn:b{i}", target_id="fn:big", edge_type=EdgeType.CALLS) for i in range(9)])
+    assert [f.symbol_or_path for f in engine.check_blast_radius(["used.py", "z_big.py"])] == ["z_big.py", "used.py"]

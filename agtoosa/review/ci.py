@@ -15,6 +15,25 @@ from agtoosa.graph.store import GraphStore
 STICKY_COMMENT_MARKER = "<!-- agtoosa-architecture-gate-comment -->"
 
 
+WIDELY_USED_SHOWN = 10
+
+
+def widely_used_lines(notes: List[Tuple[str, str]], bullet: str = "- ") -> List[str]:
+    """The first of (path, message) and how many more there are. Most used code comes first."""
+    lines = [f"{bullet}{message}" for _, message in notes[:WIDELY_USED_SHOWN]]
+    if len(notes) > WIDELY_USED_SHOWN:
+        lines.append(f"{bullet}{len(notes) - WIDELY_USED_SHOWN} more.")
+    return lines
+
+
+def widely_used_markdown(notes: List[Tuple[str, str]]) -> List[str]:
+    """Comment section for code that many others use. It never changes the verdict (DEV-317)."""
+    if not notes:
+        return []
+    clean = [(path, ut.neutralize(message, 500)) for path, message in notes]
+    return ["### 📎 Widely used code you changed", "", *widely_used_lines(clean), ""]
+
+
 def spec_drift_markdown(drift: Dict[str, Any]) -> List[str]:
     """Drift summary section shared by the CI gate comment and the PR bot comment."""
     from agtoosa.workflow import spec_drift
@@ -111,10 +130,11 @@ class PRCommentFormatter:
         lines.append("")
 
         # 3. Architectural Drift Alarms
-        if self.report.findings:
+        alarms = [f for f in self.report.findings if f.severity != "INFO"]
+        if alarms:
             lines.append("### 🚨 Architectural Drift Alarms")
             lines.append("")
-            for f in self.report.findings:
+            for f in alarms:
                 if f.severity == "ERROR":
                     lines.append(f"> [!CAUTION]")
                     lines.append(f"> **Blocker: {ut.label(f.category)}** in `{ut.code_span(f.symbol_or_path)}`")
@@ -127,8 +147,10 @@ class PRCommentFormatter:
                     lines.append("")
         else:
             lines.append("> [!NOTE]")
-            lines.append("> ✨ **Clean Architectural Verification**: No circular dependencies, layer inversions, or unbounded blast radius detected.")
+            lines.append("> ✨ **Clean Architectural Verification**: No circular dependencies or layer inversions detected.")
             lines.append("")
+
+        lines.extend(widely_used_markdown([(f.symbol_or_path, f.message) for f in self.report.findings if f.severity == "INFO"]))
 
         # 4. Directly Modified Symbols & Upstream Blast Radius
         if modified_syms:

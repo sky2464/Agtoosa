@@ -168,9 +168,16 @@ def cmd_lifecycle_review(args: Any, workspace_root: Path) -> int:
         from agtoosa.workflow import spec_drift
         print("\n   📐 " + "\n      ".join(spec_drift.summary_lines(report.spec_drift)))
 
-    if report.findings:
+    alarms = [f for f in report.findings if f.severity != "INFO"]
+    notes = [(f.symbol_or_path, f.message) for f in report.findings if f.severity == "INFO"]
+    if notes:
+        from agtoosa.review.ci import widely_used_lines
+        print("\n   📎 Widely used code you changed:")
+        print("\n".join(widely_used_lines(notes, "     • ")))
+
+    if alarms:
         print("\n   🚨 Architectural Drift Findings:")
-        for f in report.findings:
+        for f in alarms:
             sev_icon = "❌" if f.severity == "ERROR" else "⚠️"
             print(f"     {sev_icon} [{f.category}] {f.message}")
     else:
@@ -391,6 +398,13 @@ def cmd_lifecycle_ship(args: Any, workspace_root: Path) -> int:
         return 1
 
 
+def _print_not_checked(findings: List[Any]) -> None:
+    """Say it on the terminal too, so a passing build never hides a change nobody saw."""
+    for f in findings:
+        if f.category == "CHECK_FAILED":
+            print(f"   ⚠️  {f.message}")
+
+
 def cmd_ci_review(args: Any, workspace_root: Path) -> int:
     """Run automated CI architecture quality gate and generate PR markdown report."""
     from agtoosa.review.ci import run_ci_gate
@@ -425,7 +439,8 @@ def cmd_ci_review(args: Any, workspace_root: Path) -> int:
     print(f"🏛️  Agtoosa CI Quality Gate: {verdict_icons.get(report.verdict, '❓')} [{report.verdict}]")
     print(f"   • Base Git Ref: {base_ref}")
     print(f"   • Modified Files: {len(report.modified_files)}")
-    print(f"   • Invariant Findings: {len(report.findings)}")
+    print(f"   • Invariant Findings: {sum(f.severity != 'INFO' for f in report.findings)}")
+    _print_not_checked(report.findings)
 
     if output_comment:
         print(f"   • PR Comment Written: {output_comment}")
@@ -452,12 +467,13 @@ def cmd_ci_check(args: Any, workspace_root: Path) -> int:
     base_ref = getattr(args, "base_ref", "origin/main")
     strict = getattr(args, "strict", False)
 
-    exit_code, _, _ = run_ci_gate(
+    exit_code, report, _ = run_ci_gate(
         store=store,
         workspace_root=workspace_root,
         base_ref=base_ref,
         strict=strict
     )
+    _print_not_checked(report.findings)
     return exit_code
 
 
