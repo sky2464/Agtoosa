@@ -336,7 +336,7 @@ class VisualizerEngine:
         # Stage 20: Dead Code & Zombie Symbol Pruning
         try:
             from agtoosa.refactor.dead_code import DeadCodePruner
-            dead_code_pruner = DeadCodePruner(self.store)
+            dead_code_pruner = DeadCodePruner(self.store, self.workspace_root)
             dead_code_data = dead_code_pruner.analyze().to_dict()
             if filter_type:
                 dead_code_data["zombies"] = [

@@ -146,6 +146,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/refactor/dead_code.py` — Dead Code & Zombie Symbol Pruning Engine (DEV-020 / Stage 20).
 - `agtoosa/refactor/decoupler.py` — Automated Cycle Decoupling Engine (DEV-019 / Stage 19).
 - `agtoosa/refactor/engine.py` — Autonomous AST Patch Engine (DEV-022 / Stage 22).
+- `agtoosa/refactor/prune.py` — Prune dead code: rescan, delete, run the project's tests, and put back only what they need (DEV-312).
 
 ## agtoosa/repair
 

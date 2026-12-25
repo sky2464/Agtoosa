@@ -1130,6 +1130,8 @@ def main(argv=None) -> int:
     dead_code_p.add_argument("--min-confidence", type=str, default="low", choices=["low", "medium", "high"], help="Minimum confidence threshold (default: low)")
     dead_code_p.add_argument("--apply", action="store_true", help="Apply safe dead-code pruning to workspace")
     dead_code_p.add_argument("--dry-run", action="store_true", help="Preview unified diff without modifying files")
+    dead_code_p.add_argument("--test", type=str, metavar="COMMAND",
+                             help="With --apply: test command to run before and after deleting (default: test_command in .agtoosa/dispatch.json)")
     dead_code_p.add_argument("--diff", action="store_true", help="When combined with --dry-run, output full unified diff blocks")
     add_format_args(dead_code_p)
     dead_code_p.add_argument("-v", "--verbose", action="store_true", help="Display per-symbol rationales and step-by-step deletion guides")

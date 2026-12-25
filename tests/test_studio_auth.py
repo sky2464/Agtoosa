@@ -31,7 +31,7 @@ def _workspace(root: Path) -> GraphStore:
     (root / ".agtoosa").mkdir(parents=True)
     (root / "svc.py").write_text(SOURCE, encoding="utf-8")
     store = GraphStore(root / ".agtoosa" / "graph.db")
-    store.insert_batch([Node("func:svc.py:zombie", "zombie", NodeType.FUNCTION, "svc.py")], [])
+    store.insert_batch([Node("func:svc.py:zombie", "zombie", NodeType.FUNCTION, "svc.py", start_line=1, end_line=2)], [])
     return store
 
 

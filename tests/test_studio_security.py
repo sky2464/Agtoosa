@@ -26,7 +26,7 @@ def studio(tmp_path):
     (root / ".git" / "hooks").mkdir(parents=True)
     (root / "svc.py").write_text(SOURCE, encoding="utf-8")
     store = GraphStore(root / ".agtoosa" / "graph.db")
-    store.insert_batch([Node("func:svc.py:zombie", "zombie", NodeType.FUNCTION, "svc.py")], [])
+    store.insert_batch([Node("func:svc.py:zombie", "zombie", NodeType.FUNCTION, "svc.py", start_line=1, end_line=2)], [])
     server = run_studio_server(store, root, port=0)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -135,10 +135,10 @@ def test_bad_body_gets_an_error_reply(studio, raw):
 def test_hostile_symbol_name_cannot_move_the_backup(studio):
     root, port = studio
     status, _, body = call(port, "/api/refactor/prune", dict(PRUNE, name="../../../escape"))
-    assert status == 200
-    backup_id = json.loads(body)["backup_id"]
-    assert "/" not in backup_id
-    assert (root / ".agtoosa" / "refactor_backups" / backup_id / "manifest.json").is_file()
+    assert status == 409  # no function has that name, so nothing is backed up either
+    assert json.loads(body)["deleted"] == []
+    assert not (root / ".agtoosa" / "refactor_backups").exists()
+    assert not list(root.parent.glob("**/escape*"))
 
 
 def test_write_from_another_machine_is_refused(tmp_path):

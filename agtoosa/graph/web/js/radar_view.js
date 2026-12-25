@@ -114,6 +114,7 @@
               </button>
             ` : `
               <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24;">Needs Review</span>
+              <div style="font-size: 0.7rem; color: var(--text-muted);">${escapeHtml(z.review_reason || '')}</div>
             `}
           </td>
         </tr>
@@ -184,6 +185,7 @@
     // Two-Way Interactive Studio Actions (Stage 23)
     window.triggerStudioPrune = async function(nodeId, path, name, startLine, endLine) {
       if (!confirm(`Execute safe dead-code pruning for '${name}' in ${path}:L${startLine}-${endLine}?`)) return;
+      showToast(`Checking '${name}' and running your tests if a command is saved. This can take minutes.`);
       try {
         const res = await studioFetch('/api/refactor/prune', {
           method: 'POST',
@@ -192,7 +194,8 @@
         });
         if (res.ok) {
           const data = await res.json();
-          showToast(`✂️ Successfully pruned '${name}'! Backup saved: ${data.backup_id}`);
+          const tests = data.tests === 'passed' ? 'Your tests pass.' : 'Tests were not run.';
+          showToast(`✂️ Successfully pruned '${name}'! ${tests} Backup saved: ${data.backup_id}`);
           const row = document.getElementById(`dead-row-${nodeId}`);
           if (row) {
             row.style.opacity = '0.35';
@@ -200,6 +203,9 @@
           }
         } else if (res.status === 401) {
           showToast(STUDIO_TOKEN_NOTICE);
+        } else if (res.status === 409) {
+          const data = await res.json();
+          showToast(`⚠️ '${name}' was not deleted: ${data.error}`);
         } else {
           showToast(`Run: agtoosa refactor dead-code --apply`);
         }

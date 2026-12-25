@@ -2,16 +2,19 @@
 
 import json
 from pathlib import Path
+import sys
 import tempfile
 import threading
 import time
 import unittest
+import urllib.error
 import urllib.request
 from typing import Any, Dict, Optional
 
 from agtoosa.core.model import Node, Edge, NodeType, EdgeType
 from agtoosa.graph.store import GraphStore
 from agtoosa.graph.server import run_studio_server
+from agtoosa.parser import ParserEngine
 
 
 class TestStudioServer(unittest.TestCase):
@@ -23,7 +26,7 @@ class TestStudioServer(unittest.TestCase):
         self.store = GraphStore(self.db_path)
 
         # Populate sample node
-        node = Node(id="func:svc.py:zombie", name="zombie", node_type=NodeType.FUNCTION, path="svc.py")
+        node = Node(id="func:svc.py:zombie", name="zombie", node_type=NodeType.FUNCTION, path="svc.py", start_line=1, end_line=2)
         self.store.insert_batch([node], [])
 
         # Create source file
@@ -116,6 +119,52 @@ class TestStudioServer(unittest.TestCase):
 
         # File should be restored
         self.assertIn("def zombie", self.target_file.read_text(encoding="utf-8"))
+
+    def _prune(self, **extra):
+        body = {"path": "svc.py", "name": "zombie", "start_line": 1, "end_line": 2, **extra}
+        try:
+            return self._request("/api/refactor/prune", method="POST", data=body)
+        except urllib.error.HTTPError as err:
+            return err.code, json.loads(err.read())
+
+    def _index(self, text):
+        """Scan the first version for real, then leave ``text`` on disk."""
+        ParserEngine().index_workspace(self.workspace, self.store)
+        self.target_file.write_text(text, encoding="utf-8")
+
+    def test_prune_finds_the_function_where_it_is_now(self):
+        # DEV-312 AC-11
+        self._index("import os\n\n\ndef keep():\n    return os\n\n\ndef zombie():\n    return 'dead'\n")
+        status, res = self._prune()
+        self.assertEqual((status, [d["name"] for d in res["deleted"]]), (200, ["zombie"]))
+        self.assertEqual(self.target_file.read_text(encoding="utf-8").strip(), "import os\n\n\ndef keep():\n    return os")
+
+    def test_prune_refuses_a_function_in_use_and_never_runs_a_command_from_the_page(self):
+        # DEV-312 AC-11
+        text = "def zombie():\n    return 'dead'\n\n\nprint(zombie())\n"
+        self._index(text)
+        ran = self.workspace / "ran"
+        command = f"{sys.executable} -c \"open('{ran.as_posix()}', 'w')\""
+        status, res = self._prune(test=command, test_command=command)
+        self.assertEqual(status, 409)
+        self.assertIn("in use", res["error"])
+        self.assertEqual(self.target_file.read_text(encoding="utf-8"), text)
+        self.target_file.write_text("def zombie():\n    return 'dead'\n", encoding="utf-8")
+        status, res = self._prune(test=command, test_command=command)
+        self.assertEqual((status, res["tests"]), (200, "not run"))
+        self.assertFalse(ran.exists())
+
+    def test_prune_runs_the_saved_tests_and_keeps_what_they_need(self):
+        # DEV-312 AC-11
+        self._index(self.target_file.read_text(encoding="utf-8"))
+        (self.workspace / "check.py").write_text(
+            f"import svc\nassert ''.join(map(chr, {[ord(c) for c in 'zombie']})) in vars(svc)\n", encoding="utf-8")
+        (self.workspace / ".agtoosa" / "dispatch.json").write_text(json.dumps({"test_command": f"{sys.executable} check.py"}))
+        before = self.target_file.read_bytes()
+        status, res = self._prune()
+        self.assertEqual(status, 409)
+        self.assertIn("your tests need it", res["error"])
+        self.assertEqual(self.target_file.read_bytes(), before)
 
     def test_api_refactor_decouple(self):
         payload = {

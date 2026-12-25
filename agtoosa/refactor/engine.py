@@ -4,6 +4,7 @@ Applies safe AST modifications, dead code deletions, and dependency inversion in
 to source files with automated unified diff previews, atomic backups, and rollback capabilities.
 """
 
+import ast
 from dataclasses import dataclass, field, asdict
 import datetime
 import difflib
@@ -69,6 +70,20 @@ class UnsafePathError(ValueError):
 
 PROTECTED_DIRS = {".git", ".agtoosa"}
 SAFE_ID = re.compile(r"[A-Za-z0-9_\-][A-Za-z0-9_.\-]*")
+SOURCE_LINE = re.compile(r"[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+")  # the line ends Python's own parser counts
+
+
+def _symbol_span(source: str, name: str, start: int, end: int) -> Optional[Tuple[int, int]]:
+    """The lines the named Python symbol fills, decorators included, or None when it is not on these lines."""
+    try:
+        tree = ast.parse(source.encode("utf-8"))
+    except (SyntaxError, ValueError):
+        return None
+    for item in ast.walk(tree):
+        if (isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+                and (item.name, item.lineno, item.end_lineno) == (name, start, end)):
+            return min([start] + [d.lineno for d in item.decorator_list]), end
+    return None
 
 
 class RefactorEngine:
@@ -150,58 +165,103 @@ class RefactorEngine:
             actions=actions
         )
 
-    def generate_diffs(self, plan: PatchPlan) -> Dict[str, str]:
-        """Compute unified diffs for all affected files without modifying disk."""
-        # Group actions by file path
+    def _source_text(self, rel_path: str) -> str:
+        """The file's text with its own line endings, or '' when there is no such file."""
+        full_path = self._safe_path(rel_path)
+        return full_path.read_bytes().decode("utf-8") if full_path.exists() else ""
+
+    def stale_target(self, plan: PatchPlan) -> Optional[str]:
+        """Why a deletion in this plan cannot be trusted, or None when every target is where the plan says."""
+        for act in plan.actions:
+            if act.action_type != "DELETE_SYMBOL":
+                continue
+            where = f"'{act.symbol_name}' in {act.file_path} (lines {act.start_line}-{act.end_line})"
+            if not act.file_path.endswith(".py"):
+                self._safe_path(act.file_path)
+                return f"{where} was not deleted: only Python code can be deleted safely."
+            try:
+                found = _symbol_span(self._source_text(act.file_path), act.symbol_name, act.start_line, act.end_line)
+            except (OSError, UnicodeDecodeError):
+                found = None
+            if not found:
+                return f"{where} is not there any more. Nothing was changed. Run 'agtoosa graph build' and try again."
+        return None
+
+    def patched_files(self, plan: PatchPlan, sources: Optional[Dict[str, str]] = None) -> Dict[str, Tuple[str, str]]:
+        """Each file's text before and after the plan. ``sources`` replaces what is on disk."""
         actions_by_file: Dict[str, List[PatchAction]] = {}
         for a in plan.actions:
             actions_by_file.setdefault(a.file_path, []).append(a)
 
-        diffs: Dict[str, str] = {}
-
+        result: Dict[str, Tuple[str, str]] = {}
         for rel_path, actions in actions_by_file.items():
-            full_path = self._safe_path(rel_path)
+            original = sources[rel_path] if sources is not None else self._source_text(rel_path)
+            lines = SOURCE_LINE.findall(original)
+            spans = [_symbol_span(original, a.symbol_name, a.start_line, a.end_line)
+                     for a in actions if a.action_type == "DELETE_SYMBOL"]
+            # A set of lines, so a method inside a deleted class is removed once.
+            gone = {n for span in spans if span for n in range(span[0], span[1] + 1)}
+            kept = [line for n, line in enumerate(lines, start=1) if n not in gone]
+            kept += [a.code_content.strip() + "\n\n" for a in actions if a.action_type == "INSERT_INTERFACE"]
+            result[rel_path] = (original, "".join(kept))
+        return result
 
-            if not full_path.exists():
-                original_lines: List[str] = []
-            else:
-                original_lines = full_path.read_text(encoding="utf-8").splitlines(keepends=True)
+    def generate_diffs(self, plan: PatchPlan) -> Dict[str, str]:
+        """Compute unified diffs for all affected files without modifying disk."""
+        return self.diff_texts(self.patched_files(plan))
 
-            patched_lines = list(original_lines)
-
-            # Sort actions by start_line descending so line shifts don't invalidate line numbers
-            sorted_actions = sorted(actions, key=lambda a: a.start_line, reverse=True)
-
-            for act in sorted_actions:
-                if act.action_type == "DELETE_SYMBOL":
-                    # Determine line bounds (1-indexed)
-                    s_idx = max(0, act.start_line - 1)
-                    e_idx = min(len(patched_lines), act.end_line)
-                    # Expand upwards to include preceding decorator lines
-                    while s_idx > 0 and patched_lines[s_idx - 1].strip().startswith("@"):
-                        s_idx -= 1
-                    # Remove lines
-                    del patched_lines[s_idx:e_idx]
-                elif act.action_type == "INSERT_INTERFACE":
-                    stub = act.code_content.strip() + "\n\n"
-                    patched_lines.append(stub)
-
-            diff_iter = difflib.unified_diff(
-                original_lines,
-                patched_lines,
+    @staticmethod
+    def diff_texts(texts: Dict[str, Tuple[str, str]]) -> Dict[str, str]:
+        """A unified diff for each file whose (before, after) texts differ."""
+        diffs: Dict[str, str] = {}
+        for rel_path, (before, after) in texts.items():
+            diff_text = "".join(difflib.unified_diff(
+                before.splitlines(keepends=True),
+                after.splitlines(keepends=True),
                 fromfile=f"a/{rel_path}",
                 tofile=f"b/{rel_path}"
-            )
-            diff_text = "".join(diff_iter)
+            ))
             if diff_text:
                 diffs[rel_path] = diff_text
-
         return diffs
+
+    def create_backup(self, plan: PatchPlan, rel_paths: List[str]) -> Path:
+        """Copy the files a plan will touch, with a manifest that rollback() reads."""
+        backup_snapshot_dir = self.backups_dir / plan.plan_id
+        backup_snapshot_dir.mkdir(parents=True, exist_ok=True)
+
+        manifest: Dict[str, Any] = {
+            "plan_id": plan.plan_id,
+            "description": plan.description,
+            "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "files": []
+        }
+        for rel_path in rel_paths:
+            src_file = self.workspace_root / rel_path
+            dst_file = backup_snapshot_dir / rel_path
+            if src_file.exists():
+                dst_file.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src_file, dst_file)
+            manifest["files"].append({"path": rel_path, "existed": src_file.exists()})
+
+        (backup_snapshot_dir / "manifest.json").write_text(
+            json.dumps(manifest, indent=2), encoding="utf-8"
+        )
+        return backup_snapshot_dir
 
     def apply_plan(self, plan: PatchPlan, dry_run: bool = False, verify: bool = True) -> Dict[str, Any]:
         """Apply patch actions with atomic backup creation and rollback manifest."""
         if not SAFE_ID.fullmatch(plan.plan_id):
             raise UnsafePathError(f"invalid plan id '{plan.plan_id}'")
+        stale = self.stale_target(plan)
+        if stale:
+            return {
+                "plan_id": plan.plan_id,
+                "status": "stale_target",
+                "error": stale,
+                "files_affected": 0,
+                "diffs": {}
+            }
         diffs = self.generate_diffs(plan)
 
         if dry_run:
@@ -220,62 +280,17 @@ class RefactorEngine:
                 "diffs": {}
             }
 
-        # Create atomic backup snapshot
-        backup_snapshot_dir = self.backups_dir / plan.plan_id
-        backup_snapshot_dir.mkdir(parents=True, exist_ok=True)
-
-        manifest: Dict[str, Any] = {
-            "plan_id": plan.plan_id,
-            "description": plan.description,
-            "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            "files": []
-        }
-
-        # Backup all files that will be touched
-        for rel_path in diffs.keys():
-            src_file = self.workspace_root / rel_path
-            dst_file = backup_snapshot_dir / rel_path
-            if src_file.exists():
-                dst_file.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(src_file, dst_file)
-                manifest["files"].append({"path": rel_path, "existed": True})
-            else:
-                manifest["files"].append({"path": rel_path, "existed": False})
-
-        # Save manifest
-        (backup_snapshot_dir / "manifest.json").write_text(
-            json.dumps(manifest, indent=2), encoding="utf-8"
-        )
+        # Read what will be written first, then create the atomic backup snapshot
+        patched = self.patched_files(plan)
+        backup_snapshot_dir = self.create_backup(plan, list(diffs))
 
         # Apply modifications
-        actions_by_file: Dict[str, List[PatchAction]] = {}
-        for a in plan.actions:
-            actions_by_file.setdefault(a.file_path, []).append(a)
-
-        for rel_path, actions in actions_by_file.items():
+        for rel_path in diffs:
             full_path = self.workspace_root / rel_path
-            if not full_path.exists():
-                lines: List[str] = []
-            else:
-                lines = full_path.read_text(encoding="utf-8").splitlines(keepends=True)
-
-            sorted_actions = sorted(actions, key=lambda a: a.start_line, reverse=True)
-            for act in sorted_actions:
-                if act.action_type == "DELETE_SYMBOL":
-                    s_idx = max(0, act.start_line - 1)
-                    e_idx = min(len(lines), act.end_line)
-                    while s_idx > 0 and lines[s_idx - 1].strip().startswith("@"):
-                        s_idx -= 1
-                    del lines[s_idx:e_idx]
-                elif act.action_type == "INSERT_INTERFACE":
-                    stub = act.code_content.strip() + "\n\n"
-                    lines.append(stub)
-
-            modified_text = "".join(lines)
+            modified_text = patched[rel_path][1]
             if rel_path.endswith(".py"):
-                import ast
                 try:
-                    ast.parse(modified_text)
+                    ast.parse(modified_text.encode("utf-8"))
                 except SyntaxError as exc:
                     # Syntax validation guard: reject invalid patch and immediately restore repository
                     self.rollback(plan.plan_id)
@@ -289,7 +304,7 @@ class RefactorEngine:
                     }
 
             full_path.parent.mkdir(parents=True, exist_ok=True)
-            full_path.write_text(modified_text, encoding="utf-8")
+            full_path.write_bytes(modified_text.encode("utf-8"))
 
         # Post-apply automated verification gate
         if verify:
