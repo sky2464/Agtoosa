@@ -137,3 +137,11 @@ partitions. Without grammars the regex floors apply (TypeScript, JVM, C#, Rust, 
 fall to roughly 0.5 to 0.75). Prisma ambiguity is a declared unsupported case: table ids carry no path, so the
 same model name in two files is one node. Because the author labelled both partitions and the grammar
 adapters were tuned on the earlier smoke corpora, 1.0 here is a regression check, not parity evidence.
+
+### DEV-319: direct tests for three shared guards (2026-12-25)
+
+`tests/test_untested_guards.py` adds direct success and failure tests for `sync_safely`, `require_human` and
+`open_store`. No code changed. The graph-quality evaluation output was byte-identical before and after the change.
+Still unverified: `require_human` is tested with patched TTY objects, not a real terminal or pseudo-terminal, and
+`tests/conftest.py` replaces `caller_identity` for every other test, so only tests that restore the real function
+exercise the identity check.
