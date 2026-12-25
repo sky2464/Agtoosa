@@ -1,7 +1,7 @@
 # DEV-319: Direct tests for sync_safely, require_human and open_store
 
 > **Cycle:** DEV-319  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Type:** story  
 > **Interview:** required
 
