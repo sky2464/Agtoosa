@@ -86,6 +86,10 @@ def cmd_refactor_dead_code(args: Any, workspace_root: Path) -> int:
     show_diff = getattr(args, "diff", False)
     pruner = DeadCodePruner(store, workspace_root)
 
+    changes_files = getattr(args, "apply", False) or getattr(args, "dry_run", False)
+    if changes_files and not out.wants_machine_output(args) and not getattr(args, "json", False):
+        return _prune_dead_code(args, workspace_root, store, min_confidence, verbose, show_diff)
+
     report = pruner.analyze(min_confidence=min_confidence)
 
     if out.wants_machine_output(args):
@@ -98,49 +102,59 @@ def cmd_refactor_dead_code(args: Any, workspace_root: Path) -> int:
 
     print(format_dead_code_text(report, verbose=verbose))
 
-    if getattr(args, "apply", False) or getattr(args, "dry_run", False):
-        dry_run = getattr(args, "dry_run", False)
-        target_confidence = min_confidence if min_confidence != "low" else "high"
-        refactor_engine = RefactorEngine(workspace_root)
-        plan = refactor_engine.create_dead_code_plan(report.zombies, min_confidence=target_confidence)
-
-        if not plan.actions:
-            print(f"\nℹ️  No safe symbols meeting confidence threshold '{target_confidence}' to prune.")
-            return 0
-
-        res = refactor_engine.apply_plan(plan, dry_run=dry_run)
-
-        if dry_run:
-            diffs = res.get("diffs", {})
-            print(f"\n🔍 Dry Run Preview: {res['files_affected']} file(s) would be modified ({len(plan.actions)} symbols):")
-            print(format_diffstat(diffs))
-
-            if show_diff:
-                print("\n📄 Full Unified Diffs:")
-                for path, diff in diffs.items():
-                    print(f"\n--- {path} ---")
-                    print(diff)
-            else:
-                print("\n💡 Tip: Pass --diff to inspect full unified patch diffs.")
-
-            print("\n💡 Next Steps:")
-            print("   • Inspect full patch diffs:   agtoosa refactor dead-code --dry-run --diff")
-            print("   • Target specific confidence: agtoosa refactor dead-code --min-confidence high --dry-run")
-            print("   • Apply safe pruning:         agtoosa refactor dead-code --apply")
-            print("   • Export machine JSON:        agtoosa refactor dead-code --json")
-        else:
-            if res.get("status") == "rolled_back_on_failure":
-                print(f"\n❌ Refactoring Verification Failed: {res.get('error')}")
-                print(f"🛡️  Automatic Rollback Triggered: All files restored to backup snapshot '{res.get('backup_id')}'.")
-                print("   Your codebase was not modified and remains fully healthy.")
-                return 1
-
-            print(f"\n🚀 Pruned {len(plan.actions)} dead symbol(s) across {res['files_affected']} file(s)")
-            print(f"   📦 Backup ID: {res['backup_id']}")
-            print(f"   🔄 To rollback, run: agtoosa refactor rollback {res['backup_id']}")
-
     return 0
 
+
+def _prune_dead_code(args: Any, workspace_root: Path, store: Any, min_confidence: str, verbose: bool, show_diff: bool) -> int:
+    """Preview or apply the prune and say what was deleted, what was kept and why."""
+    from agtoosa.refactor.prune import NO_TESTS, run_prune
+
+    target_confidence = min_confidence if min_confidence != "low" else "high"
+    res = run_prune(
+        workspace_root, store, min_confidence=target_confidence, dry_run=getattr(args, "dry_run", False),
+        test_command=getattr(args, "test", None), say=print,
+        on_report=lambda report: print(format_dead_code_text(report, verbose=verbose)),
+    )
+
+    if res["status"] == "stopped":
+        print(f"\n❌ Prune stopped: {res['error']}")
+        return 1
+
+    if res["status"] == "dry_run":
+        print(f"\n🔍 Dry Run Preview: {res['files_affected']} file(s) would be modified ({len(res['deleted'])} symbols):")
+        print(format_diffstat(res["diffs"]))
+
+        if show_diff:
+            print("\n📄 Full Unified Diffs:")
+            for path, diff in res["diffs"].items():
+                print(f"\n--- {path} ---")
+                print(diff)
+        else:
+            print("\n💡 Tip: Pass --diff to inspect full unified patch diffs.")
+
+        print("\n💡 Next Steps:")
+        print("   • Inspect full patch diffs:   agtoosa refactor dead-code --dry-run --diff")
+        print("   • Target specific confidence: agtoosa refactor dead-code --min-confidence high --dry-run")
+        print("   • Apply safe pruning:         agtoosa refactor dead-code --apply")
+        print("   • Export machine JSON:        agtoosa refactor dead-code --json")
+        return 0
+
+    if res["deleted"]:
+        print(f"\n🚀 Pruned {len(res['deleted'])} dead symbol(s) across {res['files_affected']} file(s):")
+        for symbol in res["deleted"]:
+            print(f"   • {symbol['name']} ({symbol['path']})")
+    elif not res["kept"]:
+        print(f"\nℹ️  No safe symbols meeting confidence threshold '{target_confidence}' to prune. Nothing was changed.")
+        return 0
+    else:
+        print("\nℹ️  Nothing was deleted.")
+    for symbol in res["kept"]:
+        print(f"   ⚠️  Needs Review: {symbol['name']} ({symbol['path']}): {symbol['reason']}")
+    print("   🧪 Your tests pass." if res["tests"] == "passed" else f"   ⚠️  {NO_TESTS[0].upper()}{NO_TESTS[1:]}")
+    if res["deleted"]:
+        print(f"   📦 Backup ID: {res['backup_id']}")
+        print(f"   🔄 To rollback, run: agtoosa refactor rollback {res['backup_id']}")
+    return 0
 
 
 def cmd_refactor_rollback(args: Any, workspace_root: Path) -> int:
