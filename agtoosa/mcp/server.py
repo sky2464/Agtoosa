@@ -979,11 +979,21 @@ class MCPServer:
             line_str = line.strip()
             if not line_str:
                 continue
-            try:
-                msg = json.loads(line_str)
-                resp = self.handle_message(msg)
-                if resp:
-                    sys.stdout.write(json.dumps(resp) + "\n")
-                    sys.stdout.flush()
-            except json.JSONDecodeError:
-                continue
+            resp = self._answer_line(line_str)
+            if resp:
+                sys.stdout.write(json.dumps(resp) + "\n")
+                sys.stdout.flush()
+
+    def _answer_line(self, line_str: str) -> Optional[Dict[str, Any]]:
+        """DEV-315: one bad line gets its own error and never stops the loop."""
+        from agtoosa.core.security import redact_secrets
+        try:
+            msg = json.loads(line_str)
+        except (ValueError, RecursionError):
+            return self._error(None, -32700, "Parse error")
+        try:
+            return self.handle_message(msg)
+        except Exception as exc:
+            sys.stderr.write(redact_secrets(f"agtoosa-mcp: request failed: {type(exc).__name__}") + "\n")
+            msg_id = msg.get("id") if isinstance(msg, dict) else None
+            return self._error(msg_id, -32603, "Internal error") if msg_id is not None else None

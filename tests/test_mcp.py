@@ -183,3 +183,50 @@ def test_tool_failures_become_results(tmp_path, capsys):
     assert captured.out == ""
     assert "noise on stdout" in captured.err and "boom" in captured.err
     assert fake_key not in captured.err and "Traceback" not in captured.err
+
+
+def test_real_process_survives_every_bad_request(tmp_path):
+    # DEV-315 AC-1 AC-2 AC-6
+    import subprocess
+    _server(tmp_path)
+    script = (
+        "import sys; sys.path.insert(0, sys.argv[2])\n"
+        "from pathlib import Path\n"
+        "from agtoosa.mcp.server import MCPServer\n"
+        "s = MCPServer(Path(sys.argv[1]))\n"
+        "real = s.handle_tool_call\n"
+        "def fake(name, args):\n"
+        "    if name == 'boom': raise ValueError('x')\n"
+        "    if name == 'leave': sys.exit(2)\n"
+        "    if name == 'chatty': print('hello'); return 'ok'\n"
+        "    return real(name, args)\n"
+        "s.handle_tool_call = fake\n"
+        "s.run_stdio()\n"
+    )
+    bad = [
+        "this is not json",
+        "[1, 2]",
+        "42",
+        "[" * 200000 + "]" * 200000,
+        json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": None}),
+        json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+                    "params": {"name": "agtoosa_search_graph", "arguments": None}}),
+        json.dumps({"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+                    "params": {"name": "agtoosa_curvature_audit", "arguments": {"top": "abc"}}}),
+        json.dumps({"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "unknown_tool"}}),
+        json.dumps({"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "boom"}}),
+        json.dumps({"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "leave"}}),
+        json.dumps({"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "chatty"}}),
+        json.dumps({"jsonrpc": "2.0", "id": 99, "method": "tools/list"}),
+    ]
+    proc = subprocess.run([sys.executable, "-c", script, str(tmp_path), str(repo_root)],
+                          input="\n".join(bad) + "\n", capture_output=True, text=True, timeout=60)
+    assert proc.returncode == 0, proc.stderr
+    replies = [json.loads(line) for line in proc.stdout.splitlines()]
+    assert all(r.get("jsonrpc") == "2.0" for r in replies)
+    assert [r["error"]["code"] for r in replies[:4]] == [-32700, -32600, -32600, -32700]
+    assert all(r["id"] is None for r in replies[:4])
+    assert replies[4]["error"]["code"] == -32602 and replies[5]["error"]["code"] == -32602
+    assert all(r["result"].get("isError") for r in replies[6:10])
+    assert replies[10]["result"]["content"][0]["text"] == "ok"
+    assert replies[-1]["id"] == 99 and replies[-1]["result"]["tools"]
