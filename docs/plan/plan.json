@@ -3421,10 +3421,10 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "ready",
       "synced": {
         "depends_on": [],
-        "status": "backlog",
+        "status": "ready",
         "title": "CI gate reviews the files the pull request changed"
       },
       "title": "CI gate reviews the files the pull request changed"
