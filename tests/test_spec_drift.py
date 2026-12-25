@@ -23,6 +23,8 @@ import pytest
 from agtoosa.cli.main import main
 from agtoosa.workflow import spec_drift as drift
 
+from test_change_base import branched, commit, latest_commit_only, write
+
 SPEC = """# DEV-901: Demo feature
 
 > **Status:** {status}
@@ -395,3 +397,38 @@ def test_local_review_notes_committed_files_it_did_not_check(tmp_path, capsys):
     assert "not checked" not in review("--diff", "origin/main")[1].err
     _git(root, "update-ref", "refs/remotes/origin/main", "HEAD")
     assert "not checked" not in review()[1].err  # nothing left unchecked
+
+
+def test_changed_files_are_the_branchs_own_and_whole(tmp_path):
+    # DEV-317 AC-2 AC-3
+    repo = tmp_path / "up"
+    branched(repo)
+    for name in ("mine 2.py", "café.py", "gone.py", ".agtoosa/state.json"):
+        write(repo, name)
+    write(repo, "old name.py", "a long enough file to be seen as renamed\n" * 5)
+    write(repo, "staged old.py", "another file that is long enough to rename\n" * 5)
+    commit(repo, "more")
+    _git(repo, "mv", "old name.py", "new name.py")
+    _git(repo, "rm", "-q", "gone.py")
+    commit(repo, "rename")
+    _git(repo, "mv", "staged old.py", "staged new.py")
+    write(repo, "mine.py", "edited\n")
+    write(repo, "draft é.py")
+    (repo / "two.py").unlink()
+    assert drift.changed_files(repo, "main") == sorted(
+        ["mine.py", "mine 2.py", "café.py", "new name.py", "staged new.py", "draft é.py"])
+    assert drift.changed_files(repo, None) == sorted(["mine.py", "staged new.py", "draft é.py"])
+
+
+def test_lost_proof_is_seen_when_the_base_had_to_be_downloaded(tmp_path):
+    # DEV-317 AC-4
+    (tmp_path / "up").mkdir()
+    up = _workspace(tmp_path / "up")
+    _git(up, "branch", "-M", "main")
+    _git(up, "switch", "-qc", "feat")
+    (up / "pkg" / "calc.py").write_text("def add(a, b):\n    return b + a\n", encoding="utf-8")
+    (up / "tests" / "test_calc.py").write_text("def test_add():\n    pass\n", encoding="utf-8")
+    commit(up, "drop the proof")
+    clone = latest_commit_only(tmp_path)
+    seen = [_blocked(clone, "origin/main")["findings"], _blocked(up, "main")["findings"]]
+    assert [f.message for f in seen[0]] == [f.message for f in seen[1]] and seen[0]

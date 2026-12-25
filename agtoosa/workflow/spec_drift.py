@@ -28,6 +28,7 @@ from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 from agtoosa.core.findings import Finding
 from agtoosa.workflow import overrides as ov
 from agtoosa.workflow import work_packages as wp
+from agtoosa.workflow.change_base import find_change_base
 
 RULE_ID = "AGT-SPEC_DRIFT"
 CONFIG_PATH = Path("docs") / "spec-drift.json"
@@ -321,22 +322,28 @@ def _common_dir(pattern: str, path: str) -> str:
 
 def _git(root: Path, *argv: str) -> Optional[str]:
     try:
-        res = subprocess.run(["git", *argv], cwd=root, capture_output=True, text=True, timeout=60)
+        res = subprocess.run(["git", *argv], cwd=root, capture_output=True, text=True, encoding="utf-8",
+                             errors="replace", timeout=60)
     except (subprocess.SubprocessError, OSError):
         return None
     return res.stdout if res.returncode == 0 else None
 
 
 def changed_files(root: Path, base_ref: Optional[str]) -> List[str]:
+    """Files that are uncommitted, or that this branch changed since it left ``base_ref`` (DEV-317).
+
+    Deleted files and Agtoosa's own folder are left out; a renamed file is listed under its new path."""
     files: Set[str] = set()
-    status = _git(root, "status", "--porcelain", "-uall") or ""
-    for line in status.splitlines():
-        if len(line) > 3 and "D" not in line[:2]:
-            files.add(line[3:].split(" -> ")[-1].strip().strip('"'))
-    if base_ref:
-        diff = _git(root, "diff", "--name-only", "--diff-filter=ACMR", base_ref) or ""
-        files.update(p.strip() for p in diff.splitlines() if p.strip())
-    return sorted(p for p in files if (root / p).is_file())
+    entries = iter((_git(root, "status", "--porcelain", "-z", "-uall") or "").split("\0"))
+    for entry in entries:
+        if len(entry) > 3:
+            files.add(entry[3:])
+            if "R" in entry[:2] or "C" in entry[:2]:
+                next(entries, None)  # the path it had before
+    base = find_change_base(root, base_ref).commit if base_ref else ""
+    if base:
+        files.update((_git(root, "diff", "-z", "--name-only", "--diff-filter=ACMR", base) or "").split("\0"))
+    return sorted(p for p in files if p and not p.startswith(".agtoosa/") and (root / p).is_file())
 
 
 def _read_text(path: Path) -> str:
@@ -391,6 +398,8 @@ def run(root: Path, base_ref: Optional[str] = None, junit_path: Optional[str] = 
         linked: Optional[Dict[str, Set[str]]] = None, files: Optional[List[str]] = None) -> Dict[str, Any]:
     """Collect, evaluate and attach the specs. ``files`` overrides the git-derived change list."""
     root = root.resolve()
+    if base_ref:
+        base_ref = find_change_base(root, base_ref).ref  # first, so a download lands before the base is read
     inputs = collect_inputs(root, base_ref)
     failing: Set[str] = set()
     if junit_path:
