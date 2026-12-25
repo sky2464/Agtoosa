@@ -9,6 +9,8 @@ from agtoosa.core.context_compiler import rerank_by_feedback
 from agtoosa.workflow import build_loop as bl
 from agtoosa.workflow import run_metrics as rm
 
+from interview_record import ANSWERS
+
 
 def test_record_task_stores_timing_tokens_changed_files_and_pack_hit_share(tmp_path):
     rec = rm.record_task(
@@ -157,7 +159,7 @@ def test_manual_task_completion_records_measured_and_unknown_values(tmp_path):
     _git(tmp_path, "init", "-q")
     _git(tmp_path, "config", "user.email", "t@example.com")
     _git(tmp_path, "config", "user.name", "t")
-    story = sa.create(tmp_path, "Measure", goal="g", proof="p", criteria=["a"], tasks=["write a"])["story"]
+    story = sa.create(tmp_path, "Measure", goal="g", proof="p", criteria=["a"], tasks=["write a"], interview=ANSWERS)["story"]
     sa.approve(tmp_path, story, "Navid")
     _git(tmp_path, "add", "-A")
     _git(tmp_path, "commit", "-qm", "init")

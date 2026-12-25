@@ -5,7 +5,7 @@ This records how the current spec format relates to the legacy `docs/SPEC-FORMAT
 | Legacy SPEC-FORMAT section | Status | Reason |
 |---|---|---|
 | Header metadata (`Story ID`, `Epic`, `Status`, `Estimate`, `Clarity`, `Spec created`) | partly kept | Current header keeps `Cycle`, `Status` and `Type`; estimates and capacity live in `docs/plan/plan.json` through `agtoosa plan`. |
-| Plan-Mode Spec Interview (findings) | dropped from template | Interview is handled in the planning skill conversation; the spec keeps only the Goal Contract, criteria, tasks and dependencies. |
+| Plan-Mode Spec Interview (findings) | restored by DEV-316 | A new full spec has the header line `**Interview:** required` and an `## Interview` section with findings, answered questions and assumptions; `agtoosa spec approve` refuses it without two answers or accepted assumptions. It was dropped from 2026-12-18 to 2026-12-24. |
 | Goal Contract (8 fields: Goal, User outcome, Success condition, Proof, Non-goals, Assumptions, Risks, Unresolved questions) | changed | Current 2-field Goal Contract keeps `Outcome` and `Success proof`; the other fields are optional prose in the story or plan. |
 | User Stories | dropped | Not parsed by the story, criterion or task graph nodes. |
 | Acceptance Criteria EARS table with MoSCoW priority | changed | Current bullet `- **AC-n**:` items are parsed by the graph; EARS wording is encouraged but the `Must`/`Should`/`Could` column is not required. Restored legacy criteria record their priority in the criterion text. |

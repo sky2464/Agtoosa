@@ -20,6 +20,12 @@ VERIFIABLE = re.compile(r"\b(is|are|returns?|exits?|refuses?|rejects?|shows?|lis
                         r"creates?|contains?|equals?|does not|never|only|must|can|cannot|parses?|blocks?|produces?|"
                         r"restores?|prints?|marks?|runs?|reverts?|resolves?|renders?)\b", re.IGNORECASE)
 
+INTERVIEW_REQUIRED = re.compile(r"^> \*\*Interview:\*\* required\s*$", re.MULTILINE)
+INTERVIEW_SECTION = re.compile(r"^## Interview[ \t]*\n(.*?)(?=^## |\Z)", re.MULTILINE | re.DOTALL)
+ANSWERED = re.compile(r"^- \*\*(Q\d+)\*\*: \S.*?\*\*Answer:\*\*[ \t]*\S", re.MULTILINE)
+ACCEPTED = re.compile(r"^- \*\*Assumptions accepted by the person:\*\*[ \t]*\S", re.MULTILINE)
+MIN_ANSWERS = 2
+
 
 def _text(root: Path, story: str) -> str:
     return sa.find_spec(root, story).read_text(encoding="utf-8")
@@ -125,9 +131,25 @@ def threat_model(text: str) -> List[Dict[str, str]]:
     return out
 
 
+def interview_gaps(text: str) -> List[str]:
+    """What the interview record of a new full spec lacks (DEV-316). Specs without the header line are exempt.
+
+    This proves that answers were recorded, not that the questions were good."""
+    if not INTERVIEW_REQUIRED.search(text):
+        return []
+    section = INTERVIEW_SECTION.search(text)
+    body = section.group(1) if section else ""
+    answers = len(set(ANSWERED.findall(body)))
+    if answers >= MIN_ANSWERS or ACCEPTED.search(body):
+        return []
+    return [f"interview: {answers} of {MIN_ANSWERS} answers recorded; add `- **Q1**: question — **Answer:** answer` lines "
+            "under `## Interview`, or the person's words after `- **Assumptions accepted by the person:**`"]
+
+
 def must_fix(root: Path, story: str) -> List[str]:
     """Gaps that block approval: failed must-fix checklist items, open clarifications, duplicate ids."""
     found = [f"checklist: {c['item']}" for c in checklist(root, story) if not c["pass"] and c["severity"] == "must-fix"]
     found += [f"clarify: {i['issue']}" for i in clarify(root, story) if i["severity"] == "must-fix"]
     found += [f"analyze: {i['issue']}" for i in analyze(root, story) if i["severity"] == "must-fix"]
+    found += interview_gaps(_text(root, story))
     return list(dict.fromkeys(found))

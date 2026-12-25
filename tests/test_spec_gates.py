@@ -124,3 +124,49 @@ def test_cli_constitution_check_and_missing(tmp_path, capsys):
     spec(tmp_path)
     assert main(["--workspace", str(tmp_path), "constitution", "check"]) == 0
     assert main(["--workspace", str(tmp_path), "constitution", "init"]) != 0
+
+
+# ---- DEV-316 ----
+ACCEPTED = "- **Assumptions accepted by the person:** go ahead with those"
+
+
+def interviewed(*lines, header="> **Interview:** required\n"):
+    section = "## Interview\n\n### Asked and answered\n\n" + "\n".join(lines) + "\n\n"
+    return GOOD.replace("> **Status:** Draft\n", "> **Status:** Draft  \n" + header).replace("## 1. Goal", section + "## 1. Goal")
+
+
+def question(n, answer):
+    return f"- **Q{n}**: Who needs it? — **Answer:** {answer}"
+
+
+@pytest.mark.parametrize("lines, found", [
+    ([], 0),
+    ([question(1, "exporters")], 1),
+    ([question(1, "exporters"), question(2, "")], 1),
+    ([question(1, "exporters"), question(1, "again")], 1),
+    (["- **Assumptions accepted by the person:**"], 0),
+])
+def test_approval_needs_two_answers_or_accepted_assumptions(tmp_path, lines, found):
+    # DEV-316 AC-8
+    spec(tmp_path, interviewed(*lines))
+    with pytest.raises(sa.SpecError, match=f"interview: {found} of 2 answers recorded.*Assumptions accepted"):
+        sa.approve(tmp_path, "DEV-001", "me")
+
+
+@pytest.mark.parametrize("lines", [[question(1, "exporters"), question(2, "PDF is out")], [ACCEPTED]])
+def test_a_recorded_interview_lets_the_spec_through(tmp_path, lines):
+    # DEV-316 AC-8
+    spec(tmp_path, interviewed(*lines))
+    assert sa.approve(tmp_path, "DEV-001", "me")["story"] == "DEV-001"
+
+
+def test_answers_outside_the_interview_section_do_not_count(tmp_path):
+    # DEV-316 AC-8
+    spec(tmp_path, interviewed() + "\n## Notes\n\n" + question(1, "a") + "\n" + question(2, "b") + "\n" + ACCEPTED + "\n")
+    assert any("0 of 2 answers" in gap for gap in sq.must_fix(tmp_path, "DEV-001"))
+
+
+def test_a_spec_without_the_header_line_is_approved_as_before(tmp_path):
+    # DEV-316 AC-9
+    spec(tmp_path, interviewed(header=""))
+    assert sa.approve(tmp_path, "DEV-001", "me")["story"] == "DEV-001"

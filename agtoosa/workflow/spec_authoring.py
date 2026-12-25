@@ -11,7 +11,7 @@ import hashlib
 import re
 import subprocess
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from agtoosa.core import safe_write
 from agtoosa.core.model import NodeType
@@ -63,6 +63,14 @@ def _slug(title: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:60] or "story"
 
 
+def _interview_section(pairs: Sequence[Tuple[str, str]]) -> str:
+    """The record that ``spec approve`` checks (DEV-316). Empty parts say so instead of holding a placeholder."""
+    asked = [(_line(q), _line(a)) for q, a in pairs if _line(a)]
+    lines = "\n".join(f"- **Q{i}**: {q} — **Answer:** {a}" for i, (q, a) in enumerate(asked, 1)) or "- Nothing recorded yet."
+    return ("## Interview\n\n### Found without asking\n\n- Nothing recorded yet.\n\n"
+            f"### Asked and answered\n\n{lines}\n\n### Assumptions\n\n- None recorded.\n\n")
+
+
 def create(
     root: Path,
     title: str,
@@ -72,8 +80,11 @@ def create(
     tasks: Optional[List[str]] = None,
     quick: bool = False,
     extra_sections: Optional[List[str]] = None,
+    interview: Optional[Sequence[Tuple[str, str]]] = None,
 ) -> Dict[str, Any]:
-    """Write a new spec and its plan row. ``extra_sections`` are ready-made markdown sections added at the end."""
+    """Write a new spec and its plan row. ``extra_sections`` are ready-made markdown sections added at the end.
+
+    A full spec records its interview; ``interview`` holds (question, answer) pairs already given."""
     title = _line(title)
     if not title:
         raise SpecError("a title is required")
@@ -92,7 +103,11 @@ def create(
         f"# {story_id}: {title}\n\n"
         f"> **Cycle:** {story_id}  \n"
         f"> **Status:** Planned  \n"
-        f"> **Type:** {'quick' if quick else 'story'}\n\n---\n\n"
+        f"> **Type:** {'quick' if quick else 'story'}{'' if quick else '  '}\n"
+        + ("" if quick else "> **Interview:** required\n")
+        + "\n---\n\n"
+        + ("" if quick else _interview_section(interview or []))
+        +
         f"## 1. Goal Contract\n\n- Outcome: {_line(goal) or '[TODO: what will be true when done]'}\n"
         f"- Success proof: {_line(proof) or '[TODO: how it will be shown]'}\n\n"
         f"## 2. Acceptance Criteria\n\n{ac}\n\n"

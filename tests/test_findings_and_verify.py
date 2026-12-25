@@ -10,6 +10,8 @@ from agtoosa.core import evidence as ev
 from agtoosa.core import findings as fd
 from agtoosa.workflow import spec_authoring as sa
 
+from interview_record import ANSWERS
+
 OK = f'{sys.executable} -c "raise SystemExit(0)"'
 
 
@@ -108,7 +110,7 @@ def test_output_file(ws, tmp_path, capsys):
 
 @pytest.fixture
 def proj(tmp_path):
-    story = sa.create(tmp_path, "Thing", goal="g", proof="p", criteria=["one"], tasks=["t"])["story"]
+    story = sa.create(tmp_path, "Thing", goal="g", proof="p", criteria=["one"], tasks=["t"], interview=ANSWERS)["story"]
     return tmp_path, story
 
 

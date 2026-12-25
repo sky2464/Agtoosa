@@ -200,3 +200,73 @@ def test_internal_agi_skills_force_the_engine_track_and_refuse_elsewhere(tmp_pat
     (tmp_path / "agtoosa" / "graph").mkdir(parents=True)
     ws.install_workflows(tmp_path)
     assert (tmp_path / ".claude/skills/agi-plan/SKILL.md").exists()
+
+
+PLANNING = ("ag", "ag-plan", "agi-plan")
+
+
+def planning_bodies():
+    return {w.name: w.body for w in ws.WORKFLOWS if w.name in PLANNING}
+
+
+def test_planning_skills_share_one_interview():
+    # DEV-316 AC-1
+    bodies = planning_bodies()
+    assert set(bodies) == set(PLANNING)
+    for body in bodies.values():
+        assert body.count(ws.SMART_INTERVIEW) == 1 and "interview below" in body
+    assert not any("at most two questions" in w.body for w in ws.WORKFLOWS)
+    assert len(ws.SMART_INTERVIEW.strip().splitlines()) <= 45
+
+
+def test_the_interview_researches_first_and_asks_one_question_at_a_time():
+    # DEV-316 AC-2
+    text = ws.SMART_INTERVIEW
+    assert text.index("Research first") < text.index("Ask one question at a time")
+    assert "the code, the plan and the specs" in text and "at least 80% sure" in text and "as a finding" in text
+    assert "end your turn and wait for the answer" in text
+
+
+def test_each_question_builds_on_the_last_answer():
+    # DEV-316 AC-3
+    text = ws.SMART_INTERVIEW
+    assert "Build each question on the last answer" in text and "Say what in that answer led to this question" in text
+    assert "Never work through a fixed list of questions" in text
+    assert "An answer in the person's own words can open new questions" in text
+
+
+def test_the_interview_limits():
+    # DEV-316 AC-4
+    rows = dict(re.findall(r"^\| ([^|]+?) \| ([^|]+?) \|$", ws.SMART_INTERVIEW, re.MULTILINE))
+    assert rows["Full spec"].startswith("at least 2, normally up to 8;") and "written assumptions" in rows["Full spec"]
+    assert rows["Small task"].startswith("0 to 3")
+    assert rows["Setup, existing project"] == "up to 12" and rows["Setup, empty project"] == "2"
+
+
+def test_nothing_is_written_before_the_interview_ends():
+    # DEV-316 AC-5
+    text = ws.SMART_INTERVIEW
+    assert "no spec, plan row or task until it ends" in text
+    assert "does not replace the interview of a full spec" in text
+    plan = planning_bodies()["ag-plan"]
+    assert plan.index("Run the interview below") < plan.index("agtoosa init --no-input") < plan.index("task add \"<work order")
+    assert all(option in plan for option in ("--users", "--proof", "--workflow", "--epic"))
+
+
+def test_every_request_becomes_a_work_order():
+    # DEV-316 AC-6
+    text = ws.SMART_INTERVIEW
+    order = [text.index(f"**{part}**") for part in ("Do", "Change only", "Leave alone", "Test", "Done when")]
+    assert order == sorted(order) and "its criteria (AC-n)" in text
+    assert "even when it was clear" in text and "show the work order and add it in the same turn" in text
+    assert "Show the spec, mark it ready, and do not wait for a reply" in text
+
+
+def test_installed_planning_skills_match_the_source():
+    # DEV-316 AC-1
+    repo = Path(__file__).resolve().parents[1]
+    for w in ws.WORKFLOWS:
+        if w.name in PLANNING:
+            for host in (".claude", ".agents", ".opencode"):
+                assert (repo / host / "skills" / w.name / "SKILL.md").read_text(encoding="utf-8") == w.render(), (host, w.name)
+            assert (repo / ".opencode" / "commands" / f"{w.name}.md").read_text(encoding="utf-8") == w.render_command()
