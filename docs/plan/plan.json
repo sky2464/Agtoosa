@@ -3443,6 +3443,21 @@
         "title": "CI gate reviews the files the pull request changed"
       },
       "title": "CI gate reviews the files the pull request changed"
+    },
+    "DEV-318": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "Slash commands installed for every AI tool in the project"
+      },
+      "title": "Slash commands installed for every AI tool in the project"
     }
   },
   "version": 1
