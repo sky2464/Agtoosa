@@ -852,6 +852,23 @@ class MCPServer:
     def _error(msg_id: Any, code: int, message: str) -> Dict[str, Any]:
         return {"jsonrpc": "2.0", "id": msg_id, "error": {"code": code, "message": message}}
 
+    def _call_tool(self, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
+        """DEV-315: run one tool; a failure becomes a result the assistant can read."""
+        import contextlib
+        from agtoosa.core.security import redact_secrets
+        try:
+            with contextlib.redirect_stdout(sys.stderr):
+                text = self.handle_tool_call(name, args)
+        except (Exception, SystemExit) as exc:
+            kind = type(exc).__name__
+            sys.stderr.write(redact_secrets(f"agtoosa-mcp: tool {name} failed: {kind}") + "\n")
+            line = " ".join(redact_secrets(f"{name} failed: {kind}: {exc}").split())[:300]
+            return {"content": [{"type": "text", "text": line}], "isError": True}
+        result: Dict[str, Any] = {"content": [{"type": "text", "text": text}]}
+        if text == json.dumps({"error": f"Unknown tool: {name}"}):
+            result["isError"] = True
+        return result
+
     def handle_message(self, msg: Any) -> Optional[Dict[str, Any]]:
         # DEV-315: check the shape of every message before using it.
         if not isinstance(msg, dict):
@@ -873,8 +890,7 @@ class MCPServer:
                 return self._error(msg_id, -32602, "Invalid params: tool name is required") if has_id else None
             if "arguments" in params and not isinstance(tool_args, dict):
                 return self._error(msg_id, -32602, "Invalid params: arguments must be an object") if has_id else None
-            output_text = self.handle_tool_call(tool_name, tool_args)
-            result = {"content": [{"type": "text", "text": output_text}]}
+            result = self._call_tool(tool_name, tool_args)
             return {"jsonrpc": "2.0", "id": msg_id, "result": result} if has_id else None
 
         if method == "initialize":

@@ -146,3 +146,40 @@ def test_ping_and_missing_arguments(tmp_path):
     assert search["result"] == {"content": [{"type": "text",
                                              "text": server.handle_tool_call("agtoosa_search_graph", {"query": "compute"})}]}
     assert "isError" not in reply["result"]
+
+
+def test_tool_failures_become_results(tmp_path, capsys):
+    # DEV-315 AC-3 AC-6
+    server = _server(tmp_path)
+    fake_key = "ghp_" + "A" * 36
+    original = server.handle_tool_call
+
+    def stand_in(name, args):
+        if name == "boom":
+            raise RuntimeError(f"bad thing token={fake_key}\nTraceback line")
+        if name == "leave":
+            raise SystemExit(3)
+        if name == "chatty":
+            print("noise on stdout")
+            return "quiet"
+        return original(name, args)
+
+    server.handle_tool_call = stand_in
+    boom = server.handle_message({"id": 1, "method": "tools/call", "params": {"name": "boom"}})["result"]
+    text = boom["content"][0]["text"]
+    assert boom["isError"] is True and "boom" in text and "RuntimeError" in text
+    assert fake_key not in text and "\n" not in text and len(text) <= 300
+    leave = server.handle_message({"id": 2, "method": "tools/call", "params": {"name": "leave"}})["result"]
+    assert leave["isError"] is True and "SystemExit" in leave["content"][0]["text"]
+    chatty = server.handle_message({"id": 3, "method": "tools/call", "params": {"name": "chatty"}})["result"]
+    assert chatty == {"content": [{"type": "text", "text": "quiet"}]}
+    unknown = server.handle_message({"id": 4, "method": "tools/call", "params": {"name": "nope"}})["result"]
+    assert unknown["isError"] is True and "Unknown tool: nope" in unknown["content"][0]["text"]
+    server.handle_tool_call = original
+    wrong = server.handle_message({"id": 5, "method": "tools/call",
+                                   "params": {"name": "agtoosa_curvature_audit", "arguments": {"top": "abc"}}})
+    assert wrong["result"]["isError"] is True
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "noise on stdout" in captured.err and "boom" in captured.err
+    assert fake_key not in captured.err and "Traceback" not in captured.err
