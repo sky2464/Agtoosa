@@ -146,3 +146,12 @@ class TestAgentWorkflowEnforcer(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_rollback_rule_names_an_id():
+    # DEV-313 AC-6
+    import re
+    from agtoosa.core.agent_rules import AGENT_INSTRUCTIONS_BODY
+    assert "agtoosa refactor backups" in AGENT_INSTRUCTIONS_BODY
+    assert "agtoosa refactor rollback <backup_id>" in AGENT_INSTRUCTIONS_BODY
+    assert not re.search(r"agtoosa refactor rollback\s*$", AGENT_INSTRUCTIONS_BODY, re.MULTILINE)
