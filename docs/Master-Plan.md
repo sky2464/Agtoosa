@@ -104,7 +104,6 @@ From the 2026-12-24 architecture review. Each story fixes a fault that was repro
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
-| 1 | DEV-317 | CI gate reviews the files the pull request changed | — | [spec](specs/spec-DEV-317-ci-gate-reviews-the-files-the-pull-request-changed.md) |
 | 2 | DEV-312 | Refactor deletes only the symbol it was asked to delete | — | [spec](specs/spec-DEV-312-refactor-deletes-only-the-symbol-it-was-asked-to-delete.md) |
 | 3 | DEV-313 | Every refactor keeps its own backup | — | [spec](specs/spec-DEV-313-every-refactor-keeps-its-own-backup.md) |
 | 4 | DEV-314 | The GitHub Action works in any repository | — | [spec](specs/spec-DEV-314-the-github-action-works-in-any-repository.md) |
@@ -410,3 +409,4 @@ flowchart LR
 | DEV-310 | Slash commands do what they say, using the project graph | Shipped 2026-12-24 | [spec](archive/specs/spec-DEV-310-slash-commands-that-do-what-they-say.md) |
 | DEV-311 | Building and shipping no longer wait for a signature | Done | [spec](specs/spec-DEV-311-building-and-shipping-no-longer-wait-for-a-signature.md) |
 | DEV-316 | Planning interviews you and builds on each answer | Shipped 2026-12-24 | [spec](archive/specs/spec-DEV-316-planning-interviews-you-and-builds-on-each-answer.md) |
+| DEV-317 | CI gate reviews the files the pull request changed | Shipped 2026-12-24 | [spec](archive/specs/spec-DEV-317-ci-gate-reviews-the-files-the-pull-request-changed.md) |

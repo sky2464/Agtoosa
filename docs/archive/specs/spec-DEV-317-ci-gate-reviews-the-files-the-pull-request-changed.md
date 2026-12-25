@@ -1,7 +1,7 @@
 # DEV-317: CI gate reviews the files the pull request changed
 
 > **Cycle:** DEV-317  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Type:** story  
 > **Interview:** required
 
