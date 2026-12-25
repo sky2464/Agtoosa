@@ -1,7 +1,7 @@
 # DEV-312: Refactor deletes only the symbol it was asked to delete
 
 > **Cycle:** DEV-312  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Type:** story  
 > **Interview:** required
 

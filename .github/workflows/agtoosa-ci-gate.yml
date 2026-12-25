@@ -28,3 +28,59 @@ jobs:
           strict: 'false'
           post-comment: 'true'
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  # DEV-314: the action must work in a repository that is not Agtoosa.
+  action-in-another-repo:
+    name: Action works in a Node project
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the action
+        uses: actions/checkout@v4
+        with:
+          path: action
+
+      - name: Create the Node fixtures
+        shell: bash
+        run: |
+          make_repo() {
+            mkdir "$1" && cd "$1"
+            git init -q
+            git config user.email ci@example.com
+            git config user.name ci
+            printf '{"name": "%s", "version": "1.0.0"}\n' "$1" > package.json
+            printf '%s\n' "$2" > a.js
+            printf '%s\n' "$3" > b.js
+            git add . && git commit -qm fixture
+            cd ..
+          }
+          make_repo node-clean "module.exports = { one: () => 1 };" "const a = require('./a.js'); module.exports = { two: () => a.one() + 1 };"
+          make_repo node-cycle "const b = require('./b.js'); module.exports = { one: () => 1 };" "const a = require('./a.js'); module.exports = { two: () => 2 };"
+
+      - name: Gate on the clean project
+        id: clean
+        uses: ./action
+        with:
+          workspace: node-clean
+          base-ref: HEAD
+          post-comment: 'false'
+
+      - name: Gate on the project with a cycle
+        id: cycle
+        continue-on-error: true
+        uses: ./action
+        with:
+          workspace: node-cycle
+          base-ref: HEAD
+          post-comment: 'false'
+
+      - name: Check both verdicts
+        shell: bash
+        env:
+          CLEAN_VERDICT: ${{ steps.clean.outputs.verdict }}
+          CYCLE_VERDICT: ${{ steps.cycle.outputs.verdict }}
+          CYCLE_OUTCOME: ${{ steps.cycle.outcome }}
+        run: |
+          echo "clean: $CLEAN_VERDICT; cycle: $CYCLE_VERDICT ($CYCLE_OUTCOME)"
+          [ "$CLEAN_VERDICT" = "APPROVED" ] || { echo "expected APPROVED"; exit 1; }
+          [ "$CYCLE_OUTCOME" = "failure" ] || { echo "expected the cycle step to fail"; exit 1; }
+          [ "$CYCLE_VERDICT" = "BLOCKED" ] || { echo "expected BLOCKED"; exit 1; }

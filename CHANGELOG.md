@@ -23,6 +23,10 @@ Fixes from running 0.0.5 on an existing project with the older AgToosa layout.
 - DEV-275: Pinned paired evaluation and release evidence ledger (EPIC-002 DEV-069 plan) (`docs/archive/specs/spec-DEV-275-paired-evaluation-evidence-ledger.md`)
 - DEV-316: Planning interviews you and builds on each answer (`docs/archive/specs/spec-DEV-316-planning-interviews-you-and-builds-on-each-answer.md`)
 - DEV-317: CI gate reviews the files the pull request changed (`docs/archive/specs/spec-DEV-317-ci-gate-reviews-the-files-the-pull-request-changed.md`)
+- DEV-312: Refactor deletes only the symbol it was asked to delete (`docs/archive/specs/spec-DEV-312-refactor-deletes-only-the-symbol-it-was-asked-to-delete.md`)
+- DEV-313: Every refactor keeps its own backup (`docs/archive/specs/spec-DEV-313-every-refactor-keeps-its-own-backup.md`)
+- DEV-314: The GitHub Action works in any repository (`docs/archive/specs/spec-DEV-314-the-github-action-works-in-any-repository.md`)
+- DEV-315: One bad request cannot stop the MCP server (`docs/archive/specs/spec-DEV-315-one-bad-request-cannot-stop-the-mcp-server.md`)
 
 ## 0.0.5 - 2026-12-23
 

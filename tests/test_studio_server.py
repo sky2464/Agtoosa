@@ -110,7 +110,7 @@ class TestStudioServer(unittest.TestCase):
         # 2. Check backups endpoint
         status, backups_res = self._request("/api/refactor/backups")
         self.assertEqual(status, 200)
-        self.assertTrue(any(b["plan_id"] == backup_id for b in backups_res["backups"]))
+        self.assertTrue(any(b["backup_id"] == backup_id for b in backups_res["backups"]))
 
         # 3. Rollback
         status, roll_res = self._request("/api/refactor/rollback", method="POST", data={"backup_id": backup_id})

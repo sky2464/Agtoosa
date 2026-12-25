@@ -39,9 +39,10 @@ All AI agents working in this workspace must adhere to the following workflow:
    Do not commit code if `agtoosa review` reports circular dependencies or unauthorized layer crossing.
 
 4. **Emergency Rollback**:
-   If an automated refactoring or migration causes architectural regressions, invoke:
+   If an automated refactoring or migration causes architectural regressions, list the backups and roll back the one it made:
    ```bash
-   agtoosa refactor rollback
+   agtoosa refactor backups
+   agtoosa refactor rollback <backup_id>
    ```
 {RULES_END_TAG}"""
 

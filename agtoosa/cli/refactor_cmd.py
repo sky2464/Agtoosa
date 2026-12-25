@@ -179,7 +179,7 @@ def cmd_refactor_backups(args: Any, workspace_root: Path) -> int:
 
     print(f"📦 Available Refactoring Backups ({len(backups)}):")
     for b in backups:
-        print(f"   • {b['plan_id']} ({b.get('created_at', 'unknown date')})")
+        print(f"   • {b['backup_id']} ({b.get('created_at', 'unknown date')})")
         print(f"     Description: {b.get('description', '')}")
         print(f"     Files ({len(b.get('files', []))}): {', '.join(f['path'] for f in b.get('files', []))}")
     return 0

@@ -452,7 +452,18 @@ def cmd_ci_review(args: Any, workspace_root: Path) -> int:
     elif report.verdict == "APPROVED":
         print("\n✨ CI Quality Gate passed! Clean architectural invariants.")
 
+    _report_github_verdict(report.verdict)
     return exit_code
+
+
+def _report_github_verdict(verdict: str) -> None:
+    """DEV-314: give the action its ``verdict`` output whenever GitHub asks for one."""
+    import os
+    target = os.environ.get("GITHUB_OUTPUT")
+    if not target:
+        return
+    with open(target, "a", encoding="utf-8") as handle:
+        handle.write(f"verdict={verdict}\n")
 
 
 def cmd_ci_check(args: Any, workspace_root: Path) -> int:

@@ -848,10 +848,50 @@ class MCPServer:
             except OSError:
                 pass
 
-    def handle_message(self, msg: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    @staticmethod
+    def _error(msg_id: Any, code: int, message: str) -> Dict[str, Any]:
+        return {"jsonrpc": "2.0", "id": msg_id, "error": {"code": code, "message": message}}
+
+    def _call_tool(self, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
+        """DEV-315: run one tool; a failure becomes a result the assistant can read."""
+        import contextlib
+        from agtoosa.core.security import redact_secrets
+        try:
+            with contextlib.redirect_stdout(sys.stderr):
+                text = self.handle_tool_call(name, args)
+        except (Exception, SystemExit) as exc:
+            kind = type(exc).__name__
+            sys.stderr.write(redact_secrets(f"agtoosa-mcp: tool {name} failed: {kind}") + "\n")
+            line = " ".join(redact_secrets(f"{name} failed: {kind}: {exc}").split())[:300]
+            return {"content": [{"type": "text", "text": line}], "isError": True}
+        result: Dict[str, Any] = {"content": [{"type": "text", "text": text}]}
+        if text == json.dumps({"error": f"Unknown tool: {name}"}):
+            result["isError"] = True
+        return result
+
+    def handle_message(self, msg: Any) -> Optional[Dict[str, Any]]:
+        # DEV-315: check the shape of every message before using it.
+        if not isinstance(msg, dict):
+            return self._error(None, -32600, "Invalid Request: a message must be a JSON object")
         msg_id = msg.get("id")
+        has_id = "id" in msg and msg_id is not None
         method = msg.get("method")
+        if not isinstance(method, str):
+            return self._error(msg_id, -32600, "Invalid Request: method must be text") if has_id else None
         params = msg.get("params", {})
+        if "params" in msg and not isinstance(params, dict):
+            return self._error(msg_id, -32602, "Invalid params: params must be an object") if has_id else None
+        if method == "ping":
+            return {"jsonrpc": "2.0", "id": msg_id, "result": {}} if has_id else None
+        if method == "tools/call":
+            tool_name = params.get("name")
+            tool_args = params.get("arguments", {})
+            if not isinstance(tool_name, str) or not tool_name:
+                return self._error(msg_id, -32602, "Invalid params: tool name is required") if has_id else None
+            if "arguments" in params and not isinstance(tool_args, dict):
+                return self._error(msg_id, -32602, "Invalid params: arguments must be an object") if has_id else None
+            result = self._call_tool(tool_name, tool_args)
+            return {"jsonrpc": "2.0", "id": msg_id, "result": result} if has_id else None
 
         if method == "initialize":
             return {
@@ -873,17 +913,6 @@ class MCPServer:
                 "jsonrpc": "2.0",
                 "id": msg_id,
                 "result": {"tools": self.listed_tools()}
-            }
-        elif method == "tools/call":
-            tool_name = params.get("name")
-            tool_args = params.get("arguments", {})
-            output_text = self.handle_tool_call(tool_name, tool_args)
-            return {
-                "jsonrpc": "2.0",
-                "id": msg_id,
-                "result": {
-                    "content": [{"type": "text", "text": output_text}]
-                }
             }
         elif method == "resources/list":
             return {
@@ -950,11 +979,21 @@ class MCPServer:
             line_str = line.strip()
             if not line_str:
                 continue
-            try:
-                msg = json.loads(line_str)
-                resp = self.handle_message(msg)
-                if resp:
-                    sys.stdout.write(json.dumps(resp) + "\n")
-                    sys.stdout.flush()
-            except json.JSONDecodeError:
-                continue
+            resp = self._answer_line(line_str)
+            if resp:
+                sys.stdout.write(json.dumps(resp) + "\n")
+                sys.stdout.flush()
+
+    def _answer_line(self, line_str: str) -> Optional[Dict[str, Any]]:
+        """DEV-315: one bad line gets its own error and never stops the loop."""
+        from agtoosa.core.security import redact_secrets
+        try:
+            msg = json.loads(line_str)
+        except (ValueError, RecursionError):
+            return self._error(None, -32700, "Parse error")
+        try:
+            return self.handle_message(msg)
+        except Exception as exc:
+            sys.stderr.write(redact_secrets(f"agtoosa-mcp: request failed: {type(exc).__name__}") + "\n")
+            msg_id = msg.get("id") if isinstance(msg, dict) else None
+            return self._error(msg_id, -32603, "Internal error") if msg_id is not None else None

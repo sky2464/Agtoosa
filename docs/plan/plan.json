@@ -3329,69 +3329,81 @@
       "title": "Building and shipping no longer wait for a signature"
     },
     "DEV-312": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "ready",
+        "status": "done",
         "title": "Refactor deletes only the symbol it was asked to delete"
       },
       "title": "Refactor deletes only the symbol it was asked to delete"
     },
     "DEV-313": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-312"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-312"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "Every refactor keeps its own backup"
       },
       "title": "Every refactor keeps its own backup"
     },
     "DEV-314": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-317"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-317"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "The GitHub Action works in any repository"
       },
       "title": "The GitHub Action works in any repository"
     },
     "DEV-315": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "One bad request cannot stop the MCP server"
       },
       "title": "One bad request cannot stop the MCP server"

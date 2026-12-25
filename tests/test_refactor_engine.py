@@ -113,7 +113,7 @@ class TestRefactorEngine(unittest.TestCase):
         # Verify backup exists
         backups = self.engine.list_backups()
         self.assertEqual(len(backups), 1)
-        self.assertEqual(backups[0]["plan_id"], backup_id)
+        self.assertEqual(backups[0]["backup_id"], backup_id)
 
         # Roll back
         rolled_back = self.engine.rollback(backup_id)
@@ -213,11 +213,130 @@ def test_decorators_nested_symbols_and_line_endings(tmp_path, newline):
     plan = PatchPlan("p1", "d", [PatchAction("DELETE_SYMBOL", "a.py", *t) for t in
                                  (("old", 4, 5), ("Box", 8, 13), ("inner", 9, 10), ("gone", 17, 18))])
     engine = RefactorEngine(tmp_path)
-    assert engine.apply_plan(plan)["status"] == "applied"
+    applied = engine.apply_plan(plan)
+    assert applied["status"] == "applied"
     left = "\n\n\n\nclass Kept:\n\n    def stays(self):\n        return 4\n".replace("\n", newline)
     assert (tmp_path / "a.py").read_bytes() == left.encode()
-    assert engine.rollback("p1") and (tmp_path / "a.py").read_bytes() == text.encode()
+    assert engine.rollback(applied["backup_id"]) and (tmp_path / "a.py").read_bytes() == text.encode()
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestEveryApplyKeepsItsOwnBackup(unittest.TestCase):
+    """DEV-313: each apply has its own backup, whatever its plan id."""
+
+    CODE = ("class UserService:\n    def active_method(self):\n        return True\n\n"
+            "    def unused_helper(self):\n        return \"deprecated\"\n\n"
+            "    def final_method(self):\n        return 42\n")
+
+    def setUp(self):
+        import datetime
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.workspace = Path(self.temp_dir.name)
+        self.file = self.workspace / "svc.py"
+        self.file.write_bytes(self.CODE.encode("utf-8"))
+        self.engine = RefactorEngine(self.workspace)
+        fixed = datetime.datetime(2026, 12, 25, 10, 0, 0, 123456, tzinfo=datetime.timezone.utc)
+        self.engine._now = lambda: fixed
+
+    def tearDown(self):
+        self.temp_dir.cleanup()
+
+    def _plan(self, name, start, end, plan_id="same_plan"):
+        return PatchPlan(plan_id=plan_id, description="d", actions=[
+            PatchAction("DELETE_SYMBOL", "svc.py", name, start_line=start, end_line=end)])
+
+    def test_same_plan_id_twice_makes_two_backups_and_rolls_back_in_order(self):
+        # DEV-313 AC-1 AC-2 AC-3
+        first = self.engine.apply_plan(self._plan("final_method", 8, 9), verify=False)
+        self.assertEqual(first["status"], "applied")
+        manifest = self.engine.backups_dir / first["backup_id"] / "manifest.json"
+        before = manifest.read_bytes()
+        after_first = self.file.read_bytes()
+        second = self.engine.apply_plan(self._plan("unused_helper", 5, 6), verify=False)
+        self.assertEqual(second["status"], "applied")
+        self.assertNotEqual(first["backup_id"], second["backup_id"])
+        self.assertEqual(first["backup_id"], "same_plan_20261225T100000123456")
+        self.assertEqual(second["backup_id"], "same_plan_20261225T100000123456_2")
+        self.assertEqual(manifest.read_bytes(), before)
+        self.assertEqual(json.loads(before)["backup_id"], first["backup_id"])
+        self.assertTrue(self.engine.rollback(second["backup_id"]))
+        self.assertEqual(self.file.read_bytes(), after_first)
+        self.assertTrue(self.engine.rollback(first["backup_id"]))
+        self.assertEqual(self.file.read_bytes(), self.CODE.encode("utf-8"))
+
+    def test_automatic_rollback_after_syntax_error_uses_the_new_backup(self):
+        # DEV-313 AC-3
+        bad = PatchPlan(plan_id="bad", description="d", actions=[
+            PatchAction("INSERT_INTERFACE", "svc.py", "broken", code_content="def (:\n")])
+        result = self.engine.apply_plan(bad, verify=False)
+        self.assertEqual(result["status"], "rolled_back_on_failure")
+        self.assertTrue(result["backup_id"].startswith("bad_2026"))
+        self.assertTrue((self.engine.backups_dir / result["backup_id"]).is_dir())
+        self.assertEqual(self.file.read_bytes(), self.CODE.encode("utf-8"))
+
+    def test_old_format_backup_still_rolls_back(self):
+        # DEV-313 AC-4
+        old = self.engine.backups_dir / "dead_code_prune"
+        old.mkdir(parents=True)
+        (old / "svc.py").write_bytes(b"original\n")
+        (old / "manifest.json").write_text(json.dumps({
+            "plan_id": "dead_code_prune", "description": "d", "created_at": "2026-01-01T00:00:00+00:00",
+            "files": [{"path": "svc.py", "existed": True}]}), encoding="utf-8")
+        self.assertTrue(self.engine.rollback("dead_code_prune"))
+        self.assertEqual(self.file.read_bytes(), b"original\n")
+
+
+def _backup(engine, name, created_at=None, plan_id=None):
+    folder = engine.backups_dir / name
+    folder.mkdir(parents=True)
+    data = {"plan_id": plan_id or name, "description": "d", "files": []}
+    if created_at:
+        data["created_at"] = created_at
+    (folder / "manifest.json").write_text(json.dumps(data), encoding="utf-8")
+
+
+def test_list_backups_newest_first_with_ids(tmp_path, capsys):
+    # DEV-313 AC-5
+    from types import SimpleNamespace
+    from agtoosa.cli.refactor_cmd import cmd_refactor_backups
+    engine = RefactorEngine(tmp_path)
+    _backup(engine, "a_new", "2026-12-25T10:00:00+00:00", plan_id="p")
+    _backup(engine, "z_old", "2026-01-01T00:00:00+00:00", plan_id="p")
+    _backup(engine, "dead_code_prune")  # old format, no time
+    _backup(engine, "m_mid", "2026-06-01T00:00:00+00:00", plan_id="p")
+    assert [b["backup_id"] for b in engine.list_backups()] == ["a_new", "m_mid", "z_old", "dead_code_prune"]
+    assert cmd_refactor_backups(SimpleNamespace(), tmp_path) == 0
+    out = capsys.readouterr().out
+    assert out.index("a_new") < out.index("m_mid") < out.index("z_old") < out.index("dead_code_prune")
+
+
+@pytest.mark.parametrize("use_dir_flag", [False, True])
+def test_rollback_without_id_lists_and_restores_nothing(tmp_path, monkeypatch, capsys, use_dir_flag):
+    # DEV-313 AC-6
+    from agtoosa.cli.main import main
+    (tmp_path / "f.py").write_text("x = 1\n", encoding="utf-8")
+    engine = RefactorEngine(tmp_path)
+    for name, when in (("first", "2026-01-01T00:00:00+00:00"), ("second", "2026-02-01T00:00:00+00:00")):
+        _backup(engine, name, when)
+        (engine.backups_dir / name / "f.py").write_text("old\n", encoding="utf-8")
+    if use_dir_flag:
+        monkeypatch.chdir(tmp_path.parent)
+        code = main(["-C", str(tmp_path), "refactor", "rollback"])
+    else:
+        monkeypatch.chdir(tmp_path)
+        code = main(["refactor", "rollback"])
+    out = capsys.readouterr().out
+    assert code == 1
+    assert out.index("agtoosa refactor rollback second") < out.index("agtoosa refactor rollback first")
+    assert (tmp_path / "f.py").read_text(encoding="utf-8") == "x = 1\n"
+
+
+def test_rollback_without_id_and_no_backups(tmp_path, monkeypatch, capsys):
+    # DEV-313 AC-6
+    from agtoosa.cli.main import main
+    monkeypatch.chdir(tmp_path)
+    assert main(["refactor", "rollback"]) == 1
+    assert "no refactoring backups" in capsys.readouterr().out
