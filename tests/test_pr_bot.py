@@ -17,6 +17,8 @@ from agtoosa.review.pr_bot import (
 )
 from agtoosa.cli.main import main
 
+from test_change_base import branched, commit, write
+
 
 class TestPRReviewBot(unittest.TestCase):
     def setUp(self):
@@ -181,6 +183,62 @@ class TestPRReviewBot(unittest.TestCase):
             self.assertTrue(out_f.exists())
             comment_text = out_f.read_text(encoding="utf-8")
             self.assertIn(STICKY_PR_BOT_MARKER, comment_text)
+
+
+def bot_repo(tmp_path: Path) -> Path:
+    repo = tmp_path / "up"
+    branched(repo)
+    write(repo, "lib.py", "def shared():\n    return 1\n")
+    for i in range(20):
+        write(repo, f"use{i}.py", f"from lib import shared\n\n\ndef call_{i}():\n    return shared()\n")
+    commit(repo, "wide")
+    (repo / ".git" / "info" / "exclude").write_text(".agtoosa/\n", encoding="utf-8")
+    assert main(["-C", str(repo), "graph", "build"]) == 0
+    return repo
+
+
+def test_the_bot_lists_widely_used_code_and_agrees_with_the_gate(tmp_path):
+    # DEV-317 AC-7 AC-9
+    from agtoosa.review.ci import run_ci_gate
+    repo = bot_repo(tmp_path)
+    store = GraphStore(repo / ".agtoosa" / "graph.db")
+    analysis = PRReviewEngine(store, repo).analyze(base_ref="main")
+    _, gate, _ = run_ci_gate(store, repo, base_ref="main")
+    assert analysis["verdict"] == gate.verdict == "APPROVED"
+    assert analysis["modified_files"] == gate.modified_files and "theirs.py" not in gate.modified_files
+    assert {s["name"] for s in analysis["modified_symbols"]} >= {"shared", "call_0"}
+    comment = PRBotCommentFormatter(analysis).format_markdown()
+    assert "Widely used code you changed" in comment and "20 direct callers" in comment
+    assert "Drift Alarms" not in comment
+
+
+def test_the_bot_shows_a_committed_file_that_is_missing_from_the_graph(tmp_path):
+    # DEV-317 AC-9
+    repo = bot_repo(tmp_path)
+    write(repo, "late.py")
+    commit(repo, "late")
+    analysis = PRReviewEngine(GraphStore(repo / ".agtoosa" / "graph.db"), repo).analyze(base_ref="main")
+    assert any(f["category"] == "UNLINKED_CODE" and f["symbol_or_path"] == "late.py" for f in analysis["findings"])
+
+
+def test_the_bot_never_approves_a_base_it_cannot_read(tmp_path, capsys):
+    # DEV-317 AC-6
+    repo = bot_repo(tmp_path)
+    capsys.readouterr()
+    assert main(["-C", str(repo), "ci", "pr-bot", "--base", "nope"]) == 0
+    out = capsys.readouterr().out
+    assert "Not checked" in out and "Architecture_Gate-WARNING" in out and "APPROVED" not in out
+
+
+def test_measured_traffic_still_warns(tmp_path):
+    # DEV-317 AC-7
+    repo = bot_repo(tmp_path)
+    store = GraphStore(repo / ".agtoosa" / "graph.db")
+    shared = next(n["id"] for n in store.get_all_nodes() if n["name"] == "shared" and n["node_type"] == "function")
+    with patch.object(store, "get_all_telemetry", return_value={shared: {"call_count": 5000, "error_rate": 0.0}}):
+        analysis = PRReviewEngine(store, repo).analyze(base_ref="main")
+    assert (analysis["production_risk_tier"], analysis["verdict"]) == ("P1_HIGH", "WARNING")
+
 
 
 if __name__ == "__main__":
