@@ -225,13 +225,31 @@ class RefactorEngine:
                 diffs[rel_path] = diff_text
         return diffs
 
-    def create_backup(self, plan: PatchPlan, rel_paths: List[str]) -> Path:
+    def _now(self) -> datetime.datetime:
+        """The current UTC time; tests replace it with a fixed clock."""
+        return datetime.datetime.now(datetime.timezone.utc)
+
+    def new_backup_dir(self, plan_id: str) -> Path:
+        """Create a fresh backup folder that no earlier apply owns (DEV-313)."""
+        base = f"{plan_id}_{self._now().strftime('%Y%m%dT%H%M%S%f')}"
+        self.backups_dir.mkdir(parents=True, exist_ok=True)
+        candidate, number = base, 2
+        while True:
+            try:
+                (self.backups_dir / candidate).mkdir(exist_ok=False)
+                return self.backups_dir / candidate
+            except FileExistsError:
+                candidate, number = f"{base}_{number}", number + 1
+
+    def create_backup(self, plan: PatchPlan, rel_paths: List[str],
+                      backup_dir: Optional[Path] = None) -> Path:
         """Copy the files a plan will touch, with a manifest that rollback() reads."""
-        backup_snapshot_dir = self.backups_dir / plan.plan_id
+        backup_snapshot_dir = backup_dir or self.backups_dir / plan.plan_id
         backup_snapshot_dir.mkdir(parents=True, exist_ok=True)
 
         manifest: Dict[str, Any] = {
             "plan_id": plan.plan_id,
+            "backup_id": backup_snapshot_dir.name,
             "description": plan.description,
             "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "files": []
@@ -282,7 +300,8 @@ class RefactorEngine:
 
         # Read what will be written first, then create the atomic backup snapshot
         patched = self.patched_files(plan)
-        backup_snapshot_dir = self.create_backup(plan, list(diffs))
+        backup_snapshot_dir = self.create_backup(plan, list(diffs), self.new_backup_dir(plan.plan_id))
+        backup_id = backup_snapshot_dir.name
 
         # Apply modifications
         for rel_path in diffs:
@@ -293,11 +312,11 @@ class RefactorEngine:
                     ast.parse(modified_text.encode("utf-8"))
                 except SyntaxError as exc:
                     # Syntax validation guard: reject invalid patch and immediately restore repository
-                    self.rollback(plan.plan_id)
+                    self.rollback(backup_id)
                     return {
                         "plan_id": plan.plan_id,
                         "status": "rolled_back_on_failure",
-                        "backup_id": plan.plan_id,
+                        "backup_id": backup_id,
                         "error": f"Syntax/compilation error in {rel_path}: {exc}",
                         "files_affected": 0,
                         "diffs": diffs
@@ -311,11 +330,11 @@ class RefactorEngine:
             verification_ok, error_msg = self.verify_workspace(list(diffs.keys()))
             if not verification_ok:
                 # Immediate automatic rollback to guarantee repo integrity
-                self.rollback(plan.plan_id)
+                self.rollback(backup_id)
                 return {
                     "plan_id": plan.plan_id,
                     "status": "rolled_back_on_failure",
-                    "backup_id": plan.plan_id,
+                    "backup_id": backup_id,
                     "error": error_msg,
                     "files_affected": 0,
                     "diffs": diffs
@@ -324,7 +343,7 @@ class RefactorEngine:
         return {
             "plan_id": plan.plan_id,
             "status": "applied",
-            "backup_id": plan.plan_id,
+            "backup_id": backup_id,
             "backup_dir": str(backup_snapshot_dir),
             "files_affected": len(diffs),
             "diffs": diffs
@@ -413,17 +432,22 @@ class RefactorEngine:
         return True
 
     def list_backups(self) -> List[Dict[str, Any]]:
-        """List all available rollback snapshots."""
+        """List rollback snapshots newest first; ``backup_id`` is the folder to roll back (DEV-313)."""
         if not self.backups_dir.exists():
             return []
 
         backups: List[Dict[str, Any]] = []
-        for d in sorted(self.backups_dir.iterdir(), reverse=True):
+        for d in sorted(self.backups_dir.iterdir()):
             manifest_file = d / "manifest.json"
             if d.is_dir() and manifest_file.exists():
                 try:
                     data = json.loads(manifest_file.read_text(encoding="utf-8"))
-                    backups.append(data)
                 except Exception:
-                    pass
-        return backups
+                    continue
+                if isinstance(data, dict):
+                    backups.append({**data, "backup_id": d.name})
+        timed = [b for b in backups if isinstance(b.get("created_at"), str) and b["created_at"]]
+        untimed = [b for b in backups if b not in timed]
+        timed.sort(key=lambda b: b["backup_id"])
+        timed.sort(key=lambda b: b["created_at"], reverse=True)
+        return timed + untimed
