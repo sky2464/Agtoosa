@@ -1,5 +1,5 @@
 // Runs a generated Studio page's script against a stand-in DOM and prints every innerHTML it writes.
-// Usage: node studio_dom_stub.js <page.html>
+// Usage: node studio_dom_stub.js <page.html> [scenario.js]
 "use strict";
 const fs = require("fs");
 const vm = require("vm");
@@ -79,4 +79,10 @@ for (const node of data.graphData.nodes) {
 }
 for (const name of Object.keys(data.subsystemsData || {})) sandbox.inspectSubsystem(name);
 
-process.stdout.write(JSON.stringify(written));
+if (process.argv[3]) {
+  // A scenario returns a promise; its value is printed instead of the written HTML.
+  Promise.resolve(vm.runInContext(fs.readFileSync(process.argv[3], "utf8"), sandbox))
+    .then((value) => process.stdout.write(JSON.stringify(value)));
+} else {
+  process.stdout.write(JSON.stringify(written));
+}

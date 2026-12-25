@@ -324,34 +324,20 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
             return
 
         if parsed.path == "/api/refactor/prune":
-            # Expects: { node_id, path, name, start_line, end_line, dry_run? }
+            # Expects: { node_id, path, name, start_line, dry_run? }. The line only tells two functions of one
+            # name apart: the function is found again after a rescan. A test command is never taken from here.
+            from agtoosa.refactor.prune import run_prune
             rel_path = req_data.get("path")
             name = req_data.get("name")
-            start_line = int(req_data.get("start_line", 1))
-            end_line = int(req_data.get("end_line", 1))
-            dry_run = bool(req_data.get("dry_run", False))
-
             if not rel_path or not name:
                 self._send_json({"error": "Missing required fields 'path' and 'name'"}, status=400)
                 return
 
-            action = PatchAction(
-                action_type="DELETE_SYMBOL",
-                file_path=rel_path,
-                symbol_name=name,
-                start_line=start_line,
-                end_line=end_line,
-                reason=f"Interactive Studio Safe Prune for symbol '{name}'"
-            )
-            plan = PatchPlan(
-                plan_id=f"prune_studio_{re.sub(r'[^A-Za-z0-9_.-]', '_', str(name))}_{start_line}",
-                description=f"Studio 1-click safe prune: {name}",
-                actions=[action]
-            )
-
-            refactor_engine = RefactorEngine(self.workspace_root)
-            result = refactor_engine.apply_plan(plan, dry_run=dry_run)
-            self._send_json(result)
+            RefactorEngine(self.workspace_root)._safe_path(str(rel_path))  # a ValueError, answered as 400
+            result = run_prune(self.workspace_root, self.store, min_confidence="medium",
+                               dry_run=bool(req_data.get("dry_run", False)),
+                               only=(str(rel_path), str(name), int(req_data.get("start_line") or 1)))
+            self._send_json(result, status=200 if result["status"] in ("applied", "dry_run") else 409)
             return
 
         elif parsed.path == "/api/refactor/decouple":

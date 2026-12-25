@@ -80,3 +80,25 @@ def test_graph_data_cannot_close_the_script_element(tmp_path, monkeypatch):
     html = render(tmp_path, monkeypatch).read_text(encoding="utf-8")
     data_line = next(line for line in html.splitlines() if "window.GRAPH_DATA = " in line)
     assert "<" not in data_line.split("window.GRAPH_DATA = ", 1)[1]
+
+
+@pytest.mark.parametrize("status,reply,said,struck", [
+    (409, {"error": "'_old' in a.py is in use"}, "is in use", False),
+    (200, {"backup_id": "b1", "tests": "passed"}, "Your tests pass", True),
+    (200, {"backup_id": "b1", "tests": "not run"}, "Tests were not run", True),
+])
+def test_the_page_reports_what_the_prune_did(tmp_path, monkeypatch, status, reply, said, struck):
+    # DEV-312 AC-11
+    page = render(tmp_path, monkeypatch)
+    scenario = tmp_path / "scenario.js"
+    scenario.write_text(f"""
+        window.confirm = () => true;
+        window.fetch = async () => ({{ok: {str(status == 200).lower()}, status: {status}, json: async () => ({json.dumps(reply)})}});
+        window.triggerStudioPrune("n1", "a.py", "_old", 1, 2).then(() => [
+            [document.getElementById("toast").textContent], document.getElementById("dead-row-n1").style.textDecoration || ""]);
+    """, encoding="utf-8")
+    run = subprocess.run([NODE, str(STUB), str(page), str(scenario)], capture_output=True, text=True, timeout=60)
+    assert run.returncode == 0, run.stderr[-2000:]
+    texts, decoration = json.loads(run.stdout)
+    assert any(said in text for text in texts), texts
+    assert (decoration == "line-through") is struck
