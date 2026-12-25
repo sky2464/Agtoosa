@@ -41,7 +41,7 @@
 ## 3. Tasks
 
 - [x] **Task 1.1**: Do: write minimal success and failure tests for the three functions using temp workspaces and monkeypatch. Change only: `tests/test_untested_guards.py`. Leave alone: all `agtoosa/` code. Test: `python -m pytest tests/test_untested_guards.py -q`. Done when: that command runs and every test either passes or exposes a real bug. (AC-1, AC-2, AC-3)
-- [ ] **Task 1.2**: Do: fix any bug exposed by Task 1.1, tighten-only for `require_human`; skip if none. Change only: `agtoosa/workflow/plan_sync.py`, `agtoosa/security/approvals.py`, `agtoosa/workflow/project_state.py`. Leave alone: callers and other modules. Test: `python -m pytest tests/test_untested_guards.py -q && agtoosa review`. Done when: both pass. (AC-4)
+- [x] **Task 1.2**: Do: fix any bug exposed by Task 1.1, tighten-only for `require_human`; skip if none. Change only: `agtoosa/workflow/plan_sync.py`, `agtoosa/security/approvals.py`, `agtoosa/workflow/project_state.py`. Leave alone: callers and other modules. Test: `python -m pytest tests/test_untested_guards.py -q && agtoosa review`. Done when: both pass. (AC-4)
 
 ## 4. Dependencies
 
@@ -74,3 +74,4 @@ Suggested by the project graph from this spec's own words. Treat it as a startin
 ## Evidence
 
 - 2026-12-25 Task 1.1: `.venv/bin/python -m pytest tests/test_untested_guards.py -q` passed (exit 0)
+- 2026-12-25 Task 1.2: `.venv/bin/python -m pytest tests/test_untested_guards.py -q` passed (exit 0)

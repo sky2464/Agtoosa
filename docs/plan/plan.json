@@ -3461,6 +3461,21 @@
         "title": "Slash commands installed for every AI tool in the project"
       },
       "title": "Slash commands installed for every AI tool in the project"
+    },
+    "DEV-319": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "Direct tests for sync_safely, require_human and open_store"
+      },
+      "title": "Direct tests for sync_safely, require_human and open_store"
     }
   },
   "version": 1
