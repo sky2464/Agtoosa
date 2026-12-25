@@ -38,7 +38,7 @@
 
 - [x] **Task 1.1**: Add COMMAND_HOSTS and a TOML renderer in agtoosa/workflow/workflow_skills.py and install commands for every host (AC-1, AC-2, AC-3, AC-4, AC-5)
 - [x] **Task 1.2**: Pass the cursor, windsurf, copilot and gemini targets through in agtoosa/workflow/onboard.py and agtoosa/cli/lifecycle_cmd.py (AC-5)
-- [ ] **Task 1.3**: Tests in tests/test_workflow_skills.py for every command folder, the TOML format and a user-written command (AC-1, AC-2, AC-3, AC-4)
+- [x] **Task 1.3**: Tests in tests/test_workflow_skills.py for every command folder, the TOML format and a user-written command (AC-1, AC-2, AC-3, AC-4). Covered by test_install_writes_slash_commands_for_every_agent_host, test_install_keeps_user_written_command and test_single_target_installs_only_that_tools_commands
 
 ## 4. Dependencies
 
@@ -73,3 +73,4 @@ This list may be out of date: The knowledge graph was built by a different parse
 
 - 2026-12-25 Task 1.1: `python -m pytest tests/test_workflow_skills.py -q` passed (exit 0)
 - 2026-12-25 Task 1.2: `python -m pytest tests/test_workflow_skills.py -q` passed (exit 0)
+- 2026-12-25 Task 1.3: `python -m pytest tests/test_workflow_skills.py -q` passed (exit 0)
