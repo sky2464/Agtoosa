@@ -3352,12 +3352,12 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "ready",
       "synced": {
         "depends_on": [
           "DEV-312"
         ],
-        "status": "backlog",
+        "status": "ready",
         "title": "Every refactor keeps its own backup"
       },
       "title": "Every refactor keeps its own backup"
