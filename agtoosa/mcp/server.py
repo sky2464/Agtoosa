@@ -848,10 +848,34 @@ class MCPServer:
             except OSError:
                 pass
 
-    def handle_message(self, msg: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    @staticmethod
+    def _error(msg_id: Any, code: int, message: str) -> Dict[str, Any]:
+        return {"jsonrpc": "2.0", "id": msg_id, "error": {"code": code, "message": message}}
+
+    def handle_message(self, msg: Any) -> Optional[Dict[str, Any]]:
+        # DEV-315: check the shape of every message before using it.
+        if not isinstance(msg, dict):
+            return self._error(None, -32600, "Invalid Request: a message must be a JSON object")
         msg_id = msg.get("id")
+        has_id = "id" in msg and msg_id is not None
         method = msg.get("method")
+        if not isinstance(method, str):
+            return self._error(msg_id, -32600, "Invalid Request: method must be text") if has_id else None
         params = msg.get("params", {})
+        if "params" in msg and not isinstance(params, dict):
+            return self._error(msg_id, -32602, "Invalid params: params must be an object") if has_id else None
+        if method == "ping":
+            return {"jsonrpc": "2.0", "id": msg_id, "result": {}} if has_id else None
+        if method == "tools/call":
+            tool_name = params.get("name")
+            tool_args = params.get("arguments", {})
+            if not isinstance(tool_name, str) or not tool_name:
+                return self._error(msg_id, -32602, "Invalid params: tool name is required") if has_id else None
+            if "arguments" in params and not isinstance(tool_args, dict):
+                return self._error(msg_id, -32602, "Invalid params: arguments must be an object") if has_id else None
+            output_text = self.handle_tool_call(tool_name, tool_args)
+            result = {"content": [{"type": "text", "text": output_text}]}
+            return {"jsonrpc": "2.0", "id": msg_id, "result": result} if has_id else None
 
         if method == "initialize":
             return {
@@ -873,17 +897,6 @@ class MCPServer:
                 "jsonrpc": "2.0",
                 "id": msg_id,
                 "result": {"tools": self.listed_tools()}
-            }
-        elif method == "tools/call":
-            tool_name = params.get("name")
-            tool_args = params.get("arguments", {})
-            output_text = self.handle_tool_call(tool_name, tool_args)
-            return {
-                "jsonrpc": "2.0",
-                "id": msg_id,
-                "result": {
-                    "content": [{"type": "text", "text": output_text}]
-                }
             }
         elif method == "resources/list":
             return {

@@ -99,3 +99,50 @@ class TestMCPServer(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# DEV-315: one bad request cannot stop the MCP server.
+
+def _server(tmp_path):
+    store = GraphStore(tmp_path / ".agtoosa" / "graph.db")
+    store.insert_batch([Node(id="func:compute", name="compute", node_type=NodeType.FUNCTION,
+                             path="calc.py", start_line=5, docstring="Perform calculation")], [])
+    return MCPServer(tmp_path)
+
+
+def test_bad_shapes_get_the_right_error(tmp_path):
+    # DEV-315 AC-2 AC-5
+    server = _server(tmp_path)
+    cases = [
+        ({"id": 1}, -32600),
+        ({"id": 2, "method": 7}, -32600),
+        ({"id": 3, "method": "tools/list", "params": None}, -32602),
+        ({"id": 4, "method": "tools/list", "params": [1]}, -32602),
+        ({"id": 5, "method": "tools/call", "params": {}}, -32602),
+        ({"id": 6, "method": "tools/call", "params": {"name": "agtoosa_search_graph", "arguments": None}}, -32602),
+        ({"id": 7, "method": "tools/call", "params": {"name": "agtoosa_search_graph", "arguments": [1]}}, -32602),
+    ]
+    for msg, code in cases:
+        reply = server.handle_message(msg)
+        assert reply["error"]["code"] == code, msg
+        assert reply["id"] == msg["id"]
+        quiet = {k: v for k, v in msg.items() if k != "id"}
+        assert server.handle_message(quiet) is None, quiet
+    for not_object in ([], 5, "x", None):
+        reply = server.handle_message(not_object)
+        assert reply["error"]["code"] == -32600 and reply["id"] is None
+
+
+def test_ping_and_missing_arguments(tmp_path):
+    # DEV-315 AC-4 AC-7
+    server = _server(tmp_path)
+    assert server.handle_message({"jsonrpc": "2.0", "id": 9, "method": "ping"}) == {
+        "jsonrpc": "2.0", "id": 9, "result": {}}
+    assert server.handle_message({"method": "ping"}) is None
+    reply = server.handle_message({"id": 10, "method": "tools/call", "params": {"name": "agtoosa_next_work_order"}})
+    assert reply["result"]["content"][0]["text"] == server.handle_tool_call("agtoosa_next_work_order", {})
+    search = server.handle_message({"id": 11, "method": "tools/call",
+                                    "params": {"name": "agtoosa_search_graph", "arguments": {"query": "compute"}}})
+    assert search["result"] == {"content": [{"type": "text",
+                                             "text": server.handle_tool_call("agtoosa_search_graph", {"query": "compute"})}]}
+    assert "isError" not in reply["result"]

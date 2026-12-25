@@ -3388,10 +3388,10 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "backlog",
       "synced": {
         "depends_on": [],
-        "status": "ready",
+        "status": "backlog",
         "title": "One bad request cannot stop the MCP server"
       },
       "title": "One bad request cannot stop the MCP server"
