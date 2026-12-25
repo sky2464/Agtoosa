@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "agtoosa": {
+      "command": "agtoosa",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}
