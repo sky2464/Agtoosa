@@ -104,6 +104,7 @@ From the 2026-12-24 architecture review. Each story fixes a fault that was repro
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
+| 1 | DEV-318 | Slash commands installed for every AI tool in the project | — | [spec](specs/spec-DEV-318-slash-commands-installed-for-every-ai-tool-in-the-project.md) |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 

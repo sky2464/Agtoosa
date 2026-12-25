@@ -1078,7 +1078,7 @@ def cmd_agent_init(args: Any, workspace_root: Path) -> int:
     # Install workflow skills and OpenCode slash commands for the selected host(s).
     res["workflow_files"] = []
     res["slash_commands"] = []
-    workflow_target = target if target in ("agents", "opencode", "claude") else ("all" if target == "all" else None)
+    workflow_target = target if target in ("agents", "opencode", "claude", "cursor", "windsurf", "copilot", "gemini") else ("all" if target == "all" else None)
     if workflow_target:
         from agtoosa.workflow.workflow_skills import install_workflows
         wf = install_workflows(workspace_root, target=workflow_target)

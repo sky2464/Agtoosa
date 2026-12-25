@@ -71,7 +71,7 @@ def test_install_writes_one_skill_per_workflow_for_each_host():
 
 def test_opencode_installs_slash_commands_for_every_workflow(tmp_path):
     res = ws.install_workflows(tmp_path)
-    assert len(res["installed_commands"]) == len(PRODUCT)
+    assert len(res["installed_commands"]) == len(ws.COMMAND_HOSTS) * len(PRODUCT)
     for w in PRODUCT:
         cmd = tmp_path / ".opencode/commands" / f"{w.name}.md"
         assert cmd.is_file(), f"missing OpenCode command for {w.name}"
@@ -140,7 +140,7 @@ def test_cli_list_and_install(capsys):
         assert main(["--workspace", d, "skill", "install", "--workflows", "--json"]) == 0
         out = json.loads(capsys.readouterr().out)
         assert len(out["installed_files"]) == 3 * len(PRODUCT)
-        assert len(out["installed_commands"]) == len(PRODUCT)
+        assert len(out["installed_commands"]) == len(ws.COMMAND_HOSTS) * len(PRODUCT)
         assert (Path(d) / ".opencode/commands/ag-ship.md").is_file()
 
 
@@ -270,3 +270,34 @@ def test_installed_planning_skills_match_the_source():
             for host in (".claude", ".agents", ".opencode"):
                 assert (repo / host / "skills" / w.name / "SKILL.md").read_text(encoding="utf-8") == w.render(), (host, w.name)
             assert (repo / ".opencode" / "commands" / f"{w.name}.md").read_text(encoding="utf-8") == w.render_command()
+
+
+def test_install_writes_slash_commands_for_every_agent_host(tmp_path):
+    # DEV-318 AC-1 AC-2 AC-3
+    import tomllib
+    res = ws.install_workflows(tmp_path)
+    for folder, suffix in [(".opencode/commands", ".md"), (".cursor/commands", ".md"),
+                           (".github/prompts", ".prompt.md"), (".windsurf/workflows", ".md"),
+                           (".gemini/commands", ".toml")]:
+        path = tmp_path / folder / f"ag-next{suffix}"
+        assert path.is_file() and ws.COMMAND_MARKER in path.read_text(), path
+        assert str(path) in res["installed_commands"]
+    data = tomllib.loads((tmp_path / ".gemini/commands/ag-next.toml").read_text())
+    assert "{{args}}" in data["prompt"] and data["description"]
+    assert not (tmp_path / ".claude/commands").exists()  # Claude Code uses .claude/skills
+
+
+def test_install_keeps_user_written_command(tmp_path):
+    # DEV-318 AC-4
+    mine = tmp_path / ".cursor/commands/ag-next.md"
+    mine.parent.mkdir(parents=True)
+    mine.write_text("my own command\n")
+    res = ws.install_workflows(tmp_path)
+    assert mine.read_text() == "my own command\n" and str(mine) in res["skipped_user_files"]
+
+
+def test_single_target_installs_only_that_tools_commands(tmp_path):
+    # DEV-318 AC-5
+    res = ws.install_workflows(tmp_path, target="cursor")
+    assert res["installed_commands"] and all("/.cursor/commands/" in p for p in res["installed_commands"])
+    assert not (tmp_path / ".gemini").exists() and not (tmp_path / ".windsurf").exists()

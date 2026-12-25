@@ -169,7 +169,7 @@ def onboard(
         if claude_hook:
             agents["installed_files"].append(".claude/settings.json (PreToolUse guard hook)")
 
-    workflow_target = target if target in ("agents", "opencode", "claude") else (
+    workflow_target = target if target in ("agents", "opencode", "claude", "cursor", "windsurf", "copilot", "gemini") else (
         "all" if target == "all" else None
     )
     workflows = (
