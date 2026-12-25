@@ -171,17 +171,27 @@ def main(argv=None) -> int:
         argv = sys.argv[1:]
 
     # Fast-path for emergency rollback: always works even if codebase has syntax errors
-    if len(argv) >= 2 and argv[0] == "refactor" and argv[1] == "rollback":
-        backup_id = argv[2] if len(argv) > 2 else ""
-        if not backup_id or backup_id.startswith("-"):
-            print("❌ Error: Missing backup snapshot ID. Usage: agtoosa refactor rollback <backup_id>")
-            return 1
+    fast = [a for i, a in enumerate(argv)
+            if a not in ("-C", "--workspace") and not (i and argv[i - 1] in ("-C", "--workspace"))]
+    if len(fast) >= 2 and fast[0] == "refactor" and fast[1] == "rollback":
         workspace = Path.cwd()
         for idx, a in enumerate(argv):
             if a in ("-C", "--workspace") and idx + 1 < len(argv):
                 workspace = Path(argv[idx + 1])
         from agtoosa.refactor.engine import RefactorEngine
         engine = RefactorEngine(workspace)
+        backup_id = fast[2] if len(fast) > 2 else ""
+        if not backup_id or backup_id.startswith("-"):
+            # DEV-313: never guess which backup to restore; list them instead.
+            backups = engine.list_backups()
+            print("❌ Error: Missing backup snapshot ID. Usage: agtoosa refactor rollback <backup_id>")
+            if not backups:
+                print("ℹ️  There are no refactoring backups to roll back.")
+            else:
+                print("   Backups, newest first:")
+                for b in backups:
+                    print(f"   agtoosa refactor rollback {b['backup_id']}   ({b.get('created_at') or 'unknown date'})")
+            return 1
         if engine.rollback(backup_id):
             print(f"✅ Successfully rolled back refactoring snapshot '{backup_id}'. Original files restored.")
             return 0
