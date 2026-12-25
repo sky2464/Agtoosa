@@ -18,6 +18,11 @@ from agtoosa.review.intelligence import DriftReport, DriftFinding
 from agtoosa.graph.store import GraphStore
 from agtoosa.core.model import Node, Edge, NodeType, EdgeType
 from agtoosa.cli.main import main
+from agtoosa.review.intelligence import ReviewIntelligenceEngine
+
+import pytest
+
+from test_change_base import branched, commit, latest_commit_only, write
 
 
 class TestPRCommentFormatter(unittest.TestCase):
@@ -222,6 +227,98 @@ class TestCIGateExecution(unittest.TestCase):
             "--base-ref", "HEAD"
         ])
         self.assertEqual(ret_check, 0)
+
+
+def indexed(root: Path) -> GraphStore:
+    from agtoosa.parser import ParserEngine
+    (root / ".agtoosa").mkdir(exist_ok=True)
+    (root / ".git" / "info" / "exclude").write_text(".agtoosa/\n", encoding="utf-8")
+    store = GraphStore(root / ".agtoosa" / "graph.db")
+    ParserEngine().index_workspace(root, store)
+    return store
+
+
+def two_file_branch(tmp_path: Path) -> Path:
+    repo = tmp_path / "up"
+    branched(repo)
+    write(repo, "mine2.py", "def more():\n    return 2\n")
+    commit(repo, "mine two")
+    return repo
+
+
+def cli(root: Path, *argv: str) -> int:
+    return main(["-C", str(root), *argv])
+
+
+def test_the_gate_reviews_the_files_the_branch_committed(tmp_path):
+    # DEV-317 AC-1 AC-3
+    repo = two_file_branch(tmp_path)
+    code, report, comment = run_ci_gate(indexed(repo), repo, base_ref="main")
+    assert report.modified_files == ["mine.py", "mine2.py"] and (code, report.verdict) == (0, "APPROVED")
+    assert "| **Modified Files** | `2` |" in comment
+
+
+def test_the_gate_downloads_the_history_a_ci_checkout_lacks(tmp_path):
+    # DEV-317 AC-4
+    two_file_branch(tmp_path)
+    clone = latest_commit_only(tmp_path)
+    code, report, _ = run_ci_gate(indexed(clone), clone, base_ref="origin/main", strict=True)
+    assert report.modified_files == ["mine.py", "mine2.py"] and (code, report.verdict) == (0, "APPROVED")
+    assert [s["name"] for s in report.pr_diff_summary["directly_modified_symbols"]] == ["more"]
+
+
+def test_a_committed_file_missing_from_the_graph_is_reported(tmp_path):
+    # DEV-317 AC-1
+    repo = two_file_branch(tmp_path)
+    store = indexed(repo)
+    write(repo, "late.py")
+    commit(repo, "late")
+    _, report, _ = run_ci_gate(store, repo, base_ref="main")
+    assert any(f.category == "UNLINKED_CODE" and f.symbol_or_path == "late.py" for f in report.findings)
+
+
+def test_a_base_nobody_can_read_is_never_green(tmp_path, capsys):
+    # DEV-317 AC-6
+    two_file_branch(tmp_path)
+    clone = latest_commit_only(tmp_path)
+    indexed(clone)
+    for command in (("ci", "review", "--base-ref"), ("ci", "check", "--base-ref"), ("review", "--diff")):
+        assert cli(clone, *command, "origin/nope") == 0
+        out = capsys.readouterr().out
+        assert "Not checked" in out and "origin/nope" in out and "APPROVED" not in out, command
+        assert cli(clone, *command, "origin/nope", "--strict") == 1
+        capsys.readouterr()
+
+
+def test_review_without_a_base_reads_uncommitted_files_and_downloads_nothing(tmp_path, monkeypatch, capsys):
+    # DEV-317 AC-10
+    from agtoosa.workflow import change_base
+    monkeypatch.setattr(change_base, "_fetch", lambda *a: pytest.fail("no download without a base ref"))
+    two_file_branch(tmp_path)
+    clone = latest_commit_only(tmp_path)
+    store = indexed(clone)
+    report = ReviewIntelligenceEngine(store, clone).review()
+    assert (report.modified_files, report.verdict) == ([], "APPROVED")
+    assert cli(clone, "review", "--strict") == 0
+
+
+def test_widely_used_code_is_listed_and_the_gate_stays_green(tmp_path, capsys):
+    # DEV-317 AC-7
+    repo = tmp_path / "up"
+    branched(repo)
+    for n in range(12):
+        write(repo, f"lib{n}.py", f"def shared_{n}():\n    return {n}\n")
+        for i in range(5):
+            write(repo, f"use{n}_{i}.py", f"from lib{n} import shared_{n}\n\n\ndef call_{n}_{i}():\n    return shared_{n}()\n")
+    commit(repo, "wide")
+    code, report, comment = run_ci_gate(indexed(repo), repo, base_ref="main", strict=True)
+    assert (code, report.verdict) == (0, "APPROVED")
+    section = comment.split("Widely used code you changed")[1].split("###")[0]
+    assert section.count("direct callers") == 10 and "- 2 more." in section
+    assert "Drift Alarms" not in comment and "Clean Architectural Verification" in comment
+    assert cli(repo, "review", "--diff", "main", "--strict") == 0
+    assert "📎 Widely used code you changed" in capsys.readouterr().out
+
 
 
 if __name__ == "__main__":

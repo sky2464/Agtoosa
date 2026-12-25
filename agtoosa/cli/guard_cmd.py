@@ -45,7 +45,8 @@ def cmd_guard(args: Any, workspace_root: Path) -> int:
             return 1
         try:
             if phase == "pre":
-                result = edit_guard.pre_edit(store, workspace_root, args.path, getattr(args, "max_blast_radius", 5))
+                limit = getattr(args, "max_blast_radius", None)
+                result = edit_guard.pre_edit(store, workspace_root, args.path, 5 if limit is None else limit)
             else:
                 result = edit_guard.post_edit(store, workspace_root, args.path, getattr(args, "base_ref", "") or "")
         except ValueError as exc:
@@ -88,14 +89,14 @@ def cmd_guard(args: Any, workspace_root: Path) -> int:
         if findings:
             print("\n   🚨 Findings:")
             for f in findings:
-                sev = "❌" if f.get("severity") == "ERROR" else "⚠️"
+                sev = {"ERROR": "❌", "INFO": "📎"}.get(f.get("severity"), "⚠️")
                 print(f"     {sev} [{f.get('category')}] {f.get('message')}")
                 if f.get("remediation"):
                     print(f"        💡 {f.get('remediation')}")
         return 0 if verdict != "BLOCKED" else 1
 
     # 3. Daemon Mode
-    max_blast = getattr(args, "max_blast_radius", 5)
+    max_blast = getattr(args, "max_blast_radius", None)
     is_strict = getattr(args, "strict", False)
 
     if getattr(args, "daemon", False):
@@ -103,7 +104,7 @@ def cmd_guard(args: Any, workspace_root: Path) -> int:
         print(f"🛡️  Agtoosa Architectural Guard Daemon Active")
         print(f"   • Workspace:           {workspace_root}")
         print(f"   • Polling Interval:    {interval}s")
-        print(f"   • Max Blast Radius:    {max_blast}")
+        print(f"   • Max Blast Radius:    {'no limit, listed only' if max_blast is None else max_blast}")
         print(f"   • Strict Mode:         {'Enabled' if is_strict else 'Disabled'}")
         print(f"   • Cache Location:      .agtoosa/guard_status.json")
         print("   • Press Ctrl+C to stop.\n")
@@ -148,7 +149,7 @@ def cmd_guard(args: Any, workspace_root: Path) -> int:
     if report.findings:
         print("\n   🚨 Findings:")
         for f in report.findings:
-            sev = "❌" if f.severity == "ERROR" else "⚠️"
+            sev = {"ERROR": "❌", "INFO": "📎"}.get(f.severity, "⚠️")
             print(f"     {sev} [{f.category}] {f.message}")
             if f.remediation:
                 print(f"        💡 {f.remediation}")

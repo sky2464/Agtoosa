@@ -14,6 +14,8 @@ from agtoosa.graph.store import GraphStore
 from agtoosa.review.guard import ArchitecturalGuard, GuardReport, GuardFinding
 from agtoosa.watcher.hooks import get_git_hooks_status, install_git_hooks, remove_git_hooks
 
+from test_change_base import branched, commit, write
+
 
 class TestArchitecturalGuard(unittest.TestCase):
     def setUp(self):
@@ -158,6 +160,58 @@ class TestArchitecturalGuard(unittest.TestCase):
         code_un = main(["guard", "--uninstall-hooks", "-C", str(self.workspace)])
         self.assertEqual(code_un, 0)
         self.assertFalse(pre_push.exists())
+
+
+def wide_repo(tmp_path: Path) -> Path:
+    repo = tmp_path / "up"
+    branched(repo)
+    write(repo, "lib.py", "def shared():\n    return 1\n")
+    for i in range(6):
+        write(repo, f"use{i}.py", f"from lib import shared\n\n\ndef call_{i}():\n    return shared()\n")
+    commit(repo, "wide")
+    (repo / ".git" / "info" / "exclude").write_text(".agtoosa/\n", encoding="utf-8")
+    assert main(["-C", str(repo), "graph", "build"]) == 0
+    return repo
+
+
+def test_the_push_check_lists_widely_used_code_and_passes(tmp_path, capsys):
+    # DEV-317 AC-7
+    repo = wide_repo(tmp_path)
+    capsys.readouterr()
+    for extra in ([], ["--base-ref", "main"]):
+        assert main(["guard", "-C", str(repo), "--strict", *extra]) == 0
+        out = capsys.readouterr().out
+        assert "PASSED" in out and "📎 [BLAST_RADIUS] 'lib.py' has 6 direct callers" in out
+
+
+def test_a_limit_the_person_sets_still_warns_and_blocks(tmp_path, capsys):
+    # DEV-317 AC-8
+    repo = wide_repo(tmp_path)
+    capsys.readouterr()
+    assert main(["guard", "-C", str(repo), "--max-blast-radius", "3"]) == 0
+    assert "WARNING" in capsys.readouterr().out
+    assert main(["guard", "-C", str(repo), "--max-blast-radius", "3", "--strict"]) == 1
+    assert "BLOCKED" in capsys.readouterr().out
+    assert main(["guard", "-C", str(repo), "--max-blast-radius", "7", "--strict"]) == 0
+
+
+def test_the_push_check_never_passes_a_base_it_cannot_read(tmp_path, capsys):
+    # DEV-317 AC-6
+    repo = wide_repo(tmp_path)
+    capsys.readouterr()
+    assert main(["guard", "-C", str(repo), "--base-ref", "nope"]) == 0
+    out = capsys.readouterr().out
+    assert "Not checked" in out and "PASSED" not in out and "Safe to push" not in out
+    assert main(["guard", "-C", str(repo), "--base-ref", "nope", "--strict"]) == 1
+
+
+def test_the_edit_preview_works_without_a_limit(tmp_path, capsys):
+    # DEV-317 AC-8
+    repo = wide_repo(tmp_path)
+    capsys.readouterr()
+    assert main(["guard", "-C", str(repo), "--edit-phase", "pre", "--path", "lib.py"]) == 0
+    assert "⚠️" in capsys.readouterr().out
+
 
 
 if __name__ == "__main__":

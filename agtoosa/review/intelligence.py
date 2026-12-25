@@ -75,6 +75,7 @@ class ReviewIntelligenceEngine:
     }
 
     def __init__(self, store: GraphStore, workspace_root: Path):
+        self.known_impacts: Dict[str, Dict[str, Any]] = {}  # what the PR bot already computed, by symbol id
         self.store = store
         self.workspace_root = workspace_root.resolve()
         self.metrics_engine = MetricsEngine(store)
@@ -206,31 +207,33 @@ class ReviewIntelligenceEngine:
         return findings
 
     def check_blast_radius(self, modified_files: List[str], max_impact_threshold: int = 5) -> List[DriftFinding]:
-        """Evaluate upstream blast radius for modified files."""
-        findings: List[DriftFinding] = []
+        """List changed files that much other code uses, most used first. Information, not an alarm (DEV-317).
 
-        for fpath in modified_files:
-            file_node = self.store.get_node(f"file:{fpath}")
-            if not file_node:
-                continue
-
-            impact_res = compute_impact(self.store, file_node["id"], max_depth=3)
-            if impact_res:
-                code_impacted = [
-                    c for c in impact_res["impacted"]
-                    if c.get("node_type") not in ("doc", "adr", "story", "criterion", "task", "decision", "plan_item", "agent_run", "pr", "evidence")
-                ]
-                if len(code_impacted) >= max_impact_threshold:
-                    top_callers = [f"{c['node_type'].upper()} {c['name']} ({c['path']})" for c in code_impacted[:3]]
-                    callers_summary = ", ".join(top_callers)
-                    findings.append(DriftFinding(
-                        severity="WARNING",
+        The graph records callers on functions and classes, so the count is over a file's symbols."""
+        counted: List[Tuple[int, DriftFinding]] = []
+        with self.store._get_connection() as conn:
+            for fpath in modified_files:
+                rows = conn.execute(
+                    """
+                    SELECT DISTINCT user.id, user.name, user.path
+                    FROM nodes used
+                    JOIN edges e ON e.target_id = used.id
+                    JOIN nodes user ON user.id = e.source_id
+                    WHERE used.path = ? AND used.node_type IN ('file', 'class', 'function', 'method')
+                      AND user.path <> used.path AND user.node_type IN ('file', 'class', 'function', 'method')
+                    ORDER BY user.path, user.name;
+                    """,
+                    (fpath,)
+                ).fetchall()
+                if len(rows) >= max_impact_threshold:
+                    sample = ", ".join(f"{r['name']} ({r['path']})" for r in rows[:3])
+                    counted.append((len(rows), DriftFinding(
+                        severity="INFO",
                         category="BLAST_RADIUS",
-                        message=f"High Blast Radius: Modifying '{fpath}' impacts {len(code_impacted)} upstream dependents (e.g. {callers_summary}). Ensure regression tests verify these callers.",
+                        message=f"'{fpath}' has {len(rows)} direct callers in other files (e.g. {sample}).",
                         symbol_or_path=fpath
-                    ))
-
-        return findings
+                    )))
+        return [finding for _, finding in sorted(counted, key=lambda c: (-c[0], c[1].symbol_or_path))]
 
     def check_unlinked_debt(self, modified_files: List[str]) -> List[DriftFinding]:
         """Detect unindexed files or public symbols lacking documentation."""
@@ -336,24 +339,34 @@ class ReviewIntelligenceEngine:
         error = ""
 
         try:
+            from agtoosa.workflow.change_base import find_change_base
+            base = find_change_base(self.workspace_root, base_ref)
+            error = base.reason
+            start = base.commit or base_ref
+
             # 1. Get changed files
             res = subprocess.run(
-                ["git", "diff", "--name-only", base_ref],
+                ["git", "diff", "-z", "--name-only", start, "--"],
                 cwd=self.workspace_root,
                 capture_output=True,
-                text=True
+                text=True,
+                encoding="utf-8",
+                errors="replace"
             )
-            if res.returncode != 0 and self._inside_git_tree():
-                error = (res.stderr.strip().splitlines() or ["git diff failed"])[0]
+            if res.returncode != 0 and not error and self._inside_git_tree():
+                error = "git diff failed"
             if res.returncode == 0:
-                modified_files = [line.strip() for line in res.stdout.splitlines() if line.strip()]
+                modified_files = [name for name in res.stdout.split("\0") if name]
 
             # 2. Get line diffs per file and intersect with symbol locations
             diff_res = subprocess.run(
-                ["git", "diff", "-U0", base_ref],
+                ["git", "-c", "core.quotePath=false", "diff", "-U0", "--no-color", "--no-ext-diff",
+                 "--src-prefix=a/", "--dst-prefix=b/", start, "--"],
                 cwd=self.workspace_root,
                 capture_output=True,
-                text=True
+                text=True,
+                encoding="utf-8",
+                errors="replace"
             )
             current_file: Optional[str] = None
             hunk_regex = re.compile(r"^@@ -[0-9]+(?:,[0-9]+)? \+([0-9]+)(?:,([0-9]+))? @@")
@@ -385,7 +398,7 @@ class ReviewIntelligenceEngine:
                         if s_start and any(s_start <= lnum <= s_end for lnum in lines):
                             # Symbol was directly modified
                             sym_id = r["id"]
-                            impact = compute_impact(self.store, sym_id, max_depth=3)
+                            impact = self.known_impacts.get(sym_id) or compute_impact(self.store, sym_id, max_depth=3)
                             impacted_cnt: int = int(impact["impacted_count"]) if (impact and "impacted_count" in impact) else 0
                             symbol_impacts.append({
                                 "id": sym_id,
@@ -410,7 +423,10 @@ class ReviewIntelligenceEngine:
 
     def review(self, modified_files: Optional[List[str]] = None, diff_base: Optional[str] = None) -> DriftReport:
         """Execute full review pipeline: layers, cycles, blast radius, unlinked debt, and PR diff."""
-        if modified_files is None:
+        if modified_files is None and diff_base:
+            from agtoosa.workflow import spec_drift
+            modified_files = spec_drift.changed_files(self.workspace_root, diff_base)
+        elif modified_files is None:
             modified_files = self.get_git_modified_files()
 
         findings: List[DriftFinding] = self.check_graph_integrity()
@@ -421,7 +437,7 @@ class ReviewIntelligenceEngine:
         # 2. Cycle detection
         findings.extend(self.check_cycles())
 
-        # 3. Blast radius warnings
+        # 3. Widely used code, listed for information
         findings.extend(self.check_blast_radius(modified_files))
 
         # 4. Unlinked code & debt
@@ -470,7 +486,7 @@ class ReviewIntelligenceEngine:
                 findings.append(DriftFinding(
                     severity="WARNING",
                     category="CHECK_FAILED",
-                    message=f"The diff against '{diff_base}' could not be read: {pr_diff_summary['error']}",
+                    message=f"Not checked: the change since '{diff_base}' could not be read. {pr_diff_summary['error']}",
                     symbol_or_path=""
                 ))
 

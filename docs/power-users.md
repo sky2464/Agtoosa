@@ -128,6 +128,8 @@ agtoosa graph build
 agtoosa review --strict
 ```
 
+`agtoosa ci review --base-ref origin/main` reviews every file your branch changed since it left the base branch, together with uncommitted files. If the base branch or the shared history is missing, as in a default CI checkout, it is downloaded from the repository's own remote, on your computer too. The download never asks for a login and stops after 120 seconds. If that fails, the report says "Not checked" and why; the build passes with a warning, and fails with `--strict`. Code that many others use is listed and never fails the check. To be warned about it, or blocked with `--strict`, set a limit: `agtoosa guard --max-blast-radius 20`. The pull request bot and `agtoosa guard --base-ref` follow the same rules.
+
 A reusable GitHub Action is defined in [`action.yml`](../action.yml). A VS Code and Cursor extension lives in [`extension/`](../extension/README.md).
 
 ## How it works

@@ -25,7 +25,9 @@ from agtoosa.core import untrusted as ut
 from agtoosa.core.model import NodeType, EdgeType
 from agtoosa.graph.store import GraphStore
 from agtoosa.graph.query import query_routes, query_events, compute_impact
+from agtoosa.review.ci import widely_used_markdown
 from agtoosa.review.intelligence import ReviewIntelligenceEngine, DriftReport, DriftFinding
+from agtoosa.workflow.change_base import find_change_base
 
 STICKY_PR_BOT_MARKER = "<!-- agtoosa-pr-bot-comment -->"
 
@@ -40,23 +42,20 @@ class PRReviewEngine:
 
     def get_git_diff_ranges(self, base_ref: str = "origin/main") -> Dict[str, List[Tuple[int, int]]]:
         """Extract modified files and line ranges from git diff."""
-        # Try base_ref...HEAD first; fall back to base_ref or HEAD~1
-        diff_output = ""
-        for ref_spec in [f"{base_ref}...HEAD", base_ref, "HEAD~1"]:
-            try:
-                res = subprocess.run(
-                    ["git", "diff", "-U0", ref_spec],
-                    cwd=str(self.workspace_root),
-                    capture_output=True,
-                    text=True
-                )
-                if res.returncode == 0 and res.stdout.strip():
-                    diff_output = res.stdout
-                    break
-            except Exception:
-                continue
-
-        if not diff_output:
+        base = find_change_base(self.workspace_root, base_ref).commit
+        if not base:
+            return {}
+        try:
+            diff_output = subprocess.run(
+                ["git", "-c", "core.quotePath=false", "diff", "-U0", "--no-color", "--no-ext-diff",
+                 "--src-prefix=a/", "--dst-prefix=b/", base, "--"],
+                cwd=str(self.workspace_root),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace"
+            ).stdout
+        except (subprocess.SubprocessError, OSError):
             return {}
 
         file_ranges: Dict[str, List[Tuple[int, int]]] = {}
@@ -80,16 +79,17 @@ class PRReviewEngine:
 
     def analyze(self, base_ref: str = "origin/main", diff_ranges: Optional[Dict[str, List[Tuple[int, int]]]] = None) -> Dict[str, Any]:
         """Perform comprehensive multi-dimensional PR risk and blast radius analysis."""
+        given = diff_ranges is not None
         if diff_ranges is None:
             diff_ranges = self.get_git_diff_ranges(base_ref)
 
-        modified_files = sorted(list(diff_ranges.keys()))
         all_nodes = self.store.get_all_nodes()
         all_telemetry = self.store.get_all_telemetry()
 
         # 1. Map modified lines to graph symbols
         directly_modified_symbols: List[Dict[str, Any]] = []
         modified_symbol_ids: Set[str] = set()
+        impacts: Dict[str, Dict[str, Any]] = {}
 
         for file_path, ranges in diff_ranges.items():
             matching_nodes = [
@@ -104,6 +104,7 @@ class PRReviewEngine:
                 if overlaps and n["id"] not in modified_symbol_ids:
                     modified_symbol_ids.add(n["id"])
                     impact_data = compute_impact(self.store, n["id"], max_depth=3) or {}
+                    impacts[n["id"]] = impact_data
                     impacted_list = impact_data.get("impacted", [])
                     direct_callers = [i for i in impacted_list if i.get("depth") == 1]
                     caller_count = len(direct_callers)
@@ -200,8 +201,10 @@ class PRReviewEngine:
             production_risk_tier = "P4_DORMANT"
 
         # 5. Architectural Invariant Drift Alarms
-        drift_report = self.intelligence.review()
+        self.intelligence.known_impacts = impacts  # the review needs the same ones; each takes a while
+        drift_report = self.intelligence.review(diff_base=base_ref)
         findings = drift_report.findings
+        modified_files = sorted(diff_ranges) if given else drift_report.modified_files
 
         # 6. Overall Verdict
         has_blocker = any(f.severity == "ERROR" for f in findings) or (
@@ -210,7 +213,6 @@ class PRReviewEngine:
         has_warning = (
             any(f.severity == "WARNING" for f in findings)
             or production_risk_tier in ("P0_CRITICAL", "P1_HIGH")
-            or any(sym["risk"] == "CRITICAL" for sym in directly_modified_symbols)
         )
 
         if has_blocker:
@@ -292,10 +294,11 @@ class PRBotCommentFormatter:
         lines.append("")
 
         # 1. Architectural Invariant Alarms (if any)
-        if findings:
+        alarms = [f for f in findings if f.get("severity") != "INFO"]
+        if alarms:
             lines.append("### 🚨 Architectural Drift Alarms")
             lines.append("")
-            for f in findings:
+            for f in alarms:
                 if f.get("severity") == "ERROR":
                     lines.append(f"> [!CAUTION]")
                     lines.append(f"> **Blocker: {ut.label(f.get('category'))}** in `{ut.code_span(f.get('symbol_or_path'))}`")
@@ -310,6 +313,8 @@ class PRBotCommentFormatter:
             lines.append("> [!NOTE]")
             lines.append("> ✨ **Invariants Verified**: Zero circular dependencies, layer boundary inversions, or unhandled exceptions detected.")
             lines.append("")
+        lines.extend(widely_used_markdown([(str(f.get("symbol_or_path")), str(f.get("message"))) for f in findings
+                                           if f.get("severity") == "INFO"]))
 
         # 1b. Spec-to-code drift summary (DEV-279)
         if self.data.get("spec_drift"):
