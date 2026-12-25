@@ -3371,12 +3371,12 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "ready",
       "synced": {
         "depends_on": [
           "DEV-317"
         ],
-        "status": "backlog",
+        "status": "ready",
         "title": "The GitHub Action works in any repository"
       },
       "title": "The GitHub Action works in any repository"
@@ -3388,10 +3388,10 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "ready",
       "synced": {
         "depends_on": [],
-        "status": "backlog",
+        "status": "ready",
         "title": "One bad request cannot stop the MCP server"
       },
       "title": "One bad request cannot stop the MCP server"

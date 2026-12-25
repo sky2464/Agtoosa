@@ -1,7 +1,7 @@
 # DEV-314: The GitHub Action works in any repository
 
 > **Cycle:** DEV-314  
-> **Status:** Planned  
+> **Status:** Build-ready  
 > **Type:** story
 
 ---
@@ -41,7 +41,7 @@ Logging: the job log shows the base ref, file count and verdict, never the token
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Report the verdict to GitHub. **Do:** in `cmd_ci_review()`, when the environment variable `GITHUB_OUTPUT` is set, append the line `verdict=<APPROVED, WARNING or BLOCKED>` to that file before returning, whatever the exit code is. **Change only:** `agtoosa/cli/lifecycle_cmd.py`, `tests/test_github_action.py`. **Leave alone:** the printed text, the exit codes and the PR comment. **Test:** create the new test file; run the command with a temporary output file for an approved and a blocked project, and once without the variable. **Done when:** `python -m pytest tests/test_github_action.py -q` passes. (AC-3)
+- [x] **Task 1.1**: Report the verdict to GitHub. **Do:** in `cmd_ci_review()`, when the environment variable `GITHUB_OUTPUT` is set, append the line `verdict=<APPROVED, WARNING or BLOCKED>` to that file before returning, whatever the exit code is. **Change only:** `agtoosa/cli/lifecycle_cmd.py`, `tests/test_github_action.py`. **Leave alone:** the printed text, the exit codes and the PR comment. **Test:** create the new test file; run the command with a temporary output file for an approved and a blocked project, and once without the variable. **Done when:** `python -m pytest tests/test_github_action.py -q` passes. (AC-3)
 - [ ] **Task 1.2**: Make the action independent of the caller. **Do:** install with `python -m pip install "$ACTION_PATH"`, where the step's `env:` sets `ACTION_PATH` from the GitHub expression `github.action_path`. Run the installed `agtoosa` command instead of `python -m`, so a folder named agtoosa in the caller's repository is never imported. Pass every input through `env:` and use it only as a quoted shell variable. Remove `--github-token`; the command already reads `GITHUB_TOKEN`. **Change only:** `action.yml`, `tests/test_github_action.py`. **Leave alone:** input and output names and their defaults. **Test:** read the file as text; check that no `run:` block contains a GitHub expression (a dollar sign followed by two braces), that the install line uses the action path, that `--github-token` and `python -m agtoosa` are gone, and that the `verdict` output still points at the gate step. **Done when:** `python -m pytest tests/test_github_action.py -q` passes. (AC-1, AC-2, AC-4)
 - [ ] **Task 1.3**: Prove it on a project that is not Agtoosa. **Do:** add a job that checks this repository out into the folder `action`, then creates two git repositories with one commit each: `node-clean`, where `b.js` imports `a.js`, and `node-cycle`, where they import each other. Each has only `package.json`, `a.js` and `b.js`. Run `uses: ./action` on each with `base-ref: HEAD` and `post-comment: 'false'`. Let the second continue on error, then fail the job unless the first is APPROVED and the second failed with BLOCKED. **Change only:** `.github/workflows/agtoosa-ci-gate.yml`, `tests/test_github_action.py`. **Leave alone:** the existing `architecture-review` job, which proves `uses: ./`. **Test:** check that the workflow text holds the new job and both expected verdicts. The real proof is the job itself passing on the pull request; if the verdict is empty after the failing step, stop and report it. **Done when:** `python -m pytest tests/test_github_action.py -q` passes. (AC-1, AC-2, AC-3)
 - [ ] **Task 1.4**: Give people a workflow to copy. **Do:** after the sentence about the action, add one complete workflow: `pull_request` trigger, checkout with `fetch-depth: 0`, permissions `contents: read`, `pull-requests: write` and `issues: write`, and `uses: sky2464/Agtoosa@v0.0.6`. Add one sentence saying a commit hash can be used instead of the tag. **Change only:** `docs/power-users.md`, `tests/test_github_action.py`. **Leave alone:** the gate explanation added by DEV-317. Do not create the tag or a release. **Test:** check that the example has the trigger, history setting, permissions and version, and does not use `pull_request_target`. **Done when:** `python -m pytest tests/test_github_action.py -q` passes. (AC-5)
@@ -69,3 +69,11 @@ Suggested by the project graph from this spec's own words. Treat it as a startin
 - `agtoosa/core/agent_rules.py`: `install_claude_md`, `imports_agents`, `install_all`
   - Called by: `cmd_agent_init` in `agtoosa/cli/lifecycle_cmd.py`, `_handle_post` in `agtoosa/graph/server.py`, `extract_graph_data` in `agtoosa/graph/visualizer.py` and 5 more
   - Tests: `test_fresh_installation_all_targets` in `tests/test_agent_rules.py`, `test_non_destructive_preservation_of_existing_instructions` in `tests/test_agent_rules.py`, `test_old_managed_rules_are_replaced_and_user_text_is_kept` in `tests/test_existing_project.py` and 6 more
+
+## Approval
+
+- 2026-12-25: approved by Navid (spec 411325f69294), recorded by an agent
+
+## Evidence
+
+- 2026-12-25 Task 1.1: `python -m pytest -q tests/test_github_action.py tests/test_ci_gate.py` passed (exit 0)
