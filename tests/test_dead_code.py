@@ -9,7 +9,9 @@ from agtoosa.graph.store import GraphStore
 from agtoosa.core.model import Node, Edge, NodeType, EdgeType
 from agtoosa.refactor.dead_code import DeadCodePruner, DeadCodeReport, format_dead_code_text
 from agtoosa.cli.refactor_cmd import cmd_refactor_dead_code
+from agtoosa.cli.main import main
 from agtoosa.mcp.server import MCPServer
+from agtoosa.parser import ParserEngine
 
 
 def _make_node(nid: str, name: str, ntype: str, path: str, start: int = 1, end: int = 10):
@@ -340,3 +342,51 @@ def test_cli_dry_run_diff_gating(tmp_path: Path, capsys):
     assert "Full Unified Diffs:" in captured_diff
     assert "--- mod.py ---" in captured_diff
 
+
+def _scan(root, files):
+    for name, text in files.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(text, encoding="utf-8")
+    store = GraphStore(root / ".agtoosa" / "graph.db")
+    ParserEngine().index_workspace(root, store)
+    return {z.name: z for z in DeadCodePruner(store, root).analyze().zombies}
+
+
+@pytest.mark.parametrize("name,files,why", [
+    ("handle_it", {"a.py": "import json\n\n\nclass _E(json.JSONEncoder):\n    def handle_it(self, o):\n        return 1\n\n\nprint(_E)\n"}, None),
+    ("default", {"a.py": "import json\n\n\nclass _E(json.JSONEncoder):\n    def default(self, o):\n        return 1\n\n\nprint(_E)\n"}, "json.JSONEncoder"),
+    ("feed_one", {"base.py": "from html.parser import HTMLParser\n\n\nclass Base(HTMLParser):\n    pass\n",
+                  "a.py": "from base import Base\n\n\nclass _L(Base):\n    def feed_one(self):\n        return 1\n\n\nprint(_L)\n"}, "HTMLParser"),
+    ("_price_tag", {"a.py": "def _price_tag(x):\n    return x\n", "templates/p.html": "{{ 3 | _price_tag }}\n"}, "templates/p.html"),
+    ("_job", {"a.py": "def _job():\n    return 1\n", "tasks.toml": 'run = "a:_job"\n'}, "tasks.toml"),
+    ("_on_event", {"a.py": "class P:\n    def _on_event(self):\n        return 1\n\n\ndef main(n):\n    getattr(P(), '_on_' + n)()\n"}, "_on_"),
+    ("_do_x", {"a.py": "def _do_x():\n    return 1\n", "b.py": "import a\n\n\ndef main(n):\n    target = f'_do_{n}'\n    getattr(a, target)()\n"}, "_do_"),
+    ("_plain", {"a.py": "class P:\n    def _plain(self):\n        return 1\n\n\ndef main(n):\n    getattr(P(), n)()\n"}, "at run time"),
+    ("_oldBanner", {"a.js": "function _oldBanner() {\n  return 1;\n}\n"}, "Python"),
+])
+def test_a_sign_of_use_keeps_the_symbol_for_review(tmp_path, name, files, why):
+    # DEV-312 AC-3, DEV-312 AC-4
+    found = _scan(tmp_path, files)
+    if why is None:
+        assert name not in found  # an entrypoint name was never a candidate
+        return
+    assert not found[name].safe_to_delete and why in found[name].review_reason
+
+
+def test_code_without_a_sign_of_use_is_still_safe(tmp_path):
+    # DEV-312 AC-4
+    found = _scan(tmp_path, {
+        "a.py": "import json\n\n\nclass Base:\n    pass\n\n\nclass P(Base):\n    def _gone(self):\n        return 1\n\n\ndef _dead():\n    return json\n\n\nprint(P)\n",
+        "b.py": "def main(n):\n    getattr(n, 'fixed')\n    getattr(n, '_on_' + n)\n    getattr(n, n)\n",
+        "package-lock.json": '{"_dead": 1}\n', "notes.md": "_dead\n"})
+    assert found["_dead"].safe_to_delete and found["_gone"].safe_to_delete
+
+
+def test_other_languages_are_listed_and_never_deleted(tmp_path, capsys):
+    # DEV-312 AC-3
+    source = "function _oldBanner() {\n  return 1;\n}\n"
+    _scan(tmp_path, {"a.js": source})
+    assert main(["-C", str(tmp_path), "refactor", "dead-code", "--apply"]) == 0
+    out = capsys.readouterr().out
+    assert "Needs Review" in out and "Python code only" in out and "Pruned" not in out
+    assert (tmp_path / "a.js").read_text() == source

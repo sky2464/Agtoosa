@@ -8,15 +8,17 @@ safe deprecation/deletion refactoring plans:
 - Safe deletion blueprints with step-by-step instructions.
 """
 
+import ast
 from collections import defaultdict
 from dataclasses import dataclass, field, asdict
 import json
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Set, Tuple
 
 from agtoosa.core.security import is_safe_path
 from agtoosa.graph.store import GraphStore
+from agtoosa.parser.scanner import DEFAULT_IGNORE_DIRS
 
 
 # Patterns that indicate a node is a legitimate entrypoint and should NOT be flagged
@@ -50,6 +52,207 @@ ENTRYPOINT_PATH_PATTERNS = (
 )
 
 
+NAME_FILES = {".html", ".htm", ".jinja", ".jinja2", ".j2", ".vue", ".svelte", ".xml",
+              ".json", ".toml", ".yaml", ".yml", ".cfg", ".ini"}
+MAX_NAME_FILE_BYTES = 1_000_000
+RUN_TIME_WORDS = ("getattr", "methodcaller", "globals")
+Functions = (ast.FunctionDef, ast.AsyncFunctionDef)
+
+
+def _is_lock_file(name: str) -> bool:
+    return "lock" in re.split(r"[-_.]", name.lower())
+
+
+def _name_parts(expr: ast.AST, assigned: Dict[str, List[ast.AST]], depth: int = 0) -> List[Tuple[str, str]]:
+    """The fixed (start, end) of each name an expression can build; ('', '') when nothing is fixed."""
+    if isinstance(expr, ast.Constant):
+        return [] if not isinstance(expr.value, str) else [(expr.value, expr.value)]
+    if isinstance(expr, ast.JoinedStr) and expr.values:
+        first, last = expr.values[0], expr.values[-1]
+        return [(first.value if isinstance(first, ast.Constant) else "", last.value if isinstance(last, ast.Constant) else "")]
+    if isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Add):
+        starts = _name_parts(expr.left, assigned, depth) or [("", "")]
+        ends = _name_parts(expr.right, assigned, depth) or [("", "")]
+        return [(s[0], e[1]) for s in starts for e in ends]
+    template = None
+    if isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Mod):
+        template = expr.left
+    elif isinstance(expr, ast.Call) and isinstance(expr.func, ast.Attribute) and expr.func.attr == "format":
+        template = expr.func.value
+    if isinstance(template, ast.Constant) and isinstance(template.value, str):
+        pieces = re.split(r"%[^a-zA-Z%]*[a-zA-Z]|\{[^}]*\}", template.value)
+        return [(pieces[0], pieces[-1])]
+    if isinstance(expr, ast.IfExp):
+        return _name_parts(expr.body, assigned, depth) + _name_parts(expr.orelse, assigned, depth)
+    if isinstance(expr, ast.Name) and depth < 3 and assigned.get(expr.id):
+        return [part for value in assigned[expr.id] for part in _name_parts(value, assigned, depth + 1)]
+    return [("", "")]
+
+
+def _called(expr: ast.AST) -> str:
+    if not isinstance(expr, ast.Call):
+        return ""
+    return getattr(expr.func, "id", "") or getattr(expr.func, "attr", "")
+
+
+def _run_time_names(tree: ast.AST) -> List[Tuple[str, str]]:
+    """The fixed parts of every name this file looks up at run time."""
+    found: List[Tuple[str, str]] = []
+    assigned: Dict[str, List[ast.AST]] = {}
+    for item in ast.walk(tree):
+        if isinstance(item, ast.Assign):
+            for target in item.targets:
+                if isinstance(target, ast.Name):
+                    assigned.setdefault(target.id, []).append(item.value)
+        elif isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name) and item.value:
+            assigned.setdefault(item.target.id, []).append(item.value)
+    for item in ast.walk(tree):
+        looked_up: Optional[ast.AST] = None
+        if _called(item) == "getattr" and len(item.args) > 1:
+            looked_up = item.args[1]
+        elif _called(item) == "methodcaller" and item.args:
+            looked_up = item.args[0]
+        elif isinstance(item, ast.Subscript) and _called(item.value) == "globals":
+            looked_up = item.slice
+        elif _called(item) == "get" and _called(getattr(item.func, "value", None)) == "globals" and item.args:
+            looked_up = item.args[0]
+        if looked_up is not None:
+            found += _name_parts(looked_up, assigned)
+    return found
+
+
+class UseSigns:
+    """Signs that a symbol without a visible caller may still be in use (DEV-312).
+
+    A library, a template or a name built at run time can reach a function without a call the graph sees.
+    The workspace is read once, and only when a candidate needs it.
+    """
+
+    def __init__(self, workspace_root: Path, symbols: List[Dict[str, Any]]):
+        self.root = Path(workspace_root)
+        self.symbols = symbols
+        self._trees: Dict[str, Optional[ast.AST]] = {}
+        self._words: Optional[Dict[str, str]] = None
+        self._lookups: Optional[List[Tuple[str, str, str]]] = None
+
+    def reason(self, name: str, path: str, start_line: int) -> str:
+        """Why the symbol may be in use, or '' when there is no sign of it."""
+        if not path.endswith(".py"):
+            return "Agtoosa deletes Python code only; check this one by hand"
+        base = self._outside_base(path, name, start_line)
+        if base:
+            return f"its class extends '{base}' from outside this workspace, which may call it"
+        named_in = self._name_files().get(name)
+        if named_in:
+            return f"its name appears in {named_in}"
+        for start, end, source in self._run_time_lookups():
+            if (start or end) and name.startswith(start) and name.endswith(end):
+                return f"{source} looks up names like '{start}…{end}' at run time"
+            if not (start or end) and source == path:
+                return f"{source} looks up names at run time"
+        return ""
+
+    def _files(self) -> Iterator[Tuple[Path, str]]:
+        """Every workspace file outside ignored and hidden folders, with its relative path."""
+        pending = [self.root]
+        while pending:
+            try:
+                entries = sorted(pending.pop().iterdir())
+            except OSError:
+                continue
+            for entry in entries:
+                if entry.is_symlink():
+                    continue
+                if entry.is_dir():
+                    if entry.name not in DEFAULT_IGNORE_DIRS and not entry.name.startswith("."):
+                        pending.append(entry)
+                else:
+                    yield entry, entry.relative_to(self.root).as_posix()
+
+    def _name_files(self) -> Dict[str, str]:
+        """Each word in a template or configuration file, with the first file that holds it."""
+        if self._words is None:
+            self._words = {}
+            for full, rel in self._files():
+                if full.suffix.lower() not in NAME_FILES or _is_lock_file(full.name):
+                    continue
+                try:
+                    if full.stat().st_size > MAX_NAME_FILE_BYTES:
+                        continue
+                    text = full.read_text(encoding="utf-8", errors="ignore")
+                except OSError:
+                    continue
+                for word in set(re.findall(r"\w+", text)):
+                    self._words.setdefault(word, rel)
+        return self._words
+
+    def _run_time_lookups(self) -> List[Tuple[str, str, str]]:
+        if self._lookups is None:
+            self._lookups = []
+            for full, rel in self._files():
+                if full.suffix != ".py":
+                    continue
+                try:
+                    text = full.read_text(encoding="utf-8", errors="ignore")
+                except OSError:
+                    continue
+                tree = self._tree(rel) if any(word in text for word in RUN_TIME_WORDS) else None
+                if tree is not None:
+                    self._lookups += [(start, end, rel) for start, end in dict.fromkeys(_run_time_names(tree))]
+        return self._lookups
+
+    def _tree(self, rel: str) -> Optional[ast.AST]:
+        if rel not in self._trees:
+            full = self.root / rel
+            try:
+                self._trees[rel] = ast.parse(full.read_bytes()) if is_safe_path(full, self.root) else None
+            except (OSError, SyntaxError, ValueError):
+                self._trees[rel] = None
+        return self._trees[rel]
+
+    def _outside_base(self, path: str, name: str, start_line: int) -> str:
+        """The class from outside the workspace that the method's class extends, directly or through others."""
+        tree = self._tree(path)
+        for item in ast.walk(tree) if tree is not None else ():
+            if isinstance(item, ast.ClassDef) and any(
+                    isinstance(child, Functions) and child.name == name and child.lineno == start_line for child in item.body):
+                return self._follow_bases(item, path, set())
+        return ""
+
+    def _follow_bases(self, cls: ast.ClassDef, path: str, seen: Set[Tuple[str, str]]) -> str:
+        if (path, cls.name) in seen:
+            return ""
+        seen.add((path, cls.name))
+        outside = self._outside_imports(path)
+        for base in cls.bases:
+            while isinstance(base, ast.Subscript):  # Generic[T]
+                base = base.value
+            shown = ast.unparse(base)
+            if shown == "object":
+                continue
+            homes = [n["path"] for n in self.symbols if n.get("node_type") == "class" and n.get("name") == shown.split(".")[-1]]
+            if shown.split(".")[0] in outside or not homes:
+                return shown
+            for home in dict.fromkeys(homes):
+                for item in ast.walk(self._tree(home) or ast.Module(body=[], type_ignores=[])):
+                    if isinstance(item, ast.ClassDef) and item.name == shown.split(".")[-1]:
+                        found = self._follow_bases(item, home, seen)
+                        if found:
+                            return found
+        return ""
+
+    def _outside_imports(self, path: str) -> Set[str]:
+        """Names this file imports from packages that are not in the workspace."""
+        inside = {part for n in self.symbols for part in Path(str(n.get("path") or "")).with_suffix("").parts}
+        names: Set[str] = set()
+        for item in ast.walk(self._tree(path) or ast.Module(body=[], type_ignores=[])):
+            if isinstance(item, ast.Import):
+                names |= {(a.asname or a.name).split(".")[0] for a in item.names if a.name.split(".")[0] not in inside}
+            elif isinstance(item, ast.ImportFrom) and not item.level and (item.module or "").split(".")[0] not in inside:
+                names |= {a.asname or a.name for a in item.names}
+        return names
+
+
 @dataclass
 class ZombieSymbol:
     """A symbol identified as potentially dead/unreachable code."""
@@ -64,6 +267,7 @@ class ZombieSymbol:
     estimated_lines: int
     safe_to_delete: bool
     deletion_steps: List[str]
+    review_reason: str = ""  # why it is kept, when it is not safe to delete
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -153,6 +357,7 @@ class DeadCodePruner:
         code_nodes = [n for n in nodes if n.get("node_type", "") in code_types]
 
         zombies: List[ZombieSymbol] = []
+        signs = UseSigns(self.workspace_root, code_nodes)
 
         for node in code_nodes:
             nid = node["id"]
@@ -171,7 +376,7 @@ class DeadCodePruner:
 
             if len(incoming_callers) == 0:
                 # If symbol is actively referenced in its own file (e.g. self._init_db()), skip it!
-                if self._has_file_references(path, name, start_line, end_line):
+                if self._has_file_references(path, name, start_line, max(start_line, end_line)):
                     continue
 
                 # Zero callers — potential dead code
@@ -180,9 +385,12 @@ class DeadCodePruner:
                 # If referenced anywhere in other workspace files, downgrade confidence and mark unsafe
                 if self._has_workspace_references(name, path):
                     confidence = "low"
-                    safe = False
+                    review = "its name appears in another source file"
+                elif confidence == "low":
+                    review = "it is public, so code outside this workspace may use it"
                 else:
-                    safe = confidence in ("medium", "high")
+                    review = signs.reason(name, path, start_line)
+                safe = not review
 
                 conf_level = confidence_levels.get(confidence, 0)
 
@@ -203,6 +411,7 @@ class DeadCodePruner:
                         safe_to_delete=safe,
                         reason=reason,
                         deletion_steps=steps,
+                        review_reason=review,
                     ))
 
         # Sort by confidence (high first), then by estimated_lines (large first)
@@ -404,8 +613,10 @@ def format_dead_code_text(report: DeadCodeReport, verbose: bool = False) -> str:
             loc_str = "..." + loc_str[-25:]
         loc_str = f"{loc_str:<28}"
         lines_str = f"{z.estimated_lines:>5}"
-        status_str = "✅ Safe to Delete" if z.safe_to_delete else "⚠️  Review Export"
+        status_str = "✅ Safe to Delete" if z.safe_to_delete else "⚠️  Needs Review"
         lines.append(f"   {badge} {type_str} {name_str} {loc_str} {lines_str}  {status_str}")
+        if z.review_reason:
+            lines.append(f"        kept: {z.review_reason}")
 
     if verbose:
         lines.append(f"\n{'─' * 80}")
