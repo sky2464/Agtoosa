@@ -1,7 +1,7 @@
 # DEV-318: Slash commands installed for every AI tool in the project
 
 > **Cycle:** DEV-318  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Type:** story  
 > **Interview:** required
 

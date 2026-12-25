@@ -104,7 +104,6 @@ From the 2026-12-24 architecture review. Each story fixes a fault that was repro
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
-| 1 | DEV-318 | Slash commands installed for every AI tool in the project | — | [spec](specs/spec-DEV-318-slash-commands-installed-for-every-ai-tool-in-the-project.md) |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
@@ -411,3 +410,4 @@ flowchart LR
 | DEV-313 | Every refactor keeps its own backup | Shipped 2026-12-25 | [spec](archive/specs/spec-DEV-313-every-refactor-keeps-its-own-backup.md) |
 | DEV-314 | The GitHub Action works in any repository | Shipped 2026-12-25 | [spec](archive/specs/spec-DEV-314-the-github-action-works-in-any-repository.md) |
 | DEV-315 | One bad request cannot stop the MCP server | Shipped 2026-12-25 | [spec](archive/specs/spec-DEV-315-one-bad-request-cannot-stop-the-mcp-server.md) |
+| DEV-318 | Slash commands installed for every AI tool in the project | Shipped 2026-12-25 | [spec](archive/specs/spec-DEV-318-slash-commands-installed-for-every-ai-tool-in-the-project.md) |
