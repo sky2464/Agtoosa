@@ -1,7 +1,7 @@
 # DEV-314: The GitHub Action works in any repository
 
 > **Cycle:** DEV-314  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Type:** story
 
 ---

@@ -1,7 +1,7 @@
 # DEV-313: Every refactor keeps its own backup
 
 > **Cycle:** DEV-313  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Type:** story
 
 ---

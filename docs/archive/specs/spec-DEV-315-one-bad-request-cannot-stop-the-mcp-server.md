@@ -1,7 +1,7 @@
 # DEV-315: One bad request cannot stop the MCP server
 
 > **Cycle:** DEV-315  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Type:** story
 
 ---
