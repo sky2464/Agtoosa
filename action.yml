@@ -48,16 +48,22 @@ runs:
       with:
         python-version: '3.11'
 
+    # Agtoosa is installed from the action's own checkout, never from the
+    # caller's project, so any repository works and its code is never run.
     - name: Install Agtoosa
       shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
       run: |
         python -m pip install --upgrade pip
-        pip install -e "${{ inputs.workspace }}"
+        python -m pip install "$ACTION_PATH"
 
     - name: Build Knowledge Graph
       shell: bash
+      env:
+        AGTOOSA_WORKSPACE: ${{ inputs.workspace }}
       run: |
-        python -m agtoosa.cli.main -C "${{ inputs.workspace }}" graph build
+        agtoosa -C "$AGTOOSA_WORKSPACE" graph build
 
     - name: Run Agtoosa Architecture Quality Gate
       id: agtoosa-gate
@@ -67,20 +73,17 @@ runs:
         GITHUB_REPOSITORY: ${{ github.repository }}
         GITHUB_REF: ${{ github.ref }}
         GITHUB_EVENT_PATH: ${{ github.event_path }}
+        AGTOOSA_WORKSPACE: ${{ inputs.workspace }}
+        AGTOOSA_BASE_REF: ${{ inputs.base-ref }}
+        AGTOOSA_STRICT: ${{ inputs.strict }}
+        AGTOOSA_POST_COMMENT: ${{ inputs.post-comment }}
+        AGTOOSA_OUTPUT_COMMENT: ${{ inputs.output-comment }}
       run: |
-        STRICT_FLAG=""
-        if [ "${{ inputs.strict }}" = "true" ]; then
-          STRICT_FLAG="--strict"
+        set -- ci review --base-ref "$AGTOOSA_BASE_REF" --output-comment "$AGTOOSA_OUTPUT_COMMENT"
+        if [ "$AGTOOSA_STRICT" = "true" ]; then
+          set -- "$@" --strict
         fi
-
-        POST_FLAG=""
-        if [ "${{ inputs.post-comment }}" = "true" ]; then
-          POST_FLAG="--post-comment"
+        if [ "$AGTOOSA_POST_COMMENT" = "true" ]; then
+          set -- "$@" --post-comment
         fi
-
-        python -m agtoosa.cli.main -C "${{ inputs.workspace }}" ci review \
-          --base-ref "${{ inputs.base-ref }}" \
-          --output-comment "${{ inputs.output-comment }}" \
-          --github-token "${{ inputs.github-token }}" \
-          $STRICT_FLAG \
-          $POST_FLAG
+        agtoosa -C "$AGTOOSA_WORKSPACE" "$@"
