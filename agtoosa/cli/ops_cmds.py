@@ -1,18 +1,23 @@
-"""Operations commands: economics, queue, live-status, maintainer, agent-memory (DEV-248 to DEV-252). All local, no network."""
+"""Operations commands: economics, queue, live-status, maintainer, agent-memory (DEV-248 to DEV-252, DEV-338).
+
+All local, except ``maintainer labels|surface-audit|branches``, which reach GitHub through ``gh``.
+"""
 
 import datetime
 import json
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, List, Tuple
 
 from agtoosa.workflow import agent_memory as am
+from agtoosa.workflow import command_log
 from agtoosa.workflow import economics as ec
 from agtoosa.workflow import live_status as ls
 from agtoosa.workflow import maintainer as mt
 from agtoosa.workflow import planning as pl
 from agtoosa.workflow import project_manager as pm
+from agtoosa.workflow import repo_upkeep as ru
 from agtoosa.workflow import run_queue as rq
 
 
@@ -125,7 +130,88 @@ def _read_json(path: str) -> Dict[str, Any]:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+def _gh_call(argv: List[str], text: str) -> Tuple[int, str]:
+    try:
+        res = subprocess.run(argv, input=text, text=True, encoding="utf-8", errors="replace", capture_output=True, timeout=120)
+    except FileNotFoundError as exc:
+        raise ru.UpkeepError("this needs the GitHub command line tool `gh` (https://cli.github.com)") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise ru.UpkeepError("GitHub did not answer within 120 seconds") from exc
+    return res.returncode, res.stdout
+
+
+def _labels_text(res: Dict[str, Any]) -> List[str]:
+    lines = [f"➕ {label['name']} (#{label['color']})" for label in res["create"]]
+    lines += [f"✏️  {label['name']}: {', '.join(label['changed'])}" for label in res["update"]]
+    if not lines:
+        lines.append("✅ Every label in docs/github-labels.json is up to date")
+    elif res["applied"]:
+        lines.append(f"✅ Wrote {len(res['written'])} label(s)")
+    else:
+        lines.append("Dry run. Nothing changed; pass --apply to create and update these labels.")
+    if res["kept"]:
+        lines.append(f"{len(res['kept'])} other label(s) on GitHub are left alone.")
+    return lines
+
+
+def _surface_text(res: Dict[str, Any]) -> List[str]:
+    if not res["drift"]:
+        return [f"✅ {res['repo']} matches docs/github-surface-manifest.json"]
+    lines = [f"❌ {d['setting']}: missing {', '.join(d['wanted'])}" if d["setting"] == "topics"
+             else f"❌ {d['setting']}: should be {json.dumps(d['wanted'], ensure_ascii=False)}, is {json.dumps(d['found'], ensure_ascii=False)}"
+             for d in res["drift"]]
+    return lines + ["Nothing was changed. Fix the repository settings, or the file if the change was meant."]
+
+
+def _branches_text(res: Dict[str, Any]) -> List[str]:
+    lines = [f"🗑  {b['name']} (merged in #{b['pull']} on {str(b['merged_at'])[:10]})" for b in res["delete"]]
+    lines += [f"   kept {b['name']}: {b['reason']}" for b in res["kept"]]
+    if not res["delete"]:
+        lines.append(f"✅ No merged branch is older than {res['days']} days")
+    elif res["applied"]:
+        lines.append(f"✅ Deleted {len(res['deleted'])} branch(es) on GitHub")
+    else:
+        lines.append(f"Dry run. Nothing changed; pass --apply to delete {len(res['delete'])} branch(es) on GitHub.")
+    return lines
+
+
+def _repo_upkeep(args: Any, root: Path) -> int:
+    """Labels, settings and branches on GitHub. Only ``--apply`` writes, and the settings check never does."""
+    act = args.maintainer_action
+    try:
+        if args.apply and act == "surface-audit":
+            raise ru.UpkeepError("surface-audit only compares; it has nothing to apply")
+        repo = ru.repo_name(args.repo or "", _gh_call)
+        if act == "labels":
+            res = ru.labels_run(root, repo, _gh_call, write=args.apply)
+            lines = _labels_text(res)
+        elif act == "surface-audit":
+            res = ru.surface_run(root, repo, _gh_call)
+            lines = _surface_text(res)
+        else:
+            res = ru.branches_run(repo, _gh_call, days=args.days, write=args.apply)
+            lines = _branches_text(res)
+    except ru.UpkeepError as exc:
+        if args.json:
+            _dump(args, {"error": str(exc)})
+            return 3
+        return _fail(str(exc))
+    if args.json:
+        _dump(args, res)
+    else:
+        print("\n".join(lines))
+    return 1 if res.get("drift") else 0
+
+
 def cmd_maintainer(args: Any, root: Path) -> int:
+    act = args.maintainer_action
+    if act == "readiness":
+        from agtoosa.cli.phase_cmds import cmd_ship_readiness
+        args.story = "all"
+        return cmd_ship_readiness(args, root)
+    if act in ("labels", "surface-audit", "branches"):
+        options = {"repo": args.repo, "days": args.days, "apply": args.apply}
+        return command_log.run_noted(root, f"maintainer {act}", "", options, lambda: _repo_upkeep(args, root))
     try:
         manifest = mt.load_manifest(root)
         if args.maintainer_action == "validate":
