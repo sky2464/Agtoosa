@@ -86,6 +86,12 @@ def lane_pack(root: Path, spec: Dict[str, Any], package: Dict[str, Any], left_ou
     return redact_secrets("\n".join(lines) + "\n")
 
 
+def _unsafe_name(name: str) -> bool:
+    """True unless ``name`` is a plain relative path. Ownership patterns compare text, so ``..`` could leave a folder (DEV-361)."""
+    parts = name.split("/")
+    return ("\\" in name or bool(re.match(r"[A-Za-z]:", name)) or any(p in ("", ".", "..") for p in parts))
+
+
 def check(capsule: Dict[str, Any], envelope: Dict[str, Any]) -> Dict[str, Any]:
     problems: List[Dict[str, str]] = []
     if capsule.get("capsule_id") != _id(capsule):
@@ -94,7 +100,9 @@ def check(capsule: Dict[str, Any], envelope: Dict[str, Any]) -> Dict[str, Any]:
         problems.append({"kind": "wrong-capsule", "detail": "the result was produced for a different capsule", "blocking": "yes"})
     changed = [c for c in envelope.get("changed_files", []) if isinstance(c, str)]
     for f in changed:
-        if not any(wp.owns(p, f) for p in capsule["owned_files"]):
+        if _unsafe_name(f):
+            problems.append({"kind": "unsafe-path", "detail": f"{f} is not a plain path to a project file", "blocking": "yes"})
+        elif f.lower().startswith(PROTECTED) or not any(wp.owns(p, f) for p in capsule["owned_files"]):
             problems.append({"kind": "out-of-scope", "detail": f"{f} is outside the owned files", "blocking": "yes"})
     if len(changed) > capsule["budget"]["max_files"]:
         problems.append({"kind": "scope-creep", "detail": f"{len(changed)} files changed; the budget is {capsule['budget']['max_files']}", "blocking": "yes"})
