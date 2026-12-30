@@ -9,7 +9,7 @@ REFERENCE = PLAN.split("## Legacy workflow migration and design reference", 1)[1
 
 def test_charter_shows_product_and_version():
     assert "| Product | `AgToosa` |" in PLAN
-    assert "| Version | `1.0.0`" in PLAN
+    assert "| Version | See [Releases](#releases) |" in PLAN  # DEV-349 AC-8
 
 
 def test_wave_status_records_dev_170_as_shipped():
