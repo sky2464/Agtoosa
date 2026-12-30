@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
 from agtoosa.core.agent_rules import AgentWorkflowEnforcer
+from agtoosa.core.safe_write import same_newlines
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser import ParserEngine
 from agtoosa.watcher.hooks import install_git_hooks, new_blocking_hooks
@@ -129,7 +130,7 @@ def write_mcp_config(root: Path, entry: Optional[Dict[str, Any]] = None) -> str:
         if "agtoosa" in servers:
             return "kept"
         servers["agtoosa"] = dict(entry or MCP_SERVER)
-        path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        path.write_bytes(same_newlines(path, json.dumps(data, indent=2) + "\n").encode("utf-8"))
         return "updated"
     path.write_text(
         json.dumps({"mcpServers": {"agtoosa": dict(entry or MCP_SERVER)}}, indent=2) + "\n",
@@ -220,7 +221,7 @@ def onboard(
         stats = ParserEngine().index_workspace(root, store, clean=clean, progress=progress)
         graph = {
             "built": True,
-            "db": str(db_path.relative_to(root)),
+            "db": db_path.relative_to(root).as_posix(),
             "nodes": stats.total_nodes,
             "edges": stats.total_edges,
             "files_indexed": stats.files_indexed,

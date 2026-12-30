@@ -30,7 +30,7 @@ def classify(rel: str) -> str:
 
 def changed_files(root: Path) -> Optional[List[str]]:
     try:
-        run = lambda *a: subprocess.run(["git", *a], cwd=root, capture_output=True, text=True, timeout=30, check=True).stdout  # noqa: E731
+        run = lambda *a: subprocess.run(["git", *a], cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30, check=True).stdout  # noqa: E731
         tracked = run("diff", "--name-only", "HEAD").split("\n")
         untracked = run("ls-files", "--others", "--exclude-standard").split("\n")
     except (OSError, subprocess.SubprocessError):

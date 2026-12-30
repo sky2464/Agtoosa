@@ -2,6 +2,7 @@
 
 import io
 import json
+import os
 from pathlib import Path
 import stat
 import sys
@@ -150,7 +151,8 @@ class TestArchitecturalGuard(unittest.TestCase):
         self.assertTrue(pre_push.exists())
         self.assertIn("agtoosa guard --strict", pre_push.read_text(encoding="utf-8"))
         # Verify executable permission
-        self.assertTrue(bool(pre_push.stat().st_mode & stat.S_IXUSR))
+        self.assertTrue(os.name == "nt" or bool(pre_push.stat().st_mode & stat.S_IXUSR))
+        self.assertNotIn(b"\r", pre_push.read_bytes())  # DEV-325 AC-4: sh cannot run CRLF
 
         # Status check
         hook_status = get_git_hooks_status(self.workspace)

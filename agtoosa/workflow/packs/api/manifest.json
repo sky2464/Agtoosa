@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "name": "api",
+  "version": "1.1.0",
+  "kind": "extension",
+  "summary": "Design, version and test HTTP APIs",
+  "tags": [
+    "api",
+    "service",
+    "backend"
+  ],
+  "compatibility": {
+    "agtoosa": ">=0.0.7"
+  },
+  "maintenance": {
+    "owner": "sky2464",
+    "support": "https://github.com/sky2464/Agtoosa/issues",
+    "lifecycle": "maintained",
+    "reviewed_at": "2026-12-30"
+  },
+  "files": [
+    "COMPATIBILITY.md",
+    "EXAMPLES.md",
+    "MAINTENANCE.md",
+    "SKILL.md",
+    "manifest.json"
+  ]
+}

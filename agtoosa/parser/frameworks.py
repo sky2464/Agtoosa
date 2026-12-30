@@ -416,7 +416,7 @@ class PrismaSchemaParser:
         nodes: List[Node] = []
         edges: List[Edge] = []
 
-        rel_path = str(file_path.relative_to(workspace_root))
+        rel_path = file_path.relative_to(workspace_root).as_posix()
         try:
             content = file_path.read_text(encoding="utf-8", errors="replace")
         except (OSError, UnicodeDecodeError):

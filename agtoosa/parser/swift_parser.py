@@ -275,7 +275,7 @@ class SwiftParser(BaseParser):
         return file_path.suffix.lower() == ".swift" and grammar_adapters.available("swift")
 
     def parse(self, file_path: Path, workspace_root: Path) -> Tuple[List[Node], List[Edge]]:
-        rel_path = str(file_path.relative_to(workspace_root))
+        rel_path = file_path.relative_to(workspace_root).as_posix()
         root = grammar_adapters._parser_for("swift").parse(file_path.read_bytes()).root_node
         extractor = _Extractor(rel_path, file_path.name)
         if root.has_error:
