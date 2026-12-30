@@ -250,3 +250,52 @@ class LivingWikiGenerator:
         }
 
     generate_wiki = build_wiki
+
+
+# --- DEV-322: AGTOOSA_REPORT.md for the portable bundle -----------------------------------
+
+def render_bundle_report(store: GraphStore, top_links: int = 10, question_count: int = 5) -> str:
+    """Deterministic Markdown report: god nodes, communities, surprising links, suggested questions."""
+    from agtoosa.graph.community import detect_communities_modularity
+    from agtoosa.graph.metrics import surprising_links, suggested_questions
+
+    nodes = sorted(store.get_all_nodes(), key=lambda n: n["id"])
+    edges = sorted(store.get_all_edges(), key=lambda e: (e["source_id"], e["target_id"], e.get("edge_type", "")))
+    node_map = {n["id"]: n for n in nodes}
+    degree: Dict[str, int] = {}
+    for e in edges:
+        for nid in (e["source_id"], e["target_id"]):
+            if nid in node_map:
+                degree[nid] = degree.get(nid, 0) + 1
+    gods = sorted(degree.items(), key=lambda kv: (-kv[1], kv[0]))[:10]
+    comm = detect_communities_modularity(nodes, edges, node_map=node_map, prefer_networkx=False)
+    communities = comm.get("communities", [])
+    links = surprising_links(nodes, edges, communities, top=top_links)
+    questions = suggested_questions(links, count=question_count)
+
+    out = ["# Agtoosa graph report", "",
+           f"{len(nodes)} nodes, {len(edges)} edges.", "",
+           "## God nodes", "", "| Rank | Node | Type | Degree |", "|---:|---|---|---:|"]
+    for rank, (nid, deg) in enumerate(gods, 1):
+        n = node_map[nid]
+        out.append(f"| {rank} | `{n.get('name', nid)}` | {n.get('node_type', '')} | {deg} |")
+    out += ["", "## Communities", ""]
+    if comm.get("is_available"):
+        out.append(f"Algorithm `{comm['algorithm']}` with {comm.get('refinement', 'no')} refinement, "
+                   f"modularity {comm['modularity']}.")
+        out += ["", "| Community | Size | Sample |", "|---:|---:|---|"]
+        for c in communities[:20]:
+            out.append(f"| {c['community_id']} | {c['size']} | {', '.join(c['sample_members'][:3])} |")
+    else:
+        out.append(f"Not available: {comm.get('reason')}")
+    out += ["", "## Surprising links", "",
+            "Score = 1 - k_u*k_v / 2m: how unlikely the edge is under the configuration model.", "",
+            "| Source | Target | Communities | Surprise |", "|---|---|---|---:|"]
+    for l in links:
+        out.append(f"| `{l['source_name']}` | `{l['target_name']}` | {l['source_community']} → "
+                   f"{l['target_community']} | {l['surprise']:.4f} |")
+    if not links:
+        out.append("| none | | | |")
+    out += ["", "## Suggested questions", ""]
+    out += [f"{i}. {q}" for i, q in enumerate(questions, 1)] or ["No cross-community links to ask about."]
+    return "\n".join(out) + "\n"

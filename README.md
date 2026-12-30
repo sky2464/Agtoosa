@@ -1,5 +1,7 @@
 # Agtoosa
 
+[فارسی](docs/i18n/README.fa.md) · [中文](docs/i18n/README.zh.md) · [Español](docs/i18n/README.es.md) · [Deutsch](docs/i18n/README.de.md) · [日本語](docs/i18n/README.ja.md)
+
 ### Your AI writes code. Agtoosa makes sure it knows your project first.
 
 Agtoosa gives your AI coding assistant a **map of your project** and a simple **plan, build, ship** routine. It runs on your computer and sends your code nowhere.
@@ -154,3 +156,5 @@ Standalone downloads for macOS, Linux and Windows are on the [latest release](ht
 ## 🤝 Contributing
 
 See [AGENTS.md](AGENTS.md). [MIT license](LICENSE).
+
+- [Vision and values](VISION_VALUES.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Support](SUPPORT.md) · [Security](SECURITY.md) · [Releasing](RELEASING.md) · [Benchmarks](BENCHMARKS.md)

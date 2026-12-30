@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agtoosa/graph.schema.json",
+  "title": "Agtoosa portable graph (agtoosa-out/graph.json)",
+  "type": "object",
+  "required": ["schema_version", "agtoosa_version", "generated_at", "nodes", "edges"],
+  "properties": {
+    "schema_version": {"type": "integer", "minimum": 1},
+    "agtoosa_version": {"type": "string"},
+    "generated_at": {"type": "string"},
+    "stats": {"type": "object"},
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "node_type"],
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "node_type": {"type": "string"},
+          "path": {"type": ["string", "null"]},
+          "start_line": {"type": ["integer", "null"]},
+          "end_line": {"type": ["integer", "null"]}
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source", "target", "edge_type"],
+        "properties": {
+          "source": {"type": "string"},
+          "target": {"type": "string"},
+          "edge_type": {"type": "string"},
+          "provenance": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}

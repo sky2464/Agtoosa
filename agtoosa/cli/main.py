@@ -247,6 +247,7 @@ def main(argv=None) -> int:
     path_p = graph_sub.add_parser("path", help="Find directed path between two entities")
     path_p.add_argument("source", type=str, help="Starting node name")
     path_p.add_argument("target", type=str, help="Destination node name")
+    path_p.add_argument("--json", action="store_true", help="Print path, confidence and weakest_hop as JSON")
 
     # agtoosa graph impact <target>
     impact_p = graph_sub.add_parser("impact", help="Calculate upstream blast radius when an entity changes")
@@ -266,6 +267,8 @@ def main(argv=None) -> int:
     export_p = graph_sub.add_parser("export", help="Export graph to JSON, Obsidian, GraphML, Cypher, or DOT")
     export_p.add_argument("-o", "--output", type=str, help="Path to write export output")
     export_p.add_argument("-f", "--format", type=str, default="json", choices=["json", "obsidian", "graphml", "cypher", "dot"], help="Export format (default: json)")
+    export_p.add_argument("--bundle", action="store_true", help="Write agtoosa-out/ with graph.html, AGTOOSA_REPORT.md and graph.json")
+    export_p.add_argument("--out", type=str, default=None, help="Bundle parent directory inside the workspace (default: workspace root)")
 
     # agtoosa graph view
     view_p = graph_sub.add_parser("view", help="Generate standalone offline HTML graph visualizer")
@@ -592,6 +595,13 @@ def main(argv=None) -> int:
     gl_p.add_argument("platform", nargs="*")
     gl_p.add_argument("--home", type=str, help="Home directory to use (default: your home)")
     gl_p.add_argument("--detected", action="store_true", help="Only AI CLIs found on PATH")
+
+    for _verb, _help in (("install", "Install the rules for AI assistants, per user (default) or per project"),
+                         ("uninstall", "Remove only the managed rules blocks")):
+        _p = subparsers.add_parser(_verb, help=_help)
+        _p.add_argument("--platform", action="append", help="Assistant id (repeatable); default: all with a file")
+        _p.add_argument("--project", action="store_true", help="Write project-scoped files in this repository")
+        _p.add_argument("--home", type=str, help="Home directory to use (default: your home)")
 
     st_p = subparsers.add_parser("state", help="Where AgToosa keeps its state: in the repo or outside it")
     st_p.add_argument("state_action", choices=["status", "externalize", "internalize"])
@@ -1043,6 +1053,17 @@ def main(argv=None) -> int:
     bench_ctx_p.add_argument("--check-claims", action="store_true", help="Also fail when a README/docs claim is unmeasured or stale")
     bench_ctx_p.add_argument("--json", action="store_true", help="Output the report as JSON")
 
+    bench_ret_p = bench_sub.add_parser("retrieval", help="Recall@k on LoCoMo or LongMemEval-S (fixed seed, pinned dataset hash)")
+    bench_ret_p.add_argument("--dataset", required=True, choices=["locomo", "longmemeval"])
+    bench_ret_p.add_argument("--k", type=int, default=10, help="Cut-off for recall@k (default: 10)")
+    bench_ret_p.add_argument("--n", type=int, default=None, help="Questions to sample (default: 300 locomo, 50 longmemeval)")
+    bench_ret_p.add_argument("--seed", type=int, default=42, help="Sampling seed (default: 42)")
+    bench_ret_p.add_argument("--cache", type=str, help="Dataset cache (default: ~/.cache/agtoosa/datasets)")
+    bench_ret_p.add_argument("--path", type=str, help="Use a local dataset file instead of the cache")
+    bench_ret_p.add_argument("--judgments", type=str, help="QA mode: JSON {qid: {judge_a: bool, judge_b: bool}}")
+    bench_ret_p.add_argument("--output", type=str, help="Report directory (default: docs/evidence/retrieval-bench)")
+    bench_ret_p.add_argument("--json", action="store_true", help="Output the report summary as JSON")
+
     bench_snapshot_p = bench_sub.add_parser("snapshot", help="Capture and persist current performance baseline snapshot")
     bench_snapshot_p.add_argument("--name", type=str, default="latest", help="Baseline snapshot tag/name (default: latest)")
     bench_snapshot_p.add_argument("--json", action="store_true", help="Output snapshot status as JSON")
@@ -1388,9 +1409,10 @@ def main(argv=None) -> int:
                 "registry": delivery_cmds.cmd_registry, "catalog": delivery_cmds.cmd_catalog, "tracker": delivery_cmds.cmd_tracker,
                 "baseline": delivery_cmds.cmd_baseline, "drift": delivery_cmds.cmd_drift,
                 "interchange": delivery_cmds.cmd_interchange}[args.command](args, workspace_root)
-    elif args.command in ("skills", "global", "state"):
+    elif args.command in ("skills", "global", "state", "install", "uninstall"):
         from agtoosa.cli import setup_cmds
-        return {"skills": setup_cmds.cmd_skills, "global": setup_cmds.cmd_global, "state": setup_cmds.cmd_state}[args.command](args, workspace_root)
+        return {"skills": setup_cmds.cmd_skills, "global": setup_cmds.cmd_global, "state": setup_cmds.cmd_state,
+                "install": setup_cmds.cmd_install, "uninstall": setup_cmds.cmd_uninstall}[args.command](args, workspace_root)
     elif args.command in ("logs", "freshness", "decide", "level", "override", "scaffold"):
         from agtoosa.cli import insight_cmds
         return {"logs": insight_cmds.cmd_evidence, "freshness": insight_cmds.cmd_evidence, "decide": insight_cmds.cmd_decide,
@@ -1539,6 +1561,9 @@ def main(argv=None) -> int:
         elif args.benchmark_action == "context":
             from agtoosa.cli.lifecycle_cmd import cmd_benchmark_context
             return cmd_benchmark_context(args, workspace_root)
+        elif args.benchmark_action == "retrieval":
+            from agtoosa.cli import tooling_cmds
+            return tooling_cmds.cmd_benchmark_retrieval(args, workspace_root)
         elif args.benchmark_action == "snapshot":
             from agtoosa.cli.lifecycle_cmd import cmd_benchmark_snapshot
             return cmd_benchmark_snapshot(args, workspace_root)

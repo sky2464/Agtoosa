@@ -27,6 +27,7 @@ class PolyglotParser(BaseParser):
         ".hxx": "c_cpp",
         ".cs": "csharp",
         ".sql": "sql",
+        ".rb": "ruby",
     }
 
     # Go Regexes
@@ -138,6 +139,7 @@ class PolyglotParser(BaseParser):
             "c_cpp": self._parse_c_cpp,
             "csharp": self._parse_csharp,
             "sql": self._parse_sql,
+            "ruby": self._parse_ruby,
             "dockerfile": self._parse_dockerfile,
         }
 
@@ -424,6 +426,51 @@ class PolyglotParser(BaseParser):
         """Replace comments and string literals with spaces (same length) so DDL inside them is not parsed."""
         return re.sub(r"--[^\n]*|/\*.*?\*/|'(?:[^']|'')*'",
                       lambda m: re.sub(r"[^\n]", " ", m.group(0)), content, flags=re.DOTALL)
+
+    RUBY_CLASS_REGEX = re.compile(r"^\s*(class|module)\s+([A-Z][\w:]*)(?:\s*<\s*([A-Z][\w:]*))?", re.MULTILINE)
+    RUBY_DEF_REGEX = re.compile(r"^\s*def\s+(?:self\.)?([a-zA-Z_][\w]*[?!=]?)", re.MULTILINE)
+    RUBY_REQUIRE_REGEX = re.compile(r"^\s*require(?:_relative)?\s+['\"]([^'\"]+)['\"]", re.MULTILINE)
+    RUBY_MIXIN_REGEX = re.compile(r"^\s*(include|extend|prepend)\s+([A-Z][\w:]*(?:\s*,\s*[A-Z][\w:]*)*)", re.MULTILINE)
+
+    def _parse_ruby(self, content: str, rel_path: str, file_node_id: str) -> Tuple[List[Node], List[Edge]]:
+        """Ruby classes/modules, methods, requires and include/extend mixins (DEV-320)."""
+        nodes: List[Node] = []
+        edges: List[Edge] = []
+        scrubbed = re.sub(r"#[^\n]*", "", content)
+        classes = []
+        for m in self.RUBY_CLASS_REGEX.finditer(scrubbed):
+            name = m.group(2)
+            class_id = f"class:{rel_path}:{name}"
+            line = scrubbed[: m.start()].count("\n") + 1
+            classes.append((m.start(), class_id))
+            nodes.append(Node(id=class_id, name=name, node_type=NodeType.CLASS, path=rel_path,
+                              start_line=line, metadata={"kind": m.group(1)}))
+            edges.append(Edge(source_id=file_node_id, target_id=class_id, edge_type=EdgeType.CONTAINS))
+            if m.group(3):
+                edges.append(Edge(source_id=class_id, target_id=f"class:{m.group(3)}",
+                                  edge_type=EdgeType.INHERITS, provenance="unresolved"))
+        for m in self.RUBY_DEF_REGEX.finditer(scrubbed):
+            name = m.group(1)
+            line = scrubbed[: m.start()].count("\n") + 1
+            func_id = f"func:{rel_path}:{name}:{line}"
+            nodes.append(Node(id=func_id, name=name, node_type=NodeType.FUNCTION, path=rel_path, start_line=line))
+            edges.append(Edge(source_id=file_node_id, target_id=func_id, edge_type=EdgeType.CONTAINS))
+        for m in self.RUBY_REQUIRE_REGEX.finditer(scrubbed):
+            imp = m.group(1)
+            imp_id = f"import:{rel_path}:{imp}"
+            nodes.append(Node(id=imp_id, name=imp, node_type=NodeType.IMPORT, path=rel_path))
+            edges.append(Edge(source_id=file_node_id, target_id=imp_id, edge_type=EdgeType.IMPORTS))
+        for m in self.RUBY_MIXIN_REGEX.finditer(scrubbed):
+            owner = None
+            for pos, cid in classes:
+                if pos < m.start():
+                    owner = cid
+            if not owner:
+                continue
+            for mod in m.group(2).split(","):
+                edges.append(Edge(source_id=owner, target_id=f"type:{mod.strip()}", edge_type=EdgeType.MIXES_IN,
+                                  provenance="extracted", metadata={"via": m.group(1)}))
+        return nodes, edges
 
     def _parse_sql(self, content: str, rel_path: str, file_node_id: str) -> Tuple[List[Node], List[Edge]]:
         from agtoosa.parser import grammar_adapters

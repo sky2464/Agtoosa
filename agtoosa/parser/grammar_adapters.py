@@ -703,3 +703,127 @@ def parse_class_like(lang: str, content: str, rel_path: str, file_node_id: str):
                           metadata=meta))
         edges.append(Edge(source_id=classes.get(owner or "", file_node_id), target_id=fid, edge_type=EdgeType.CONTAINS))
     return nodes, edges
+
+
+# --- DEV-320: ten optional grammar languages with truthful availability ----------------------
+for _key, _mod in {
+    "c": ("tree_sitter_c", "language"),
+    "ruby": ("tree_sitter_ruby", "language"),
+    "php": ("tree_sitter_php", "language_php"),
+    "scala": ("tree_sitter_scala", "language"),
+}.items():
+    _GRAMMAR_MODULES.setdefault(_key, _mod)
+
+# language -> (type kinds, function kinds, import kinds)
+DECLARATION_KINDS: dict[str, tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]] = {
+    "go": (("type_spec",), ("function_declaration", "method_declaration"), ("import_spec",)),
+    "rust": (("struct_item", "enum_item", "trait_item"), ("function_item",), ("use_declaration",)),
+    "java": (("class_declaration", "interface_declaration", "enum_declaration", "record_declaration"),
+             ("method_declaration", "constructor_declaration"), ("import_declaration",)),
+    "kotlin": (("class_declaration", "object_declaration"), ("function_declaration",), ("import_header", "import")),
+    "c": (("struct_specifier", "union_specifier", "enum_specifier"), ("function_definition",), ("preproc_include",)),
+    "cpp": (("class_specifier", "struct_specifier"), ("function_definition",), ("preproc_include",)),
+    "csharp": (("class_declaration", "struct_declaration", "interface_declaration", "record_declaration",
+                "enum_declaration"), ("method_declaration", "constructor_declaration"), ("using_directive",)),
+    "ruby": (("class", "module"), ("method", "singleton_method"), ()),
+    "php": (("class_declaration", "interface_declaration", "trait_declaration", "enum_declaration"),
+            ("method_declaration", "function_definition"), ("namespace_use_declaration",)),
+    "scala": (("class_definition", "object_definition", "trait_definition"), ("function_definition",),
+              ("import_declaration",)),
+}
+GRAMMAR_LANGUAGES: tuple[str, ...] = tuple(DECLARATION_KINDS)
+
+
+def grammar_availability() -> dict[str, str]:
+    """``available`` or ``unavailable`` per DEV-320 language, from what really imports right now."""
+    return {lang: ("available" if _parser_for(lang) is not None else "unavailable") for lang in GRAMMAR_LANGUAGES}
+
+
+def _decl_name(lang: str, node: Any, src: bytes) -> str | None:
+    if lang in ("c", "cpp") and node.type == "function_definition":
+        scope, name = _cpp_function_name(node, src)
+        return f"{scope.split('::')[-1]}.{name}" if scope and name else name
+    ident = node.child_by_field_name("name")
+    if ident is None and lang == "kotlin":
+        ident = next((c for c in node.children if c.type in ("type_identifier", "simple_identifier", "identifier")), None)
+    return _text(ident, src) if ident is not None else None
+
+
+def _import_text(lang: str, node: Any, src: bytes) -> str:
+    if lang in ("c", "cpp"):
+        path = node.child_by_field_name("path")
+        return _text(path, src).strip('<>"') if path is not None else _text(node, src)
+    if lang == "go":
+        path = node.child_by_field_name("path")
+        return _text(path, src).strip('"`') if path is not None else _text(node, src)
+    text = _text(node, src).strip().rstrip(";")
+    for prefix in ("import ", "use ", "using "):
+        if text.startswith(prefix):
+            text = text[len(prefix):]
+    return text.strip()
+
+
+def parse_declarations(lang: str, content: str, rel_path: str, file_node_id: str):
+    """Functions, classes and imports for a DEV-320 grammar language; None when the grammar is missing.
+
+    Comments and strings are never walked as declarations, so they cannot create symbols.
+    Ruby ``require``/``require_relative`` calls are recorded as imports.
+    """
+    if lang not in DECLARATION_KINDS:
+        return None
+    parser = _parser_for(lang)
+    if parser is None:
+        return None
+    type_kinds, func_kinds, import_kinds = DECLARATION_KINDS[lang]
+    src = content.encode("utf-8")
+    root = parser.parse(src).root_node
+    nodes: list[Node] = []
+    edges: list[Edge] = []
+    seen: set[str] = set()
+
+    def add(node_id: str, name: str, ntype: NodeType, line: int, parent: str, etype: EdgeType, meta=None):
+        if node_id in seen:
+            return
+        seen.add(node_id)
+        nodes.append(Node(id=node_id, name=name, node_type=ntype, path=rel_path, start_line=line,
+                          metadata={"backend": "tree_sitter", **(meta or {})}))
+        edges.append(Edge(source_id=parent, target_id=node_id, edge_type=etype))
+
+    def walk(node: Any, cls: str | None) -> None:
+        t, line = node.type, node.start_point[0] + 1
+        if t in ("comment", "line_comment", "block_comment", "string", "string_literal", "raw_string_literal"):
+            return
+        if t in import_kinds:
+            target = _import_text(lang, node, src)
+            add(f"import:{rel_path}:{target}", target, NodeType.IMPORT, line, file_node_id, EdgeType.IMPORTS)
+            return
+        if lang == "ruby" and t == "call":
+            method = node.child_by_field_name("method")
+            if method is not None and _text(method, src) in ("require", "require_relative"):
+                args = node.child_by_field_name("arguments")
+                target = _text(args, src).strip("()'\" ") if args is not None else ""
+                if target:
+                    add(f"import:{rel_path}:{target}", target, NodeType.IMPORT, line, file_node_id, EdgeType.IMPORTS)
+                return
+        if t in type_kinds:
+            name = _decl_name(lang, node, src)
+            has_body = lang not in ("c", "cpp") or node.child_by_field_name("body") is not None
+            if name and has_body:
+                add(f"class:{rel_path}:{name}", name, NodeType.CLASS, line,
+                    f"class:{rel_path}:{cls}" if cls else file_node_id, EdgeType.CONTAINS)
+                for child in node.children:
+                    walk(child, name)
+                return
+        if t in func_kinds:
+            name = _decl_name(lang, node, src)
+            if name:
+                qualified = f"{cls}.{name}" if cls and "." not in name else name
+                add(f"func:{rel_path}:{qualified}", name.split(".")[-1], NodeType.FUNCTION, line,
+                    f"class:{rel_path}:{cls}" if cls else file_node_id, EdgeType.CONTAINS,
+                    {"class": cls} if cls else None)
+            return
+        for child in node.children:
+            walk(child, cls)
+
+    walk(root, None)
+    return nodes, edges

@@ -1,0 +1,18 @@
+{
+  "name": "agtoosa",
+  "version": "0.0.5",
+  "description": "Graph-native engineering OS: a local code graph, blast-radius analysis and architecture gates for developers and AI agents",
+  "author": {
+    "name": "Navid"
+  },
+  "homepage": "https://github.com/sky2464/Agtoosa",
+  "license": "MIT",
+  "mcpServers": {
+    "agtoosa": {
+      "command": "agtoosa",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}

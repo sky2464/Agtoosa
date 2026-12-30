@@ -9,10 +9,16 @@ from agtoosa.core import agent_rules as ar
 from agtoosa.workflow import adapters as ad
 
 BINARIES: Dict[str, List[str]] = {"claude-code": ["claude"], "codex": ["codex"], "gemini-cli": ["gemini"], "opencode": ["opencode"],
-                                  "cursor": ["cursor-agent", "cursor"], "windsurf": ["windsurf"], "copilot": ["copilot"], "kiro": ["kiro", "kiro-cli"]}
+                                  "cursor": ["cursor-agent", "cursor"], "windsurf": ["windsurf"], "copilot": ["copilot"], "kiro": ["kiro", "kiro-cli"],
+                                  "cline": ["cline"], "roo-code": ["roo"], "aider": ["aider"], "continue": ["cn"],
+                                  "zed": ["zed"], "amp": ["amp"], "trae": ["trae"], "codebuddy": ["codebuddy"]}
 # platform -> user-level instructions file relative to home; platforms without a documented one are not touched
 GLOBAL_FILES: Dict[str, str] = {"claude-code": ".claude/CLAUDE.md", "codex": ".codex/AGENTS.md", "gemini-cli": ".gemini/GEMINI.md",
-                                "opencode": ".config/opencode/AGENTS.md"}
+                                "opencode": ".config/opencode/AGENTS.md",
+                                # DEV-323: documented user-level rule files. Aider, Zed and Trae have none; use --project.
+                                "cline": "Documents/Cline/Rules/agtoosa.md", "roo-code": ".roo/rules/agtoosa.md",
+                                "continue": ".continue/rules/agtoosa.md", "amp": ".config/amp/AGENTS.md",
+                                "codebuddy": ".codebuddy/CODEBUDDY.md"}
 BLOCK = re.compile(re.escape(ar.RULES_START_TAG) + r"[\s\S]*?" + re.escape(ar.RULES_END_TAG) + r"\n?")
 
 
@@ -54,3 +60,9 @@ def uninstall(home: Path) -> List[str]:
                 f.write_text(new, encoding="utf-8")
                 removed.append(rel)
     return removed
+
+
+def install_project(root: Path, platforms: List[str]) -> Dict[str, Any]:
+    """Project-scoped install (DEV-323 ``--project``): repo files plus the ``git add`` hint."""
+    written = ad.install(root, platforms or None)
+    return {"installed": written, "git_add_hint": "git add " + " ".join(sorted(written)) if written else ""}

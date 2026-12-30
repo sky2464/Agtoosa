@@ -73,3 +73,37 @@ def cmd_state(args: Any, root: Path) -> int:
     except loc.LocationError as exc:
         return _fail(str(exc))
     return 0
+
+
+def cmd_install(args: Any, root: Path) -> int:
+    """`agtoosa install [--platform P ...] [--project] [--home DIR]` (DEV-323)."""
+    platforms = list(args.platform or [])
+    try:
+        if args.project:
+            res = gi.install_project(root, platforms)
+            print("✅ Installed: " + (", ".join(res["installed"]) or "nothing"))
+            if res["git_add_hint"]:
+                print(f"   Commit them to share with the team: {res['git_add_hint']}")
+            return 0
+        home = Path(args.home) if args.home else Path.home()
+        res = gi.install(home, platforms or list(gi.GLOBAL_FILES))
+        print("✅ Installed: " + (", ".join("~/" + r for r in res["installed"]) or "nothing"))
+        if res["no_global_file"]:
+            print("No user-level file exists for: " + ", ".join(res["no_global_file"])
+                  + " (run `agtoosa install --project --platform ...` instead)")
+    except ad.AdapterError as exc:
+        return _fail(str(exc))
+    return 0
+
+
+def cmd_uninstall(args: Any, root: Path) -> int:
+    """`agtoosa uninstall [--platform P ...] [--project]`: remove only the managed blocks (DEV-323)."""
+    try:
+        if args.project:
+            removed = ad.uninstall(root, list(args.platform or []) or None)
+        else:
+            removed = gi.uninstall(Path(args.home) if args.home else Path.home())
+    except ad.AdapterError as exc:
+        return _fail(str(exc))
+    print("Removed the managed block from: " + (", ".join(removed) or "nothing"))
+    return 0

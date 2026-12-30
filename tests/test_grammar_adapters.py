@@ -461,3 +461,53 @@ def test_all_language_families_declare_a_truthful_backend():
         backend = summary[family]["backend"]
         assert backend in ("tree_sitter", "regex_fallback")
         assert summary[family]["tier"] in ("grammar_backed", "limited_fallback")
+
+
+# --- DEV-320 AC-5: ten grammar languages, truthful availability --------------------------
+
+_DEV320_SAMPLES = {
+    "go": 'package m\nimport "fmt"\n// func Ghost() {}\ntype S struct{}\nfunc Main() {}\n',
+    "rust": 'use std::io;\nstruct S;\n// fn ghost() {}\nfn main() {}\n',
+    "java": 'import java.util.List;\nclass A { void run() {} }\n',
+    "kotlin": 'import a.b.C\nclass A { fun run() {} }\n',
+    "c": '#include <stdio.h>\nstruct P { int x; };\nint main(void) { return 0; }\n',
+    "cpp": '#include "a.h"\nclass A { void m(); };\nvoid A::m() {}\n',
+    "csharp": 'using System;\nclass A { void Run() {} }\n',
+    "ruby": 'require "json"\nclass A\n  def run; end\nend\n',
+    "php": '<?php\nuse Foo\\Bar;\nclass A { function run() {} }\n',
+    "scala": 'import a.b\nclass A { def run(): Unit = () }\n',
+}
+
+
+def test_dev320_ten_languages_registered():
+    from agtoosa.parser import grammar_adapters as ga
+    assert set(_DEV320_SAMPLES) == set(ga.GRAMMAR_LANGUAGES)
+    assert len(ga.GRAMMAR_LANGUAGES) >= 10
+    status = ga.grammar_availability()
+    for lang in ga.GRAMMAR_LANGUAGES:
+        assert status[lang] == ("available" if ga._parser_for(lang) is not None else "unavailable")
+
+
+def test_dev320_available_languages_extract_functions_classes_imports():
+    import pytest
+    from agtoosa.parser import grammar_adapters as ga
+    ran = 0
+    for lang, src in _DEV320_SAMPLES.items():
+        if ga._parser_for(lang) is None:
+            continue
+        ran += 1
+        nodes, _ = ga.parse_declarations(lang, src, "f", "file:f")
+        kinds = {n.node_type.value for n in nodes}
+        assert {"function", "class", "import"} <= kinds, lang
+        assert not any(n.name in ("Ghost", "ghost") for n in nodes), lang
+    if not ran:
+        pytest.skip("no DEV-320 grammar installed")
+
+
+def test_dev320_missing_grammar_reports_unavailable(monkeypatch):
+    from agtoosa.parser import grammar_adapters as ga
+    monkeypatch.setitem(ga._GRAMMAR_MODULES, "scala", ("tree_sitter_definitely_missing", "language"))
+    monkeypatch.delitem(ga._PARSERS, "scala", raising=False)
+    assert ga.grammar_availability()["scala"] == "unavailable"
+    assert ga.parse_declarations("scala", "class A", "f", "file:f") is None
+    monkeypatch.delitem(ga._PARSERS, "scala", raising=False)

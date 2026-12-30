@@ -167,7 +167,9 @@
         const res = await studioFetch("/api/studio/session");
         if (!res.ok) return;
         const tab = document.getElementById("tab-runs");
-        if (tab) tab.hidden = !(await res.json()).runs;
+        const session = await res.json();
+        if (tab) tab.hidden = !session.runs;
+        if (session.read_only) showGraphOnly();
       } catch (err) {
         console.debug("Studio session check failed", err);
       }

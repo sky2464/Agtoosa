@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- DEV-320: Leiden refinement for communities (connected, Q never drops), weakest-hop path confidence in `agtoosa graph path --json`, `mixes_in` edges (Python, Ruby, JS), and optional grammars for C, Ruby, PHP and Scala beside Go, Rust, Java, Kotlin, C++ and C# (`docs/archive/specs/spec-DEV-320-graph-analysis-depth-leiden-communities-path-confidence-mixi.md`)
+- DEV-321: video (.mp4/.mov/.webm/.mkv via local ffmpeg) and .m4a/.flac/.ogg audio transcription, 2 GB media limit, keyframe sections and an MCP caption round-trip stored as INFERRED with redaction (`docs/archive/specs/spec-DEV-321-media-and-visual-inputs-audio-video-and-image-ingest.md`)
+- DEV-322: `agtoosa graph export --bundle` writes `agtoosa-out/` (offline graph.html, AGTOOSA_REPORT.md with surprising links and suggested questions, schema-checked graph.json) (`docs/archive/specs/spec-DEV-322-portable-graph-outputs-agtoosa-out-bundle-with-versioned-jso.md`)
+- DEV-323: `agtoosa install`/`uninstall` (per user or `--project`) for 8 more assistants, generated plugin manifests, a pre-commit hook and a non-root container image (`docs/archive/specs/spec-DEV-323-wider-distribution-plugin-manifests-project-installs-contain.md`)
+- DEV-324: `agtoosa benchmark retrieval` on LoCoMo and LongMemEval-S with a generated, drift-checked `BENCHMARKS.md`, plus governance docs and 5 README translations (`docs/archive/specs/spec-DEV-324-public-proof-reproducible-retrieval-benchmarks-and-governanc.md`)
 - DEV-311: Specs no longer need a signed approval before they are built or shipped. **This changes the default for every project:** an agent can now plan, build and ship a story no person signed. Set `approvals.require_signature: true` in `.agtoosa/policy.yml` to keep the old rule. Tests, recorded evidence and the architecture gate still apply, a forged approval still stops the work, and deploying still needs a person.
 - DEV-310: `/ag-status` opens with the Master-Plan, `/ag-next` always names a real step, and every slash command was checked against the real command line. `agtoosa graph build` now links each story to its code and tests, and the commands use those links. False dependency loops no longer stop `plan check` or the weekday digest, and `agtoosa audit` flags only this project's own busiest code (`docs/archive/specs/spec-DEV-310-slash-commands-that-do-what-they-say.md`)
 - Release checksums: the Windows `.sha256` file now ends lines the same way as the others, so `shasum -c` reads it on macOS and Linux. The one attached to 0.0.5 has the right hash but fails that command.
@@ -10,6 +15,9 @@
 
 Fixes from running 0.0.5 on an existing project with the older AgToosa layout.
 
+- `agtoosa scan --serve` opens on the graph and hides Home, Specs, Plan and Agents, which a scan has no data for. It used to open on "Studio could not load this screen".
+- Studio builds its page once, in the background, and keeps it until the graph, an indexed file or a Studio asset changes. A large project shows "Preparing Studio…" instead of a blank tab, and a reload no longer rebuilds the page.
+- A call such as `row.get()` is no longer linked to a project function that merely shares a built-in method's name; it is listed as a possible match. Production code is never linked to a definition that exists only in a test file.
 - `next` and Studio show open stories from an older Master-Plan (`Active Cycle` and `Backlog` tables) instead of "No stories yet", and point to `agtoosa migrate legacy`. A finished status is recognised behind any leading mark, such as "🏁 Shipped".
 - `graph impact`: when several symbols share a name, the most used one is chosen, and the output lists the others with their exact ids.
 - `query` keeps a quarter of the budget for the best matches, so many small helpers no longer push out the main function.
@@ -29,6 +37,7 @@ Fixes from running 0.0.5 on an existing project with the older AgToosa layout.
 - DEV-315: One bad request cannot stop the MCP server (`docs/archive/specs/spec-DEV-315-one-bad-request-cannot-stop-the-mcp-server.md`)
 - DEV-318: Slash commands installed for every AI tool in the project (`docs/archive/specs/spec-DEV-318-slash-commands-installed-for-every-ai-tool-in-the-project.md`)
 - DEV-319: Direct tests for sync_safely, require_human and open_store (`docs/archive/specs/spec-DEV-319-direct-tests-for-sync-safely-require-human-and-open-store.md`)
+- DEV-341: Studio opens quickly, scans show only the graph, and built-in calls are not mislinked (`docs/archive/specs/spec-DEV-341-studio-opens-quickly-and-built-in-calls-are-not-mislinked.md`)
 
 ## 0.0.5 - 2026-12-23
 

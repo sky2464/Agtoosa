@@ -21,6 +21,7 @@ class MCPServer:
     WRITE_TOOLS = frozenset({
         "agtoosa_auto_repair_pr", "agtoosa_run_performance_benchmark", "agtoosa_synthesize_microservice",
         "agtoosa_sync_federation", "agtoosa_watch_status", "agtoosa_verify_ship",
+        "agtoosa_caption_request", "agtoosa_caption_submit",
     })
 
     # Listed by default (DEV-290). Hidden tools still run when called by name.
@@ -52,7 +53,7 @@ class MCPServer:
         return tools if self.all_tools else [t for t in tools if t["name"] in self.DEFAULT_TOOLS]
 
     def _all_tool_definitions(self) -> List[Dict[str, Any]]:
-        return [
+        return self._caption_tool_definitions() + [
             {
                 "name": "agtoosa_next_work_order",
                 "description": "The one next step for this project and, when it is a build step, its work order.",
@@ -443,6 +444,23 @@ class MCPServer:
         ]
 
 
+    @staticmethod
+    def _caption_tool_definitions() -> List[Dict[str, Any]]:
+        return [
+            {
+                "name": "agtoosa_caption_request",
+                "description": "Ask the calling assistant to caption a workspace image (DEV-321). Returns a request_id, the image path and the prompt.",
+                "inputSchema": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]},
+            },
+            {
+                "name": "agtoosa_caption_submit",
+                "description": "Submit the caption for a request_id; stored redacted as INFERRED with engine provenance 'assistant'.",
+                "inputSchema": {"type": "object", "properties": {
+                    "request_id": {"type": "string"}, "caption": {"type": "string"},
+                    "model": {"type": "string"}}, "required": ["request_id", "caption"]},
+            },
+        ]
+
     def _refresh_before_read(self) -> None:
         from agtoosa.workflow import auto_refresh
         auto_refresh.refresh_for_read(self.workspace_root, self.store,
@@ -466,6 +484,20 @@ class MCPServer:
                 except work_order.WorkOrderError:
                     pass
             return json.dumps(payload, indent=2)
+
+        elif name in ("agtoosa_caption_request", "agtoosa_caption_submit"):
+            from agtoosa.parser.multimodal import derived
+            captions = derived.CaptionStore(self.workspace_root)
+            try:
+                if name == "agtoosa_caption_request":
+                    return json.dumps(captions.request(str(args.get("path", ""))), indent=2)
+                record = captions.submit(str(args.get("request_id", "")), str(args.get("caption", "")),
+                                         str(args.get("model") or "assistant"))
+            except ValueError as exc:
+                return json.dumps({"error": str(exc)})
+            nodes, edges = derived.caption_graph_records(record)
+            self.store.insert_batch(nodes, edges)
+            return json.dumps({**record, "node_id": nodes[0].id}, indent=2)
 
         elif name == "agtoosa_search_graph":
             query = args.get("query", "")

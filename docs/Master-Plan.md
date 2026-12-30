@@ -105,6 +105,14 @@ From the 2026-12-24 architecture review. Each story fixes a fault that was repro
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
 
+### Wave 12 — safe parallel AI builds
+
+Enforced work-package DAG, graph-aware parallel gate and worktree lanes for `/ag-plan` and `/ag-build`. It improves on the agent-instructed legacy orchestration and worktree docs.
+
+| # | Story | Title | Issue | Spec |
+|---|---|---|---|---|
+| 1 | DEV-340 | Safe parallel AI build orchestration | [#275](https://github.com/sky2464/Agtoosa/issues/275) | [spec](specs/spec-DEV-340-safe-parallel-ai-build-orchestration.md) |
+
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
 ---
@@ -412,3 +420,15 @@ flowchart LR
 | DEV-315 | One bad request cannot stop the MCP server | Shipped 2026-12-25 | [spec](archive/specs/spec-DEV-315-one-bad-request-cannot-stop-the-mcp-server.md) |
 | DEV-318 | Slash commands installed for every AI tool in the project | Shipped 2026-12-25 | [spec](archive/specs/spec-DEV-318-slash-commands-installed-for-every-ai-tool-in-the-project.md) |
 | DEV-319 | Direct tests for sync_safely, require_human and open_store | Shipped 2026-12-25 | [spec](archive/specs/spec-DEV-319-direct-tests-for-sync-safely-require-human-and-open-store.md) |
+| DEV-341 | Studio opens quickly, scans show only the graph, and built-in calls are not mislinked | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-341-studio-opens-quickly-and-built-in-calls-are-not-mislinked.md) |
+| DEV-320 | Graph analysis depth: Leiden communities, path confidence, mixin edges, wider grammars | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-320-graph-analysis-depth-leiden-communities-path-confidence-mixi.md) |
+| DEV-321 | Media and visual inputs: audio, video and image ingest | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-321-media-and-visual-inputs-audio-video-and-image-ingest.md) |
+| DEV-322 | Portable graph outputs: agtoosa-out bundle with versioned JSON and guided report | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-322-portable-graph-outputs-agtoosa-out-bundle-with-versioned-jso.md) |
+| DEV-323 | Wider distribution: plugin manifests, project installs, container and pre-commit | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-323-wider-distribution-plugin-manifests-project-installs-contain.md) |
+| DEV-324 | Public proof: reproducible retrieval benchmarks and governance docs | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-324-public-proof-reproducible-retrieval-benchmarks-and-governanc.md) |
+
+## Tasks
+
+| Task | Type | Title | State | Captured |
+|---|---|---|---|---|
+| TASK-001 | chore | Do: run `agtoosa adapters install` so the 5 drifted adapter files match the engine. Change only: `.cursor/rules/agtoosa.mdc`, `.github/copilot-instructions.md`, `.windsurfrules`, `AGENTS.md`, `CLAUDE.md`. Leave alone: user text outside managed blocks. Done when: `agtoosa parity` reports no differences. | Queued | 2026-12-25 |

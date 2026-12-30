@@ -158,6 +158,17 @@ def cmd_graph_export(args: Any, workspace_root: Path) -> int:
 
     from agtoosa.graph.export import MultiFormatExporter
     store = GraphStore(db_path)
+    if getattr(args, "bundle", False):
+        from agtoosa.graph.export import write_bundle
+        try:
+            paths = write_bundle(store, workspace_root, Path(args.out) if getattr(args, "out", None) else None)
+        except ValueError as e:
+            print(f"❌ Export error: {e}")
+            return 1
+        print(f"✅ Bundle written to {paths['graph.json'].parent}")
+        for name, p in paths.items():
+            print(f"   • {name} ({p.stat().st_size / 1024:.1f} KB)")
+        return 0
     exporter = MultiFormatExporter(store)
 
     fmt = getattr(args, "format", "json") or "json"
@@ -222,6 +233,7 @@ def cmd_graph_view(args: Any, workspace_root: Path) -> int:
             print(f"   Specify a different port using: agtoosa graph view --serve --port <port>")
             return 1
 
+        server.page_cache.warm_page()  # a large graph takes seconds: start before the browser asks
         actual_port = server.server_address[1]
         display_host = "127.0.0.1" if host in ("0.0.0.0", "") else host
         # The token rides in the fragment, which the browser never sends to the server.
@@ -339,11 +351,28 @@ def cmd_graph_path(args: Any, workspace_root: Path) -> int:
         return 1
 
     store = GraphStore(db_path)
-    chain = find_path(store, args.source, args.target)
+    result = find_path(store, args.source, args.target, with_confidence=True)
 
-    if not chain:
+    if getattr(args, "json", False):
+        import json as _json
+        if not result:
+            print(_json.dumps({"found": False, "source": args.source, "target": args.target}))
+            return 1
+        print(_json.dumps({
+            "found": True,
+            "hops": len(result["steps"]) - 1,
+            "confidence": result["confidence"],
+            "weakest_hop": result["weakest_hop"],
+            "steps": [{"id": s["node"].get("id"), "name": s["node"].get("name"),
+                       "node_type": s["node"].get("node_type"), "edge": s["edge"]}
+                      for s in result["steps"]],
+        }, indent=2, default=str))
+        return 0
+
+    if not result:
         print(f"❌ No directed path found between '{args.source}' and '{args.target}'.")
         return 1
+    chain = result["steps"]
 
     print(f"🧭 Directed Path ({len(chain) - 1} hops):\n")
     for idx, step in enumerate(chain):
@@ -353,6 +382,7 @@ def cmd_graph_path(args: Any, workspace_root: Path) -> int:
             print(f"       │  [{edge['edge_type'].upper()}]")
             print(f"       ▼")
         print(f"  [{idx + 1}] {n.get('node_type', 'node').upper()}: {n.get('name', n.get('id'))} ({n.get('path', '')})")
+    print(f"\n   Confidence: {result['confidence']:.2f} (weakest hop)")
 
     return 0
 

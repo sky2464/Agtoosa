@@ -50,6 +50,7 @@ class EdgeType(str, Enum):
     IMPORTS = "imports"
     DEFINES = "defines"
     INHERITS = "inherits"
+    MIXES_IN = "mixes_in"  # DEV-320
     IMPLEMENTS = "implements"
     VERIFIES = "verifies"
     EVIDENCED_BY = "evidenced_by"
@@ -122,6 +123,31 @@ class EvidenceClass(str, Enum):
     EXTRACTED = "extracted"
     INFERRED = "inferred"
     MANUAL = "manual"
+
+
+# DEV-320: confidence of one edge by its provenance; a path is as strong as its weakest hop.
+EDGE_CONFIDENCE_WEIGHTS: Dict[str, float] = {
+    "extracted": 1.0,
+    "ast": 1.0,
+    "resolved": 1.0,
+    "test_execution_proof": 1.0,
+    "inferred": 0.6,
+    "spec-link": 0.6,
+    "test_import_proof": 0.6,
+    "doc_markdown_link": 0.6,
+    "doc_path_mention": 0.6,
+    "project-ingest": 0.6,
+    "ambiguous": 0.3,
+    "unresolved": 0.3,
+}
+DEFAULT_EDGE_CONFIDENCE = 0.6
+
+
+def edge_confidence(provenance: Optional[str]) -> float:
+    """Return the confidence weight for an edge provenance (DEV-320)."""
+    if not provenance:
+        return DEFAULT_EDGE_CONFIDENCE
+    return EDGE_CONFIDENCE_WEIGHTS.get(str(provenance).lower(), DEFAULT_EDGE_CONFIDENCE)
 
 
 class ResolutionStatus(str, Enum):

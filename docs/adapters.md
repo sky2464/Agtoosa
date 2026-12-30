@@ -17,6 +17,14 @@ a passing *live* run per scenario recorded with `agtoosa adapters record`. A fai
 | Kiro (`kiro`) | `.kiro/steering/agtoosa.md` | 2 | render-tested | none |
 | Windsurf (`windsurf`) | `.windsurfrules` | 2 | render-tested | none |
 | GitHub Copilot (`copilot`) | `.github/copilot-instructions.md` | 2 | render-tested | none |
+| Cline (`cline`) | `.clinerules/agtoosa.md` | 2 | render-tested | none |
+| Roo Code (`roo-code`) | `.roo/rules/agtoosa.md` | 2 | render-tested | none |
+| Aider (`aider`) | `CONVENTIONS.md` | 2 | render-tested | none |
+| Continue (`continue`) | `.continue/rules/agtoosa.md` | 2 | render-tested | none |
+| Zed (`zed`) | `.rules` | 2 | render-tested | none |
+| Amp (`amp`) | `AGENTS.md` | 2 | render-tested | none |
+| Trae (`trae`) | `.trae/rules/project_rules.md` | 2 | render-tested | none |
+| CodeBuddy (`codebuddy`) | `CODEBUDDY.md` | 2 | render-tested | none |
 
 ## Scenarios
 

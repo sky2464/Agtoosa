@@ -233,3 +233,50 @@ class TestStudioAssetsPackaging(unittest.TestCase):
 if __name__ == "__main__":
     unittest.main()
 
+
+
+class TestPluginManifests(unittest.TestCase):
+    """DEV-323 AC-3 AC-4: generated plugin manifests and the pre-commit hook."""
+
+    def test_ac3_manifest_versions_match_pyproject_and_are_current(self):
+        """DEV-323 AC-3"""
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("build_manifests", REPO_ROOT / "scripts" / "build_manifests.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        with open(REPO_ROOT / "pyproject.toml", "rb") as f:
+            version = tomllib.load(f)["project"]["version"]
+        for rel, expected in mod.manifests().items():
+            path = REPO_ROOT / rel
+            self.assertTrue(path.is_file(), rel)
+            data = json.loads(path.read_text())
+            self.assertEqual(data["version"], version, rel)
+            self.assertEqual(data["version"], __version__, rel)
+            self.assertEqual(path.read_text(), mod.render(expected), f"{rel} is stale; run scripts/build_manifests.py")
+        self.assertEqual(mod.main(["--check"]), 0)
+
+    def test_ac4_pre_commit_hook_runs_build_then_strict_review(self):
+        """DEV-323 AC-4"""
+        text = (REPO_ROOT / ".pre-commit-hooks.yaml").read_text()
+        self.assertIn("- id: agtoosa-review", text)
+        entry = next(line for line in text.splitlines() if line.strip().startswith("entry:"))
+        self.assertLess(entry.index("agtoosa graph build"), entry.index("agtoosa review --strict"))
+        self.assertIn("pass_filenames: false", text)
+
+
+class TestContainerImage(unittest.TestCase):
+    """DEV-323 AC-5: non-root image, version smoke in CI, no secrets copied."""
+
+    def test_ac5_dockerfile_non_root_and_dockerignore_excludes_secrets(self):
+        """DEV-323 AC-5"""
+        docker = (REPO_ROOT / "Dockerfile").read_text()
+        self.assertIn("FROM python:3.12-slim", docker)
+        user_lines = [l for l in docker.splitlines() if l.startswith("USER ")]
+        self.assertTrue(user_lines and user_lines[-1].split()[1].split(":")[0] not in ("0", "root"))
+        self.assertNotRegex(docker, r"(?m)^COPY \. ")
+        ignore = (REPO_ROOT / ".dockerignore").read_text().splitlines()
+        for entry in (".env", ".agtoosa/"):
+            self.assertIn(entry, ignore)
+        ci = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text()
+        self.assertIn("docker build", ci)
+        self.assertIn("--version", ci)

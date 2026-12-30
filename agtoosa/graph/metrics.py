@@ -485,3 +485,78 @@ class MetricsEngine:
                 md.append(f"| **Forman-Ricci Choke Points** | `{c['bottleneck_count']}` edges | Negative curvature bridges prone to failure |")
 
         return "\n".join(md)
+
+
+# --- DEV-322 Task 3.2: surprising cross-community links -----------------------------------
+
+def surprising_links(
+    nodes: List[Dict[str, Any]],
+    edges: List[Dict[str, Any]],
+    communities: List[Dict[str, Any]],
+    top: int = 10,
+) -> List[Dict[str, Any]]:
+    """Top cross-community edges by surprise = 1 - k_u*k_v / 2m (configuration-model probability).
+
+    Edges are treated as undirected and de-duplicated; self-loops are ignored. Ties are
+    broken by the node id pair so the ranking is deterministic.
+    """
+    node_map = {n["id"]: n for n in nodes}
+    member_of: Dict[str, int] = {}
+    for comm in communities:
+        for nid in comm.get("members", []):
+            member_of[nid] = comm.get("community_id")
+    pairs = set()
+    degree: Dict[str, int] = defaultdict(int)
+    for e in edges:
+        u, v = e.get("source_id") or e.get("source"), e.get("target_id") or e.get("target")
+        if u == v or u not in node_map or v not in node_map:
+            continue
+        pair = (u, v) if u < v else (v, u)
+        if pair in pairs:
+            continue
+        pairs.add(pair)
+        degree[u] += 1
+        degree[v] += 1
+    m2 = 2 * len(pairs)
+    if not m2:
+        return []
+    out = []
+    for u, v in pairs:
+        cu, cv = member_of.get(u), member_of.get(v)
+        if cu is None or cv is None or cu == cv:
+            continue
+        score = 1.0 - (degree[u] * degree[v]) / m2
+        out.append({
+            "source": u, "target": v,
+            "source_name": node_map[u].get("name", u), "target_name": node_map[v].get("name", v),
+            "source_community": cu, "target_community": cv,
+            "surprise": round(score, 6),
+        })
+    out.sort(key=lambda x: (-x["surprise"], x["source"], x["target"]))
+    return out[:top]
+
+
+SUGGESTED_QUESTION_TEMPLATES = (
+    "Why does {a} (community {ca}) depend on {b} (community {cb})?",
+    "What breaks in community {cb} if {a} changes?",
+    "Should the link between {a} and {b} move behind an interface?",
+    "Which tests cover the path from {a} to {b}?",
+    "Is {b} the right owner for what {a} needs from community {cb}?",
+)
+
+
+def suggested_questions(links: List[Dict[str, Any]], count: int = 5) -> List[str]:
+    """Template questions from the surprising links; no model involved."""
+    questions: List[str] = []
+    if not links:
+        return questions
+    i = 0
+    while len(questions) < count and i < count * max(1, len(links)):
+        link = links[i % len(links)]
+        template = SUGGESTED_QUESTION_TEMPLATES[i % len(SUGGESTED_QUESTION_TEMPLATES)]
+        q = template.format(a=link["source_name"], b=link["target_name"],
+                            ca=link["source_community"], cb=link["target_community"])
+        if q not in questions:
+            questions.append(q)
+        i += 1
+    return questions

@@ -102,3 +102,33 @@ def test_the_page_reports_what_the_prune_did(tmp_path, monkeypatch, status, repl
     texts, decoration = json.loads(run.stdout)
     assert any(said in text for text in texts), texts
     assert (decoration == "line-through") is struck
+
+
+@pytest.mark.parametrize("read_only", [True, False])
+def test_a_scan_opens_on_the_graph_without_the_screens_it_cannot_load(tmp_path, monkeypatch, read_only):
+    """DEV-341 AC-3"""
+    # `agtoosa scan --serve` has no Home, Specs, Plan or Agents data, so the page must not open on Home.
+    page = render(tmp_path, monkeypatch)
+    session = {"read_only": read_only, "authorized": False, "runs": not read_only}
+    scenario = tmp_path / "scenario.js"
+    scenario.write_text(f"""
+        const opened = [];
+        window.switchView = view => opened.push(view);
+        window.fetch = async () => ({{ok: true, status: 200, json: async () => ({json.dumps(session)})}});
+        offerRunsTab().then(() => [opened, ["home", "specs", "plan", "runs"].map(
+            view => document.getElementById("tab-" + view).hidden === true)]);
+    """, encoding="utf-8")
+    run = subprocess.run([NODE, str(STUB), str(page), str(scenario)], capture_output=True, text=True, timeout=60, check=False)
+    assert run.returncode == 0, run.stderr[-2000:]
+    opened, hidden = json.loads(run.stdout)
+    assert opened == (["overview"] if read_only else [])
+    assert hidden == [read_only] * 4
+
+
+def test_a_hidden_tab_is_not_drawn():
+    """DEV-341 AC-3"""
+    # .tab-btn sets display, which beats the browser's own rule for the hidden attribute.
+    web = Path(__file__).parents[1] / "agtoosa" / "graph" / "web"
+    assert ".tab-btn[hidden]" in (web / "css" / "layout.css").read_text(encoding="utf-8")
+    html = (web / "index.html").read_text(encoding="utf-8")
+    assert all(f'id="tab-{view}"' in html for view in ("home", "specs", "plan", "runs"))

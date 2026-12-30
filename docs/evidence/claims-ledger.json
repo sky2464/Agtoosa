@@ -20,6 +20,26 @@
       "metric": "packet hit rate at top 3 after feedback re-rank (leave-one-out)",
       "value": 0.833,
       "command": "agtoosa benchmark context --json"
+    },
+    "retrieval-locomo-recall-at-5": {
+      "metric": "recall@5, locomo (n=300, seed=42, sha256 79fa87e90f040813)",
+      "value": 0.4252,
+      "command": "agtoosa benchmark retrieval --dataset locomo --k 5"
+    },
+    "retrieval-locomo-recall-at-10": {
+      "metric": "recall@10, locomo (n=300, seed=42, sha256 79fa87e90f040813)",
+      "value": 0.4986,
+      "command": "agtoosa benchmark retrieval --dataset locomo --k 10"
+    },
+    "retrieval-longmemeval-recall-at-5": {
+      "metric": "recall@5, longmemeval (n=50, seed=42, sha256 d6f21ea9d60a0d56)",
+      "value": 0.945,
+      "command": "agtoosa benchmark retrieval --dataset longmemeval --k 5"
+    },
+    "retrieval-longmemeval-recall-at-10": {
+      "metric": "recall@10, longmemeval (n=50, seed=42, sha256 d6f21ea9d60a0d56)",
+      "value": 0.965,
+      "command": "agtoosa benchmark retrieval --dataset longmemeval --k 10"
     }
   }
 }

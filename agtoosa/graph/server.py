@@ -30,6 +30,7 @@ import sys
 from typing import Any, Dict, Optional
 import urllib.parse
 
+from agtoosa.graph.page_cache import PREPARING_PAGE, StudioPageCache
 from agtoosa.graph.store import GraphStore
 from agtoosa.graph.visualizer import VisualizerEngine
 from agtoosa.refactor.engine import RefactorEngine, PatchPlan, PatchAction
@@ -62,6 +63,7 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
     read_only: bool = False  # scan graphs: the target is not ours to change
     runs: Any = None  # read model over agent runs, passed in at launch; None leaves the endpoints out
     bound_host: str = "127.0.0.1"
+    page_cache: Optional[StudioPageCache] = None  # None builds the page inside the request
     session_token: str = ""  # set per launch by run_studio_server; empty refuses everything
 
     def _has_token(self) -> bool:
@@ -183,11 +185,17 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
 
         if parsed.path in ("/", "/graph_view.html"):
             try:
-                visualizer = VisualizerEngine(self.store, workspace_root=getattr(self, "workspace_root", None))
-                html = visualizer.generate_html()
-                payload = html.encode("utf-8")
-                self.send_response(200)
+                if self.page_cache is not None:
+                    payload = self.page_cache.current_page()
+                else:
+                    visualizer = VisualizerEngine(self.store, workspace_root=getattr(self, "workspace_root", None))
+                    payload = visualizer.generate_html().encode("utf-8")
+                status = 200 if payload is not None else 202
+                if payload is None:
+                    payload = PREPARING_PAGE.encode("utf-8")
+                self.send_response(status)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
                 self.send_header("Content-Length", str(len(payload)))
                 self.end_headers()
                 self.wfile.write(payload)
@@ -419,7 +427,8 @@ def run_studio_server(
 ) -> HTTPServer:
     """Create and start the Agtoosa Studio HTTP server.
 
-    The returned server's session_token is the secret every change must present.
+    The returned server's session_token is the secret every change must present. Its page_cache can
+    build the page before the first request (``warm_page``).
 
     ``can_act`` is true only when a person started Studio at a terminal; ``server.act_code`` is then
     the one-time code for the session link, and is empty otherwise.
@@ -431,18 +440,20 @@ def run_studio_server(
     studio = None if read_only else studio
     act_state: Dict[str, str] = {"code": secrets.token_urlsafe(32)} if studio is not None and can_act else {}
     act_code = act_state.get("code", "")
+    visualizer = VisualizerEngine(store, workspace_root=workspace_root)
+    page_cache = StudioPageCache(store, workspace_root, visualizer.web_dir, visualizer.generate_html)
     handler_cls = type(
         "ConfiguredStudioHandler",
         (StudioHTTPHandler,),
         {"store": store, "workspace_root": workspace_root, "bound_host": host, "read_only": read_only, "session_token": token,
          "runs": None if read_only else runs,
-         "studio": studio, "act_state": act_state}
+         "studio": studio, "act_state": act_state, "page_cache": page_cache}
     )
 
     if port == 0:
         server = ThreadingHTTPServer((host, 0), handler_cls)
         server.daemon_threads = True
-        server.session_token, server.act_code = token, act_code
+        server.session_token, server.act_code, server.page_cache = token, act_code, page_cache
         return server
 
     current_port = port
@@ -451,7 +462,7 @@ def run_studio_server(
         try:
             server = ThreadingHTTPServer((host, current_port), handler_cls)
             server.daemon_threads = True
-            server.session_token, server.act_code = token, act_code
+            server.session_token, server.act_code, server.page_cache = token, act_code, page_cache
             if current_port != port:
                 print(f"⚠️  Port {port} is already in use. Switched to port {current_port}.", flush=True)
             return server

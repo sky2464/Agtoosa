@@ -10,6 +10,9 @@ from __future__ import annotations
 
 import importlib
 import importlib.util
+import shutil
+import subprocess
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
@@ -19,7 +22,13 @@ PDF_LIMITS = ("PDF limits: text layer only (no OCR, layout, tables or images); "
               f"at most {MAX_PDF_PAGES} pages; encrypted files are not decrypted")
 
 # Provenance of each adapter's engine; recorded with every derived result.
-ENGINES = {"ocr": ("local", "tesseract", "1"), "audio": ("local", "faster-whisper-tiny", "1")}
+ENGINES = {"ocr": ("local", "tesseract", "1"), "audio": ("local", "faster-whisper-tiny", "1"),
+           "video": ("local", "ffmpeg+faster-whisper-tiny", "1")}
+
+# DEV-321: media files above this size are refused before any decoding.
+MAX_MEDIA_BYTES = 2 * 1024 ** 3
+MEDIA_LIMIT_MESSAGE = "media file exceeds the 2 GB limit (MAX_MEDIA_BYTES); not decoded"
+FFMPEG_TIMEOUT_S = 600
 
 
 @dataclass(frozen=True)
@@ -28,12 +37,14 @@ class AdapterSpec:
     extra: str
     modules: tuple[str, ...]
     extensions: tuple[str, ...]
+    binaries: tuple[str, ...] = ()
 
 
 ADAPTERS = (
     AdapterSpec("pdf", "pdf", ("pypdf",), (".pdf",)),
     AdapterSpec("ocr", "ocr", ("PIL", "pytesseract"), (".png", ".jpg", ".jpeg")),
-    AdapterSpec("audio", "audio", ("faster_whisper",), (".mp3", ".wav")),
+    AdapterSpec("audio", "audio", ("faster_whisper",), (".mp3", ".wav", ".m4a", ".flac", ".ogg")),
+    AdapterSpec("video", "audio", ("faster_whisper",), (".mp4", ".mov", ".webm", ".mkv"), ("ffmpeg",)),
 )
 
 
@@ -48,8 +59,12 @@ def adapter_for(ext: str) -> AdapterSpec | None:
     return next((a for a in ADAPTERS if ext in a.extensions), None)
 
 
+def _binary(name: str) -> str | None:
+    return shutil.which(name)
+
+
 def adapter_available(spec: AdapterSpec) -> bool:
-    return all(_importable(m) for m in spec.modules)
+    return all(_importable(m) for m in spec.modules) and all(_binary(b) for b in spec.binaries)
 
 
 def adapter_status() -> list[dict]:
@@ -63,7 +78,21 @@ def adapter_status() -> list[dict]:
 
 
 def missing_message(spec: AdapterSpec) -> str:
-    return f"{spec.name} adapter not installed; run: pip install 'agtoosa[{spec.extra}]'"
+    missing_bins = [b for b in spec.binaries if not _binary(b)]
+    missing_mods = [m for m in spec.modules if not _importable(m)]
+    parts = []
+    if missing_mods or not missing_bins:
+        parts.append(f"run: pip install 'agtoosa[{spec.extra}]'")
+    if missing_bins:
+        parts.append("install " + ", ".join(missing_bins) + " on PATH")
+    return f"{spec.name} adapter not installed; " + "; ".join(parts)
+
+
+def _too_large(path: Path) -> bool:
+    try:
+        return path.stat().st_size > MAX_MEDIA_BYTES
+    except OSError:
+        return False
 
 
 def read_pdf(path: Path, shown: str, make_result: Callable, make_section: Callable):
@@ -107,6 +136,8 @@ def read_image(path: Path, shown: str, make_result: Callable, make_section: Call
 
 
 def read_audio(path: Path, shown: str, make_result: Callable, make_section: Callable):
+    if _too_large(path):
+        return make_result(shown, path.suffix.lstrip("."), "unsupported", [], [MEDIA_LIMIT_MESSAGE])
     from faster_whisper import WhisperModel  # noqa: PLC0415
 
     try:
@@ -124,4 +155,34 @@ def read_audio(path: Path, shown: str, make_result: Callable, make_section: Call
                        ["text is machine transcription; may contain errors"])
 
 
-READERS = {"pdf": read_pdf, "ocr": read_image, "audio": read_audio}
+def ffmpeg_audio_args(ffmpeg: str, src: Path, dst: Path) -> list[str]:
+    """Fixed argument list (no shell): mono 16 kHz WAV of the audio track, video dropped."""
+    return [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src),
+            "-vn", "-ac", "1", "-ar", "16000", "-f", "wav", str(dst)]
+
+
+def read_video(path: Path, shown: str, make_result: Callable, make_section: Callable):
+    """Video: extract the audio track with local ffmpeg, then transcribe it with ``read_audio`` (DEV-321)."""
+    fmt = path.suffix.lstrip(".")
+    if _too_large(path):
+        return make_result(shown, fmt, "unsupported", [], [MEDIA_LIMIT_MESSAGE])
+    ffmpeg = _binary("ffmpeg")
+    if not ffmpeg:
+        return make_result(shown, fmt, "unsupported", [], ["video adapter needs the ffmpeg binary on PATH"])
+    with tempfile.TemporaryDirectory(prefix="agtoosa-video-") as tmp:
+        wav = Path(tmp) / "audio.wav"
+        try:
+            proc = subprocess.run(ffmpeg_audio_args(ffmpeg, path, wav), shell=False, capture_output=True,
+                                  timeout=FFMPEG_TIMEOUT_S, check=False)
+        except subprocess.TimeoutExpired:
+            return make_result(shown, fmt, "error", [], [f"ffmpeg timed out after {FFMPEG_TIMEOUT_S}s"])
+        if proc.returncode != 0 or not wav.exists():
+            err = (proc.stderr or b"").decode("utf-8", "replace").strip()[:200]
+            return make_result(shown, fmt, "error", [], [f"ffmpeg failed ({proc.returncode}): {err}"])
+        res = read_audio(wav, shown, make_result, make_section)
+    res.fmt = fmt
+    res.diagnostics.append("audio track extracted with local ffmpeg")
+    return res
+
+
+READERS = {"pdf": read_pdf, "ocr": read_image, "audio": read_audio, "video": read_video}
