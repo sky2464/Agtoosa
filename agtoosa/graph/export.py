@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 from typing import Any, Dict, List, Optional
 
+from agtoosa.core import schema_check
 from agtoosa.graph.store import GraphStore
 
 
@@ -353,35 +354,12 @@ def build_graph_document(store: GraphStore, generated_at: Optional[str] = None) 
     }
 
 
-_JSON_TYPES = {"object": dict, "array": list, "string": str, "integer": int, "number": (int, float),
-               "boolean": bool, "null": type(None)}
-
-
-def _check(value: Any, schema: Dict[str, Any], where: str) -> None:
-    types = schema.get("type")
-    if types:
-        allowed = types if isinstance(types, list) else [types]
-        ok = any(isinstance(value, _JSON_TYPES[t]) and not (t in ("integer", "number") and isinstance(value, bool))
-                 for t in allowed)
-        if not ok:
-            raise BundleSchemaError(f"{where}: expected {'/'.join(allowed)}")
-    if "minimum" in schema and isinstance(value, (int, float)) and value < schema["minimum"]:
-        raise BundleSchemaError(f"{where}: below minimum {schema['minimum']}")
-    if isinstance(value, dict):
-        for key in schema.get("required", []):
-            if key not in value:
-                raise BundleSchemaError(f"{where}: missing '{key}'")
-        for key, sub in schema.get("properties", {}).items():
-            if key in value:
-                _check(value[key], sub, f"{where}.{key}")
-    if isinstance(value, list) and "items" in schema:
-        for i, item in enumerate(value):
-            _check(item, schema["items"], f"{where}[{i}]")
-
-
 def validate_graph_document(doc: Any, schema_path: Path = SCHEMA_PATH) -> None:
-    """Validate against the checked-in schema (stdlib subset: type, required, properties, items, minimum)."""
-    _check(doc, _load_schema(schema_path), "graph.json")
+    """Validate against the checked-in schema with the shared checker (DEV-335)."""
+    try:
+        schema_check.verify_value(doc, _load_schema(schema_path), "graph.json")
+    except schema_check.SchemaError as exc:
+        raise BundleSchemaError(str(exc)) from None
 
 
 def load_graph_document(path: Path, schema_path: Path = SCHEMA_PATH) -> Dict[str, Any]:

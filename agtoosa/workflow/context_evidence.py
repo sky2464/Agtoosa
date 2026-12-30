@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from agtoosa.core import citations as cit
+from agtoosa.core import schema_check
 from agtoosa.core.context_compiler import DEFAULT_PACK_BUDGET, ContextCompiler
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser import ParserEngine
@@ -70,7 +71,7 @@ def explain(store: GraphStore, root: Path, target: str, hybrid: bool = False, ra
             seen.add(key)
             items.append(item)
     stale = [i for i in items if i["citation"]["freshness"] != cit.FRESH]
-    return {
+    report = {
         "target": target,
         "pack_tokens": tokens(pack),
         "included": items,
@@ -78,6 +79,8 @@ def explain(store: GraphStore, root: Path, target: str, hybrid: bool = False, ra
         "stale": stale,
         "coverage": coverage(store, root),
     }
+    schema_check.require_contract("context-compilation", report)
+    return report
 
 
 def render_explain(report: Dict[str, Any]) -> str:

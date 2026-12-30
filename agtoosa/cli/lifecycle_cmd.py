@@ -11,6 +11,7 @@ from agtoosa.graph.store import GraphStore
 from agtoosa.cli.graph_cmd import get_default_db_path
 from agtoosa.core.context_compiler import DEFAULT_PACK_BUDGET, ContextCompiler
 from agtoosa.core.lifecycle import LifecycleEngine
+from agtoosa.core.schema_check import SchemaError
 
 
 def cmd_context_compile(args: Any, workspace_root: Path) -> int:
@@ -28,8 +29,12 @@ def cmd_context_compile(args: Any, workspace_root: Path) -> int:
 
     radius = getattr(args, "radius", 2)
     hybrid = getattr(args, "hybrid", False)
-    pack = compiler.compile_context(args.target, radius=radius, hybrid=hybrid,
-                                    budget_tokens=getattr(args, "budget", DEFAULT_PACK_BUDGET))
+    try:
+        pack = compiler.compile_context(args.target, radius=radius, hybrid=hybrid,
+                                        budget_tokens=getattr(args, "budget", DEFAULT_PACK_BUDGET))
+    except SchemaError as exc:
+        print(f"❌ {exc}")
+        return 1
 
     if not pack:
         print(f"❌ Target '{args.target}' not found in knowledge graph.")

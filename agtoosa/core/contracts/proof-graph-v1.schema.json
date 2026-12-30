@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agtoosa/contracts/proof-graph-v1.schema.json",
+  "title": "Proof graph",
+  "description": "The evidence behind a story: criteria, the runs that prove them and the files those runs cite, with recorded and current hashes.",
+  "type": "object",
+  "required": [
+    "version",
+    "story",
+    "provider",
+    "nodes",
+    "edges"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "story": {
+      "type": "string",
+      "pattern": "^DEV-[0-9]+$"
+    },
+    "provider": {
+      "const": "local-hash"
+    },
+    "generated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "enum": [
+              "story",
+              "criterion",
+              "command-run",
+              "artifact"
+            ]
+          },
+          "ref": {
+            "type": "string"
+          },
+          "spec": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "actual_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "exit_code": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "type"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "enum": [
+              "has-criterion",
+              "verified-by",
+              "cites"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

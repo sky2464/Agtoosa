@@ -130,7 +130,6 @@ DEV-342 first: it is small and unblocks Rust and Swift projects. Then the legacy
 | # | Story | Title | Issue | Spec | Parallel |
 |---|---|---|---|---|---|
 | 3 | DEV-339 | Legacy parity: distribution and install experience | [#274](https://github.com/sky2464/Agtoosa/issues/274) | [spec](specs/spec-DEV-339-legacy-parity-distribution-and-install-experience.md) | n/a |
-| 5 | DEV-335 | Legacy parity: published contract schemas and scenario corpus | [#270](https://github.com/sky2464/Agtoosa/issues/270) | [spec](specs/spec-DEV-335-legacy-parity-published-contract-schemas-and-scenario-corpus.md) | n/a |
 | 6 | DEV-336 | Legacy parity: capsules, scenarios, proof graph, drift and product truth | [#271](https://github.com/sky2464/Agtoosa/issues/271) | [spec](specs/spec-DEV-336-legacy-parity-capsules-scenarios-proof-graph-drift-and-produ.md) | n/a |
 | 8 | DEV-338 | Legacy parity: repository maintenance commands | [#273](https://github.com/sky2464/Agtoosa/issues/273) | [spec](specs/spec-DEV-338-legacy-parity-repository-maintenance-commands.md) | n/a |
 | 9 | DEV-337 | Legacy parity: generator CLI options | [#272](https://github.com/sky2464/Agtoosa/issues/272) | [spec](specs/spec-DEV-337-legacy-parity-generator-cli-options.md) | n/a |
@@ -458,6 +457,7 @@ flowchart LR
 | DEV-334 | Legacy parity: missing workflow guides | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-334-legacy-parity-missing-workflow-guides.md) |
 | DEV-333 | Legacy parity: full official packs and pack validation | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-333-legacy-parity-full-official-packs-and-pack-validation.md) |
 | DEV-325 | Legacy parity: Windows install and bootstrap | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-325-legacy-parity-windows-install-and-bootstrap.md) |
+| DEV-335 | Legacy parity: published contract schemas and scenario corpus | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-335-legacy-parity-published-contract-schemas-and-scenario-corpus.md) |
 | DEV-340 | Safe parallel AI build orchestration | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-340-safe-parallel-ai-build-orchestration.md) |
 
 ## Tasks

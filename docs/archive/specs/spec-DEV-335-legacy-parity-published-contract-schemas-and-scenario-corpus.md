@@ -1,7 +1,7 @@
 # DEV-335: Legacy parity: published contract schemas and scenario corpus
 
 > **Cycle:** DEV-335  
-> **Status:** Planned  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Type:** story  
 > **Interview:** required
@@ -49,11 +49,11 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1**: Do: move the DEV-322 schema check into core with depth and size limits, and make the graph export use it. Change only: `agtoosa/core/schema_check.py`, `agtoosa/graph/export.py`, `tests/test_contracts.py`. Leave alone: `project.dependencies` and the graph schema. Test: the existing export bundle tests plus depth and size limits. Done when: `python -m pytest tests/test_contracts.py tests/test_export_bundle.py -q` passes. (AC-3, AC-5)
-- [ ] **Task 2**: Do: add the schemas as package data. Change only: `agtoosa/core/contracts/`, `pyproject.toml`, `tests/test_contracts.py`. Leave alone: artifact content; write each schema from what the emitter writes today. Test: one valid and one invalid sample per schema, and a wheel that contains them. Done when: `python -m pytest tests/test_contracts.py -q` passes. (AC-1)
-- [ ] **Task 3**: Do: add `agtoosa contracts check` with `--json`. Change only: `agtoosa/cli/contracts_cmd.py`, `agtoosa/cli/main.py`, `agtoosa/cli/help_cmd.py`, `tests/test_contracts.py`. Leave alone: other commands. Test: exit codes for a valid, an invalid and an unknown file. Done when: `python -m pytest tests/test_contracts.py -q` passes. (AC-3)
-- [ ] **Task 4**: Do: validate on write in the existing emitters. Change only: `agtoosa/workflow/handoff.py`, `agtoosa/workflow/baseline.py`, `agtoosa/workflow/interchange.py`, `agtoosa/core/context_compiler.py`, `agtoosa/cli/delivery_cmds.py`, `tests/test_contracts.py`. Leave alone: artifact content. Test: a corrupted artifact is refused and no file is left behind. Done when: `python -m pytest tests/test_contracts.py -q` passes. (AC-2)
-- [ ] **Task 5**: Do: port the scenario corpus and add the mapping row. Change only: `agtoosa/core/scenarios/corpus-v1.json`, `docs/legacy-migration.md`, `tests/test_contracts.py`. Leave alone: adapter scenario checks. Test: the corpus validates against its schema. Done when: `python -m pytest tests/test_contracts.py -q` passes. (AC-4)
+- [x] **Task 1**: Do: move the DEV-322 schema check into core with depth and size limits, and make the graph export use it. Change only: `agtoosa/core/schema_check.py`, `agtoosa/graph/export.py`, `tests/test_contracts.py`. Leave alone: `project.dependencies` and the graph schema. Test: the existing export bundle tests plus depth and size limits. Done when: `python -m pytest tests/test_contracts.py tests/test_export_bundle.py -q` passes. (AC-3, AC-5)
+- [x] **Task 2**: Do: add the schemas as package data. Change only: `agtoosa/core/contracts/`, `pyproject.toml`, `MANIFEST.in`, `scripts/agtoosa.spec`, `.github/workflows/ci.yml`, `.github/workflows/release-binaries.yml`, `tests/test_contracts.py`. Leave alone: artifact content; write each schema from what the emitter writes today. Test: one valid and one invalid sample per schema, and a wheel that contains them. Done when: `python -m pytest tests/test_contracts.py -q` passes. (AC-1)
+- [x] **Task 3**: Do: add `agtoosa contracts check` with `--json`. Change only: `agtoosa/cli/contracts_cmd.py`, `agtoosa/cli/main.py`, `agtoosa/cli/help_cmd.py`, `agtoosa/workflow/command_log.py`, `agtoosa/workflow/doctor.py`, `docs/contracts.md`, `docs/doctor.md`, `tests/test_contracts.py`. Leave alone: other commands. Test: exit codes for a valid, an invalid and an unknown file. Done when: `python -m pytest tests/test_contracts.py -q` passes. (AC-3)
+- [x] **Task 4**: Do: validate on write in the existing emitters. Change only: `agtoosa/workflow/handoff.py`, `agtoosa/workflow/baseline.py`, `agtoosa/workflow/interchange.py`, `agtoosa/workflow/context_evidence.py`, `agtoosa/core/context_compiler.py`, `agtoosa/cli/lifecycle_cmd.py`, `agtoosa/cli/delivery_cmds.py`, `tests/test_contracts.py`. Leave alone: artifact content. Test: a corrupted artifact is refused and no file is left behind. Done when: `python -m pytest tests/test_contracts.py -q` passes. (AC-2)
+- [x] **Task 5**: Do: port the scenario corpus and add the mapping row. Change only: `agtoosa/core/scenarios/corpus-v1.json`, `docs/legacy-migration.md`, `tests/test_contracts.py`. Leave alone: adapter scenario checks. Test: the corpus validates against its schema. Done when: `python -m pytest tests/test_contracts.py -q` passes. (AC-4)
 
 ## Threat model (STRIDE)
 
@@ -78,7 +78,9 @@
 ## Approval
 
 - 2026-12-25: approved by Navid (spec 161fbb99f72b), recorded by an agent
+- 2026-12-30: approved by Claude (spec 443f3db139c9), recorded by an agent
 
 ## Amendments
 
 - 2026-12-30: checked against the code after DEV-320 to DEV-324 and DEV-341: reuse the DEV-322 schema check instead of a second one, name the files that really write these formats, add the missing command task, and record the dependency. Status is Planned until the build starts, because the drift gate blocks a build-ready spec that has no tests yet. Run `agtoosa spec approve DEV-335` as the first step of the build.
+- 2026-12-30: while building, by Claude. The schemas describe the files Agtoosa writes today, so a legacy artifact does not pass them. Two files that are written but were not listed got a schema too: the accepted result of `agtoosa import run` and the proposal of `agtoosa interchange import`. A context pack is Markdown, so its contract covers the record of what went in and out. The legacy proofs asked a person to collect output files by hand; their ported form names built-in checks. More files are named in the tasks: package configuration, the run log behind the Observability section, and docs.

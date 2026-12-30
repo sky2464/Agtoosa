@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "scenarios": [
+    {
+      "id": "lifecycle-compass-proof",
+      "title": "Lifecycle compass state-line proof",
+      "description": "The project's state line names the lifecycle phase, and every installed assistant carries the workflow rules that point to it.",
+      "platforms": [
+        "claude-code",
+        "codex",
+        "copilot",
+        "cursor",
+        "gemini-cli",
+        "windsurf"
+      ],
+      "checks": [
+        {
+          "id": "state-line",
+          "check": "state-line"
+        },
+        {
+          "id": "adapter-sentinel",
+          "check": "rules-installed",
+          "markers": [
+            "agtoosa review"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "progress-continuation-proof",
+      "title": "Next continues the work instead of previewing it",
+      "description": "With nothing open after a ship, the next step is a new spec. With an open story, a bare next names the step to do now, while `agtoosa next dry` only shows it.",
+      "platforms": [
+        "claude-code",
+        "codex",
+        "copilot",
+        "cursor",
+        "gemini-cli",
+        "windsurf"
+      ],
+      "checks": [
+        {
+          "id": "idle-routes-to-spec",
+          "check": "idle-route",
+          "markers": [
+            "/ag-plan"
+          ]
+        },
+        {
+          "id": "next-names-a-step",
+          "check": "next-command"
+        },
+        {
+          "id": "adapter-sentinel",
+          "check": "rules-installed",
+          "markers": [
+            "agtoosa review"
+          ]
+        }
+      ]
+    }
+  ]
+}

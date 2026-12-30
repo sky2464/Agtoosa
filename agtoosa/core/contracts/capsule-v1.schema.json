@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agtoosa/contracts/capsule-v1.schema.json",
+  "title": "Handoff capsule",
+  "description": "Written by `agtoosa handoff DEV-n`.",
+  "type": "object",
+  "required": [
+    "version",
+    "capsule_id",
+    "story",
+    "title",
+    "spec_sha",
+    "acceptance",
+    "tasks",
+    "owned_files",
+    "budget",
+    "verify"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "capsule_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "story": {
+      "type": "string",
+      "pattern": "^DEV-[0-9]+$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "spec_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "acceptance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "done"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string"
+          },
+          "done": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "owned_files": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "budget": {
+      "type": "object",
+      "required": [
+        "max_files",
+        "max_minutes"
+      ],
+      "properties": {
+        "max_files": {
+          "type": "integer"
+        },
+        "max_minutes": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "verify": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    }
+  },
+  "additionalProperties": false
+}
