@@ -3813,16 +3813,19 @@
       "title": "Remove a whole Agtoosa setup with one command"
     },
     "DEV-347": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "ready",
+        "status": "done",
         "title": "Graph build shows its progress"
       },
       "title": "Graph build shows its progress"

@@ -1,7 +1,7 @@
 # DEV-347: Graph build shows its progress
 
 > **Cycle:** DEV-347  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Change:** feature  
 > **Type:** story
@@ -53,3 +53,8 @@ These were chosen by Claude, not by Navid, and are easy to change later.
 ## Approval
 
 - 2026-12-30: approved by Claude (spec 5328f48e9f35), recorded by an agent
+- 2026-12-30: approved by Claude (spec f288319088cf), recorded by an agent
+
+## Amendments
+
+- 2026-12-30: Task 2 also changes the stub in tests/test_index_publication.py (after approval; needs re-approval)
