@@ -13,7 +13,6 @@ permissions, so a hostile one needs OS-level isolation around the adapter comman
 """
 
 import datetime
-import fnmatch
 import hashlib
 import json
 import os
@@ -21,18 +20,16 @@ import re
 import shlex
 import shutil
 import subprocess
-import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from agtoosa.core.security import is_sensitive_filename, redact_secrets
-from agtoosa.core.untrusted import CREDENTIAL_ENV, quote_for_prompt
+from agtoosa.core.security import redact_secrets
+from agtoosa.core.untrusted import quote_for_prompt
 from agtoosa.security import approvals
 from agtoosa.security import policy as pol
-from agtoosa.security.maintenance import FRAMEWORK_GLOBS
 from agtoosa.workflow import agent_adapters as aa
 from agtoosa.workflow import build_loop as bl
 from agtoosa.workflow import dispatch_recovery as dr
@@ -42,7 +39,10 @@ from agtoosa.workflow import run_metrics as rm
 from agtoosa.workflow import run_queue as rq
 from agtoosa.workflow import spec_model as sm
 from agtoosa.workflow import work_packages as wp
-from agtoosa.workflow.hook_guard import PROTECTED_PARTS
+from agtoosa.workflow.lane_gate import (  # noqa: F401 - callers also reach these through this module
+    GUARDED_FILES, architecture_gate, refused_paths,
+    check_env as _check_env, last_lines as _tail, local_settings as _local_settings,
+)
 from agtoosa.workflow.project_manager import PM_DIR
 
 CONFIG = Path(".agtoosa") / "dispatch.json"
@@ -50,12 +50,7 @@ RUNS = Path(".agtoosa") / "runs"
 ACTIVE = RUNS / "active.json"
 JOURNAL = Path(".agtoosa") / "runs.jsonl"
 LOCK = dr.LOCK
-# Paths a run may never change: framework files, the plan and specs that record its own result, and gate settings.
-PROTECTED_GLOBS = FRAMEWORK_GLOBS + [
-    ".agtoosa/**", ".git/**", "docs/specs/**", "docs/plan/**", "docs/Master-Plan.md", "docs/spec-drift.json",
-]
-GUARDED_FILES = ("dispatch.json", "policy.yml", "policy.yaml", "structure.yml", "evidence.yml", "skills.yml",
-                 "maintenance.json")
+
 GUARDED_DIRS = ("approvals", "overrides", "hooks")
 
 Checks = Callable[[Path, float], Tuple[bool, str]]
@@ -71,6 +66,14 @@ NEXT_ACTION = {
 
 class DispatchError(ValueError):
     pass
+
+
+class LaneFallback(DispatchError):
+    """Parallel lanes cannot start here, so nothing was dispatched. Not a failure: ``info`` names the next command."""
+
+    def __init__(self, info: Dict[str, Any]):
+        super().__init__(info["message"])
+        self.info = info
 
 
 @dataclass
@@ -134,6 +137,21 @@ def load_config(root: Path) -> Dict[str, Any]:
     return data
 
 
+def require_lanes(root: Path, story: str, parallel: Optional[int] = None) -> None:
+    """Fall back to one task at a time when a story with several packages cannot use lanes (DEV-340)."""
+    try:
+        packages = sm.read(root, story)["packages"]
+    except (ValueError, OSError):
+        return  # the dispatcher reports a missing spec itself
+    if len(packages) < 2 or parallel == 1:
+        return
+    reason = wp.fallback_reason(root)
+    if not reason and not ((root / CONFIG).is_file() and load_config(root).get("adapters")):
+        reason = "no agent is configured"
+    if reason:
+        raise LaneFallback(wp.run_sequentially(root, story, reason))
+
+
 def adapter_from(config: Dict[str, Any], name: Optional[str] = None) -> aa.CommandAdapter:
     adapters = config.get("adapters") or {}
     name = name or config.get("default") or (next(iter(adapters)) if len(adapters) == 1 else "")
@@ -186,20 +204,6 @@ def units_of(spec: Dict[str, Any]) -> List[Dict[str, Any]]:
     return spec["packages"]
 
 
-def refused_paths(paths: List[str], owned: List[str]) -> List[str]:
-    """Why each changed path may not be in a run's result; empty means all are allowed."""
-    out = []
-    for path in paths:
-        parts = Path(path).parts
-        if any(fnmatch.fnmatch(path, g) for g in PROTECTED_GLOBS) or any(parts[: len(p)] == p for p in PROTECTED_PARTS):
-            out.append(f"{path} is protected")
-        elif is_sensitive_filename(Path(path)):
-            out.append(f"{path} looks like a secret")
-        elif owned and not path.startswith("tests/") and not any(wp.owns(p, path) for p in owned):
-            out.append(f"{path} is outside the package's files")
-    return out
-
-
 def _digest(path: Path) -> str:
     try:
         return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -239,29 +243,6 @@ def _checkout_state(root: Path) -> Dict[str, str]:
 
 
 # ---- checks --------------------------------------------------------------------------------------
-
-def _check_env() -> Dict[str, str]:
-    env = {k: v for k, v in os.environ.items() if not CREDENTIAL_ENV.match(k)}
-    env.update({"GIT_ALLOW_PROTOCOL": "none", "GIT_TERMINAL_PROMPT": "0"})
-    return env
-
-
-def architecture_gate(worktree: Path, timeout: float) -> Tuple[bool, str]:
-    """``graph build`` then ``review --strict`` with the dispatcher's own code, never the copy under test."""
-    home = str(Path(__file__).resolve().parents[2])
-    boot = f"import sys; sys.path.insert(0, {home!r}); from agtoosa.cli.main import main; sys.exit(main())"
-    output = ""
-    for args in (["graph", "build"], ["review", "--strict"]):
-        code, out, timed_out = aa.bounded_run([sys.executable, "-I", "-c", boot, *args], worktree, _check_env(), timeout)
-        output += out
-        if code != 0 or timed_out:
-            return False, f"architecture gate failed at '{' '.join(args)}'\n{_tail(out, 30)}"
-    return True, _tail(output, 5)
-
-
-def _tail(text: str, lines: int = 15) -> str:
-    return redact_secrets("\n".join(text.strip().splitlines()[-lines:]))[-4000:]
-
 
 def _default_packets(root: Path) -> ContextFor:
     """The cited context pack for a story, compiled once from a fresh index."""
@@ -329,6 +310,7 @@ def auto(root: Path, story: Optional[str] = None, adapter: Any = None, settings:
              f"Approval: {story} approved by {approval.get('approver') or 'unknown'} "
              f"(made by {approval.get('made_by') or 'unknown'})")
     if settings is None:
+        require_lanes(root, story, parallel)
         config = load_config(root)
         adapter = adapter or adapter_from(config, agent)
         settings = settings_from(config, test_command, parallel)
@@ -375,28 +357,6 @@ def auto(root: Path, story: Optional[str] = None, adapter: Any = None, settings:
         "deployed": False,
     })
     return result
-
-
-def _local_settings(root: Path, worktree: Path) -> None:
-    """Give a worktree the same gate settings as the main checkout, and nothing a run left behind.
-
-    Files the repository itself tracks under ``.agtoosa/`` stay as committed.
-    """
-    target = worktree / ".agtoosa"
-    if target.is_symlink():
-        target.unlink()
-    _git(worktree, "clean", "-ffdxq", "--", ".agtoosa")
-    tracked = set(_git(worktree, "ls-files", "--", ".agtoosa").stdout.splitlines())
-    if tracked:
-        _git(worktree, "checkout", "-q", "--", ".agtoosa")
-    target.mkdir(exist_ok=True)
-    sources = [root / ".agtoosa" / n for n in GUARDED_FILES if n not in ("dispatch.json", "maintenance.json")]
-    sources += sorted((root / ".agtoosa" / "overrides").rglob("*"))
-    for source in sources:
-        rel = source.relative_to(root)
-        if source.is_file() and rel.as_posix() not in tracked:
-            (worktree / rel).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source, worktree / rel)
 
 
 # ---- recovery ------------------------------------------------------------------------------------

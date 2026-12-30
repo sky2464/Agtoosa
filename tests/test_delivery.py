@@ -8,6 +8,7 @@ from agtoosa.cli.main import main
 from agtoosa.workflow import baseline as bl
 from agtoosa.workflow import handoff as ho
 from agtoosa.workflow import interchange as ix
+from agtoosa.workflow import lane_gate as lg
 from agtoosa.workflow import official_packs as op
 from agtoosa.workflow import registry as rg
 from agtoosa.workflow import spec_model as sm
@@ -91,6 +92,9 @@ def test_overlapping_ownership_is_rejected_at_plan_time(tmp_path):
 
 def test_lanes_build_in_parallel_and_merge_in_order(tmp_path):
     root = repo(tmp_path)
+    spec = root / "docs/specs/spec-DEV-901-sample-story.md"
+    spec.write_text(SPEC.replace("`pytest -q`", "`git --version`"))
+    git(root, "commit", "-qam", "a verification that passes here")
     pk = sm.read(root, "DEV-901")["packages"]
     plan = wp.plan(root, "DEV-901", pk)
     assert plan["mode"] == "parallel" and plan["levels"] == [["WP-1", "WP-2"], ["WP-3"]]
@@ -105,7 +109,8 @@ def test_lanes_build_in_parallel_and_merge_in_order(tmp_path):
         git(p, "add", "-A")
         git(p, "commit", "-q", "-m", f"work {w}")
     assert {s["lane"] for s in wp.status(root)} == {"dev-901-wp-1", "dev-901-wp-2", "dev-901-wp-3"}
-    assert wp.merge(root, "DEV-901", pk, cleanup=True) == ["WP-1", "WP-2", "WP-3"]
+    done = lg.merge(root, "DEV-901", cleanup=True, gate=lambda tree, timeout, review: (True, ""))
+    assert done == {"merged": ["WP-1", "WP-2", "WP-3"], "waiting": []}
     assert (root / "src/api/a.py").is_file() and (root / "docs/guide.md").is_file() and (root / "src/main.py").is_file()
     log = [json.loads(line) for line in (root / wp.LANES / "log.jsonl").read_text().splitlines()]
     assert [e["action"] for e in log if "action" in e].count("merge") == 3
@@ -124,7 +129,7 @@ def test_merge_refuses_a_dirty_tree(tmp_path):
     root = repo(tmp_path)
     (root / "docs/specs/spec-DEV-901-sample-story.md").write_text(SPEC + "\nchange\n")
     with pytest.raises(wp.LaneError, match="uncommitted"):
-        wp.merge(root, "DEV-901", sm.read(root, "DEV-901")["packages"])
+        lg.merge(root, "DEV-901")
 
 
 # ---- DEV-235 handoff ----

@@ -141,10 +141,10 @@ def _add_plan_row(root: Path, story_id: str, title: str, filename: str) -> None:
     plan = root / "docs" / "Master-Plan.md"
     row_title = title.replace("|", "/")
     text = plan.read_text(encoding="utf-8") if plan.is_file() else "# Master Plan\n"
-    header = "| # | Story | Title | Issue | Spec |\n|---|---|---|---|---|"
+    header = "| # | Story | Title | Issue | Spec | Parallel |\n|---|---|---|---|---|---|"
 
-    def row(rank: int) -> str:
-        return f"| {rank} | {story_id} | {row_title} | — | [spec](specs/{filename}) |"
+    def row(rank: int, parallel: bool = True) -> str:
+        return f"| {rank} | {story_id} | {row_title} | — | [spec](specs/{filename}) |" + (" n/a |" if parallel else "")
 
     if QUEUE_HEADING in text:
         start = text.index(QUEUE_HEADING)
@@ -161,7 +161,10 @@ def _add_plan_row(root: Path, story_id: str, title: str, filename: str) -> None:
                 if cells and cells[0].isdigit():
                     ranks.append(int(cells[0]))
             rank = max(ranks) + 1 if ranks else 1
-            lines.insert(last + 1, row(rank))
+            top = last  # the first line of the table that gets the row says which columns it has
+            while top - 1 in table_idxs:
+                top -= 1
+            lines.insert(last + 1, row(rank, lines[top].rstrip().endswith("| Parallel |")))
             text = text[:start] + "\n".join(lines) + text[end:]
         else:
             text = text[:start] + f"{QUEUE_HEADING}\n\n{header}\n{row(1)}" + text[end:]
