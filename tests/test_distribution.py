@@ -4,7 +4,11 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
+import subprocess
+import sys
 import tempfile
+import textwrap
 import tomllib
 import unittest
 from unittest.mock import patch
@@ -280,3 +284,92 @@ class TestContainerImage(unittest.TestCase):
         ci = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
         self.assertIn("docker build", ci)
         self.assertIn("--version", ci)
+
+
+SHA = {"darwin-arm64": "a" * 64, "darwin-x86_64": "b" * 64, "linux-x86_64": "c" * 64}
+
+
+class TestReleaseAndHomebrew(unittest.TestCase):
+    """DEV-339: formula, release assets, versions, README and the Homebrew job."""
+
+    def _generate(self, hashes):
+        from scripts import generate_homebrew_formula as gen
+        with tempfile.TemporaryDirectory() as td:
+            for platform, digest in hashes.items():
+                name = f"agtoosa-v9.0.0-{platform}.tar.gz"
+                (Path(td) / f"{name}.sha256").write_text(f"{digest}  {name}\n", encoding="utf-8")
+            out = Path(td) / "agtoosa.rb"
+            with patch("sys.argv", ["gen", "--version", "9.0.0", "--dist-dir", td, "--output", str(out)]):
+                code = gen.main()
+            return code, out.read_text(encoding="utf-8") if out.exists() else None
+
+    def test_ac1_formula_is_written_only_with_every_checksum(self):
+        """DEV-339 AC-1"""
+        code, text = self._generate(SHA)
+        self.assertEqual(code, 0)
+        self.assertTrue(all(digest in text for digest in SHA.values()))
+        for platform in SHA:
+            self.assertEqual(self._generate({k: v for k, v in SHA.items() if k != platform}), (1, None))
+            self.assertEqual(self._generate({**SHA, platform: "not-a-hash"}), (1, None))
+
+    def _asset_check(self, leave_out=None):
+        """Run the release job's own asset check on a folder of stand-in files."""
+        text = (REPO_ROOT / ".github/workflows/release-binaries.yml").read_text(encoding="utf-8")
+        block = text.split("- name: Verify release archives and checksums", 1)[1].split("<<'PY'\n", 1)[1]
+        code = textwrap.dedent(block.split("\n          PY\n", 1)[0])
+        names = ["agtoosa-9.0.0-py3-none-any.whl", "agtoosa-9.0.0.tar.gz", "agtoosa-vscode-9.0.0.vsix",
+                 "agtoosa-explainer.gif", "agtoosa-v9.0.0-windows-x86_64.zip",
+                 *(f"agtoosa-v9.0.0-{platform}.tar.gz" for platform in SHA)]
+        with tempfile.TemporaryDirectory() as td:
+            assets = Path(td) / "final_assets"
+            assets.mkdir()
+            for name in names:
+                if name != leave_out:
+                    (assets / name).write_bytes(name.encode())
+            env = {**os.environ, "GITHUB_REF_NAME": "v9.0.0"}
+            done = subprocess.run([sys.executable, "-c", code], cwd=td, env=env, capture_output=True, text=True)
+        return names, done
+
+    def test_ac2_release_fails_when_an_asset_is_missing(self):
+        """DEV-339 AC-2"""
+        names, done = self._asset_check()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        for name in names:
+            _, done = self._asset_check(leave_out=name)
+            self.assertNotEqual(done.returncode, 0, name)
+            self.assertIn("missing release assets", done.stderr)
+        text = (REPO_ROOT / ".github/workflows/release-binaries.yml").read_text(encoding="utf-8")
+        self.assertIn("cp docs/assets/agtoosa-explainer.gif final_assets/", text)
+        self.assertTrue((REPO_ROOT / "docs/assets/agtoosa-explainer.gif").is_file())
+
+    def test_ac3_readme_shows_the_workflow_the_demo_and_the_legacy_repo(self):
+        """DEV-339 AC-3"""
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        for wanted in ('src="docs/assets/readme-flow.png"', "(docs/assets/agtoosa-explainer.gif)",
+                       "(https://github.com/sky2464/AgToosa-legacy)"):
+            self.assertIn(wanted, readme)
+
+    def test_ac4_versions_agree_and_the_formula_is_not_newer(self):
+        """DEV-339 AC-4"""
+        from agtoosa.mcp.server import MCPServer
+        with open(REPO_ROOT / "pyproject.toml", "rb") as f:
+            version = tomllib.load(f)["project"]["version"]
+        found = {"agtoosa/__init__.py": __version__}
+        reply = MCPServer(REPO_ROOT).handle_message({"id": 1, "method": "initialize", "params": {}})
+        found["MCP server"] = reply["result"]["serverInfo"]["version"]
+        for rel in ("extension/package.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json",
+                    "gemini-extension.json"):
+            found[rel] = json.loads((REPO_ROOT / rel).read_text(encoding="utf-8"))["version"]
+        self.assertEqual({name: value for name, value in found.items() if value != version}, {})
+        formula = (REPO_ROOT / "Formula/agtoosa.rb").read_text(encoding="utf-8")
+        named = re.search(r'^  version "([\d.]+)"$', formula, re.M).group(1)
+        self.assertLessEqual([int(p) for p in named.split(".")], [int(p) for p in version.split(".")])
+
+    def test_ac5_homebrew_job_installs_the_committed_formula(self):
+        """DEV-339 AC-5"""
+        text = (REPO_ROOT / ".github/workflows/homebrew.yml").read_text(encoding="utf-8")
+        self.assertIn("runs-on: macos-latest", text)
+        self.assertEqual(text.count("- 'Formula/**'"), 2)
+        steps = [text.index(step) for step in ("cp Formula/agtoosa.rb", "brew install local/ci/agtoosa",
+                                               'bin/agtoosa" version', "brew test local/ci/agtoosa")]
+        self.assertEqual(steps, sorted(steps))
