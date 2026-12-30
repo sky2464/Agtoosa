@@ -199,7 +199,7 @@ def test_plan_commands_do_not_wait_for_the_person():
     for name in ("ag", "ag-plan"):
         assert "Do not wait for a signature" in bodies[name]
         assert "ask them to approve" not in bodies[name] and "After they agree" not in bodies[name]
-    assert "where the policy requires one" in bodies["agi-plan"]
+    assert "the policy requires a signed approval" in bodies["ag-plan"]
 
 
 class DispatchWithoutSignatureTests(DispatchCase):

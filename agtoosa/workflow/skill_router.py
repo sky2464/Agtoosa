@@ -17,7 +17,7 @@ from agtoosa.security import policy as pol
 from agtoosa.workflow import workflow_skills as ws
 
 CONFIG = Path(".agtoosa") / "skills.yml"
-DEFAULT_FALLBACK = "agtoosa-explore"
+DEFAULT_FALLBACK = "ag"
 
 BUILTIN: Dict[str, Dict[str, Any]] = {
     "agtoosa-explore": {"priority": 10, "triggers": ["where is", "find", "search", "explain", "who calls", "depends on", "trace",
@@ -30,10 +30,8 @@ BUILTIN: Dict[str, Dict[str, Any]] = {
     "ag-ship": {"priority": 25, "triggers": ["ship", "release", "ready to ship", "changelog", "retro", "deploy"]},
     "ag-handoff": {"priority": 25, "triggers": ["hand off", "handoff", "hand off session", "save session", "end session", "clear session", "clear context", "new session", "resume later"]},
     "ag-status": {"priority": 25, "triggers": ["status", "plan health", "master plan", "project health", "review the plan", "review the master plan"]},
-    "ag": {"priority": 5, "triggers": ["what next", "what's next", "where was i", "what should i do", "next step"]},
-    "ag-next": {"priority": 4, "triggers": ["next", "naxt", "ag-next", "agtoosa next"]},
-    "agtoosa-spec": {"priority": 20, "triggers": ["spec", "acceptance criteria", "requirements", "user story", "plan a feature",
-                                                  "approve"]},
+    "ag": {"priority": 5, "triggers": ["what next", "what's next", "where was i", "what should i do", "next step", "next", "naxt",
+                                       "ag-next", "agtoosa next", "spec", "acceptance criteria", "requirements", "user story", "approve"]},
     "agtoosa-refactor": {"priority": 20, "triggers": ["refactor", "rename", "dead code", "clean up", "rollback", "extract function"]},
     "agtoosa-architecture": {"priority": 15, "triggers": ["architecture", "diagram", "c4", "module boundaries", "design doc"]},
 }
@@ -47,7 +45,10 @@ class RouterError(ValueError):
 def load_catalog(root: Optional[Path] = None) -> Dict[str, Dict[str, Any]]:
     cat = {n: {"status": "active", "fallback": None, "replaced_by": None, "owner": "agtoosa", "source": "builtin", **v}
            for n, v in BUILTIN.items()}
-    for w in ws.WORKFLOWS:
+    for old, new in ws.REMOVED.items():  # a project file may still name these; they lead to what replaced them
+        cat[old] = {"priority": 0, "triggers": [], "status": "deprecated", "fallback": new, "replaced_by": new,
+                    "owner": "agtoosa", "source": "builtin"}
+    for w in ws.WORKFLOWS + ws.OPTIONAL_WORKFLOWS:
         cat.setdefault(w.name, {"priority": 0, "triggers": [], "status": "active", "fallback": None, "replaced_by": None,
                                 "owner": "agtoosa", "source": "builtin"})
         cat[w.name]["description"] = w.description
@@ -63,7 +64,7 @@ def load_catalog(root: Optional[Path] = None) -> Dict[str, Dict[str, Any]]:
             entry = cat.setdefault(name, {"priority": 0, "triggers": [], "status": "active", "fallback": None, "replaced_by": None,
                                           "owner": "project", "source": "project", "description": ""})
             entry.update({k: v for k, v in spec.items()})
-            entry["source"] = "project" if name not in BUILTIN else "builtin+project"
+            entry["source"] = "project" if name not in BUILTIN and name not in ws.REMOVED else "builtin+project"
             if not isinstance(entry["priority"], int) or not isinstance(entry["triggers"], list):
                 raise RouterError(f"{CONFIG}: skill '{name}' needs an integer priority and a triggers list")
         if data.get("default_fallback"):
@@ -113,7 +114,9 @@ def route(root: Optional[Path], text: str) -> Dict[str, Any]:
     out_c = [{k: v for k, v in c.items() if k != "key"} for c in candidates]
     why = (f"{len(candidates)} candidate(s); winner by priority, then distinct triggers, then longest trigger, then name"
            if candidates else "no trigger matched")
-    return {"skill": skill, "via": via, "note": note, "candidates": out_c, "why": why}
+    optional = {w.name for w in ws.OPTIONAL_WORKFLOWS}
+    install = ws.ADVANCED_INSTALL if root and skill in optional and not ws.is_installed(root, skill) else ""
+    return {"skill": skill, "via": via, "note": note, "candidates": out_c, "why": why, "install": install}
 
 
 def check(root: Optional[Path]) -> List[Dict[str, str]]:
