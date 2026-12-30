@@ -3592,10 +3592,10 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "ready",
       "synced": {
         "depends_on": [],
-        "status": "backlog",
+        "status": "ready",
         "title": "Legacy parity: full official packs and pack validation"
       },
       "title": "Legacy parity: full official packs and pack validation"

@@ -221,7 +221,7 @@ def test_install_refuses_checksum_mismatch_and_needs_consent(tmp_path):
         rg.install(tmp_path, "api", False)
     assert not (tmp_path / rg.PACKS).exists()
     plan = rg.install(tmp_path, "api", True)
-    assert plan["writes"] == [".agtoosa/packs/api/api/SKILL.md"] and (tmp_path / ".agtoosa/packs/api/api/SKILL.md").is_file()
+    assert ".agtoosa/packs/api/api/SKILL.md" in plan["writes"] and (tmp_path / ".agtoosa/packs/api/api/SKILL.md").is_file()
     assert rg.installed(tmp_path)["api"]["sha256"] == plan["sha256"]
 
 

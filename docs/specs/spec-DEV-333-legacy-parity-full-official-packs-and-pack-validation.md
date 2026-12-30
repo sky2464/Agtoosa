@@ -1,7 +1,7 @@
 # DEV-333: Legacy parity: full official packs and pack validation
 
 > **Cycle:** DEV-333  
-> **Status:** Planned  
+> **Status:** Build-ready  
 > **Target version:** 0.0.7  
 > **Type:** story  
 > **Interview:** required
@@ -48,7 +48,7 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1**: Do: move pack content to data files, load them, and port the legacy pack docs. Change only: `agtoosa/workflow/official_packs.py`, `agtoosa/workflow/packs/`, `pyproject.toml`, `tests/test_official_packs.py`. Leave alone: `project.dependencies` and the `web-stack` preset's behaviour. Test: each pack installs its five files, and a wheel built in a temp folder contains them. Done when: `python -m pytest tests/test_official_packs.py -q` passes. (AC-1, AC-5)
+- [x] **Task 1**: Do: move pack content to data files, load them, and port the legacy pack docs. Change only: `agtoosa/workflow/official_packs.py`, `agtoosa/workflow/packs/`, `pyproject.toml`, `tests/test_official_packs.py`. Leave alone: `project.dependencies` and the `web-stack` preset's behaviour. Test: each pack installs its five files, and a wheel built in a temp folder contains them. Done when: `python -m pytest tests/test_official_packs.py -q` passes. (AC-1, AC-5)
 - [ ] **Task 2**: Do: port the two extensions and the preset. Change only: `agtoosa/workflow/packs/`, `tests/test_official_packs.py`. Leave alone: existing pack names. Test: install of each; the preset also installs what it includes. Done when: `python -m pytest tests/test_official_packs.py -q` passes. (AC-2)
 - [ ] **Task 3**: Do: add `registry validate` with path containment and the `--json` output. Change only: `agtoosa/workflow/registry.py`, `agtoosa/cli/delivery_cmds.py`, `agtoosa/cli/main.py`, `tests/test_registry_validate.py`. Leave alone: online index code. Test: missing file, extra file, bad version and traversal cases fail. Done when: `python -m pytest tests/test_registry_validate.py -q` passes. (AC-3, AC-4)
 - [ ] **Task 4**: Do: add the pack rows to the legacy mapping. Change only: `docs/legacy-migration.md`. Leave alone: `docs/registry-pack-authoring.md`. Test: `agtoosa registry list` names every pack in the table. Done when: `python -m pytest tests/test_official_packs.py -q` passes. (AC-2)
@@ -76,7 +76,12 @@
 ## Approval
 
 - 2026-12-25: approved by Navid (spec 7e182c08acfd), recorded by an agent
+- 2026-12-30: approved by Navid (spec 20ba35e92eaf), recorded by an agent
 
 ## Amendments
 
 - 2026-12-30: checked against the code after DEV-320 to DEV-324 and DEV-341: name the command file that holds the registry commands, add packaging of the data files, and add the mapping row. Status is Planned until the build starts, because the drift gate blocks a build-ready spec that has no tests yet. Run `agtoosa spec approve DEV-333` as the first step of the build.
+
+## Evidence
+
+- 2026-12-30 Task 1: `/Users/chicademy/Documents/Code/Agtoosa-DEV-333/../Agtoosa/.venv/bin/python -m pytest tests/test_official_packs.py -q` passed (exit 0)

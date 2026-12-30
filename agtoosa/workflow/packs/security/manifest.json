@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "name": "security",
+  "version": "1.1.0",
+  "kind": "extension",
+  "summary": "Security review checklist for changes",
+  "files": [
+    "manifest.json",
+    "SKILL.md",
+    "EXAMPLES.md",
+    "COMPATIBILITY.md",
+    "MAINTENANCE.md"
+  ]
+}

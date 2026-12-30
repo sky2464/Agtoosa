@@ -79,6 +79,7 @@ exclude = ["Formula*", "extension*", "tests*", "scripts*"]
 "agtoosa" = [
     "graph/web/*",
     "graph/web/**/*",
+    "workflow/packs/*/*",
 ]
 
 [tool.pytest.ini_options]
