@@ -15,7 +15,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterator, List, Optional
 
-from agtoosa.core.local_process import pid_running
+from agtoosa.core.local_process import pid_running, replace_when_free
 
 QUEUE = Path(".agtoosa") / "queue" / "queue.json"
 LIMIT = re.compile(r"(?i)(usage limit|rate limit|limit reached|too many requests|\b429\b|quota exceeded|resets? (at|in))")
@@ -46,7 +46,9 @@ def _locked(root: Path) -> Iterator[None]:
         try:
             os.mkdir(lock)
             break
-        except FileExistsError:
+        except (FileExistsError, PermissionError) as exc:
+            if isinstance(exc, PermissionError) and os.name != "nt":
+                raise  # on Windows it means the last holder's lock is still being removed
             try:
                 if time.time() - lock.stat().st_mtime > 30:
                     os.rmdir(lock)  # a crashed holder; locks are held for milliseconds
@@ -79,7 +81,7 @@ def _save(root: Path, data: Dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
-    os.replace(tmp, path)
+    replace_when_free(tmp, path)
 
 
 def enqueue(root: Path, argv: List[str], max_seconds: int = 1800, name: str = "") -> Dict[str, Any]:

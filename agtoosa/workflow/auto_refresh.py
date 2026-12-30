@@ -134,6 +134,8 @@ def _try_create_lock(path: Path) -> Optional[str]:
         except FileExistsError:
             return None
         except OSError as exc:
+            if os.name == "nt" and exc.errno == errno.EACCES:
+                return None  # the last holder's lock is still being removed; the caller tries again
             if exc.errno not in (errno.EPERM, errno.EXDEV, errno.ENOTSUP, getattr(errno, "EOPNOTSUPP", errno.ENOTSUP)):
                 raise
             fd = None
