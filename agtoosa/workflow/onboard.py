@@ -220,7 +220,7 @@ def onboard(
         stats = ParserEngine().index_workspace(root, store, clean=clean, progress=progress)
         graph = {
             "built": True,
-            "db": str(db_path.relative_to(root)),
+            "db": db_path.relative_to(root).as_posix(),
             "nodes": stats.total_nodes,
             "edges": stats.total_edges,
             "files_indexed": stats.files_indexed,

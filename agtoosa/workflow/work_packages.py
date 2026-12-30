@@ -190,7 +190,7 @@ def parallel_issues(packages: List[Dict[str, Any]], nodes: List[Dict[str, Any]],
 
 
 def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, timeout=60)
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
 
 
 def can_use_worktrees(root: Path) -> Optional[str]:

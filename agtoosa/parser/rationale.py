@@ -55,7 +55,7 @@ def extract_comment_rationale(
     except (OSError, UnicodeDecodeError):
         return []
 
-    rel_path = str(file_path.relative_to(workspace_root)) if file_path.is_relative_to(workspace_root) else str(file_path)
+    rel_path = file_path.relative_to(workspace_root).as_posix() if file_path.is_relative_to(workspace_root) else str(file_path)
     lines = content.splitlines()
     results: List[SourceRationale] = []
 

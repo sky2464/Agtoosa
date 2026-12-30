@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+from agtoosa.core.local_process import pid_running
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser import ParserEngine
 from agtoosa.review.freshness import workspace_changes
@@ -75,7 +76,7 @@ def _process_start_time(pid: int) -> Optional[str]:
     try:
         proc = subprocess.run(
             ["ps", "-o", "lstart=", "-p", str(pid)],
-            capture_output=True, text=True, timeout=1,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1,
             env={**os.environ, "LC_ALL": "C"},
         )
     except (OSError, subprocess.SubprocessError):
@@ -98,15 +99,8 @@ def _lock_is_stale(info: Optional[Dict]) -> bool:
     pid = info.get("pid")
     if not isinstance(pid, int) or pid <= 0:
         return True
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
+    if not pid_running(pid):
         return True
-    except PermissionError:
-        pass
-    except OSError as exc:
-        if exc.errno == errno.ESRCH:
-            return True
     recorded = info.get("start_time")
     if recorded:
         current = _process_start_time(pid)

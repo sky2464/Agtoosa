@@ -90,7 +90,7 @@ def check_graph(root: Path) -> Dict[str, str]:
     current: Dict[str, str] = {}
     for path in scan_workspace(root):
         try:
-            current[str(path.relative_to(root))] = hashlib.sha256(path.read_bytes()).hexdigest()
+            current[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
         except OSError:
             continue
     changed = [p for p, h in current.items() if recorded.get(p) != h]
@@ -211,7 +211,7 @@ def check_writable(root: Path) -> Dict[str, str]:
     try:
         target.mkdir(exist_ok=True)
         probe = target / ".doctor-probe"
-        probe.write_text("x")
+        probe.write_text("x", encoding="utf-8")
         probe.unlink()
     except OSError as exc:
         return _c("writable", "fail", f".agtoosa is not writable ({type(exc).__name__})", "fix the directory permissions")

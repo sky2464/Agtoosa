@@ -142,6 +142,30 @@ You do not need any of this to get started.
 Install only the command, without setting up a project:
 
 ```bash
+# macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh | bash
+```
+
+```powershell
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.ps1 | iex
+```
+
+Install one exact [release](https://github.com/sky2464/Agtoosa/releases), after checking its checksum:
+
+```bash
+# macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh | bash -s -- --ref v0.0.6
+```
+
+```powershell
+# Windows (PowerShell)
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.ps1))) -Ref v0.0.6
+```
+
+All options are in the [install guide](docs/install.md). With a package tool:
+
+```bash
 uv tool install git+https://github.com/sky2464/Agtoosa.git
 # or
 pipx install git+https://github.com/sky2464/Agtoosa.git
