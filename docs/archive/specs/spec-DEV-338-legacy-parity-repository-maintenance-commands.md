@@ -1,7 +1,7 @@
 # DEV-338: Legacy parity: repository maintenance commands
 
 > **Cycle:** DEV-338  
-> **Status:** Planned  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Type:** story  
 > **Interview:** required
@@ -48,9 +48,9 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1**: Do: add labels and the surface audit. Change only: `agtoosa/workflow/repo_upkeep.py`, `agtoosa/cli/ops_cmds.py`, `agtoosa/cli/main.py`, `docs/github-labels.json`, `docs/github-surface-manifest.json`, `tests/test_maintainer_cmds.py`. Leave alone: tracker sync and `maintainer plan`. Test: stubbed gh; dry run writes nothing; the drift case fails. Done when: `python -m pytest tests/test_maintainer_cmds.py -q` passes. (AC-1, AC-2)
-- [ ] **Task 2**: Do: add branch cleanup. Change only: `agtoosa/workflow/repo_upkeep.py`, `agtoosa/cli/ops_cmds.py`, `agtoosa/cli/main.py`, `tests/test_maintainer_cmds.py`. Leave alone: local branches. Test: default, protected, unmerged and recent branches are never deleted, and a branch name starting with a dash is refused. Done when: `python -m pytest tests/test_maintainer_cmds.py -q` passes. (AC-3)
-- [ ] **Task 3**: Do: add readiness, the Cursor fixture and the mapping rows. Change only: `agtoosa/cli/ops_cmds.py`, `agtoosa/cli/main.py`, `docs/legacy-migration.md`, `tests/fixtures/cursor_intake/`, `tests/test_maintainer_cmds.py`. Leave alone: the DEV-334 checklist itself. Test: the exit code matches `agtoosa ship all --readiness`. Done when: `python -m pytest tests/test_maintainer_cmds.py -q` passes. (AC-4, AC-5)
+- [x] **Task 1**: Do: add labels and the surface audit. Change only: `agtoosa/workflow/repo_upkeep.py`, `agtoosa/cli/ops_cmds.py`, `agtoosa/cli/main.py`, `docs/github-labels.json`, `docs/github-surface-manifest.json`, `tests/test_maintainer_cmds.py`. Leave alone: tracker sync and `maintainer plan`. Test: stubbed gh; dry run writes nothing; the drift case fails. Done when: `python -m pytest tests/test_maintainer_cmds.py -q` passes. (AC-1, AC-2)
+- [x] **Task 2**: Do: add branch cleanup. Change only: `agtoosa/workflow/repo_upkeep.py`, `agtoosa/cli/ops_cmds.py`, `agtoosa/cli/main.py`, `tests/test_maintainer_cmds.py`. Leave alone: local branches. Test: default, protected, unmerged and recent branches are never deleted, and a branch name starting with a dash is refused. Done when: `python -m pytest tests/test_maintainer_cmds.py -q` passes. (AC-3)
+- [x] **Task 3**: Do: add readiness, the Cursor fixture and the mapping rows. Change only: `agtoosa/cli/ops_cmds.py`, `agtoosa/cli/main.py`, `docs/legacy-migration.md`, `docs/operations.md`, `docs/guides/network-matrix.md`, `docs/architecture-map.md`, `tests/fixtures/cursor_intake/`, `tests/test_maintainer_cmds.py`. Leave alone: the DEV-334 checklist itself. Test: the exit code matches `agtoosa ship all --readiness`. Done when: `python -m pytest tests/test_maintainer_cmds.py -q` passes. (AC-4, AC-5)
 
 ## Threat model (STRIDE)
 
@@ -76,7 +76,9 @@
 ## Approval
 
 - 2026-12-25: approved by Navid (spec 9a149bcf1c41), recorded by an agent
+- 2026-12-30: approved by Claude (spec 6cab26b89fce), recorded by an agent
 
 ## Amendments
 
 - 2026-12-30: checked against the code after DEV-320 to DEV-324 and DEV-341: name the parser file and the gh pattern already in use, give readiness and the fixture their own criteria, and record the dependencies. Status is Planned until the build starts, because the drift gate blocks a build-ready spec that has no tests yet. Run `agtoosa spec approve DEV-338` as the first step of the build.
+- 2026-12-30: at the start of the build, named the documentation files. "Merged" means merged through a pull request with no commit since, because squash merges leave no trace in the branch and an empty new branch looks merged to Git. The criteria did not change.

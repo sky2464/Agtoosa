@@ -18,6 +18,7 @@ Agtoosa works offline once it is installed. The commands below are the exception
 | `agtoosa compliance` | Optional | the same as `deps check` | offline by default; `--online` turns it on |
 | `agtoosa registry --online` | Optional | the `https` index you name, if the policy allows the host | leave out `--online` |
 | `agtoosa tracker sync` | Optional | GitHub, through the `gh` command | pass saved issues with `--existing` |
+| `agtoosa maintainer labels`, `surface-audit`, `branches` | Needs network | GitHub, through the `gh` command | `agtoosa maintainer readiness` works offline |
 | `agtoosa ci review --base-ref <ref>` | Optional | the repository's own git remote, only when history is missing | fetch the full history first |
 | `agtoosa ci review` and `agtoosa ci pr-bot` when they post a comment | Needs network | the GitHub API | run them without a token |
 | `agtoosa live-status record` | Optional | the webhook in `.agtoosa/live-status.webhook` | do not create that file |
