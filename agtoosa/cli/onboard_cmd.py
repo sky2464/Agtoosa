@@ -3,11 +3,35 @@
 import json
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, List
 
 from agtoosa.cli import release_cmd
-from agtoosa.watcher.hooks import BLOCKING_HOOKS
+from agtoosa.watcher.hooks import BLOCKING_HOOKS, new_blocking_hooks
+from agtoosa.workflow import offboard
 from agtoosa.workflow import onboard as ob
+
+
+ADD_HOOKS = "agtoosa guard --install-hooks"
+
+
+def _what_blocks(hooks: List[str]) -> str:
+    return " and ".join(f"{h} can block a {BLOCKING_HOOKS[h]}" for h in hooks)
+
+
+def want_blocking_hooks(args: Any, root: Path, interactive: bool) -> bool:
+    """Ask before adding git hooks that can stop a commit or push. No answer means no (DEV-344)."""
+    if getattr(args, "no_git_hooks", False):
+        return False
+    if getattr(args, "git_hooks", False):
+        return True
+    new = new_blocking_hooks(root)
+    if not new or not interactive:
+        return False
+    try:
+        answer = input(f"Add git hooks that check the architecture? {_what_blocks(new)} until problems are fixed. [y/N]\n> ")
+    except EOFError:
+        return False
+    return answer.strip().lower() in ("y", "yes")
 
 
 def cmd_onboard(args: Any, workspace_root: Path) -> int:
@@ -20,6 +44,9 @@ def cmd_onboard(args: Any, workspace_root: Path) -> int:
         "stack": getattr(args, "stack", None),
         "epics": getattr(args, "epic", None) or [],
     }
+    interactive = sys.stdin.isatty() and sys.stdout.isatty() and not getattr(args, "json", False)
+    root = workspace_root.resolve()
+    untouched = offboard.untouched_docs(root)
     try:
         report = ob.onboard(
             workspace_root,
@@ -28,18 +55,20 @@ def cmd_onboard(args: Any, workspace_root: Path) -> int:
             build_graph=not getattr(args, "no_graph", False),
             clean=getattr(args, "clean", False),
             with_git_hooks=not getattr(args, "no_git_hooks", False),
+            blocking_hooks=want_blocking_hooks(args, workspace_root, interactive),
             with_mcp=not getattr(args, "no_mcp", False),
         )
     except OSError as exc:
         print(f"❌ Onboarding failed: {exc}", file=sys.stderr)
         return 1
 
-    interactive = sys.stdin.isatty() and sys.stdout.isatty() and not getattr(args, "json", False)
     try:
         report["versioning"] = release_cmd.onboard_versions(args, workspace_root, interactive)
     except release_cmd.ReleaseError as exc:
         print(f"❌ Versions were not set: {exc}", file=sys.stderr)
         return 1
+    finally:
+        offboard.remember_docs(root, untouched)
 
     if getattr(args, "json", False):
         print(json.dumps(report, indent=2))
@@ -71,10 +100,12 @@ def cmd_onboard(args: Any, workspace_root: Path) -> int:
     if agents["git_hooks"]:
         ok = [h for h, installed in agents["git_hooks"].items() if installed]
         print("   Git hooks:               " + (", ".join(ok) if ok else "none installed"))
-        blocking = [f"{h} can block a {BLOCKING_HOOKS[h]}" for h in ok if h in BLOCKING_HOOKS]
+        blocking = [h for h in ok if h in BLOCKING_HOOKS]
         if blocking:
-            print(f"   ⚠️  {' and '.join(blocking)}, in every worktree of this repository.")
-            print("      To skip installing git hooks: agtoosa onboard --no-git-hooks")
+            print(f"   ⚠️  {_what_blocks(blocking)}, in every worktree of this repository.")
+            print("      To remove them: agtoosa guard --uninstall-hooks")
+    if agents["hooks_not_added"]:
+        print(f"   Git hooks not added:     {_what_blocks(agents['hooks_not_added'])}, so they need your yes: {ADD_HOOKS}")
     if report["mcp"]["status"] != "skipped" or getattr(args, "no_mcp", False) is False:
         print(f"   MCP config:              {report['mcp']['file']} ({report['mcp']['status']})")
     else:
@@ -109,5 +140,6 @@ def cmd_onboard(args: Any, workspace_root: Path) -> int:
     print("   • Check readiness:  agtoosa status readiness")
     print("   • Review the repo:  agtoosa review")
     print("   • Ask an agent:     use the agtoosa MCP server or /ag plan, build, ship")
+    print("   • Take it back out: agtoosa offboard  (lists everything first and keeps a backup)")
     print("═" * 70 + "\n")
     return 0

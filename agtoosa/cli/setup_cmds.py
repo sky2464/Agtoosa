@@ -106,4 +106,6 @@ def cmd_uninstall(args: Any, root: Path) -> int:
     except ad.AdapterError as exc:
         return _fail(str(exc))
     print("Removed the managed block from: " + (", ".join(removed) or "nothing"))
+    if args.project:
+        print("To remove the whole setup (skills, hooks, MCP server, state): agtoosa offboard")
     return 0

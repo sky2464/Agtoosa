@@ -599,7 +599,7 @@ def main(argv=None) -> int:
     gl_p.add_argument("--detected", action="store_true", help="Only AI CLIs found on PATH")
 
     for _verb, _help in (("install", "Install the rules for AI assistants, per user (default) or per project"),
-                         ("uninstall", "Remove only the managed rules blocks")):
+                         ("uninstall", "Remove only the managed rules blocks (whole setup: agtoosa offboard)")):
         _p = subparsers.add_parser(_verb, help=_help)
         _p.add_argument("--platform", action="append", help="Assistant id (repeatable); default: all with a file")
         _p.add_argument("--project", action="store_true", help="Write project-scoped files in this repository")
@@ -751,7 +751,8 @@ def main(argv=None) -> int:
     onboard_p.add_argument("--workflow", type=str, help="How work is tested, reviewed and shipped")
     onboard_p.add_argument("--stack", type=str, help="Languages and runtime (greenfield; brownfield is detected)")
     onboard_p.add_argument("--epic", action="append", help="Epic title; repeat for more than one")
-    onboard_p.add_argument("--no-git-hooks", action="store_true", help="Skip installing git hooks")
+    onboard_p.add_argument("--no-git-hooks", action="store_true", help="Do not add any git hooks")
+    onboard_p.add_argument("--git-hooks", action="store_true", help="Add the git hooks that can block a commit or push without asking")
     onboard_p.add_argument("--no-mcp", action="store_true", help="Do not create or update .mcp.json")
     onboard_p.add_argument("--no-graph", action="store_true", help="Skip building the knowledge graph")
     onboard_p.add_argument("--clean", action="store_true", help="Rebuild the knowledge graph from scratch")
@@ -760,6 +761,13 @@ def main(argv=None) -> int:
     onboard_p.add_argument("--json", action="store_true", help="Output the onboarding report as JSON")
 
     add_versioning_args(onboard_p)
+
+    # agtoosa offboard (DEV-344)
+    offboard_p = subparsers.add_parser("offboard", help="List everything setup added to this project, then remove it after a yes and keep a backup")
+    offboard_p.add_argument("-y", "--yes", action="store_true", help="Remove without asking")
+    offboard_p.add_argument("--dry-run", action="store_true", help="Only list; never ask")
+    offboard_p.add_argument("--backup-dir", type=str, help="Folder outside the project for the backup (default: ~/.agtoosa/removed)")
+    offboard_p.add_argument("--json", action="store_true", help="Output as JSON; removes only with --yes")
 
     # agtoosa release (DEV-343)
     release_p = subparsers.add_parser("release", help="Tie stories to versions: show the release plan, plan a version, or set the numbering rule")
@@ -846,7 +854,8 @@ def main(argv=None) -> int:
     # agtoosa agent-init ... (DEV-058)
     agent_init_p = subparsers.add_parser("agent-init", help="Enforce AgToosa architectural guardrails in AGENTS.md and CLAUDE.md")
     agent_init_p.add_argument("-t", "--target", type=str, default="all", choices=["all", "agents", "opencode", "claude", "cursor", "windsurf", "copilot"], help="Target AI agent environment (default: all)")
-    agent_init_p.add_argument("--no-git-hooks", action="store_true", help="Skip installing git pre-push and pre-commit review hooks")
+    agent_init_p.add_argument("--no-git-hooks", action="store_true", help="Do not add any git hooks")
+    agent_init_p.add_argument("--git-hooks", action="store_true", help="Add the git hooks that can block a commit or push without asking")
     agent_init_p.add_argument("--json", action="store_true", help="Output status report as JSON")
 
     # agtoosa policy ... (DEV-237)
@@ -941,13 +950,15 @@ def main(argv=None) -> int:
     # agtoosa autopilot (alias for agent-init)
     autopilot_p = subparsers.add_parser("autopilot", help="Turn on zero-friction architecture autopilot for AI agents and git hooks (alias for 'agent-init')")
     autopilot_p.add_argument("-t", "--target", type=str, default="all", choices=["all", "agents", "opencode", "claude", "cursor", "windsurf", "copilot"], help="Target AI agent environment (default: all)")
-    autopilot_p.add_argument("--no-git-hooks", action="store_true", help="Skip installing git pre-push and pre-commit review hooks")
+    autopilot_p.add_argument("--no-git-hooks", action="store_true", help="Do not add any git hooks")
+    autopilot_p.add_argument("--git-hooks", action="store_true", help="Add the git hooks that can block a commit or push without asking")
     autopilot_p.add_argument("--json", action="store_true", help="Output status report as JSON")
 
     # agtoosa setup (alias for agent-init)
     setup_p = subparsers.add_parser("setup", help="Set up AI agent guardrails and automated git hooks (alias for 'agent-init')")
     setup_p.add_argument("-t", "--target", type=str, default="all", choices=["all", "agents", "opencode", "claude", "cursor", "windsurf", "copilot"], help="Target AI agent environment (default: all)")
-    setup_p.add_argument("--no-git-hooks", action="store_true", help="Skip installing git pre-push and pre-commit review hooks")
+    setup_p.add_argument("--no-git-hooks", action="store_true", help="Do not add any git hooks")
+    setup_p.add_argument("--git-hooks", action="store_true", help="Add the git hooks that can block a commit or push without asking")
     setup_p.add_argument("--json", action="store_true", help="Output status report as JSON")
 
     # agtoosa context compile <target>
@@ -1398,6 +1409,9 @@ def main(argv=None) -> int:
             for offer in _ob.LAST_DISPATCH["offers"]:
                 print(f"   Dispatch preset:         {offer['tool']} detected; run `agtoosa onboard --dispatch-preset {offer['tool']}` to accept")
         return code
+    elif args.command == "offboard":
+        from agtoosa.cli.offboard_cmd import cmd_offboard
+        return cmd_offboard(args, workspace_root)
     elif args.command == "goal":
         from agtoosa.cli.intake_cmd import cmd_goal
         return cmd_goal(args, workspace_root)

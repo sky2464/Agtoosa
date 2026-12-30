@@ -3789,6 +3789,28 @@
         "title": "Every story belongs to a release version"
       },
       "title": "Every story belongs to a release version"
+    },
+    "DEV-344": {
+      "actual": 1.0,
+      "depends_on": [
+        "DEV-343"
+      ],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [
+          "DEV-343"
+        ],
+        "status": "done",
+        "title": "Remove a whole Agtoosa setup with one command"
+      },
+      "title": "Remove a whole Agtoosa setup with one command"
     }
   },
   "version": 1

@@ -76,6 +76,8 @@ agtoosa update     # get the newest version
 agtoosa onboard    # run inside each project to refresh its setup
 ```
 
+To take Agtoosa out of a project, run `agtoosa offboard`. It lists everything setup added, removes it only after your yes, and keeps a backup.
+
 ---
 
 ## 🖐️ Six commands

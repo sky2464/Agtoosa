@@ -35,7 +35,7 @@ PROTECTED_PARTS = ((".agtoosa", "approvals"), (".agtoosa", "policy.yml"), (".agt
                    (".agtoosa", "undo"), (".agtoosa", "checkpoints"), (".agtoosa", "overrides", "approved.json"), (".agtoosa", "overrides", "log.jsonl"))
 PROTECTED_MENTION = re.compile(r"\.agtoosa/(approvals|policy\.ya?ml|maintenance\.json|undo|checkpoints/|overrides/(approved\.json|log\.jsonl)|agents/[^\s/]+/(soul|persona)\.md)|approval\.key")
 WRITE_VERB = re.compile(r"(>|\btee\b|\bcp\b|\bmv\b|\brm\b|\bsed\s+-\S*i|\bdd\b|\bpython\d*\b|\bperl\b|\bnode\b|\bruby\b|\bchmod\b|\btouch\b|\bln\b)")
-HUMAN_ONLY_CMD = re.compile(r"\bagtoosa\s+(maintenance\s+(on|off))\b")
+HUMAN_ONLY_CMD = re.compile(r"\bagtoosa\s+(maintenance\s+(on|off))\b|\bagtoosa\b[^;&|\n]*\soffboard\b[^;&|\n]*\s(--y(es?)?|-y)\b")
 DANGEROUS_RM = re.compile(r"\brm\s+(-[a-zA-Z]*r[a-zA-Z]*f[a-zA-Z]*|-[a-zA-Z]*f[a-zA-Z]*r[a-zA-Z]*)\s+(/|~|\$HOME|\.)(\s|$|/\*)")
 
 
@@ -274,6 +274,24 @@ def install_claude_hooks(workspace_root: Path) -> bool:
     return True
 
 
+def without_our_hooks(settings: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """The settings without the AgToosa hook entries, or None when they hold none."""
+    hooks = settings.get("hooks")
+    entries = hooks.get("PreToolUse") if isinstance(hooks, dict) else None
+    if not isinstance(entries, list):
+        return None
+    kept = [e for e in entries if not (isinstance(e, dict) and _is_ours(e))]
+    if len(kept) == len(entries):
+        return None
+    left = {key: value for key, value in hooks.items() if key != "PreToolUse" or kept}
+    if kept:
+        left["PreToolUse"] = kept
+    out = {key: value for key, value in settings.items() if key != "hooks" or left}
+    if left:
+        out["hooks"] = left
+    return out
+
+
 def uninstall_claude_hooks(workspace_root: Path) -> bool:
     """Remove only the AgToosa hook entries; leave everything else in place."""
     path = workspace_root / ".claude" / "settings.json"
@@ -283,17 +301,10 @@ def uninstall_claude_hooks(workspace_root: Path) -> bool:
         settings = json.loads(path.read_text(encoding="utf-8") or "{}")
     except json.JSONDecodeError:
         return False
-    entries = settings.get("hooks", {}).get("PreToolUse", [])
-    kept = [e for e in entries if not (isinstance(e, dict) and _is_ours(e))]
-    if len(kept) == len(entries):
+    left = without_our_hooks(settings) if isinstance(settings, dict) else None
+    if left is None:
         return False
-    if kept:
-        settings["hooks"]["PreToolUse"] = kept
-    else:
-        settings["hooks"].pop("PreToolUse", None)
-        if not settings["hooks"]:
-            settings.pop("hooks")
-    path.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(left, indent=2) + "\n", encoding="utf-8")
     return True
 
 

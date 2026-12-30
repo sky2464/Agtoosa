@@ -21,11 +21,13 @@ cd /path/to/your/repo
 agtoosa onboard
 ```
 
-`agtoosa onboard` creates the missing project context files, installs agent rules, `/ag-*` workflow skills and git hooks, registers the Agtoosa MCP server in `.mcp.json`, and builds `.agtoosa/graph.db`. It is safe to re-run: existing files, your edits and other MCP servers are kept. Pass `--no-git-hooks`, `--no-mcp` or `--no-graph` to skip a step, or `-t opencode` / `claude` / `cursor` to target one agent environment.
+`agtoosa onboard` creates the missing project context files, installs agent rules, `/ag-*` workflow skills and git hooks (it asks before adding any that can block you), registers the Agtoosa MCP server in `.mcp.json`, and builds `.agtoosa/graph.db`. It is safe to re-run: existing files, your edits and other MCP servers are kept. Pass `--no-git-hooks`, `--no-mcp` or `--no-graph` to skip a step, or `-t opencode` / `claude` / `cursor` to target one agent environment.
 
 **Versions.** Onboarding asks which version comes first and which test stages you use, and saves the numbering rule in `docs/constitution.md`. Every new spec then joins a planned version. See [release planning](release-planning.md).
 
-**Git hooks.** `pre-commit` (`agtoosa review --strict`) can block a commit and `pre-push` (`agtoosa guard --strict`) can block a push. `post-merge` and `post-checkout` only refresh the graph. Hooks live in `.git/hooks`, so they apply to every worktree of the repository. A hook you already had is left as it is. To set up without hooks, install the command only, then run `agtoosa onboard --no-git-hooks`. To remove them later, run `agtoosa graph hooks remove`.
+**Git hooks.** `pre-commit` (`agtoosa review --strict`) can block a commit and `pre-push` (`agtoosa guard --strict`) can block a push. `post-merge` and `post-checkout` only refresh the graph. Hooks live in `.git/hooks`, so they apply to every worktree of the repository. A hook you already had is left as it is. Setup asks before it adds the two that can block; without an answer, as in a script, it leaves them out. `--git-hooks` adds them without asking, `--no-git-hooks` adds no hooks at all, and `agtoosa guard --install-hooks` adds them later. To remove only the hooks, run `agtoosa guard --uninstall-hooks`.
+
+**Take it back out.** `agtoosa offboard` lists everything setup added to the project: rules blocks, skills, slash commands, the Claude Code guard, the `.mcp.json` entry, git hooks, project documents nobody changed, and `.agtoosa/`. It removes them only after you say yes, and first copies them to `~/.agtoosa/removed/`. Your own text, specs and settings stay. See [setup tools](setup-tools.md).
 
 **Placeholders.** Onboarding writes `[TODO: ...]` where it does not know an answer, in `docs/context/` and `docs/Master-Plan.md`. The report lists those files, and `agtoosa status readiness` stays "Not ready" until the context files are filled in.
 
