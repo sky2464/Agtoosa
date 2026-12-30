@@ -3664,10 +3664,10 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "ready",
       "synced": {
         "depends_on": [],
-        "status": "backlog",
+        "status": "ready",
         "title": "Legacy parity: generator CLI options"
       },
       "title": "Legacy parity: generator CLI options"

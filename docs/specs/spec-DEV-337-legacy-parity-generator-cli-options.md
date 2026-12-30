@@ -1,7 +1,7 @@
 # DEV-337: Legacy parity: generator CLI options
 
 > **Cycle:** DEV-337  
-> **Status:** Planned  
+> **Status:** Build-ready  
 > **Target version:** 0.0.7  
 > **Type:** story  
 > **Interview:** required
@@ -79,6 +79,7 @@
 ## Approval
 
 - 2026-12-25: approved by Navid (spec 3315d35c161e), recorded by an agent
+- 2026-12-30: approved by Claude (spec 2a79018979fc), recorded by an agent
 
 ## Amendments
 
