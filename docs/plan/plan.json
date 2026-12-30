@@ -3688,22 +3688,25 @@
       "title": "Legacy parity: generator CLI options"
     },
     "DEV-338": {
+      "actual": 4.0,
       "depends_on": [
         "DEV-303",
         "DEV-334"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 4.0,
         "depends_on": [
           "DEV-303",
           "DEV-334"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "Legacy parity: repository maintenance commands"
       },
       "title": "Legacy parity: repository maintenance commands"
