@@ -1,107 +1,100 @@
 # DEV-340: Safe parallel AI build orchestration
 
 > **Cycle:** DEV-340  
-> **Wave:** 11 (see Master-Plan queue)  
-> **Status:** 📝 Planned  
-> **Priority:** medium  
-> **Tracker:** [sky2464/Agtoosa#275](https://github.com/sky2464/Agtoosa/issues/275)  
-> **Mirror:** the GitHub issue and this file carry the same story; edit both when it changes.
+> **Status:** Planned  
+> **Type:** story  
+> **Interview:** required  
+> **Tracker:** [sky2464/Agtoosa#275](https://github.com/sky2464/Agtoosa/issues/275)
 
 ---
 
-## 1. Problem Statement
+## Interview
 
-Kiro-style tools turn a spec into a task list with dependencies and run several agents on it at once. AgToosa has the parts (DEV-236 `work_packages.py`: ownership `validate`, graph-aware `parallel_issues`, wave `order`, worktree `create|status|merge`, sequential fallback). The lifecycle does not use them yet. `/ag-plan` never writes a work-package DAG, so no spec in `docs/specs/` declares one. `build_loop.py` builds one task at a time and never opens a lane. The Master-Plan queue orders stories but does not say whether two of them can run together.
+### Found without asking
 
-**Legacy review (AgToosa-legacy @ 3f0ea7a):**
+- `agtoosa build DEV-n --dispatch --parallel N` (DEV-281) already runs work packages in parallel, one git worktree each, when an agent command is configured. It holds back packages that are coupled in the code graph and logs why, stops a run that changes files outside its package, runs the test command, `graph build` and `review --strict`, merges in dependency order and ticks the spec from the orchestrator.
+- `agtoosa lane plan|create|status|merge` (DEV-236) is the path for people and hosts that start the agents themselves. `lane merge` merges the branches with no ownership, test or architecture check. This is the main safety gap.
+- No spec in `docs/specs/` has work packages, and `/ag-plan` never writes them, so neither path is used in practice. The reader in `agtoosa/workflow/spec_model.py` knows only the bullet form `- **WP-1**: title | files: ... | depends: ...`.
+- `--parallel` already means "how many runs at once" and needs `--dispatch`. This story keeps that meaning.
+- Lanes live in `.agtoosa/lanes/`, which is ignored by git. They stay there instead of moving next to the repository.
+- Without worktrees, `--dispatch` stops with an error, and `lane create` prints a fallback message with different wording.
+- Kiro `tasks.md` import and export (DEV-240) keeps task text and ticks and drops dependencies.
+- `agtoosa roles` (DEV-182) already has role names and the tiers fast, standard and deep. Packages use those instead of a second set.
 
-| Legacy doc | What it did well (keep) | What it lacked (fix here) |
+### Legacy review (AgToosa-legacy at 3f0ea7a)
+
+| Legacy doc | Kept | Fixed here |
 |---|---|---|
-| `docs/AgToosa_Orchestration.md` | Step 0 capability inventory; lane plan algorithm with a parallel gate plus an ownership gate (disjoint `owned_files` in each wave); Terminal Evidence for each lane; only the orchestrator writes the Master-Plan; one exact sequential-fallback line | Everything was agent-instructed. There was no runtime, no checker, and the "swarm runtime" was out of scope (ADR-003) |
-| `docs/AgToosa_Worktree.md` | Worktrees only for M+ stories with 2 or more packages; sibling path `../<repo>-<package_id>`; never copies `.env` or secrets; checks each branch (clean status plus the package `verification` command) before merging in `merge_order`; cleanup only after acceptance; WorktreeDecision / Hint / IntegrationCheck records | Every git step was manual. Overlap meant overlapping file globs only, so packages coupled through imports or calls still counted as parallel-safe |
-| `docs/AgToosa_Specialists.md` | Opt-in role agents (research, plan, build, check) on model tiers; role agents never write the Master-Plan; reserved `agtoosa-*` ids | Lanes did not carry model tier or role routing |
-| `docs/SPEC-FORMAT.md` §3.4 | Work Package DAG table: `package_id`, `depends_on`, `wave`, `owned_files`, `verification`, `merge_order` | Nothing checked the table at plan time or used it at build time |
+| `AgToosa_Orchestration.md` | capability inventory, disjoint ownership per wave, evidence per lane, one writer for the Master-Plan, one exact fallback line | it was instructions only, with no checker |
+| `AgToosa_Worktree.md` | no `.env` or secrets in a lane, check each branch before merging, clean up only after acceptance | every git step was manual, and only file overlap counted, not imports or calls |
+| `AgToosa_Specialists.md` | role and model tier per package | lanes did not carry them |
+| `SPEC-FORMAT.md` 3.4 | the work-package table | nothing checked it |
 
-**Improvement:** keep the legacy contract, make the engine enforce it, and use the code graph rather than file globs alone to decide whether packages can run in parallel.
+### Assumptions
 
-**Already in AgToosa (reuse, do not duplicate):** `agtoosa/workflow/work_packages.py` (DEV-236), `dispatch.py`, `handoff.py`, the `agtoosa lane` CLI (`cli/delivery_cmds.py`), the Kiro adapter (DEV-212), and interchange (DEV-240).
+Chosen by Claude on 2026-12-30 and open to change. Navid has not confirmed them, so this spec stays Planned.
 
----
+- A story with one package, or none, builds exactly as today.
+- When packages cannot run in parallel, "sequential" means one at a time in lanes. When lanes are not possible at all, it means the ordinary one-task loop, `agtoosa build DEV-n`. No agent is started in the main folder.
+- A failed lane is kept for inspection. Worktrees are removed only with `--cleanup`, after a merge.
 
-## 2. Scope
+## 1. Goal Contract
 
-**In scope**
+- Outcome: Every planned story says which parts can be built at the same time, and no parallel result reaches the main tree without passing an ownership check, its own test and the architecture gate, whichever way the agents were started.
+- Success proof: `python -m pytest tests/test_parallel_lanes.py -q` passes with a fixture story of three packages, and `agtoosa plan check-parallel --all` reports every open story.
 
-1. **Work-package DAG in specs.** `/ag-plan` writes a `## Work Packages` table into every spec it creates or updates. Columns: `id`, `depends_on`, `owned_files`, `verification`, `role` (research/plan/build/check), `tier` (small/medium/large). The wave and merge order come from `order()`, so authors never write them by hand. One package means sequential, with no extra steps.
-2. **Plan-time gate.** `agtoosa plan check-parallel <story>` runs `validate` and `parallel_issues` against the current graph. If file globs overlap, the spec is rejected. If packages overlap only through the graph, or a scope cannot be resolved, they stay valid but are forced into different waves, and the spec records why. `/ag-plan` will not mark a spec build-ready while this check fails.
-3. **Parallel build.** `agtoosa build --parallel <story>` (and `/ag-build --parallel`) does the following:
-   - Step 0 inventory: can the host delegate, can git use worktrees (`can_use_worktrees`), is the main tree clean.
-   - For each wave, creates one lane per package (`../<repo>-<story>-<wp>`, branch `lane/<story>/<wp>`) and writes a per-lane handoff pack (spec excerpt, owned files, verification command, role/tier). It copies no secrets or untracked files.
-   - Runs the agents itself when the host supports subagents. Otherwise it prints the handoff packs, and the user or the host starts the agents.
-   - Gates each lane before it merges: clean status, the package `verification` command, an **ownership audit** (the lane diff must stay inside `owned_files`), then `agtoosa graph build` and `agtoosa ci review --base-ref <wave-base>` in that lane.
-   - Merges in `merge_order`, then rebuilds the graph and runs `agtoosa review --strict` on the main tree before the next wave starts.
-   - Writes a Terminal Evidence record for each lane to the delivery log.
-4. **Fallback.** If any gate fails, or the host cannot run agents in parallel, or worktrees are unavailable, the wave falls back to sequential. The run logs one exact line: `Parallel lanes ran sequentially: <reason>.` A failed lane is kept for inspection and never merged.
-5. **Single writer.** Only the orchestrator updates the Master-Plan and spec checkboxes, after merging. Lanes treat `docs/Master-Plan.md`, `docs/plan/plan.json`, and `docs/specs/` as read-only, and the ownership audit enforces this.
-6. **Master-Plan visibility.** The Next Development Queue gains a `Parallel` column (`safe`, `serial: <reason>`, or `n/a`), filled by `agtoosa plan check-parallel --all`. Story-level parallel work (Track A vs Track B) uses the same check across the stories' combined package scopes.
-7. **Kiro interchange.** DEV-240 import/export maps Kiro `tasks.md` items and their dependencies to and from the Work Packages table.
+## 2. Acceptance Criteria
 
-**Out of scope**
+- **AC-1**: A spec can carry a `## Work Packages` table with id, depends_on, owned_files, verification, role and tier. `agtoosa plan check-parallel DEV-n` rejects overlapping `owned_files` that are not ordered and names both packages and the path. The bullet form still works.
+- **AC-2**: Two packages that share no file but are coupled in the graph are put in separate waves. The command output and the lane log both show the reason.
+- **AC-3**: Two packages that are disjoint and not coupled build in separate worktrees in the same wave, merge in dependency order, and leave `agtoosa review --strict` green on the main tree.
+- **AC-4**: `agtoosa lane merge` refuses a lane that changed a file outside its `owned_files` or has uncommitted changes, and keeps its worktree.
+- **AC-5**: `agtoosa lane merge` refuses a lane whose `verification` command or `agtoosa ci review` fails. No later wave is merged, and the output lists the packages merged so far.
+- **AC-6**: With no worktree support, a dirty main tree or no configured agent, the run logs exactly `Parallel lanes ran sequentially: <reason>.`, starts no agent in the main folder, and prints the next one-task command. The exit code is 0.
+- **AC-7**: A lane that changes `docs/Master-Plan.md`, `docs/plan/plan.json` or `docs/specs/` is refused. Status and ticks change only on the main tree, after the merge.
+- **AC-8**: No `.env` file, credential or untracked file is copied into a lane. `agtoosa lane create` writes one handoff pack per lane with the criteria, owned paths, verification command, role and tier, and secrets are redacted.
+- **AC-9**: The Master-Plan queue shows a `Parallel` column with `safe`, `serial: <reason>` or `n/a`, and `agtoosa next pick` names stories that can run together. A plan without the column still works.
+- **AC-10**: A Kiro `tasks.md` that goes through import and export contains the same dependencies as before.
+- **AC-11**: `/ag-plan` writes the table when a story has two or more separable parts, and `agtoosa spec approve` fails while `check-parallel` reports an overlap.
 
-- A hosted orchestrator or long-running supervisor process. Each run is bounded by one command.
-- Automatic conflict resolution. A merge conflict aborts the run (the existing `LaneError`), and the wave falls back to sequential.
-- Removing worktrees without being told to. Cleanup stays behind `--cleanup` and runs only after the merge succeeds.
+## Decisions
 
----
+- **One engine.** `--dispatch` stays the way Agtoosa starts agents. This story adds the missing checks to `lane merge` with the same functions, so both paths follow one set of rules.
+- **Dispatch keeps its rule for failures.** When a dispatched unit fails, units that do not depend on it carry on, as documented in `docs/agent-runs.md`. `lane merge` stops at the first failed wave, as the issue asks.
+- **Not in scope:** a hosted or long-running orchestrator, automatic conflict resolution, and removing worktrees without being told to.
 
-## 3. Acceptance Criteria
+## 3. Tasks
 
-- **AC-1**: `/ag-plan` writes a Work Packages table. `agtoosa plan check-parallel` rejects overlapping `owned_files` and names both packages and the path.
-- **AC-2**: Two packages that do not share files but are coupled in the graph (A imports a symbol B edits) go into separate waves. The spec and the log both record the reason from `conflict_reason`.
-- **AC-3**: Two packages that are disjoint and not coupled build in separate worktrees in the same wave, merge in `merge_order`, and leave `agtoosa review --strict` green on the main tree.
-- **AC-4**: A lane that edits a file outside its `owned_files` fails the ownership audit, is not merged, and its worktree is kept.
-- **AC-5**: A lane whose `verification` command or `agtoosa ci review` fails is not merged. Later waves do not start, and the run reports which packages merged so far.
-- **AC-6**: With no worktree support, a dirty main tree, or a host that cannot delegate, the run falls back to sequential automatically and logs the exact fallback line.
-- **AC-7**: Lanes never write `docs/Master-Plan.md`, `docs/plan/plan.json`, or `docs/specs/`. Only the orchestrator updates status, and only after merging.
-- **AC-8**: No `.env` file, credentials, or untracked file is copied into a lane. Handoff packs contain paths only, with secrets redacted by `core/security.py`.
-- **AC-9**: The Master-Plan queue shows a `Parallel` column, and `agtoosa next` uses it to suggest stories that can run together.
-- **AC-10**: A Kiro `tasks.md` round-trips through the Work Packages table without losing dependencies.
+- [ ] **Task 1**: Do: read the table form next to the bullet form, and add `agtoosa plan check-parallel DEV-n` and `--all` with `--json`. Change only: `agtoosa/workflow/spec_model.py`, `agtoosa/workflow/work_packages.py`, `agtoosa/cli/plan_cmds.py`, `agtoosa/cli/main.py`, `tests/test_parallel_lanes.py`. Leave alone: how dispatch picks units. Test: both forms, an overlap, a graph coupling, a missing graph. Done when: `python -m pytest tests/test_parallel_lanes.py -q` passes. (AC-1, AC-2)
+- [ ] **Task 2**: Do: gate each lane before it merges, reusing the dispatcher's ownership and architecture checks. Change only: `agtoosa/workflow/lane_gate.py`, `agtoosa/workflow/work_packages.py`, `agtoosa/workflow/dispatch.py`, `agtoosa/cli/delivery_cmds.py`, `tests/test_parallel_lanes.py`. Leave alone: the dispatcher's behaviour; only move shared functions. Test: a clean three-package story, an outside file, a plan edit, a failing test and a failing review. Done when: `python -m pytest tests/test_parallel_lanes.py tests/test_delivery.py -q` passes. (AC-3, AC-4, AC-5, AC-7)
+- [ ] **Task 3**: Do: write a redacted handoff pack per lane and use one fallback line in both paths. Change only: `agtoosa/workflow/work_packages.py`, `agtoosa/workflow/handoff.py`, `agtoosa/workflow/dispatch.py`, `agtoosa/cli/delivery_cmds.py`, `agtoosa/cli/build_cmd.py`, `tests/test_parallel_lanes.py`. Leave alone: the capsule format. Test: a planted secret and an untracked file never reach a lane; each fallback reason gives the exact line. Done when: `python -m pytest tests/test_parallel_lanes.py -q` passes. (AC-6, AC-8)
+- [ ] **Task 4**: Do: keep dependencies when importing and exporting Kiro tasks. Change only: `agtoosa/workflow/interchange.py`, `tests/test_parallel_lanes.py`. Leave alone: the other three formats. Test: a round trip with two dependency levels. Done when: `python -m pytest tests/test_parallel_lanes.py tests/test_delivery.py -q` passes. (AC-10)
+- [ ] **Task 5**: Do: add the `Parallel` column and use it in `next pick`. Change only: `agtoosa/workflow/next_router.py`, `agtoosa/workflow/plan_sync.py`, `agtoosa/workflow/ship_phase.py`, `agtoosa/cli/next_cmd.py`, `docs/Master-Plan.md`, `tests/test_parallel_lanes.py`. Leave alone: the order of the queue. Test: plans with and without the column. Done when: `python -m pytest tests/test_parallel_lanes.py tests/test_next_router.py tests/test_plan_sync.py -q` passes. (AC-9)
+- [ ] **Task 6**: Do: teach `/ag-plan` and `/ag-build` the table and the lanes, check it on approval, and document it. Change only: `agtoosa/workflow/workflow_skills.py`, `agtoosa/workflow/spec_quality.py`, `docs/delivery.md`, `docs/agent-runs.md`, `tests/test_parallel_lanes.py`. Leave alone: the other skills. Test: approval fails on an overlap and passes with no table. Done when: `python -m pytest tests/test_parallel_lanes.py -q` passes. (AC-11)
 
----
+## Threat model (STRIDE)
 
-## 4. Design Notes
+| boundary | threat | mitigation |
+|---|---|---|
+| lane result -> main tree | Tampering by the agent that built it | ownership check, test and architecture gate before every merge |
+| spec text -> verification command | Tampering: a spec could name a harmful command | only commands from the committed spec run, with the dispatcher's bounded runner and a time limit |
+| all boundaries | Spoofing | not applicable: no identities or logins are added |
+| all boundaries | Repudiation | every plan, merge, refusal and fallback is written to the lane log |
+| all boundaries | Information disclosure | tracked files only, handoff packs redacted via `agtoosa/core/security.py` |
+| all boundaries | Denial of service | time limits per check and a cap on parallel runs |
+| all boundaries | Elevation of privilege | not applicable: runs as the invoking user, no shell=True |
 
-- Lives in Tier 2 `agtoosa/workflow/` (`parallel_build.py`, which uses `work_packages.py` and `build_loop.py`). The CLI goes in Tier 1 `cli/delivery_cmds.py`. Nothing in `core/` imports workflow code.
-- The ownership audit uses `git diff --name-only <wave-base>...lane/<story>/<wp>` matched with `work_packages.owns`.
-- Each lane rebuilds the graph in its own worktree, so lanes do not compete for the main tree's `.agtoosa/graph.db`.
-- Role and tier map to host models through the DEV-236 specialist routing. Values are tier names, never model IDs.
+## Observability
 
----
+- Each lane logs package, wave, status, reason and duration to `.agtoosa/lanes/log.jsonl`, never file content or secrets.
 
-## 5. Work Packages
+## 4. Dependencies
 
-| id | depends_on | owned_files | verification | role | tier |
-|---|---|---|---|---|---|
-| WP-1 | — | `agtoosa/workflow/work_packages.py`, `agtoosa/workflow/spec_*.py`, `tests/test_work_packages_spec.py` | `python -m pytest tests/test_work_packages_spec.py -q` | build | medium |
-| WP-2 | WP-1 | `agtoosa/workflow/parallel_build.py`, `tests/test_parallel_build.py` | `python -m pytest tests/test_parallel_build.py -q` | build | large |
-| WP-3 | WP-2 | `agtoosa/cli/delivery_cmds.py`, `tests/test_delivery.py` | `python -m pytest tests/test_delivery.py -q` | build | medium |
-| WP-4 | WP-1 | `agtoosa/workflow/interchange.py`, `tests/test_interchange.py` | `python -m pytest tests/test_interchange.py -q` | build | medium |
-| WP-5 | WP-3 | `agtoosa/workflow/next_router.py`, `docs/delivery.md`, `tests/test_next_router.py` | `python -m pytest tests/test_next_router.py -q` | build | small |
+- DEV-236 (work packages and lanes).
+- DEV-281 (agent run orchestration).
+- DEV-240 (interchange).
+- DEV-225 (`agtoosa next`).
 
-WP-2 and WP-4 can run in the same wave if `check-parallel` reports no graph coupling.
+## Amendments
 
----
-
-## 6. Tasks
-
-- [ ] T1 (WP-1): Parse and write the Work Packages table; add `plan check-parallel` (AC-1, AC-2).
-- [ ] T2 (WP-2): Wave runner with lane creation, handoff packs, gates, the ownership audit, and the merge loop (AC-3 to AC-8).
-- [ ] T3 (WP-3): `build --parallel` CLI and `/ag-build --parallel` adapter wording (AC-3, AC-6).
-- [ ] T4 (WP-4): Kiro `tasks.md` mapping (AC-10).
-- [ ] T5 (WP-5): Master-Plan `Parallel` column and `agtoosa next` suggestions; docs (AC-9).
-
----
-
-## 7. Dependencies
-
-DEV-236 (work packages, lanes), DEV-212 (Kiro adapter), DEV-240 (interchange), DEV-225 (`agtoosa next`).
+- 2026-12-30: checked against the code. Most of the parallel engine already exists as `build --dispatch`, so the tasks now cover what is missing: the plan check, the lane merge gate, handoff packs, the fallback line, the queue column, Kiro dependencies and the skills. All ten criteria from issue #275 are kept; AC-11 was added for `/ag-plan`.

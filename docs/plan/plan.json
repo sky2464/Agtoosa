@@ -3570,12 +3570,54 @@
       },
       "title": "Public proof: reproducible retrieval benchmarks and governance docs"
     },
-    "DEV-340": {
+    "DEV-325": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "Legacy parity: Windows install and bootstrap"
+      },
+      "title": "Legacy parity: Windows install and bootstrap"
+    },
+    "DEV-333": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "Legacy parity: full official packs and pack validation"
+      },
+      "title": "Legacy parity: full official packs and pack validation"
+    },
+    "DEV-334": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "Legacy parity: missing workflow guides"
+      },
+      "title": "Legacy parity: missing workflow guides"
+    },
+    "DEV-335": {
       "depends_on": [
-        "DEV-212",
-        "DEV-225",
-        "DEV-236",
-        "DEV-240"
+        "DEV-322"
       ],
       "origins": {
         "depends_on": "sync",
@@ -3585,10 +3627,112 @@
       "status": "backlog",
       "synced": {
         "depends_on": [
-          "DEV-212",
+          "DEV-322"
+        ],
+        "status": "backlog",
+        "title": "Legacy parity: published contract schemas and scenario corpus"
+      },
+      "title": "Legacy parity: published contract schemas and scenario corpus"
+    },
+    "DEV-336": {
+      "depends_on": [
+        "DEV-235",
+        "DEV-239",
+        "DEV-335"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-235",
+          "DEV-239",
+          "DEV-335"
+        ],
+        "status": "backlog",
+        "title": "Legacy parity: capsules, scenarios, proof graph, drift and product truth"
+      },
+      "title": "Legacy parity: capsules, scenarios, proof graph, drift and product truth"
+    },
+    "DEV-337": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "Legacy parity: generator CLI options"
+      },
+      "title": "Legacy parity: generator CLI options"
+    },
+    "DEV-338": {
+      "depends_on": [
+        "DEV-303",
+        "DEV-334"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-303",
+          "DEV-334"
+        ],
+        "status": "backlog",
+        "title": "Legacy parity: repository maintenance commands"
+      },
+      "title": "Legacy parity: repository maintenance commands"
+    },
+    "DEV-339": {
+      "depends_on": [
+        "DEV-323",
+        "DEV-325"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-323",
+          "DEV-325"
+        ],
+        "status": "backlog",
+        "title": "Legacy parity: distribution and install experience"
+      },
+      "title": "Legacy parity: distribution and install experience"
+    },
+    "DEV-340": {
+      "depends_on": [
+        "DEV-225",
+        "DEV-236",
+        "DEV-240",
+        "DEV-281"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
           "DEV-225",
           "DEV-236",
-          "DEV-240"
+          "DEV-240",
+          "DEV-281"
         ],
         "status": "backlog",
         "title": "Safe parallel AI build orchestration"
@@ -3612,6 +3756,21 @@
         "title": "Studio opens quickly, scans show only the graph, and built-in calls are not mislinked"
       },
       "title": "Studio opens quickly, scans show only the graph, and built-in calls are not mislinked"
+    },
+    "DEV-342": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "Rust and Swift in the spec drift gate"
+      },
+      "title": "Rust and Swift in the spec drift gate"
     }
   },
   "version": 1
