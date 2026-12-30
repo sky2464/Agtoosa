@@ -50,6 +50,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/cli/platform_cmds.py` — ``adapters``, ``migrate``, ``status plan|git`` and ``doctor`` (DEV-233, DEV-242, DEV-241, DEV-253).
 - `agtoosa/cli/policy_cmd.py` — ``agtoosa policy init|show|check|migrate`` (DEV-237).
 - `agtoosa/cli/refactor_cmd.py` — CLI commands for autonomous architecture refactoring (DEV-019, DEV-020, DEV-022).
+- `agtoosa/cli/release_cmd.py` — ``agtoosa release`` and ``agtoosa ship <version>``: tie the Master-Plan to versions (DEV-343).
 - `agtoosa/cli/scan_cmd.py` — ``agtoosa scan``: scan a repository you do not own into a graph and report (DEV-283).
 - `agtoosa/cli/setup_cmds.py` — skills, global and state commands (DEV-209, 211, 216, 222).
 - `agtoosa/cli/spec_cmd.py` — ``agtoosa spec new|quick|approve|amend`` (DEV-227).
@@ -74,6 +75,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/core/submodular.py` — Information-theoretic submodular context optimization for AI coding agents.
 - `agtoosa/core/topology_compiler.py` — Universal Multi-Host Agent Skill & Token-Budgeted Topology Traversal (DEV-037).
 - `agtoosa/core/untrusted.py` — Handling of hostile text from pull requests (DEV-246).
+- `agtoosa/core/versioning.py` — Release version numbers: read the forms people type, order them and work out the next one (DEV-343).
 
 ## agtoosa/federation
 
@@ -244,6 +246,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/project_state.py` — One shared project snapshot for the CLI, MCP and Studio (DEV-289).
 - `agtoosa/workflow/receipts.py` — Coverage receipts (DEV-245): requested scope, analyzed set and what was not examined.
 - `agtoosa/workflow/registry.py` — Registry, catalog and verified install of packs (DEV-234). Offline by default.
+- `agtoosa/workflow/release_plan.py` — Tie the Master-Plan to release versions (DEV-343).
 - `agtoosa/workflow/revert.py` — Logical-unit revert (DEV-231): undo a story, a phase or a task, not a commit hash.
 - `agtoosa/workflow/roles.py` — Role agents and per-job model routing (DEV-182). Tiers are fixed; model names come from the project's config.
 - `agtoosa/workflow/run_metrics.py` — Local task measurements: duration, model tokens, changed files and pack hit share (DEV-289).

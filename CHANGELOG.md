@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.7 (unreleased)
+
+- DEV-343: Every story and its tasks belong to a planned version. Setup asks which version comes first and saves the numbering rule in the constitution, `spec new` picks the version that fits a fix, feature or breaking change, `agtoosa release` shows and changes the plan, and `agtoosa ship <version>` closes a version once its stories are done. Nothing changes until a rule is set; see `docs/release-planning.md` (`docs/archive/specs/spec-DEV-343-every-story-belongs-to-a-release-version.md`)
+
 ## Unreleased
 
 ## 0.0.6 - 2026-12-30

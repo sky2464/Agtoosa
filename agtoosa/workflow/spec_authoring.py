@@ -81,9 +81,12 @@ def create(
     quick: bool = False,
     extra_sections: Optional[List[str]] = None,
     interview: Optional[Sequence[Tuple[str, str]]] = None,
+    change: str = "",
+    target_version: str = "",
 ) -> Dict[str, Any]:
     """Write a new spec and its plan row. ``extra_sections`` are ready-made markdown sections added at the end.
 
+    The story joins a planned release: ``target_version``, or the one that fits its ``change`` (fix, feature, breaking).
     A full spec records its interview; ``interview`` holds (question, answer) pairs already given."""
     title = _line(title)
     if not title:
@@ -115,11 +118,20 @@ def create(
         f"## 4. Dependencies\n\n- None recorded.\n"
         + "".join(f"\n{section}" for section in extra_sections or [] if section)
     )
+    from agtoosa.workflow import release_plan
+    if change:
+        body = release_plan.set_header(body, "Change", change)
+    release = release_plan.pick(root, story_id, body, target_version)
+    if release["version"]:
+        body = release_plan.set_header(body, "Target version", release["version"])
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x", encoding="utf-8") as fh:  # never overwrite
         fh.write(body)
     _add_plan_row(root, story_id, title, path.name)
-    return {"story": story_id, "path": str(path.relative_to(root))}
+    if release["version"]:
+        release_plan.register(root, release["version"])
+    return {"story": story_id, "path": str(path.relative_to(root)), "target_version": release["version"],
+            "version_note": release["note"]}
 
 
 QUEUE_HEADING = "## Next Development Queue"
@@ -179,6 +191,10 @@ def quality_problems(root: Path, story_id: str) -> List[str]:
         if gap not in problems and not gap.startswith("checklist: No unfilled"):
             problems.append(gap)
     problems += [f"constitution: {m}" for m in constitution.blocking_for(root, story_id)]
+    from agtoosa.workflow import release_plan
+    version_gap = release_plan.story_problem(root, story_id)
+    if version_gap:
+        problems.append(f"release: {version_gap}; run `agtoosa release plan next {story_id}`")
     return problems
 
 
@@ -253,6 +269,9 @@ def approve(root: Path, story_id: str, approver: str = "", made_by: Optional[str
     text = path.read_text(encoding="utf-8")
     if is_approved(text):
         raise SpecError(f"{story_id} is already approved; use 'spec amend' to change it")
+    from agtoosa.workflow import release_plan
+    if release_plan.place(root, story_id)["version"]:  # a spec from before the versioning rule gets its version here
+        text = path.read_text(encoding="utf-8")
     problems = quality_problems(root, story_id)
     if problems:
         raise SpecError("approval refused, fix first: " + "; ".join(problems))

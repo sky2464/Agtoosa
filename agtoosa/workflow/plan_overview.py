@@ -9,7 +9,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Set
 
-from agtoosa.workflow import next_router, plan_sync
+from agtoosa.workflow import next_router, plan_sync, release_plan
 from agtoosa.workflow.scan_report import is_test_path
 
 QUEUE_HEADING = re.compile(r"^##\s+Next Development Queue", re.IGNORECASE)
@@ -82,6 +82,16 @@ def _epics(root: Path) -> List[Dict[str, Any]]:
     return out
 
 
+def _releases(root: Path) -> List[Dict[str, Any]]:
+    """The planned versions with their progress."""
+    everything = release_plan.stories(root).values() if release_plan.planned(root) else []
+    out = []
+    for version in release_plan.planned(root):
+        inside = [s for s in everything if s["target"] == version]
+        out.append({"version": str(version), "done": sum(1 for s in inside if s["done"]), "stories": [s["id"] for s in inside]})
+    return out
+
+
 def overview(root: Path, links: Optional[Mapping[str, Mapping[str, Any]]] = None) -> Dict[str, Any]:
     """The plan as data. ``links`` is ``story_links`` output, or None when there is no graph."""
     root = Path(root)
@@ -94,7 +104,7 @@ def overview(root: Path, links: Optional[Mapping[str, Mapping[str, Any]]] = None
     shipped = {m.group(1): {"id": m.group(1), "title": m.group(2), "date": m.group(3)} for m in SHIPPED_ROW.finditer(text)}
     recent = sorted(shipped.values(), key=lambda s: (s["date"], int(s["id"].split("-")[1])), reverse=True)[:RECENT]
     done = sum(1 for s in plan_sync.collect(root).values() if s["status"] == "done")
-    return {"present": bool(text), "parts": _waves(text, stories) + _epics(root), "open": [_story_view(s, links) for s in listed],
+    return {"present": bool(text), "releases": _releases(root), "parts": _waves(text, stories) + _epics(root), "open": [_story_view(s, links) for s in listed],
             "delivered": done, "recent": recent, "graph": links is not None}
 
 
@@ -183,6 +193,9 @@ def render(view: Mapping[str, Any]) -> str:
         tasks = f", {story['tasks_done']}/{story['tasks']} tasks" if story["tasks"] else ""
         lines.append(f"  {story['id']} {story['title']}: {story['state']}{tasks}")
         lines += [f"      {line}" for line in graph_lines(story["graph"])] if "graph" in story else []
+    if view["releases"]:
+        lines += ["", "Planned releases (details: agtoosa release):"]
+        lines += [f"  {r['version']}: {r['done']} of {len(r['stories'])} stories done" for r in view["releases"]]
     if view["recent"]:
         lines += ["", "Last shipped: " + "; ".join(f"{s['id']} {s['title']} ({s['date']})" for s in view["recent"])]
     if not view["graph"]:

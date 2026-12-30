@@ -2,6 +2,7 @@
 
 > **Cycle:** DEV-340  
 > **Status:** Planned  
+> **Target version:** 0.0.7  
 > **Type:** story  
 > **Interview:** required  
 > **Tracker:** [sky2464/Agtoosa#275](https://github.com/sky2464/Agtoosa/issues/275)
@@ -32,8 +33,7 @@
 
 ### Assumptions
 
-Chosen by Claude on 2026-12-30 and open to change. Navid has not confirmed them, so this spec stays Planned.
-
+- **Assumptions accepted by the person:** "ok" (Navid, 2026-12-30, after Claude listed the main ones and asked for an OK or changes)
 - A story with one package, or none, builds exactly as today.
 - When packages cannot run in parallel, "sequential" means one at a time in lanes. When lanes are not possible at all, it means the ordinary one-task loop, `agtoosa build DEV-n`. No agent is started in the main folder.
 - A failed lane is kept for inspection. Worktrees are removed only with `--cleanup`, after a merge.

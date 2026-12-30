@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from agtoosa.cli import release_cmd
 from agtoosa.watcher.hooks import BLOCKING_HOOKS
 from agtoosa.workflow import onboard as ob
 
@@ -31,6 +32,13 @@ def cmd_onboard(args: Any, workspace_root: Path) -> int:
         )
     except OSError as exc:
         print(f"❌ Onboarding failed: {exc}", file=sys.stderr)
+        return 1
+
+    interactive = sys.stdin.isatty() and sys.stdout.isatty() and not getattr(args, "json", False)
+    try:
+        report["versioning"] = release_cmd.onboard_versions(args, workspace_root, interactive)
+    except release_cmd.ReleaseError as exc:
+        print(f"❌ Versions were not set: {exc}", file=sys.stderr)
         return 1
 
     if getattr(args, "json", False):
@@ -80,6 +88,8 @@ def cmd_onboard(args: Any, workspace_root: Path) -> int:
         )
     else:
         print("   Knowledge graph:         skipped (--no-graph)")
+
+    print(f"   Versions:                {report['versioning']['note']}")
 
     if report["placeholders"]:
         print("   Still to fill in (replace the [TODO] placeholders):")

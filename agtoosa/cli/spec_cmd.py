@@ -88,9 +88,10 @@ def _author(args: Any, workspace_root: Path, subject: str, interactive: bool) ->
         linked, note = _linked_for(workspace_root, words)
         sections.append(sx.render_section(linked, note))
     result = sa.create(workspace_root, title, goal or "", proof or "", criteria, tasks, quick=quick, extra_sections=sections,
-                       interview=typed)
+                       interview=typed, change=args.change or "", target_version=args.target_version or "")
     lines = [f"✅ {result['story']} written to {result['path']}"]
     lines += [t for t in ("" if args.no_links else sx.render_text(linked, note), *(f"   ⚠️  {n}" for n in notes)) if t]
+    lines.append(f"   {result['version_note']}")
     lines.append(f"   Next: agtoosa spec approve {result['story']}")
     return {**result, "linked": linked, "linked_note": " ".join([*filter(None, [note]), *notes])}, "\n".join(lines)
 

@@ -74,7 +74,9 @@ def analyze(root: Path, story: str) -> List[Dict[str, str]]:
     out: List[Dict[str, str]] = []
     plan = root / "docs" / "Master-Plan.md"
     plan_text = plan.read_text(encoding="utf-8") if plan.is_file() else ""
-    row = next((ln for ln in plan_text.split("\n") if ln.startswith("|") and re.search(rf"\b{re.escape(story)}\b", ln)), "")
+    from agtoosa.workflow import release_plan
+    rows = release_plan.BLOCK.sub("", plan_text)  # the Releases table names stories without linking their specs
+    row = next((ln for ln in rows.split("\n") if ln.startswith("|") and re.search(rf"\b{re.escape(story)}\b", ln)), "")
     delivered = bool(re.search(r"\*\*Status:\*\*\s*(?:✅|Done|Shipped)", text))
     if plan_text and not row and not delivered:
         out.append({"severity": "should-fix", "issue": f"{story} has no row in docs/Master-Plan.md", "fix": "Add the row or mark it delivered"})

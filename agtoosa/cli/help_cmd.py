@@ -21,7 +21,7 @@ GROUPS = {
               "deps", "structure", "typecheck", "integrity", "parity", "benchmark", "sbom", "redact"),
     "Specs": ("spec", "task", "test", "qa", "debug", "verify", "evidence", "ledger", "checkpoint", "ship", "revert",
               "decide", "override", "policy", "compliance", "constitution", "baseline", "interchange", "import"),
-    "Plan": ("next", "status", "plan", "goal", "init", "track", "tracker", "maintainer", "maintenance", "economics", "budget"),
+    "Plan": ("next", "status", "plan", "release", "goal", "init", "track", "tracker", "maintainer", "maintenance", "economics", "budget"),
     "Agents": ("queue", "live-status", "handoff", "lane", "roles", "guard", "hook", "agent-init", "autopilot", "setup",
                "agent-memory", "skill", "skills", "mcp", "adapters", "addons", "registry", "catalog", "sandbox", "ci", "logs"),
 }

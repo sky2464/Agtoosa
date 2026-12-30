@@ -18,6 +18,7 @@ from typing import Any, Dict, List, Optional, Set
 
 from agtoosa.core.model import NodeType
 from agtoosa.parser.doc_parser import MarkdownDocParser
+from agtoosa.workflow import release_plan
 from agtoosa.workflow.old_plan import has_old_layout, old_plan_rows
 from agtoosa.workflow.spec_drift import spec_status_approved
 
@@ -325,6 +326,10 @@ def decide(workspace_root: Path, store: Any = None, story_id: Optional[str] = No
             return Decision("idle", f"Story '{story_id}' not found in docs/specs or the Master-Plan queue.")
     else:
         candidates = backlog(stories)
+        version = None if any(s.in_progress for s in candidates) else release_plan.finished_version(workspace_root)
+        if version:
+            return Decision("ship", f"Every story planned for {version} is finished. See what is left before releasing it.",
+                            command=["ship", version, "--readiness"])
         if not stories:
             return Decision("idle", 'No stories yet. Describe the first change: agtoosa spec new "My first change"')
         finished = finished_in_queue(stories) if not candidates else []

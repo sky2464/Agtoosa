@@ -17,6 +17,7 @@ from agtoosa.core import evidence as ev
 from agtoosa.security import approvals
 from agtoosa.security import policy as pol
 from agtoosa.workflow import checkpoints
+from agtoosa.workflow import release_plan
 from agtoosa.workflow import spec_authoring as sa
 from agtoosa.workflow import verify as vf
 
@@ -75,6 +76,9 @@ def readiness(root: Path, story: str) -> List[Dict[str, str]]:
         note("critical", f"evidence: {reason}")
     for finding in vf.gate_fingerprints(root) + vf.gate_plan(root):
         note("critical", finding.message)
+    gap = release_plan.story_problem(root, story)
+    if gap:
+        note("critical", f"release: {gap}; run `agtoosa release plan next {story}`")
     dirty = _git(root, "status", "--porcelain")
     if dirty.returncode == 0 and any(l for l in dirty.stdout.splitlines()
                                      if not l[3:].startswith(("docs/", "CHANGELOG.md", ".agtoosa/"))):
@@ -121,7 +125,12 @@ def _ensure_delivered_row(text: str, story: str, title: str, day: str, spec_name
 
 
 def release(root: Path, story: str, version: Optional[str] = None) -> Dict[str, Any]:
-    """Part 1: changelog entry, spec archive and plan update, in one run."""
+    """Part 1: changelog entry, spec archive and plan update, in one run.
+
+    In a project with a versioning rule the entry goes under the story's target version (DEV-343)."""
+    if version and release_plan.rule(root):
+        raise ShipError(f"this project plans its releases: move the story with `agtoosa release plan {version} {story}`, "
+                        f"ship it, then run `agtoosa ship {version}`")
     path = _spec(root, story)
     problems = readiness(root, story)
     critical = [p for p in problems if p["severity"] == "critical"]
@@ -130,7 +139,7 @@ def release(root: Path, story: str, version: Optional[str] = None) -> Dict[str, 
     text = path.read_text(encoding="utf-8")
     title = _title(text, story)
     day = _today()
-    heading = f"## {version} - {day}" if version else "## Unreleased"
+    heading = f"## {version} - {day}" if version else release_plan.changelog_heading(root, story)
 
     changelog = root / "CHANGELOG.md"
     body = changelog.read_text(encoding="utf-8") if changelog.is_file() else "# Changelog\n"
@@ -169,6 +178,7 @@ def release(root: Path, story: str, version: Optional[str] = None) -> Dict[str, 
         if new != old:
             plan.write_text(new, encoding="utf-8")
             plan_updated = True
+    release_plan.refresh_table(root)
     warnings = [p["message"] for p in problems if p["severity"] == "warning"]
     sbom_path = ""
     try:

@@ -1,6 +1,8 @@
 """Main command-line entrypoint for AgToosa."""
 
 from agtoosa.cli.output import add_format_args
+from agtoosa.cli.release_cmd import add_versioning_args
+from agtoosa.core.versioning import looks_like_version
 import json
 import re
 import argparse
@@ -734,6 +736,8 @@ def main(argv=None) -> int:
     init_p.add_argument("--no-input", action="store_true", help="Never prompt; unknown answers become [TODO] placeholders")
     init_p.add_argument("--json", action="store_true", help="Output as JSON")
 
+    add_versioning_args(init_p)
+
     # agtoosa onboard (0.0.3): one-command setup for a new or existing repository
     onboard_p = subparsers.add_parser(
         "onboard",
@@ -754,6 +758,20 @@ def main(argv=None) -> int:
     onboard_p.add_argument("--dispatch-preset", type=str, default=None,
                            help="Write the safe dispatch preset for a detected AI CLI tool (for example claude-code)")
     onboard_p.add_argument("--json", action="store_true", help="Output the onboarding report as JSON")
+
+    add_versioning_args(onboard_p)
+
+    # agtoosa release (DEV-343)
+    release_p = subparsers.add_parser("release", help="Tie stories to versions: show the release plan, plan a version, or set the numbering rule")
+    release_p.add_argument("release_action", nargs="?", default="show", choices=["show", "plan", "drop", "rule"],
+                           help="show (default); plan <version|next> [DEV-n ...]: add a version and move stories into it; drop <version>; rule: set the numbering rule")
+    release_p.add_argument("release_target", nargs="?", metavar="version", help="A version such as 0.2.0 or 1.0.0-beta.1, or 'next' for the proposed one")
+    release_p.add_argument("stories", nargs="*", metavar="DEV-n", help="plan: stories to move into the version")
+    release_p.add_argument("--step", choices=["patch", "minor", "major"], help="plan next: raise this number instead of the proposed one")
+    release_p.add_argument("--stage", choices=["alpha", "beta", "rc"], help="plan next: plan a test release of the version")
+    release_p.add_argument("--first", type=str, help="rule: the first version to work towards")
+    add_versioning_args(release_p, first=False)
+    release_p.add_argument("--json", action="store_true", help="Output as JSON")
 
     goal_p = subparsers.add_parser("goal", help="Write a Goal Contract (outcome and success proof)")
     goal_p.add_argument("kind", choices=["project", "story"])
@@ -1080,6 +1098,8 @@ def main(argv=None) -> int:
     spec_parser.add_argument("--proof", type=str, help="new/quick: how success is shown")
     spec_parser.add_argument("--criterion", action="append", help="new/quick: acceptance criterion; repeat")
     spec_parser.add_argument("--task", action="append", help="new/quick: task slice; repeat")
+    spec_parser.add_argument("--change", choices=["fix", "feature", "breaking"], help="new/quick: how large the change is; decides which version it fits")
+    spec_parser.add_argument("--target-version", type=str, help="new/quick: the release it belongs to, or 'next' (default: the planned version that fits)")
     spec_parser.add_argument("--no-links", action="store_true", help="new/quick: do not look up linked code and tests in the graph")
     spec_parser.add_argument("--from-scan", type=str, metavar="SCAN_ID", help="new: start from a suggestion in this scan (needs --item)")
     spec_parser.add_argument("--item", type=str, metavar="SCAN-n", help="new: which suggestion to use, e.g. SCAN-001")
@@ -1092,7 +1112,7 @@ def main(argv=None) -> int:
 
     # agtoosa ship [story]
     ship_parser = subparsers.add_parser("ship", help="Verify proof graph and ship story or full repository release gate")
-    ship_parser.add_argument("story", nargs="?", default="all", help="Target Story ID to verify and ship or 'all' (default: all)")
+    ship_parser.add_argument("story", nargs="?", default="all", help="Story ID to verify and ship, a planned version such as 0.2.0 to release, or 'all' (default: all)")
     ship_parser.add_argument("extra", nargs="?", default=None, help="With `ship retro`: the story id")
     ship_parser.add_argument("--release", action="store_true", help="Ship phase: readiness, changelog entry, spec archive and plan update in one run")
     ship_parser.add_argument("--readiness", action="store_true", help="Show release readiness for the story without shipping")
@@ -1585,6 +1605,12 @@ def main(argv=None) -> int:
     elif args.command == "qa":
         from agtoosa.cli.phase_cmds import cmd_qa
         return cmd_qa(args, workspace_root)
+    elif args.command == "release":
+        from agtoosa.cli.release_cmd import cmd_release
+        return cmd_release(args, workspace_root)
+    elif args.command == "ship" and "." in args.story and looks_like_version(args.story):
+        from agtoosa.cli.release_cmd import cmd_ship_version
+        return cmd_ship_version(args, workspace_root)
     elif args.command == "ship" and (args.story == "retro" or args.release or args.readiness or args.deploy):
         from agtoosa.cli import phase_cmds
         return phase_cmds.cmd_ship_readiness(args, workspace_root) if args.readiness else phase_cmds.cmd_ship_phase(args, workspace_root)

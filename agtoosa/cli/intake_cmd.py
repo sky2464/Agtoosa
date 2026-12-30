@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 from typing import Any, Optional
 
+from agtoosa.cli import release_cmd
 from agtoosa.workflow import intake
 
 
@@ -32,6 +33,11 @@ def cmd_init(args: Any, workspace_root: Path) -> int:
         "epics": args.epic or ([e for e in [_ask(None, "Name the first epic:", ask)] if e]),
     }
     result = intake.init(workspace_root, answers)
+    try:
+        result["versioning"] = release_cmd.onboard_versions(args, workspace_root, interactive)
+    except release_cmd.ReleaseError as exc:
+        print(json.dumps({"error": str(exc)}) if args.json else f"❌ {exc}")
+        return 1
     if args.json:
         print(json.dumps(result, indent=2))
         return 0
@@ -40,6 +46,7 @@ def cmd_init(args: Any, workspace_root: Path) -> int:
         print(f"   • created {f}")
     for f in result["kept"]:
         print(f"   • kept    {f} (not overwritten)")
+    print(f"   • {result['versioning']['note']}")
     print("\n   Next: agtoosa status readiness\n")
     return 0
 
