@@ -1,7 +1,7 @@
 # DEV-325: Legacy parity: Windows install and bootstrap
 
 > **Cycle:** DEV-325  
-> **Status:** Planned  
+> **Status:** Build-ready  
 > **Target version:** 0.0.7  
 > **Type:** story  
 > **Interview:** required
@@ -77,6 +77,7 @@
 ## Approval
 
 - 2026-12-25: approved by Navid (spec 8083d117d076), recorded by an agent
+- 2026-12-30: approved by Claude (spec 2187bda83490), recorded by an agent
 
 ## Amendments
 

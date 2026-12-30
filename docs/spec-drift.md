@@ -19,7 +19,7 @@ A spec owns the paths and directories it names in backticks inside its **Tasks**
 
 A story that was already in the archive at the base ref owns nothing, even if the change edits or renames its file: new work on that code needs a spec in `docs/specs/`. Stories are matched by id. If git cannot read the base ref, no archived spec counts.
 
-Code units are `.py .js .ts .tsx .sh .css .html` files. These never need an owner: `tests/`, `docs/`, `build/`, `dist/`, `vendor/`, `node_modules/`, `.venv/`, `.github/`, `*.egg-info/`, generated files (`*_pb2.py`, `*.min.js`, `*.generated.*`). Add more globs in `docs/spec-drift.json`:
+Code units are `.py .js .ts .tsx .sh .css .html .rs .swift` files. These never need an owner: `tests/`, `docs/`, `build/`, `dist/`, `vendor/`, `node_modules/`, `.venv/`, `.github/`, `*.egg-info/`, generated files (`*_pb2.py`, `*.min.js`, `*.generated.*`). Add more globs in `docs/spec-drift.json`:
 
 ```json
 {"allowlist": ["scripts/generated/*"]}
@@ -28,6 +28,22 @@ Code units are `.py .js .ts .tsx .sh .css .html` files. These never need an owne
 ## Proof
 
 A test proves a criterion when one line cites both the story and the criterion (`# DEV-279 AC-2`), or when the file cites exactly one story and the criterion anywhere. A criterion is **lost** when it had proof at the base ref (`--diff`, default `HEAD`) and has none now. Pass `--junit results.xml` to `agtoosa review` or `agtoosa spec drift` so a failed proving test fails its criterion.
+
+### Rust and Swift (DEV-342)
+
+`.rs` and `.swift` files are code and need an owning spec, like Python. These need no owner: `.rs` files under any `tests/` folder (`crates/a/tests/it.rs`), `.swift` files under `Tests/` or a folder whose name ends in `Tests` (`Tests/AppTests/T.swift`, `AppUITests/U.swift`), and build output in `target/` and `.build/`. To exempt another folder, add it to `docs/spec-drift.json`, for example `{"allowlist": ["crates/bench/*"]}`.
+
+Any Rust or Swift file can hold proof, but only its test code counts:
+
+- Rust: a function marked `#[test]` or an attribute that ends in `::test` (`#[tokio::test]`), and a whole `#[cfg(test)]` module, so inline unit tests in `src/lib.rs` count.
+- Swift: XCTest methods whose name starts with `test` (`func testAdd()`), and functions marked `@Test`.
+- The comments directly above a test belong to it (`// DEV-950 AC-1` above `#[test]`).
+
+A citation beside production code, such as `pub fn add() {} // DEV-950 AC-2`, is not proof. Braces inside strings, raw strings (`r#"}"#`, `#"}"#`), character literals and nested comments do not end a test. The scanner reads the text alone, so no tree-sitter grammar is needed.
+
+With `--junit`, failed cases from `cargo nextest` (`name="tests::adds_two"`) and `swift test --xunit-output` (`name="testAdd"` or `addsTwo()`) are matched to the file that defines that test. A failed test that matches no file is named in the drift summary as `failed test matches no test file: ...`.
+
+`agtoosa qa run` and `agtoosa test` still run Python tests only.
 
 ## Amendments
 

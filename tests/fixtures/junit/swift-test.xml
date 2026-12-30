@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+<testsuite name="TestResults" errors="0" tests="3" failures="2" time="0.021">
+<testcase classname="AdderTests.AdderTests" name="testAdd" time="0.001">
+<failure message="XCTAssertEqual failed: (&quot;3&quot;) is not equal to (&quot;4&quot;)"></failure>
+</testcase>
+<testcase classname="AdderTests.AdderTests" name="addsTwo()" time="0.001">
+<failure message="Expectation failed"></failure>
+</testcase>
+<testcase classname="AdderTests.AdderTests" name="testOk" time="0.001">
+</testcase>
+</testsuite>
+</testsuites>
