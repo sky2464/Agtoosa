@@ -75,7 +75,7 @@ class ParserEngine:
         for position, file_path in enumerate(files):
             _check_deadline()
             _tell("check", position, len(files))
-            rel_path = str(file_path.relative_to(workspace_root))
+            rel_path = file_path.relative_to(workspace_root).as_posix()
             current_rel_paths.add(rel_path)
 
             try:

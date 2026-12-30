@@ -114,7 +114,7 @@ class PolyglotParser(BaseParser):
         nodes: List[Node] = []
         edges: List[Edge] = []
 
-        rel_path = str(file_path.relative_to(workspace_root))
+        rel_path = file_path.relative_to(workspace_root).as_posix()
         file_node_id = f"file:{rel_path}"
 
         try:

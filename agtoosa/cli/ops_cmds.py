@@ -60,7 +60,7 @@ def cmd_economics(args: Any, root: Path) -> int:
 
 def _execute(item: Dict[str, Any]) -> Dict[str, Any]:
     try:
-        p = subprocess.run(item["argv"], capture_output=True, text=True, timeout=item.get("max_seconds", 1800))
+        p = subprocess.run(item["argv"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=item.get("max_seconds", 1800))
         return {"exit_code": p.returncode, "output": (p.stdout or "") + (p.stderr or "")}
     except subprocess.TimeoutExpired:
         return {"exit_code": 124, "output": "timed out"}

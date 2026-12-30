@@ -67,7 +67,7 @@ def run_isolated(argv: List[str], cwd: Optional[Path] = None, base_env: Optional
         raise ToolError("a command is required")
     with tempfile.TemporaryDirectory(prefix="agtoosa-home-") as tmp:
         env = isolated_env(dict(os.environ if base_env is None else base_env), Path(tmp))
-        proc = subprocess.run(argv, cwd=cwd, env=env, capture_output=True, text=True)
+        proc = subprocess.run(argv, cwd=cwd, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
         return {"exit_code": proc.returncode, "stdout": proc.stdout, "stderr": proc.stderr, "home": tmp}
 
 

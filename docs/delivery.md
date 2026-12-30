@@ -47,7 +47,11 @@ The Master-Plan queue has a `Parallel` column: `safe` (some packages can run tog
 `agtoosa baseline freeze` records file hashes; `agtoosa drift assess` reports added, changed and removed files and suggests rigor `light`, `normal` or `deep` (using graph dependents when a graph exists). It never blocks unless `.agtoosa/rigor.json` says `{"block_on": "deep"}`.
 
 ## Registry and catalog (DEV-234)
-`agtoosa registry list|search|show|install NAME` and `agtoosa catalog`. Installing prints the preview and needs `--yes`; the pack is verified against its SHA-256 in the index and refused on mismatch. Offline, `list` shows what is installed. Official packs: api, infra, react, security, web, plus the `web-stack` preset. Packs are markdown skills with front matter; writes stay inside `.agtoosa/packs/NAME/`.
+`agtoosa registry list|search|show|install|validate NAME` and `agtoosa catalog`. Installing prints the preview and needs `--yes`; the pack is verified against its SHA-256 in the index and refused on mismatch. Offline, `list` shows what is installed. Packs are markdown skills with front matter; writes stay inside `.agtoosa/packs/NAME/`.
+
+Official packs (DEV-333): `api`, `infra`, `react`, `security`, `web`, `ext-ml-pipeline` and `ext-react-native`, plus the presets `web-stack` and `preset-fullstack-ml`. Each extension has its rules (`SKILL.md`), a worked example, what it works with, who maintains it, and a `manifest.json` listing its files. An installed pack is not replaced by a preset that includes it; run `agtoosa registry install NAME --yes` again to get a newer version.
+
+`agtoosa registry validate [NAME|FOLDER] [--json]` compares every official pack, one pack, or a folder of your own packs with its `manifest.json`: required fields, version, a missing or extra file, a path that leaves the pack, front matter, size and anything that looks like a credential. It exits 1 when it finds a problem.
 Authoring a pack: a JSON object `{"name", "version", "kind": "extension"|"preset", "summary", "files": {"path.md": "---\nname: ...\ndescription: ...\n---\n..."}, "includes": []}`; publish its SHA-256 in your index.
 
 ## Interchange (DEV-240)

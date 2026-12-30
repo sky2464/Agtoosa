@@ -70,6 +70,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/core/findings.py` — Normalized findings, coverage receipts, SARIF 2.1.0 and the exit-code contract (DEV-244, DEV-245).
 - `agtoosa/core/install_source.py` — How this copy of Agtoosa was installed, and the command that reinstalls it (DEV-346).
 - `agtoosa/core/lifecycle.py` — Lifecycle State Machine: Review validation and mathematical proof verification.
+- `agtoosa/core/local_process.py` — Process helpers that behave the same on Windows, macOS and Linux (DEV-325).
 - `agtoosa/core/model.py` — Core domain models for AgToosa Knowledge Graph.
 - `agtoosa/core/pii.py` — PII redaction patterns that extend secret redaction (DEV-247).
 - `agtoosa/core/ranking.py` — One PageRank for every caller (DEV-286). Pure function: callers read the graph and pass ids and edges in.
@@ -201,9 +202,11 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/capability_ledger.py` — Capability and evidence ledger (DEV-069).
 - `agtoosa/workflow/change_base.py` — Find the commit a branch started from, and download it when this clone does not have it (DEV-317).
 - `agtoosa/workflow/checkpoints.py` — Human verification checkpoints at the end of a build phase (DEV-261).
+- `agtoosa/workflow/command_log.py` — One structured line per command run, so a failed run stays visible in ``agtoosa doctor`` (DEV-334).
 - `agtoosa/workflow/compliance.py` — Security validation at every stage with a compliance report (DEV-208).
 - `agtoosa/workflow/constitution.py` — Project constitution checked by every spec and plan (DEV-213).
 - `agtoosa/workflow/context_evidence.py` — Context explain, coverage diagnostics and the pack-versus-plain-search rubric (DEV-255).
+- `agtoosa/workflow/cross_review.py` — Second-model review: a redacted prompt to hand to another model, and its answer as evidence (DEV-334).
 - `agtoosa/workflow/debug_qa.py` — Guided debugging and AC-mapped QA (DEV-229).
 - `agtoosa/workflow/decision_step.py` — Decision-focused next step: one decision, at most two options, one recommendation (DEV-219).
 - `agtoosa/workflow/deps.py` — Dependency freshness and vulnerability check across registries (DEV-206).
@@ -226,6 +229,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/investigation.py` — Cited investigation answers with visible uncertainty (DEV-068).
 - `agtoosa/workflow/issue_sync.py` — Keep GitHub issues matching the Master-Plan (DEV-303, /ag-sync).
 - `agtoosa/workflow/lane_gate.py` — Checks that every parallel result passes, and the merge of lanes that a person or host built (DEV-340).
+- `agtoosa/workflow/launch_readiness.py` — Project launch checklist behind ``agtoosa ship all --readiness`` (DEV-334).
 - `agtoosa/workflow/lean_budget.py` — Lean token budget: a light first start and a lean context per slice (DEV-181). Token counts are estimates (chars / 4).
 - `agtoosa/workflow/legacy_migrate.py` — Move a project scaffolded by AgToosa-legacy onto AgToosa (DEV-242).
 - `agtoosa/workflow/live_status.py` — Zero-token live status for agent runs (DEV-250).

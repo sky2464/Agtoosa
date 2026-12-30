@@ -7,13 +7,13 @@ commit that was checked as a whole, so a refused lane never touches it.
 
 import fnmatch
 import os
-import shlex
 import shutil
 import sys
 import time
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Sequence, Tuple
 
+from agtoosa.core.local_process import command_argv
 from agtoosa.core.security import is_sensitive_filename, redact_secrets
 from agtoosa.core.untrusted import CREDENTIAL_ENV
 from agtoosa.security.maintenance import FRAMEWORK_GLOBS
@@ -216,7 +216,7 @@ def _review_result(root: Path, story: str, package: Dict[str, Any], commands: Li
         if not passed:
             return detail
         for command in commands:
-            code, output, timed_out = aa.bounded_run(shlex.split(command), tree, check_env(), timeout)
+            code, output, timed_out = aa.bounded_run(command_argv(command), tree, check_env(), timeout)
             if code != 0 or timed_out:
                 state = f"ran longer than {timeout:g} s" if timed_out else f"failed (exit {code})"
                 return f"verification `{redact_secrets(command)}` {state}\n{last_lines(output)}"

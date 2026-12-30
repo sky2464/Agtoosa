@@ -67,7 +67,7 @@ def install_git_hooks(workspace_root: Path, blocking: bool = True) -> Dict[str, 
             if hook_path.exists() and HOOK_SIGNATURE not in hook_path.read_text(encoding="utf-8", errors="replace"):
                 status[hook_name] = False
                 continue
-            hook_path.write_text(script_content, encoding="utf-8")
+            hook_path.write_text(script_content, encoding="utf-8", newline="\n")  # sh cannot run CRLF
             # Make executable
             current_mode = hook_path.stat().st_mode
             hook_path.chmod(current_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)

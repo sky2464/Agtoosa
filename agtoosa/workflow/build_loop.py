@@ -7,12 +7,12 @@ aborted build resumes at the first unticked task.
 
 import datetime
 import re
-import shlex
 import subprocess
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from agtoosa.core.local_process import command_argv
 from agtoosa.security import approvals
 from agtoosa.core.security import is_sensitive_filename, redact_secrets
 from agtoosa.workflow import run_metrics
@@ -31,7 +31,7 @@ class BuildError(ValueError):
 
 
 def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 def _line(text: str) -> str:
@@ -105,7 +105,7 @@ def complete_task(root: Path, story_id: str, test_command: str, expedite: bool =
         problem = approvals.spec_signature(root, story_id, path).problem
         if problem:
             raise BuildError(f"{problem}, or pass --expedite")
-    argv = shlex.split(test_command or "")
+    argv = command_argv(test_command)
     if not argv:
         raise BuildError("a test command is required: a task is never done without a recorded result")
     if _git(root, "rev-parse", "--is-inside-work-tree").returncode != 0:
@@ -118,7 +118,7 @@ def complete_task(root: Path, story_id: str, test_command: str, expedite: bool =
         raise BuildError(f"refusing to commit sensitive file(s): {', '.join(sensitive)}")
 
     try:
-        run = subprocess.run(argv, cwd=root, capture_output=True, text=True, timeout=timeout)
+        run = subprocess.run(argv, cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise BuildError(f"test command did not run: {type(exc).__name__}") from exc
     if run.returncode != 0:
@@ -142,13 +142,13 @@ def complete_task(root: Path, story_id: str, test_command: str, expedite: bool =
             touched.append(plan)
 
     subject = f"{story_id}: {_line(info.get('description') or info['task'])}"[:72]
-    added = _git(root, "add", "--", *[str(p.relative_to(root)) for p in touched])
+    added = _git(root, "add", "--", *[p.relative_to(root).as_posix() for p in touched])
     commit = _git(root, "commit", "-m", subject, "-m", f"Task: {info['task']}") if added.returncode == 0 else added
     if commit.returncode != 0:
         path.write_text(original, encoding="utf-8")
         if plan_original is not None:
             plan.write_text(plan_original, encoding="utf-8")
-        _git(root, "add", "--", *[str(p.relative_to(root)) for p in touched])
+        _git(root, "add", "--", *[p.relative_to(root).as_posix() for p in touched])
         raise BuildError("git commit failed; the task was not ticked\n" + (commit.stderr or commit.stdout).strip()[-600:])
     sha = _git(root, "rev-parse", "--short", "HEAD").stdout.strip()
     try:

@@ -68,7 +68,7 @@ def retire_old_rules(path: Path, root: Path, header: str = "") -> bool:
     after = OLD_RULES_BLOCK.sub("", before)
     if after == before:
         return False
-    safe_write.write(path, after if after.strip() else f"{header}\n", label="agent rules", root=root)
+    safe_write.write(path, safe_write.same_newlines(path, after if after.strip() else f"{header}\n"), label="agent rules", root=root)
     return True
 
 
@@ -176,12 +176,12 @@ class AgentWorkflowEnforcer:
         if start_idx != -1 and end_idx != -1 and end_idx >= start_idx:
             full_end = end_idx + len(RULES_END_TAG)
             new_content = content[:start_idx] + rules_block + content[full_end:]
-            safe_write.write(file_path, new_content, label="agent rules", root=root, journal=journal)
+            safe_write.write(file_path, safe_write.same_newlines(file_path, new_content), label="agent rules", root=root, journal=journal)
             return True
 
         # Append to end if not present
         new_content = content.rstrip() + "\n\n" + rules_block + "\n"
-        safe_write.write(file_path, new_content, label="agent rules", root=root, journal=journal)
+        safe_write.write(file_path, safe_write.same_newlines(file_path, new_content), label="agent rules", root=root, journal=journal)
         return True
 
     def install_all(

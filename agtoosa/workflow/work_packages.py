@@ -270,7 +270,7 @@ def parallel_issues(packages: List[Dict[str, Any]], nodes: List[Dict[str, Any]],
 def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
     """git with hooks and fsmonitor off, so a checkout hook cannot copy files into a lane."""
     return subprocess.run(["git", "-C", str(root), "-c", f"core.hooksPath={os.devnull}", "-c", "core.fsmonitor=false", *args],
-                          capture_output=True, text=True, errors="replace", timeout=300)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
 
 
 def can_use_worktrees(root: Path) -> Optional[str]:
