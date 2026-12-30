@@ -128,7 +128,6 @@ DEV-342 first: it is small and unblocks Rust and Swift projects. Then the legacy
 | 7 | DEV-334 | Legacy parity: missing workflow guides | [#269](https://github.com/sky2464/Agtoosa/issues/269) | [spec](specs/spec-DEV-334-legacy-parity-missing-workflow-guides.md) |
 | 8 | DEV-338 | Legacy parity: repository maintenance commands | [#273](https://github.com/sky2464/Agtoosa/issues/273) | [spec](specs/spec-DEV-338-legacy-parity-repository-maintenance-commands.md) |
 | 9 | DEV-337 | Legacy parity: generator CLI options | [#272](https://github.com/sky2464/Agtoosa/issues/272) | [spec](specs/spec-DEV-337-legacy-parity-generator-cli-options.md) |
-| 10 | DEV-343 | Ruby, PHP and Scala files are indexed through their grammars | — | [spec](specs/spec-DEV-343-ruby-php-and-scala-files-are-indexed-through-their-grammars.md) |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
@@ -443,6 +442,7 @@ flowchart LR
 | DEV-322 | Portable graph outputs: agtoosa-out bundle with versioned JSON and guided report | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-322-portable-graph-outputs-agtoosa-out-bundle-with-versioned-jso.md) |
 | DEV-323 | Wider distribution: plugin manifests, project installs, container and pre-commit | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-323-wider-distribution-plugin-manifests-project-installs-contain.md) |
 | DEV-324 | Public proof: reproducible retrieval benchmarks and governance docs | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-324-public-proof-reproducible-retrieval-benchmarks-and-governanc.md) |
+| DEV-343 | Ruby, PHP and Scala files are indexed through their grammars | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-343-ruby-php-and-scala-files-are-indexed-through-their-grammars.md) |
 
 ## Tasks
 

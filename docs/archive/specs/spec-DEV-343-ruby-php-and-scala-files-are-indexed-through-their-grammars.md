@@ -1,7 +1,7 @@
 # DEV-343: Ruby, PHP and Scala files are indexed through their grammars
 
 > **Cycle:** DEV-343  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Type:** quick
 
 ---
