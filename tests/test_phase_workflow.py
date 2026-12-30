@@ -40,7 +40,7 @@ def repo(tmp_path):
 
 def build_all(root, story):
     for name in ("a.py", "b.py"):
-        (root / name).write_text(f"x = '{name}'\n")
+        (root / name).write_text(f"x = '{name}'\n", encoding="utf-8")
         git(root, "add", name)
         bl.complete_task(root, story, OK)
 
@@ -67,9 +67,9 @@ def test_release_updates_changelog_archive_and_plan_in_one_run(repo):
     ev.run(root, story, "AC-1", OK)
     ev.run(root, story, "AC-2", OK)
     res = sp.release(root, story, version="1.2.0")
-    assert (root / "CHANGELOG.md").read_text().count(f"{story}:") == 1 and "## 1.2.0" in (root / "CHANGELOG.md").read_text()
+    assert (root / "CHANGELOG.md").read_text(encoding="utf-8").count(f"{story}:") == 1 and "## 1.2.0" in (root / "CHANGELOG.md").read_text(encoding="utf-8")
     assert not list((root / "docs/specs").glob("*.md")) and (root / res["archived_to"]).is_file()
-    assert "Shipped" in (root / "docs/Master-Plan.md").read_text()
+    assert "Shipped" in (root / "docs/Master-Plan.md").read_text(encoding="utf-8")
     assert ev.status(root, story)["complete"]  # evidence still resolves from the archive
     with pytest.raises(sp.ShipError):
         sp.release(root, story)  # already shipped
@@ -83,14 +83,14 @@ def test_release_moves_product_queue_row_out_and_notes_delivered(repo):
         "# Master Plan\n\n## Next Development Queue\n\n### Wave 1\n\n| # | Story | Title | Issue | Spec |\n|---|---|---|---|---|\n"
         + f"| 1 | {story} | Export | #1 | [spec](specs/{spec_name}) |\n"
         + "| 2 | DEV-999 | Later | #2 | tracker only |\n"
-    )
+    , encoding="utf-8")
     git(root, "add", "-A")
     git(root, "commit", "-qm", "add queue")
     build_all(root, story)
     ev.run(root, story, "AC-1", OK)
     ev.run(root, story, "AC-2", OK)
     res = sp.release(root, story, version="1.2.0")
-    text = plan.read_text()
+    text = plan.read_text(encoding="utf-8")
     queue = text.split("## Next Development Queue", 1)[1].split("\n## ", 1)[0]
     assert res["plan_updated"] is True
     assert story not in queue and "DEV-999" in queue
@@ -108,14 +108,14 @@ def test_release_adds_a_delivered_row_when_only_the_queue_row_existed(repo):
         "# Master Plan\n\n## Next Development Queue\n\n"
         "| # | Story | Title | Issue | Spec |\n|---|---|---|---|---|\n"
         + f"| 1 | {story} | Export | #1 | [spec](specs/{spec_name}) |\n"
-    )
+    , encoding="utf-8")
     git(root, "add", "-A")
     git(root, "commit", "-qm", "queue only")
     build_all(root, story)
     ev.run(root, story, "AC-1", OK)
     ev.run(root, story, "AC-2", OK)
     sp.release(root, story)
-    text = plan.read_text()
+    text = plan.read_text(encoding="utf-8")
     queue = text.split("## Next Development Queue", 1)[1].split("\n## ", 1)[0]
     assert story not in queue
     assert f"| {story} | Export | Shipped" in text and f"(archive/specs/{spec_name})" in text
@@ -126,18 +126,18 @@ def test_retro_writes_pending_proposals_and_changes_nothing_else(repo):
     build_all(root, story)
     ev.run(root, story, "AC-1", BAD)
     spec = sa.find_spec(root, story)
-    before, plan_before = spec.read_text(), (root / "docs/Master-Plan.md").read_text()
+    before, plan_before = spec.read_text(encoding="utf-8"), (root / "docs/Master-Plan.md").read_text(encoding="utf-8")
     res = sp.retro(root, story)
-    text = (root / res["retro"]).read_text()
+    text = (root / res["retro"]).read_text(encoding="utf-8")
     assert "[PENDING]" in text and res["applied"] is False and 0 < len(res["proposals"]) <= sp.MAX_PROPOSALS
-    assert spec.read_text() == before and (root / "docs/Master-Plan.md").read_text() == plan_before
-    assert (root / ".agtoosa/proposals/pending.jsonl").read_text().count("pending") == len(res["proposals"])
+    assert spec.read_text(encoding="utf-8") == before and (root / "docs/Master-Plan.md").read_text(encoding="utf-8") == plan_before
+    assert (root / ".agtoosa/proposals/pending.jsonl").read_text(encoding="utf-8").count("pending") == len(res["proposals"])
 
 
 def test_deploy_needs_a_human_and_confirmation(repo, monkeypatch):
     root, story = repo
     (root / ".agtoosa").mkdir(exist_ok=True)
-    (root / ".agtoosa/ship.yml").write_text(f"deploy: {OK}\n")
+    (root / ".agtoosa/ship.yml").write_text(f"deploy: {OK}\n", encoding="utf-8")
     with pytest.raises(sp.ShipError, match="explicit"):
         sp.deploy(root, story, "")
     assert sp.deploy(root, story, story)["exit_code"] == 0
@@ -166,7 +166,7 @@ def test_dry_run_matches_apply_and_task_revert_touches_only_its_commits(repo):
     done = rv.revert(root, f"{story}:Task 1.2", apply=True)
     assert [c["commit"] for c in done["commits"]] == [c["commit"] for c in dry["commits"]]
     assert not (root / "b.py").exists() and (root / "a.py").exists()
-    assert "- [ ] **Task 1.2**" in sa.find_spec(root, story).read_text() and "- [x] **Task 1.1**" in sa.find_spec(root, story).read_text()
+    assert "- [ ] **Task 1.2**" in sa.find_spec(root, story).read_text(encoding="utf-8") and "- [x] **Task 1.1**" in sa.find_spec(root, story).read_text(encoding="utf-8")
     assert git(root, "log", "--format=%s").count("Revert") >= 1  # new commits, history kept
     assert not git(root, "status", "--porcelain").strip()
 
@@ -177,17 +177,17 @@ def test_phase_and_story_units(repo):
     assert len(rv.resolve_unit(root, f"{story}:phase-1")["commits"]) == 2
     assert len(rv.resolve_unit(root, story)["commits"]) == 2
     rv.revert(root, story, apply=True)
-    assert not (root / "a.py").exists() and "Reopened" in sa.find_spec(root, story).read_text()
+    assert not (root / "a.py").exists() and "Reopened" in sa.find_spec(root, story).read_text(encoding="utf-8")
 
 
 def test_refuses_dirty_tree_unknown_units_and_reports_interleaving(repo):
     root, story = repo
     build_all(root, story)
-    (root / "b.py").write_text("x = 'edited later'\n")
+    (root / "b.py").write_text("x = 'edited later'\n", encoding="utf-8")
     git(root, "commit", "-qam", "later edit of b")
     plan = rv.resolve_unit(root, f"{story}:Task 1.2")
     assert plan["interleaved"] and plan["interleaved"][0]["files"] == ["b.py"]
-    (root / "dirty.txt").write_text("x")
+    (root / "dirty.txt").write_text("x", encoding="utf-8")
     with pytest.raises(rv.RevertError, match="not clean"):
         rv.revert(root, f"{story}:Task 1.2", apply=True)
     (root / "dirty.txt").unlink()
@@ -205,7 +205,7 @@ def test_refuses_dirty_tree_unknown_units_and_reports_interleaving(repo):
 def test_debug_session_records_repro_and_regression_link(repo):
     root, _ = repo
     (root / "tests").mkdir()
-    (root / "tests/test_bug.py").write_text("def test_it():\n    assert True\n")
+    (root / "tests/test_bug.py").write_text("def test_it():\n    assert True\n", encoding="utf-8")
     dq.start(root, "csv-crash", "quick", "export crashes on empty input")
     dq.phase(root, "csv-crash", 1, "loop built")
     with pytest.raises(dq.DebugQAError, match="repro"):
@@ -219,14 +219,14 @@ def test_debug_session_records_repro_and_regression_link(repo):
     with pytest.raises(dq.DebugQAError, match="quick mode"):
         dq.phase(root, "csv-crash", 4, "x")
     dq.link_test(root, "csv-crash", "tests/test_bug.py::test_it")
-    assert "tests/test_bug.py::test_it" in (root / ".agtoosa/debug/csv-crash.md").read_text()
+    assert "tests/test_bug.py::test_it" in (root / ".agtoosa/debug/csv-crash.md").read_text(encoding="utf-8")
     with pytest.raises(dq.DebugQAError, match="not found"):
         dq.link_test(root, "csv-crash", "tests/nope.py")
 
 
 def test_deep_mode_needs_all_phases_instrumentation_and_a_test(repo):
     root, _ = repo
-    (root / "t.py").write_text("")
+    (root / "t.py").write_text("", encoding="utf-8")
     dq.start(root, "deep-one", "deep")
     dq.repro(root, "deep-one", BAD)
     for n in range(1, 7):
@@ -242,13 +242,13 @@ def write_tests(root, story, failing=False):
     (root / "tests").mkdir(exist_ok=True)
     (root / "tests/test_export.py").write_text(
         f'"""{story}"""\n\n\ndef test_csv_written():\n    """AC-1"""\n    assert True\n\n\n'
-        f'def test_errors():\n    # AC-2\n    assert {not failing}\n')
+        f'def test_errors():\n    # AC-2\n    assert {not failing}\n', encoding="utf-8")
 
 
 def test_qa_plan_maps_acs_and_reports_uncovered(repo):
     root, story = repo
     (root / "tests").mkdir()
-    (root / "tests/test_export.py").write_text(f'"""{story}"""\n\n\ndef test_csv_written():\n    """AC-1"""\n    assert True\n')
+    (root / "tests/test_export.py").write_text(f'"""{story}"""\n\n\ndef test_csv_written():\n    """AC-1"""\n    assert True\n', encoding="utf-8")
     plan = dq.plan(root, story, smoke=["AC-1"])
     assert plan["acs"]["AC-1"]["tests"] == ["tests/test_export.py::test_csv_written"] and plan["acs"]["AC-1"]["smoke"]
     assert plan["uncovered"] == ["AC-2"]
@@ -262,7 +262,7 @@ def test_qa_run_reports_coverage_records_evidence_and_captures_defects(repo):
     dq.plan(root, story)
     res = dq.run(root, story)
     assert res["counts"] == {"passed": 1, "failed": 1, "uncovered": 0} and res["coverage"] == "1/2 criteria passing"
-    assert len(res["defects"]) == 1 and "TASK-001" in (root / "docs/Master-Plan.md").read_text()
+    assert len(res["defects"]) == 1 and "TASK-001" in (root / "docs/Master-Plan.md").read_text(encoding="utf-8")
     assert dq.run(root, story)["defects"] == []  # no duplicate defect
     states = {r["criterion"]: r["state"] for r in ev.status(root, story)["obligations"]}
     assert states == {"AC-1": ev.PROVEN, "AC-2": ev.CONTRADICTED}
@@ -271,10 +271,10 @@ def test_qa_run_reports_coverage_records_evidence_and_captures_defects(repo):
 
 def test_qa_select_picks_tests_in_the_blast_radius(repo):
     root, story = repo
-    (root / "lib.py").write_text("def helper():\n    return 1\n\n\ndef other():\n    return 2\n")
+    (root / "lib.py").write_text("def helper():\n    return 1\n\n\ndef other():\n    return 2\n", encoding="utf-8")
     (root / "tests").mkdir()
-    (root / "tests/test_lib.py").write_text("from lib import helper\n\n\ndef test_helper():\n    assert helper() == 1\n")
-    (root / "tests/test_unrelated.py").write_text("def test_nothing():\n    assert True\n")
+    (root / "tests/test_lib.py").write_text("from lib import helper\n\n\ndef test_helper():\n    assert helper() == 1\n", encoding="utf-8")
+    (root / "tests/test_unrelated.py").write_text("def test_nothing():\n    assert True\n", encoding="utf-8")
     assert main(["-C", str(root), "graph", "build"]) == 0
     from agtoosa.graph.store import GraphStore
     res = dq.select_regression(GraphStore(root / ".agtoosa/graph.db"), root, ["lib.py"])

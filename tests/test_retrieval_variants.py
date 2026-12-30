@@ -11,7 +11,7 @@ FIX = Path(__file__).parent / "fixtures" / "retrieval_heldout" / "questions.json
 
 
 def _store(tmp_path):
-    data = json.loads(FIX.read_text())
+    data = json.loads(FIX.read_text(encoding="utf-8"))
     store = GraphStore(tmp_path / "g.db")
     store.insert_batch([Node(id=n["id"], name=n["name"], node_type=NodeType(n["type"]), path=n["path"],
                              docstring=n["doc"]) for n in data["nodes"]], [])

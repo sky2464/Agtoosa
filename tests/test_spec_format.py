@@ -16,7 +16,7 @@ def test_spec_model_parses_criteria_tasks_and_packages(tmp_path):
         "- [x] **Task 1.2**: Second slice\n\n"
         "## 4. Work packages\n\n"
         "- **WP-1.1**: Parse | files: agtoosa/workflow/spec_model.py | depends_on: WP-1\n"
-    )
+    , encoding="utf-8")
     spec = sm.read(tmp_path, "DEV-910")
     assert [a["id"] for a in spec["acs"]] == ["AC-1", "AC-2"]
     assert [(t["id"], t["done"]) for t in spec["tasks"]] == [("1.1", False), ("1.2", True)]

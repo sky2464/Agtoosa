@@ -23,7 +23,7 @@ def _seed(db):
 
 
 def test_clean_rebuild_keeps_manual_records_and_config(tmp_path):
-    (tmp_path / "a.py").write_text("def f():\n    pass\n")
+    (tmp_path / "a.py").write_text("def f():\n    pass\n", encoding="utf-8")
     s = _seed(tmp_path / "g.db")
     ParserEngine().index_workspace(tmp_path, s, clean=True)
     assert s.get_node("story:S1")["docstring"] == "manual story"

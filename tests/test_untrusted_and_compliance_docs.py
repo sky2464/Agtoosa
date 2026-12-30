@@ -89,7 +89,7 @@ def test_cli_guard_record_and_publish(tmp_path, capsys):
 def test_repair_refused_on_fork_in_ci(tmp_path, monkeypatch):
     from agtoosa.cli.hygiene_cmds import refuse_fork_repair
     ev = tmp_path / "e.json"
-    ev.write_text(json.dumps({"pull_request": {"head": {"repo": {"full_name": "x/r", "fork": True}}, "base": {"repo": {"full_name": "o/r"}}}}))
+    ev.write_text(json.dumps({"pull_request": {"head": {"repo": {"full_name": "x/r", "fork": True}}, "base": {"repo": {"full_name": "o/r"}}}}), encoding="utf-8")
     monkeypatch.setenv("GITHUB_EVENT_PATH", str(ev))
     class A: maintainer_approved = False  # noqa: E701
     assert refuse_fork_repair(A()) is True
@@ -102,9 +102,9 @@ def test_repair_refused_on_fork_in_ci(tmp_path, monkeypatch):
 
 # ---- DEV-247 ----
 def test_sbom_from_lockfile_is_valid_and_deterministic(tmp_path):
-    (tmp_path / "requirements.txt").write_text("requests==2.31.0\nflask>=2\n")
-    (tmp_path / "package.json").write_text(json.dumps({"dependencies": {"left-pad": "^1.0.0"}}))
-    (tmp_path / "package-lock.json").write_text(json.dumps({"packages": {"": {}, "node_modules/left-pad": {"version": "1.3.0"}}}))
+    (tmp_path / "requirements.txt").write_text("requests==2.31.0\nflask>=2\n", encoding="utf-8")
+    (tmp_path / "package.json").write_text(json.dumps({"dependencies": {"left-pad": "^1.0.0"}}), encoding="utf-8")
+    (tmp_path / "package-lock.json").write_text(json.dumps({"packages": {"": {}, "node_modules/left-pad": {"version": "1.3.0"}}}), encoding="utf-8")
     a, b = sb.build(tmp_path), sb.build(tmp_path)
     assert a == b and not sb.validate(a)
     refs = {c["bom-ref"] for c in a["components"]}
@@ -120,9 +120,9 @@ def test_sbom_validation_catches_problems():
 
 def test_ship_attaches_sbom(tmp_path):
     from agtoosa.cli.main import main as m
-    (tmp_path / "requirements.txt").write_text("requests==2.31.0\n")
+    (tmp_path / "requirements.txt").write_text("requests==2.31.0\n", encoding="utf-8")
     assert m(["--workspace", str(tmp_path), "sbom", "-o", str(tmp_path / "s.json")]) == 0
-    assert not sb.validate(json.loads((tmp_path / "s.json").read_text()))
+    assert not sb.validate(json.loads((tmp_path / "s.json").read_text(encoding="utf-8")))
 
 
 @pytest.mark.parametrize("text,kind", [("write to jane.doe+x@example.co.uk", "email"), ("ssn 123-45-6789", "ssn"),
@@ -145,7 +145,7 @@ def test_redact_all_does_secrets_and_pii():
 
 def test_cli_redact(tmp_path, capsys):
     f = tmp_path / "log.txt"
-    f.write_text("user a@b.co failed\n")
+    f.write_text("user a@b.co failed\n", encoding="utf-8")
     assert main(["--workspace", str(tmp_path), "redact", str(f)]) == 0
     assert "[REDACTED_EMAIL]" in capsys.readouterr().out
 

@@ -27,7 +27,7 @@ network:
 @pytest.fixture
 def root(tmp_path):
     (tmp_path / ".agtoosa").mkdir()
-    (tmp_path / ".agtoosa/policy.yml").write_text(POLICY)
+    (tmp_path / ".agtoosa/policy.yml").write_text(POLICY, encoding="utf-8")
     return tmp_path
 
 
@@ -69,7 +69,7 @@ def test_no_policy_file_keeps_builtin_behaviour(tmp_path):
 
 
 def test_invalid_policy_fails_closed_for_risky_tools(root):
-    (root / ".agtoosa/policy.yml").write_text("version: 1\nbogus: [\n")
+    (root / ".agtoosa/policy.yml").write_text("version: 1\nbogus: [\n", encoding="utf-8")
     assert hook_guard.evaluate(ev("Bash", command="ls"), root).reason == "policy_invalid"
     assert hook_guard.evaluate(ev("Read", file_path="x"), root).allow
 
@@ -81,7 +81,7 @@ def test_migration_from_v0_and_future_versions(tmp_path):
         pol.from_dict({"version": 99})
     (tmp_path / ".agtoosa").mkdir()
     f = tmp_path / ".agtoosa/policy.yml"
-    f.write_text("deny_paths: [secrets/**]\n")
+    f.write_text("deny_paths: [secrets/**]\n", encoding="utf-8")
     assert main(["-C", str(tmp_path), "policy", "migrate"]) == 0
     assert pol.load(tmp_path).path_deny == ["secrets/**"] and f.with_suffix(".yml.bak").exists()
 

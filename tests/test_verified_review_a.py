@@ -64,7 +64,7 @@ def test_guard_status_cache_and_changed_files(tmp_path):
     guard = ArchitecturalGuard(store, ws)
     assert guard.status_file_path == ws.resolve() / ".agtoosa" / "guard_status.json"
     guard.write_status_cache(GuardReport(verdict="PASSED"))
-    assert json.loads(guard.status_file_path.read_text())["verdict"] == "PASSED"
+    assert json.loads(guard.status_file_path.read_text(encoding="utf-8"))["verdict"] == "PASSED"
     (ws / "b.py").write_text("x = 1\n", encoding="utf-8")
     assert "b.py" in guard._get_changed_files()
     assert isinstance(guard._get_changed_files("HEAD"), list)

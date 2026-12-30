@@ -184,23 +184,23 @@ class TestRefactorEngine(unittest.TestCase):
 def test_a_target_that_is_not_there_changes_nothing(tmp_path, text, name, start, end, dry_run):
     # DEV-312 AC-2
     (tmp_path / "a.py").write_bytes(text.encode())
-    (tmp_path / "good.py").write_text("def fine():\n    return 1\n")
+    (tmp_path / "good.py").write_text("def fine():\n    return 1\n", encoding="utf-8")
     plan = PatchPlan("p1", "d", [PatchAction("DELETE_SYMBOL", "good.py", "fine", 1, 2),
                                  PatchAction("DELETE_SYMBOL", "a.py", name, start, end)])
     res = RefactorEngine(tmp_path).apply_plan(plan, dry_run=dry_run)
     assert (res["status"], res["files_affected"], res["diffs"]) == ("stale_target", 0, {}) and "backup_id" not in res
     assert all(part in res["error"] for part in ("a.py", "'old'", "1-2", "agtoosa graph build"))
-    assert (tmp_path / "a.py").read_bytes() == text.encode() and "fine" in (tmp_path / "good.py").read_text()
+    assert (tmp_path / "a.py").read_bytes() == text.encode() and "fine" in (tmp_path / "good.py").read_text(encoding="utf-8")
     assert not (tmp_path / ".agtoosa").exists()
 
 
 def test_other_languages_and_missing_files_are_refused(tmp_path):
     # DEV-312 AC-2, DEV-312 AC-3
-    (tmp_path / "a.js").write_text("function old() {\n}\n")
+    (tmp_path / "a.js").write_text("function old() {\n}\n", encoding="utf-8")
     for path in ("a.js", "missing.py"):
         plan = PatchPlan("p1", "d", [PatchAction("DELETE_SYMBOL", path, "old", 1, 2)])
         assert RefactorEngine(tmp_path).apply_plan(plan)["status"] == "stale_target"
-    assert (tmp_path / "a.js").read_text() == "function old() {\n}\n"
+    assert (tmp_path / "a.js").read_text(encoding="utf-8") == "function old() {\n}\n"
 
 
 @pytest.mark.parametrize("newline", ["\n", "\r\n"])

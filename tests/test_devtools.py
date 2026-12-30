@@ -41,11 +41,11 @@ def test_isolated_home_hides_real_home_and_credentials(tmp_path, monkeypatch):
 
 # ---- DEV-193 ----
 def test_stack_checks(tmp_path):
-    (tmp_path / "package.json").write_text(json.dumps({"dependencies": {"a": "1"}, "packageManager": "pnpm@9"}))
-    (tmp_path / "package-lock.json").write_text("{}")
-    (tmp_path / "yarn.lock").write_text("")
-    (tmp_path / "NOTES.md").write_text("x")
-    (tmp_path / "README.md").write_text("x")
+    (tmp_path / "package.json").write_text(json.dumps({"dependencies": {"a": "1"}, "packageManager": "pnpm@9"}), encoding="utf-8")
+    (tmp_path / "package-lock.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "yarn.lock").write_text("", encoding="utf-8")
+    (tmp_path / "NOTES.md").write_text("x", encoding="utf-8")
+    (tmp_path / "README.md").write_text("x", encoding="utf-8")
     rules = {f.rule_id for f in dt.stack_findings(tmp_path)}
     assert {"AGT-STACK-MULTILOCK", "AGT-STACK-MANAGER", "AGT-NOTES-PLACEMENT"} <= rules
     (tmp_path / "package-lock.json").unlink()
@@ -60,12 +60,12 @@ def test_stack_checks(tmp_path):
 def test_architecture_map_detects_drift_and_the_repo_map_is_current(tmp_path):
     pkg = tmp_path / "agtoosa" / "core"
     pkg.mkdir(parents=True)
-    (pkg / "a.py").write_text('"""Does a."""\n')
+    (pkg / "a.py").write_text('"""Does a."""\n', encoding="utf-8")
     assert [f.rule_id for f in dt.map_findings(tmp_path)] == ["AGT-MAP-MISSING"]
     (tmp_path / "docs").mkdir()
-    (tmp_path / dt.MAP_FILE).write_text(dt.map_text(tmp_path))
-    assert dt.map_findings(tmp_path) == [] and "Does a." in (tmp_path / dt.MAP_FILE).read_text()
-    (pkg / "b.py").write_text("x = 1\n")
+    (tmp_path / dt.MAP_FILE).write_text(dt.map_text(tmp_path), encoding="utf-8")
+    assert dt.map_findings(tmp_path) == [] and "Does a." in (tmp_path / dt.MAP_FILE).read_text(encoding="utf-8")
+    (pkg / "b.py").write_text("x = 1\n", encoding="utf-8")
     (pkg / "a.py").unlink()
     assert {f.rule_id for f in dt.map_findings(tmp_path)} == {"AGT-MAP-UNMAPPED", "AGT-MAP-STALE"}
     assert dt.map_findings(ROOT) == [], "run `agtoosa arch-map init --update` after adding or removing a module"
@@ -76,10 +76,10 @@ def test_typecheck_hook_is_off_by_default_and_never_uses_a_shell(tmp_path):
     assert dt.typecheck(tmp_path, [])["status"] == "off"
     cfg = tmp_path / dt.TYPECHECK
     cfg.parent.mkdir()
-    cfg.write_text(json.dumps({"enabled": True, "command": "jev --check"}))
+    cfg.write_text(json.dumps({"enabled": True, "command": "jev --check"}), encoding="utf-8")
     with pytest.raises(dt.ToolError):
         dt.typecheck(tmp_path, [])
-    cfg.write_text(json.dumps({"enabled": True, "command": ["jev", "--check"]}))
+    cfg.write_text(json.dumps({"enabled": True, "command": ["jev", "--check"]}), encoding="utf-8")
     assert dt.typecheck(tmp_path, ["a.ts"], which=lambda n: None)["status"] == "missing"
     calls = []
 
@@ -94,9 +94,9 @@ def test_typecheck_hook_is_off_by_default_and_never_uses_a_shell(tmp_path):
 def test_addons_load_only_for_their_commands(tmp_path):
     assert dt.addons_to_load(tmp_path, "build") == {"load": [], "skipped": []}
     (tmp_path / ".agtoosa").mkdir()
-    (tmp_path / dt.ADDONS).write_text(json.dumps({"addons": {"jira": {"when": ["sync"]}, "lint": {"when": ["*"]}, "figma": {"when": ["design"]}}}))
+    (tmp_path / dt.ADDONS).write_text(json.dumps({"addons": {"jira": {"when": ["sync"]}, "lint": {"when": ["*"]}, "figma": {"when": ["design"]}}}), encoding="utf-8")
     assert dt.addons_to_load(tmp_path, "sync") == {"load": ["jira", "lint"], "skipped": ["figma"]}
-    (tmp_path / dt.ADDONS).write_text("[]")
+    (tmp_path / dt.ADDONS).write_text("[]", encoding="utf-8")
     with pytest.raises(dt.ToolError):
         dt.addons_to_load(tmp_path, "x")
 
@@ -107,7 +107,7 @@ def test_parity_detects_a_drifted_adapter(tmp_path, monkeypatch):
     adapters.install(tmp_path, ["claude-code", "codex", "gemini-cli"], journal=False)
     assert dt.parity(tmp_path)["consistent"]
     f = tmp_path / "GEMINI.md"
-    f.write_text(f.read_text().replace("agtoosa", "other", 3))
+    f.write_text(f.read_text(encoding="utf-8").replace("agtoosa", "other", 3), encoding="utf-8")
     res = dt.parity(tmp_path)
     assert not res["consistent"] and res["needs_update"] == ["GEMINI.md"]
 
@@ -123,11 +123,11 @@ def test_dropped_stories_are_found_unless_done(tmp_path):
     _git(tmp_path, "config", "user.name", "T")
     (tmp_path / "docs/specs").mkdir(parents=True)
     plan = tmp_path / "docs/Master-Plan.md"
-    plan.write_text("| 1 | DEV-001 | a |\n| 2 | DEV-002 | b |\n| 3 | DEV-003 | c |\n")
-    (tmp_path / "docs/specs/spec-DEV-002-b.md").write_text("# DEV-002\n\n> **Status:** ✅ Done\n")
+    plan.write_text("| 1 | DEV-001 | a |\n| 2 | DEV-002 | b |\n| 3 | DEV-003 | c |\n", encoding="utf-8")
+    (tmp_path / "docs/specs/spec-DEV-002-b.md").write_text("# DEV-002\n\n> **Status:** ✅ Done\n", encoding="utf-8")
     _git(tmp_path, "add", "-A")
     _git(tmp_path, "commit", "-q", "-m", "plan")
-    plan.write_text("| 1 | DEV-001 | a |\n")
+    plan.write_text("| 1 | DEV-001 | a |\n", encoding="utf-8")
     assert dt.dropped_stories(tmp_path, "HEAD") == ["DEV-003"]
     with pytest.raises(dt.ToolError):
         dt.dropped_stories(tmp_path, "--evil")
@@ -137,14 +137,14 @@ def test_dropped_stories_are_found_unless_done(tmp_path):
 def test_state_versions_refused_when_newer_and_stamped_when_old(tmp_path):
     (tmp_path / "docs/plan").mkdir(parents=True)
     f = tmp_path / "docs/plan/plan.json"
-    f.write_text(json.dumps({"stories": {}}))
+    f.write_text(json.dumps({"stories": {}}), encoding="utf-8")
     assert dr.check_state(tmp_path)["status"] == "ok"
-    assert any("stamped" in a for a in dr.migrate_state(tmp_path)) and json.loads(f.read_text())["version"] == 1
-    f.write_text(json.dumps({"version": 9, "stories": {}}))
+    assert any("stamped" in a for a in dr.migrate_state(tmp_path)) and json.loads(f.read_text(encoding="utf-8"))["version"] == 1
+    f.write_text(json.dumps({"version": 9, "stories": {}}), encoding="utf-8")
     assert dr.check_state(tmp_path)["status"] == "fail"
     with pytest.raises(ValueError, match="refusing"):
         dr.migrate_state(tmp_path)
-    assert json.loads(f.read_text())["version"] == 9
+    assert json.loads(f.read_text(encoding="utf-8"))["version"] == 9
 
 
 # ---- DEV-183 ----
@@ -153,7 +153,7 @@ def test_cost_is_reported_by_model(tmp_path):
         return json.dumps({"type": "assistant", "timestamp": "2026-01-01T10:00:00Z", "message": {"model": model, "content": [{"type": "text", "text": "x"}],
                                                                                               "usage": {"input_tokens": 1, "output_tokens": out}}})
     p = tmp_path / "t.jsonl"
-    p.write_text("\n".join([turn("opus", 100), turn("haiku", 10), turn("haiku", 10)]) + "\n")
+    p.write_text("\n".join([turn("opus", 100), turn("haiku", 10), turn("haiku", 10)]) + "\n", encoding="utf-8")
     res = ec.report(p)
     assert res["by_model"]["haiku"]["turns"] == 2 and res["by_model"]["opus"]["output"] == 100
     assert sum(m["cost"] for m in res["by_model"].values()) == pytest.approx(res["cost_total"], abs=0.2)
@@ -166,6 +166,6 @@ def test_cli_commands(tmp_path, monkeypatch, capsys):
     assert main(["sandbox", "--", sys.executable, "-c", "print(1)"]) == 0
     assert main(["keep-awake", "--", sys.executable, "-c", "pass"]) == 0
     (tmp_path / "agtoosa").mkdir()
-    (tmp_path / "agtoosa/m.py").write_text('"""M."""\n')
+    (tmp_path / "agtoosa/m.py").write_text('"""M."""\n', encoding="utf-8")
     assert main(["arch-map", "check"]) == 1 and main(["arch-map", "init"]) == 0 and main(["arch-map", "check"]) == 0
     assert main(["arch-map", "init"]) == 3 and main(["arch-map", "init", "--update"]) == 0

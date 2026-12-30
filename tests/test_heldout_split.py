@@ -32,14 +32,14 @@ def test_splits_do_not_share_files_or_symbols():
     dev = {p.name for p in DEV.rglob("*") if p.is_file()}
     held = {p.name for p in HELD.rglob("*") if p.is_file() and p.name != "heldout.lock"}
     assert not (dev & held - {"gold.json"})
-    dev_nodes = {n for f in json.loads((DEV / "gold.json").read_text())["families"].values() for n in f["nodes"]}
-    held_nodes = {n for f in json.loads((HELD / "gold.json").read_text())["families"].values() for n in f["nodes"]}
+    dev_nodes = {n for f in json.loads((DEV / "gold.json").read_text(encoding="utf-8"))["families"].values() for n in f["nodes"]}
+    held_nodes = {n for f in json.loads((HELD / "gold.json").read_text(encoding="utf-8"))["families"].values() for n in f["nodes"]}
     assert not dev_nodes & held_nodes
 
 
 def test_heldout_content_is_pinned():
     """Editing held-out files requires deliberately updating heldout.lock, which shows up in review."""
-    assert LOCK.read_text().strip() == _digest(), "held-out fixtures changed; update heldout.lock only for a labelling fix, never to tune a parser"
+    assert LOCK.read_text(encoding="utf-8").strip() == _digest(), "held-out fixtures changed; update heldout.lock only for a labelling fix, never to tune a parser"
 
 
 def test_ledger_reports_held_out_beside_development():
@@ -70,7 +70,7 @@ def test_only_complete_pinned_runs_count_as_evidence():
 
 def test_repository_recorded_runs_are_all_valid_evidence():
     from agtoosa.workflow import capability_ledger as cl
-    data = json.loads((ROOT / "docs" / "evidence" / "paired-runs.json").read_text())
+    data = json.loads((ROOT / "docs" / "evidence" / "paired-runs.json").read_text(encoding="utf-8"))
     valid, rejected = cl.split_runs(data["runs"])
     assert valid and not rejected
     assert {r["corpus_split"] for r in valid} == {"development", "held_out"}

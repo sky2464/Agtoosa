@@ -34,7 +34,7 @@ def test_sync_safely_failure_logs_and_returns_none(monkeypatch, tmp_path, capsys
     monkeypatch.setattr(plan_sync, "sync", boom)
     assert plan_sync.sync_safely(tmp_path, "t") is None
     assert "bad plan" in capsys.readouterr().err
-    entry = json.loads((tmp_path / plan_sync.LOG).read_text().splitlines()[-1])
+    entry = json.loads((tmp_path / plan_sync.LOG).read_text(encoding="utf-8").splitlines()[-1])
     assert entry["outcome"] == "failed" and entry["trigger"] == "t"
 
 

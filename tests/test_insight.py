@@ -38,7 +38,7 @@ def test_secrets_are_redacted_before_storage(tmp_path):
     run = el.ingest_text(CI, "ci", "ci.log")
     assert "ghp_" + "a" * 36 not in json.dumps(run)
     assert el.save_run(tmp_path, run) and not el.save_run(tmp_path, run)
-    assert "ghp_" + "a" * 36 not in (tmp_path / el.STORE).read_text()
+    assert "ghp_" + "a" * 36 not in (tmp_path / el.STORE).read_text(encoding="utf-8")
 
 
 def test_failure_frames_link_to_graph_symbols_and_search_finds_templates(tmp_path):
@@ -56,11 +56,11 @@ def test_failure_frames_link_to_graph_symbols_and_search_finds_templates(tmp_pat
 
 # ---- DEV-218 ----
 def test_evidence_goes_stale_when_inputs_change(tmp_path):
-    (tmp_path / "a.py").write_text("1")
-    (tmp_path / "b.py").write_text("2")
+    (tmp_path / "a.py").write_text("1", encoding="utf-8")
+    (tmp_path / "b.py").write_text("2", encoding="utf-8")
     se.record(tmp_path, "review", ["a.py", "b.py"], "approved")
     assert se.stale(tmp_path) == []
-    (tmp_path / "b.py").write_text("3")
+    (tmp_path / "b.py").write_text("3", encoding="utf-8")
     res = se.stale(tmp_path)
     assert res[0]["key"] == "review" and res[0]["changed_inputs"] == ["b.py"]
     (tmp_path / "a.py").unlink()
@@ -75,11 +75,11 @@ def test_evidence_goes_stale_when_inputs_change(tmp_path):
 def test_next_decision_is_one_question_with_at_most_two_options(tmp_path):
     (tmp_path / "docs/specs").mkdir(parents=True)
     (tmp_path / "docs/specs/spec-DEV-901-x.md").write_text(
-        "# DEV-901: X\n\n> **Status:** 📝 Spec\n\n## 2. Acceptance Criteria\n\n- **AC-1**: The command prints 3 lines.\n\n## 3. Tasks\n\n- [ ] **Task 1.1**: do\n\n[NEEDS CLARIFICATION: which format?]\n")
+        "# DEV-901: X\n\n> **Status:** 📝 Spec\n\n## 2. Acceptance Criteria\n\n- **AC-1**: The command prints 3 lines.\n\n## 3. Tasks\n\n- [ ] **Task 1.1**: do\n\n[NEEDS CLARIFICATION: which format?]\n", encoding="utf-8")
     d = ds.next_decision(tmp_path, "DEV-901")
     assert d["kind"] == "question" and "which format" in d["question"] and len(d["options"]) == 2 and d["recommended"] == 0
     (tmp_path / "docs/specs/spec-DEV-901-x.md").write_text(
-        "# DEV-901: X\n\n> **Status:** 📝 Spec\n\n## 2. Acceptance Criteria\n\n- **AC-1**: The command prints 3 lines.\n\n## 3. Tasks\n\n- [ ] **Task 1.1**: do\n")
+        "# DEV-901: X\n\n> **Status:** 📝 Spec\n\n## 2. Acceptance Criteria\n\n- **AC-1**: The command prints 3 lines.\n\n## 3. Tasks\n\n- [ ] **Task 1.1**: do\n", encoding="utf-8")
     d = ds.next_decision(tmp_path, "DEV-901")
     assert d["kind"] == "step" and len(d["options"]) <= 2
     assert ds.next_decision(tmp_path / "nowhere")["kind"] == "none"
@@ -130,7 +130,7 @@ def test_override_flow_is_proposal_then_human_approval_and_expires(tmp_path, mon
     kept, covered = ov.partition_findings(tmp_path, f, day)
     assert [k.path for k in kept] == ["other.txt", "requirements.txt"] and covered[0]["override"] == rec["id"]
     assert len(ov.partition_findings(tmp_path, f, datetime.date(2026, 2, 1))[0]) == 3
-    log = [json.loads(line)["event"] for line in (tmp_path / ov.LOG).read_text().splitlines()]
+    log = [json.loads(line)["event"] for line in (tmp_path / ov.LOG).read_text(encoding="utf-8").splitlines()]
     assert log == ["proposed", "approved"]
     with pytest.raises(ov.OverrideError):
         ov.approve(tmp_path, "nope")
@@ -149,12 +149,12 @@ def test_scaffold_creates_pattern_and_validate_flags_outward_imports(tmp_path):
     files = sc.init(tmp_path, "layered", "shop")
     assert "docs/architecture.md" in files and (tmp_path / "src/shop/domain/README.md").is_file()
     assert sc.validate(tmp_path) == []
-    (tmp_path / "src/shop/domain/order.py").write_text("from shop.infra import db\n")
-    (tmp_path / "src/shop/infra/db.py").write_text("from shop.domain import order\nimport shop.app.use\n")
-    (tmp_path / "src/shop/app/use.py").write_text("from ..domain import order\n")
+    (tmp_path / "src/shop/domain/order.py").write_text("from shop.infra import db\n", encoding="utf-8")
+    (tmp_path / "src/shop/infra/db.py").write_text("from shop.domain import order\nimport shop.app.use\n", encoding="utf-8")
+    (tmp_path / "src/shop/app/use.py").write_text("from ..domain import order\n", encoding="utf-8")
     msgs = [(f.path, f.message) for f in sc.validate(tmp_path)]
     assert len(msgs) == 1 and msgs[0][0] == "src/shop/domain/order.py" and "infra" in msgs[0][1]
-    (tmp_path / "src/shop/domain/order.py").write_text("x = 1\n")
+    (tmp_path / "src/shop/domain/order.py").write_text("x = 1\n", encoding="utf-8")
     assert sc.validate(tmp_path) == []
     import shutil
     shutil.rmtree(tmp_path / "src/shop/app")
@@ -169,11 +169,11 @@ def test_scaffold_creates_pattern_and_validate_flags_outward_imports(tmp_path):
 # ---- CLI ----
 def test_cli(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
-    (tmp_path / "ci.log").write_text(CI)
+    (tmp_path / "ci.log").write_text(CI, encoding="utf-8")
     assert main(["logs", "ingest", "ci", "ci.log"]) == 0 and main(["logs", "search", "request"]) == 0 and main(["logs", "ingest", "bad", "ci.log"]) == 3
-    (tmp_path / "a.txt").write_text("1")
+    (tmp_path / "a.txt").write_text("1", encoding="utf-8")
     assert main(["freshness", "record", "k", "ok", "a.txt"]) == 0 and main(["freshness", "stale"]) == 0
-    (tmp_path / "a.txt").write_text("2")
+    (tmp_path / "a.txt").write_text("2", encoding="utf-8")
     assert main(["freshness", "stale"]) == 1
     assert main(["decide", "--json"]) == 0 and main(["level", "set", "expert"]) == 0 and main(["level", "show"]) == 0 and main(["level", "set", "x"]) == 3
     assert main(["override", "propose", "AGT-DEPS-VULN", "*", "temporary, fix is tracked"]) == 0 and main(["override", "list"]) == 0

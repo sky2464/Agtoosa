@@ -85,7 +85,7 @@ def test_offboard_puts_the_project_back(repo, capsys, prepared, flags):  # DEV-3
     subprocess.run(["cp", "-R", done["files"] + "/.", str(repo)], check=True)
     assert {k: v for k, v in files(repo).items() if v is not None} == {k: v for k, v in after_setup.items() if v is not None}
     assert Path(done["backup"]).is_relative_to(repo.parent / "home" / ".agtoosa" / "removed")
-    assert json.loads((Path(done["backup"]) / "manifest.json").read_text())["project"] == str(repo)
+    assert json.loads((Path(done["backup"]) / "manifest.json").read_text(encoding="utf-8"))["project"] == str(repo)
 
 
 def test_listing_changes_nothing_without_a_yes(repo, capsys, monkeypatch):  # DEV-344 AC-1 AC-2
@@ -108,7 +108,7 @@ def test_listing_changes_nothing_without_a_yes(repo, capsys, monkeypatch):  # DE
 
 def test_a_project_without_a_setup(repo, capsys):  # DEV-344 AC-1
     (repo / "docs").mkdir()
-    (repo / "docs/Master-Plan.md").write_text("# My plan\n")
+    (repo / "docs/Master-Plan.md").write_text("# My plan\n", encoding="utf-8")
     before = files(repo)
     code, out = cli(capsys, repo, "offboard", "--yes")
     assert code == 0 and "No Agtoosa setup found" in out and files(repo) == before
@@ -116,14 +116,14 @@ def test_a_project_without_a_setup(repo, capsys):  # DEV-344 AC-1
 
 def test_your_writing_stays(repo, capsys):  # DEV-344 AC-3
     cli(capsys, repo, "onboard", "--goal", "Sell shoes")
-    (repo / "docs/context/product.md").write_text("# Product\n\nWritten by me.\n")
-    (repo / "docs/specs/spec-DEV-001-x.md").write_text("# DEV-001: X\n")
-    (repo / "AGENTS.md").write_text((repo / "AGENTS.md").read_text() + "\n## Mine\n\nAdded later.\n")
+    (repo / "docs/context/product.md").write_text("# Product\n\nWritten by me.\n", encoding="utf-8")
+    (repo / "docs/specs/spec-DEV-001-x.md").write_text("# DEV-001: X\n", encoding="utf-8")
+    (repo / "AGENTS.md").write_text((repo / "AGENTS.md").read_text(encoding="utf-8") + "\n## Mine\n\nAdded later.\n", encoding="utf-8")
     cli(capsys, repo, "onboard")  # a second run must not claim the edited file
     data = json.loads(cli(capsys, repo, "offboard", "--yes", "--json")[1])
-    assert "Written by me." in (repo / "docs/context/product.md").read_text()
+    assert "Written by me." in (repo / "docs/context/product.md").read_text(encoding="utf-8")
     assert (repo / "docs/specs/spec-DEV-001-x.md").exists() and not (repo / "docs/context/workflow.md").exists()
-    agents = (repo / "AGENTS.md").read_text()
+    agents = (repo / "AGENTS.md").read_text(encoding="utf-8")
     assert agents.endswith("\n## Mine\n\nAdded later.\n") and ar.RULES_START_TAG not in agents
     assert {"docs/context/product.md", "docs/specs"} <= {k["path"] for k in data["kept"]}
 
@@ -138,25 +138,25 @@ def test_a_setup_made_before_the_record_existed(repo, capsys):  # DEV-344 AC-3
 
 def test_what_cannot_be_read_safely_is_left_and_named(repo, capsys):  # DEV-344 AC-3
     cli(capsys, repo, "onboard", "--no-graph")
-    (repo / ".mcp.json").write_text('{"mcpServers": {"agtoosa": ')
-    (repo / "AGENTS.md").write_text("# Mine\n" + ar.RULES_START_TAG + "\ncut off\n")
+    (repo / ".mcp.json").write_text('{"mcpServers": {"agtoosa": ', encoding="utf-8")
+    (repo / "AGENTS.md").write_text("# Mine\n" + ar.RULES_START_TAG + "\ncut off\n", encoding="utf-8")
     data = json.loads(cli(capsys, repo, "offboard", "--yes", "--json")[1])
     assert {".mcp.json", "AGENTS.md"} <= {k["path"] for k in data["kept"]}
-    assert "cut off" in (repo / "AGENTS.md").read_text() and (repo / ".mcp.json").exists()
+    assert "cut off" in (repo / "AGENTS.md").read_text(encoding="utf-8") and (repo / ".mcp.json").exists()
 
 
 def test_links_are_followed_only_inside_the_project(repo, tmp_path, capsys):  # DEV-344 AC-3
     outside = tmp_path / "shared.md"
-    outside.write_text(ar.AGENT_INSTRUCTIONS_BODY + "\n")
+    outside.write_text(ar.AGENT_INSTRUCTIONS_BODY + "\n", encoding="utf-8")
     (repo / "GEMINI.md").symlink_to(outside)
-    (repo / "AGENTS.md").write_text("# Mine\n")
+    (repo / "AGENTS.md").write_text("# Mine\n", encoding="utf-8")
     (repo / "CLAUDE.md").symlink_to("AGENTS.md")
     cli(capsys, repo, "onboard", "--no-graph", "-t", "claude")
     state_location.externalize(repo, tmp_path / "states")
     target = Path(os.readlink(repo / ".agtoosa"))
     data = json.loads(cli(capsys, repo, "offboard", "--yes", "--json")[1])
-    assert outside.read_text() == ar.AGENT_INSTRUCTIONS_BODY + "\n"
-    assert (repo / "AGENTS.md").read_text() == "# Mine\n" and (repo / "CLAUDE.md").is_symlink()
+    assert outside.read_text(encoding="utf-8") == ar.AGENT_INSTRUCTIONS_BODY + "\n"
+    assert (repo / "AGENTS.md").read_text(encoding="utf-8") == "# Mine\n" and (repo / "CLAUDE.md").is_symlink()
     assert not (repo / ".agtoosa").is_symlink() and target.is_dir()
     assert {"GEMINI.md", str(target)} <= {k["path"] for k in data["kept"]}
 
@@ -166,11 +166,11 @@ def test_nothing_is_removed_without_a_good_backup(repo, tmp_path, capsys):  # DE
     before = files(repo)
     assert cli(capsys, repo, "offboard", "--yes", "--backup-dir", str(repo / "bak"))[0] == 1
     blocker = tmp_path / "a-file"
-    blocker.write_text("x")
+    blocker.write_text("x", encoding="utf-8")
     code, out = cli(capsys, repo, "offboard", "--yes", "--json", "--backup-dir", str(blocker))
     assert code == 1 and "nothing was removed" in json.loads(out)["error"] and files(repo) == before
     shown = ob.survey(repo)
-    (repo / "CLAUDE.md").write_text("changed meanwhile\n")
+    (repo / "CLAUDE.md").write_text("changed meanwhile\n", encoding="utf-8")
     with pytest.raises(ob.OffboardError, match="changed after"):
         ob.remove(repo, shown)
 

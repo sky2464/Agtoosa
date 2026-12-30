@@ -151,7 +151,7 @@ class ApprovalTests(RunsCase):
         folder.mkdir(parents=True)
         cards = [("merge", "#12"), ("merge", "x; rm -rf ."), ("merge", "--approve"), ("invent", "DEV-900")]
         for i, (action, target) in enumerate(cards):
-            (folder / f"{i}.json").write_text(json.dumps({"action": action, "target": target, "question": "ok?"}))
+            (folder / f"{i}.json").write_text(json.dumps({"action": action, "target": target, "question": "ok?"}), encoding="utf-8")
         self.assertEqual([c["command"] for c in self.view().run_overview()["decisions"]],
                          ["agtoosa plan act merge '#12' --approve", "", "", ""])
 
@@ -179,8 +179,8 @@ class EndpointTests(RunsCase):
 
     def test_only_known_ids_and_no_traversal(self):
         # DEV-297 AC-4
-        (self.root / ".agtoosa" / "secret.log").write_text("top secret")
-        (self.root / dp.RUNS / "DEV-900-T9-1.log").write_text("no record names me")
+        (self.root / ".agtoosa" / "secret.log").write_text("top secret", encoding="utf-8")
+        (self.root / dp.RUNS / "DEV-900-T9-1.log").write_text("no record names me", encoding="utf-8")
         server = self.serve()
         for run_id in ("DEV-900-T9-1", "..%2Fsecret", "../secret", "DEV-900-x%2F..%2F..%2Fsecret", "%2Fetc%2Fpasswd", ""):
             status, body = self.get(server, "/api/runs/" + run_id)
@@ -190,10 +190,10 @@ class EndpointTests(RunsCase):
     def test_a_record_cannot_point_at_another_file_and_links_are_not_followed(self):
         # DEV-297 AC-4
         outside = self.root / "outside.txt"
-        outside.write_text("top secret")
+        outside.write_text("top secret", encoding="utf-8")
         record = {"id": "DEV-900-T1.1-9", "stories": ["DEV-900"], "unit": "T1.1", "status": "failed",
                   "diff": "outside.txt", "log": "../outside.txt"}
-        with (self.root / dp.JOURNAL).open("a") as fh:
+        with (self.root / dp.JOURNAL).open("a", encoding="utf-8") as fh:
             fh.write("not json\n" + json.dumps(record) + "\n")
         self.assertEqual(self.view().run_detail(record["id"])["diff"]["text"], "")
         os.symlink(outside, self.root / dp.RUNS / f"{record['id']}.log")
@@ -202,7 +202,7 @@ class EndpointTests(RunsCase):
     def test_files_are_redacted_and_bounded(self):
         # DEV-297 AC-2
         secret = "ghp_" + "a" * 36
-        (self.root / dp.RUNS / f"{self.run_id}.log").write_text("x\n" * FILE_LIMIT + secret + "\nend\n")
+        (self.root / dp.RUNS / f"{self.run_id}.log").write_text("x\n" * FILE_LIMIT + secret + "\nend\n", encoding="utf-8")
         log = self.view().run_detail(self.run_id)["log"]
         self.assertTrue(log["truncated"])
         self.assertLessEqual(len(log["text"]), FILE_LIMIT + 100)

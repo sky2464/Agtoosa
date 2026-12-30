@@ -98,14 +98,14 @@ class TestIncrementalEqualsClean(unittest.TestCase):
     def test_callee_only_edit_keeps_incoming_call(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
-            (root / "callee.py").write_text("def target():\n    return 1\n")
-            (root / "caller.py").write_text("from callee import target\n\ndef caller():\n    return target()\n")
+            (root / "callee.py").write_text("def target():\n    return 1\n", encoding="utf-8")
+            (root / "caller.py").write_text("from callee import target\n\ndef caller():\n    return target()\n", encoding="utf-8")
             store = GraphStore(root / ".agtoosa/graph.db")
             engine = ParserEngine()
             engine.index_workspace(root, store)
             before = _calls(store)
             self.assertTrue(before)
-            (root / "callee.py").write_text("def target():\n    return 2\n")
+            (root / "callee.py").write_text("def target():\n    return 2\n", encoding="utf-8")
             engine.index_workspace(root, store)
             incremental = _calls(store)
             engine.index_workspace(root, store, clean=True)
@@ -115,8 +115,8 @@ class TestIncrementalEqualsClean(unittest.TestCase):
     def test_deleted_callee_leaves_no_dangling_resolved_call(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
-            (root / "callee.py").write_text("def target():\n    return 1\n")
-            (root / "caller.py").write_text("from callee import target\n\ndef caller():\n    return target()\n")
+            (root / "callee.py").write_text("def target():\n    return 1\n", encoding="utf-8")
+            (root / "caller.py").write_text("from callee import target\n\ndef caller():\n    return target()\n", encoding="utf-8")
             store = GraphStore(root / ".agtoosa/graph.db")
             engine = ParserEngine()
             engine.index_workspace(root, store)

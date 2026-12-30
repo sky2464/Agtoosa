@@ -9,7 +9,7 @@ from agtoosa.workflow import dogfood as dg
 
 
 def make_self(tmp_path):
-    (tmp_path / "pyproject.toml").write_text('[project]\nname = "agtoosa"\n')
+    (tmp_path / "pyproject.toml").write_text('[project]\nname = "agtoosa"\n', encoding="utf-8")
     (tmp_path / "agtoosa" / "graph").mkdir(parents=True)
     return tmp_path
 
@@ -17,7 +17,7 @@ def make_self(tmp_path):
 def test_only_the_agtoosa_repo_has_tracks(tmp_path):
     other = tmp_path / "other"
     other.mkdir()
-    (other / "pyproject.toml").write_text('[project]\nname = "someapp"\n')
+    (other / "pyproject.toml").write_text('[project]\nname = "someapp"\n', encoding="utf-8")
     assert not dg.is_agtoosa_repo(other)
     assert dg.current(other)["track"] == "product" and not dg.current(other)["dogfood"]
     with pytest.raises(dg.TrackError):
@@ -30,7 +30,7 @@ def test_default_set_and_clear(tmp_path):
     root = make_self(tmp_path)
     assert dg.current(root)["track"] == "product" and dg.current(root)["dogfood"]
     assert dg.set_track(root, "engine")["track"] == "engine"
-    assert json.loads((root / dg.CONFIG).read_text()) == {"track": "engine"}
+    assert json.loads((root / dg.CONFIG).read_text(encoding="utf-8")) == {"track": "engine"}
     assert dg.set_track(root, "auto")["track"] == "product" and not (root / dg.CONFIG).exists()
     with pytest.raises(dg.TrackError):
         dg.set_track(root, "nonsense")

@@ -36,18 +36,18 @@ def test_ac1_project_install_idempotent_and_uninstall(tmp_path, pid):
     ad.install(tmp_path, [pid], journal=False)
     assert _tree(tmp_path) == first
     target = tmp_path / ad.PLATFORMS[pid]["file"]
-    assert ar.RULES_START_TAG in target.read_text()
+    assert ar.RULES_START_TAG in target.read_text(encoding="utf-8")
     assert ad.uninstall(tmp_path, [pid]) == [ad.PLATFORMS[pid]["file"]]
-    assert not target.exists() or ar.RULES_START_TAG not in target.read_text()
+    assert not target.exists() or ar.RULES_START_TAG not in target.read_text(encoding="utf-8")
 
 
 def test_ac1_uninstall_keeps_user_text(tmp_path):
     """DEV-323 AC-1"""
     f = tmp_path / "CONVENTIONS.md"
-    f.write_text("# Mine\n\nKeep this line.\n")
+    f.write_text("# Mine\n\nKeep this line.\n", encoding="utf-8")
     ad.install(tmp_path, ["aider"], journal=False)
     ad.uninstall(tmp_path, ["aider"])
-    assert "Keep this line." in f.read_text() and ar.RULES_START_TAG not in f.read_text()
+    assert "Keep this line." in f.read_text(encoding="utf-8") and ar.RULES_START_TAG not in f.read_text(encoding="utf-8")
 
 
 def test_ac1_cli_user_install_twice_then_uninstall(tmp_path, capsys):
@@ -60,12 +60,12 @@ def test_ac1_cli_user_install_twice_then_uninstall(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "aider" in out and "--project" in out  # truthful: no user-level file
     for pid in ("cline", "roo-code", "continue", "amp", "codebuddy"):
-        assert ar.RULES_START_TAG in (home / gi.GLOBAL_FILES[pid]).read_text()
-    (home / "notes.md").write_text("mine")
+        assert ar.RULES_START_TAG in (home / gi.GLOBAL_FILES[pid]).read_text(encoding="utf-8")
+    (home / "notes.md").write_text("mine", encoding="utf-8")
     assert main(["uninstall", "--home", str(home)]) == 0
-    assert (home / "notes.md").read_text() == "mine"
+    assert (home / "notes.md").read_text(encoding="utf-8") == "mine"
     for pid in ("cline", "amp"):
-        assert ar.RULES_START_TAG not in (home / gi.GLOBAL_FILES[pid]).read_text()
+        assert ar.RULES_START_TAG not in (home / gi.GLOBAL_FILES[pid]).read_text(encoding="utf-8")
 
 
 def test_ac2_project_install_prints_git_add_hint(tmp_path, capsys, monkeypatch):

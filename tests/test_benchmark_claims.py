@@ -30,7 +30,7 @@ def test_ac3_edited_number_is_drift(tmp_path):
     root = _copy(tmp_path)
     md = root / "BENCHMARKS.md"
     report = claims.load_retrieval_reports(root)[0]
-    md.write_text(md.read_text().replace(f"{report['recall_at_k']:.4f}", "0.9999", 1))
+    md.write_text(md.read_text(encoding="utf-8").replace(f"{report['recall_at_k']:.4f}", "0.9999", 1), encoding="utf-8")
     res = claims.check_benchmarks(root)
     assert not res["ok"] and any("does not match" in p for p in res["problems"])
 
@@ -39,10 +39,10 @@ def test_ac3_stale_ledger_value_is_drift(tmp_path):
     """DEV-324 AC-3"""
     root = _copy(tmp_path)
     ledger = root / "docs" / "evidence" / "claims-ledger.json"
-    data = json.loads(ledger.read_text())
+    data = json.loads(ledger.read_text(encoding="utf-8"))
     cid = next(k for k in data["claims"] if k.startswith("retrieval-"))
     data["claims"][cid]["value"] = 0.0
-    ledger.write_text(json.dumps(data))
+    ledger.write_text(json.dumps(data), encoding="utf-8")
     res = claims.check_benchmarks(root)
     assert not res["ok"] and any("stale" in p for p in res["problems"])
 
@@ -51,7 +51,7 @@ def test_ac3_new_report_without_ledger_entry_fails(tmp_path):
     """DEV-324 AC-3"""
     root = _copy(tmp_path)
     report = dict(claims.load_retrieval_reports(root)[0], k=99)
-    (root / "docs/evidence/retrieval-bench/extra.json").write_text(json.dumps(report))
+    (root / "docs/evidence/retrieval-bench/extra.json").write_text(json.dumps(report), encoding="utf-8")
     res = claims.check_benchmarks(root)
     assert not res["ok"]
     assert any("no ledger entry" in p for p in res["problems"])

@@ -56,7 +56,7 @@ def test_document_ingester_markdown():
     ingester = DocumentIngester()
     with tempfile.TemporaryDirectory() as temp_dir:
         md_file = Path(temp_dir) / "spec.md"
-        md_file.write_text("# Master Spec\n\n## Architecture Overview\nDetails here.\n\n## Security Policies\nPolicy details.\n")
+        md_file.write_text("# Master Spec\n\n## Architecture Overview\nDetails here.\n\n## Security Policies\nPolicy details.\n", encoding="utf-8")
         nodes, edges = ingester.ingest_markdown(md_file, Path(temp_dir))
         assert len(nodes) == 3  # Doc + 2 sections
         assert nodes[0].node_type == NodeType.DOC
@@ -114,7 +114,7 @@ def test_cli_ingest_and_drift_flow(capsys):
 
         # Create a diagram file
         diag_file = workspace / "architecture.mmd"
-        diag_file.write_text("graph TD\n    OrderAPI --> OrderDB\n")
+        diag_file.write_text("graph TD\n    OrderAPI --> OrderDB\n", encoding="utf-8")
 
         # Ingest diagram via CLI
         args_ingest = SimpleNamespace(target="architecture.mmd", json=True)

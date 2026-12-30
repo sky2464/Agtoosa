@@ -32,8 +32,8 @@ def _docx(path, text="hello"):
 
 
 def test_full_offline_workflow_makes_no_network_request(tmp_path, no_network, capsys):
-    (tmp_path / "a.py").write_text("def f():\n    return 1\n")
-    (tmp_path / "notes.md").write_text("# T\ntext\n")
+    (tmp_path / "a.py").write_text("def f():\n    return 1\n", encoding="utf-8")
+    (tmp_path / "notes.md").write_text("# T\ntext\n", encoding="utf-8")
     _docx(tmp_path / "d.docx")
     for name in ("x.pdf", "x.png", "x.wav", "x.mp4"):
         (tmp_path / name).write_bytes(b"x")
@@ -58,7 +58,7 @@ def test_failed_or_unsupported_reads_are_never_complete(tmp_path, name, payload)
 def test_truncated_read_is_partial_not_complete(tmp_path, monkeypatch):
     monkeypatch.setattr(orr, "MAX_SECTIONS", 2)
     f = tmp_path / "big.md"
-    f.write_text("\n".join(f"# H{i}\nbody" for i in range(6)))
+    f.write_text("\n".join(f"# H{i}\nbody" for i in range(6)), encoding="utf-8")
     res = read_content(f)
     assert res.status == "partial" and not res.complete and len(res.sections) == 2
     assert main(["-C", str(tmp_path), "content", "big.md"]) == 1

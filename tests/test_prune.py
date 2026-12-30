@@ -46,9 +46,9 @@ def test_a_renamed_function_in_use_survives(tmp_path, capsys):
     root = tmp_path / "ws"
     workspace(root, {"shop.py": "def _old(price):\n    return price\n"})
     text = "def apply_rate(price):\n    return price\n\n\nprint(apply_rate(3))\n"
-    (root / "shop.py").write_text(text)
+    (root / "shop.py").write_text(text, encoding="utf-8")
     assert main(["-C", str(root), "refactor", "dead-code", "--apply"]) == 0
-    assert (root / "shop.py").read_text() == text
+    assert (root / "shop.py").read_text(encoding="utf-8") == text
     out = capsys.readouterr().out
     assert "Nothing was changed" in out and "Pruned" not in out
 
@@ -57,9 +57,9 @@ def test_a_moved_function_is_deleted_where_it_is_now_and_new_dead_code_is_named(
     # DEV-312 AC-1, DEV-312 AC-5
     root = tmp_path / "ws"
     workspace(root, {"shop.py": "def _old():\n    return 1\n\n\ndef _tax():\n    return 2\n\n\nprint(_tax())\n"})
-    (root / "shop.py").write_text("import os\n\n\ndef _tax():\n    return 2\n\n\ndef _old():\n    return 1\n\n\nprint(os.name)\n")
+    (root / "shop.py").write_text("import os\n\n\ndef _tax():\n    return 2\n\n\ndef _old():\n    return 1\n\n\nprint(os.name)\n", encoding="utf-8")
     assert main(["-C", str(root), "refactor", "dead-code", "--apply"]) == 0
-    left = (root / "shop.py").read_text()
+    left = (root / "shop.py").read_text(encoding="utf-8")
     assert "def " not in left and left.startswith("import os\n") and left.endswith("print(os.name)\n")
     out = capsys.readouterr().out
     assert "_old (shop.py)" in out and "_tax (shop.py)" in out
@@ -71,13 +71,13 @@ def test_a_rescan_that_fails_changes_nothing(tmp_path, monkeypatch, capsys, mode
     root = tmp_path / "ws"
     workspace(root, {"shop.py": "def _old():\n    return 1\n"})
     text = "import os\n\n\ndef _old():\n    return 1\n"
-    (root / "shop.py").write_text(text)
+    (root / "shop.py").write_text(text, encoding="utf-8")
 
     def broken(*a, **k):
         raise OSError("disk full")
     monkeypatch.setattr(ParserEngine, "index_workspace", broken)
     assert main(["-C", str(root), "refactor", "dead-code", mode]) == 1
-    assert (root / "shop.py").read_text() == text
+    assert (root / "shop.py").read_text(encoding="utf-8") == text
     assert "disk full" in capsys.readouterr().out
 
 
@@ -85,18 +85,18 @@ def test_a_file_that_cannot_be_parsed_is_left_alone(tmp_path):
     # DEV-312 AC-1
     root = tmp_path / "ws"
     store = workspace(root, {"shop.py": "def _old():\n    return 1\n"})
-    (root / "shop.py").write_text("def _old():\n    return 1\n\n\ndef broken(:\n")
+    (root / "shop.py").write_text("def _old():\n    return 1\n\n\ndef broken(:\n", encoding="utf-8")
     res = pr.run_prune(root, store)
     assert res["status"] in ("stopped", "noop") and not res["deleted"]
-    assert (root / "shop.py").read_text().endswith("broken(:\n")
+    assert (root / "shop.py").read_text(encoding="utf-8").endswith("broken(:\n")
 
 
 def test_tests_that_fail_before_stop_the_prune(ten, capsys):
     # DEV-312 AC-6
     root, _ = ten
-    (root / "check.py").write_text("raise SystemExit('red already')\n")
+    (root / "check.py").write_text("raise SystemExit('red already')\n", encoding="utf-8")
     assert main(["-C", str(root), "refactor", "dead-code", "--apply", "--test", CHECK]) == 1
-    assert (root / "parts.py").read_text() == functions(10)
+    assert (root / "parts.py").read_text(encoding="utf-8") == functions(10)
     out = capsys.readouterr().out
     assert "already fail" in out and "red already" in out
     assert not (root / ".agtoosa" / "refactor_backups").exists()
@@ -106,21 +106,21 @@ def test_only_the_function_the_tests_need_is_put_back(ten, capsys):
     # DEV-312 AC-6, DEV-312 AC-8, DEV-312 AC-10
     root, _ = ten
     assert main(["-C", str(root), "refactor", "dead-code", "--apply", "--test", CHECK]) == 0
-    left = (root / "parts.py").read_text()
+    left = (root / "parts.py").read_text(encoding="utf-8")
     assert "def _part_06():\n    return 6\n" in left and left.count("def ") == 1
     out = capsys.readouterr().out
     assert "Pruned 9" in out and "Needs Review: _part_06 (parts.py): your tests need it" in out and "Your tests pass" in out
     subprocess.run([sys.executable, "check.py"], cwd=root, check=True)
     backups = RefactorEngine(root).list_backups()
     assert len(backups) == 1 and RefactorEngine(root).rollback(backups[0]["plan_id"])
-    assert (root / "parts.py").read_text() == functions(10)
+    assert (root / "parts.py").read_text(encoding="utf-8") == functions(10)
 
 
 @pytest.mark.parametrize("needed", [("_part_00", "_part_09"), ("_part_04", "_part_05"), ("_part_09",)])
 def test_every_needed_function_is_found_within_the_limit(ten, needed):
     # DEV-312 AC-8
     root, store = ten
-    (root / "check.py").write_text(needing(*needed))
+    (root / "check.py").write_text(needing(*needed), encoding="utf-8")
     res = pr.run_prune(root, store, test_command=CHECK)
     assert res["status"] == "applied" and [k["name"] for k in res["kept"]] == list(needed)
     assert len(res["deleted"]) == 10 - len(needed)
@@ -132,7 +132,7 @@ def test_a_single_needed_function_leaves_no_trace(tmp_path):
     store = workspace(root, {"parts.py": functions(1), "check.py": needing("_part_00")})
     res = pr.run_prune(root, store, test_command=CHECK)
     assert res["status"] == "noop" and res["kept"][0]["reason"] == "your tests need it"
-    assert (root / "parts.py").read_text() == functions(1)
+    assert (root / "parts.py").read_text(encoding="utf-8") == functions(1)
     assert RefactorEngine(root).list_backups() == []
 
 
@@ -142,7 +142,7 @@ def test_too_many_runs_put_everything_back(tmp_path):
     store = workspace(root, {"parts.py": functions(16), "check.py": needing(*[f"_part_{n:02}" for n in range(0, 16, 2)])})
     res = pr.run_prune(root, store, test_command=CHECK)
     assert res["status"] == "stopped" and "10 extra test runs" in res["error"]
-    assert (root / "parts.py").read_text() == functions(16)
+    assert (root / "parts.py").read_text(encoding="utf-8") == functions(16)
 
 
 def test_without_a_test_command_it_says_so(ten, capsys):
@@ -156,7 +156,7 @@ def test_without_a_test_command_it_says_so(ten, capsys):
 def test_the_saved_command_is_used_unless_the_repository_brought_it(ten):
     # DEV-312 AC-6
     root, store = ten
-    (root / ".agtoosa" / "dispatch.json").write_text(json.dumps({"test_command": CHECK}))
+    (root / ".agtoosa" / "dispatch.json").write_text(json.dumps({"test_command": CHECK}), encoding="utf-8")
     subprocess.run(["git", "init", "-q", str(root)], check=True)
     subprocess.run(["git", "-C", str(root), "add", "-f", ".agtoosa/dispatch.json"], check=True)
     res = pr.run_prune(root, store)
@@ -168,9 +168,9 @@ def test_the_saved_command_is_used_unless_the_repository_brought_it(ten):
 def test_a_dry_run_never_runs_the_tests(ten):
     # DEV-312 AC-6
     root, store = ten
-    (root / "check.py").write_text("open('ran', 'w')\n")
+    (root / "check.py").write_text("open('ran', 'w')\n", encoding="utf-8")
     assert pr.run_prune(root, store, dry_run=True, test_command=CHECK)["status"] == "dry_run"
-    assert not (root / "ran").exists() and (root / "parts.py").read_text() == functions(10)
+    assert not (root / "ran").exists() and (root / "parts.py").read_text(encoding="utf-8") == functions(10)
 
 
 def second_run(monkeypatch, act):
@@ -188,12 +188,12 @@ def test_an_interrupt_puts_the_files_back(ten, monkeypatch):
     root, store = ten
 
     def stop():
-        assert "def " not in (root / "parts.py").read_text()
+        assert "def " not in (root / "parts.py").read_text(encoding="utf-8")
         raise KeyboardInterrupt
     second_run(monkeypatch, stop)
     res = pr.run_prune(root, store, test_command=CHECK)
     assert res["status"] == "stopped" and "interrupted" in res["error"]
-    assert (root / "parts.py").read_text() == functions(10)
+    assert (root / "parts.py").read_text(encoding="utf-8") == functions(10)
     assert not (root / ".agtoosa" / pr.LOCK_NAME).exists()
 
 
@@ -203,13 +203,13 @@ def test_an_edit_made_while_the_tests_ran_is_never_overwritten(tmp_path, monkeyp
     store = workspace(root, {"parts.py": functions(4), "more.py": "def _other():\n    return 1\n"})
 
     def edit():
-        (root / "parts.py").write_text("mine = 1\n")
+        (root / "parts.py").write_text("mine = 1\n", encoding="utf-8")
         return False
     second_run(monkeypatch, edit)
     res = pr.run_prune(root, store, test_command=CHECK)
     assert res["status"] == "stopped" and "parts.py" in res["error"] and res["backup_id"] in res["error"]
-    assert (root / "parts.py").read_text() == "mine = 1\n"
-    assert (root / "more.py").read_text() == "def _other():\n    return 1\n"
+    assert (root / "parts.py").read_text(encoding="utf-8") == "mine = 1\n"
+    assert (root / "more.py").read_text(encoding="utf-8") == "def _other():\n    return 1\n"
 
 
 def test_an_edit_during_the_first_run_is_scanned_again(ten, monkeypatch):
@@ -217,12 +217,12 @@ def test_an_edit_during_the_first_run_is_scanned_again(ten, monkeypatch):
     root, store = ten
 
     def first(self):
-        (root / "parts.py").write_text(functions(10) + "\n\nprint(_part_03())\n")
+        (root / "parts.py").write_text(functions(10) + "\n\nprint(_part_03())\n", encoding="utf-8")
         monkeypatch.setattr(pr._Trial, "tests_pass", lambda self: True)
         return True
     monkeypatch.setattr(pr._Trial, "tests_pass", first)
     res = pr.run_prune(root, store, test_command=CHECK)
-    assert len(res["deleted"]) == 9 and "def _part_03" in (root / "parts.py").read_text()
+    assert len(res["deleted"]) == 9 and "def _part_03" in (root / "parts.py").read_text(encoding="utf-8")
 
 
 def test_the_only_method_of_a_class_in_use_does_not_block_the_rest(tmp_path):
@@ -231,7 +231,7 @@ def test_the_only_method_of_a_class_in_use_does_not_block_the_rest(tmp_path):
     store = workspace(root, {"parts.py": "class Box:\n    def _gone(self):\n        return 1\n\n\n" + functions(3) + "\n\nprint(Box())\n"})
     res = pr.run_prune(root, store)
     assert len(res["deleted"]) == 3 and "syntax" in res["kept"][0]["reason"]
-    compile((root / "parts.py").read_text(), "parts.py", "exec")
+    compile((root / "parts.py").read_text(encoding="utf-8"), "parts.py", "exec")
 
 
 def test_two_prunes_never_run_at_once(ten, monkeypatch):
@@ -252,9 +252,9 @@ def test_prunes_in_the_same_second_keep_their_own_backups(tmp_path):
     root = tmp_path / "ws"
     store = workspace(root, {"parts.py": functions(2)})
     first = pr.run_prune(root, store)
-    (root / "parts.py").write_text(functions(3))
+    (root / "parts.py").write_text(functions(3), encoding="utf-8")
     second = pr.run_prune(root, store)
     assert first["backup_id"] != second["backup_id"]
     engine = RefactorEngine(root)
-    assert engine.rollback(second["backup_id"]) and (root / "parts.py").read_text() == functions(3)
-    assert engine.rollback(first["backup_id"]) and (root / "parts.py").read_text() == functions(2)
+    assert engine.rollback(second["backup_id"]) and (root / "parts.py").read_text(encoding="utf-8") == functions(3)
+    assert engine.rollback(first["backup_id"]) and (root / "parts.py").read_text(encoding="utf-8") == functions(2)
