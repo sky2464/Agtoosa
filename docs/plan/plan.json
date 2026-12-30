@@ -3865,6 +3865,25 @@
         "title": "Graph build shows its progress"
       },
       "title": "Graph build shows its progress"
+    },
+    "DEV-348": {
+      "depends_on": [
+        "DEV-347"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-347"
+        ],
+        "status": "backlog",
+        "title": "Linking calls stays fast on a large project"
+      },
+      "title": "Linking calls stays fast on a large project"
     }
   },
   "version": 1
