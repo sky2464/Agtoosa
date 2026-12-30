@@ -20,6 +20,7 @@
 - DEV-338: `agtoosa maintainer` looks after a GitHub repository. `labels` compares its labels with `docs/github-labels.json`, `surface-audit` compares its settings with `docs/github-surface-manifest.json`, `branches` lists merged branches, and `readiness` runs the launch checklist. Nothing is changed without `--apply`, and labels are never deleted (`docs/archive/specs/spec-DEV-338-legacy-parity-repository-maintenance-commands.md`)
 - DEV-350: On Windows, commands queued at the same moment are all kept, packages built side by side can both save their state, and a graph refresh no longer fails because another thread has just used the same lock or file.
 - DEV-349: Setup now installs five slash commands: `/ag`, `/ag-plan`, `/ag-build`, `/ag-ship` and `/ag-status`. `/ag next` replaces `/ag-next`. `agtoosa skill install --workflows --advanced` adds six more, and `agtoosa skill remove --advanced` removes them. `/ag-next`, `/agtoosa-spec` and the `/agi-*` commands are gone; running setup again deletes their old copies but keeps files you wrote. The guides now match the code, and tests keep the command tables right (`docs/archive/specs/spec-DEV-349-five-everyday-slash-commands-and-docs-that-match-the-code.md`)
+- DEV-357: Prevent duplicate queue recovery and honor the workspace (`docs/archive/specs/spec-DEV-357-prevent-duplicate-queue-recovery-and-honor-the-workspace.md`)
 
 ## Unreleased
 

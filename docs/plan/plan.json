@@ -4001,20 +4001,23 @@
       "title": "Parallel stories merge without plan conflicts"
     },
     "DEV-357": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-249"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-249"
         ],
-        "status": "ready",
+        "status": "done",
         "title": "Prevent duplicate queue recovery and honor the workspace"
       },
       "title": "Prevent duplicate queue recovery and honor the workspace"
