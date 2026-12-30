@@ -8,7 +8,7 @@ from agtoosa.workflow import skill_router as sk
 
 def cfg(tmp_path, text):
     (tmp_path / ".agtoosa").mkdir(exist_ok=True)
-    (tmp_path / ".agtoosa/skills.yml").write_text(text)
+    (tmp_path / ".agtoosa/skills.yml").write_text(text, encoding="utf-8")
 
 
 def test_same_input_always_routes_the_same(tmp_path):

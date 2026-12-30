@@ -320,7 +320,7 @@ def test_cli_dry_run_diff_gating(tmp_path: Path, capsys):
     db_path = tmp_path / ".agtoosa/graph.db"
     store = GraphStore(db_path)
     file_path = tmp_path / "mod.py"
-    file_path.write_text("def _helper():\n    pass\n\ndef main():\n    pass\n")
+    file_path.write_text("def _helper():\n    pass\n\ndef main():\n    pass\n", encoding="utf-8")
 
     orphan = _make_node("func:_helper", "_helper", "function", "mod.py", 1, 2)
     store.insert_batch([orphan], [])
@@ -389,4 +389,4 @@ def test_other_languages_are_listed_and_never_deleted(tmp_path, capsys):
     assert main(["-C", str(tmp_path), "refactor", "dead-code", "--apply"]) == 0
     out = capsys.readouterr().out
     assert "Needs Review" in out and "Python code only" in out and "Pruned" not in out
-    assert (tmp_path / "a.js").read_text() == source
+    assert (tmp_path / "a.js").read_text(encoding="utf-8") == source

@@ -35,7 +35,7 @@ def test_regenerator_error_marks_stale_and_ledger_round_trips(tmp_path):
 
 def test_corrupt_ledger_reads_empty(tmp_path):
     p = tmp_path / "o.json"
-    p.write_text("{nope")
+    p.write_text("{nope", encoding="utf-8")
     assert OutputLedger(p).records == {}
 
 
@@ -43,15 +43,15 @@ def test_watcher_refreshes_only_affected_outputs(tmp_path):
     from agtoosa.graph.store import GraphStore
     from agtoosa.watcher.watcher import WorkspaceWatcher
 
-    (tmp_path / "a.py").write_text("def a():\n    return 1\n")
-    (tmp_path / "b.py").write_text("def b():\n    return 1\n")
+    (tmp_path / "a.py").write_text("def a():\n    return 1\n", encoding="utf-8")
+    (tmp_path / "b.py").write_text("def b():\n    return 1\n", encoding="utf-8")
     store = GraphStore(tmp_path / "g.db")
     w = WorkspaceWatcher(tmp_path, store)
     led = OutputLedger(tmp_path / "o.json")
     led.record_output(bind_output("answer", "qa", "old", ["a.py"]))
     led.record_output(bind_output("answer", "qb", "old", ["b.py"]))
     w.attach_output_ledger(led, {"answer": lambda r: {"sources": r["sources"]}})
-    (tmp_path / "a.py").write_text("def a():\n    return 2\n# changed\n")
+    (tmp_path / "a.py").write_text("def a():\n    return 2\n# changed\n", encoding="utf-8")
     import os
     os.utime(tmp_path / "a.py", (1, 99999999))
     changed, _ = w.poll_once()
@@ -66,11 +66,11 @@ def test_wiki_and_context_pack_carry_snapshot_id(tmp_path):
     from agtoosa.graph.wiki import LivingWikiGenerator
     from agtoosa.parser import ParserEngine
 
-    (tmp_path / "m.py").write_text("def f():\n    return 1\n")
+    (tmp_path / "m.py").write_text("def f():\n    return 1\n", encoding="utf-8")
     store = GraphStore(tmp_path / "g.db")
     ParserEngine().index_workspace(tmp_path, store, clean=False)
     res = LivingWikiGenerator(store, tmp_path).build_wiki(tmp_path / "wiki")
-    assert res["snapshot"] and "Snapshot:" in (tmp_path / "wiki" / "index.md").read_text()
+    assert res["snapshot"] and "Snapshot:" in (tmp_path / "wiki" / "index.md").read_text(encoding="utf-8")
     cc = ContextCompiler(store, tmp_path)
     cc.compile_context("f")
     assert cc.snapshot_id

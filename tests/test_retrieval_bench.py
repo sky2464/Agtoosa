@@ -38,7 +38,7 @@ def _locomo_fixture(path: Path) -> Path:
     qa.append({"question": "adversarial", "adversarial_answer": "x", "evidence": ["D1:1"], "category": 5})
     data = [{"sample_id": "conv-1", "conversation": {"speaker_a": "Ann", "speaker_b": "Bob", "session_1": turns},
              "qa": qa}]
-    path.write_text(json.dumps(data))
+    path.write_text(json.dumps(data), encoding="utf-8")
     return path
 
 
@@ -89,7 +89,7 @@ def test_longmemeval_loader_session_level(tmp_path):
              "answer_session_ids": [f"s{i}"]} for i, t in enumerate(TOPICS)]
     data.append({**data[0], "question_id": "q0_abs"})
     f = tmp_path / "lme.json"
-    f.write_text(json.dumps(data))
+    f.write_text(json.dumps(data), encoding="utf-8")
     rep = rb.run("longmemeval", 1, tmp_path, path=f)
     assert rep["n"] == 10 and rep["recall_at_k"] == 1.0 and rep["granularity"] == "session"
 
@@ -117,7 +117,7 @@ def test_ac2_cli_fails_when_kappa_low(tmp_path, capsys):
     f = _locomo_fixture(tmp_path / "locomo10.json")
     qids = [p["qid"] for p in rb.run("locomo", 1, tmp_path, path=f)["per_question"]]
     j = tmp_path / "j.json"
-    j.write_text(json.dumps({q: {"judge_a": i % 2 == 0, "judge_b": i % 2 == 1} for i, q in enumerate(qids)}))
+    j.write_text(json.dumps({q: {"judge_a": i % 2 == 0, "judge_b": i % 2 == 1} for i, q in enumerate(qids)}), encoding="utf-8")
     out = tmp_path / "out"
     rc = main(["benchmark", "retrieval", "--dataset", "locomo", "--k", "1", "--path", str(f),
                "--judgments", str(j), "--output", str(out)])

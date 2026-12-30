@@ -21,16 +21,16 @@ def test_greenfield_run_populates_context_files(tmp_path):
                                    "docs/context/workflow.md", "docs/Master-Plan.md"}
     for name in intake.CONTEXT_FILES:
         assert intake.placeholders(tmp_path / "docs/context" / name) == []
-    assert "EPIC-001**: First epic" in (tmp_path / "docs/Master-Plan.md").read_text()
+    assert "EPIC-001**: First epic" in (tmp_path / "docs/Master-Plan.md").read_text(encoding="utf-8")
     assert (tmp_path / "docs/specs").is_dir()
 
 
 def test_brownfield_run_prefills_the_stack(tmp_path):
-    (tmp_path / "main.py").write_text("print(1)\n")
-    (tmp_path / "pyproject.toml").write_text('[project]\ndependencies = ["fastapi>=0.1"]\n')
+    (tmp_path / "main.py").write_text("print(1)\n", encoding="utf-8")
+    (tmp_path / "pyproject.toml").write_text('[project]\ndependencies = ["fastapi>=0.1"]\n', encoding="utf-8")
     res = intake.init(tmp_path, {**ANSWERS, "stack": None})
     assert res["mode"] == "brownfield"
-    stack = (tmp_path / "docs/context/tech-stack.md").read_text()
+    stack = (tmp_path / "docs/context/tech-stack.md").read_text(encoding="utf-8")
     assert "Python" in stack and "fastapi" in stack and "main.py" in stack
     assert intake.placeholders(tmp_path / "docs/context/tech-stack.md") == []
 
@@ -38,7 +38,7 @@ def test_brownfield_run_prefills_the_stack(tmp_path):
 def test_second_run_changes_nothing_and_keeps_edits(tmp_path):
     intake.init(tmp_path, ANSWERS)
     product = tmp_path / "docs/context/product.md"
-    product.write_text("# Mine\n")
+    product.write_text("# Mine\n", encoding="utf-8")
     before = snapshot(tmp_path)
     res = intake.init(tmp_path, {**ANSWERS, "goal": "Different"})
     assert res["created"] == []
@@ -47,16 +47,16 @@ def test_second_run_changes_nothing_and_keeps_edits(tmp_path):
 
 def test_existing_master_plan_is_never_touched(tmp_path):
     (tmp_path / "docs").mkdir()
-    (tmp_path / "docs/Master-Plan.md").write_text("# Kept\n")
+    (tmp_path / "docs/Master-Plan.md").write_text("# Kept\n", encoding="utf-8")
     intake.init(tmp_path, ANSWERS)
-    assert (tmp_path / "docs/Master-Plan.md").read_text() == "# Kept\n"
+    assert (tmp_path / "docs/Master-Plan.md").read_text(encoding="utf-8") == "# Kept\n"
 
 
 def test_placeholder_detection(tmp_path):
     p = tmp_path / "a.md"
-    p.write_text("[TODO: x] {{name}} <PROJECT NAME> TBD\n")
+    p.write_text("[TODO: x] {{name}} <PROJECT NAME> TBD\n", encoding="utf-8")
     assert len(intake.placeholders(p)) == 4
-    p.write_text("A list [1], a generic List<str>, an <em>tag</em> and a todo app.\n")
+    p.write_text("A list [1], a generic List<str>, an <em>tag</em> and a todo app.\n", encoding="utf-8")
     assert intake.placeholders(p) == []
 
 
@@ -72,14 +72,14 @@ def test_readiness_lists_each_failed_gate_with_a_fix(tmp_path):
 
 
 def test_readiness_passes_once_every_gate_is_met(tmp_path, capsys):
-    (tmp_path / "main.py").write_text("print(1)\n")
+    (tmp_path / "main.py").write_text("print(1)\n", encoding="utf-8")
     intake.init(tmp_path, ANSWERS)
-    (tmp_path / "AGENTS.md").write_text("<!-- AGTOOSA_AGENT_RULES_START -->\n<!-- AGTOOSA_AGENT_RULES_END -->\n")
+    (tmp_path / "AGENTS.md").write_text("<!-- AGTOOSA_AGENT_RULES_START -->\n<!-- AGTOOSA_AGENT_RULES_END -->\n", encoding="utf-8")
     assert main(["-C", str(tmp_path), "graph", "build"]) == 0
     capsys.readouterr()
     assert main(["-C", str(tmp_path), "status", "readiness", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["ready"]
-    (tmp_path / "main.py").write_text("print(2)\n")
+    (tmp_path / "main.py").write_text("print(2)\n", encoding="utf-8")
     gates = {g["gate"]: g for g in intake.readiness(tmp_path)["gates"]}
     assert not gates["graph"]["ok"] and "stale" in gates["graph"]["detail"]
 

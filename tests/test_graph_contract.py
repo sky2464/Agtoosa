@@ -102,7 +102,7 @@ def test_cmd_graph_verify_flow(capsys):
 
         # 2. Build a valid snapshot with a test source file
         src_file = workspace / "sample.py"
-        src_file.write_text("def hello(): pass\n")
+        src_file.write_text("def hello(): pass\n", encoding="utf-8")
 
         from agtoosa.parser import ParserEngine
         store = GraphStore(db_path)
@@ -118,7 +118,7 @@ def test_cmd_graph_verify_flow(capsys):
         assert res["data"]["verified_files"] >= 1
 
         # 4. Modify source file -> verification detects stale drift
-        src_file.write_text("def hello_modified(): pass\n")
+        src_file.write_text("def hello_modified(): pass\n", encoding="utf-8")
         code = cmd_graph_verify(args_json, workspace)
         assert code == 1
         captured = capsys.readouterr()

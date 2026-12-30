@@ -42,13 +42,13 @@ def _build(root: Path) -> GraphStore:
     (root / "docs" / "adr").mkdir()
     (root / "tests").mkdir()
     (root / ".agtoosa").mkdir()
-    (root / "calc.py").write_text("def total(a, b):\n    return a + b\n")
-    (root / "tests" / "test_calc.py").write_text("from calc import total\n\n\ndef test_total():\n    assert total(1, 2) == 3\n")
-    (root / "docs" / "specs" / "spec-DEV-900-calc.md").write_text(SPEC)
-    (root / "docs" / "adr" / "ADR-900-sums.md").write_text(ADR)
-    (root / "docs" / "Master-Plan.md").write_text(PLAN)
-    (root / ".agtoosa" / "prs.jsonl").write_text(PRS)
-    (root / ".agtoosa" / "runs.jsonl").write_text(RUNS)
+    (root / "calc.py").write_text("def total(a, b):\n    return a + b\n", encoding="utf-8")
+    (root / "tests" / "test_calc.py").write_text("from calc import total\n\n\ndef test_total():\n    assert total(1, 2) == 3\n", encoding="utf-8")
+    (root / "docs" / "specs" / "spec-DEV-900-calc.md").write_text(SPEC, encoding="utf-8")
+    (root / "docs" / "adr" / "ADR-900-sums.md").write_text(ADR, encoding="utf-8")
+    (root / "docs" / "Master-Plan.md").write_text(PLAN, encoding="utf-8")
+    (root / ".agtoosa" / "prs.jsonl").write_text(PRS, encoding="utf-8")
+    (root / ".agtoosa" / "runs.jsonl").write_text(RUNS, encoding="utf-8")
     store = GraphStore(root / ".agtoosa" / "graph.db")
     ParserEngine().index_workspace(root, store)
     # Manual links a person records: code implements the story, a test verifies the criterion, evidence backs it.
@@ -108,7 +108,7 @@ def test_fresh_index_reads_current_and_edits_make_citations_stale(ws):
     root, store = ws
     before = project_graph.ask_project(store, root, "Which code supports DEV-900?")
     assert before["freshness"]["stale"] == 0 and before["freshness"]["current"] > 0
-    (root / "calc.py").write_text("def total(a, b):\n    return a + b + 0\n")
+    (root / "calc.py").write_text("def total(a, b):\n    return a + b + 0\n", encoding="utf-8")
     after = project_graph.ask_project(store, root, "Which code supports DEV-900?")
     by_id = {c["id"]: c["freshness"] for c in after["citations"]}
     assert by_id["file:calc.py"] == "stale"
@@ -154,20 +154,20 @@ def test_records_survive_clean_rebuild_and_deleted_sources(ws):
 
 def test_failed_extraction_keeps_previous_records(ws):
     root, store = ws
-    (root / ".agtoosa" / "runs.jsonl").write_text('{"id": "r2"\nnot json\n')
+    (root / ".agtoosa" / "runs.jsonl").write_text('{"id": "r2"\nnot json\n', encoding="utf-8")
     report = project_graph.ingest_project_records(root, store)
     assert any("runs.jsonl" in f for f in report["failures"])
     assert store.get_node("agent_run:r1") is not None
     assert store.get_node("agent_run:r2") is None
     res = project_graph.ask_project(store, root, "Which agent runs worked on DEV-900?")
     assert res["ingest_failures"] and "Run r1" in "\n".join(res["answer"])
-    (root / ".agtoosa" / "runs.jsonl").write_text('{"agent": "no id"}\n')
+    (root / ".agtoosa" / "runs.jsonl").write_text('{"agent": "no id"}\n', encoding="utf-8")
     assert project_graph.ingest_project_records(root, store)["failures"]
     assert store.get_node("agent_run:r1") is not None
 
 
 def test_missing_sources_are_not_an_error(tmp_path):
-    (tmp_path / "a.py").write_text("def f():\n    pass\n")
+    (tmp_path / "a.py").write_text("def f():\n    pass\n", encoding="utf-8")
     store = GraphStore(tmp_path / "g.db")
     ParserEngine().index_workspace(tmp_path, store)
     assert project_graph.ingest_project_records(tmp_path, store) == {
@@ -176,7 +176,7 @@ def test_missing_sources_are_not_an_error(tmp_path):
 
 def test_changed_source_replaces_its_records(ws):
     root, store = ws
-    (root / ".agtoosa" / "prs.jsonl").write_text(PRS.replace('"number": 7', '"number": 8'))
+    (root / ".agtoosa" / "prs.jsonl").write_text(PRS.replace('"number": 7', '"number": 8'), encoding="utf-8")
     project_graph.ingest_project_records(root, store)
     assert store.get_node("pr:8") and store.get_node("pr:7") is None
 

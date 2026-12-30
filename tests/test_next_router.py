@@ -18,7 +18,7 @@ def spec(root: Path, sid: str, title: str, status="Planned", criteria=1, tasks=(
     lines += ["", "## Tasks"]
     for i, done in enumerate(tasks, 1):
         lines.append(f"- [{'x' if done else ' '}] **Task {i}.1**: step {i}")
-    (d / f"spec-{sid}-{title.lower().replace(' ', '-')}.md").write_text("\n".join(lines) + "\n")
+    (d / f"spec-{sid}-{title.lower().replace(' ', '-')}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def plan(root: Path, rows):
@@ -26,7 +26,7 @@ def plan(root: Path, rows):
            "| # | Story | Title | Issue | Spec |", "|---|---|---|---|---|"]
     out += [f"| {i} | {sid} | {title} | #1 | x |" for i, (sid, title) in enumerate(rows, 1)]
     (root / "docs").mkdir(exist_ok=True)
-    (root / "docs" / "Master-Plan.md").write_text("\n".join(out) + "\n")
+    (root / "docs" / "Master-Plan.md").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
 def graph(root: Path, verdict=None, findings=0) -> GraphStore:
@@ -150,7 +150,7 @@ def test_backlogged_story_is_never_picked_but_can_be_named(tmp_path):
 def test_epics_are_not_routable(tmp_path):
     d = tmp_path / "docs" / "specs"
     d.mkdir(parents=True)
-    (d / "epic-001-x.md").write_text("# EPIC-001: Big thing\n\n> **Status:** Planned\n\n- **AC-1**: x\n")
+    (d / "epic-001-x.md").write_text("# EPIC-001: Big thing\n\n> **Status:** Planned\n\n- **AC-1**: x\n", encoding="utf-8")
     assert next_router.decide(tmp_path).phase == "idle"
 
 

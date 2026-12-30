@@ -162,7 +162,7 @@ class TestSpecCLI(unittest.TestCase):
             "> **Status:** ✅ Done\n\n"
             "- **AC-1 (Live Parsing)**: Parses markdown directly without database.\n"
             "- [x] **Task 1.1**: Direct file discovery\n"
-        )
+        , encoding="utf-8")
 
         args = argparse.Namespace(target="all", json=False)
         buf = io.StringIO()

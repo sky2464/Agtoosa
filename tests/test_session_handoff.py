@@ -32,12 +32,12 @@ def git(root, *args):
 
 def repo(tmp_path):
     (tmp_path / "docs/specs").mkdir(parents=True)
-    (tmp_path / "docs/specs/spec-DEV-001-sample-story.md").write_text(SPEC)
-    (tmp_path / "docs/Master-Plan.md").write_text("# Master Plan\n")
+    (tmp_path / "docs/specs/spec-DEV-001-sample-story.md").write_text(SPEC, encoding="utf-8")
+    (tmp_path / "docs/Master-Plan.md").write_text("# Master Plan\n", encoding="utf-8")
     git(tmp_path, "init", "-q", "-b", "main")
     git(tmp_path, "config", "user.email", "t@example.com")
     git(tmp_path, "config", "user.name", "T")
-    (tmp_path / ".gitignore").write_text(".agtoosa/\n")
+    (tmp_path / ".gitignore").write_text(".agtoosa/\n", encoding="utf-8")
     git(tmp_path, "add", "-A")
     git(tmp_path, "commit", "-qm", "init")
     return tmp_path

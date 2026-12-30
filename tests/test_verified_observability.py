@@ -57,7 +57,7 @@ def test_telemetry_records_and_ingestion(tmp_path):
         {"name": "alpha", "startTimeUnixNano": 0, "endTimeUnixNano": 5_000_000, "status": {"code": 2}}]})
     assert isinstance(otel, list)
     payload = tmp_path / "t.json"
-    payload.write_text(json.dumps({"metrics": [{"target": "alpha", "calls": 3, "duration_ms": 9.0}]}))
+    payload.write_text(json.dumps({"metrics": [{"target": "alpha", "calls": 3, "duration_ms": 9.0}]}), encoding="utf-8")
     result = ingester.ingest_file(payload)
     assert result["format"] == "generic" and result["ingested_records"] == 1
     heatmaps = ingester.compute_heatmaps(top_k=5)
@@ -103,5 +103,5 @@ def test_trace_engine_parsers_and_topology(tmp_path):
     assert isinstance(topo, dict)
     assert engine._find_matching_ast_route(_span("q"), []) is None
     payload = tmp_path / "tr.json"
-    payload.write_text(json.dumps(otlp))
+    payload.write_text(json.dumps(otlp), encoding="utf-8")
     assert isinstance(engine.ingest_file(payload), dict)

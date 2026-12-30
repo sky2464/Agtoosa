@@ -19,7 +19,7 @@ def test_extract_comment_rationale_python():
             "        pass\n"
             "\n"
             "# NOTE: Module-level unbindable note regarding POSIX signal handling\n"
-        )
+        , encoding="utf-8")
 
         spans = [
             {"id": "func:Engine.connect", "start_line": 3, "end_line": 5}
@@ -49,7 +49,7 @@ def test_redaction_in_comment_rationale():
         code_file = root / "auth.py"
         code_file.write_text(
             "# NOTE: Using temporary token ghp_1234567890abcdefghijklmnopqrstuvwxyz for test\n"
-        )
+        , encoding="utf-8")
         rationales = extract_comment_rationale(code_file, root)
         assert len(rationales) == 1
         assert "ghp_" not in rationales[0].content
@@ -65,7 +65,7 @@ def test_rationale_to_graph_entities():
             "# ASSUMPTION: Database schema conforms to DEV-040 specification\n"
             "def init_db():\n"
             "    pass\n"
-        )
+        , encoding="utf-8")
         spans = [{"id": "func:init_db", "start_line": 2, "end_line": 3}]
         rationales = extract_comment_rationale(code_file, root, spans)
         nodes, edges = rationale_to_graph_entities(rationales)

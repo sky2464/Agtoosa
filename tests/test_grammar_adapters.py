@@ -144,11 +144,11 @@ def test_deferred_calls_do_not_form_cycles(tmp_path):
     from agtoosa.graph.store import GraphStore
     from agtoosa.parser import ParserEngine
     (tmp_path / "a.ts").write_text(
-        "function a() { b(); }\nfunction b() { setTimeout(() => { a(); }, 1); }\n")
+        "function a() { b(); }\nfunction b() { setTimeout(() => { a(); }, 1); }\n", encoding="utf-8")
     store = GraphStore(tmp_path / "g.db")
     ParserEngine().index_workspace(tmp_path, store)
     assert MetricsEngine(store).detect_cycles() == []
-    (tmp_path / "a.ts").write_text("function a() { b(); }\nfunction b() { a(); }\n")
+    (tmp_path / "a.ts").write_text("function a() { b(); }\nfunction b() { a(); }\n", encoding="utf-8")
     ParserEngine().index_workspace(tmp_path, store)
     assert MetricsEngine(store).detect_cycles(), "synchronous mutual calls are still a cycle"
 
@@ -157,7 +157,7 @@ def test_regex_fallback_still_reports_imports_without_grammar(monkeypatch, tmp_p
     monkeypatch.setattr(ga, "_PARSERS", {"javascript": None, "typescript": None, "tsx": None})
     from agtoosa.parser.js_ts_parser import JavaScriptTypeScriptParser
     f = tmp_path / "a.ts"
-    f.write_text('import b from "b";\n')
+    f.write_text('import b from "b";\n', encoding="utf-8")
     nodes, _ = JavaScriptTypeScriptParser().parse(f, tmp_path)
     assert any(n.name == "b" for n in nodes)
 
@@ -405,7 +405,7 @@ def test_prisma_enum_relation_and_commented_model(tmp_path):
     from agtoosa.parser.frameworks import PrismaSchemaParser
     f = tmp_path / "s.prisma"
     f.write_text("// model Ghost { id Int }\nenum Role { A B }\nmodel U { id Int @id }\n"
-                 "model P { id Int @id\n  u U @relation(fields: [id], references: [id]) }\n")
+                 "model P { id Int @id\n  u U @relation(fields: [id], references: [id]) }\n", encoding="utf-8")
     nodes, edges = PrismaSchemaParser.parse(f, tmp_path)
     ids = {n.id for n in nodes}
     assert {"table:U", "table:P", "enum:Role"} <= ids and "table:Ghost" not in ids
@@ -418,7 +418,7 @@ def test_prisma_strings_and_wrapped_attributes_are_ignored_correctly(tmp_path):
     f.write_text(
         'datasource db {\n  url = "model Fake { id Int } // not a comment"\n}\n'
         'model User {\n  id Int @id\n  team Team @relation(\n    fields: [teamId],\n    references: [id]\n  )\n}\n'
-        'model Team {\n  id Int @id\n  name String\n}\n')
+        'model Team {\n  id Int @id\n  name String\n}\n', encoding="utf-8")
     nodes, edges = PrismaSchemaParser.parse(f, tmp_path)
     ids = {n.id for n in nodes}
     assert {"table:User", "table:Team"} <= ids and "table:Fake" not in ids

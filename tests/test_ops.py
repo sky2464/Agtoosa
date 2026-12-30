@@ -24,7 +24,7 @@ def _turn(ts, inp, cw, cr, out, text="", tool=False):
 
 def _transcript(tmp_path, lines):
     p = tmp_path / "t.jsonl"
-    p.write_text("\n".join(lines) + "\n")
+    p.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return p
 
 
@@ -99,11 +99,11 @@ def test_concurrency_cap_and_restart_survival(tmp_path):
     assert len(rq.claim(tmp_path)) == 2
     assert rq.claim(tmp_path) == []
     assert rq.status(tmp_path)["counts"]["running"] == 2
-    data = json.loads((tmp_path / rq.QUEUE).read_text())
+    data = json.loads((tmp_path / rq.QUEUE).read_text(encoding="utf-8"))
     for it in data["items"]:
         if it["state"] == "running":
             it["pid"] = 2 ** 22 + 12345
-    (tmp_path / rq.QUEUE).write_text(json.dumps(data))
+    (tmp_path / rq.QUEUE).write_text(json.dumps(data), encoding="utf-8")
     assert rq.recover(tmp_path) == 2
     assert rq.status(tmp_path)["counts"]["waiting"] == 3
 
@@ -153,21 +153,21 @@ def test_phrases_come_from_a_fixed_vocabulary_and_ignore_content():
 def test_record_writes_no_content_and_idles(tmp_path):
     now = datetime.datetime(2026, 1, 1, 10, 0, tzinfo=UTC)
     ls.record(tmp_path, {"tool_name": "Edit", "tool_input": {"file_path": "secret.txt", "new_string": "TOKEN"}}, now)
-    raw = (tmp_path / ls.STATE).read_text()
+    raw = (tmp_path / ls.STATE).read_text(encoding="utf-8")
     assert "secret" not in raw and "TOKEN" not in raw
     assert ls.read(tmp_path, now)["state"] == "editing files"
     assert ls.read(tmp_path, now + datetime.timedelta(minutes=30))["state"] == "idle"
 
 
 def test_record_never_raises_even_with_a_broken_sink(tmp_path):
-    (tmp_path / ".agtoosa").write_text("a file where a directory should be")
+    (tmp_path / ".agtoosa").write_text("a file where a directory should be", encoding="utf-8")
     assert ls.record(tmp_path, {"tool_name": "Read"}) is None
     assert ls.read(tmp_path)["state"] == "no run seen"
 
 
 def test_webhook_needs_https_and_policy(tmp_path):
     (tmp_path / ".agtoosa").mkdir()
-    (tmp_path / ls.CONFIG).write_text("http://insecure.example/hook\n")
+    (tmp_path / ls.CONFIG).write_text("http://insecure.example/hook\n", encoding="utf-8")
     assert ls.record(tmp_path, {"tool_name": "Read"}) == "reading files"
 
 
@@ -207,7 +207,7 @@ def test_maintainer_cli_validates_manifest(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     assert main(["maintainer", "validate"]) == 3
     (tmp_path / "docs" / "maintainer").mkdir(parents=True)
-    (tmp_path / mt.MANIFEST).write_text("repos:\n  a/one:\n    profile: library\n    visibility: public\n    max_open_prs: 2\n")
+    (tmp_path / mt.MANIFEST).write_text("repos:\n  a/one:\n    profile: library\n    visibility: public\n    max_open_prs: 2\n", encoding="utf-8")
     assert main(["maintainer", "validate"]) == 0
 
 
@@ -223,12 +223,12 @@ def test_detects_duplicates_conflicts_and_stale():
 
 def test_curation_is_a_proposal_and_never_resolves_conflicts(tmp_path):
     am.write_layer(tmp_path, "dev", "memory", "- Always run tests first\n- always run tests first\n- Never run tests first\n- [2020-01-01] old\n")
-    before = (tmp_path / ".agtoosa/agents/dev/memory.md").read_text()
+    before = (tmp_path / ".agtoosa/agents/dev/memory.md").read_text(encoding="utf-8")
     res = am.write_proposal(tmp_path, "dev", datetime.date(2026, 1, 1))
-    assert (tmp_path / ".agtoosa/agents/dev/memory.md").read_text() == before
+    assert (tmp_path / ".agtoosa/agents/dev/memory.md").read_text(encoding="utf-8") == before
     assert res["conflicts"] and "old" not in res["proposed"] and (tmp_path / ".agtoosa/agents/dev/memory.proposal.diff").is_file()
     am.apply_proposal(tmp_path, "dev")
-    assert "old" not in (tmp_path / ".agtoosa/agents/dev/memory.md").read_text()
+    assert "old" not in (tmp_path / ".agtoosa/agents/dev/memory.md").read_text(encoding="utf-8")
 
 
 def test_layer_permissions(tmp_path, monkeypatch):
@@ -239,7 +239,7 @@ def test_layer_permissions(tmp_path, monkeypatch):
         am.write_layer(tmp_path, "dev", "persona", "x")
     am.write_layer(tmp_path, "dev", "memory", "- a fact\n")
     am.write_layer(tmp_path, "dev", "memory", "- another\n", append=True)
-    assert (tmp_path / ".agtoosa/agents/dev/memory.md").read_text() == f"- a fact\n- another [{datetime.date.today().isoformat()}]\n"
+    assert (tmp_path / ".agtoosa/agents/dev/memory.md").read_text(encoding="utf-8") == f"- a fact\n- another [{datetime.date.today().isoformat()}]\n"
     with pytest.raises(am.MemoryError_):
         am.apply_proposal(tmp_path, "dev")
     with pytest.raises(am.MemoryError_):

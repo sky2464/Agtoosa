@@ -27,10 +27,10 @@ SPEC = """# DEV-900: Export widgets
 @pytest.fixture
 def ws(tmp_path):
     (tmp_path / "docs/specs").mkdir(parents=True)
-    (tmp_path / "docs/specs/spec-DEV-900-export.md").write_text(SPEC)
+    (tmp_path / "docs/specs/spec-DEV-900-export.md").write_text(SPEC, encoding="utf-8")
     (tmp_path / "pkg").mkdir()
-    (tmp_path / "pkg/exporter.py").write_text('import missing_lib\n\n\ndef export_widgets(items):\n    """Export widgets to CSV."""\n    return items\n')
-    (tmp_path / "data.xyz").write_text("unsupported language file\n")
+    (tmp_path / "pkg/exporter.py").write_text('import missing_lib\n\n\ndef export_widgets(items):\n    """Export widgets to CSV."""\n    return items\n', encoding="utf-8")
+    (tmp_path / "data.xyz").write_text("unsupported language file\n", encoding="utf-8")
     (tmp_path / "big.txt").write_bytes(b"x" * (2 * 1024 * 1024 + 10))
     assert main(["-C", str(tmp_path), "graph", "build"]) == 0
     return tmp_path
@@ -53,7 +53,7 @@ def test_every_item_has_a_citation_that_resolves(ws):
 
 
 def test_edit_without_rebuild_is_flagged_stale(ws):
-    (ws / "pkg/exporter.py").write_text("# edited\n" + (ws / "pkg/exporter.py").read_text())
+    (ws / "pkg/exporter.py").write_text("# edited\n" + (ws / "pkg/exporter.py").read_text(encoding="utf-8"), encoding="utf-8")
     store, comp, pack = compile_pack(ws)
     assert "stale" in pack
     report = ce.explain(store, ws, "DEV-900")
@@ -78,7 +78,7 @@ def test_explain_cli_and_rubric_report(ws, capsys):
     data = json.loads(capsys.readouterr().out)
     assert data["included"] and "coverage" in data and "excluded" in data
     rubric = ws / "rubric.json"
-    rubric.write_text(json.dumps({"tasks": [{"target": "DEV-900", "query": "export widgets", "expect": ["pkg/exporter.py"]}]}))
+    rubric.write_text(json.dumps({"tasks": [{"target": "DEV-900", "query": "export widgets", "expect": ["pkg/exporter.py"]}]}), encoding="utf-8")
     assert main(["-C", str(ws), "context", "eval", "--rubric", str(rubric), "--json"]) == 0
     row = json.loads(capsys.readouterr().out)["tasks"][0]
     assert row["pack_tokens"] > 0 and row["baseline_tokens"] > 0 and row["pack_recall"] == 1.0
