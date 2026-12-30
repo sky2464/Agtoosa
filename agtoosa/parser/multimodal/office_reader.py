@@ -22,7 +22,6 @@ MAX_MEMBER_BYTES = 10 * 1024 * 1024
 MAX_SECTIONS = 5000
 
 UNSUPPORTED = {
-    ".pdf": "PDF text extraction needs the optional pdf adapter: pip install 'agtoosa[pdf]'",
     ".png": "image OCR needs an optional adapter that is not installed",
     ".jpg": "image OCR needs an optional adapter that is not installed",
     ".jpeg": "image OCR needs an optional adapter that is not installed",

@@ -17,6 +17,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
+from agtoosa.core import install_source
+
 MAX_PDF_PAGES = 2000
 PDF_LIMITS = ("PDF limits: text layer only (no OCR, layout, tables or images); "
               f"at most {MAX_PDF_PAGES} pages; encrypted files are not decrypted")
@@ -73,7 +75,7 @@ def adapter_status() -> list[dict]:
     for a in ADAPTERS:
         have = adapter_available(a)
         out.append({"adapter": a.name, "installed": have, "extensions": list(a.extensions),
-                    "install_hint": "" if have else f"pip install 'agtoosa[{a.extra}]'"})
+                    "install_hint": "" if have else install_source.install_hint(a.extra)})
     return out
 
 
@@ -82,7 +84,7 @@ def missing_message(spec: AdapterSpec) -> str:
     missing_mods = [m for m in spec.modules if not _importable(m)]
     parts = []
     if missing_mods or not missing_bins:
-        parts.append(f"run: pip install 'agtoosa[{spec.extra}]'")
+        parts.append(f"run: {install_source.install_hint(spec.extra)}")
     if missing_bins:
         parts.append("install " + ", ".join(missing_bins) + " on PATH")
     return f"{spec.name} adapter not installed; " + "; ".join(parts)

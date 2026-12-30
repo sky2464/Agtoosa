@@ -12,6 +12,7 @@ from typing import Any, Iterator, List, Optional, Tuple
 
 from agtoosa.core.model import Edge, EdgeType, Node, NodeType
 from agtoosa.parser import grammar_adapters
+from agtoosa.core import install_source
 from agtoosa.parser.base import BaseParser
 
 CALL_PREFIX = "swift_call:"
@@ -27,7 +28,7 @@ def missing_grammar_note(root: Path) -> Optional[str]:
     count = sum(1 for p in scan_workspace(root) if p.suffix.lower() == ".swift")
     if not count:
         return None
-    return f"{count} Swift file(s) not examined. Install the grammar: pip install 'agtoosa[grammars]'"
+    return f"{count} Swift file(s) not examined. Install the grammar: {install_source.install_hint('grammars')}"
 
 
 def _text(node: Any) -> str:
