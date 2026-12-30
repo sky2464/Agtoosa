@@ -48,6 +48,9 @@ def test_request_words_override_for_one_request_without_changing_the_setting(tmp
 def test_engine_rules_protect_the_measurements():
     text = " ".join(dg.guidance("engine")["build"])
     assert "do not lower a floor" in text and "evaluate_graph_quality" in text
+    # DEV-349 AC-4
+    assert set(dg.guidance("engine")) == set(dg.guidance("product")) >= {"plan", "build", "ship", "status"}
+    assert "EPIC-002" in " ".join(dg.guidance("engine")["status"])
     assert dg.guidance("product")["source"] == "docs/Master-Plan.md"
 
 
