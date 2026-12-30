@@ -145,6 +145,10 @@ agtoosa review --strict
 
 `agtoosa ci review --base-ref origin/main` reviews every file your branch changed since it left the base branch, together with uncommitted files. If the base branch or the shared history is missing, as in a default CI checkout, it is downloaded from the repository's own remote, on your computer too. The download never asks for a login and stops after 120 seconds. If that fails, the report says "Not checked" and why; the build passes with a warning, and fails with `--strict`. Code that many others use is listed and never fails the check. To be warned about it, or blocked with `--strict`, set a limit: `agtoosa guard --max-blast-radius 20`. The pull request bot and `agtoosa guard --base-ref` follow the same rules.
 
+**A second model's opinion.** `agtoosa review --cross-model` prints a review prompt for your change, with known secrets redacted. Add `--diff origin/main` for committed work and `--story DEV-n` for its criteria. Agtoosa sends nothing: you choose the model, then record its reply with `--result FILE`. The reply is kept as untrusted text and never changes the gate.
+
+**Before a public launch.** `agtoosa ship all --readiness` checks the README and its links, license, security contact, changelog, version numbers and committed secret files. More guides: [metrics](guides/metrics-kit.md), [network use](guides/network-matrix.md), [assistant conformance](guides/behavioral-conformance.md), [case studies](guides/case-study-template.md) and [trust for teams](guides/team-trust-roadmap.md).
+
 A reusable GitHub Action is defined in [`action.yml`](../action.yml). It works in any repository, whatever its language. Copy this workflow into `.github/workflows/agtoosa.yml`:
 
 ```yaml

@@ -1,4 +1,4 @@
-"""Role agents and per-job model routing (DEV-182). Tiers are fixed; model names come from the project's config."""
+"""Role agents, specialists and per-job model routing (DEV-182, DEV-334). Tiers are fixed; model names come from the project's config."""
 
 import json
 import re
@@ -15,6 +15,26 @@ BUILTIN: Dict[str, Dict[str, Any]] = {
     "tester": {"tier": "fast", "jobs": ["qa", "debug"], "purpose": "Run checks, reproduce failures, report evidence."},
     "explorer": {"tier": "fast", "jobs": ["explore", "query", "summarize"], "purpose": "Read and answer; never edits."},
     "releaser": {"tier": "fast", "jobs": ["ship", "release", "changelog"], "purpose": "Prepare a release with the readiness checks."},
+}
+# The specialist guide of AgToosa-legacy (DEV-334): four job lanes and four review personas. ``commands``
+# are what the specialist runs; ``edits`` says whether it may change files.
+SPECIALISTS: Dict[str, Dict[str, Any]] = {
+    "research": {"kind": "job", "tier": "standard", "edits": False, "purpose": "Read code and docs and return cited findings.",
+                 "commands": ["query", "graph explain", "graph impact", "context compile"]},
+    "plan": {"kind": "job", "tier": "deep", "edits": True, "purpose": "Draft the spec, its criteria and its tasks from the findings.",
+             "commands": ["spec new", "spec analyze", "release plan"]},
+    "build": {"kind": "job", "tier": "standard", "edits": True, "purpose": "Implement one approved task, test first.",
+              "commands": ["next dry", "build", "test"]},
+    "check": {"kind": "job", "tier": "fast", "edits": False, "purpose": "Run tests and gates and report. Never fixes.",
+              "commands": ["review --strict", "verify", "evidence check"]},
+    "security": {"kind": "review", "tier": "deep", "edits": False, "purpose": "Look for exposed secrets, unsafe input and risky packages.",
+                 "commands": ["compliance", "deps", "review --cross-model"]},
+    "engineering": {"kind": "review", "tier": "deep", "edits": False, "purpose": "Judge structure, dependencies and maintainability.",
+                    "commands": ["review --diff", "review boundaries", "structure"]},
+    "product": {"kind": "review", "tier": "standard", "edits": False, "purpose": "Check the change against the goal and the plan.",
+                "commands": ["goal", "status plan", "ship --readiness"]},
+    "qa": {"kind": "review", "tier": "fast", "edits": False, "purpose": "Map criteria to tests and find what is not covered.",
+           "commands": ["qa plan", "qa run", "evidence status"]},
 }
 
 
@@ -52,3 +72,9 @@ def route(root: Path, job: str) -> Dict[str, Any]:
 def table(root: Path) -> List[Dict[str, Any]]:
     cfg = load(root)
     return [{"role": n, "tier": r["tier"], "model": cfg["models"].get(r["tier"]), "jobs": r.get("jobs", []), "purpose": r.get("purpose", "")} for n, r in sorted(cfg["roles"].items())]
+
+
+def specialists() -> List[Dict[str, Any]]:
+    """The specialist lanes and the commands each one uses, job lanes first."""
+    return [{"specialist": name, **SPECIALISTS[name], "commands": [f"agtoosa {c}" for c in SPECIALISTS[name]["commands"]]}
+            for name in SPECIALISTS]

@@ -1,10 +1,14 @@
-"""``ship --release|retro``, ``revert``, ``debug`` and ``qa`` (DEV-229, DEV-230, DEV-231)."""
+"""``ship --release|retro``, ``revert``, ``debug``, ``qa`` and ``review --cross-model`` (DEV-229 to DEV-231, DEV-334)."""
 
 import json
+import sys
 from pathlib import Path
 from typing import Any, Callable, Dict
 
+from agtoosa.workflow import command_log
+from agtoosa.workflow import cross_review as xr
 from agtoosa.workflow import debug_qa as dq
+from agtoosa.workflow import launch_readiness as lr
 from agtoosa.workflow import revert as rv
 from agtoosa.workflow import ship_phase as sp
 
@@ -40,7 +44,6 @@ def cmd_ship_phase(args: Any, workspace_root: Path) -> int:
                             f"plan {'updated' if res['plan_updated'] else 'unchanged'}"
                  + "".join(f"\n   ⚠️ {w}" for w in res["warnings"]))
         if getattr(args, "deploy", False):
-            import sys
             if not sys.stdin.isatty():
                 raise sp.ShipError("deploy needs a person at a terminal")
             res = sp.deploy(workspace_root, story, input(f"Type {story} to run the deploy hook: ").strip())
@@ -51,7 +54,44 @@ def cmd_ship_phase(args: Any, workspace_root: Path) -> int:
     return _guard(args, go, (sp.ShipError, ApprovalError))
 
 
+def _launch_readiness(args: Any, root: Path) -> int:
+    report = lr.launch_report(root)
+    lines = ["✅ ready to launch" if report["ready"] else "🚫 not ready to launch"]
+    for check in report["checks"]:
+        mark = "✅" if check["ok"] else "❌" if check["need"] == lr.MUST else "⚠️"
+        lines.append(f"   {mark} {check['message']}" + (f". Fix: {check['fix']}" if check["fix"] else ""))
+    _out(args, report, "\n".join(lines))
+    return 0 if report["ready"] else 1
+
+
+def cmd_cross_review(args: Any, workspace_root: Path) -> int:
+    """``review --cross-model``: print the prompt, or record the reply with ``--result``. Never a verdict."""
+    def go() -> int:
+        try:
+            if args.strict or args.junit or args.out_format != "text":
+                raise xr.CrossReviewError("--cross-model gives no verdict, so it does not go with --strict, --junit or --format")
+            if args.result:
+                res = xr.record_answer(workspace_root, Path(args.result), args.diff or "", args.story or "")
+                _out(args, res, f"📝 Review recorded in {res['ledger']}. It is stored as untrusted text and changes no verdict."
+                     + (f"\n   ⚠️ It contains phrases aimed at an AI: {', '.join(res['signals'])}" if res["signals"] else ""))
+                return 0
+            res = xr.build_prompt(workspace_root, args.diff or "", args.story or "")
+        except xr.CrossReviewError as exc:
+            print(json.dumps({"error": str(exc)}) if args.json else f"❌ {exc}", file=sys.stdout if args.json else sys.stderr)
+            return 3
+        _out(args, res, res["prompt"])
+        if not args.json:
+            print(f"ℹ️  Nothing was sent. Give this prompt to a second model ({len(res['files'])} file(s), secrets redacted; check it "
+                  "first), save its reply, then run: agtoosa review --cross-model --result <file>", file=sys.stderr)
+        return 0
+    return command_log.run_noted(workspace_root, "review --cross-model", args.story or "",
+                                 {"diff": args.diff, "result": bool(args.result)}, go)
+
+
 def cmd_ship_readiness(args: Any, workspace_root: Path) -> int:
+    if args.story.lower() == "all":
+        return command_log.run_noted(workspace_root, "ship all --readiness", "all", {}, lambda: _launch_readiness(args, workspace_root))
+
     def go() -> int:
         items = sp.readiness(workspace_root, args.story)
         critical = [i for i in items if i["severity"] == "critical"]
