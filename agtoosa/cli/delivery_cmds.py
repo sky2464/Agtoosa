@@ -104,8 +104,28 @@ def cmd_lane(args: Any, root: Path) -> int:
     return 0
 
 
+def _registry_validate(args: Any, root: Path) -> int:
+    if args.name in {p.name for p in op.pack_folders()}:
+        folder = op.PACKS_DIR / args.name
+    else:
+        folder = root / args.name if args.name else None
+    rows = rg.validate(folder)
+    bad = [r for r in rows if r["problems"]]
+    if args.json:
+        print(json.dumps({"ok": not bad, "packs": rows}, indent=2))
+        return 1 if bad else 0
+    for r in rows:
+        print(f"{'❌' if r['problems'] else '✅'} {r['name']} {r['version']} ({r['files']} files)")
+        for problem in r["problems"]:
+            print(f"   - {problem}")
+    print(f"{len(rows) - len(bad)} of {len(rows)} packs are valid")
+    return 1 if bad else 0
+
+
 @guarded
 def cmd_registry(args: Any, root: Path) -> int:
+    if args.registry_action == "validate":
+        return _registry_validate(args, root)
     index = rg.load_index(root, args.index_url) if args.online else rg.official_index()
     act = args.registry_action
     if act == "list":

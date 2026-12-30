@@ -3586,16 +3586,19 @@
       "title": "Legacy parity: Windows install and bootstrap"
     },
     "DEV-333": {
+      "actual": 4.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 4.0,
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "Legacy parity: full official packs and pack validation"
       },
       "title": "Legacy parity: full official packs and pack validation"
