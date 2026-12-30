@@ -8,15 +8,12 @@ the always-loaded size so it can be budgeted and tested.
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 
 from agtoosa.core import safe_write
-from agtoosa.workflow import dogfood
 
 SKILL_PREFIX = "agtoosa-"
 SHORT_PREFIX = "ag-"
-INTERNAL_PREFIX = "agi-"
-INTERNAL_ENTRY = "agi"
 MAX_DESCRIPTION_CHARS = 200
 UPFRONT_BUDGET_CHARS = 2000
 ENTRY_SKILL = "ag"
@@ -25,7 +22,7 @@ COMMAND_MARKER = "<!-- agtoosa-managed-command -->"
 OPENCODE_COMMANDS_DIR = Path(".opencode") / "commands"
 # Project-level slash-command folders each agent tool reads: (folder, file suffix, format).
 COMMAND_HOSTS: Dict[str, Tuple[Path, str, str]] = {
-    "opencode": (OPENCODE_COMMANDS_DIR, ".md", "md"),
+    "opencode": (OPENCODE_COMMANDS_DIR, ".md", "opencode"),
     "cursor": (Path(".cursor") / "commands", ".md", "md"),
     "copilot": (Path(".github") / "prompts", ".prompt.md", "md"),
     "windsurf": (Path(".windsurf") / "workflows", ".md", "md"),
@@ -46,13 +43,17 @@ class WorkflowSkill:
         )
 
     def render_command(self, fmt: str = "md") -> str:
-        """Render a slash command whose prompt template is the workflow body (Markdown or Gemini TOML)."""
+        """Render a slash command whose prompt template is the workflow body.
+
+        Gemini (``toml``) and OpenCode have a placeholder for the words typed after the command. Cursor, Copilot and
+        Windsurf document none; there the words are part of the same message, which the body tells the AI to read."""
         if fmt == "toml":
             body = f"{COMMAND_MARKER}\n{self.body.strip()}\n\n{{{{args}}}}\n".replace('"""', '\\"\\"\\"')
             return f"# {COMMAND_MARKER}\ndescription = {json.dumps(self.description, ensure_ascii=False)}\nprompt = \"\"\"\n{body}\"\"\"\n"
+        typed = "\nWords typed after the command: $ARGUMENTS\n" if fmt == "opencode" else ""
         return (
             f"---\ndescription: {json.dumps(self.description)}\n---\n\n"
-            f"{COMMAND_MARKER}\n{self.body.strip()}\n"
+            f"{COMMAND_MARKER}\n{self.body.strip()}\n{typed}"
         )
 
 
@@ -87,42 +88,37 @@ If the person says to go ahead with your assumptions, stop asking and write down
 WORKFLOWS: Tuple[WorkflowSkill, ...] = (
     WorkflowSkill(
         "ag",
-        "Start here (/ag): turn a plain request into a build-ready spec, or do the one next step.",
+        "Start here: turn a plain request into a build-ready spec. With no request, or as `/ag next`, do the one next step in the plan.",
         """# Agtoosa
 
 Use only these six commands: `agtoosa onboard`, `agtoosa spec`, `agtoosa next`, `agtoosa query`, `agtoosa status`, `agtoosa ship`.
 
-1. No `.agtoosa/` folder yet: `agtoosa onboard`.
-2. The person asked for a change: look at the code with `agtoosa query "<request>"`, run the interview below, then draft it with `agtoosa spec new "<title>" --goal "<goal>"`. It lists the linked code, callers and tests: read them, then name the files that will really change in the tasks. Fill in checkable acceptance criteria and write each task as a work order.
-3. Tell the person the goal, criteria and tasks in a few lines, then run `agtoosa spec approve <DEV-id>`: it checks the spec and marks it ready to build. Do not wait for a signature. If the person objects, change the spec. Only if a command says the policy requires a signed approval, ask the person to run it.
-4. Offer `agtoosa next auto`, which builds the story on a branch ready for review. Run it only if they accept.
-5. No request: `agtoosa next dry` names the one next step and `agtoosa status` shows where things stand. Say it in one sentence, then do it.
-6. Finished work: `agtoosa ship <DEV-id>`.
+First read the words typed after `/ag` in the same message. No words, or only the word `next`: do the next step. Anything else is a request, even when it starts with "next" (`/ag next to the cart, add a button`).
+
+No `.agtoosa/` folder yet: run `agtoosa onboard` before either one.
+
+## The next step: `/ag` or `/ag next`
+
+1. `agtoosa next dry` names the one next step, why, the code and tests the project graph links to it, and the slash command that takes it.
+2. `agtoosa status plan` reviews `docs/Master-Plan.md` read-only and `agtoosa status git` summarises story activity. Mention a finding only if it changes the next step.
+3. Say the step in one sentence, then follow the slash command it names: `/ag-plan` when the story needs a spec, `/ag-build` when tasks are open or a review is due, `/ag-ship` when all tasks are done or a finished story is still in the queue.
+4. Nothing open: say so, then offer the code it suggests from the graph, or one plan finding to fix, as the next request. Let the person pick.
+
+## A request: `/ag <what you want>`
+
+1. Look at the code with `agtoosa query "<request>"`, run the interview below, then draft it with `agtoosa spec new "<title>" --goal "<goal>"`. It lists the linked code, callers and tests: read them, then name the files that will really change in the tasks. Fill in checkable acceptance criteria and write each task as a work order.
+2. Tell the person the goal, criteria and tasks in a few lines, then run `agtoosa spec approve <DEV-id>`: it checks the spec and marks it ready to build. Do not wait for a signature. If the person objects, change the spec. Only if a command says the policy requires a signed approval, ask the person to run it.
+3. Offer `agtoosa next auto`, which builds the story on a branch ready for review. Run it only if they accept.
 
 Do one step per turn.
 """ + SMART_INTERVIEW,
-    ),
-    WorkflowSkill(
-        "ag-next",
-        "Review the Master-Plan (/ag-status) and suggest the next step for /ag-plan (spec), /ag-build or /ag-ship (aliases /Next, Naxt, ag-Next, Agtoosa Next).",
-        """# Agtoosa: review the plan and hand off the next step
-
-Aliases: `/Next`, "Naxt", "ag-Next", "Agtoosa Next".
-
-0. `agtoosa track` first: follow the rules it prints for the current track.
-1. `agtoosa next dry` names the one next step, why, the code and tests the project graph links to it, and the slash command that takes it.
-2. `agtoosa status plan` reviews `docs/Master-Plan.md` read-only and `agtoosa status git` summarises story activity. Mention a finding only if it changes the next step.
-3. Hand off to the slash command it names: `/ag-plan` when the story needs a spec, `/ag-build` when tasks are open or a review is due, `/ag-ship` when all tasks are done, or when a finished story is still in the queue.
-4. Nothing open: say so, then offer the code it suggests from the graph, or one plan finding to fix, as the next `/ag-plan` request. Let the person pick.
-5. Never edit the plan or start more than one step. Say the one next step and the slash command it goes to, then do it.
-""",
     ),
     WorkflowSkill(
         "ag-plan",
         "Turn a request into a build-ready spec with acceptance criteria and tasks. Sets the project up on first use.",
         """# Plan the work
 
-0. `agtoosa track` first: follow the plan rules it prints for the current track.
+0. `agtoosa track --request "<request>"` first: follow the plan rules it prints.
 1. Run the interview below. It comes before every command that writes: `agtoosa init`, `agtoosa task add` and `agtoosa spec new`.
 2. First use only (skip if `.agtoosa/` exists): `agtoosa init --no-input --name <name> --goal "<one sentence>"`, with the other answers in `--users`, `--proof`, `--workflow` and `--epic`. Ask which version comes first and which test stages (alpha, beta, rc) precede a final release, and pass `--first-version <version>` and `--stages <list or none>`. In a project that is already set up, `agtoosa release` says whether that choice is still missing; ask before the first spec and save it with `agtoosa release rule --first <version> --stages <list>`. Small bug or chore with no spec needed: `agtoosa task add "<work order in one line>"`, then stop.
 3. `agtoosa graph build`, so the spec starts from the code as it is now.
@@ -139,7 +135,7 @@ Do not start building before the spec is marked Build-ready.
         "Build the next task of a build-ready spec, check it, and tick it off. Includes the architecture review.",
         """# Build the next task
 
-0. `agtoosa track` first: follow the build rules it prints for the current track.
+0. `agtoosa track --request "<request>"` first, with the person's words or the story title: follow the build rules it prints.
 1. `agtoosa graph build`, then `agtoosa next dry --json`. For an open task it holds the work order: the task, its criteria, the code to read and the tests that cover it. `agtoosa spec <DEV-id>` shows the whole story. Build one task only.
 2. Before changing shared code: `agtoosa graph impact <symbol>` for what depends on it.
 3. Make the change, with a test that cites the story and criterion (`# DEV-n AC-n`), so the graph links the proof.
@@ -156,6 +152,7 @@ If a test fails twice, stop and say what you tried. Do not edit the spec to pass
         "Check a finished story is ready, then release it: changelog, archive, plan update, short retro.",
         """# Ship a story
 
+0. `agtoosa track --request "<request>"` first, with the person's words or the story title: follow the ship rules it prints.
 1. `agtoosa ship <DEV-id> --readiness` lists blockers (open tasks, unproven criteria, a forged approval). Report them and stop if any. `agtoosa next dry --story <DEV-id>` shows the story's linked code, tests and criteria no test cites.
 2. With no blockers, do the rest without asking for approval or showing a preview: running `ag-ship` is the go-ahead.
 3. `agtoosa ship <DEV-id> --release`, then `agtoosa ship retro <DEV-id>`. Retro follow-ups stay proposals until a person approves them.
@@ -168,24 +165,11 @@ Say what shipped, in which version, and what the follow-ups are in a few lines.
 """,
     ),
     WorkflowSkill(
-        "ag-handoff",
-        "Save a local session handoff so a fresh AI session knows what is done, what is next and what only this chat knew.",
-        """# Hand off this session
-
-0. `agtoosa track` first: follow the plan, build and ship rules it prints for the current track.
-1. `agtoosa handoff --session` writes `docs/handoffs/SESSION.md` with the next lifecycle decision, active story, recent commits, uncommitted files and plan state.
-2. `agtoosa next dry` shows the active story's linked code and tests from the graph. Name the ones the next session should open first in a note.
-3. Add what only this session knows by running it again with repeated `--note "..."` options: decisions made, failed attempts, files touched, next command. Never include secrets, tokens, private URLs or raw transcripts.
-4. Read the handoff back once and confirm it names one next step and no stale claims; the Master-Plan and spec files remain the source of truth for done work.
-5. Say the handoff path and the single next command to run in a fresh session. Suggest committing `docs/handoffs/SESSION.md` when the person wants it shared.
-""",
-    ),
-    WorkflowSkill(
         "ag-status",
-        "Show the Master-Plan (/ag-status): what is open and delivered, linked code and tests, plan health with fixes, and the one next step; read-only.",
+        "Show the Master-Plan: what is open and delivered, linked code and tests, plan health with fixes, and the one next step; read-only.",
         """# Show the Master-Plan and how healthy it is
 
-0. `agtoosa track` first: follow the rules it prints for the current track.
+0. `agtoosa track --request "<request>"` first: follow the status rules it prints.
 1. Read-only: never edit `docs/Master-Plan.md`, specs, git state or any file. Tick nothing; every finding names the command that fixes it.
 2. `agtoosa status plan` prints the plan from `docs/Master-Plan.md`: each wave and open epic with its state, then every open story with its tasks and, from the project graph, its code, tests and criteria no test cites. Below that is the health score. Unknown factors stay unknown; never count them as healthy. If it says there is no graph, run `agtoosa graph build` and repeat.
 3. `agtoosa release` shows each planned version with its stories, any story without a fitting version, and the next version by the project's rule. `agtoosa status git` summarises story activity from commit subjects, and `agtoosa next dry` names the one next step.
@@ -198,61 +182,22 @@ Say what shipped, in which version, and what the follow-ups are in a few lines.
 If `docs/Master-Plan.md` is missing, say so and point to `ag-plan`.
 """,
     ),
-    WorkflowSkill(
-        "agi",
-        "Internal track (Agtoosa repo only): show the next engine-improvement step.",
-        """# Agtoosa internal: what is next?
+)
 
-0. Run `agtoosa track --request engine`. If it says the track is not engine or this is not the Agtoosa repository, say these skills are for developing Agtoosa itself and stop.
-1. Read the engine rules it prints, use `agtoosa next dry` to see what the plan has next (take it only if it is engine work), and read `docs/specs/epic-002-measured-parity-and-knowledge-coverage.md` for what is open.
-2. `docs/knowledge-coverage.md` lists what is measured and what is not. Pick the item with a measurable claim.
-3. Name the one next step: `agi-plan` if no spec covers it, `agi-build` if a spec has open tasks, `agi-ship` if done.
-""",
-    ),
+# Opt-in commands: written only when asked for (`agtoosa skill install --workflows --advanced`, or `agtoosa tracker
+# enable` for ag-sync alone), then kept current where they are installed.
+OPTIONAL_WORKFLOWS: Tuple[WorkflowSkill, ...] = (
     WorkflowSkill(
-        "agi-status",
-        "Internal track (Agtoosa repo only): report engine-track status, open EPIC-002 tasks and measured gaps.",
-        """# Agtoosa internal: where does engine work stand?
+        "ag-handoff",
+        "Save a local session handoff so a fresh AI session knows what is done, what is next and what only this chat knew.",
+        """# Hand off this session
 
-0. Run `agtoosa track --request engine`. If it says the track is not engine or this is not the Agtoosa repository, say these skills are for developing Agtoosa itself and stop.
-1. Read-only status report: do not edit files or tick tasks.
-2. `agtoosa spec EPIC-002` lists open checkboxes, `agtoosa ledger` shows measured capabilities, and `docs/knowledge-coverage.md` says what is measured, limited and not done.
-3. Report the open EPIC-002 tasks, the measured gaps, and the one next engine step with a measurable claim. Name `agi-plan` if no spec covers it, `agi-build` if it has open tasks, or `agi-ship` if done.
-""",
-    ),
-    WorkflowSkill(
-        "agi-plan",
-        "Internal track (Agtoosa repo only): plan an engine change with a measurable claim first.",
-        """# Plan an engine change
-
-0. Run `agtoosa track --request engine`. If it says the track is not engine or this is not the Agtoosa repository, say these skills are for developing Agtoosa itself and stop.
-1. State the claim as a number or a failing case (for example a gold-label recall) before any code.
-2. Run the interview below, then `agtoosa spec new "<title>"` naming the engine modules touched; criteria must be checkable by a test or by `scripts/evaluate_graph_quality.py`.
-3. Run `agtoosa spec analyze <DEV-id>` until there are no must-fix gaps, then run `agtoosa spec approve <DEV-id>` to mark it ready to build; `agtoosa spec verify <DEV-id>` confirms a signed approval where the policy requires one.
-""" + SMART_INTERVIEW,
-    ),
-    WorkflowSkill(
-        "agi-build",
-        "Internal track (Agtoosa repo only): build one engine task test-first and keep the measurements honest.",
-        """# Build an engine task
-
-0. Run `agtoosa track --request engine`. If it says the track is not engine or this is not the Agtoosa repository, say these skills are for developing Agtoosa itself and stop.
-1. Write the failing test or add the new gold case first. Never lower a floor in the gold manifest to pass.
-2. Make the change, then `PYTHONPATH=. python scripts/evaluate_graph_quality.py` and compare with before.
-3. `rm -f .agtoosa/graph.db*`, `agtoosa graph build`, then `agtoosa review --strict`.
-4. `agtoosa build <DEV-id> --done --test "<test command>"` ticks the task.
-""",
-    ),
-    WorkflowSkill(
-        "agi-ship",
-        "Internal track (Agtoosa repo only): ship an engine change and record what is still unverified.",
-        """# Ship an engine change
-
-0. Run `agtoosa track --request engine`. If it says the track is not engine or this is not the Agtoosa repository, say these skills are for developing Agtoosa itself and stop.
-1. `agtoosa ship <DEV-id> --readiness` and report blockers.
-2. Update `docs/knowledge-coverage.md` with the measured change and what is still unverified.
-3. With no blockers, without asking for approval: `agtoosa ship <DEV-id> --release`.
-4. Commit on a branch, push, open a pull request if there is none and merge it into `main` when CI is green. Stop and report if CI fails or the merge is refused; never force-push or bypass branch protection.
+0. `agtoosa track` first: follow the plan, build and ship rules it prints for the current track.
+1. `agtoosa handoff --session` writes `docs/handoffs/SESSION.md` with the next lifecycle decision, active story, recent commits, uncommitted files and plan state.
+2. `agtoosa next dry` shows the active story's linked code and tests from the graph. Name the ones the next session should open first in a note.
+3. Add what only this session knows by running it again with repeated `--note "..."` options: decisions made, failed attempts, files touched, next command. Never include secrets, tokens, private URLs or raw transcripts.
+4. Read the handoff back once and confirm it names one next step and no stale claims; the Master-Plan and spec files remain the source of truth for done work.
+5. Say the handoff path and the single next command to run in a fresh session. Suggest committing `docs/handoffs/SESSION.md` when the person wants it shared.
 """,
     ),
     WorkflowSkill(
@@ -286,19 +231,6 @@ Report each failure with the rule it broke and the files involved. Fix the cause
 """,
     ),
     WorkflowSkill(
-        "agtoosa-spec",
-        "Read a story's acceptance criteria and tasks, then verify it can ship.",
-        """# Work from a spec
-
-1. Read the story: `agtoosa spec <DEV-id>` shows criteria, tasks and status.
-2. Build against the criteria. Tick each `- [x] **Task n.m**` in `docs/specs/spec-<id>-*.md` as it lands.
-3. Gate: `agtoosa ship <DEV-id>`. Add `--require-evidence` to also demand a linked test.
-4. `agtoosa ship all` checks every story.
-
-A story with no tasks and no recorded done status cannot ship. Do not edit a spec to pass the gate.
-""",
-    ),
-    WorkflowSkill(
         "agtoosa-refactor",
         "Plan and apply safe refactors: break dependency cycles, find dead code, roll back a bad change.",
         """# Refactor safely
@@ -324,10 +256,6 @@ Apply one change at a time so a rollback is small.
 5. `agtoosa attest generate` / `verify` records and checks a signed architecture attestation.
 """,
     ),
-)
-
-# Opt-in skills: written only when asked for (`agtoosa tracker enable`), then kept current.
-OPTIONAL_WORKFLOWS: Tuple[WorkflowSkill, ...] = (
     WorkflowSkill(
         "ag-sync",
         "Power users: keep GitHub issues matching the Master-Plan. Only when asked.",
@@ -346,8 +274,21 @@ Run only when the person asks. `docs/Master-Plan.md` is the source of truth. Iss
 )
 
 
+# Commands earlier versions installed, and what does their work now. Setup deletes their marked copies (DEV-349).
+REMOVED: Dict[str, str] = {
+    "ag-next": "ag", "agtoosa-spec": "ag-status", "agi": "ag", "agi-status": "ag-status", "agi-plan": "ag-plan",
+    "agi-build": "ag-build", "agi-ship": "ag-ship",
+}
+ADVANCED_INSTALL = "agtoosa skill install --workflows --advanced"
+
+
 def catalog() -> List[Dict[str, Any]]:
     return [{"name": w.name, "description": w.description, "body_chars": len(w.body)} for w in WORKFLOWS]
+
+
+def command_table(skills: Sequence[WorkflowSkill]) -> str:
+    """The Markdown table the guides show for these commands; a test keeps the two equal."""
+    return "\n".join(["| Command | What it does |", "|---|---|"] + [f"| `/{w.name}` | {w.description} |" for w in skills])
 
 
 def upfront_cost(skills: Tuple[WorkflowSkill, ...] = WORKFLOWS) -> int:
@@ -359,8 +300,8 @@ def validate(skills: Tuple[WorkflowSkill, ...] = WORKFLOWS) -> List[str]:
     problems: List[str] = []
     names = set()
     for w in skills:
-        if w.name not in (ENTRY_SKILL, INTERNAL_ENTRY) and not w.name.startswith((SKILL_PREFIX, SHORT_PREFIX, INTERNAL_PREFIX)):
-            problems.append(f"{w.name}: name must start with '{SKILL_PREFIX}', '{SHORT_PREFIX}' or '{INTERNAL_PREFIX}'")
+        if w.name != ENTRY_SKILL and not w.name.startswith((SKILL_PREFIX, SHORT_PREFIX)):
+            problems.append(f"{w.name}: name must start with '{SKILL_PREFIX}' or '{SHORT_PREFIX}'")
         if w.name in names:
             problems.append(f"{w.name}: duplicate name")
         names.add(w.name)
@@ -382,75 +323,86 @@ _HOST_DIRS = {
 ALL_HOSTS = ("agents", "opencode", "claude")
 
 
-def _is_internal(w: WorkflowSkill) -> bool:
-    return w.name == INTERNAL_ENTRY or w.name.startswith(INTERNAL_PREFIX)
+def _copies(workspace_root: Path, name: str) -> Iterator[Tuple[Path, str]]:
+    """Every place a command can be installed, with the marker that says the file is ours."""
+    for parts in sorted(set(_HOST_DIRS.values())):
+        yield workspace_root.joinpath(*parts) / name / "SKILL.md", MANAGED_MARKER
+    for folder, suffix, _fmt in COMMAND_HOSTS.values():
+        yield workspace_root / folder / f"{name}{suffix}", COMMAND_MARKER
 
 
-def _remove_internal(workspace_root: Path, base: Path, host: str) -> None:
-    """Delete internal skill files that carry our marker, and their folder when nothing else is in it."""
-    for w in filter(_is_internal, WORKFLOWS):
-        targets = [(base / w.name / "SKILL.md", MANAGED_MARKER)]
-        for folder, suffix, _fmt in COMMAND_HOSTS.values():
-            targets.append((workspace_root / folder / f"{w.name}{suffix}", COMMAND_MARKER))
-        for path, marker in targets:
-            if path.is_file() and marker in path.read_text(encoding="utf-8", errors="ignore"):
-                path.unlink()
-                if path.name == "SKILL.md" and not any(path.parent.iterdir()):
-                    path.parent.rmdir()
+def _is_ours(path: Path, marker: str) -> bool:
+    return path.is_file() and marker in path.read_text(encoding="utf-8", errors="ignore")
+
+
+def is_installed(workspace_root: Path, name: str) -> bool:
+    return any(path.is_file() for path, _marker in _copies(workspace_root, name))
+
+
+def remove_commands(workspace_root: Path, names: Sequence[str]) -> List[str]:
+    """Delete the copies of these commands that carry our marker. A file a person wrote, or a link out of the project, stays."""
+    removed: List[str] = []
+    root = workspace_root.resolve()
+    for name in names:
+        for path, marker in _copies(workspace_root, name):
+            if not _is_ours(path, marker) or not path.resolve().is_relative_to(root):
+                continue
+            path.unlink()
+            removed.append(str(path))
+            folder = path.parent
+            if path.name == "SKILL.md" and not folder.is_symlink() and not any(folder.iterdir()):
+                folder.rmdir()
+    return removed
+
+
+def remove_advanced(workspace_root: Path) -> List[str]:
+    return remove_commands(workspace_root, [w.name for w in OPTIONAL_WORKFLOWS])
 
 
 def install_workflows(workspace_root: Path, target: str = "all", optional: Sequence[str] = ()) -> Dict[str, Any]:
-    """Write one SKILL.md per workflow and, for OpenCode, one slash command per workflow.
+    """Write the everyday commands as one SKILL.md or slash-command file each, for the chosen tools.
 
-    Never overwrite a skill or command file the user wrote themselves. The internal ``agi`` skills belong only in the
-    Agtoosa repository; elsewhere, copies an earlier version installed are removed.
+    Opt-in commands are written when named in ``optional`` and refreshed where a copy of ours is already there. Copies
+    of commands that no longer exist are deleted. A skill or command file the user wrote is never overwritten or deleted.
     """
-    internal = dogfood.is_agtoosa_repo(workspace_root)
-    hosts = list(ALL_HOSTS) if target == "all" else [target]
+    hosts = list(ALL_HOSTS) + list(COMMAND_HOSTS) if target == "all" else [target]
     installed: List[str] = []
     installed_commands: List[str] = []
     skipped: List[str] = []
     seen = set()
-    chosen_all: Dict[str, WorkflowSkill] = {}
-    if not internal and target == "all":
-        _remove_internal(workspace_root, workspace_root / ".agents" / "skills", "agents")
-    for host in hosts:
-        if host not in _HOST_DIRS:
+    removed = remove_commands(workspace_root, list(REMOVED))
+
+    def put(path: Path, marker: str, text: str, wanted: bool, done: List[str], label: str) -> None:
+        ours = _is_ours(path, marker)
+        if not wanted and not ours:
+            return
+        if path.exists() and not ours:
+            skipped.append(str(path))
+            return
+        path.parent.mkdir(parents=True, exist_ok=True)
+        safe_write.write(path, text, root=workspace_root, label=label)
+        done.append(str(path))
+
+    everyday = {w.name for w in WORKFLOWS}
+    for w in WORKFLOWS + OPTIONAL_WORKFLOWS:
+        wanted = w.name in everyday or w.name in optional
+        for host in hosts:
+            if host in _HOST_DIRS:
+                path = workspace_root.joinpath(*_HOST_DIRS[host]) / w.name / "SKILL.md"
+                if path not in seen:
+                    seen.add(path)
+                    put(path, MANAGED_MARKER, w.render(), wanted, installed, "skill install")
             if host in COMMAND_HOSTS:
-                chosen_all.update({w.name: w for w in WORKFLOWS if internal or not _is_internal(w)})
-            continue
-        base = workspace_root.joinpath(*_HOST_DIRS[host])
-        if base in seen:
-            continue
-        seen.add(base)
-        if not internal:
-            _remove_internal(workspace_root, base, host)
-        chosen = tuple(w for w in WORKFLOWS if internal or not _is_internal(w)) + tuple(w for w in OPTIONAL_WORKFLOWS
-                                   if w.name in optional or (base / w.name / "SKILL.md").exists())
-        chosen_all.update({w.name: w for w in chosen})
-        for w in chosen:
-            path = base / w.name / "SKILL.md"
-            if path.exists() and MANAGED_MARKER not in path.read_text(encoding="utf-8", errors="ignore"):
-                skipped.append(str(path))
-                continue
-            path.parent.mkdir(parents=True, exist_ok=True)
-            safe_write.write(path, w.render(), root=workspace_root, label="skill install")
-            installed.append(str(path))
-    command_hosts = list(COMMAND_HOSTS) if target == "all" else [h for h in hosts if h in COMMAND_HOSTS]
-    for host in command_hosts:
-        folder, suffix, fmt = COMMAND_HOSTS[host]
-        for w in chosen_all.values():
-            path = workspace_root / folder / f"{w.name}{suffix}"
-            if path.exists() and COMMAND_MARKER not in path.read_text(encoding="utf-8", errors="ignore"):
-                skipped.append(str(path))
-                continue
-            path.parent.mkdir(parents=True, exist_ok=True)
-            safe_write.write(path, w.render_command(fmt), root=workspace_root, label="command install")
-            installed_commands.append(str(path))
+                folder, suffix, fmt = COMMAND_HOSTS[host]
+                path = workspace_root / folder / f"{w.name}{suffix}"
+                if path not in seen:
+                    seen.add(path)
+                    put(path, COMMAND_MARKER, w.render_command(fmt), wanted, installed_commands, "command install")
     return {
         "target": target,
         "installed_files": installed,
         "installed_commands": installed_commands,
+        "removed_files": removed,
         "skipped_user_files": skipped,
         "upfront_chars": upfront_cost(),
     }
