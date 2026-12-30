@@ -122,7 +122,7 @@ class TestAgentWorkflowEnforcer(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             (root / ".git").mkdir()
-            ret, out = run(root, "autopilot", "--json")
+            ret, out = run(root, "autopilot", "--git-hooks", "--json")
             self.assertEqual(ret, 0)
             data = json.loads(out)
             self.assertEqual(set(data["git_hooks_installed"]), expected)

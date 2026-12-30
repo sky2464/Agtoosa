@@ -75,7 +75,7 @@ def test_onboard_installs_git_hooks_and_skips_mcp_when_asked(tmp_path, capsys):
     _git(tmp_path, "init", "-q")
     (tmp_path / "app.py").write_text("x = 1\n", encoding="utf-8")
 
-    rc = main(["-C", str(tmp_path), "onboard", "--no-mcp", "--json"])
+    rc = main(["-C", str(tmp_path), "onboard", "--git-hooks", "--no-mcp", "--json"])
 
     assert rc == 0
     report = json.loads(capsys.readouterr().out)
@@ -121,7 +121,7 @@ def test_onboard_report_names_placeholders_and_blocking_hooks(tmp_path, capsys):
     # DEV-299 AC-1 AC-2
     _git(tmp_path, "init", "-q")
 
-    assert main(["-C", str(tmp_path), "onboard", "--no-graph"]) == 0
+    assert main(["-C", str(tmp_path), "onboard", "--no-graph", "--git-hooks"]) == 0
 
     out = capsys.readouterr().out
     for name in ("product.md", "tech-stack.md", "workflow.md"):
@@ -129,7 +129,7 @@ def test_onboard_report_names_placeholders_and_blocking_hooks(tmp_path, capsys):
     assert "- docs/Master-Plan.md (" in out
     assert "pre-commit can block a commit and pre-push can block a push" in out
     assert "every worktree" in out
-    assert "--no-git-hooks" in out
+    assert "agtoosa guard --uninstall-hooks" in out
 
 
 def test_onboard_report_omits_filled_files_and_hooks_it_did_not_install(tmp_path, capsys):
