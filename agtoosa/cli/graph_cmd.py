@@ -1367,19 +1367,23 @@ def cmd_skill_install(args: Any, workspace_root: Path) -> int:
     """Install universal agent skill bundles (DEV-037)."""
     from agtoosa.core.topology_compiler import SkillInstaller
 
-    if getattr(args, "workflows", False):
-        from agtoosa.workflow.workflow_skills import install_workflows
-        res = install_workflows(workspace_root, target=getattr(args, "target", "all"))
+    advanced = getattr(args, "advanced", False)
+    if advanced or getattr(args, "workflows", False):
+        from agtoosa.workflow import workflow_skills as ws
+        res = ws.install_workflows(workspace_root, target=getattr(args, "target", "all"),
+                                   optional=[w.name for w in ws.OPTIONAL_WORKFLOWS] if advanced else ())
         if getattr(args, "json", False):
             print(json.dumps(res, indent=2))
         else:
             commands = res.get("installed_commands", [])
             print(f"\n📦 AgToosa workflow skills installed ({len(res['installed_files'])} files, "
-                  f"{len(commands)} OpenCode slash commands, {res['upfront_chars']} chars loaded up front)")
+                  f"{len(commands)} slash commands, {res['upfront_chars']} chars loaded up front)")
             for f in res["installed_files"]:
                 print(f"   • {f}")
             for f in commands:
                 print(f"   • {f}")
+            for f in res["removed_files"]:
+                print(f"   • removed (no longer a command): {f}")
             for f in res["skipped_user_files"]:
                 print(f"   • skipped (your own file): {f}")
         return 0
@@ -1406,6 +1410,21 @@ def cmd_skill_install(args: Any, workspace_root: Path) -> int:
     return 0
 
 
+def cmd_skill_remove(args: Any, workspace_root: Path) -> int:
+    """Remove the opt-in slash commands (DEV-349)."""
+    from agtoosa.workflow import workflow_skills as ws
+
+    removed = ws.remove_advanced(workspace_root)
+    if getattr(args, "json", False):
+        print(json.dumps({"removed_files": removed}, indent=2))
+        return 0
+    for f in removed:
+        print(f"   • removed: {f}")
+    print(f"✅ Removed {len(removed)} file(s). Add them back with: {ws.ADVANCED_INSTALL}" if removed
+          else "No advanced commands are installed here.")
+    return 0
+
+
 def cmd_skill_list(args: Any, workspace_root: Path) -> int:
     """List workflow skills with their always-loaded cost (DEV-201)."""
     from agtoosa.workflow import workflow_skills as ws
@@ -1413,11 +1432,15 @@ def cmd_skill_list(args: Any, workspace_root: Path) -> int:
     items = ws.catalog()
     cost = ws.upfront_cost()
     if getattr(args, "json", False):
-        print(json.dumps({"skills": items, "upfront_chars": cost, "budget_chars": ws.UPFRONT_BUDGET_CHARS}, indent=2))
+        advanced = [{"name": w.name, "description": w.description} for w in ws.OPTIONAL_WORKFLOWS]
+        print(json.dumps({"skills": items, "advanced": advanced, "upfront_chars": cost, "budget_chars": ws.UPFRONT_BUDGET_CHARS}, indent=2))
         return 0
     print("\n📚 AgToosa workflow skills (description loads up front, body on demand)")
     for it in items:
         print(f"   • {it['name']}: {it['description']}")
+    print(f"\n   Advanced, added with `{ws.ADVANCED_INSTALL}`:")
+    for w in ws.OPTIONAL_WORKFLOWS:
+        print(f"   • {w.name}: {w.description}")
     print(f"\n   Up-front cost: {cost} chars (budget {ws.UPFRONT_BUDGET_CHARS})\n")
     return 0
 

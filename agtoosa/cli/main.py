@@ -846,8 +846,12 @@ def main(argv=None) -> int:
     skill_inst_p = skill_sub.add_parser("install", help="Install skill files for any supported agent host")
     skill_inst_p.add_argument("-t", "--target", type=str, default="all", choices=["all", "agents", "opencode", "claude", "cursor", "gemini", "antigravity"], help="Target location (default: all; agents = portable .agents/skills, opencode = .opencode/skills; host names are compatibility aliases)")
     skill_inst_p.add_argument("-p", "--path", type=str, help="Custom output directory or file path")
-    skill_inst_p.add_argument("--workflows", action="store_true", help="Install the on-demand workflow skills (/ag-*, /agi-*, agtoosa-*) instead of the single bundle")
+    skill_inst_p.add_argument("--workflows", action="store_true", help="Install the everyday slash commands (/ag, /ag-plan, /ag-build, /ag-ship, /ag-status) instead of the single bundle")
+    skill_inst_p.add_argument("--advanced", action="store_true", help="Also add the opt-in commands; implies --workflows")
     skill_inst_p.add_argument("--json", action="store_true", help="Output installation summary as JSON")
+    skill_rm_p = skill_sub.add_parser("remove", help="Remove the opt-in slash commands from this project")
+    skill_rm_p.add_argument("--advanced", action="store_true", required=True, help="Remove every opt-in command Agtoosa installed; your own files stay")
+    skill_rm_p.add_argument("--json", action="store_true", help="Output as JSON")
     skill_list_p = skill_sub.add_parser("list", help="List workflow skills and their up-front context cost")
     skill_list_p.add_argument("--json", action="store_true", help="Output as JSON")
     skill_route_p = skill_sub.add_parser("route", help="Pick the skill for a request deterministically (explains every candidate)")
@@ -1540,6 +1544,9 @@ def main(argv=None) -> int:
         if args.skill_action == "install":
             from agtoosa.cli.graph_cmd import cmd_skill_install
             return cmd_skill_install(args, workspace_root)
+        if args.skill_action == "remove":
+            from agtoosa.cli.graph_cmd import cmd_skill_remove
+            return cmd_skill_remove(args, workspace_root)
         if args.skill_action in ("route", "check"):
             from agtoosa.cli.hygiene_cmds import cmd_skill_route
             return cmd_skill_route(args, workspace_root)
