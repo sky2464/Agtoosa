@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 from typing import Any, Dict, List, Optional, Tuple
 from agtoosa.core import citations as cit
+from agtoosa.core import schema_check
 from agtoosa.core.context_selection import select_context
 from agtoosa.core.submodular import estimate_token_cost
 from agtoosa.core.topology_compiler import TopologyContextCompiler
@@ -52,7 +53,17 @@ class ContextCompiler:
 
     def compile_context(self, target_id: str, radius: int = 2, hybrid: bool = False,
                         budget_tokens: int = DEFAULT_PACK_BUDGET) -> Optional[str]:
-        """Compile a prompt pack of at most ``budget_tokens`` for a target task, story, or symbol."""
+        """Compile a prompt pack of at most ``budget_tokens`` for a target task, story, or symbol.
+
+        The record of what went in and out must match its contract, so a caller never writes a pack without one.
+        """
+        pack = self._compile_pack(target_id, radius, hybrid, budget_tokens)
+        if pack is not None:
+            schema_check.require_contract("context-compilation", {"target": target_id, "included": self.last_items,
+                                                                  "excluded": self.last_excluded})
+        return pack
+
+    def _compile_pack(self, target_id: str, radius: int, hybrid: bool, budget_tokens: int) -> Optional[str]:
         self.last_items, self.last_excluded, self.last_report = [], [], {}
         self.snapshot_id = (self.store.get_latest_snapshot() or {}).get("id") or "unpublished"
         self._fingerprints = self.store.get_fingerprints()

@@ -1,2 +1,4 @@
 include README.md
 recursive-include agtoosa/graph/web *
+recursive-include agtoosa/core/contracts *.json
+recursive-include agtoosa/core/scenarios *.json

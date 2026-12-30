@@ -47,7 +47,7 @@ jobs:
         run: |
           uv venv /tmp/smoke
           uv pip install --python /tmp/smoke/bin/python python_dist/*.whl
-          cd /tmp && /tmp/smoke/bin/agtoosa version
+          cd /tmp && /tmp/smoke/bin/agtoosa version && /tmp/smoke/bin/agtoosa contracts check
       - uses: actions/upload-artifact@v4
         with:
           name: python-dist
@@ -89,7 +89,7 @@ jobs:
       - name: Smoke-test the binary and verify its checksum
         shell: bash
         run: |
-          if [ -f release_dist/agtoosa.exe ]; then release_dist/agtoosa.exe version; else release_dist/agtoosa version; fi
+          if [ -f release_dist/agtoosa.exe ]; then release_dist/agtoosa.exe version; release_dist/agtoosa.exe contracts check; else release_dist/agtoosa version; release_dist/agtoosa contracts check; fi
           python - <<'PY'
           import hashlib
           from pathlib import Path

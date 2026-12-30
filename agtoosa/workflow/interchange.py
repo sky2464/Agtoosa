@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List
 
-from agtoosa.core import untrusted
+from agtoosa.core import schema_check, untrusted
 from agtoosa.workflow import spec_model as sm
 
 FRAMEWORKS = ("speckit", "openspec", "bmad", "kiro")
@@ -27,8 +27,10 @@ def slug(title: str) -> str:
 
 def manifest_from_spec(root: Path, story: str) -> Dict[str, Any]:
     s = sm.read(root, story)
-    return {"story": story, "title": s["title"], "status": s["status"], "acceptance": [a["text"] for a in s["acs"]],
-            "tasks": [{"text": t["text"], "done": t["done"]} for t in s["tasks"]], "notes": []}
+    manifest = {"story": story, "title": s["title"], "status": s["status"], "acceptance": [a["text"] for a in s["acs"]],
+                "tasks": [{"text": t["text"], "done": t["done"]} for t in s["tasks"]], "notes": []}
+    schema_check.require_contract("interchange-manifest", manifest)
+    return manifest
 
 
 def _box(done: bool) -> str:
@@ -108,17 +110,21 @@ def loss_report(source: Dict[str, Any], fw: str, parsed: Dict[str, Any]) -> Dict
     for f in ("title", "status", "acceptance", "tasks", "notes"):
         if source.get(f) and source.get(f) != parsed.get(f):
             lost.append(f)
-    return {"framework": fw, "lost": sorted(set(lost)), "unsupported_by_framework": list(UNSUPPORTED[fw])}
+    report = {"framework": fw, "lost": sorted(set(lost)), "unsupported_by_framework": list(UNSUPPORTED[fw])}
+    schema_check.require_contract("interchange-loss-report", report)
+    return report
 
 
 def import_proposal(root: Path, files: Dict[str, str], fw: str) -> Path:
     m = parse(files, fw)
     if not m["title"]:
         raise InterchangeError("no title found; is this a " + fw + " layout?")
+    doc = {"status": "pending", "framework": fw, "proposal": m, "apply_with": "agtoosa spec new / spec amend"}
+    schema_check.require_contract("interchange-proposal", doc)
     n = 1 + max([int(p.stem.split("-")[-1]) for p in (root / PROPOSALS).glob("interchange-*.json")] or [0]) if (root / PROPOSALS).is_dir() else 1
     path = root / PROPOSALS / f"interchange-{n}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"status": "pending", "framework": fw, "proposal": m, "apply_with": "agtoosa spec new / spec amend"}, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return path
 
 

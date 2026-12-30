@@ -237,12 +237,12 @@ def cmd_interchange(args: Any, root: Path) -> int:
     if args.interchange_action == "export":
         m = ix.manifest_from_spec(root, args.target)
         files = ix.export(m, args.framework)
+        rep = ix.loss_report(m, args.framework, ix.parse(files, args.framework))
         out = Path(args.output or ".")
         for rel, text in files.items():
             dest = out / rel
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(text, encoding="utf-8")
-        rep = ix.loss_report(m, args.framework, ix.parse(files, args.framework))
         print(f"✅ Wrote {len(files)} file(s) under {out}")
         print("Loss report: " + ", ".join(rep["lost"]) + f" (not supported by {args.framework}: {', '.join(rep['unsupported_by_framework'])})")
         return 0

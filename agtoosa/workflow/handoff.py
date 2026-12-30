@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from agtoosa.core import safe_write
+from agtoosa.core import safe_write, schema_check
 from agtoosa.core.security import redact_secrets
 from agtoosa.core.untrusted import sanitize
 from agtoosa.security import policy as pol
@@ -58,6 +58,7 @@ def build(root: Path, story: str, files: Optional[List[str]] = None, max_files: 
     capsule["capsule_id"] = _id(capsule)
     if safe_write.has_secret(json.dumps(capsule)):
         raise HandoffError("the capsule would contain something that looks like a credential; remove it from the spec first")
+    schema_check.require_contract("capsule", capsule)
     return capsule
 
 
@@ -92,10 +93,11 @@ def accept(root: Path, capsule: Dict[str, Any], envelope: Dict[str, Any]) -> Pat
     res = check(capsule, envelope)
     if not res["ok"]:
         raise HandoffError("not accepted: " + "; ".join(p["detail"] for p in res["problems"][:3]))
+    record = {"capsule_id": capsule["capsule_id"], "story": capsule["story"], "changed_files": sorted(envelope.get("changed_files", []))}
+    schema_check.require_contract("capsule-accepted", record)
     path = root / DIR / f"{capsule['story']}.accepted.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"capsule_id": capsule["capsule_id"], "story": capsule["story"], "changed_files": sorted(envelope.get("changed_files", []))},
-                               indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return path
 
 

@@ -27,6 +27,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/cli/attest_cmd.py` — CLI command handler for agtoosa attest (DEV-038 / Stage 38).
 - `agtoosa/cli/build_cmd.py` — ``agtoosa build`` and ``agtoosa task add`` (DEV-228).
 - `agtoosa/cli/c4_cmd.py` — CLI command handlers for C4 Architecture-as-Code & Live Diagram Sync (DEV-028).
+- `agtoosa/cli/contracts_cmd.py` — ``agtoosa contracts list|check``: the published file formats and a checker for any file in one of them (DEV-335).
 - `agtoosa/cli/delivery_cmds.py` — handoff, import, lane, registry, catalog, tracker, baseline, drift and interchange commands (DEV-234 to DEV-240).
 - `agtoosa/cli/evidence_cmd.py` — ``agtoosa evidence status|run|claim|check`` (DEV-217).
 - `agtoosa/cli/flow_cmds.py` — checkpoint, hello, budget, roles and workspace commands (DEV-180, 181, 182, 188, 261).
@@ -74,6 +75,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/core/pii.py` — PII redaction patterns that extend secret redaction (DEV-247).
 - `agtoosa/core/ranking.py` — One PageRank for every caller (DEV-286). Pure function: callers read the graph and pass ids and edges in.
 - `agtoosa/core/safe_write.py` — Safe, undoable file writes for commands that write files (DEV-190).
+- `agtoosa/core/schema_check.py` — One stdlib JSON-schema checker for every file format Agtoosa publishes (DEV-335).
 - `agtoosa/core/security.py` — Zero-trust security engine: secret redaction, path traversal guards, and gitignore enforcement.
 - `agtoosa/core/submodular.py` — Information-theoretic submodular context optimization for AI coding agents.
 - `agtoosa/core/topology_compiler.py` — Universal Multi-Host Agent Skill & Token-Budgeted Topology Traversal (DEV-037).
@@ -201,6 +203,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/capability_ledger.py` — Capability and evidence ledger (DEV-069).
 - `agtoosa/workflow/change_base.py` — Find the commit a branch started from, and download it when this clone does not have it (DEV-317).
 - `agtoosa/workflow/checkpoints.py` — Human verification checkpoints at the end of a build phase (DEV-261).
+- `agtoosa/workflow/command_log.py` — One structured line per run of a file-exchange command, for ``agtoosa doctor`` (DEV-335).
 - `agtoosa/workflow/compliance.py` — Security validation at every stage with a compliance report (DEV-208).
 - `agtoosa/workflow/constitution.py` — Project constitution checked by every spec and plan (DEV-213).
 - `agtoosa/workflow/context_evidence.py` — Context explain, coverage diagnostics and the pack-versus-plain-search rubric (DEV-255).

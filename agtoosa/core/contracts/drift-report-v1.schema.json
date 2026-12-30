@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agtoosa/contracts/drift-report-v1.schema.json",
+  "title": "Drift report",
+  "description": "Printed by `agtoosa drift assess --json`. The optional fields say how and when a saved report was made.",
+  "type": "object",
+  "required": [
+    "drift",
+    "impact",
+    "rigor",
+    "reasons",
+    "blocking"
+  ],
+  "properties": {
+    "drift": {
+      "type": "object",
+      "required": [
+        "added",
+        "removed",
+        "changed"
+      ],
+      "properties": {
+        "added": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "removed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "impact": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "rigor": {
+      "enum": [
+        "light",
+        "normal",
+        "deep"
+      ]
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "blocking": {
+      "type": "boolean"
+    },
+    "version": {
+      "const": 1
+    },
+    "provider": {
+      "enum": [
+        "file-hash",
+        "git-inventory"
+      ]
+    },
+    "baseline_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "assessed_at": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": false
+}

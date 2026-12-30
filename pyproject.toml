@@ -79,6 +79,8 @@ exclude = ["Formula*", "extension*", "tests*", "scripts*"]
 "agtoosa" = [
     "graph/web/*",
     "graph/web/**/*",
+    "core/contracts/*.json",
+    "core/scenarios/*.json",
 ]
 
 [tool.pytest.ini_options]

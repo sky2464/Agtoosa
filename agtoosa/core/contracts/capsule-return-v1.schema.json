@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agtoosa/contracts/capsule-return-v1.schema.json",
+  "title": "Capsule result",
+  "description": "Written by the agent that did the work and read by `agtoosa import`. Extra fields are allowed.",
+  "type": "object",
+  "required": [
+    "capsule_id",
+    "changed_files",
+    "evidence",
+    "commands"
+  ],
+  "properties": {
+    "capsule_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "changed_files": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ac",
+          "proof"
+        ],
+        "properties": {
+          "ac": {
+            "type": "string",
+            "minLength": 1
+          },
+          "proof": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "cmd",
+          "exit_code"
+        ],
+        "properties": {
+          "cmd": {
+            "type": "string",
+            "minLength": 1
+          },
+          "exit_code": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

@@ -586,6 +586,12 @@ def main(argv=None) -> int:
     dr_p.add_argument("drift_action", choices=["assess"])
     dr_p.add_argument("--json", action="store_true")
 
+    ct_p = subparsers.add_parser("contracts", help="Published file formats: list them, or check a file against its schema")
+    ct_p.add_argument("contracts_action", choices=["list", "check"])
+    ct_p.add_argument("file", nargs="?", help="With check: the JSON file (default: every file Agtoosa wrote here)")
+    ct_p.add_argument("--contract", type=str, help="With check FILE: the format, when it cannot be told from the content")
+    ct_p.add_argument("--json", action="store_true", help="Output as JSON")
+
     ix_p = subparsers.add_parser("interchange", help="Export or propose-import specs for Spec Kit, OpenSpec, BMAD and Kiro")
     ix_p.add_argument("interchange_action", choices=["export", "import"])
     ix_p.add_argument("framework", choices=["speckit", "openspec", "bmad", "kiro"])
@@ -1448,6 +1454,9 @@ def main(argv=None) -> int:
                 "registry": delivery_cmds.cmd_registry, "catalog": delivery_cmds.cmd_catalog, "tracker": delivery_cmds.cmd_tracker,
                 "baseline": delivery_cmds.cmd_baseline, "drift": delivery_cmds.cmd_drift,
                 "interchange": delivery_cmds.cmd_interchange}[args.command](args, workspace_root)
+    elif args.command == "contracts":
+        from agtoosa.cli.contracts_cmd import cmd_contracts
+        return cmd_contracts(args, workspace_root)
     elif args.command in ("skills", "global", "state", "install", "uninstall"):
         from agtoosa.cli import setup_cmds
         return {"skills": setup_cmds.cmd_skills, "global": setup_cmds.cmd_global, "state": setup_cmds.cmd_state,
