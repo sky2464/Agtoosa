@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install (not pip-installing the package, to catch import-path bugs)
-        run: python -m pip install pytest pytest-xdist networkx
+        run: python -m pip install pytest pytest-xdist setuptools networkx
       - name: Run pytest
         run: python -m pytest -q -n auto --dist loadfile
 
@@ -39,7 +39,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install (not pip-installing the package, to catch import-path bugs)
-        run: python -m pip install pytest pytest-xdist networkx
+        run: python -m pip install pytest pytest-xdist setuptools networkx
       - name: Run pytest
         run: python -m pytest -q -n auto --dist loadfile
       - name: Check a pinned release without installing it
@@ -54,7 +54,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install with optional grammar extras
-        run: python -m pip install pytest pytest-xdist networkx tree-sitter tree-sitter-go tree-sitter-javascript tree-sitter-typescript tree-sitter-rust tree-sitter-java tree-sitter-c-sharp tree-sitter-cpp tree-sitter-bash tree-sitter-kotlin tree-sitter-sql tree-sitter-dockerfile tree-sitter-swift tree-sitter-c tree-sitter-ruby tree-sitter-php tree-sitter-scala
+        run: python -m pip install pytest pytest-xdist setuptools networkx tree-sitter tree-sitter-go tree-sitter-javascript tree-sitter-typescript tree-sitter-rust tree-sitter-java tree-sitter-c-sharp tree-sitter-cpp tree-sitter-bash tree-sitter-kotlin tree-sitter-sql tree-sitter-dockerfile tree-sitter-swift tree-sitter-c tree-sitter-ruby tree-sitter-php tree-sitter-scala
       - name: Run pytest with tree-sitter grammars installed
         run: python -m pytest -q -n auto --dist loadfile
 

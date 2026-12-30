@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "name": "ext-react-native",
+  "version": "1.0.0",
+  "kind": "extension",
+  "summary": "React Native mobile app development workflows",
+  "tags": [
+    "mobile",
+    "react-native",
+    "frontend"
+  ],
+  "compatibility": {
+    "agtoosa": ">=0.0.7"
+  },
+  "maintenance": {
+    "owner": "sky2464",
+    "support": "https://github.com/sky2464/Agtoosa/issues",
+    "lifecycle": "maintained",
+    "reviewed_at": "2026-12-30"
+  },
+  "files": [
+    "COMPATIBILITY.md",
+    "EXAMPLES.md",
+    "MAINTENANCE.md",
+    "SKILL.md",
+    "manifest.json"
+  ]
+}
