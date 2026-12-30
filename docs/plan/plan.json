@@ -4001,16 +4001,19 @@
       "title": "Parallel stories merge without plan conflicts"
     },
     "DEV-356": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "ready",
+        "status": "done",
         "title": "Keep invalid benchmarks out of CI passes and baselines"
       },
       "title": "Keep invalid benchmarks out of CI passes and baselines"

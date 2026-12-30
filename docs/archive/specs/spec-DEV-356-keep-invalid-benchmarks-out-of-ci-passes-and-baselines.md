@@ -1,7 +1,7 @@
 # DEV-356: Keep invalid benchmarks out of CI passes and baselines
 
 > **Cycle:** DEV-356  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Change:** fix  
 > **Type:** story  
