@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="nextest-run" tests="3" failures="2" errors="0" uuid="5b8f2a6e-7c1d-4e7a-9f1b-2d3c4e5f6a7b" timestamp="2026-12-30T10:00:00.000-06:00" time="0.012">
+    <testsuite name="adder" tests="2" disabled="0" errors="0" failures="1">
+        <testcase name="tests::adds_two" classname="adder" timestamp="2026-12-30T10:00:00.001-06:00" time="0.004">
+            <failure type="test failure">thread 'tests::adds_two' panicked at src/lib.rs:12:9</failure>
+        </testcase>
+        <testcase name="tests::passes" classname="adder" timestamp="2026-12-30T10:00:00.002-06:00" time="0.003"/>
+    </testsuite>
+    <testsuite name="adder::removed" tests="1" disabled="0" errors="0" failures="1">
+        <testcase name="gone_test" classname="adder::removed" timestamp="2026-12-30T10:00:00.003-06:00" time="0.002">
+            <failure type="test failure">thread 'gone_test' panicked</failure>
+        </testcase>
+    </testsuite>
+</testsuites>

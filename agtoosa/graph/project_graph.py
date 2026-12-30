@@ -78,8 +78,9 @@ def _spec_links(workspace_root: Path, nodes: List[Dict[str, Any]]) -> List[Edge]
     named = {story: [p for p in spec_drift.owner_patterns(text_of(path)) if p.endswith(spec_drift.CODE_SUFFIXES)]
              for story, path in specs.items()}
     tests = sorted({n["path"] for n in local if n["id"].startswith("file:")
-                    and (n["path"].startswith("tests/") or "/tests/" in n["path"])
-                    and n["path"].endswith(spec_drift.CODE_SUFFIXES)})
+                    and n["path"].endswith(spec_drift.CODE_SUFFIXES)
+                    and (n["path"].startswith("tests/") or "/tests/" in n["path"]
+                         or n["path"].endswith(spec_drift.proof_regions.PROOF_SUFFIXES))})  # DEV-342
     cited = spec_drift.proof_pairs({path: text_of(path) for path in tests}) if specs else {}
     return records.spec_link_edges(named, cited, {n["id"] for n in local})
 
