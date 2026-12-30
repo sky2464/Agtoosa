@@ -22,6 +22,8 @@ RULES: Dict[str, Dict[str, Any]] = {
         "plan": [
             "Plan against EPIC-002 (docs/specs/epic-002-*.md) or a spec that names an engine module.",
             "State the measurable claim first (a metric, a failing case, a gate) before changing code.",
+            "Name the engine modules touched; criteria must be checkable by a test or by scripts/evaluate_graph_quality.py.",
+            "docs/knowledge-coverage.md lists what is measured and what is not; pick work with a measurable claim.",
         ],
         "build": [
             "Start with a failing test or a new labelled case in tests/fixtures/trusted_graph/gold.json.",
@@ -30,6 +32,11 @@ RULES: Dict[str, Dict[str, Any]] = {
             "Avoid helper names equal to existing graph symbols (log, split, link, lookup, search, add).",
         ],
         "ship": ["Update docs/knowledge-coverage.md for any measured change and say what is still unverified."],
+        "status": [
+            "`agtoosa spec EPIC-002` lists the open boxes and `agtoosa ledger` shows measured capabilities.",
+            "docs/knowledge-coverage.md says what is measured, limited and not done; report the gaps.",
+            "Name the one next engine step with a measurable claim, and /ag-plan, /ag-build or /ag-ship for it.",
+        ],
         "source": "docs/specs/epic-002-measured-parity-and-knowledge-coverage.md",
     },
     "product": {
@@ -37,6 +44,7 @@ RULES: Dict[str, Dict[str, Any]] = {
         "plan": ["Take the next row of docs/Master-Plan.md (`agtoosa next dry`) and write or open its spec."],
         "build": ["One task at a time with `agtoosa build DEV-n --done --test ...`; keep the CLI wrapper thin."],
         "ship": ["Move the row out of the queue and note it as delivered in docs/Master-Plan.md."],
+        "status": ["Report the plan, its health and the one next step from docs/Master-Plan.md."],
         "source": "docs/Master-Plan.md",
     },
 }

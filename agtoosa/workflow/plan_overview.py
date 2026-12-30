@@ -1,6 +1,6 @@
 """The Master-Plan at a glance, with what the project graph knows about each story (DEV-310).
 
-``/ag-status`` and ``/ag-next`` read this. ``overview`` reads ``docs/Master-Plan.md`` and the specs; the graph
+``/ag-status`` and ``/ag next`` read this. ``overview`` reads ``docs/Master-Plan.md`` and the specs; the graph
 facts come in as plain nodes and edges, so nothing here opens the graph. Everything is read-only.
 """
 

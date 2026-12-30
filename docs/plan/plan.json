@@ -3915,6 +3915,28 @@
       },
       "title": "Linking calls stays fast on a large project"
     },
+    "DEV-349": {
+      "actual": 1.0,
+      "depends_on": [
+        "DEV-325"
+      ],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [
+          "DEV-325"
+        ],
+        "status": "done",
+        "title": "Five everyday slash commands and docs that match the code"
+      },
+      "title": "Five everyday slash commands and docs that match the code"
+    },
     "DEV-350": {
       "actual": 1.0,
       "depends_on": [

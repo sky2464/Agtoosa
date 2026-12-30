@@ -145,7 +145,7 @@ def cmd_track(args: Any, root: Path) -> int:
         return 0
     print(f"Track: {state['track']} ({state['source']})")
     print(info["what"])
-    for stage in ("plan", "build", "ship"):
+    for stage in ("plan", "build", "ship", "status"):
         for line in info[stage]:
             print(f"  {stage}: {line}")
     return 0

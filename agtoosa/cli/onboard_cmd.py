@@ -99,7 +99,7 @@ def cmd_onboard(args: Any, workspace_root: Path) -> int:
     if agents["workflow_files"]:
         print(f"   Workflow skills:         {len(agents['workflow_files'])} file(s)")
     if agents["slash_commands"]:
-        print(f"   OpenCode slash commands: {len(agents['slash_commands'])} file(s) in .opencode/commands/")
+        print(f"   Slash commands:          {len(agents['slash_commands'])} file(s)")
     if agents["skipped_user_files"]:
         print("   User files kept:         " + ", ".join(agents["skipped_user_files"]))
     if agents["git_hooks"]:

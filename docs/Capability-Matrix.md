@@ -1,20 +1,20 @@
-# Agtoosa2 — Capability Matrix & Parity Definition
+# Agtoosa — Capability Matrix & Parity Definition
 
 > **Reference Benchmark:** ag-graph Open-Source Capabilities & Enterprise Graph OS.  
-> **Status:** All 56 Stages Delivered & Verified (`v0.9.11`) — 100% Automated Test Pass Rate (346/346 tests passing).  
+> **Status:** Historical record of the first 58 stages. For the current version and open work see [Releases](Master-Plan.md#releases).  
 > **Milestone 14:** Stages 33–37 Delivered: Multimodal Ingestion, Living C4 Architecture Wiki, Zero-Trust Semantic Extraction, Socratic Audit, and Universal Slash Command Skill.  
 > **Milestone 15:** Stages 38–39 Delivered: Zero-Knowledge Architecture Cryptographic Attestation and Autonomous Polyglot Microservice Synthesis.  
 > **Milestone 17:** Stages 50–51 Delivered: Actionable Architecture Hints & Guided Workflows (DEV-050) and Human-Centric Dead-Code CLI with Emergency Rollback (DEV-051).  
 > **Milestone 18:** Stages 52–55 Delivered: Algebraic & Spectral Graph Theory, Submodular Context Optimization, Discrete Differential Geometry, and Causal Architecture Inference.  
 > **Milestone 19:** Stages 56–58: Executive Studio Progressive Disclosure (DEV-056), Precision Scanning (DEV-057), and Adaptive Onboarding & AI Agent Workflow Enforcement (DEV-058).  
 > **Foundation Gate:** [EPIC-001](specs/epic-001-trusted-knowledge-intelligence.md) implementation is recorded; the [2026-09-30 revalidation](research/2026-09-30-parity-revalidation.md) reopens all-language acceptance. The current three-family smoke evaluator does not establish measured 100% relationship precision.
-> **Next Epic:** [EPIC-002 — Measured Parity and Complete Knowledge Coverage](specs/epic-002-measured-parity-and-knowledge-coverage.md), DEV-064–069, planned future development.
+> **Closed epic:** [EPIC-002 — Measured Parity and Complete Knowledge Coverage](specs/epic-002-measured-parity-and-knowledge-coverage.md), DEV-064–069, closed 2026-12-20.
 
 ---
 
 ## Parity & Capability Mapping
 
-| Reference Capability | Agtoosa2 Command / Interface | Stage | Supported Inputs | Primary Verification Fixture |
+| Reference Capability | Agtoosa Command / Interface | Stage | Supported Inputs | Primary Verification Fixture |
 |---|---|---|---|---|
 | **AST Symbol & Call Extraction** | `agtoosa graph build` | **Stage 1** (DEV-001) | `.py`, `.js`, `.ts`, `.sh` | `tests/test_parser.py` |
 | **Transactional Graph Storage** | `.agtoosa/graph.db` | **Stage 1** (DEV-001) | SQLite + FTS5 tables | `tests/test_store.py` |
@@ -61,7 +61,7 @@
 | **Hierarchical Leiden Living Wiki**| `agtoosa wiki build` | **Stage 34** (DEV-034) [✅] | Modularity community detection, living C4 Wiki, Martin package metrics | `tests/test_living_wiki.py` |
 | **Zero-Trust Hallucination Guard**| `agtoosa extract semantic` | **Stage 35** (DEV-035) [✅] | Subagent parallel extraction, tri-state confidence, bidirectional AST grounding | `tests/test_semantic_extraction.py` |
 | **Socratic Audit & Refactor Plans**| `agtoosa audit` | **Stage 36** (DEV-036) [✅] | `GRAPH_REPORT.md`, God nodes, cross-modality links, 1-click refactor blueprints | `tests/test_socratic_audit.py` |
-| **Universal Slash Command Skill** | `/agtoosa`, `--budget` | **Stage 37** (DEV-037) [✅] | Universal skill (Claude, Cursor, Gemini, Antigravity), AST topology pruning | `tests/test_universal_skill.py` |
+| **Universal Agent Skill** | `agtoosa skill install`, `--budget` | **Stage 37** (DEV-037) [✅] | Universal skill (Claude, Cursor, Gemini, Antigravity), AST topology pruning | `tests/test_universal_skill.py` |
 | **Zero-Knowledge Architecture Attestation** | `agtoosa attest` | **Stage 38** (DEV-038) [✅] | Salted blind commitments, Merkle proofs, layer boundary & cycle attestation | `tests/test_attestation.py` |
 | **Autonomous Microservice Synthesis** | `agtoosa synthesize` | **Stage 39** (DEV-039) [✅] | gRPC .proto, OpenAPI 3.0, polyglot server/client adapters (Python, TS, Go) | `tests/test_synthesis.py` |
 
@@ -95,7 +95,7 @@ These stories establish that indexed relationships are accurate before the matri
 
 | Item | Status |
 |---|---|
-| Package version vs. roadmap label | ✅ Reconciled: `pyproject.toml`, `agtoosa.__version__`, and VS Code extension aligned to `0.9.5`. |
+| Package version vs. roadmap label | ✅ `pyproject.toml`, `agtoosa.__version__` and the VS Code extension must match; tests check it. Milestone labels such as v0.9.5 are historical. |
 | "Semantic" vector search | ✅ Accurately labelled as token/character n-gram feature hashing in `HashedFeatureEmbeddingEngine` with explicit algorithm metadata (R-08 / DEV-043). |
 | Foundation Gate Invariants | Historical smoke-suite result; full acceptance pending DEV-064–066/069. Precision accounting and atomic publication have reproduced gaps; legacy test counts do not prove current all-language accuracy. |
 

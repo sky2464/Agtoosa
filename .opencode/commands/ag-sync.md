@@ -13,3 +13,5 @@ Run only when the person asks. `docs/Master-Plan.md` is the source of truth. Iss
 4. NOTE lines are places where a spec disagrees with the Master-Plan. Report them.
 5. Preview again with those flags, summarize the changes by kind and count, and ask once.
 6. Only after a yes: the same command with `--apply`. If it fails, say what was applied and stop.
+
+Words typed after the command: $ARGUMENTS
