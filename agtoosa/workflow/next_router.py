@@ -18,7 +18,7 @@ from typing import Any, Dict, List, Optional, Set
 
 from agtoosa.core.model import NodeType
 from agtoosa.parser.doc_parser import MarkdownDocParser
-from agtoosa.workflow import release_plan
+from agtoosa.workflow import release_plan, work_packages
 from agtoosa.workflow.old_plan import has_old_layout, old_plan_rows
 from agtoosa.workflow.spec_drift import spec_status_approved
 
@@ -34,6 +34,7 @@ TRIBUTARY_REASONS = {
     "test": "Test tributary: map and run acceptance checks with `agtoosa qa plan` and `agtoosa qa run`.",
     "docs": "Docs tributary: update the changelog and retrospective with `agtoosa ship retro`.",
 }
+PLAN_FILES = ("docs/Master-Plan.md", "docs/plan/plan.json")
 QUEUE_HEADING = re.compile(r"^##\s+Next Development Queue", re.IGNORECASE)
 WAVE_HEADING = re.compile(r"^###\s+Wave\s+(\d+)", re.IGNORECASE)
 QUEUE_ROW = re.compile(r"^\|\s*\d+\s*\|\s*\**((?:DEV|EPIC)-\d+)\**\s*\|\s*([^|]+?)\s*\|")
@@ -52,6 +53,7 @@ class Story:
     has_spec: bool = True
     depends_on: List[str] = field(default_factory=list)
     plan_status: str = ""
+    parallel: str = ""  # the plan's Parallel cell: safe, "serial: <reason>" or n/a; empty when it has no such column
     old_plan: Optional[Dict[str, Any]] = None  # its row, when only a pre-graph Master-Plan lists it
 
     @property
@@ -173,6 +175,7 @@ def _apply_queue(workspace_root: Path, stories: Dict[str, Story]) -> None:
     in_queue = False
     wave: Optional[int] = None
     rank = 0
+    column: Optional[int] = None
     for line in plan.read_text(encoding="utf-8", errors="replace").splitlines():
         if line.startswith("## "):
             in_queue = bool(QUEUE_HEADING.match(line))
@@ -181,7 +184,11 @@ def _apply_queue(workspace_root: Path, stories: Dict[str, Story]) -> None:
             continue
         w = WAVE_HEADING.match(line)
         if w:
-            wave = int(w.group(1))
+            wave, column = int(w.group(1)), None
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if line.startswith("|") and "Story" in cells:
+            column = cells.index("Parallel") if "Parallel" in cells else None
             continue
         row = QUEUE_ROW.match(line)
         if not row or not row.group(1).startswith("DEV-"):
@@ -194,6 +201,43 @@ def _apply_queue(workspace_root: Path, stories: Dict[str, Story]) -> None:
             story = stories[sid] = Story(id=sid, title=title, has_spec=False)
         story.wave = wave
         story.queue_rank = rank
+        story.parallel = cells[column] if column is not None and column < len(cells) else ""
+
+
+def _claimed_files(workspace_root: Path, story: Story) -> List[str]:
+    """What a story will change: the files of its work packages, or else the paths its tasks name."""
+    from agtoosa.workflow import spec_drift, spec_model
+    packages = spec_model.read(workspace_root, story.id)["packages"]
+    if packages:
+        return sorted({f for p in packages for f in p["files"]})
+    text = (workspace_root / story.path).read_text(encoding="utf-8", errors="replace")
+    # The plan is only ever written on the main tree, so naming it does not put two stories in each other's way.
+    return [f for f in spec_drift.owner_patterns(text) if f not in PLAN_FILES]
+
+
+def run_together(workspace_root: Path, stories: Dict[str, Story], graph: Optional[tuple] = None) -> List[str]:
+    """Ready stories that can be built at the same time, in queue order; empty when fewer than two can (DEV-340).
+
+    They name their files, share none, depend on nothing open and are not coupled in the graph. Without a graph the
+    answer is empty, because a coupling could not be ruled out.
+    """
+    if graph is None:
+        return []
+    candidates = backlog(stories)
+    open_ids = {s.id for s in candidates}
+    units = []
+    for story in candidates:
+        if story.has_spec and not any(d in open_ids for d in story.depends_on):
+            files = _claimed_files(workspace_root, story)
+            if files:
+                units.append({"id": story.id, "files": files, "depends": []})
+    apart = {frozenset(i["packages"]) for i in work_packages.parallel_issues(units, *graph)}
+    chosen: List[Dict[str, Any]] = []
+    for unit in units:
+        if not any(frozenset((unit["id"], c["id"])) in apart
+                   or any(work_packages.overlap(a, b) for a in unit["files"] for b in c["files"]) for c in chosen):
+            chosen.append(unit)
+    return [c["id"] for c in chosen] if len(chosen) > 1 else []
 
 
 def _sort_key(story: Story):

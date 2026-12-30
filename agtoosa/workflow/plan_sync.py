@@ -356,6 +356,8 @@ def sync(root: Path, trigger: str = "cli", write: bool = True) -> Dict[str, Any]
         raise pl.PlanError("plan sync would make the plan invalid: " + "; ".join(errors[:5]))
 
     written = False
+    if write:
+        refresh_parallel(root)
     if plan != before or not existed:
         if write:
             pl.save(root, plan)
@@ -369,6 +371,49 @@ def sync(root: Path, trigger: str = "cli", write: bool = True) -> Dict[str, Any]
         "stories": len(stories),
         "plan": plan,
     }
+
+
+def refresh_parallel(root: Path) -> bool:
+    """Fill the queue's ``Parallel`` column from the specs' work packages (DEV-340). True when the plan changed.
+
+    A plan without the column is left alone. A story with several packages keeps its cell while there is no code graph.
+    """
+    from agtoosa.workflow import spec_model, work_packages
+    path = root / "docs" / "Master-Plan.md"
+    if not path.is_file():
+        return False
+    old = path.read_text(encoding="utf-8")
+    lines, in_queue, columns = old.splitlines(), False, 0
+    snapshot: Optional[tuple] = None
+    loaded = False
+    for i, line in enumerate(lines):
+        if line.startswith("#"):
+            in_queue, columns = line.lower().startswith("## next development queue") or (in_queue and line.startswith("###")), 0
+        if not in_queue or not line.startswith("|") or TABLE_SEPARATOR.match(line):
+            continue
+        cells = _table_cells(line)
+        if "Story" in cells:
+            story_at = cells.index("Story")
+            columns = len(cells) if cells[-1] == "Parallel" else 0
+            continue
+        match = STORY_CELL.match(cells[story_at]) if columns and len(cells) in (columns - 1, columns) else None
+        if not match:
+            continue
+        try:
+            packages = spec_model.read(root, match.group(1).upper())["packages"]
+        except (ValueError, OSError):
+            packages = []
+        if len(packages) > 1 and not loaded:
+            snapshot, loaded = work_packages.graph_snapshot(root), True
+        if len(packages) > 1 and snapshot is None and len(cells) == columns and cells[-1]:
+            continue
+        value = work_packages.check_parallel(root, match.group(1).upper(), packages, snapshot)["parallel"].replace("|", "/")
+        if cells[columns - 1:] != [value]:
+            lines[i] = "| " + " | ".join(cells[: columns - 1] + [value]) + " |"
+    new = "\n".join(lines) + ("\n" if old.endswith("\n") else "")
+    if new != old:
+        path.write_text(new, encoding="utf-8")
+    return new != old
 
 
 def sync_safely(root: Path, trigger: str) -> Optional[Dict[str, Any]]:

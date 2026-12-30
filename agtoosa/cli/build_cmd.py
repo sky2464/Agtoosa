@@ -40,6 +40,7 @@ def cmd_dispatch(args: Any, workspace_root: Path) -> int:
             raise dp.DispatchError("--dispatch cannot be combined with --done or --expedite")
         if getattr(args, "recover", False):
             return _report_recovery(dp.recover(workspace_root), args.json)
+        dp.require_lanes(workspace_root, args.story, args.parallel)
         config = dp.load_config(workspace_root)
         adapter = dp.adapter_from(config, args.agent)
         dispatcher = dp.Dispatcher(workspace_root, args.story, adapter,
@@ -49,6 +50,8 @@ def cmd_dispatch(args: Any, workspace_root: Path) -> int:
         result = dispatcher.run()
         from agtoosa.workflow import plan_sync
         plan_sync.sync_safely(workspace_root, "dispatch")
+    except dp.LaneFallback as exc:
+        return report_fallback(exc.info, args.json)
     except (dp.DispatchError, bl.BuildError, OSError) as exc:
         print(json.dumps({"error": str(exc)}) if args.json else f"❌ {exc}")
         return 1
@@ -73,6 +76,12 @@ def cmd_dispatch(args: Any, workspace_root: Path) -> int:
         if result["needs_human"]:
             print("A decision is waiting for you: agtoosa plan report --digest")
     return 1 if result["needs_human"] else 0
+
+
+def report_fallback(info: Any, as_json: bool = False) -> int:
+    """Say that lanes could not start and what to run instead. Exit code 0: the story can still be built (DEV-340)."""
+    print(json.dumps({"fallback": info}, indent=2) if as_json else f"{info['message']}\nNext: {info['next_command']}")
+    return 0
 
 
 def _report_recovery(report: Any, as_json: bool) -> int:
