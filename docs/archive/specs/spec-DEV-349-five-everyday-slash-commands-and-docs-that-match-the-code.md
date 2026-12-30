@@ -1,7 +1,7 @@
 # DEV-349: Five everyday slash commands and docs that match the code
 
 > **Cycle:** DEV-349  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Change:** feature  
 > **Type:** story  

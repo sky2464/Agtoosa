@@ -43,7 +43,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | Version | Status | Released on | Progress | Stories |
 |---|---|---|---|---|
 | 0.0.6 | Released | 2026-12-30 | — | — |
-| 0.0.7 | Planned | — | 7 of 17 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346, DEV-347, DEV-348, DEV-349 |
+| 0.0.7 | Planned | — | 8 of 17 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346, DEV-347, DEV-348, DEV-349 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -138,7 +138,6 @@ DEV-342 first: it is small and unblocks Rust and Swift projects. Then the legacy
 | 7 | DEV-334 | Legacy parity: missing workflow guides | [#269](https://github.com/sky2464/Agtoosa/issues/269) | [spec](specs/spec-DEV-334-legacy-parity-missing-workflow-guides.md) |
 | 8 | DEV-338 | Legacy parity: repository maintenance commands | [#273](https://github.com/sky2464/Agtoosa/issues/273) | [spec](specs/spec-DEV-338-legacy-parity-repository-maintenance-commands.md) |
 | 9 | DEV-337 | Legacy parity: generator CLI options | [#272](https://github.com/sky2464/Agtoosa/issues/272) | [spec](specs/spec-DEV-337-legacy-parity-generator-cli-options.md) |
-| 10 | DEV-349 | Five everyday slash commands and docs that match the code | — | [spec](specs/spec-DEV-349-five-everyday-slash-commands-and-docs-that-match-the-code.md) |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
@@ -380,6 +379,7 @@ All previous milestones and foundation gates have been delivered, verified, and 
 | DEV-347 | Graph build shows its progress | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-347-graph-build-shows-its-progress.md) |
 | DEV-348 | Linking calls stays fast on a large project | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-348-linking-calls-stays-fast-on-a-large-project.md) |
 | DEV-333 | Legacy parity: full official packs and pack validation | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-333-legacy-parity-full-official-packs-and-pack-validation.md) |
+| DEV-349 | Five everyday slash commands and docs that match the code | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-349-five-everyday-slash-commands-and-docs-that-match-the-code.md) |
 
 ## Tasks
 
