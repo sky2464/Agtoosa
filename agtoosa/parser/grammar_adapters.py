@@ -36,7 +36,7 @@ _GRAMMAR_MODULES = {
 FAMILY_GRAMMARS = {"go": ("go",), "javascript_typescript": ("javascript", "typescript", "tsx"),
                    "rust": ("rust",), "csharp": ("csharp",), "cpp": ("cpp",), "shell": ("shell",),
                    "jvm": ("java", "kotlin"), "sql": ("sql",), "dockerfile": ("dockerfile",),
-                   "swift": ("swift",)}
+                   "swift": ("swift",), "ruby": ("ruby",), "php": ("php",), "scala": ("scala",)}
 # Families where one grammar covers only part of the family. jvm is full when both Java and Kotlin import.
 PARTIAL_FAMILIES = {"jvm": (("java", "java"), ("kotlin", "kotlin"))}  # family -> ((grammar key, label), ...)
 

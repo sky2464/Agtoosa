@@ -282,6 +282,46 @@ class ParserCapabilityRegistry:
             supports_rationale_markers=False,
             limitations=["Needs the grammars extra; calls through variables, inheritance and protocols are not linked"]
         ))
+        # DEV-343: Ruby has a regex fallback; PHP and Scala are not examined without their grammar.
+        self.register(LanguageCapability(
+            family_id="ruby",
+            display_name="Ruby",
+            file_extensions=[".rb"],
+            active_backend=ParserBackend.REGEX_FALLBACK,
+            coverage_tier=CoverageTier.LIMITED_FALLBACK,
+            extracted_node_types=["file", "class", "function", "import"],
+            extracted_edge_types=["contains", "imports", "inherits", "mixes_in"],
+            supports_nested_functions=False,
+            supports_type_signatures=False,
+            supports_rationale_markers=False,
+            limitations=["Calls are not linked; metaprogramming is invisible"]
+        ))
+        self.register(LanguageCapability(
+            family_id="php",
+            display_name="PHP",
+            file_extensions=[".php"],
+            active_backend=ParserBackend.UNAVAILABLE,
+            coverage_tier=CoverageTier.PLANNED,
+            extracted_node_types=["file", "class", "function", "import"],
+            extracted_edge_types=["contains", "imports"],
+            supports_nested_functions=False,
+            supports_type_signatures=False,
+            supports_rationale_markers=False,
+            limitations=["Needs the grammars extra; calls and inheritance are not linked"]
+        ))
+        self.register(LanguageCapability(
+            family_id="scala",
+            display_name="Scala",
+            file_extensions=[".scala"],
+            active_backend=ParserBackend.UNAVAILABLE,
+            coverage_tier=CoverageTier.PLANNED,
+            extracted_node_types=["file", "class", "function", "import"],
+            extracted_edge_types=["contains", "imports"],
+            supports_nested_functions=False,
+            supports_type_signatures=False,
+            supports_rationale_markers=False,
+            limitations=["Needs the grammars extra; calls and inheritance are not linked"]
+        ))
 
     def register(self, cap: LanguageCapability):
         self._capabilities[cap.family_id] = cap

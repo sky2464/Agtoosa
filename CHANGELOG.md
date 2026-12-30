@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- DEV-343: `agtoosa graph build` now reads classes, functions and imports from Ruby, PHP and Scala files through their grammars. DEV-320 added the extraction but indexing never called it. PHP and Scala need `agtoosa[grammars]`; the next build re-reads every file once.
+
 ## 0.0.6 - 2026-12-30
 
 Sixth GitHub-hosted release. Assets are attached to the GitHub Release only.
