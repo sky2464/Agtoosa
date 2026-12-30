@@ -4,15 +4,17 @@ Every JSON file Agtoosa exchanges with another tool or agent has a versioned sch
 
 | Contract | Written or printed by |
 |---|---|
-| `capsule` | `agtoosa handoff DEV-n` |
-| `capsule-return` | the agent that did the work; read by `agtoosa import` |
-| `capsule-accepted` | `agtoosa import run` |
+| `capsule` | `agtoosa handoff DEV-n`, `agtoosa capsule pack DEV-n` |
+| `capsule-return` | the agent that did the work; read by `agtoosa import` and `agtoosa capsule return` |
+| `capsule-accepted` | `agtoosa import run`, `agtoosa capsule return` |
 | `context-compilation` | `agtoosa context explain --json`; also checked before `agtoosa context compile` returns a pack |
 | `drift-baseline` | `agtoosa baseline freeze` |
-| `drift-report` | `agtoosa drift assess --json` |
+| `drift-report` | `agtoosa drift assess --json`; saved with `--provider` |
 | `interchange-manifest`, `interchange-proposal`, `interchange-loss-report` | `agtoosa interchange` |
 | `scenario-corpus` | `agtoosa/core/scenarios/corpus-v1.json` |
-| `proof-graph`, `scenario-run`, `product-truth` | published now; the commands that write them come with DEV-336 |
+| `scenario-run` | `agtoosa scenario run` |
+| `proof-graph` | `agtoosa proof verify DEV-n` |
+| `product-truth` | `docs/product-truth.json`, by hand and with `agtoosa product-truth accept` |
 
 `agtoosa-out/graph.json` keeps its own schema in `docs/schemas/graph.schema.json` and goes through the same checker.
 
@@ -38,4 +40,4 @@ The `graph.json` of a larger project exceeds 5 MB. `contracts check agtoosa-out/
 
 ## Scenario corpus
 
-`corpus-v1.json` holds the two proofs of the older AgToosa, `lifecycle-compass-proof` and `progress-continuation-proof`. A scenario lists checks by name. It never holds a command to run.
+`corpus-v1.json` holds the two proofs of the older AgToosa, `lifecycle-compass-proof` and `progress-continuation-proof`. A scenario lists checks by name. It never holds a command to run. `agtoosa scenario run` runs them; see [Proof commands](proof-commands.md).

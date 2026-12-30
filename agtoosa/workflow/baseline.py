@@ -59,8 +59,10 @@ def drift(root: Path) -> Dict[str, List[str]]:
             "changed": sorted(f for f in set(now) & set(base) if now[f] != base[f])}
 
 
-def assess(root: Path, dependents: Optional[Callable[[str], List[str]]] = None) -> Dict[str, Any]:
-    d = drift(root)
+def assess(root: Path, dependents: Optional[Callable[[str], List[str]]] = None,
+           found: Optional[Dict[str, List[str]]] = None) -> Dict[str, Any]:
+    """``found`` is drift another provider measured; without it the files on disk are compared (DEV-336)."""
+    d = drift(root) if found is None else found
     touched = d["added"] + d["changed"] + d["removed"]
     impact = {f: len(dependents(f)) for f in d["changed"] + d["removed"] if dependents} if dependents else {}
     reasons: List[str] = []

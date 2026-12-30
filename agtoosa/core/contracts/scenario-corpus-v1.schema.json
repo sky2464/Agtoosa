@@ -62,7 +62,8 @@
                     "idle-route",
                     "next-command",
                     "rules-installed",
-                    "file-contains"
+                    "file-contains",
+                    "skill-says"
                   ]
                 },
                 "path": {
@@ -76,6 +77,10 @@
                     "minLength": 1
                   },
                   "minItems": 1
+                },
+                "skill": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]*$"
                 }
               },
               "additionalProperties": false

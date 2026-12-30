@@ -2,6 +2,8 @@
 
 import os
 import shlex
+import time
+from pathlib import Path
 from typing import List, Optional
 
 
@@ -14,6 +16,20 @@ def command_argv(command: Optional[str], windows: Optional[bool] = None) -> List
     if windows:
         lexer.escape = ""
     return list(lexer)
+
+
+def replace_when_free(source: Path, target: Path, windows: Optional[bool] = None, wait_seconds: float = 2.0) -> None:
+    """``os.replace``, tried again for a moment on Windows, which refuses while another writer or reader has the target."""
+    windows = os.name == "nt" if windows is None else windows
+    deadline = time.monotonic() + wait_seconds
+    while True:
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError:
+            if not windows or time.monotonic() >= deadline:
+                raise
+        time.sleep(0.01)
 
 
 def pid_running(pid: int) -> bool:

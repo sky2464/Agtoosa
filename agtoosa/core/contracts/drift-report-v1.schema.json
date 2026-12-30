@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "agtoosa/contracts/drift-report-v1.schema.json",
   "title": "Drift report",
-  "description": "Printed by `agtoosa drift assess --json`. The optional fields say how and when a saved report was made.",
+  "description": "Printed by `agtoosa drift assess --json`. With `--provider` it is also saved, with the optional fields that say how and when it was made.",
   "type": "object",
   "required": [
     "drift",
