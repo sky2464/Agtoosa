@@ -22,8 +22,7 @@
 
 ### Assumptions
 
-Chosen by Claude on 2026-12-30 and open to change. Navid has not confirmed them, so this spec stays Planned.
-
+- **Assumptions accepted by the person:** "ok" (Navid, 2026-12-30, after Claude listed the main ones and asked for an OK or changes)
 - A Rust or Swift project that already uses specs starts to see blocks for files no spec owns, the same as other languages. There is no warning period; `docs/spec-drift.json` can exempt folders.
 - In a source file, only text inside test code counts as proof. A comment beside production code that names a criterion does not.
 - Only the drift gate, the graph links and Studio change. `agtoosa qa run` and `agtoosa test` keep running Python tests only.
