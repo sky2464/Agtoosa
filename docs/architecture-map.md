@@ -52,6 +52,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/cli/platform_cmds.py` — ``adapters``, ``migrate``, ``status plan|git`` and ``doctor`` (DEV-233, DEV-242, DEV-241, DEV-253).
 - `agtoosa/cli/policy_cmd.py` — ``agtoosa policy init|show|check|migrate`` (DEV-237).
 - `agtoosa/cli/progress.py` — Progress display for long index runs (DEV-347).
+- `agtoosa/cli/proof_cmds.py` — ``agtoosa scenario``, ``proof`` and ``product-truth`` (DEV-336). Exit codes: 0 good, 1 a problem was found, 3 unusable input.
 - `agtoosa/cli/refactor_cmd.py` — CLI commands for autonomous architecture refactoring (DEV-019, DEV-020, DEV-022).
 - `agtoosa/cli/release_cmd.py` — ``agtoosa release`` and ``agtoosa ship <version>``: tie the Master-Plan to versions (DEV-343).
 - `agtoosa/cli/scan_cmd.py` — ``agtoosa scan``: scan a repository you do not own into a graph and report (DEV-283).
@@ -202,6 +203,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/baseline.py` — Frozen baseline, drift impact and adaptive rigor suggestion (DEV-239). Offline and deterministic.
 - `agtoosa/workflow/build_loop.py` — Build one thin slice at a time, and capture small tasks without a spec (DEV-228).
 - `agtoosa/workflow/capability_ledger.py` — Capability and evidence ledger (DEV-069).
+- `agtoosa/workflow/capsule_export.py` — Render a handoff capsule for the agent that will do the work (DEV-336). The JSON capsule stays the only format.
 - `agtoosa/workflow/change_base.py` — Find the commit a branch started from, and download it when this clone does not have it (DEV-317).
 - `agtoosa/workflow/checkpoints.py` — Human verification checkpoints at the end of a build phase (DEV-261).
 - `agtoosa/workflow/command_log.py` — One structured line per command run, so a failed run stays visible in ``agtoosa doctor`` (DEV-334).
@@ -217,6 +219,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/dispatch_recovery.py` — Tell a dead dispatch from a live one and clean up after the dead one (DEV-294).
 - `agtoosa/workflow/doctor.py` — ``agtoosa doctor`` (DEV-253): one health check for install, hooks, graph, adapters and state.
 - `agtoosa/workflow/dogfood.py` — Dogfood tracks: work on Agtoosa's own engine, or build its next product specs.
+- `agtoosa/workflow/drift_providers.py` — Ways to measure drift since the frozen baseline (DEV-336). Built in only; nothing is loaded from outside the package.
 - `agtoosa/workflow/economics.py` — Cache-aware session economics from local transcripts (DEV-248).
 - `agtoosa/workflow/edit_guard.py` — Guard rails around agent edits (DEV-282): a preview before, a strict check after.
 - `agtoosa/workflow/evidence_cohort.py` — Frozen cohort, raw-sample measurement and release evidence ledger (DEV-275).
@@ -253,8 +256,10 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/plan_rules.py` — Opt-in rules on plan events: a fixed set of triggers and actions, never shell (DEV-260).
 - `agtoosa/workflow/plan_sync.py` — Maintain the plan from the specs and the Master-Plan (DEV-288 AC-1).
 - `agtoosa/workflow/planning.py` — Plan model: dependencies, scheduling, capacity, views, estimates, what-if (DEV-202, 203, 204, 258, 259).
+- `agtoosa/workflow/product_truth.py` — Claims about the product, each tied to the code it was checked against (DEV-336).
 - `agtoosa/workflow/project_manager.py` — Agentic project manager: keep the plan true from git, PR and CI events (DEV-280).
 - `agtoosa/workflow/project_state.py` — One shared project snapshot for the CLI, MCP and Studio (DEV-289).
+- `agtoosa/workflow/proof_graph.py` — Rebuild the proof graph of a story and compare every hash in it with the files now (DEV-336).
 - `agtoosa/workflow/proof_regions.py` — Test code of a Rust or Swift file, found from the text alone (DEV-342).
 - `agtoosa/workflow/receipts.py` — Coverage receipts (DEV-245): requested scope, analyzed set and what was not examined.
 - `agtoosa/workflow/registry.py` — Registry, catalog and verified install of packs (DEV-234). Offline by default.
@@ -271,6 +276,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/scan_export.py` — Shareable static report from a scan (DEV-285): one self-contained HTML or Markdown file.
 - `agtoosa/workflow/scan_fleet.py` — Scan many repositories together, and rescan them on a schedule (DEV-285).
 - `agtoosa/workflow/scan_report.py` — Report for ``agtoosa scan`` (DEV-283): findings over graph data, each with citations.
+- `agtoosa/workflow/scenario_run.py` — Run the scenario corpus against a workspace and keep a report (DEV-336).
 - `agtoosa/workflow/self_update.py` — ``agtoosa update``: install the newest GitHub release after checking its SHA-256 (DEV-337).
 - `agtoosa/workflow/session_handoff.py` — Local session handoff for clearing AI chat context between coding sessions.
 - `agtoosa/workflow/setup_transactions.py` — Every ``agtoosa setup`` run can be taken back, byte for byte (DEV-337).

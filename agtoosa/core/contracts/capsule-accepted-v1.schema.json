@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "agtoosa/contracts/capsule-accepted-v1.schema.json",
   "title": "Accepted capsule result",
-  "description": "Written by `agtoosa import run` when a result passes its capsule.",
+  "description": "Written by `agtoosa import run` and `agtoosa capsule return` when a result passes its capsule.",
   "type": "object",
   "required": [
     "capsule_id",
@@ -24,6 +24,10 @@
         "type": "string",
         "minLength": 1
       }
+    },
+    "result_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
     }
   },
   "additionalProperties": false

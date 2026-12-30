@@ -4,10 +4,14 @@ import json
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any, Dict
 
 from agtoosa.workflow import baseline as bl
+from agtoosa.workflow import capsule_export as cx
+from agtoosa.workflow import command_log
+from agtoosa.workflow import drift_providers as dp
 from agtoosa.workflow import handoff as ho
 from agtoosa.workflow import interchange as ix
 from agtoosa.workflow import issue_sync as isy
@@ -74,6 +78,50 @@ def cmd_import(args: Any, root: Path) -> int:
         return 0 if res["ok"] else 1
     print(f"✅ Accepted: {ho.accept(root, cap, env).relative_to(root)}")
     return 0
+
+
+def _capsule_action(args: Any, root: Path) -> Dict[str, Any]:
+    if args.capsule_action == "pack":
+        cap = ho.build(root, args.story, args.files or None, args.max_files, args.max_minutes)
+        text = cx.EXPORTERS[args.format](cap)
+        saved = ho.pack(root, cap)
+        out = Path(args.output) if args.output else saved.with_suffix(cx.SUFFIXES[args.format])
+        if out != saved:
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(text, encoding="utf-8")
+        return {"ok": True, "capsule_id": cap["capsule_id"], "capsule": str(saved), "export": str(out)}
+    if args.capsule_action == "return":
+        if not args.result:
+            raise ho.HandoffError("give the result file: agtoosa capsule return DEV-n RESULT.json")
+        return ho.take_back(root, args.story, Path(args.result))
+    return ho.verify_saved(root, args.story)
+
+
+def cmd_capsule(args: Any, root: Path) -> int:
+    """`agtoosa capsule pack|return|verify DEV-n` over the handoff functions (DEV-336)."""
+    started = time.monotonic()
+    try:
+        res = _capsule_action(args, root)
+        code = 0 if res["ok"] else 1
+    except ERRORS as exc:
+        res, code = {"ok": False, "error": str(exc)}, 3
+        if not args.json:
+            _fail(str(exc))
+    if args.json:
+        print(json.dumps(res, indent=2, sort_keys=True))
+    elif code != 3:
+        for p in res.get("problems", []):
+            print(f"❌ {p['kind']}: {p['detail']}")
+        if not res["ok"]:
+            print(f"{len(res['problems'])} problem(s)" + ("; the result was not accepted" if args.capsule_action == "return" else ""))
+        elif args.capsule_action == "pack":
+            print(f"✅ Capsule {res['capsule_id']} packed: {res['export']}")
+        elif args.capsule_action == "return":
+            print(f"✅ Accepted: {res['record']}")
+        else:
+            print(f"✅ Unchanged: {', '.join(res['verified'])}")
+    command_log.note_run(root, f"capsule {args.capsule_action}", started, code, args.story)
+    return code
 
 
 @guarded
@@ -257,13 +305,19 @@ def cmd_drift(args: Any, root: Path) -> int:
         from agtoosa.graph.store import GraphStore
         store = GraphStore(db)
         dependents = store.get_dependent_files
-    res = bl.assess(root, dependents)
+    provider = getattr(args, "provider", None)
+    started = time.monotonic()
+    res = dp.assess_with(root, provider, dependents) if provider else bl.assess(root, dependents)
+    saved = dp.save_report(root, res) if provider else None
+    command_log.note_run(root, "drift assess", started, 0)
     if args.json:
         print(json.dumps(res, indent=2, sort_keys=True))
     else:
         d = res["drift"]
         print(f"Since the baseline: {len(d['added'])} added, {len(d['changed'])} changed, {len(d['removed'])} removed")
         print(f"Suggested rigor: {res['rigor']} ({'; '.join(res['reasons'])})")
+        if saved:
+            print(f"✅ Report: {saved.relative_to(root).as_posix()}")
     return 1 if res["blocking"] else 0
 
 

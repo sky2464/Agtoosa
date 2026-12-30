@@ -113,16 +113,109 @@ def check(capsule: Dict[str, Any], envelope: Dict[str, Any]) -> Dict[str, Any]:
     return {"ok": not problems, "problems": problems}
 
 
-def accept(root: Path, capsule: Dict[str, Any], envelope: Dict[str, Any]) -> Path:
+def accept(root: Path, capsule: Dict[str, Any], envelope: Dict[str, Any], result_sha256: str = "") -> Path:
     res = check(capsule, envelope)
     if not res["ok"]:
         raise HandoffError("not accepted: " + "; ".join(p["detail"] for p in res["problems"][:3]))
     record = {"capsule_id": capsule["capsule_id"], "story": capsule["story"], "changed_files": sorted(envelope.get("changed_files", []))}
+    if result_sha256:
+        record["result_sha256"] = result_sha256
     schema_check.require_contract("capsule-accepted", record)
     path = root / DIR / f"{capsule['story']}.accepted.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return path
+
+
+# ---- the capsule commands (DEV-336) ----------------------------------------------------------------
+
+_CAPSULE_ID = re.compile(r"[0-9a-f]{16}")
+
+
+def _digest(doc: Any) -> str:
+    return hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest()
+
+
+def _read_checked(path: Path, contract: str) -> Dict[str, Any]:
+    try:
+        doc = schema_check.read_artifact(path)
+        schema_check.require_contract(contract, doc)
+    except (schema_check.ArtifactError, schema_check.SchemaError) as exc:
+        raise HandoffError(f"{path.name}: {exc}") from None
+    return doc
+
+
+def capsule_path(root: Path, story: str, capsule_id: str) -> Path:
+    return root / DIR / f"{story}-{capsule_id}.json"
+
+
+def pack(root: Path, capsule: Dict[str, Any]) -> Path:
+    """Save the capsule where ``return`` and ``verify`` look for it."""
+    schema_check.require_contract("capsule", capsule)
+    path = capsule_path(root, capsule["story"], capsule["capsule_id"])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(capsule, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return path
+
+
+def _open_capsule(root: Path, story: str, capsule_id: str) -> Dict[str, Any]:
+    """The saved capsule, refused when its content no longer gives the id it was saved under."""
+    path = capsule_path(root, story, capsule_id)
+    if not path.is_file():
+        raise HandoffError(f"no capsule {capsule_id} for {story}; pack it first with `agtoosa capsule pack {story}`")
+    capsule = _read_checked(path, "capsule")
+    if capsule["story"] != story or capsule["capsule_id"] != capsule_id or _id(capsule) != capsule_id:
+        raise HandoffError(f"{path.name} was changed after it was packed")
+    return capsule
+
+
+def take_back(root: Path, story: str, result_file: Path) -> Dict[str, Any]:
+    """Accept a returned result: same gate as ``import run``, then keep the result with its hash. Nothing is written on a refusal."""
+    result = _read_checked(result_file, "capsule-return")
+    capsule_id = result["capsule_id"]
+    if not _CAPSULE_ID.fullmatch(capsule_id):
+        raise HandoffError(f"{result_file.name}: the capsule id is not valid")
+    capsule = _open_capsule(root, story, capsule_id)
+    found = check(capsule, result)
+    if not found["ok"]:
+        return {**found, "capsule_id": capsule_id, "record": None}
+    record = accept(root, capsule, result, _digest(result))
+    record.with_name(f"{story}-{capsule_id}.return.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return {**found, "capsule_id": capsule_id, "record": record.relative_to(root).as_posix()}
+
+
+def verify_saved(root: Path, story: str) -> Dict[str, Any]:
+    """Recompute the hash of every saved capsule of a story and of its accepted result."""
+    problems: List[Dict[str, str]] = []
+    verified: List[str] = []
+    names = re.compile(rf"{re.escape(story)}-([0-9a-f]{{16}})\.json")
+    for path in sorted((root / DIR).glob(f"{story}-*.json")):
+        match = names.fullmatch(path.name)
+        if not match:
+            continue
+        try:
+            _open_capsule(root, story, match.group(1))
+            verified.append(path.name)
+        except HandoffError as exc:
+            problems.append({"kind": "tampered", "detail": str(exc)})
+    if not verified and not problems:
+        raise HandoffError(f"no capsule for {story}; pack one with `agtoosa capsule pack {story}`")
+    accepted = root / DIR / f"{story}.accepted.json"
+    if accepted.is_file():
+        try:
+            record = _read_checked(accepted, "capsule-accepted")
+            if "result_sha256" in record:  # `import run` keeps no result to compare with
+                saved = accepted.with_name(f"{story}-{record['capsule_id']}.return.json")
+                result = _read_checked(saved, "capsule-return")
+                if _digest(result) != record["result_sha256"]:
+                    raise HandoffError(f"{saved.name} was changed after it was accepted")
+                again = check(_open_capsule(root, story, record["capsule_id"]), result)
+                if not again["ok"] or sorted(result["changed_files"]) != record["changed_files"]:
+                    raise HandoffError(f"{accepted.name} does not match the accepted result")
+                verified.append(saved.name)
+        except HandoffError as exc:
+            problems.append({"kind": "tampered", "detail": str(exc)})
+    return {"ok": not problems, "verified": verified, "problems": problems}
 
 
 # ---- notes for stopped runs (DEV-296) --------------------------------------------------------------

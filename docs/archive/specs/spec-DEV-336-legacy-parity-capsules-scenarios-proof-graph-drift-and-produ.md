@@ -1,7 +1,7 @@
 # DEV-336: Legacy parity: capsules, scenarios, proof graph, drift and product truth
 
 > **Cycle:** DEV-336  
-> **Status:** Planned  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Type:** story  
 > **Interview:** required
@@ -49,11 +49,11 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1**: Do: add capsule pack, return and verify on top of the handoff functions, with the two exporters. Change only: `agtoosa/workflow/handoff.py`, `agtoosa/workflow/capsule_export.py`, `agtoosa/cli/delivery_cmds.py`, `agtoosa/cli/main.py`, `tests/test_capsule_proof_drift.py`. Leave alone: the DEV-235 import gate and the `handoff` and `import` commands. Test: round trip, tampered capsule, out-of-scope result. Done when: `python -m pytest tests/test_capsule_proof_drift.py -q` passes. (AC-1, AC-6)
-- [ ] **Task 2**: Do: add scenario run and verify; run only the checks the corpus names, never shell text from it. Change only: `agtoosa/workflow/scenario_run.py`, `agtoosa/cli/proof_cmds.py`, `agtoosa/cli/main.py`, `tests/test_capsule_proof_drift.py`. Leave alone: the adapter scenario matrix. Test: fixture corpus with one failing scenario. Done when: `python -m pytest tests/test_capsule_proof_drift.py -q` passes. (AC-2, AC-6)
-- [ ] **Task 3**: Do: add proof verify. Change only: `agtoosa/workflow/proof_graph.py`, `agtoosa/cli/proof_cmds.py`, `agtoosa/cli/main.py`, `tests/test_capsule_proof_drift.py`. Leave alone: the evidence ledger format. Test: a changed evidence input fails. Done when: `python -m pytest tests/test_capsule_proof_drift.py -q` passes. (AC-3, AC-6)
-- [ ] **Task 4**: Do: add the drift provider choice. Change only: `agtoosa/workflow/drift_providers.py`, `agtoosa/workflow/baseline.py`, `agtoosa/cli/delivery_cmds.py`, `agtoosa/cli/main.py`, `tests/test_capsule_proof_drift.py`. Leave alone: the rigor suggestion. Test: added, removed and changed files, and the old default. Done when: `python -m pytest tests/test_capsule_proof_drift.py -q` passes. (AC-4, AC-6)
-- [ ] **Task 5**: Do: add the product-truth check and the mapping rows. Change only: `agtoosa/workflow/product_truth.py`, `agtoosa/cli/proof_cmds.py`, `agtoosa/cli/main.py`, `docs/product-truth.json`, `docs/legacy-migration.md`, `tests/test_capsule_proof_drift.py`. Leave alone: the benchmark claims ledger. Test: a claim about a removed symbol fails. Done when: `python -m pytest tests/test_capsule_proof_drift.py -q` passes. (AC-5, AC-6)
+- [x] **Task 1**: Do: add capsule pack, return and verify on top of the handoff functions, with the two exporters. Change only: `agtoosa/workflow/handoff.py`, `agtoosa/workflow/capsule_export.py`, `agtoosa/core/contracts/capsule-accepted-v1.schema.json`, `agtoosa/cli/delivery_cmds.py`, `agtoosa/cli/main.py`, `agtoosa/cli/help_cmd.py`, `docs/delivery.md`, `tests/test_capsule_proof_drift.py`. Leave alone: the DEV-235 import gate and the `handoff` and `import` commands. Test: round trip, tampered capsule, out-of-scope result. Done when: `python -m pytest tests/test_capsule_proof_drift.py -q` passes. (AC-1, AC-6)
+- [x] **Task 2**: Do: add scenario run and verify; run only the checks the corpus names, never shell text from it. Change only: `agtoosa/workflow/scenario_run.py`, `agtoosa/core/scenarios/corpus-v1.json`, `agtoosa/core/contracts/scenario-corpus-v1.schema.json`, `agtoosa/cli/proof_cmds.py`, `agtoosa/cli/main.py`, `tests/test_capsule_proof_drift.py`. Leave alone: the adapter scenario matrix. Test: fixture corpus with one failing scenario. Done when: `python -m pytest tests/test_capsule_proof_drift.py -q` passes. (AC-2, AC-6)
+- [x] **Task 3**: Do: add proof verify. Change only: `agtoosa/workflow/proof_graph.py`, `agtoosa/cli/proof_cmds.py`, `agtoosa/cli/main.py`, `tests/test_capsule_proof_drift.py`. Leave alone: the evidence ledger format. Test: a changed evidence input fails. Done when: `python -m pytest tests/test_capsule_proof_drift.py -q` passes. (AC-3, AC-6)
+- [x] **Task 4**: Do: add the drift provider choice. Change only: `agtoosa/workflow/drift_providers.py`, `agtoosa/workflow/baseline.py`, `agtoosa/core/contracts/drift-report-v1.schema.json`, `agtoosa/cli/delivery_cmds.py`, `agtoosa/cli/main.py`, `tests/test_capsule_proof_drift.py`. Leave alone: the rigor suggestion. Test: added, removed and changed files, and the old default. Done when: `python -m pytest tests/test_capsule_proof_drift.py -q` passes. (AC-4, AC-6)
+- [x] **Task 5**: Do: add the product-truth check and the mapping rows. Change only: `agtoosa/workflow/product_truth.py`, `agtoosa/cli/proof_cmds.py`, `agtoosa/cli/main.py`, `agtoosa/cli/contracts_cmd.py`, `docs/product-truth.json`, `docs/legacy-migration.md`, `docs/contracts.md`, `docs/proof-commands.md`, `tests/test_capsule_proof_drift.py`. Leave alone: the benchmark claims ledger. Test: a claim about a removed symbol fails. Done when: `python -m pytest tests/test_capsule_proof_drift.py -q` passes. (AC-5, AC-6)
 
 ## Threat model (STRIDE)
 
@@ -80,7 +80,9 @@
 ## Approval
 
 - 2026-12-25: approved by Navid (spec fa75c4f9f390), recorded by an agent
+- 2026-12-30: approved by Navid (spec 183d67b37927), recorded by an agent
 
 ## Amendments
 
 - 2026-12-30: checked against the code after DEV-320 to DEV-324 and DEV-341: build on the handoff, import and drift commands that already exist, point drift at the right module, split proof and drift into two tasks, and record the dependencies. Status is Planned until the build starts, because the drift gate blocks a build-ready spec that has no tests yet. Run `agtoosa spec approve DEV-336` as the first step of the build.
+- 2026-12-30 (during the build): the tasks now name every changed file. Choices made while building: `agtoosa product-truth accept` was added, because a stale claim needs a way to be confirmed; accepted results keep their SHA-256, so a later change is found; the corpus got a `skill-says` check, so it proves that the next skill does the step instead of only showing it; a capsule that would hold a credential is refused instead of redacted, because a redacted work order cannot be verified. Hashes show that something changed, not who changed it.

@@ -25,6 +25,11 @@ Nothing here is moved by `agtoosa migrate`: these files lived in the AgToosa-leg
 |---|---|
 | `data/contracts/*-v1.schema.json` | `agtoosa/core/contracts/`, checked with `agtoosa contracts check`. The schemas describe the current files, so a legacy artifact does not pass them; see `docs/contracts.md` |
 | `data/scenarios/corpus-v1.json` and its two proof files | `agtoosa/core/scenarios/corpus-v1.json`, one file. Checks name built-in behaviour instead of artifacts a person collects by hand |
+| Execution capsules (`capsule-return-v1`, capsule exporters) | `agtoosa capsule pack\|return\|verify DEV-n`, JSON or Markdown |
+| Scenario conformance runs | `agtoosa scenario run\|verify` |
+| Proof graph with the `local-hash` provider | `agtoosa proof verify DEV-n` |
+| Drift report with the `git-inventory` provider | `agtoosa drift assess --provider git-inventory`. Rigor is `light`, `normal` or `deep` (legacy: `light`, `standard`, `elevated`) |
+| `data/contracts/product-truth-v1.json` | `docs/product-truth.json` with `agtoosa product-truth check`. Claims point at files and symbols; the legacy command inventory is not carried over |
 
 ## How a migration behaves
 
