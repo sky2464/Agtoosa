@@ -40,11 +40,19 @@ def _has_package(name: str) -> bool:
         return False
 
 
+def _own_package() -> Optional[metadata.Distribution]:
+    """This copy's package details, or None.
+
+    Inside a source checkout a leftover ``agtoosa.egg-info`` is found first and does not say how the copy
+    was installed, so the details written by the installer win.
+    """
+    found = list(metadata.distributions(name="agtoosa"))
+    return next((d for d in found if d.read_text("direct_url.json")), found[0] if found else None)
+
+
 def _requirements() -> List[str]:
-    try:
-        return metadata.requires("agtoosa") or []
-    except metadata.PackageNotFoundError:
-        return []
+    package = _own_package()
+    return (package.requires or []) if package else []
 
 
 def installed_extras() -> Tuple[str, ...]:
@@ -66,9 +74,10 @@ def package_spec(extras: Iterable[str] = (), source: str = REPO_URL) -> str:
 
 def _editable_checkout() -> Optional[Path]:
     """The source folder when this is an editable install, so a hint never replaces it."""
+    package = _own_package()
     try:
-        record = json.loads(metadata.distribution("agtoosa").read_text("direct_url.json") or "{}")
-    except (metadata.PackageNotFoundError, ValueError):
+        record = json.loads((package.read_text("direct_url.json") if package else None) or "{}")
+    except ValueError:
         return None
     if not record.get("dir_info", {}).get("editable"):
         return None

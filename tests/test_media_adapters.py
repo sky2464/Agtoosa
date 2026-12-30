@@ -10,6 +10,7 @@ repo_root = Path(__file__).resolve().parent.parent
 if str(repo_root) not in sys.path:
     sys.path.insert(0, str(repo_root))
 
+from agtoosa.core import install_source
 from agtoosa.parser.multimodal import optional_adapters as oa
 from agtoosa.parser.multimodal.office_reader import read_content
 
@@ -95,7 +96,7 @@ def test_ac1_video_without_audio_extra_names_the_extra(tmp_path, monkeypatch):
     f = tmp_path / "talk.mkv"
     f.write_bytes(b"\x00")
     res = read_content(f)
-    assert res.status == "unsupported" and "agtoosa[audio]" in res.diagnostics[0]
+    assert res.status == "unsupported" and install_source.install_hint("audio") in res.diagnostics[0]
 
 
 def test_ffmpeg_failure_is_an_error_result(tmp_path, monkeypatch):

@@ -33,7 +33,7 @@ def copy_of(monkeypatch):
         monkeypatch.setattr(sys, "executable", prefix + "/bin/python")
         monkeypatch.setattr(install_source, "_requirements", lambda: REQUIRES)
         monkeypatch.setattr(install_source, "_has_package", lambda name: name in packages)
-        monkeypatch.setattr(install_source.metadata, "distribution", lambda name: Dist())
+        monkeypatch.setattr(install_source, "_own_package", Dist)
     return pretend
 
 
@@ -61,6 +61,21 @@ def test_an_editable_checkout_is_not_replaced(copy_of):
     # DEV-346 AC-1
     copy_of("/work/.venv", checkout="/work/Agtoosa")
     assert install_source.install_hint("pdf") == '/work/.venv/bin/python -m pip install -e "/work/Agtoosa[pdf]"'
+
+
+def test_a_leftover_egg_info_does_not_hide_the_install_record(monkeypatch, tmp_path):
+    # DEV-346 AC-1: running inside the checkout finds agtoosa.egg-info before the installed package
+    leftover, installed = tmp_path / "agtoosa.egg-info", tmp_path / "site" / "agtoosa-9.dist-info"
+    for folder in (leftover, installed):
+        folder.mkdir(parents=True)
+    (leftover / "PKG-INFO").write_text("Name: agtoosa\nVersion: 1\n", encoding="utf-8")
+    (installed / "METADATA").write_text("Name: agtoosa\nVersion: 9\n", encoding="utf-8")
+    (installed / "direct_url.json").write_text(
+        json.dumps({"url": tmp_path.as_uri(), "dir_info": {"editable": True}}), encoding="utf-8")
+    monkeypatch.setattr(sys, "path", [str(tmp_path), str(tmp_path / "site")])
+    monkeypatch.setattr(sys, "prefix", "/work/.venv")
+    assert install_source._own_package().version == "9"
+    assert install_source.install_hint("pdf").endswith(f'-m pip install -e "{tmp_path}[pdf]"')
 
 
 def test_a_downloaded_binary_is_told_to_use_an_installer(copy_of):
@@ -93,11 +108,7 @@ def test_only_complete_user_extras_count_as_installed(copy_of):
 
 def test_a_copy_without_package_details_has_no_extras(monkeypatch):
     # DEV-346 AC-3
-    def missing(name):
-        raise install_source.metadata.PackageNotFoundError(name)
-
-    monkeypatch.setattr(install_source.metadata, "requires", missing)
-    monkeypatch.setattr(install_source.metadata, "distribution", missing)
+    monkeypatch.setattr(install_source.metadata, "distributions", lambda name: [])
     assert install_source.installed_extras() == ()
     assert "agtoosa[pdf] @" in install_source.install_hint("pdf")
 
