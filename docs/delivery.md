@@ -7,6 +7,8 @@ Network matrix: everything below is **offline** except `registry --online` (an h
 The agent returns an envelope: `{"capsule_id", "changed_files", "evidence": [{"ac", "proof"}], "commands": [{"cmd", "exit_code"}]}`.
 `agtoosa import check CAPSULE RESULT` reports tampering, edits outside the owned files, too many files, ACs without evidence, verify commands not run or failing, and secrets. `import run` records acceptance only when the check is clean.
 
+`agtoosa capsule pack|return|verify DEV-n` wraps these steps, exports Markdown too and detects later changes; see [Proof commands](proof-commands.md).
+
 ## Session handoff (`/ag-handoff`)
 `agtoosa handoff --session [--note "..."]` writes a local markdown snapshot at `docs/handoffs/SESSION.md` for clearing AI sessions: current lifecycle decision from the Master-Plan/specs, active story and open tasks, evidence summary, recent git commits, uncommitted changes and session-only notes. Notes are secret-redacted and written through `safe_write`; rerunning replaces the file with current state.
 
@@ -44,7 +46,7 @@ The Master-Plan queue has a `Parallel` column: `safe` (some packages can run tog
 `tracker sync` keeps GitHub issues matching `docs/Master-Plan.md`, which stays the source of truth. It previews by default. It matches existing issues (story marker, `agtoosa:DEV-n` label, title, epic range) before creating any, leaves similar wording for you to decide with `--link DEV-n=123` or `--create DEV-n`, and reports changes made on GitHub as proposals (`--decline DEV-n` pushes the plan's value). `--apply` writes only its managed block, the status and story labels, a missing title prefix and the open or closed state. `agtoosa tracker enable` installs the opt-in `ag-sync` skill; nothing runs it automatically.
 
 ## Baseline and drift (DEV-239)
-`agtoosa baseline freeze` records file hashes; `agtoosa drift assess` reports added, changed and removed files and suggests rigor `light`, `normal` or `deep` (using graph dependents when a graph exists). It never blocks unless `.agtoosa/rigor.json` says `{"block_on": "deep"}`.
+`agtoosa baseline freeze` records file hashes; `agtoosa drift assess` reports added, changed and removed files and suggests rigor `light`, `normal` or `deep` (using graph dependents when a graph exists). It never blocks unless `.agtoosa/rigor.json` says `{"block_on": "deep"}`. `--provider git-inventory` measures with git's file list instead, so ignored build output does not count, and saves the report; see [Proof commands](proof-commands.md).
 
 ## Registry and catalog (DEV-234)
 `agtoosa registry list|search|show|install|validate NAME` and `agtoosa catalog`. Installing prints the preview and needs `--yes`; the pack is verified against its SHA-256 in the index and refused on mismatch. Offline, `list` shows what is installed. Packs are markdown skills with front matter; writes stay inside `.agtoosa/packs/NAME/`.

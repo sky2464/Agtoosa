@@ -505,6 +505,32 @@ def main(argv=None) -> int:
     ho_p.add_argument("-o", "--output", type=str)
     ho_p.add_argument("--json", action="store_true", help="With --session: output the handoff summary as JSON")
 
+    cap_p = subparsers.add_parser("capsule", help="Pack a story for another agent, take its result back, and verify both are unchanged")
+    cap_p.add_argument("capsule_action", choices=["pack", "return", "verify"])
+    cap_p.add_argument("story")
+    cap_p.add_argument("result", nargs="?", help="With return: the JSON result the agent wrote")
+    cap_p.add_argument("--format", choices=["json", "markdown"], default="json", help="With pack: what to export")
+    cap_p.add_argument("--files", action="append", help="With pack: owned file or glob (default: from the spec's work packages)")
+    cap_p.add_argument("--max-files", type=int, default=50)
+    cap_p.add_argument("--max-minutes", type=int, default=60)
+    cap_p.add_argument("-o", "--output", type=str, help="With pack: where to write the export")
+    cap_p.add_argument("--json", action="store_true", help="Output the outcome as JSON")
+
+    scn_p = subparsers.add_parser("scenario", help="Run the scenario corpus against this workspace, or verify the saved run")
+    scn_p.add_argument("scenario_action", choices=["run", "verify"])
+    scn_p.add_argument("--corpus", type=str, help="Another corpus file (default: the one in the package)")
+    scn_p.add_argument("--json", action="store_true", help="Output as JSON")
+
+    prf_p = subparsers.add_parser("proof", help="Rebuild a story's proof graph and compare every recorded hash with the files now")
+    prf_p.add_argument("proof_action", choices=["verify"])
+    prf_p.add_argument("story")
+    prf_p.add_argument("--json", action="store_true", help="Output as JSON")
+
+    trt_p = subparsers.add_parser("product-truth", help="Check the claims in docs/product-truth.json against the code they name")
+    trt_p.add_argument("truth_action", choices=["check", "accept"])
+    trt_p.add_argument("claim", nargs="?", help="With accept: the claim you have read again")
+    trt_p.add_argument("--json", action="store_true", help="Output as JSON")
+
     imp_p = subparsers.add_parser("import", help="Check or accept a handed-off result against its capsule")
     imp_p.add_argument("import_action", choices=["check", "run"])
     imp_p.add_argument("capsule")
@@ -542,6 +568,8 @@ def main(argv=None) -> int:
 
     dr_p = subparsers.add_parser("drift", help="Assess drift since the baseline and suggest test rigor")
     dr_p.add_argument("drift_action", choices=["assess"])
+    dr_p.add_argument("--provider", choices=["git-inventory"],
+                      help="Measure with git's file list instead of every file on disk, and save the report in .agtoosa/drift-report.json")
     dr_p.add_argument("--json", action="store_true")
 
     ct_p = subparsers.add_parser("contracts", help="Published file formats: list them, or check a file against its schema")
@@ -1431,12 +1459,16 @@ def main(argv=None) -> int:
         return {"keep-awake": tooling_cmds.cmd_keep_awake, "sandbox": tooling_cmds.cmd_sandbox, "stack": tooling_cmds.cmd_stack,
                 "arch-map": tooling_cmds.cmd_arch_map, "typecheck": tooling_cmds.cmd_typecheck, "addons": tooling_cmds.cmd_addons,
                 "parity": tooling_cmds.cmd_parity, "integrity": tooling_cmds.cmd_integrity}[args.command](args, workspace_root)
-    elif args.command in ("handoff", "import", "lane", "registry", "catalog", "tracker", "baseline", "drift", "interchange"):
+    elif args.command in ("handoff", "capsule", "import", "lane", "registry", "catalog", "tracker", "baseline", "drift", "interchange"):
         from agtoosa.cli import delivery_cmds
-        return {"handoff": delivery_cmds.cmd_handoff, "import": delivery_cmds.cmd_import, "lane": delivery_cmds.cmd_lane,
+        return {"handoff": delivery_cmds.cmd_handoff, "capsule": delivery_cmds.cmd_capsule, "import": delivery_cmds.cmd_import, "lane": delivery_cmds.cmd_lane,
                 "registry": delivery_cmds.cmd_registry, "catalog": delivery_cmds.cmd_catalog, "tracker": delivery_cmds.cmd_tracker,
                 "baseline": delivery_cmds.cmd_baseline, "drift": delivery_cmds.cmd_drift,
                 "interchange": delivery_cmds.cmd_interchange}[args.command](args, workspace_root)
+    elif args.command in ("scenario", "proof", "product-truth"):
+        from agtoosa.cli import proof_cmds
+        return {"scenario": proof_cmds.cmd_scenario, "proof": proof_cmds.cmd_proof,
+                "product-truth": proof_cmds.cmd_product_truth}[args.command](args, workspace_root)
     elif args.command == "contracts":
         from agtoosa.cli.contracts_cmd import cmd_contracts
         return cmd_contracts(args, workspace_root)

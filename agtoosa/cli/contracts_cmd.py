@@ -7,7 +7,7 @@ from typing import Any, Dict, List, Optional
 
 from agtoosa.core import schema_check as sc
 from agtoosa.graph import export as graph_export
-from agtoosa.workflow import baseline, command_log, handoff, interchange
+from agtoosa.workflow import baseline, command_log, drift_providers, handoff, interchange, product_truth, proof_graph, scenario_run
 
 GRAPH = "graph"
 FAILED, UNREADABLE = 1, 3
@@ -17,6 +17,8 @@ def _known_artifacts(root: Path) -> List[Path]:
     """Files Agtoosa itself has written in this workspace. A graph over the size limit was checked when it was written."""
     found = [root / baseline.BASELINE, root / graph_export.BUNDLE_DIRNAME / "graph.json"]
     found = [p for p in found if p.name != "graph.json" or not p.is_file() or p.stat().st_size <= sc.MAX_BYTES]
+    found += [root / drift_providers.REPORT, root / scenario_run.REPORT, root / product_truth.CLAIMS]
+    found += sorted((root / proof_graph.DIR).glob("*.json"))
     found += sorted((root / handoff.DIR).glob("*.json")) + sorted((root / interchange.PROPOSALS).glob("interchange-*.json"))
     return [p for p in found if p.is_file()]
 
