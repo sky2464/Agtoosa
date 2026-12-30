@@ -99,3 +99,14 @@ def test_ported_extensions_and_preset_write_every_listed_file(tmp_path, name):
 def test_the_ml_preset_includes_both_extensions():
     # DEV-333 AC-2
     assert op.PACKS["preset-fullstack-ml"]["includes"] == ["ext-ml-pipeline", "ext-react-native"]
+
+
+def test_registry_list_names_every_pack_in_the_legacy_mapping(tmp_path):
+    # DEV-333 AC-2
+    section = (REPO / "docs" / "legacy-migration.md").read_text(encoding="utf-8").split("## Packs", 1)[1]
+    mapped = {line.split("|")[2].strip().strip("`") for line in section.splitlines() if line.startswith("| `")}
+    env = dict(os.environ, PYTHONPATH=str(REPO), PYTHONIOENCODING="utf-8")
+    res = subprocess.run([sys.executable, "-m", "agtoosa", "registry", "list"], cwd=tmp_path, env=env, capture_output=True,
+                         text=True, encoding="utf-8", timeout=120)
+    listed = {line.split()[1] for line in res.stdout.splitlines() if line.strip()}
+    assert mapped == set(op.PACKS) - {"web-stack"} and mapped <= listed

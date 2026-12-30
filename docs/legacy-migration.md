@@ -21,6 +21,23 @@ Both `Docs/` and `docs/` source roots are recognised; destinations use the lower
   It refuses if migrated files were edited since, unless `--force`.
 * `agtoosa migrate list` shows recorded migrations.
 
+## Packs
+
+Pack names changed, and the old names are not kept as aliases. `agtoosa migrate` does not install packs; run `agtoosa registry install <name> --yes` for each one you used.
+
+| Legacy pack | Now |
+|---|---|
+| `official-api` | `api` |
+| `official-infra` | `infra` |
+| `official-react` | `react` |
+| `official-security` | `security` |
+| `official-web` | `web` |
+| `ml-pipeline` (`ext-ml-pipeline`) | `ext-ml-pipeline` |
+| `react-native` (`ext-react-native`) | `ext-react-native` |
+| `preset-fullstack-ml` | `preset-fullstack-ml` |
+
+The text of `ext-ml-pipeline` and `ext-react-native` is new. The legacy catalog only linked to outside downloads for them.
+
 Verified against a fixture built from the AgToosa-legacy template layout in `tests/test_platform_tools.py`; the four external legacy projects were outside this workspace.
 
 Verification command: `.venv/bin/python -m pytest tests/test_platform_tools.py -q`.
