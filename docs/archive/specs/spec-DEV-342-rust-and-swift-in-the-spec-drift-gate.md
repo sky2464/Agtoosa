@@ -1,7 +1,7 @@
 # DEV-342: Rust and Swift in the spec drift gate
 
 > **Cycle:** DEV-342  
-> **Status:** In progress  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Type:** story  
 > **Interview:** required  
@@ -53,6 +53,7 @@
 - [x] **Task 3**: Do: match failed Rust and Swift tests from JUnit reports to their files. Change only: `agtoosa/workflow/spec_drift.py`, `tests/test_spec_drift_rust_swift.py`, `tests/fixtures/junit/`. Leave alone: matching of pytest reports. Test: one report made by each real tool, saved as a fixture, and a failed test with no file. Done when: `python -m pytest tests/test_spec_drift_rust_swift.py -q` passes. (AC-7)
 - [x] **Task 4**: Do: use the same proof in the graph links and Studio. Change only: `agtoosa/graph/project_graph.py`, `agtoosa/workflow/studio_data.py`, `tests/test_spec_drift_rust_swift.py`. Leave alone: the edge types. Test: a story links to an inline Rust test and a Swift test. Done when: `python -m pytest tests/test_spec_drift_rust_swift.py tests/test_project_graph.py -q` passes. (AC-8)
 - [x] **Task 5**: Do: document the languages, the test rules and how to exempt a folder. Change only: `docs/spec-drift.md`, `CHANGELOG.md`. Leave alone: other docs. Test: the examples in the page are the ones the tests use. Done when: `python -m pytest tests/test_spec_drift_rust_swift.py -q` passes. (AC-1, AC-2)
+- [x] **Task 6**: Do: close the gaps found when the first version was checked against reports from the real `cargo nextest` and `swift test`: production code taken for a test, tests missed because of a closure, an array type or a string with code in it, equal test names in two crates, a root `Package.swift` that no spec could own, and scan time that grew with the square of the file. Change only: `agtoosa/workflow/proof_regions.py`, `agtoosa/workflow/spec_drift.py`, `agtoosa/graph/project_graph.py`, `agtoosa/parser/project_records.py`, `docs/spec-drift.md`, `tests/test_spec_drift_rust_swift.py`, `tests/fixtures/junit/`. Leave alone: the proof rules for Python. Test: one case per gap, and the saved reports of both tools. Done when: `python -m pytest tests/test_spec_drift_rust_swift.py tests/test_spec_drift.py tests/test_project_graph.py -q` passes. (AC-1, AC-3, AC-4, AC-5, AC-7, AC-8)
 
 ## Threat model (STRIDE)
 

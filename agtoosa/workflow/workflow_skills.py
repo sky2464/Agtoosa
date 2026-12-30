@@ -124,8 +124,9 @@ Do one step per turn.
 3. `agtoosa graph build`, so the spec starts from the code as it is now.
 4. `agtoosa spec new "<title>" --goal "<goal>" --change feature` (or `fix`, `breaking`). The spec, with all its tasks, joins the planned version that fits that size. Work for different versions goes in separate specs. For a suggestion from a scan: `agtoosa spec new --from-scan <scan id> --item SCAN-n`. Record the interview in its `## Interview` section; a full spec cannot be marked ready without it.
 5. Read the linked code, callers and tests it lists; they are suggestions. `agtoosa graph impact <symbol>` shows what else a change would reach. Fill in acceptance criteria that can be checked, and tasks written as work orders, small enough for one sitting, that name, in backticks, the files that will change. Those names link the story to its code in the graph.
-6. Run `agtoosa spec clarify <DEV-id>`, `agtoosa spec checklist <DEV-id>` and `agtoosa spec analyze <DEV-id>` until there are no must-fix gaps.
-7. Tell the person the goal, criteria, tasks and target version in a few lines (`agtoosa release plan <version> <DEV-id>` moves the story), then run `agtoosa spec approve <DEV-id>`: it checks the spec again and marks it ready to build. Do not wait for a signature. Only if a command says the policy requires a signed approval, ask the person to run it; `agtoosa spec verify <DEV-id>` confirms that one.
+6. Two or more parts that can be built separately: add a `## Work Packages` table, `| id | title | tasks | depends_on | owned_files | verification | role | tier |`. Ids are `WP-1`, `WP-2`; owned files (tests too) and commands go in backticks; no two unordered packages own the same file. `agtoosa plan check-parallel <DEV-id>` shows the waves. One part: no table.
+7. Run `agtoosa spec clarify <DEV-id>`, `agtoosa spec checklist <DEV-id>` and `agtoosa spec analyze <DEV-id>` until there are no must-fix gaps.
+8. Tell the person the goal, criteria, tasks and target version in a few lines (`agtoosa release plan <version> <DEV-id>` moves the story), then run `agtoosa spec approve <DEV-id>`: it checks the spec again and marks it ready to build. Do not wait for a signature. Only if a command says the policy requires a signed approval, ask the person to run it; `agtoosa spec verify <DEV-id>` confirms that one.
 
 Do not start building before the spec is marked Build-ready.
 """ + SMART_INTERVIEW,
@@ -136,7 +137,8 @@ Do not start building before the spec is marked Build-ready.
         """# Build the next task
 
 0. `agtoosa track --request "<request>"` first, with the person's words or the story title: follow the build rules it prints.
-1. `agtoosa graph build`, then `agtoosa next dry --json`. For an open task it holds the work order: the task, its criteria, the code to read and the tests that cover it. `agtoosa spec <DEV-id>` shows the whole story. Build one task only.
+1. `agtoosa graph build`. If the spec has a `## Work Packages` table and you can start several agents, use lanes: `agtoosa lane create <DEV-id>` opens the next wave with a handoff file per lane, one agent works in each and commits there, and `agtoosa lane merge <DEV-id>` checks and merges them. Repeat until no package waits, then do step 5 for each task. If it says "Parallel lanes ran sequentially", go on with one task.
+   Otherwise `agtoosa next dry --json`. For an open task it holds the work order: the task, its criteria, the code to read and the tests that cover it. `agtoosa spec <DEV-id>` shows the whole story. Build one task only.
 2. Before changing shared code: `agtoosa graph impact <symbol>` for what depends on it.
 3. Make the change, with a test that cites the story and criterion (`# DEV-n AC-n`), so the graph links the proof.
 4. `agtoosa graph build`, then `agtoosa review --strict` must pass. Run it before step 5: it reads uncommitted files only. Fix the cause, not the check.
