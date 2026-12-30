@@ -3812,6 +3812,24 @@
       },
       "title": "Remove a whole Agtoosa setup with one command"
     },
+    "DEV-345": {
+      "actual": 1.0,
+      "depends_on": [],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "Ruby, PHP and Scala files are indexed through their grammars"
+      },
+      "title": "Ruby, PHP and Scala files are indexed through their grammars"
+    },
     "DEV-346": {
       "actual": 1.0,
       "depends_on": [],
