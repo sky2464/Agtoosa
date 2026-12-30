@@ -4,6 +4,8 @@
 agtoosa build DEV-n --dispatch [--agent NAME] [--parallel N] [--test "CMD"] [--json]
 ```
 
+A story with several packages falls back to the ordinary one-task loop, with exit code 0, when worktrees are unavailable, the main tree has uncommitted changes or no agent is configured: it prints `Parallel lanes ran sequentially: <reason>.` and the next command. `--parallel 1` skips that check. For agents you start yourself, use `agtoosa lane` ([delivery.md](delivery.md)).
+
 The story must be build-ready with a committed spec. It needs a signed approval only when the policy sets `approvals.require_signature` (see [policy.md](policy.md)).
 
 ## Configure an adapter
@@ -42,7 +44,7 @@ A unit is a work package, or each open task in turn when the spec has none. A pa
 - **WP-2**: cli | files: src/cli.py | tasks: 1.2 | depends: WP-1
 ```
 
-A task is ticked once every package that lists it is in. A package with no `tasks:` ticks nothing. A package may change only its `files` and `tests/`.
+The [table form](delivery.md) works too. A task is ticked once every package that lists it is in. A package with no `tasks:` ticks nothing. A package may change only its `files` and `tests/`.
 
 ## What happens to a result
 

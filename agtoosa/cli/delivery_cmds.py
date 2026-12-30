@@ -11,6 +11,7 @@ from agtoosa.workflow import baseline as bl
 from agtoosa.workflow import handoff as ho
 from agtoosa.workflow import interchange as ix
 from agtoosa.workflow import issue_sync as isy
+from agtoosa.workflow import lane_gate as lg
 from agtoosa.workflow import official_packs as op
 from agtoosa.workflow import plan_sync
 from agtoosa.workflow import registry as rg
@@ -77,30 +78,44 @@ def cmd_import(args: Any, root: Path) -> int:
 
 @guarded
 def cmd_lane(args: Any, root: Path) -> int:
-    spec = sm.read(root, args.story)
-    pk = spec["packages"]
     if args.lane_action == "status":
         for s in wp.status(root):
             print(f"{s['lane']}: branch {s['branch']}{' (dirty)' if s['dirty'] else ''}")
         return 0
-    if not pk:
-        return _fail(f"{args.story} has no work packages (add a '## Work packages' section)")
     if args.lane_action == "plan":
-        p = wp.plan(root, args.story, pk)
+        packages = sm.read(root, args.story)["packages"]
+        if not packages:
+            return _fail(f"{args.story} has no work packages (add a '## Work Packages' section)")
+        p = wp.plan(root, args.story, packages)
+        if p["fallback"]:
+            print(p["fallback"]["message"])
         print(f"Mode: {p['mode']}" + (f" ({p['reason']})" if p["reason"] else ""))
         for i, lvl in enumerate(p["levels"], 1):
             print(f"  step {i}: {', '.join(lvl)}")
+        for issue in p["issues"]:
+            print(f"  separate: {issue['reason']}")
         return 0
     if args.lane_action == "create":
-        p = wp.plan(root, args.story, pk)
-        if p["mode"] == "sequential":
-            print(f"Sequential fallback ({p['reason']}); no lanes created.")
+        res = lg.open_wave(root, args.story)
+        if res["fallback"]:
+            from agtoosa.cli.build_cmd import report_fallback
+            return report_fallback(res["fallback"])
+        if not res["lanes"]:
+            print("Every work package is merged.")
             return 0
-        for lvl in p["levels"]:
-            for w in lvl:
-                print(f"✅ {w}: {wp.create(root, args.story, w).relative_to(root)}")
+        for issue in res["issues"]:
+            print(f"Separate waves: {issue['reason']}")
+        print(f"Wave {res['wave']} of {res['of']}:")
+        for lane in res["lanes"]:
+            print(f"✅ {lane['package']}: {lane['path']}{'' if lane['created'] else ' (already open)'}\n   handoff: {lane['pack']}")
+        print(f"Start one agent per lane. When each has committed its work: agtoosa lane merge {args.story}")
         return 0
-    print("Merged: " + ", ".join(wp.merge(root, args.story, pk, cleanup=args.cleanup)))
+    res = lg.merge(root, args.story, cleanup=args.cleanup)
+    print("Merged: " + (", ".join(res["merged"]) or "nothing new"))
+    if res["waiting"]:
+        print(f"Waiting: {', '.join(res['waiting'])}. Next: agtoosa graph build, then agtoosa lane create {args.story}")
+    else:
+        print(f"Every work package is merged. Tick the finished tasks with agtoosa build {args.story} --done.")
     return 0
 
 

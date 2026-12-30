@@ -15,7 +15,7 @@ from agtoosa.workflow import planning as pl
 from agtoosa.workflow import project_manager as pm
 from agtoosa.workflow import run_queue as rq
 
-ACTIONS = ["init", "sync", "check", "schedule", "capacity", "view", "set", "import", "export", "estimate", "errors", "what-if", "forecast", "report", "rules", "advise", "reconcile", "act"]
+ACTIONS = ["init", "sync", "check", "schedule", "capacity", "view", "set", "import", "export", "estimate", "errors", "what-if", "forecast", "report", "rules", "advise", "reconcile", "act", "check-parallel"]
 
 
 def _out(args: Any, data: Any, text: str) -> None:
@@ -36,6 +36,8 @@ def cmd_plan(args: Any, root: Path) -> int:
 
 def _run(args: Any, root: Path) -> int:
     act, rest = args.plan_action, list(args.items or [])
+    if act == "check-parallel":
+        return _check_parallel(args, root, rest)
     if act == "init":
         if (root / pl.PLAN).exists():
             raise pl.PlanError(f"{pl.PLAN} already exists; not overwriting")
@@ -166,6 +168,28 @@ def _run(args: Any, root: Path) -> int:
     if act == "advise":
         return _advise(args, root, plan, start)
     raise pl.PlanError(f"unknown plan action {act}")
+
+
+def _check_parallel(args: Any, root: Path, rest: list) -> int:
+    """Which work packages of a story can be built at the same time (DEV-340). Exit code 1 on a broken table."""
+    from agtoosa.workflow import next_router, spec_model, work_packages
+    if bool(rest) == bool(args.all):
+        raise pl.PlanError("usage: plan check-parallel DEV-123, or plan check-parallel --all")
+    snapshot = work_packages.graph_snapshot(root)
+    stories = next_router.backlog(next_router.load_stories(root)) if args.all else []
+    results = []
+    for sid in [s.id for s in stories if s.has_spec] or rest:
+        results.append(work_packages.check_parallel(root, sid, spec_model.read(root, sid)["packages"], snapshot))
+    lines = []
+    for res in results:
+        lines.append(f"{res['story']}: {res['parallel']}" + (f" ({res['packages']} packages)" if res["packages"] else ""))
+        lines += [f"  ❌ {error}" for error in res["errors"]]
+        lines += [f"  wave {n}: {', '.join(wave)}" for n, wave in enumerate(res["waves"], 1)] if res["packages"] > 1 else []
+        lines += [f"  separate waves: {issue['reason']}" for issue in res["issues"]]
+    if snapshot is None and any(res["packages"] > 1 for res in results):
+        lines.append("⚠️  No code graph, so only file ownership was checked. Run: agtoosa graph build")
+    _out(args, {"stories": results}, "\n".join(lines or ["No open stories."]) + "\n")
+    return 1 if any(res["errors"] for res in results) else 0
 
 
 def _events(args: Any, root: Path) -> Dict[str, Any]:
