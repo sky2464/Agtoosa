@@ -1,11 +1,14 @@
 import datetime
 import datetime
 import json
+import os
 import threading
+from pathlib import Path
 
 import pytest
 
 from agtoosa.cli.main import main
+from agtoosa.core import local_process
 from agtoosa.security import approvals
 from agtoosa.workflow import agent_memory as am
 from agtoosa.workflow import economics as ec
@@ -115,7 +118,54 @@ def test_failing_item_stops_after_max_attempts(tmp_path):
     assert st["items"][0]["state"] == "failed" and st["items"][0]["attempts"] == rq.MAX_ATTEMPTS
 
 
-def test_queue_is_safe_under_threads(tmp_path):
+def test_queue_waits_while_windows_removes_the_last_lock(tmp_path, monkeypatch):  # DEV-350 AC-1 AC-2
+    real, denied = os.mkdir, []
+
+    def mkdir(path, *args, **kwargs):
+        if Path(path).name == "lock" and not denied:
+            denied.append(path)
+            raise PermissionError(13, "Access is denied")
+        return real(path, *args, **kwargs)
+
+    (tmp_path / ".agtoosa/queue").mkdir(parents=True)
+    monkeypatch.setattr(rq.os, "mkdir", mkdir)
+    if os.name == "nt":
+        rq.enqueue(tmp_path, ["c"])
+        assert denied and len(rq.status(tmp_path)["items"]) == 1
+    else:  # elsewhere a refused folder is a real error, reported at once
+        with pytest.raises(PermissionError):
+            rq.enqueue(tmp_path, ["c"])
+
+
+def test_a_replace_that_windows_refuses_is_tried_again(tmp_path, monkeypatch):  # DEV-350 AC-2 AC-3
+    real, tries = os.replace, []
+
+    def refuse(times):
+        def replace(src, dst):
+            tries.append(dst)
+            if len(tries) <= times:
+                raise PermissionError(13, "Access is denied")
+            return real(src, dst)
+        tries.clear()
+        monkeypatch.setattr(local_process.os, "replace", replace)
+
+    new, target = tmp_path / "a.tmp", tmp_path / "a.json"
+    new.write_text("new", encoding="utf-8")
+    refuse(1)
+    with pytest.raises(PermissionError):  # elsewhere it is a real error, reported at once
+        local_process.replace_when_free(new, target, windows=False)
+    assert len(tries) == 1
+    refuse(3)
+    local_process.replace_when_free(new, target, windows=True)
+    assert len(tries) == 4 and target.read_text(encoding="utf-8") == "new"
+    refuse(10**9)
+    new.write_text("newer", encoding="utf-8")
+    with pytest.raises(PermissionError):  # a target that stays closed ends the wait
+        local_process.replace_when_free(new, target, windows=True, wait_seconds=0.05)
+    assert target.read_text(encoding="utf-8") == "new"
+
+
+def test_queue_is_safe_under_threads(tmp_path):  # DEV-350 AC-1
     def add(i):
         rq.enqueue(tmp_path, [f"c{i}"])
     ts = [threading.Thread(target=add, args=(i,)) for i in range(8)]

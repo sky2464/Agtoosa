@@ -30,6 +30,7 @@ try:
 except ImportError:  # pragma: no cover - Windows: the lock directory alone arbitrates
     fcntl = None  # type: ignore[assignment]
 
+from agtoosa.core.local_process import replace_when_free
 from agtoosa.core.security import is_sensitive_filename, redact_secrets
 from agtoosa.workflow import handoff as ho
 
@@ -158,7 +159,7 @@ def _replace_json(path: Path, data: Dict[str, Any]) -> None:
         json.dump(data, fh, sort_keys=True)
         fh.flush()
         os.fsync(fh.fileno())
-    os.replace(tmp, path)
+    replace_when_free(tmp, path)
 
 
 @contextlib.contextmanager

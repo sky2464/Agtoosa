@@ -7,7 +7,6 @@ Sinks: ``.agtoosa/live-status.json`` (read by ``agtoosa status live``) and an op
 
 import datetime
 import json
-import os
 import re
 import urllib.request
 from collections import Counter
@@ -56,7 +55,7 @@ def record(root: Path, event: Dict[str, Any], now: Optional[datetime.datetime] =
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(data) + "\n", encoding="utf-8")
-        os.replace(tmp, path)
+        local_process.replace_when_free(tmp, path)
         _webhook(root, data)
         return text
     except Exception:  # noqa: BLE001 - the status path must never break the run

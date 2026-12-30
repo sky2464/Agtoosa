@@ -1,5 +1,6 @@
 """Read commands bring the graph up to date, starting with the changed-file check (DEV-287)."""
 
+import errno
 import json
 import re
 import os
@@ -197,6 +198,25 @@ def test_live_lock_answers_stale_without_waiting_past_the_limit(tmp_path, monkey
     assert result.reason == "locked" and result.stale_count == 1
     assert "1 stale file" in result.stale_label
     assert lock_path.exists()
+
+
+def test_a_refused_lock_is_tried_again_only_on_windows(tmp_path, monkeypatch):  # DEV-350 AC-1 AC-2
+    real, refused = os.link, []
+
+    def link(src, dst):
+        if not refused:
+            refused.append(dst)
+            raise PermissionError(errno.EACCES, "Access is denied")
+        return real(src, dst)
+
+    monkeypatch.setattr(auto_refresh.os, "link", link)
+    path = tmp_path / "refresh.lock"
+    if os.name == "nt":
+        assert auto_refresh._acquire_lock(path, time.monotonic() + 5)[0]
+    else:
+        with pytest.raises(PermissionError):
+            auto_refresh._acquire_lock(path, time.monotonic() + 5)
+    assert refused
 
 
 def test_lock_left_by_dead_process_is_reclaimed(tmp_path):

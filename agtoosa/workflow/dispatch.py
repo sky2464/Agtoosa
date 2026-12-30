@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from agtoosa.core.local_process import command_argv
+from agtoosa.core.local_process import command_argv, replace_when_free
 from agtoosa.core.security import redact_secrets
 from agtoosa.core.untrusted import quote_for_prompt
 from agtoosa.security import approvals
@@ -475,7 +475,7 @@ class Dispatcher:
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(f"active.{unit}.tmp")
         tmp.write_text(json.dumps({"story": self.story, "pid": os.getpid(), "runs": dict(self.states)}) + "\n", encoding="utf-8")
-        os.replace(tmp, path)
+        replace_when_free(tmp, path)
         ls.record(self.root, {"tool_name": "Task"})
 
     def _tracking(self, unit: str):
