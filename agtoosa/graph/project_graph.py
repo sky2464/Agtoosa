@@ -79,7 +79,7 @@ def _spec_links(workspace_root: Path, nodes: List[Dict[str, Any]]) -> List[Edge]
              for story, path in specs.items()}
     tests = sorted({n["path"] for n in local if n["id"].startswith("file:")
                     and n["path"].endswith(spec_drift.CODE_SUFFIXES)
-                    and (n["path"].startswith("tests/") or "/tests/" in n["path"]
+                    and (records.is_test_file_path(n["path"])
                          or n["path"].endswith(spec_drift.proof_regions.PROOF_SUFFIXES))})  # DEV-342
     cited = spec_drift.proof_pairs({path: text_of(path) for path in tests}) if specs else {}
     return records.spec_link_edges(named, cited, {n["id"] for n in local})
@@ -174,7 +174,7 @@ ANCHOR_PATTERNS = (
     (re.compile(r"\bDEV-\d+\b"), lambda m: [f"story:{m}", f"plan_item:{m}"]),
     (re.compile(r"\bADR-\d+\b"), lambda m: [f"decision:{m}", f"adr:{m}"]),
     (re.compile(r"(?:\bPR\s*#?|#)(\d+)\b", re.IGNORECASE), lambda m: [f"pr:{m}"]),
-    (re.compile(r"\b[\w./-]+\.(?:py|js|ts|md|sh|html|css)\b"), lambda m: [f"file:{m}"]),
+    (re.compile(r"\b[\w./-]+\.(?:py|js|ts|md|sh|html|css|rs|swift)\b"), lambda m: [f"file:{m}"]),
 )
 
 
@@ -204,7 +204,7 @@ def _section_of(node_type: str, path: str) -> Optional[str]:
     if node_type == "adr":
         return "decision"
     if node_type in CODE_TYPES:
-        return "test" if path.startswith("tests/") or "/tests/" in path else "code"
+        return "test" if records.is_test_file_path(path) else "code"
     return None
 
 

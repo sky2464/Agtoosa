@@ -35,13 +35,13 @@ A test proves a criterion when one line cites both the story and the criterion (
 
 Any Rust or Swift file can hold proof, but only its test code counts:
 
-- Rust: a function marked `#[test]` or an attribute that ends in `::test` (`#[tokio::test]`), and a whole `#[cfg(test)]` module, so inline unit tests in `src/lib.rs` count.
-- Swift: XCTest methods whose name starts with `test` (`func testAdd()`), and functions marked `@Test`.
+- Rust: a function marked `#[test]` or an attribute that ends in `::test` (`#[tokio::test]`), and a whole `#[cfg(test)]` module, so inline unit tests in `src/lib.rs` count. `#[cfg(all(test, ...))]` counts too.
+- Swift: functions marked `@Test`, and XCTest methods: a method of a class or extension whose name starts with `test` and that takes no arguments (`func testAdd()`), in a test folder or in a file that imports XCTest. `func testConnection()` in an app class is not a test.
 - The comments directly above a test belong to it (`// DEV-950 AC-1` above `#[test]`).
 
 A citation beside production code, such as `pub fn add() {} // DEV-950 AC-2`, is not proof. Braces inside strings, raw strings (`r#"}"#`, `#"}"#`), character literals and nested comments do not end a test. The scanner reads the text alone, so no tree-sitter grammar is needed.
 
-With `--junit`, failed cases from `cargo nextest` (`name="tests::adds_two"`) and `swift test --xunit-output` (`name="testAdd"` or `addsTwo()`) are matched to the file that defines that test. A failed test that matches no file is named in the drift summary as `failed test matches no test file: ...`.
+With `--junit`, failed cases from `cargo nextest` and `swift test --xunit-output` are matched to the file that defines the test: Rust by crate name (from `Cargo.toml`), module path and test name, Swift by module, type and test name. So a failed `it_works` in one crate does not fail another crate's `it_works`. As with Python, a failed test fails every criterion that only its file proves. `swift test` writes two reports, `results.xml` for XCTest and `results-swift-testing.xml` for `@Test`; check each one. A failed test that matches no file is named in the drift summary as `failed test matches no test file: ...`.
 
 `agtoosa qa run` and `agtoosa test` still run Python tests only.
 

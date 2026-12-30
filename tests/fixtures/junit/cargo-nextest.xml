@@ -1,14 +1,86 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites name="nextest-run" tests="3" failures="2" errors="0" uuid="5b8f2a6e-7c1d-4e7a-9f1b-2d3c4e5f6a7b" timestamp="2026-12-30T10:00:00.000-06:00" time="0.012">
-    <testsuite name="adder" tests="2" disabled="0" errors="0" failures="1">
-        <testcase name="tests::adds_two" classname="adder" timestamp="2026-12-30T10:00:00.001-06:00" time="0.004">
-            <failure type="test failure">thread 'tests::adds_two' panicked at src/lib.rs:12:9</failure>
+<testsuites name="nextest-run" tests="4" skipped="0" failures="3" errors="0" uuid="d7778790-11db-432d-bd88-291d914fdaf3" timestamp="2026-12-30T15:47:32.739+00:00" time="0.009">
+    <testsuite name="demo-calc" tests="2" skipped="0" errors="0" failures="2">
+        <testcase name="shapes::area::tests::squares" classname="demo-calc" timestamp="2026-12-30T15:47:32.740+00:00" time="0.006">
+            <failure message="thread &apos;shapes::area::tests::squares&apos; (12796) panicked at src/shapes/area.rs:11:9" type="test failure with exit code 101">thread &apos;shapes::area::tests::squares&apos; (12796) panicked at src/shapes/area.rs:11:9:
+assertion `left == right` failed: DEV-902 AC-2
+  left: 4
+ right: 5
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace</failure>
+            <system-out>
+running 1 test
+test shapes::area::tests::squares ... FAILED
+
+failures:
+
+failures:
+    shapes::area::tests::squares
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+</system-out>
+            <system-err>
+thread &apos;shapes::area::tests::squares&apos; (12796) panicked at src/shapes/area.rs:11:9:
+assertion `left == right` failed: DEV-902 AC-2
+  left: 4
+ right: 5
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+</system-err>
         </testcase>
-        <testcase name="tests::passes" classname="adder" timestamp="2026-12-30T10:00:00.002-06:00" time="0.003"/>
+        <testcase name="tests::adds" classname="demo-calc" timestamp="2026-12-30T15:47:32.740+00:00" time="0.007">
+            <failure message="thread &apos;tests::adds&apos; (12798) panicked at src/lib.rs:14:9" type="test failure with exit code 101">thread &apos;tests::adds&apos; (12798) panicked at src/lib.rs:14:9:
+assertion `left == right` failed
+  left: 3
+ right: 4
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace</failure>
+            <system-out>
+running 1 test
+test tests::adds ... FAILED
+
+failures:
+
+failures:
+    tests::adds
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+</system-out>
+            <system-err>
+thread &apos;tests::adds&apos; (12798) panicked at src/lib.rs:14:9:
+assertion `left == right` failed
+  left: 3
+ right: 4
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+</system-err>
+        </testcase>
     </testsuite>
-    <testsuite name="adder::removed" tests="1" disabled="0" errors="0" failures="1">
-        <testcase name="gone_test" classname="adder::removed" timestamp="2026-12-30T10:00:00.003-06:00" time="0.002">
-            <failure type="test failure">thread 'gone_test' panicked</failure>
+    <testsuite name="demo-calc::api" tests="2" skipped="0" errors="0" failures="1">
+        <testcase name="passes" classname="demo-calc::api" timestamp="2026-12-30T15:47:32.740+00:00" time="0.007"/>
+        <testcase name="adds_from_outside" classname="demo-calc::api" timestamp="2026-12-30T15:47:32.740+00:00" time="0.007">
+            <failure message="thread &apos;adds_from_outside&apos; (12797) panicked at tests/api.rs:4:5" type="test failure with exit code 101">thread &apos;adds_from_outside&apos; (12797) panicked at tests/api.rs:4:5:
+assertion `left == right` failed
+  left: 4
+ right: 5
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace</failure>
+            <system-out>
+running 1 test
+test adds_from_outside ... FAILED
+
+failures:
+
+failures:
+    adds_from_outside
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+</system-out>
+            <system-err>
+thread &apos;adds_from_outside&apos; (12797) panicked at tests/api.rs:4:5:
+assertion `left == right` failed
+  left: 4
+ right: 5
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+</system-err>
         </testcase>
     </testsuite>
 </testsuites>
