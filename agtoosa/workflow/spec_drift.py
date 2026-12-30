@@ -18,10 +18,11 @@ Overrides reuse the logged human approvals of ``agtoosa override`` under the rul
 from __future__ import annotations
 
 import fnmatch
-import os
 import json
+import os
 import re
 import subprocess
+import tomllib
 import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
@@ -38,7 +39,9 @@ SPEC_GLOB = "docs/specs/spec-DEV-*.md"
 ARCHIVE_DIR = "docs/archive/specs"
 CODE_SUFFIXES = (".py", ".js", ".ts", ".tsx", ".sh", ".css", ".html", ".rs", ".swift")
 BUILD_DIRS = ("target", ".build")  # Rust and Swift build output (DEV-342)
-SKIP_WALK = set(BUILD_DIRS) | {".git", ".venv", "node_modules", "vendor", "build", "dist", ".agtoosa", "__pycache__"}
+SKIP_WALK = set(BUILD_DIRS) | {".git", ".venv", "node_modules", ".agtoosa", "__pycache__"}
+SKIP_AT_ROOT = {"build", "dist", "vendor"}  # the same folders the allowlist below names
+MAX_UNMATCHED = 10
 # Generated, vendored, test and documentation paths never need an owner spec.
 DEFAULT_ALLOWLIST = (
     "build/*", "dist/*", "node_modules/*", "vendor/*", "*.egg-info/*", ".venv/*", ".git/*", ".github/*",
@@ -53,7 +56,7 @@ HEADING = re.compile(r"^# (DEV-\d+): (.+)$", re.MULTILINE)
 STATUS = re.compile(r"\*\*Status:\*\*\s*(.+)")
 CRITERION_LINE = re.compile(r"^- (?:\[[ xX]\] )?\*{0,2}(AC-\d+)\*{0,2}[:\s]\s*(.+)$", re.MULTILINE)
 BACKTICK = re.compile(r"`([^`\n]+)`")
-PATH_LIKE = re.compile(r"^[\w.*\-]+(?:/[\w.*\-]*)+$|^[\w\-]+\.(?:py|js|ts|tsx|sh|css|html|md|yml|yaml|json)$")
+PATH_LIKE = re.compile(r"^[\w.*\-]+(?:/[\w.*\-]*)+$|^[\w\-]+\.(?:py|js|ts|tsx|sh|css|html|md|yml|yaml|json|rs|swift)$")
 OWNER_SECTIONS = ("task", "evidence", "work package", "files")
 MAX_TEXT = 1_000_000
 
@@ -128,14 +131,7 @@ def is_allowlisted(path: str, allowlist: Iterable[str]) -> bool:
 
 def is_native_test_or_build(path: str) -> bool:
     """Rust tests under any ``tests/``, Swift tests under ``Tests/`` or ``*Tests/``, and build output (DEV-342)."""
-    parts = path.split("/")[:-1]
-    if any(p in BUILD_DIRS for p in parts):
-        return True
-    if path.endswith(".rs"):
-        return "tests" in parts
-    if path.endswith(".swift"):
-        return any(p.endswith("Tests") for p in parts)
-    return False
+    return any(p in BUILD_DIRS for p in path.split("/")[:-1]) or proof_regions.in_test_folder(path)
 
 
 def is_code_unit(path: str, allowlist: Iterable[str]) -> bool:
@@ -149,6 +145,8 @@ def proof_pairs(test_texts: Dict[str, str]) -> Dict[Tuple[str, str], Set[str]]:
     citing exactly one story proves that story's criteria wherever they appear in the file."""
     pairs: Dict[Tuple[str, str], Set[str]] = {}
     for path, text in test_texts.items():
+        if not CRITERION_ID.search(text):
+            continue
         text = proof_regions.test_code(path, text)  # Rust and Swift: test code only (DEV-342)
         stories = set(STORY_ID.findall(text))
         for line in text.splitlines():
@@ -164,33 +162,59 @@ def proof_pairs(test_texts: Dict[str, str]) -> Dict[Tuple[str, str], Set[str]]:
 
 
 def failing_test_files(junit_xml: str, test_texts: Optional[Dict[str, str]] = None,
-                       unmatched: Optional[List[str]] = None) -> Set[str]:
+                       unmatched: Optional[List[str]] = None, root: Optional[Path] = None) -> Set[str]:
     """Test files with a failed or errored case in a JUnit report. With ``test_texts``, Rust and Swift
-    cases (cargo nextest, swift test) are matched by test name; cases matching no file go to ``unmatched``."""
+    cases (cargo nextest, swift test) are matched by crate or module, type and test name; cases that match
+    no file go to ``unmatched``. ``root`` finds crate names and test files that ``test_texts`` leaves out."""
     failed: Set[str] = set()
-    native = {p: proof_regions.test_names(p, t) for p, t in (test_texts or {}).items()
-              if proof_regions.is_proof_source(p)}
     try:
-        root = ElementTree.fromstring(junit_xml)
+        report = ElementTree.fromstring(junit_xml)
     except ElementTree.ParseError as exc:
         raise DriftConfigError(f"JUnit results are not valid XML: {exc}") from exc
-    for case in root.iter("testcase"):
+    texts = test_texts or {}
+    native: Optional[Dict[str, List[proof_regions.Case]]] = None
+    crates: Dict[str, Tuple[str, str]] = {}
+    for case in report.iter("testcase"):
         if case.find("failure") is None and case.find("error") is None:
             continue
         if case.get("file"):
             failed.add(case.get("file", "").replace("\\", "/"))
             continue
-        dotted = case.get("classname", "")  # module path, or module.Class for a test class
+        dotted, name = case.get("classname", ""), case.get("name", "")  # module path, or module.Class for a test class
         guesses = {dotted.replace(".", "/") + ".py", dotted.rsplit(".", 1)[0].replace(".", "/") + ".py"}
         failed |= guesses
-        if test_texts is None:
+        if test_texts is None or guesses & set(texts) or (root and any((root / g).is_file() for g in guesses)):
             continue
-        name = proof_regions.last_name(case.get("name"))
-        hits = {p for p, names in native.items() if name in names}
+        if native is None:  # read once, and only for a report that is not all Python
+            native = {p: proof_regions.read_tests(p, t).cases for p, t in texts.items() if proof_regions.is_proof_source(p)}
+            crates = crate_names(root, native) if root else {}
+        hits = proof_regions.files_of_failed_test(dotted, name, native, crates)
         failed |= hits
-        if not hits and not guesses & set(test_texts) and unmatched is not None:
-            unmatched.append(f"{dotted}::{case.get('name', '')}".strip(":"))
+        if not hits and unmatched is not None:
+            unmatched.append(f"{dotted}::{name}".strip(":"))
     return failed
+
+
+def crate_names(root: Path, paths: Iterable[str]) -> Dict[str, Tuple[str, str]]:
+    """Rust file -> (name of its crate, path inside the crate), from the nearest ``Cargo.toml`` with a package."""
+    names: Dict[Path, str] = {}
+
+    def name_in(folder: Path) -> str:
+        if folder not in names:
+            try:
+                package = tomllib.loads(_read_text(folder / "Cargo.toml")).get("package", {})
+                names[folder] = str(package.get("name", "")) if isinstance(package, dict) else ""
+            except tomllib.TOMLDecodeError:
+                names[folder] = ""
+        return names[folder]
+
+    found: Dict[str, Tuple[str, str]] = {}
+    for path in paths:
+        for folder in Path(path).parents if path.endswith(".rs") else ():
+            if name_in(root / folder):
+                found[path] = (names[root / folder], Path(path).relative_to(folder).as_posix())
+                break
+    return found
 
 
 def _owning(spec: Dict[str, Any], path: str, extra: Dict[str, Set[str]]) -> bool:
@@ -304,8 +328,11 @@ def summary_lines(result: Dict[str, Any]) -> List[str]:
         lines.append(f"- {spec['story']} {spec['title']}: {states}")
     for f in result["findings"]:
         lines.append(f"- {f['message'] if isinstance(f, dict) else f.message}")
-    for name in result.get("unmatched_failures", []):
+    unmatched = result.get("unmatched_failures", [])
+    for name in unmatched[:MAX_UNMATCHED]:
         lines.append(f"- failed test matches no test file: {name}")
+    if len(unmatched) > MAX_UNMATCHED:
+        lines.append(f"- and {len(unmatched) - MAX_UNMATCHED} more failed tests that match no test file")
     for c in result["overridden"]:
         lines.append(f"- overridden by {c['approved_by']} until {c['expires']} ({c['override']}): {c['finding']['message']}")
     return lines
@@ -405,17 +432,21 @@ def newly_archived_specs(root: Path, base_ref: Optional[str]) -> List[Path]:
     return fresh
 
 
-def native_test_texts(root: Path) -> Dict[str, str]:
-    """Rust and Swift files that cite a criterion, outside build output (DEV-342)."""
+def _skipped_folder(folders: Tuple[str, ...]) -> bool:
+    return bool(folders) and (folders[0] in SKIP_AT_ROOT or not SKIP_WALK.isdisjoint(folders))
+
+
+def native_test_texts(root: Path, citing_only: bool = True) -> Dict[str, str]:
+    """Rust and Swift files outside build output, by default only those that cite a criterion (DEV-342)."""
     out: Dict[str, str] = {}
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_WALK)
+        here = Path(dirpath).relative_to(root).parts
+        dirnames[:] = sorted(d for d in dirnames if not _skipped_folder((*here, d)))
         for name in sorted(filenames):
             if name.endswith(proof_regions.PROOF_SUFFIXES):
-                path = Path(dirpath) / name
-                text = _read_text(path)
-                if CRITERION_ID.search(text):
-                    out[path.relative_to(root).as_posix()] = text
+                text = _read_text(Path(dirpath) / name)
+                if not citing_only or CRITERION_ID.search(text):
+                    out["/".join((*here, name))] = text
     return out
 
 
@@ -430,17 +461,17 @@ def collect_inputs(root: Path, base_ref: Optional[str]) -> Dict[str, Any]:
     tests_before: Dict[str, str] = {}
     base_ok = False
     if base_ref:
-        listing = _git(root, "grep", "-l", "-E", "AC-[0-9]+", base_ref, "--", "tests")
+        listing = _git(root, "grep", "-l", "-z", "-E", "AC-[0-9]+", base_ref, "--", "tests")
         base_ok = listing is not None or _git(root, "rev-parse", "--verify", base_ref) is not None
-        for line in (listing or "").splitlines():
-            rel = line.split(":", 1)[-1].strip()
+        for line in filter(None, (listing or "").split("\0")):
+            rel = line.split(":", 1)[-1]
             body = _git(root, "show", f"{base_ref}:{rel}")
             if body:
                 tests_before[rel] = body[:MAX_TEXT]
-        native = _git(root, "grep", "-l", "-E", "AC-[0-9]+", base_ref, "--", "*.rs", "*.swift")
-        for line in (native or "").splitlines():
-            rel = line.split(":", 1)[-1].strip()
-            if rel in tests_before or any(p in SKIP_WALK for p in rel.split("/")[:-1]):
+        native = _git(root, "grep", "-l", "-z", "-E", "AC-[0-9]+", base_ref, "--", "*.rs", "*.swift")
+        for line in filter(None, (native or "").split("\0")):
+            rel = line.split(":", 1)[-1]
+            if rel in tests_before or _skipped_folder(tuple(rel.split("/")[:-1])):
                 continue
             body = _git(root, "show", f"{base_ref}:{rel}")
             if body:
@@ -459,7 +490,8 @@ def run(root: Path, base_ref: Optional[str] = None, junit_path: Optional[str] = 
     failing: Set[str] = set()
     unmatched: List[str] = []
     if junit_path:
-        failing = failing_test_files(_read_text(Path(junit_path)), inputs["tests_now"], unmatched)
+        every_test = {**inputs["tests_now"], **native_test_texts(root, citing_only=False)}
+        failing = failing_test_files(_read_text(Path(junit_path)), every_test, unmatched, root)
     try:
         active = ov.active(root)
     except ov.OverrideError:
