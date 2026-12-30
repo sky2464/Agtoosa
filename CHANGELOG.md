@@ -18,6 +18,7 @@ Fixes from running 0.0.5 on an existing project with the older AgToosa layout.
 
 - `agtoosa scan --serve` opens on the graph and hides Home, Specs, Plan and Agents, which a scan has no data for. It used to open on "Studio could not load this screen".
 - Studio builds its page once, in the background, and keeps it until the graph, an indexed file or a Studio asset changes. A large project shows "Preparing Studio…" instead of a blank tab, and a reload no longer rebuilds the page.
+- A call such as `row.get()` is no longer linked to a project function that merely shares a built-in method's name; it is listed as a possible match. Production code is never linked to a definition that exists only in a test file.
 - `next` and Studio show open stories from an older Master-Plan (`Active Cycle` and `Backlog` tables) instead of "No stories yet", and point to `agtoosa migrate legacy`. A finished status is recognised behind any leading mark, such as "🏁 Shipped".
 - `graph impact`: when several symbols share a name, the most used one is chosen, and the output lists the others with their exact ids.
 - `query` keeps a quarter of the budget for the best matches, so many small helpers no longer push out the main function.

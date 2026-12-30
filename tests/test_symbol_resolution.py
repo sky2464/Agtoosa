@@ -263,7 +263,7 @@ def _function(path, qualified_name):
 
 @pytest.mark.parametrize("callee, receiver", [("get", "row"), ("get", None), ("on_tick", "guard")])
 def test_production_call_never_links_to_a_test_file_by_name(tmp_path, callee, receiver):
-    """The only definition of a name being in a test file does not make it the callee."""
+    """DEV-341 AC-4: the only definition of a name being in a test file does not make it the callee."""
     target = _function("tests/test_studio_runs.py", f"RunsCase.{callee}")
     target_id, provenance, _ = _resolve_one_call(tmp_path, "app/main.py", target, callee, receiver)
     assert target_id == f"func_call:{callee}"
@@ -273,7 +273,7 @@ def test_production_call_never_links_to_a_test_file_by_name(tmp_path, callee, re
 @pytest.mark.parametrize("caller_path", ["app/main.py", "tests/test_main.py"])
 @pytest.mark.parametrize("callee", ["get", "items", "append", "strip", "is_file"])
 def test_builtin_method_name_on_unknown_receiver_is_not_guessed(tmp_path, caller_path, callee):
-    """``row.get()`` may be a dict call, so one project method named ``get`` is only a candidate."""
+    """DEV-341 AC-4: ``row.get()`` may be a dict call, so one project method named ``get`` is only a candidate."""
     target = _function("app/cache.py", f"Cache.{callee}")
     target_id, provenance, meta = _resolve_one_call(tmp_path, caller_path, target, callee, "row")
     assert target_id == f"func_call:{callee}"

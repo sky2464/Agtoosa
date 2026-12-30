@@ -34,6 +34,7 @@ def counting(builds):
 
 
 def test_a_reload_reuses_the_page_until_a_source_changes(workspace):
+    """DEV-341 AC-1"""
     root, store = workspace
     builds = []
     cache = make_cache(workspace, counting(builds))
@@ -46,6 +47,7 @@ def test_a_reload_reuses_the_page_until_a_source_changes(workspace):
 
 
 def test_a_slow_build_answers_at_once_and_is_built_only_once(workspace):
+    """DEV-341 AC-1 AC-2"""
     root, _ = workspace
     release, builds = threading.Event(), []
 
@@ -65,6 +67,7 @@ def test_a_slow_build_answers_at_once_and_is_built_only_once(workspace):
 
 
 def test_a_failed_build_is_reported_and_tried_again(workspace):
+    """DEV-341 AC-2"""
     replies = iter([ValueError("broken graph"), "fine"])
 
     def render():
@@ -80,6 +83,7 @@ def test_a_failed_build_is_reported_and_tried_again(workspace):
 
 
 def test_the_browser_gets_a_page_that_reloads_itself_while_studio_prepares(workspace, monkeypatch):
+    """DEV-341 AC-2"""
     root, store = workspace
     release = threading.Event()
     server = run_studio_server(store, root, port=0)

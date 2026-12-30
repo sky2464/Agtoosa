@@ -117,6 +117,7 @@ Enforced work-package DAG, graph-aware parallel gate and worktree lanes for `/ag
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
 | 1 | DEV-340 | Safe parallel AI build orchestration | [#275](https://github.com/sky2464/Agtoosa/issues/275) | [spec](specs/spec-DEV-340-safe-parallel-ai-build-orchestration.md) |
+| 2 | DEV-341 | Studio opens quickly, scans show only the graph, and built-in calls are not mislinked | — | [spec](specs/spec-DEV-341-studio-opens-quickly-and-built-in-calls-are-not-mislinked.md) |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 

@@ -3554,6 +3554,46 @@
         "title": "Public proof: reproducible retrieval benchmarks and governance docs"
       },
       "title": "Public proof: reproducible retrieval benchmarks and governance docs"
+    },
+    "DEV-340": {
+      "depends_on": [
+        "DEV-212",
+        "DEV-225",
+        "DEV-236",
+        "DEV-240"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-212",
+          "DEV-225",
+          "DEV-236",
+          "DEV-240"
+        ],
+        "status": "backlog",
+        "title": "Safe parallel AI build orchestration"
+      },
+      "title": "Safe parallel AI build orchestration"
+    },
+    "DEV-341": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "Studio opens quickly, scans show only the graph, and built-in calls are not mislinked"
+      },
+      "title": "Studio opens quickly, scans show only the graph, and built-in calls are not mislinked"
     }
   },
   "version": 1

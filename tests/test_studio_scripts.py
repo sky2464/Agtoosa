@@ -106,6 +106,7 @@ def test_the_page_reports_what_the_prune_did(tmp_path, monkeypatch, status, repl
 
 @pytest.mark.parametrize("read_only", [True, False])
 def test_a_scan_opens_on_the_graph_without_the_screens_it_cannot_load(tmp_path, monkeypatch, read_only):
+    """DEV-341 AC-3"""
     # `agtoosa scan --serve` has no Home, Specs, Plan or Agents data, so the page must not open on Home.
     page = render(tmp_path, monkeypatch)
     session = {"read_only": read_only, "authorized": False, "runs": not read_only}
@@ -125,6 +126,7 @@ def test_a_scan_opens_on_the_graph_without_the_screens_it_cannot_load(tmp_path, 
 
 
 def test_a_hidden_tab_is_not_drawn():
+    """DEV-341 AC-3"""
     # .tab-btn sets display, which beats the browser's own rule for the hidden attribute.
     web = Path(__file__).parents[1] / "agtoosa" / "graph" / "web"
     assert ".tab-btn[hidden]" in (web / "css" / "layout.css").read_text(encoding="utf-8")
