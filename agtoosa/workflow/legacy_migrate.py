@@ -75,8 +75,8 @@ def _legacy_command_files(root: Path) -> List[Path]:
 def detect(root: Path) -> Dict[str, Any]:
     docs = _legacy_docs_dir(root)
     commands = _legacy_command_files(root)
-    return {"legacy_docs": str(docs.relative_to(root)) if docs else None,
-            "legacy_commands": [str(c.relative_to(root)) for c in commands],
+    return {"legacy_docs": docs.relative_to(root).as_posix() if docs else None,
+            "legacy_commands": [c.relative_to(root).as_posix() for c in commands],
             "is_legacy": bool(docs or commands)}
 
 
@@ -114,7 +114,7 @@ def _docs_target(rel_from_docs: Path, root: Path, src: Path, dest) -> Optional[s
         if len(parts) == 2 and low.startswith("spec-") and low.endswith(".md"):
             target = "docs/specs/" + name
             return place(target, target)
-        target = "docs/legacy/archived/" + str(rest)
+        target = "docs/legacy/archived/" + rest.as_posix()
         return place(target, target)
     if len(parts) == 1 and low == "master-plan.md":
         target = "docs/Master-Plan.md"
@@ -123,12 +123,12 @@ def _docs_target(rel_from_docs: Path, root: Path, src: Path, dest) -> Optional[s
         return target
     if top == "context":
         rest = Path(*parts[1:])
-        target = "docs/context/" + str(rest)
+        target = "docs/context/" + rest.as_posix()
         return place(target, target)
     if low.startswith("agtoosa-") and low.endswith(".sh"):
         target = "docs/tools/" + name
         return place(target, target)
-    target = "docs/legacy/" + str(rel_from_docs)
+    target = "docs/legacy/" + rel_from_docs.as_posix()
     return place(target, target)
 
 
@@ -144,7 +144,7 @@ def plan(root: Path) -> List[Dict[str, str]]:
         base, n, cand = Path(path), 1, path
         while cand in taken or (root / cand).exists():
             n += 1
-            cand = str(base.with_name(f"{base.stem}-legacy{n}{base.suffix}"))
+            cand = base.with_name(f"{base.stem}-legacy{n}{base.suffix}").as_posix()
         taken.add(cand)
         return cand
 
@@ -154,11 +154,11 @@ def plan(root: Path) -> List[Dict[str, str]]:
             _assert_inside(root, src)
             rel = src.relative_to(root)
             target = _docs_target(src.relative_to(docs), root, src, dest)
-            if target is None or target == str(rel) or _same_file(src, root / target):
+            if target is None or target == rel.as_posix() or _same_file(src, root / target):
                 continue
             if target == "docs/Master-Plan.md":
                 taken.add(target)
-            ops.append({"op": "move", "src": str(rel), "dst": target})
+            ops.append({"op": "move", "src": rel.as_posix(), "dst": target})
     for cmd in found["legacy_commands"]:
         cmd_path = Path(cmd)
         _assert_inside(root, root / cmd_path)
@@ -176,7 +176,7 @@ def _snapshot(root: Path) -> Dict[str, str]:
     out = {}
     for p in sorted(root.rglob("*")):
         if p.is_file() and ".git" not in p.relative_to(root).parts and MIGRATIONS.parts[0:2] != p.relative_to(root).parts[0:2]:
-            out[str(p.relative_to(root))] = _sha(p)
+            out[p.relative_to(root).as_posix()] = _sha(p)
     return out
 
 
@@ -197,7 +197,7 @@ def apply(root: Path) -> Dict[str, Any]:
             cur = cur.parent
         for d in reversed(missing):
             d.mkdir()
-            created_dirs.add(str(d.relative_to(root)))
+            created_dirs.add(d.relative_to(root).as_posix())
 
     def save_original(rel: str) -> None:
         target = backup / rel
@@ -233,7 +233,7 @@ def apply(root: Path) -> Dict[str, Any]:
     tx.mkdir(parents=True, exist_ok=True)
     (tx / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return {"id": mid, "operations": len(ops), "moved": sum(o["op"] == "move" for o in ops), "data_lost": lost,
-            "backup": str((backup).relative_to(root))}
+            "backup": backup.relative_to(root).as_posix()}
 
 
 def _manifest(root: Path, mid: str) -> Dict[str, Any]:

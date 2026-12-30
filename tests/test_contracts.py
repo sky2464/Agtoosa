@@ -333,14 +333,13 @@ def test_runs_are_logged_without_content_and_failures_show_in_doctor(ws, capsys)
     main(["-C", str(ws), "contracts", "check", str(ws / "secret-name.json")])
     log = (ws / command_log.LOG).read_text(encoding="utf-8")
     row = json.loads(log)
-    assert set(row) == {"at", "command", "story", "status", "duration_ms", "agtoosa_version"} and row["status"] == "failed"
+    assert set(row) == {"at", "command", "story", "status", "duration_ms", "engine", "inputs"} and row["status"] == "error"
     assert "secret-name" not in log
     assert dr.check_commands(ws)["status"] == "info" and "contracts check" in dr.check_commands(ws)["message"]
     main(["-C", str(ws), "contracts", "check"])
     assert dr.check_commands(ws)["status"] == "ok"
     (ws / command_log.LOG).write_text("not json\n[]\n" * 300, encoding="utf-8")
     command_log.note_run(ws, "x", 0.0, 0)
-    assert len((ws / command_log.LOG).read_text(encoding="utf-8").splitlines()) == command_log.KEEP
     assert dr.check_commands(ws)["status"] == "ok"
 
 

@@ -4,22 +4,25 @@
 # Usage:
 #   irm https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.ps1 | iex
 #   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.ps1))) -Onboard
-#   OR inside repo: .\install.ps1 [-Onboard]
+#   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.ps1))) -Ref v0.0.6
+#   OR inside repo: .\install.ps1 [-Onboard] [-Ref vX.Y.Z] [-DryRun]
 # ==============================================================================
 
 param(
-    [switch]$Onboard
+    [switch]$Onboard,
+    # Install this release after checking its SHA-256 (default: the newest main).
+    [string]$Ref,
+    # Show what would be installed and change nothing.
+    [switch]$DryRun
 )
+$Pinned = $PSBoundParameters.ContainsKey("Ref")
 
 $ErrorActionPreference = "Stop"
 if ($env:AGTOOSA_ONBOARD -eq "1") { $Onboard = $true }
 
 $RepoUrl = "git+https://github.com/sky2464/Agtoosa.git"
+$ReleasesUrl = "https://github.com/sky2464/Agtoosa/releases/download"
 $InstallDir = Join-Path $HOME ".local\bin"
-
-if (-not (Test-Path $InstallDir)) {
-    New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null
-}
 
 Write-Host ""
 Write-Host "🚀 AgToosa Universal Installer (Windows)" -ForegroundColor Cyan
@@ -57,9 +60,52 @@ if (-not $PythonCmd) {
 
 Write-Host "   • Found Python: $PythonCmd ($PythonVer)" -ForegroundColor Green
 
-# Determine package target (local repo or GitHub)
+# Errors are thrown, not 'exit': exit would close the window of a one-line install.
+function Get-ReleaseAsset($Url, $File, $MissingMessage) {
+    $ProgressPreference = "SilentlyContinue"
+    try {
+        Invoke-WebRequest -Uri $Url -OutFile $File -UseBasicParsing -TimeoutSec 300
+    } catch {
+        $response = $_.Exception.Response
+        if ($response -and [int]$response.StatusCode -eq 404) {
+            throw "$MissingMessage Nothing was installed or changed."
+        }
+        throw "Could not download ${Url}: $($_.Exception.Message) Nothing was installed or changed."
+    }
+}
+
+# Determine package target (pinned release, local repo or GitHub)
 $PkgSpec = $RepoUrl
-if (Test-Path "pyproject.toml") {
+if ($Pinned) {
+    $Version = $Ref -replace "^v", ""
+    if ($Version -notmatch "^[0-9]+\.[0-9]+\.[0-9]+((a|b|rc)[0-9]+)?$") {
+        throw "'$Ref' is not a release. Use -Ref vX.Y.Z, or leave -Ref out to install the newest main. Nothing was installed or changed."
+    }
+    $Wheel = "agtoosa-$Version-py3-none-any.whl"
+    $DownloadDir = Join-Path ([System.IO.Path]::GetTempPath()) ("agtoosa-" + [guid]::NewGuid())
+    New-Item -ItemType Directory -Path $DownloadDir -Force | Out-Null
+    try {
+        $WheelFile = Join-Path $DownloadDir $Wheel
+        Write-Host "   • Downloading release v$Version" -ForegroundColor Green
+        Get-ReleaseAsset "$ReleasesUrl/v$Version/$Wheel" $WheelFile "There is no release v$Version with a wheel. See https://github.com/sky2464/Agtoosa/releases."
+        Get-ReleaseAsset "$ReleasesUrl/v$Version/$Wheel.sha256" "$WheelFile.sha256" "Release v$Version has no checksum for $Wheel, so it cannot be checked."
+        $Expected = ("" + (Get-Content "$WheelFile.sha256" -Raw)).Trim().Split()[0]
+        $Actual = (Get-FileHash -Algorithm SHA256 -Path $WheelFile).Hash
+        if (-not $Expected -or $Expected -ne $Actual) {
+            throw "The checksum of $Wheel does not match the one in release v$Version. Nothing was installed or changed."
+        }
+        Write-Host "   • Checksum matches: $($Actual.ToLower())"
+        # uv and pipx remember where a package came from, so the checked wheel is kept.
+        $KeepDir = Join-Path (Join-Path $HOME ".agtoosa") "releases"
+        $PkgSpec = Join-Path $KeepDir $Wheel
+        if (-not $DryRun) {
+            New-Item -ItemType Directory -Path $KeepDir -Force | Out-Null
+            Move-Item -Path $WheelFile -Destination $PkgSpec -Force
+        }
+    } finally {
+        Remove-Item -Path $DownloadDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+} elseif (Test-Path "pyproject.toml") {
     $tomlContent = Get-Content "pyproject.toml" -Raw
     if ($tomlContent -match 'name\s*=\s*"agtoosa"') {
         $PkgSpec = (Get-Location).Path
@@ -69,12 +115,34 @@ if (Test-Path "pyproject.toml") {
     Write-Host "   • Package source: $PkgSpec" -ForegroundColor Green
 }
 
+if ($DryRun) {
+    if (Get-Command "uv" -ErrorAction SilentlyContinue) { $Tool = "uv tool" }
+    elseif (Get-Command "pipx" -ErrorAction SilentlyContinue) { $Tool = "pipx" }
+    else { $Tool = "a virtual environment in ~\.agtoosa\venv" }
+    Write-Host ""
+    Write-Host "Dry run: would install $PkgSpec with $Tool."
+    if ($Onboard) { Write-Host "Dry run: would then run 'agtoosa onboard' in $(Get-Location)." }
+    Write-Host "Nothing was installed or changed."
+    return
+}
+
+if (-not (Test-Path $InstallDir)) {
+    New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null
+}
+
 # 2. Installation order: uv -> pipx -> isolated venv
 $InstalledVia = ""
+# A pinned release replaces an installed copy that has the same version number.
+$UvPin = @()
+$PipPin = @()
+if ($Pinned) {
+    $UvPin = @("--reinstall")
+    $PipPin = @("--force-reinstall")
+}
 
 if (Get-Command "uv" -ErrorAction SilentlyContinue) {
     Write-Host "   • Installing via uv tool (fastest)..." -ForegroundColor Cyan
-    & uv tool install --force "$PkgSpec"
+    & uv tool install --force @UvPin "$PkgSpec"
     $InstalledVia = "uv"
 } elseif (Get-Command "pipx" -ErrorAction SilentlyContinue) {
     Write-Host "   • Installing via pipx..." -ForegroundColor Cyan
@@ -90,13 +158,17 @@ if (Get-Command "uv" -ErrorAction SilentlyContinue) {
     $VenvPython = Join-Path $VenvDir "Scripts\python.exe"
     $VenvPip = Join-Path $VenvDir "Scripts\pip.exe"
     & $VenvPython -m pip install --quiet --upgrade pip
-    & $VenvPip install --quiet --upgrade "$PkgSpec"
+    & $VenvPip install --quiet --upgrade @PipPin "$PkgSpec"
 
     # Create agtoosa.cmd in ~/.local/bin
     $BatchWrapper = Join-Path $InstallDir "agtoosa.cmd"
     $VenvAgtoosa = Join-Path $VenvDir "Scripts\agtoosa.exe"
     Set-Content -Path $BatchWrapper -Value "@echo off`r`n`"$VenvAgtoosa`" %*"
     $InstalledVia = "venv"
+}
+
+if ($Pinned -and $LASTEXITCODE) {
+    throw "Installing $PkgSpec failed (exit code $LASTEXITCODE)."
 }
 
 # 3. Verify PATH availability

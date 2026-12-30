@@ -45,7 +45,7 @@ def coverage(store: GraphStore, root: Path) -> Dict[str, Any]:
                 continue
             try:
                 if path.stat().st_size > MAX_FILE_BYTES:
-                    oversized.append(str(path.relative_to(root)))
+                    oversized.append(path.relative_to(root).as_posix())
             except OSError:
                 continue
     return {

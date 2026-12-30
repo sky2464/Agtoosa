@@ -16,6 +16,7 @@ a = Analysis(
         (str(repo_root / 'agtoosa' / 'graph' / 'web'), 'agtoosa/graph/web'),
         (str(repo_root / 'agtoosa' / 'core' / 'contracts'), 'agtoosa/core/contracts'),
         (str(repo_root / 'agtoosa' / 'core' / 'scenarios'), 'agtoosa/core/scenarios'),
+        (str(repo_root / 'agtoosa' / 'workflow' / 'packs'), 'agtoosa/workflow/packs'),
     ],
     hiddenimports=[
         'agtoosa',

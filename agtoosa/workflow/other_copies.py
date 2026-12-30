@@ -45,7 +45,7 @@ def _is_running_copy(found: Path, argv0: str, prefix: str, base_prefix: str) -> 
 
 def _reported_version(command: Path) -> str:
     try:
-        done = subprocess.run([str(command), "--version"], capture_output=True, text=True,
+        done = subprocess.run([str(command), "--version"], capture_output=True, text=True, encoding="utf-8",
                               errors="replace", timeout=10, stdin=subprocess.DEVNULL)
     except (OSError, subprocess.SubprocessError):
         return "unknown"

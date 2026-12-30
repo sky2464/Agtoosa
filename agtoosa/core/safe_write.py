@@ -42,6 +42,17 @@ def has_secret(text: str) -> bool:
     return any(redact_secrets(ln) != ln for ln in lines)
 
 
+def same_newlines(like: Path, text: str) -> str:
+    """``text`` with CRLF line endings when every line of the file ``like`` ends that way (DEV-325)."""
+    try:
+        data = like.read_bytes()
+    except OSError:
+        return text
+    if not data.count(b"\n") or data.count(b"\r\n") != data.count(b"\n"):
+        return text
+    return text.replace("\r\n", "\n").replace("\n", "\r\n")
+
+
 def write(path: Path, text: str, root: Optional[Path] = None, label: str = "write", check_secrets: bool = True,
           journal: bool = True) -> str:
     """Write ``text`` to ``path``; returns the undo id."""
@@ -51,7 +62,7 @@ def write(path: Path, text: str, root: Optional[Path] = None, label: str = "writ
                              f"(remove it, or mark a known test value with '{MARK}')")
     if not journal:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
+        path.write_bytes(text.encode("utf-8"))
         return ""
     base = root / UNDO_DIR
     n = len(list(base.iterdir())) if base.is_dir() else 0

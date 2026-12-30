@@ -49,7 +49,7 @@ def detect(workspace_root: Path) -> Facts:
             continue
         counts[lang] = counts.get(lang, 0) + 1
         if f.name in ENTRY_NAMES:
-            entries.append(str(f.relative_to(workspace_root)))
+            entries.append(f.relative_to(workspace_root).as_posix())
     frameworks: List[str] = []
     package = workspace_root / "package.json"
     if package.is_file():
@@ -73,12 +73,12 @@ def _todo(value: Optional[str], what: str) -> str:
 
 
 def _create(path: Path, text: str, created: List[str], kept: List[str], root: Path) -> None:
-    rel = str(path.relative_to(root))
+    rel = path.relative_to(root).as_posix()
     if path.exists():
         kept.append(rel)
         return
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding="utf-8")
+    path.write_text(text, encoding="utf-8", newline="\n")
     created.append(rel)
 
 
@@ -142,7 +142,7 @@ def goal_contract(workspace_root: Path, kind: str, outcome: str, proof: str, sto
         f"# Goal Contract: {subject}\n\n## Outcome\n{_todo(outcome, 'what will be true when done')}\n\n"
         f"## Success proof\n{_todo(proof, 'the observable check that shows it')}\n"
     ), created, kept, workspace_root)
-    return {"created": created, "kept": kept, "path": str(path.relative_to(workspace_root))}
+    return {"created": created, "kept": kept, "path": path.relative_to(workspace_root).as_posix()}
 
 
 def placeholders(path: Path) -> List[str]:
@@ -172,7 +172,7 @@ def _graph_state(workspace_root: Path) -> str:
     current = {}
     for f in scan_workspace(workspace_root):
         try:
-            current[str(f.relative_to(workspace_root))] = hashlib.sha256(f.read_bytes()).hexdigest()
+            current[f.relative_to(workspace_root).as_posix()] = hashlib.sha256(f.read_bytes()).hexdigest()
         except OSError:
             continue
     return "fresh" if current == fingerprints else "stale"

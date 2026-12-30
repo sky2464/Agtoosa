@@ -148,7 +148,7 @@ class CaptionStore:
         if target.suffix.lower() not in CAPTION_IMAGE_EXTENSIONS:
             raise ValueError(f"unsupported image type: {target.suffix}")
         content_hash = hashlib.sha256(target.read_bytes()).hexdigest()
-        shown = str(target.relative_to(self.workspace_root))
+        shown = target.relative_to(self.workspace_root).as_posix()
         request_id = _secrets.token_hex(8)
         pending = self._load_pending()
         pending[request_id] = {"path": shown, "content_hash": content_hash, "created": _time.time()}

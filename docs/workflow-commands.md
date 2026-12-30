@@ -9,6 +9,8 @@
   [versioning rule](release-planning.md)), moves the spec to
   `docs/archive/specs/` with status Shipped, updates the Master-Plan status and links, and removes the story's row from
   the Next Development Queue with a Shipped row noted. Evidence and approvals stay verifiable after archiving.
+- `agtoosa ship all --readiness` runs the launch checklist for the whole project. A must-have that is not met exits 1; the rest only
+  warns. See [trust for teams](guides/team-trust-roadmap.md).
 - `agtoosa ship <version> [--readiness]` checks or closes a whole planned version: it dates the changelog and marks the version
   released in the Master-Plan. It never tags or publishes. See [release planning](release-planning.md).
 - `agtoosa ship retro DEV-n` writes `docs/retros/<date>-<story>.md` (Keep / Stop / Start from the evidence ledger,
