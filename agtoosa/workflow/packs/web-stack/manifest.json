@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "name": "web-stack",
+  "version": "1.0.0",
+  "kind": "preset",
+  "summary": "Preset: web, api and security together",
+  "tags": [
+    "preset",
+    "web",
+    "api",
+    "security"
+  ],
+  "compatibility": {
+    "agtoosa": ">=0.0.7"
+  },
+  "maintenance": {
+    "owner": "sky2464",
+    "support": "https://github.com/sky2464/Agtoosa/issues",
+    "lifecycle": "maintained",
+    "reviewed_at": "2026-12-30"
+  },
+  "includes": [
+    "web",
+    "api",
+    "security"
+  ],
+  "files": [
+    "README.md"
+  ]
+}

@@ -85,7 +85,7 @@ def gate_drift(root: Path) -> List[Finding]:
         story = (STORY_FROM_NAME.search(path.name) or [None, None])[1]
         if story and status.startswith(("build-ready", "in progress")):
             signature = approvals.spec_signature(root, story, path)
-            where = str(path.relative_to(root))
+            where = path.relative_to(root).as_posix()
             if signature.problem:
                 out.append(Finding("AGT-VERIFY-DRIFT", "error", f"{signature.problem} (status '{m.group(1).strip()}')", where))
             elif signature.check.reason == "content_changed":
@@ -103,7 +103,7 @@ def gate_evidence(root: Path, profile: Dict[str, Any]) -> List[Finding]:
         needs = "evidence" in (profile["levels"].get(_level(profile, story or "", text)) or [])
         if story and done and needs:
             for reason in ev.guard_completion(root, story):
-                out.append(Finding("AGT-VERIFY-EVIDENCE", "error", f"{story}: {reason}", str(path.relative_to(root))))
+                out.append(Finding("AGT-VERIFY-EVIDENCE", "error", f"{story}: {reason}", path.relative_to(root).as_posix()))
     return out
 
 

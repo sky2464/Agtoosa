@@ -61,7 +61,7 @@ def _text(path: Path) -> str:
 
 def _tagged(root: Path) -> List[Version]:
     try:
-        res = subprocess.run(["git", "-C", str(root), "tag", "--list"], capture_output=True, text=True)
+        res = subprocess.run(["git", "-C", str(root), "tag", "--list"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     except OSError:
         return []
     names = res.stdout.splitlines() if res.returncode == 0 else []

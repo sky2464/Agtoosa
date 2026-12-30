@@ -87,6 +87,9 @@ def test_doctor_check_key(tmp_path):
     key = approvals._key_path()
     key.write_text("secret", encoding="utf-8")
     key.chmod(0o644)
+    if os.name == "nt":  # Windows has no mode bits to judge
+        assert doctor.check_key(tmp_path)["status"] == "info"
+        return
     assert doctor.check_key(tmp_path)["status"] == "warn"
     key.chmod(0o600)
     assert doctor.check_key(tmp_path)["message"] == "approval key permissions are private"

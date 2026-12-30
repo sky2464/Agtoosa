@@ -1,4 +1,6 @@
-"""DEV-324 Task 5.3 (AC-4): governance docs exist and the README links them and 5 translations."""
+"""Install commands (DEV-325 AC-5).
+
+DEV-324 Task 5.3 (AC-4): governance docs exist and the README links them and 5 translations."""
 
 import re
 import sys
@@ -46,3 +48,25 @@ def test_ac4_missing_file_is_detected(tmp_path):
     doc = tmp_path / "README.md"
     doc.write_text("[gone](SUPPORT.md)")
     assert [t for t in _local_links(doc) if not (tmp_path / t).exists()] == ["SUPPORT.md"]
+
+
+RAW = "https://raw.githubusercontent.com/sky2464/Agtoosa/main"
+INSTALL_COMMANDS = {
+    "macOS and Linux": f"curl -fsSL {RAW}/install.sh | bash\n",
+    "macOS and Linux, pinned": f"curl -fsSL {RAW}/install.sh | bash -s -- --ref v",
+    "Windows": f"irm {RAW}/install.ps1 | iex\n",
+    "Windows, pinned": f"& ([scriptblock]::Create((irm {RAW}/install.ps1))) -Ref v",
+}
+
+
+def _missing_install_commands(text):
+    return [name for name, command in INSTALL_COMMANDS.items() if command not in text]
+
+
+@pytest.mark.parametrize("rel", ["README.md", "docs/install.md"])
+def test_ac5_install_commands_for_every_system(rel):
+    """DEV-325 AC-5"""
+    text = (repo_root / rel).read_text(encoding="utf-8")
+    assert _missing_install_commands(text) == []
+    for name, command in INSTALL_COMMANDS.items():
+        assert _missing_install_commands(text.replace(command, "")) == [name]

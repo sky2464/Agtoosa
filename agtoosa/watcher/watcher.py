@@ -41,7 +41,7 @@ class WorkspaceWatcher:
         files = scan_workspace(self.workspace_root)
         for fpath in files:
             try:
-                rel = str(fpath.relative_to(self.workspace_root))
+                rel = fpath.relative_to(self.workspace_root).as_posix()
                 snapshot[rel] = fpath.stat().st_mtime
             except (OSError, PermissionError, ValueError):
                 continue

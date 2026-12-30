@@ -29,7 +29,8 @@ def _hostile(tmp_path: Path) -> Path:
     (root / "link.py").symlink_to(outside / "stolen.py")
     (root / "linkdir").symlink_to(outside, target_is_directory=True)
     (root / "loop").symlink_to(root, target_is_directory=True)
-    os.mkfifo(root / "pipe.py")
+    if hasattr(os, "mkfifo"):  # Windows has no named pipes in folders
+        os.mkfifo(root / "pipe.py")
     (root / "big.py").write_text("x = 1\n" * 100)
     (root / "blob.py").write_bytes(b"\x00\x01\x02" * 100)
     (root / "setup.py").write_text("open('PWNED', 'w').write('x')\n")
@@ -45,7 +46,7 @@ def test_hostile_tree_is_skipped_with_counted_reasons(tmp_path):
     assert "stolen.py" not in names and "link.py" not in names and "pipe.py" not in names
     assert "blob.py" not in names and "big.py" not in names
     assert report.skipped["symlink"] >= 3  # file link, dir link, loop
-    assert report.skipped["special_file"] == 1
+    assert report.skipped.get("special_file", 0) == hasattr(os, "mkfifo")
     assert report.skipped["oversized"] >= 1
     assert report.skipped["binary"] == 1
     assert not (root / "PWNED").exists()

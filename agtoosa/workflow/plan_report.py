@@ -13,7 +13,7 @@ REF = re.compile(r"^[\w./~^@{}-]{1,100}$")
 
 def _git(root: Path, *args: str) -> str:
     try:
-        p = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, timeout=30)
+        p = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
     except (OSError, subprocess.TimeoutExpired):
         return ""
     return p.stdout if p.returncode == 0 else ""

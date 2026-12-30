@@ -23,6 +23,7 @@ import hmac
 from http.server import HTTPServer, ThreadingHTTPServer, BaseHTTPRequestHandler
 import ipaddress
 import json
+import os
 from pathlib import Path
 import re
 import secrets
@@ -414,6 +415,11 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
         pass
 
 
+class StudioServer(ThreadingHTTPServer):
+    # On Windows this option lets a second server take a port that is in use.
+    allow_reuse_address = os.name != "nt"
+
+
 def run_studio_server(
     store: GraphStore,
     workspace_root: Path,
@@ -452,7 +458,7 @@ def run_studio_server(
     )
 
     if port == 0:
-        server = ThreadingHTTPServer((host, 0), handler_cls)
+        server = StudioServer((host, 0), handler_cls)
         server.daemon_threads = True
         server.session_token, server.act_code, server.page_cache = token, act_code, page_cache
         return server
@@ -461,7 +467,7 @@ def run_studio_server(
     attempts = 0
     while True:
         try:
-            server = ThreadingHTTPServer((host, current_port), handler_cls)
+            server = StudioServer((host, current_port), handler_cls)
             server.daemon_threads = True
             server.session_token, server.act_code, server.page_cache = token, act_code, page_cache
             if current_port != port:

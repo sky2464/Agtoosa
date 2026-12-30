@@ -15,6 +15,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterator, List, Optional
 
+from agtoosa.core.local_process import pid_running
+
 QUEUE = Path(".agtoosa") / "queue" / "queue.json"
 LIMIT = re.compile(r"(?i)(usage limit|rate limit|limit reached|too many requests|\b429\b|quota exceeded|resets? (at|in))")
 RESET_AT = re.compile(r"(?i)resets? at\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?")
@@ -119,11 +121,7 @@ def recover(root: Path, now: Optional[datetime.datetime] = None) -> int:
 
 
 def _alive(pid: int) -> bool:
-    try:
-        os.kill(pid, 0)
-        return True
-    except (OSError, ProcessLookupError):
-        return False
+    return pid_running(pid)
 
 
 def parse_reset(text: str, now: Optional[datetime.datetime] = None) -> Optional[datetime.datetime]:

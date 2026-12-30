@@ -188,10 +188,10 @@ def test_next_router_loads_stories_and_queue(tmp_path):
 
 
 def test_official_packs_overrides_and_plan_advice(tmp_path):
-    skill = official_packs._skill("demo", "A demo", ["rule one", "rule two"])
-    assert "demo/SKILL.md" in skill and "- rule one" in skill["demo/SKILL.md"]
-    pack = official_packs._pack("demo", "A demo", ["r"])
-    assert pack["name"] == "demo" and pack["kind"] == "extension" and "demo/SKILL.md" in pack["files"]
+    pack = official_packs.read_pack(official_packs.PACKS_DIR / "api")
+    assert pack == official_packs.PACKS["api"] and pack["kind"] == "extension"
+    assert "- Validate input at the boundary" in pack["files"]["api/SKILL.md"]
+    assert official_packs.escapes("../x.md") and not official_packs.escapes("docs/x.md")
 
     assert issubclass(OverrideError, ValueError)
     assert overrides._today().year >= 2026

@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from agtoosa.core import evidence as ev
+from agtoosa.core.local_process import command_argv
 from agtoosa.core.security import redact_secrets
 from agtoosa.workflow import build_loop as bl
 
@@ -87,11 +88,11 @@ def phase(root: Path, slug: str, n: int, notes: str) -> Dict[str, Any]:
 def repro(root: Path, slug: str, command: str, timeout: int = 300) -> Dict[str, Any]:
     """Run the minimal repro (no shell). A repro must fail; one that passes proves nothing."""
     session = _load(root, slug)
-    argv = shlex.split(command or "")
+    argv = command_argv(command)
     if not argv:
         raise DebugQAError("a repro command is required")
     try:
-        res = subprocess.run(argv, cwd=root, capture_output=True, text=True, timeout=timeout)
+        res = subprocess.run(argv, cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
         code, tail = res.returncode, "\n".join((res.stdout + res.stderr).strip().splitlines()[-5:])
     except (OSError, subprocess.TimeoutExpired) as exc:
         code, tail = 127, type(exc).__name__
@@ -169,7 +170,7 @@ def discover_tests(root: Path, story: str) -> Dict[str, List[str]]:
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test"):
                 segment = ast.get_source_segment(text, node) or ""
                 for ac in set(AC_ID.findall(segment)):
-                    found.setdefault(ac, []).append(f"{path.relative_to(root)}::{node.name}")
+                    found.setdefault(ac, []).append(f"{path.relative_to(root).as_posix()}::{node.name}")
     return found
 
 
@@ -213,7 +214,7 @@ def run(root: Path, story: str, smoke_only: bool = False, timeout: int = 900) ->
         if not row["tests"]:
             results[ac] = {"state": "uncovered", "tests": []}
             continue
-        command = f"{sys.executable} -m pytest {' '.join(shlex.quote(t) for t in row['tests'])} -q"
+        command = f"{shlex.quote(sys.executable)} -m pytest {' '.join(shlex.quote(t) for t in row['tests'])} -q"
         entry = ev.run(root, story, ac, command, timeout=timeout)
         passed = entry["exit_code"] == 0
         results[ac] = {"state": "passed" if passed else "failed", "tests": row["tests"], "exit_code": entry["exit_code"]}

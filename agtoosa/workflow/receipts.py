@@ -41,7 +41,7 @@ def _oversized(root: Path) -> List[str]:
                 continue
             try:
                 if path.stat().st_size > MAX_FILE_BYTES:
-                    found.append(str(path.relative_to(root)))
+                    found.append(path.relative_to(root).as_posix())
             except OSError:
                 continue
     return found
@@ -54,7 +54,7 @@ def build_receipt(store: GraphStore, root: Path, scope: Optional[List[str]] = No
     Parse failures and files missing from the graph are *required* (they make the run incomplete).
     Unsupported languages and size-limit skips are listed, and required only with ``require_all``.
     """
-    scanned = {str(p.relative_to(root)) for p in scan_workspace(root)}
+    scanned = {p.relative_to(root).as_posix() for p in scan_workspace(root)}
     oversized = set(_oversized(root))
     wanted = set(scope) if scope is not None else scanned | oversized
     wanted = {w for w in wanted if (root / w).is_file()}

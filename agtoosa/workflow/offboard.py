@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from agtoosa.core import agent_rules as ar
+from agtoosa.core.safe_write import same_newlines
 from agtoosa.watcher.hooks import HOOK_SCRIPTS, HOOK_SIGNATURE
 from agtoosa.workflow import adapters, constitution, hook_guard, intake
 from agtoosa.workflow import workflow_skills as ws
@@ -170,7 +171,7 @@ class _Surveyor:
             elif _only_ours(left) and not linked:
                 self.items.append(Item(RULES, rel, "delete"))
             else:
-                self.items.append(Item(RULES, rel, "edit", "your own text stays", left))
+                self.items.append(Item(RULES, rel, "edit", "your own text stays", same_newlines(path, left)))
 
     def workflows(self) -> None:
         for folder in sorted({"/".join(parts) for parts in ws._HOST_DIRS.values()}):
@@ -200,7 +201,7 @@ class _Surveyor:
         if left is None:
             return
         rel = path.relative_to(self.root).as_posix()
-        self.items.append(Item(group, rel, "edit", note, json.dumps(left, indent=2) + "\n") if left else Item(group, rel, "delete"))
+        self.items.append(Item(group, rel, "edit", note, same_newlines(path, json.dumps(left, indent=2) + "\n")) if left else Item(group, rel, "delete"))
 
     def git_hooks(self) -> None:
         if (self.root / ".git").is_file():
