@@ -1,7 +1,7 @@
 # DEV-350: The run queue keeps every command on Windows
 
 > **Cycle:** DEV-350  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Change:** fix  
 > **Type:** story
@@ -35,8 +35,8 @@ No interview was held: this repairs a defect that the Windows CI job found on 20
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Do: treat a refused lock as taken on Windows. Change only: `agtoosa/workflow/run_queue.py`, `agtoosa/workflow/auto_refresh.py`, `tests/test_ops.py`, `tests/test_auto_refresh.py`. Leave alone: stale lock handling. Test: a refused lock is retried on Windows and raised elsewhere. Done when: `python -m pytest tests/test_ops.py tests/test_auto_refresh.py -q` passes on both. (AC-1, AC-2)
-- [ ] **Task 1.2**: Do: replace shared state files through one helper that tries again on Windows. Change only: `agtoosa/core/local_process.py`, `agtoosa/workflow/run_queue.py`, `agtoosa/workflow/dispatch.py`, `agtoosa/workflow/dispatch_recovery.py`, `agtoosa/workflow/live_status.py`, `tests/test_ops.py`. Leave alone: files that one process writes at a time. Test: a refused replace is tried again on Windows, reported at once elsewhere, and ends after the limit. Done when: `python -m pytest tests/test_ops.py tests/test_orchestration.py -q` passes on both. (AC-2, AC-3)
+- [x] **Task 1.1**: Do: treat a refused lock as taken on Windows. Change only: `agtoosa/workflow/run_queue.py`, `agtoosa/workflow/auto_refresh.py`, `tests/test_ops.py`, `tests/test_auto_refresh.py`. Leave alone: stale lock handling. Test: a refused lock is retried on Windows and raised elsewhere. Done when: `python -m pytest tests/test_ops.py tests/test_auto_refresh.py -q` passes on both. (AC-1, AC-2)
+- [x] **Task 1.2**: Do: replace shared state files through one helper that tries again on Windows. Change only: `agtoosa/core/local_process.py`, `agtoosa/workflow/run_queue.py`, `agtoosa/workflow/dispatch.py`, `agtoosa/workflow/dispatch_recovery.py`, `agtoosa/workflow/live_status.py`, `tests/test_ops.py`. Leave alone: files that one process writes at a time. Test: a refused replace is tried again on Windows, reported at once elsewhere, and ends after the limit. Done when: `python -m pytest tests/test_ops.py tests/test_orchestration.py -q` passes on both. (AC-2, AC-3)
 
 ## 4. Dependencies
 
