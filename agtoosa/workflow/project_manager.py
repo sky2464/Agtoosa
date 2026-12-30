@@ -60,7 +60,7 @@ def git_events(root: Path, days: int = 30) -> Dict[str, Any]:
     """Recent commits as events (subject line and date only)."""
     try:
         p = subprocess.run(["git", "-C", str(root), "log", f"--since={int(days)}.days", "--format=%h%x09%cs%x09%s"],
-                           capture_output=True, text=True, timeout=30)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
     except (OSError, subprocess.TimeoutExpired):
         return {"commits": []}
     commits = []
@@ -397,8 +397,8 @@ def run_action(root: Path, plan: Dict[str, Any], action: str, target: str, appro
         path = root / PM_DIR / "drafts" / f"{re.sub(r'[^A-Za-z0-9._-]', '_', target)}-{action}.md"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
-        ledger_entry(root, {"action": action, "target": target, "result": "drafted", "file": str(path.relative_to(root))}, story)
-        return {"action": action, "target": target, "status": "drafted", "file": str(path.relative_to(root))}
+        ledger_entry(root, {"action": action, "target": target, "result": "drafted", "file": path.relative_to(root).as_posix()}, story)
+        return {"action": action, "target": target, "status": "drafted", "file": path.relative_to(root).as_posix()}
     card = {"action": action, "target": target, "question": f"Approve {action.replace('_', ' ')} for {target}?",
             "options": ["Approve", "Decline"]}
     pending_file = root / PM_DIR / "pending" / f"{action}-{re.sub(r'[^A-Za-z0-9._-]', '_', target)}.json"

@@ -19,7 +19,7 @@ from agtoosa.core import agent_rules as ar
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser.scanner import scan_workspace
 from agtoosa.security import policy as pol
-from agtoosa.workflow import adapters, hook_guard, instruction_audit, setup_transactions
+from agtoosa.workflow import adapters, command_log, hook_guard, instruction_audit, setup_transactions
 
 SCHEMA = 1
 GUARD_STALE_SECONDS = 24 * 3600
@@ -90,7 +90,7 @@ def check_graph(root: Path) -> Dict[str, str]:
     current: Dict[str, str] = {}
     for path in scan_workspace(root):
         try:
-            current[str(path.relative_to(root))] = hashlib.sha256(path.read_bytes()).hexdigest()
+            current[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
         except OSError:
             continue
     changed = [p for p, h in current.items() if recorded.get(p) != h]
@@ -211,7 +211,7 @@ def check_writable(root: Path) -> Dict[str, str]:
     try:
         target.mkdir(exist_ok=True)
         probe = target / ".doctor-probe"
-        probe.write_text("x")
+        probe.write_text("x", encoding="utf-8")
         probe.unlink()
     except OSError as exc:
         return _c("writable", "fail", f".agtoosa is not writable ({type(exc).__name__})", "fix the directory permissions")
@@ -223,6 +223,8 @@ def check_key(root: Path) -> Dict[str, str]:
     key = approvals._key_path()
     if not key.is_file():
         return _c("approval_key", "ok", "no approval signing key yet (created on the first approval)")
+    if os.name == "nt":
+        return _c("approval_key", "info", "approval key permissions are not checked on Windows; keep it in your own user profile")
     mode = key.stat().st_mode & 0o777
     if mode & 0o077:
         return _c("approval_key", "warn", f"approval key is readable by others (mode {oct(mode)})", f"run `chmod 600 {key}`")
@@ -249,9 +251,17 @@ def check_instructions(root: Path) -> Dict[str, str]:
     return _c("instructions", "warn", f"{len(problems)} problem(s): {shown}{more}", "edit the named instruction files; doctor never changes them")
 
 
+def check_commands(root: Path) -> Dict[str, str]:
+    failed = command_log.failed_commands(root)
+    if not failed:
+        return _c("commands", "ok", "no recorded command ended in an error")
+    shown = "; ".join(f"`agtoosa {e['command']}` at {e.get('at')}" for e in failed[-3:])
+    return _c("commands", "info", f"last run ended in an error: {shown}", "run it again to see the message")
+
+
 CHECKS: List[Callable[[Path], Dict[str, str]]] = [
     check_python, check_install, check_hooks, check_git_hooks, check_guard, check_graph, check_adapters,
-    check_dispatch, check_state, check_writable, check_key, check_instructions, check_setup,
+    check_dispatch, check_state, check_writable, check_key, check_instructions, check_commands, check_setup,
 ]
 
 

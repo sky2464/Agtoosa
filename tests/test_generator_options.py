@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from agtoosa.cli.main import main
-from agtoosa.core import agent_rules, install_source, safe_write
+from agtoosa.core import agent_rules, install_source, local_process, safe_write
 from agtoosa.workflow import doctor, hook_guard, live_status, next_router, self_update, workflow_skills
 from agtoosa.workflow import setup_transactions as stx
 from cli_capture import make_workspace
@@ -86,9 +86,8 @@ def test_the_status_line_is_short_and_empty_when_nothing_runs(tmp_path, capsys):
 
 def test_a_crashed_or_quiet_dispatch(tmp_path, monkeypatch):  # DEV-337 AC-2
     _active(tmp_path, {"WP-1": "checking"}, os.getpid())
-    if os.name == "posix":
-        assert live_status.status_line(tmp_path) == "agent: DEV-001 1 checking"  # quiet, but its process lives
-        monkeypatch.setattr(os, "kill", lambda pid, sig: (_ for _ in ()).throw(ProcessLookupError()))
+    assert live_status.status_line(tmp_path) == "agent: DEV-001 1 checking"  # quiet, but its process lives
+    monkeypatch.setattr(local_process, "pid_running", lambda pid: False)
     assert live_status.status_line(tmp_path) == ""
     live_status.record(tmp_path, {"tool_name": "Read"}, now=datetime.datetime(2020, 1, 1, tzinfo=datetime.timezone.utc))
     assert live_status.status_line(tmp_path) == ""
@@ -293,7 +292,7 @@ def test_options_that_do_not_fit_together(repo, capsys, argv, why):  # DEV-337 A
 
 
 def test_every_command_in_the_mapping_exists(capsys):  # DEV-337 AC-5
-    text = (ROOT / "docs" / "legacy-migration.md").read_text(encoding="utf-8")
+    text = (ROOT / "docs" / "legacy-migration.md").read_text(encoding="utf-8").split("## Generator options")[1].split("\n## ")[0]
     commands = re.findall(r"^\| .* \| `agtoosa ([^`]+)` \|$", text, re.MULTILINE)
     assert len(commands) == 9 and {"scaffold patterns", "workspace list"} <= set(commands)
     for command in commands:

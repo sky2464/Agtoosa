@@ -87,7 +87,7 @@ def _note_unchecked_commits(workspace_root: Path) -> None:
 
     def git_out(*argv: str) -> Optional[str]:
         try:
-            res = subprocess.run(["git", *argv], cwd=workspace_root, capture_output=True, text=True, timeout=30)
+            res = subprocess.run(["git", *argv], cwd=workspace_root, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
         except (subprocess.SubprocessError, OSError):
             return None
         return res.stdout if res.returncode == 0 else None

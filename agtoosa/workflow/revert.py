@@ -21,7 +21,7 @@ class RevertError(ValueError):
 
 
 def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 def parse_unit(unit: str) -> Tuple[str, str, str]:
@@ -134,7 +134,7 @@ def revert(root: Path, unit: str, apply: bool = False) -> Dict[str, Any]:
     tasks = [c["task"] for c in plan["commits"] if c["task"]]
     reopened = _reopen(root, plan["story"], plan["kind"], plan["selector"], tasks)
     if reopened:
-        _git(root, "add", "--", str(reopened.relative_to(root)))
+        _git(root, "add", "--", reopened.relative_to(root).as_posix())
         _git(root, "commit", "-m", f"{plan['story']}: reopen after revert of {unit}")
     plan.update({"applied": True, "reopened": bool(reopened), "head": _git(root, "rev-parse", "--short", "HEAD").stdout.strip()})
     return plan

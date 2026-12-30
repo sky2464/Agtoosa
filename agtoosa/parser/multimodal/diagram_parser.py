@@ -17,7 +17,7 @@ class DiagramParser:
         if not file_path.exists():
             return [], []
 
-        rel_path = str(file_path.relative_to(workspace_root)) if file_path.is_relative_to(workspace_root) else str(file_path)
+        rel_path = file_path.relative_to(workspace_root).as_posix() if file_path.is_relative_to(workspace_root) else str(file_path)
         content = file_path.read_text(encoding="utf-8", errors="replace")
         suffix = file_path.suffix.lower()
 

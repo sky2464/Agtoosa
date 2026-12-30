@@ -18,7 +18,6 @@ import hashlib
 import json
 import os
 import re
-import shlex
 import shutil
 import subprocess
 import sys
@@ -28,6 +27,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from agtoosa.core.local_process import command_argv
 from agtoosa.core.security import is_sensitive_filename, redact_secrets
 from agtoosa.core.untrusted import CREDENTIAL_ENV, quote_for_prompt
 from agtoosa.security import approvals
@@ -108,7 +108,7 @@ class Outcome:
 def _git(cwd: Path, *args: str) -> subprocess.CompletedProcess:
     """git with hooks and fsmonitor off, so nothing a run planted executes under the dispatcher."""
     return subprocess.run(["git", "-C", str(cwd), "-c", f"core.hooksPath={os.devnull}", "-c", "core.fsmonitor=false", *args],
-                          capture_output=True, text=True, errors="replace", timeout=300)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
 
 
 def _must(cwd: Path, *args: str) -> str:
@@ -155,7 +155,7 @@ def fallbacks_from(config: Dict[str, Any], primary: str) -> List[aa.CommandAdapt
 
 def settings_from(config: Dict[str, Any], test_command: str = "", parallel: Optional[int] = None) -> Settings:
     command = test_command or config.get("test_command") or ""
-    if not shlex.split(command):
+    if not command_argv(command):
         raise DispatchError("a test command is required (--test or test_command): a task is never done without a result")
     out = Settings(test_command=command)
     for key in ("token_budget", "time_budget_seconds", "max_attempts", "parallel", "check_timeout_seconds"):
@@ -702,7 +702,7 @@ class Dispatcher:
 
         _local_settings(self.root, tree)
         timeout = self.settings.check_timeout_seconds
-        code, output, timed_out = aa.bounded_run(shlex.split(self.settings.test_command), tree, _check_env(), timeout)
+        code, output, timed_out = aa.bounded_run(command_argv(self.settings.test_command), tree, _check_env(), timeout)
         log.append(f"== tests exit {code}\n{_tail(output, 40)}")
         judged("tests", code == 0 and not timed_out)
         if code != 0 or timed_out:

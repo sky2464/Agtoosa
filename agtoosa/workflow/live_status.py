@@ -14,6 +14,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, Optional
 
+from agtoosa.core import local_process
+
 VOCABULARY = ("reading files", "searching", "editing files", "running tests", "running a command", "looking something up",
               "delegating to a helper", "planning", "working")
 STATE = Path(".agtoosa") / "live-status.json"
@@ -92,15 +94,7 @@ def _dispatcher_runs(root: Path) -> bool:
         pid = int(json.loads((root / ".agtoosa" / "runs" / "active.json").read_text(encoding="utf-8"))["pid"])
     except (OSError, ValueError, KeyError, TypeError):
         return False
-    if os.name != "posix" or pid <= 0:
-        return False  # signalling a pid to test it would end it on Windows
-    try:
-        os.kill(pid, 0)
-    except PermissionError:
-        return True
-    except OSError:
-        return False
-    return True
+    return local_process.pid_running(pid)
 
 
 def status_line(root: Path, now: Optional[datetime.datetime] = None) -> str:

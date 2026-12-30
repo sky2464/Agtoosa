@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from pathlib import Path
 import subprocess
 import sys
 
@@ -61,7 +62,7 @@ def test_the_hint_keeps_the_extras_already_installed(copy_of):
 def test_an_editable_checkout_is_not_replaced(copy_of):
     # DEV-346 AC-1
     copy_of("/work/.venv", checkout="/work/Agtoosa")
-    assert install_source.install_hint("pdf") == '/work/.venv/bin/python -m pip install -e "/work/Agtoosa[pdf]"'
+    assert install_source.install_hint("pdf") == f'/work/.venv/bin/python -m pip install -e "{Path("/work/Agtoosa")}[pdf]"'
 
 
 def test_a_leftover_egg_info_does_not_hide_the_install_record(monkeypatch, tmp_path):

@@ -60,7 +60,7 @@ def _stat_fields(pid: int) -> Optional[List[str]]:
 def _command_output(argv: List[str]) -> str:
     try:
         env = dict(os.environ, LC_ALL="C", TZ="UTC")
-        return subprocess.run(argv, capture_output=True, text=True, timeout=10, env=env).stdout.strip()
+        return subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10, env=env).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return ""
 

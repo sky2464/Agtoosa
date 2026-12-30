@@ -12,6 +12,7 @@
 | other `Docs/AgToosa_*.md` and `Docs/` workflow files (including `Docs/AgToosa_Spec.md`) | `docs/legacy/` |
 | platform `agtoosa-*` command files in `.claude`, `.cursor`, `.gemini`, `.github/prompts`, `.windsurf/workflows`, `.codex` | `<platform>/legacy-agtoosa/` |
 | root `CLAUDE.md` / `AGENTS.md` | user text kept; the AgToosa adapter rules block is appended |
+| `bootstrap.sh --ref`, `bootstrap.ps1 -Ref` | `install.sh --ref vX.Y.Z`, `install.ps1 -Ref vX.Y.Z` ([install guide](install.md)); the old names pass the ref on |
 
 Both `Docs/` and `docs/` source roots are recognised; destinations use the lowercase `docs/` layout. Paths that resolve outside the workspace root are refused.
 
@@ -38,6 +39,40 @@ What the options of the old `agtoosa.sh` generator became. The old names are not
 | `--projects` | `agtoosa workspace list` |
 | `--sync-test-copy` | dropped; it was a test helper of the generator |
 
+## Packs
+
+The older generator's packs are official packs here, under shorter names. `agtoosa migrate legacy` does not install them; run `agtoosa registry install NAME --yes`.
+
+| Legacy pack | Official pack |
+|---|---|
+| `official-api` | `api` |
+| `official-infra` | `infra` |
+| `official-react` | `react` |
+| `official-security` | `security` |
+| `official-web` | `web` |
+| `ext-ml-pipeline` | `ext-ml-pipeline` |
+| `ext-react-native` | `ext-react-native` |
+| `preset-fullstack-ml` | `preset-fullstack-ml` |
+
+The older catalog only listed the last three and linked to files kept elsewhere, so their content here is new. `web-stack` is a preset the older generator did not have. `bash agtoosa.sh --registry install` becomes `agtoosa registry install`.
+
+## Verification
+
 Verified against a fixture built from the AgToosa-legacy template layout in `tests/test_platform_tools.py`; the four external legacy projects were outside this workspace.
 
 Verification command: `.venv/bin/python -m pytest tests/test_platform_tools.py -q`.
+
+## Where the legacy guides went (DEV-334)
+
+| Legacy | Now |
+|---|---|
+| `AgToosa_CrossModelReview.md`, `/agtoosa-review cross-model` | `agtoosa review --cross-model` prints the prompt; `--result FILE` records the reply |
+| `AgToosa_Specialists.md` | `agtoosa roles specialists` |
+| `check-launch-readiness.sh`, `AgToosa_Readiness.md` | `agtoosa ship all --readiness` for the project, `agtoosa ship DEV-n --readiness` for a story |
+| `AgToosa_MetricsKit.md` | [metrics kit](guides/metrics-kit.md) |
+| `AgToosa_Network_Matrix.md` | [network matrix](guides/network-matrix.md) |
+| `AgToosa_Behavioral_Conformance.md` | [behavioral conformance](guides/behavioral-conformance.md) and `agtoosa adapters` |
+| `AgToosa_CaseStudy.template.md` | [case study template](guides/case-study-template.md) |
+| `AgToosa_Team_Trust_Roadmap.md` | [trust for teams](guides/team-trust-roadmap.md) |
+
+The launch check does not fetch public URLs, so `--mode public` has no replacement.

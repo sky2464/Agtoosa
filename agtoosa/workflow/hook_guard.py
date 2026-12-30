@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from agtoosa.security import maintenance
+from agtoosa.core.safe_write import same_newlines
 from agtoosa.core.security import SECRET_PATTERNS, is_safe_path, is_sensitive_filename
 from agtoosa.security import policy as policy_mod
 
@@ -272,7 +273,7 @@ def install_claude_hooks(workspace_root: Path) -> bool:
         "hooks": [{"type": "command", "command": PRE_TOOL_COMMAND}],
     })
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
+    path.write_bytes(same_newlines(path, json.dumps(settings, indent=2) + "\n").encode("utf-8"))
     return True
 
 
@@ -306,7 +307,7 @@ def uninstall_claude_hooks(workspace_root: Path) -> bool:
     left = without_our_hooks(settings) if isinstance(settings, dict) else None
     if left is None:
         return False
-    path.write_text(json.dumps(left, indent=2) + "\n", encoding="utf-8")
+    path.write_bytes(same_newlines(path, json.dumps(left, indent=2) + "\n").encode("utf-8"))
     return True
 
 

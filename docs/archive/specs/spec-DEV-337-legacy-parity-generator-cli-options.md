@@ -63,14 +63,14 @@
 | update download | Tampering in transit or a damaged file | HTTPS and SHA-256 check, opt-out only by explicit flag. Releases are not signed, so this does not protect against a compromised GitHub account |
 | transaction backup | Information disclosure | backups stay in `.agtoosa/`, gitignored |
 | all boundaries | Spoofing | not applicable beyond rows above: no identities or auth are added |
-| all boundaries | Repudiation | each setup run records its files and hashes under `.agtoosa/setup-transactions/`; updates are not logged |
+| all boundaries | Repudiation | each setup run records its files and hashes under `.agtoosa/setup-transactions/`; updates are noted in `.agtoosa/commands.jsonl` |
 | all boundaries | Information disclosure | secret redaction via `agtoosa/core/security.py` and workspace-boundary checks |
 | all boundaries | Denial of service | size and timeout limits on every read |
 | all boundaries | Elevation of privilege | not applicable: runs as the invoking user, no shell=True, no setuid |
 
 ## Observability
 
-- Each setup run keeps a record with its state and file hashes; `agtoosa doctor` warns when the last one did not finish. The other commands print their result and keep no log.
+- Each setup run keeps a record with its state and file hashes; `agtoosa doctor` warns when the last one did not finish. `agtoosa update` adds one line to `.agtoosa/commands.jsonl` (DEV-334). The hint and the status line keep no log, because a shell prompt runs them all the time.
 
 ## 4. Dependencies
 
@@ -85,4 +85,4 @@
 
 - 2026-12-30: checked against the code after DEV-320 to DEV-324 and DEV-341: drop the two options that already exist, point setup, update and live-status at the files that hold them, and use the release checksum because releases are not signed. Status is Planned until the build starts, because the drift gate blocks a build-ready spec that has no tests yet. Run `agtoosa spec approve DEV-337` as the first step of the build.
 - 2026-12-30: DEV-346 made `agtoosa update` keep the optional extras already installed. When Task 4 moves the update code and installs a checked release wheel, build the package text with `install_source.package_spec(extras, source=<wheel URL or path>)` so extras are still kept, and keep `tests/test_install_source.py` passing.
-- 2026-12-30: built. A mismatched checksum is always refused. Parts are `rules`, `skills` (with slash commands), `guard` and `hooks`; `hooks` keeps the DEV-344 rule that blocking hooks need a yes. Recovering is for people only under the guard. The same or an older release is not installed, so a copy built from `main` is never downgraded. `tests/test_install_source.py` and `tests/test_verified_cli_c.py` now expect the release wheel instead of the `main` address. The structured log line was dropped: nothing in Agtoosa reads one.
+- 2026-12-30: built. A mismatched checksum is always refused. Parts are `rules`, `skills` (with slash commands), `guard` and `hooks`; `hooks` keeps the DEV-344 rule that blocking hooks need a yes. Recovering is for people only under the guard. The same or an older release is not installed, so a copy built from `main` is never downgraded. `tests/test_install_source.py` and `tests/test_verified_cli_c.py` now expect the release wheel instead of the `main` address.
