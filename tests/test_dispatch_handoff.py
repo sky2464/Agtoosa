@@ -21,11 +21,11 @@ def limited(request):
 
 class HandoffCase(DispatchCase):
     def journal(self):
-        return [json.loads(line) for line in (self.root / dp.JOURNAL).read_text().splitlines()]
+        return [json.loads(line) for line in (self.root / dp.JOURNAL).read_text(encoding="utf-8").splitlines()]
 
     def note(self, record):
         self.assertEqual(record["handoff"], f".agtoosa/runs/{record['id']}.handoff.md")
-        return (self.root / record["handoff"]).read_text()
+        return (self.root / record["handoff"]).read_text(encoding="utf-8")
 
     def hand_over(self, first, *others, **settings):
         self.first = FakeAdapter(first, "first")
@@ -49,7 +49,7 @@ class NoteTests(HandoffCase):
         # DEV-296 AC-1
         def script(request):
             write_unit(request)
-            (request.worktree / "x.broken").write_text("x")
+            (request.worktree / "x.broken").write_text("x", encoding="utf-8")
 
         self.assert_note(self.dispatch(script, max_attempts=1), "failed", "- one.txt", "== tests exit 1")
 
@@ -61,7 +61,7 @@ class NoteTests(HandoffCase):
     def test_budget_violation_limit_and_adapter_error(self):
         # DEV-296 AC-1
         def violate(request):
-            (request.worktree / ".env").write_text("A=1")
+            (request.worktree / ".env").write_text("A=1", encoding="utf-8")
 
         def crash(request):
             raise RuntimeError("adapter broke " + SECRET)
@@ -112,9 +112,9 @@ class NextDispatchTests(HandoffCase):
 
     def test_a_record_cannot_point_at_another_file(self):
         (self.root / ".agtoosa").mkdir(exist_ok=True)
-        (self.root / "outside.handoff.md").write_text("elsewhere")
+        (self.root / "outside.handoff.md").write_text("elsewhere", encoding="utf-8")
         (self.root / dp.JOURNAL).write_text("not json\n" + json.dumps(
-            {"id": "../../outside", "stories": ["DEV-900"], "unit": "T1.1", "handoff": "outside.handoff.md"}) + "\n")
+            {"id": "../../outside", "stories": ["DEV-900"], "unit": "T1.1", "handoff": "outside.handoff.md"}) + "\n", encoding="utf-8")
         self.assertEqual(ho.latest_note(self.root, "DEV-900", "T1.1"), "")
 
 
@@ -124,7 +124,7 @@ class FallbackTests(HandoffCase):
         seen = []
 
         def half_then_limit(request):
-            (request.worktree / "partial.txt").write_text("half")
+            (request.worktree / "partial.txt").write_text("half", encoding="utf-8")
             return limited(request)
 
         def finish(request):
@@ -148,12 +148,12 @@ class FallbackTests(HandoffCase):
     def test_only_a_usage_limit_switches(self):
         # DEV-296 AC-4
         def violate(request):
-            (request.worktree / ".env").write_text("A=1")
+            (request.worktree / ".env").write_text("A=1", encoding="utf-8")
             return limited(request)
 
         def red(request):
             write_unit(request)
-            (request.worktree / "x.broken").write_text("x")
+            (request.worktree / "x.broken").write_text("x", encoding="utf-8")
 
         cases = {"error": lambda r: AgentResult(1, "segmentation fault"), "checks": red, "violation": violate,
                  "budget": lambda r: AgentResult(1, LIMITED, tokens_used=10 ** 9),
@@ -182,7 +182,7 @@ class FallbackTests(HandoffCase):
         self.assertEqual(record["status"], "paused")
         self.assertEqual([(s["from"], s["to"]) for s in record["switches"]], [("first", "second"), ("second", "third")])
         self.assertEqual(result["not_dispatched"], ["T1.2"])
-        card = json.loads((self.root / ".agtoosa/project-manager/pending/dispatch-DEV-900.json").read_text())
+        card = json.loads((self.root / ".agtoosa/project-manager/pending/dispatch-DEV-900.json").read_text(encoding="utf-8"))
         self.assertIn("every listed agent hit a usage limit (first, second, third)", card["question"])
         self.assertIn("Switched second -> third", self.note(record))
 
@@ -209,7 +209,7 @@ class FallbackTests(HandoffCase):
                   "adapters": {name: {"argv": [sys.executable, "-c", f"print('{LIMITED}'); raise SystemExit(1)"]}
                                for name in ("first", "second")}}
         (self.root / ".agtoosa").mkdir(exist_ok=True)
-        (self.root / dp.CONFIG).write_text(json.dumps(config))
+        (self.root / dp.CONFIG).write_text(json.dumps(config), encoding="utf-8")
 
         code, out = run_cli(["build", "DEV-900", "--dispatch"], self.root)
 
@@ -225,7 +225,7 @@ class InterruptedNoteTests(RecoveryCase):
         self.killed_at("checks")
         dp.recover(self.root)
         [record] = self.journal()
-        text = (self.root / record["handoff"]).read_text()
+        text = (self.root / record["handoff"]).read_text(encoding="utf-8")
         for part in ("interrupted", "AC-1: files exist", "## Unproven", "- one.txt", "## Next action"):
             self.assertIn(part, text)
 

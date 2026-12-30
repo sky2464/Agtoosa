@@ -40,10 +40,10 @@ SPEC = """# DEV-901: Sample
 
 def mk(tmp_path, spec=SPEC):
     (tmp_path / "docs/specs").mkdir(parents=True)
-    (tmp_path / "docs/specs/spec-DEV-901-sample.md").write_text(spec)
+    (tmp_path / "docs/specs/spec-DEV-901-sample.md").write_text(spec, encoding="utf-8")
     (tmp_path / "src").mkdir()
-    (tmp_path / "src/a.py").write_text("print(1)\n" * 5)
-    (tmp_path / "src/b.py").write_text("x = 1\n")
+    (tmp_path / "src/a.py").write_text("print(1)\n" * 5, encoding="utf-8")
+    (tmp_path / "src/b.py").write_text("x = 1\n", encoding="utf-8")
     return tmp_path
 
 
@@ -66,9 +66,9 @@ def test_checkpoint_blocks_ship_until_confirmed_and_names_verifier_and_commit(tm
     assert rec["verifier"] == "Navid" and len(rec["commit"]) == 40 and rec["on"] == "2026-01-02"
     assert cp.blockers(root, "DEV-901") == []
     spec = root / "docs/specs/spec-DEV-901-sample.md"
-    spec.write_text(spec.read_text().replace("- [ ] **Task 1.1**", "- [x] **Task 1.1**"))
+    spec.write_text(spec.read_text(encoding="utf-8").replace("- [ ] **Task 1.1**", "- [x] **Task 1.1**"), encoding="utf-8")
     assert cp.blockers(root, "DEV-901") == [], "ticking a task must not invalidate"
-    spec.write_text(spec.read_text().replace("look at the output", "look at the logs"))
+    spec.write_text(spec.read_text(encoding="utf-8").replace("look at the output", "look at the logs"), encoding="utf-8")
     assert cp.status(root, "DEV-901")[0]["state"] == "invalidated" and cp.blockers(root, "DEV-901")
     with pytest.raises(cp.CheckpointError):
         cp.confirm(root, "DEV-901", "2")
@@ -81,8 +81,8 @@ def test_confirmation_needs_a_person_and_specs_without_checkpoints_are_unaffecte
         cp.confirm(root, "DEV-901", "1")
     plain = tmp_path / "plain"
     mk(plain, "# DEV-902: Plain\n\n> **Status:** x\n\n## 3. Tasks\n\n- [ ] **Task 1.1**: a\n")
-    (plain / "docs/specs/spec-DEV-902-sample.md").write_text((plain / "docs/specs/spec-DEV-901-sample.md").read_text())
-    (plain / "docs/specs/spec-DEV-902-sample.md").write_text("# DEV-902: Plain\n\n> **Status:** x\n\n## 3. Tasks\n\n- [ ] **Task 1.1**: a\n")
+    (plain / "docs/specs/spec-DEV-902-sample.md").write_text((plain / "docs/specs/spec-DEV-901-sample.md").read_text(encoding="utf-8"), encoding="utf-8")
+    (plain / "docs/specs/spec-DEV-902-sample.md").write_text("# DEV-902: Plain\n\n> **Status:** x\n\n## 3. Tasks\n\n- [ ] **Task 1.1**: a\n", encoding="utf-8")
     assert cp.status(plain, "DEV-902") == [] and cp.blockers(plain, "DEV-902") == []
     from agtoosa.workflow import hook_guard as hg
     assert hg.PROTECTED_MENTION.search("rm .agtoosa/checkpoints/DEV-901.json")
@@ -109,14 +109,14 @@ def test_hello_is_light_calm_and_has_at_most_two_next_steps(tmp_path):
 # ---- DEV-181 lean budget ----
 def test_first_start_and_slice_stay_within_budget(tmp_path):
     root = mk(tmp_path)
-    (root / "docs/Master-Plan.md").write_text("# Charter\n" + "word " * 5000 + "\n## Rest\nmore\n")
+    (root / "docs/Master-Plan.md").write_text("# Charter\n" + "word " * 5000 + "\n## Rest\nmore\n", encoding="utf-8")
     fs = lb.first_start(root)
     assert fs["tokens"] <= fs["budget"] + 10 and "cut to fit" in fs["text"] and "Rest" not in fs["text"]
     sl = lb.slice_context(root, "DEV-901")
     assert "AC-1" in sl["text"] and "src/a.py" in sl["text"] and "- 1.1:" in sl["text"] and "- 2.1:" in sl["text"]
     (root / ".agtoosa").mkdir()
-    (root / lb.CONFIG).write_text(json.dumps({"slice": 150}))
-    (root / "src/a.py").write_text("line\n" * 5000)
+    (root / lb.CONFIG).write_text(json.dumps({"slice": 150}), encoding="utf-8")
+    (root / "src/a.py").write_text("line\n" * 5000, encoding="utf-8")
     tight = lb.slice_context(root, "DEV-901")
     assert tight["tokens"] <= 220 and "cut to fit" in tight["text"]
     assert lb.slice_context(root, "DEV-901", ["../etc/passwd"])["left_out"] == ["../etc/passwd"]
@@ -128,13 +128,13 @@ def test_roles_route_jobs_to_tiers_and_models(tmp_path):
     fb = rl.route(tmp_path, "unheard-of")
     assert fb["fallback"] and fb["role"] == "builder"
     (tmp_path / ".agtoosa").mkdir()
-    (tmp_path / rl.CONFIG).write_text(json.dumps({"models": {"deep": "big-model", "bogus": "x"}, "roles": {"auditor": {"tier": "deep", "jobs": ["audit"]}}}))
+    (tmp_path / rl.CONFIG).write_text(json.dumps({"models": {"deep": "big-model", "bogus": "x"}, "roles": {"auditor": {"tier": "deep", "jobs": ["audit"]}}}), encoding="utf-8")
     assert rl.route(tmp_path, "audit")["role"] == "auditor" and rl.route(tmp_path, "review")["model"] == "big-model"
     assert {r["role"] for r in rl.table(tmp_path)} >= {"planner", "auditor"}
-    (tmp_path / rl.CONFIG).write_text(json.dumps({"roles": {"Bad Name": {}}}))
+    (tmp_path / rl.CONFIG).write_text(json.dumps({"roles": {"Bad Name": {}}}), encoding="utf-8")
     with pytest.raises(rl.RoleError):
         rl.load(tmp_path)
-    (tmp_path / rl.CONFIG).write_text(json.dumps({"roles": {"x": {"tier": "huge"}}}))
+    (tmp_path / rl.CONFIG).write_text(json.dumps({"roles": {"x": {"tier": "huge"}}}), encoding="utf-8")
     with pytest.raises(rl.RoleError):
         rl.load(tmp_path)
 
@@ -147,7 +147,7 @@ def test_workspace_adopts_reports_and_propagates_only_with_apply(tmp_path):
         git(p, "init", "-q")
     from agtoosa.workflow import adapters
     adapters.install(a, ["claude-code"], journal=False)
-    (a / "CLAUDE.md").write_text((a / "CLAUDE.md").read_text().replace("agtoosa query", "agtoosa old-query", 1))
+    (a / "CLAUDE.md").write_text((a / "CLAUDE.md").read_text(encoding="utf-8").replace("agtoosa query", "agtoosa old-query", 1), encoding="utf-8")
     assert ws.adopt(home, a) == "a" and ws.adopt(home, b, "second") == "second"
     with pytest.raises(ws.WorkspaceError):
         ws.adopt(home, tmp_path / "nowhere")
@@ -157,11 +157,11 @@ def test_workspace_adopts_reports_and_propagates_only_with_apply(tmp_path):
         ws.adopt(home, plain)
     stat = {s["project"]: s for s in ws.statuses(home)}
     assert stat["a"]["adapter_files"] == ["CLAUDE.md"] and stat["second"]["adapter_files"] == []
-    before = (a / "CLAUDE.md").read_text()
+    before = (a / "CLAUDE.md").read_text(encoding="utf-8")
     plan = ws.propagate(home)
-    assert {p["project"]: p["action"] for p in plan} == {"a": "update", "second": "skip"} and (a / "CLAUDE.md").read_text() == before
+    assert {p["project"]: p["action"] for p in plan} == {"a": "update", "second": "skip"} and (a / "CLAUDE.md").read_text(encoding="utf-8") == before
     ws.propagate(home, apply=True)
-    assert (a / "CLAUDE.md").read_text() != before and "old-query" not in (a / "CLAUDE.md").read_text()
+    assert (a / "CLAUDE.md").read_text(encoding="utf-8") != before and "old-query" not in (a / "CLAUDE.md").read_text(encoding="utf-8")
     assert not (b / "CLAUDE.md").exists()
 
 

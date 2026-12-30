@@ -33,7 +33,7 @@ def test_ac1_bundle_writes_three_files_offline(tmp_path):
     paths = ex.write_bundle(_store(tmp_path), tmp_path)
     folder = tmp_path / "agtoosa-out"
     assert {p.name for p in folder.iterdir()} == set(ex.BUNDLE_FILES)
-    html = paths["graph.html"].read_text()
+    html = paths["graph.html"].read_text(encoding="utf-8")
     assert not re.search(r"(?:src|href)\s*=\s*[\"']\s*(?:https?:)?//", html, re.I)
     assert "fetch(\"http" not in html
 
@@ -50,20 +50,20 @@ def test_ac2_graph_json_validates_and_carries_versions(tmp_path):
 def test_ac2_reader_refuses_newer_schema_and_invalid_docs(tmp_path):
     """DEV-322 AC-2"""
     paths = ex.write_bundle(_store(tmp_path), tmp_path)
-    doc = json.loads(paths["graph.json"].read_text())
+    doc = json.loads(paths["graph.json"].read_text(encoding="utf-8"))
     doc["schema_version"] = 2
-    paths["graph.json"].write_text(json.dumps(doc))
+    paths["graph.json"].write_text(json.dumps(doc), encoding="utf-8")
     with pytest.raises(ex.BundleSchemaError, match="schema_version 2.*upgrade"):
         ex.load_graph_document(paths["graph.json"])
     doc["schema_version"] = 1
     del doc["nodes"][0]["id"]
-    paths["graph.json"].write_text(json.dumps(doc))
+    paths["graph.json"].write_text(json.dumps(doc), encoding="utf-8")
     with pytest.raises(ex.BundleSchemaError, match="missing 'id'"):
         ex.load_graph_document(paths["graph.json"])
 
 
 def test_embedded_schema_matches_checked_in_schema():
-    on_disk = json.loads((repo_root / "docs" / "schemas" / "graph.schema.json").read_text())
+    on_disk = json.loads((repo_root / "docs" / "schemas" / "graph.schema.json").read_text(encoding="utf-8"))
     assert ex.EMBEDDED_SCHEMA == on_disk
 
 

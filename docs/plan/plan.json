@@ -3647,24 +3647,27 @@
       "title": "Legacy parity: published contract schemas and scenario corpus"
     },
     "DEV-336": {
+      "actual": 4.0,
       "depends_on": [
         "DEV-235",
         "DEV-239",
         "DEV-335"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 4.0,
         "depends_on": [
           "DEV-235",
           "DEV-239",
           "DEV-335"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "Legacy parity: capsules, scenarios, proof graph, drift and product truth"
       },
       "title": "Legacy parity: capsules, scenarios, proof graph, drift and product truth"

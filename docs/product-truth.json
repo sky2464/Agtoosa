@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "claims": [
+    {
+      "id": "result-gate",
+      "text": "A returned result is refused when it touches files outside the capsule, lacks evidence for a criterion, or skipped or failed a verify command.",
+      "kind": "symbol",
+      "target": "agtoosa/workflow/handoff.py:check",
+      "sha256": "773f020c4e4cc5a340611bd8af56e68ba48c424a7ad14742d30a8718de10c95b",
+      "checked_at": "2026-12-30"
+    },
+    {
+      "id": "completion-needs-proof",
+      "text": "A story can only complete when every acceptance criterion has a passing recorded run.",
+      "kind": "symbol",
+      "target": "agtoosa/core/evidence.py:guard_completion",
+      "sha256": "e4ce51aa148d4e6556965bf2ccc63cb74646bcd2047abdeedda6bab91f8eacc7",
+      "checked_at": "2026-12-30"
+    },
+    {
+      "id": "no-secrets-written",
+      "text": "A file written through safe_write is refused when its content looks like it holds a credential.",
+      "kind": "symbol",
+      "target": "agtoosa/core/safe_write.py:write",
+      "sha256": "f3b41e59722e54276d4211182bbae3ec53b779b4b74ae86e4f51e1560beaba99",
+      "checked_at": "2026-12-30"
+    },
+    {
+      "id": "bounded-artifacts",
+      "text": "A checked file over 5 MB or nested deeper than 64 levels is refused before it is parsed.",
+      "kind": "symbol",
+      "target": "agtoosa/core/schema_check.py:read_artifact",
+      "sha256": "63b433d1ff8a79852c42a584366fd8f3a2feb5a9f6edeb6963e3c0d76366265c",
+      "checked_at": "2026-12-30"
+    }
+  ]
+}

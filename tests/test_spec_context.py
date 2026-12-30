@@ -17,10 +17,10 @@ def shop(tmp_path, monkeypatch):
     monkeypatch.setenv("AGTOOSA_SCAN_HOME", str(tmp_path / "scans"))
     root = tmp_path / "shop"
     (root / "tests").mkdir(parents=True)
-    (root / "basket.py").write_text("def price(item):\n    return item['price']\n\n\ndef cart_total(items):\n    return sum(price(i) for i in items)\n")
-    (root / "checkout.py").write_text("from basket import cart_total\n\n\ndef checkout(items):\n    return cart_total(items)\n")
-    (root / "mailer.py").write_text("def send_mail(to):\n    return to\n")
-    (root / "tests" / "test_basket.py").write_text("from basket import cart_total\n\n\ndef test_total():\n    assert cart_total([]) == 0\n")
+    (root / "basket.py").write_text("def price(item):\n    return item['price']\n\n\ndef cart_total(items):\n    return sum(price(i) for i in items)\n", encoding="utf-8")
+    (root / "checkout.py").write_text("from basket import cart_total\n\n\ndef checkout(items):\n    return cart_total(items)\n", encoding="utf-8")
+    (root / "mailer.py").write_text("def send_mail(to):\n    return to\n", encoding="utf-8")
+    (root / "tests" / "test_basket.py").write_text("from basket import cart_total\n\n\ndef test_total():\n    assert cart_total([]) == 0\n", encoding="utf-8")
     return root
 
 
@@ -35,7 +35,7 @@ def build(root, capsys):
 
 
 def spec_text(root, story):
-    return next((root / "docs/specs").glob(f"spec-{story}-*.md")).read_text()
+    return next((root / "docs/specs").glob(f"spec-{story}-*.md")).read_text(encoding="utf-8")
 
 
 def specs(root):
@@ -118,7 +118,7 @@ def test_no_graph_still_writes_the_spec_and_names_the_command(shop, capsys):  # 
 
 def test_a_stale_graph_is_reported(shop, capsys):  # DEV-305 AC-3
     build(shop, capsys)
-    (shop / "basket.py").write_text((shop / "basket.py").read_text() + "\n\ndef refund():\n    return 0\n")
+    (shop / "basket.py").write_text((shop / "basket.py").read_text(encoding="utf-8") + "\n\ndef refund():\n    return 0\n", encoding="utf-8")
     code, out = run(shop, capsys, "spec", "new", "Discount codes", "--goal", GOAL)
     assert code == 0 and "- basket.py" in out
     assert "may be out of date" in out and "agtoosa graph build" in out
@@ -132,7 +132,7 @@ def test_no_match_says_so(shop, capsys):  # DEV-305 AC-3
 
 def test_an_unreadable_graph_does_not_stop_the_spec(shop, capsys):  # DEV-305 AC-3
     (shop / ".agtoosa").mkdir()
-    (shop / ".agtoosa" / "graph.db").write_text("not a database, " * 100)
+    (shop / ".agtoosa" / "graph.db").write_text("not a database, " * 100, encoding="utf-8")
     code, out = run(shop, capsys, "spec", "new", "Discount codes")
     assert code == 0 and len(specs(shop)) == 1
     assert "could not be read" in out and "agtoosa graph build" in out
@@ -151,7 +151,7 @@ def test_a_scan_suggestion_becomes_a_spec(shop, scanned, capsys):  # DEV-305 AC-
     item = backlog[0]
     code, out = run(shop, capsys, "spec", "new", "--from-scan", scan_id, "--item", item["id"], "--json")
     assert code == 0
-    text = (shop / json.loads(out)["path"]).read_text()
+    text = (shop / json.loads(out)["path"]).read_text(encoding="utf-8")
     cited = item["citations"][0]["path"]
     assert item["title"] in text.splitlines()[0] and item["rationale"] in text and f"- Cited: `{cited}`" in text
     assert cited in spec_drift.owner_patterns(text)

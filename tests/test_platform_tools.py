@@ -23,7 +23,7 @@ def test_cursor_second_install_does_not_nest_front_matter(tmp_path):
     ar.install_all(tmp_path) if hasattr(ar, "install_all") else None
     ad.install(tmp_path, ["cursor"])
     ad.install(tmp_path, ["cursor"])
-    text = (tmp_path / ".cursor/rules/agtoosa.mdc").read_text()
+    text = (tmp_path / ".cursor/rules/agtoosa.mdc").read_text(encoding="utf-8")
     assert text.count("---\n") == 2 and text.count(ar.RULES_START_TAG) == 1
 
 
@@ -45,7 +45,7 @@ def test_record_requires_evidence(tmp_path):
 
 def test_committed_matrix_is_current():
     root = Path(__file__).resolve().parent.parent
-    committed = json.loads((root / "docs/adapter-matrix.json").read_text())
+    committed = json.loads((root / "docs/adapter-matrix.json").read_text(encoding="utf-8"))
     current = ad.build_matrix(root / "nonexistent-no-live")
     assert {k: v["tier"] for k, v in committed["platforms"].items()} == {k: v["tier"] for k, v in current["platforms"].items()}
 
@@ -68,18 +68,18 @@ def _tree(root):
 def _legacy(root):
     (root / "Docs/archived/testplans").mkdir(parents=True)
     (root / "Docs/Context").mkdir()
-    (root / "Docs/Master-Plan.md").write_text("# plan\n| DEV-001 | x |\n")
-    (root / "Docs/AgToosa_Spec.md").write_text("workflow\n")
-    (root / "Docs/AgToosa_Agent.md").write_text("agent\n")
-    (root / "Docs/agtoosa-verify.sh").write_text("#!/bin/sh\n")
-    (root / "Docs/archived/spec-DEV-001.md").write_text("# spec\n")
-    (root / "Docs/archived/testplans/AgToosa_TestPlan-DEV-001.md").write_text("# test plan\n")
-    (root / "Docs/Context/product.md").write_text("# product\n")
+    (root / "Docs/Master-Plan.md").write_text("# plan\n| DEV-001 | x |\n", encoding="utf-8")
+    (root / "Docs/AgToosa_Spec.md").write_text("workflow\n", encoding="utf-8")
+    (root / "Docs/AgToosa_Agent.md").write_text("agent\n", encoding="utf-8")
+    (root / "Docs/agtoosa-verify.sh").write_text("#!/bin/sh\n", encoding="utf-8")
+    (root / "Docs/archived/spec-DEV-001.md").write_text("# spec\n", encoding="utf-8")
+    (root / "Docs/archived/testplans/AgToosa_TestPlan-DEV-001.md").write_text("# test plan\n", encoding="utf-8")
+    (root / "Docs/Context/product.md").write_text("# product\n", encoding="utf-8")
     for rel, _ in PLATFORM_COMMANDS:
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("legacy cmd\n")
-    (root / "CLAUDE.md").write_text("# mine\nkeep\n")
+        path.write_text("legacy cmd\n", encoding="utf-8")
+    (root / "CLAUDE.md").write_text("# mine\nkeep\n", encoding="utf-8")
 
 
 def test_migrate_dry_run_then_apply_then_revert_is_byte_exact(tmp_path):
@@ -98,9 +98,9 @@ def test_migrate_dry_run_then_apply_then_revert_is_byte_exact(tmp_path):
     assert (tmp_path / "docs/tools/agtoosa-verify.sh").is_file()
     for rel, legacy_rel in PLATFORM_COMMANDS:
         legacy_dst = tmp_path / legacy_rel
-        assert legacy_dst.is_file() and legacy_dst.read_text() == "legacy cmd\n"
+        assert legacy_dst.is_file() and legacy_dst.read_text(encoding="utf-8") == "legacy cmd\n"
         assert (tmp_path / res["backup"] / rel).is_file()
-    assert "keep" in (tmp_path / "CLAUDE.md").read_text()
+    assert "keep" in (tmp_path / "CLAUDE.md").read_text(encoding="utf-8")
     lm.revert(tmp_path, res["id"])
     assert _tree(tmp_path) == before_files
     assert {str(p.relative_to(tmp_path)) for p in tmp_path.rglob("*") if p.is_dir()} == before_dirs
@@ -109,16 +109,16 @@ def test_migrate_dry_run_then_apply_then_revert_is_byte_exact(tmp_path):
 def test_revert_refuses_when_migrated_files_edited(tmp_path):
     _legacy(tmp_path)
     res = lm.apply(tmp_path)
-    (tmp_path / "docs/specs/spec-DEV-001.md").write_text("edited after migration\n")
+    (tmp_path / "docs/specs/spec-DEV-001.md").write_text("edited after migration\n", encoding="utf-8")
     with pytest.raises(lm.MigrateError):
         lm.revert(tmp_path, res["id"])
     lm.revert(tmp_path, res["id"], force=True)
-    assert (tmp_path / "Docs/archived/spec-DEV-001.md").read_text() == "# spec\n"
+    assert (tmp_path / "Docs/archived/spec-DEV-001.md").read_text(encoding="utf-8") == "# spec\n"
 
 
 def test_migrate_refuses_paths_outside_workspace(tmp_path):
     outside = tmp_path.parent / "outside-agtoosa-migrate.md"
-    outside.write_text("outside\n")
+    outside.write_text("outside\n", encoding="utf-8")
     root = tmp_path / "project"
     (root / "Docs").mkdir(parents=True)
     try:
@@ -137,9 +137,9 @@ def test_migrate_refuses_non_legacy_tree(tmp_path):
 # ---- plan health (DEV-241) ----
 def _plan(root, rows, specs):
     (root / "docs/specs").mkdir(parents=True)
-    (root / "docs/Master-Plan.md").write_text("# Plan\n\n| ID | Title | Spec | Status |\n|---|---|---|---|\n" + rows)
+    (root / "docs/Master-Plan.md").write_text("# Plan\n\n| ID | Title | Spec | Status |\n|---|---|---|---|\n" + rows, encoding="utf-8")
     for n in specs:
-        (root / f"docs/specs/spec-{n}-x.md").write_text(f"# {n}\n\nStatus: Draft\n")
+        (root / f"docs/specs/spec-{n}-x.md").write_text(f"# {n}\n\nStatus: Draft\n", encoding="utf-8")
 
 
 def test_expand_ids_handles_ranges_and_lists():
@@ -172,7 +172,7 @@ def test_cli_status_plan_writes_html(tmp_path, capsys):
     _plan(tmp_path, "| DEV-001 | a | [s](specs/spec-DEV-001-x.md) | Planned |\n", ["DEV-001"])
     out = tmp_path / "d.html"
     assert main(["--workspace", str(tmp_path), "status", "plan", "--html", str(out)]) == 0
-    assert out.read_text().startswith("<!doctype html>")
+    assert out.read_text(encoding="utf-8").startswith("<!doctype html>")
 
 
 QUEUE = "| # | Story | Title | Spec |\n|---|---|---|---|\n"
@@ -181,9 +181,9 @@ DONE = "| Story | Title | Status | Spec |\n|---|---|---|---|\n"
 
 def _tables(root, plan, specs):
     (root / "docs/specs").mkdir(parents=True)
-    (root / "docs/Master-Plan.md").write_text("# Plan\n\n" + plan)
+    (root / "docs/Master-Plan.md").write_text("# Plan\n\n" + plan, encoding="utf-8")
     for sid, status in specs.items():
-        (root / f"docs/specs/spec-{sid}-x.md").write_text(f"# {sid}\n\n> **Status:** {status}\n")
+        (root / f"docs/specs/spec-{sid}-x.md").write_text(f"# {sid}\n\n> **Status:** {status}\n", encoding="utf-8")
 
 
 def _consistency(root):
@@ -259,7 +259,7 @@ def test_doctor_json_schema_and_fix_hints(tmp_path):
 def test_doctor_flags_damaged_adapter_block(tmp_path):
     ad.install(tmp_path, ["claude-code"])
     p = tmp_path / "CLAUDE.md"
-    p.write_text(p.read_text().replace(ar.RULES_END_TAG, ""))
+    p.write_text(p.read_text(encoding="utf-8").replace(ar.RULES_END_TAG, ""), encoding="utf-8")
     rep = dr.run(tmp_path)
     adapters = next(c for c in rep["checks"] if c["id"] == "adapters")
     assert adapters["status"] in ("warn", "fail") and adapters["fix"]
@@ -267,7 +267,7 @@ def test_doctor_flags_damaged_adapter_block(tmp_path):
 
 def test_doctor_refuses_to_migrate_newer_state(tmp_path):
     (tmp_path / ".agtoosa").mkdir()
-    (tmp_path / ".agtoosa/policy.yml").write_text("version: 999\n")
+    (tmp_path / ".agtoosa/policy.yml").write_text("version: 999\n", encoding="utf-8")
     assert dr.run(tmp_path)["healthy"] is False
     with pytest.raises(ValueError):
         dr.migrate_state(tmp_path)

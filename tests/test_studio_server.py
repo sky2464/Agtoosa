@@ -159,7 +159,7 @@ class TestStudioServer(unittest.TestCase):
         self._index(self.target_file.read_text(encoding="utf-8"))
         (self.workspace / "check.py").write_text(
             f"import svc\nassert ''.join(map(chr, {[ord(c) for c in 'zombie']})) in vars(svc)\n", encoding="utf-8")
-        (self.workspace / ".agtoosa" / "dispatch.json").write_text(json.dumps({"test_command": f"{sys.executable} check.py"}))
+        (self.workspace / ".agtoosa" / "dispatch.json").write_text(json.dumps({"test_command": f"{sys.executable} check.py"}), encoding="utf-8")
         before = self.target_file.read_bytes()
         status, res = self._prune()
         self.assertEqual(status, 409)

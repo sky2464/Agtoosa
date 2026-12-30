@@ -21,12 +21,12 @@ def _index(root: Path, db: Path, clean=False) -> GraphStore:
 
 
 def test_failed_extraction_retains_old_function_and_is_not_marked_current(tmp_path, monkeypatch):
-    (tmp_path / "m.py").write_text("def old_fn():\n    return 1\n")
+    (tmp_path / "m.py").write_text("def old_fn():\n    return 1\n", encoding="utf-8")
     store = _index(tmp_path, tmp_path / "g.db")
     old_hash = store.get_fingerprints()["m.py"]
     assert store.get_node("func:m.py:old_fn")
 
-    (tmp_path / "m.py").write_text("def new_fn():\n    return 2\n")
+    (tmp_path / "m.py").write_text("def new_fn():\n    return 2\n", encoding="utf-8")
     real = PythonASTParser.parse
 
     def boom(self, path, root):
@@ -48,10 +48,10 @@ def test_failed_extraction_retains_old_function_and_is_not_marked_current(tmp_pa
 
 def test_manual_records_survive_incremental_and_clean_rebuild(tmp_path):
     from agtoosa.core.model import Node, NodeType
-    (tmp_path / "a.py").write_text("def f():\n    pass\n")
+    (tmp_path / "a.py").write_text("def f():\n    pass\n", encoding="utf-8")
     store = _index(tmp_path, tmp_path / "g.db")
     store.insert_batch([Node(id="story:DEV-1", name="DEV-1", node_type=NodeType.STORY, path="s.md")], [])
-    (tmp_path / "a.py").write_text("def g():\n    pass\n")
+    (tmp_path / "a.py").write_text("def g():\n    pass\n", encoding="utf-8")
     ParserEngine().index_workspace(tmp_path, store)
     assert store.get_node("story:DEV-1")
     ParserEngine().index_workspace(tmp_path, store, clean=True)
@@ -61,15 +61,15 @@ def test_manual_records_survive_incremental_and_clean_rebuild(tmp_path):
 def test_incremental_equals_clean_after_mutation_sequence(tmp_path):
     src = tmp_path / "src"
     src.mkdir()
-    (src / "a.py").write_text("def a():\n    return b()\n\ndef b():\n    return 1\n")
-    (src / "b.py").write_text("from a import a\n\ndef use():\n    return a()\n")
+    (src / "a.py").write_text("def a():\n    return b()\n\ndef b():\n    return 1\n", encoding="utf-8")
+    (src / "b.py").write_text("from a import a\n\ndef use():\n    return a()\n", encoding="utf-8")
     inc = _index(src, tmp_path / "inc.db")
     steps = [
-        lambda: (src / "a.py").write_text("def a():\n    return 2\n\ndef c():\n    pass\n"),
+        lambda: (src / "a.py").write_text("def a():\n    return 2\n\ndef c():\n    pass\n", encoding="utf-8"),
         lambda: (src / "b.py").unlink(),
-        lambda: (src / "d.py").write_text("def d():\n    pass\n"),
+        lambda: (src / "d.py").write_text("def d():\n    pass\n", encoding="utf-8"),
         lambda: (src / "a.py").rename(src / "a2.py"),
-        lambda: (src / "a2.py").write_text("def a():\n    return 3\n"),
+        lambda: (src / "a2.py").write_text("def a():\n    return 3\n", encoding="utf-8"),
     ]
     for i, step in enumerate(steps):
         step()

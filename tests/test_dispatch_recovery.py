@@ -113,14 +113,14 @@ class RecoveryCase(DispatchCase):
         self.assertTrue((self.root / dr.LOCK).is_dir())
 
     def agent_recorded(self):
-        if not (self.pidfile.is_file() and self.pidfile.read_text()):
+        if not (self.pidfile.is_file() and self.pidfile.read_text(encoding="utf-8")):
             return False
-        units = json.loads((self.root / dr.STATE).read_text())["units"].values()
-        return int(self.pidfile.read_text()) in [g["pgid"] for unit in units for g in unit["groups"]]
+        units = json.loads((self.root / dr.STATE).read_text(encoding="utf-8"))["units"].values()
+        return int(self.pidfile.read_text(encoding="utf-8")) in [g["pgid"] for unit in units for g in unit["groups"]]
 
     def journal(self):
         path = self.root / dp.JOURNAL
-        return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+        return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
 
     def assert_recovers_and_finishes(self, stage, interrupted):
         self.killed_at(stage)
@@ -152,12 +152,12 @@ class KilledAtEachStageTests(RecoveryCase):
 
     def test_after_merging(self):
         self.assert_recovers_and_finishes("merged", 1)
-        patch = next((self.root / dp.RUNS).glob("*.integration.patch")).read_text()
+        patch = next((self.root / dp.RUNS).glob("*.integration.patch")).read_text(encoding="utf-8")
         self.assertIn("one.txt", patch)
 
     def test_after_ticking_before_the_commit(self):
         self.assert_recovers_and_finishes("ticked", 1)
-        patch = next((self.root / dp.RUNS).glob("*.integration.patch")).read_text()
+        patch = next((self.root / dp.RUNS).glob("*.integration.patch")).read_text(encoding="utf-8")
         self.assertIn("spec-DEV-900", patch)
 
     def test_after_the_commit_before_the_record(self):
@@ -172,7 +172,7 @@ class KilledWhileTheAgentRunsTests(RecoveryCase):
     def test_recover_stops_the_agent_saves_its_work_and_asks(self):
         # DEV-294 AC-3 AC-4 AC-6
         self.killed_at("agent")
-        pid = int(self.pidfile.read_text())
+        pid = int(self.pidfile.read_text(encoding="utf-8"))
         self.assertTrue(running(pid))
 
         code, out = run_cli(["build", "DEV-900", "--dispatch", "--recover"], self.root)
@@ -183,22 +183,22 @@ class KilledWhileTheAgentRunsTests(RecoveryCase):
         self.assertFalse(running(pid))
         [record] = self.journal()
         self.assertEqual(record["status"], "interrupted")
-        diff = (self.root / record["diff"]).read_text()
+        diff = (self.root / record["diff"]).read_text(encoding="utf-8")
         self.assertIn("one.txt", diff)
         self.assertNotIn("ghp_" + "a" * 36, diff)
         self.assertNotIn("SECRET=1", diff)
-        note = (self.root / record["handoff"]).read_text()
+        note = (self.root / record["handoff"]).read_text(encoding="utf-8")
         self.assertIn("Next action", note)
-        card = json.loads((self.root / ".agtoosa/project-manager/pending/dispatch-DEV-900.json").read_text())
+        card = json.loads((self.root / ".agtoosa/project-manager/pending/dispatch-DEV-900.json").read_text(encoding="utf-8"))
         self.assertIn("interrupted", card["question"])
-        ledger = (self.root / ".agtoosa/evidence/DEV-900.jsonl").read_text()
+        ledger = (self.root / ".agtoosa/evidence/DEV-900.jsonl").read_text(encoding="utf-8")
         self.assertIn('"status": "interrupted"', ledger)
         self.assertEqual(run_cli(["build", "DEV-900", "--dispatch", "--recover"], self.root)[1].strip(), "Nothing to recover.")
 
     def test_a_group_that_cannot_be_confirmed_stopped_refuses(self):
         # DEV-294 AC-3
         self.killed_at("agent")
-        pid = int(self.pidfile.read_text())
+        pid = int(self.pidfile.read_text(encoding="utf-8"))
         self.addCleanup(lambda: running(pid) and os.killpg(pid, signal.SIGKILL))
         lane = self.root / ".agtoosa/lanes/dev-900-t1.1"
         with mock.patch.object(dr, "stop_group", return_value=False):
@@ -214,23 +214,23 @@ class UnownedChangeTests(RecoveryCase):
     def test_a_change_the_dead_run_did_not_make_is_named_and_kept(self):
         # DEV-294 AC-5
         self.killed_at("merged")
-        (self.tree / "check.py").write_text("# mine\n")
-        (self.tree / "one.txt").write_text("edited by me\n")
+        (self.tree / "check.py").write_text("# mine\n", encoding="utf-8")
+        (self.tree / "one.txt").write_text("edited by me\n", encoding="utf-8")
         with self.assertRaisesRegex(dp.DispatchError, "did not make: .*check.py.*one.txt|did not make: .*one.txt.*check.py"):
             self.dispatch(write_unit)
-        self.assertEqual((self.tree / "check.py").read_text(), "# mine\n")
-        self.assertEqual((self.tree / "one.txt").read_text(), "edited by me\n")
+        self.assertEqual((self.tree / "check.py").read_text(encoding="utf-8"), "# mine\n")
+        self.assertEqual((self.tree / "one.txt").read_text(encoding="utf-8"), "edited by me\n")
         self.assertEqual(self.adapter.requests, [])
         self.assertTrue((self.root / dr.STATE).exists())
 
         git(self.tree, "checkout", "-q", "HEAD", "--", "check.py")
-        (self.tree / "one.txt").write_text("one")
+        (self.tree / "one.txt").write_text("one", encoding="utf-8")
         self.assertFalse(self.dispatch(write_unit)["needs_human"])
 
     def test_changed_git_settings_stop_recovery(self):
         self.killed_at("started")
         hook = self.root / ".git" / "hooks" / "post-checkout"
-        hook.write_text("#!/bin/sh\n")
+        hook.write_text("#!/bin/sh\n", encoding="utf-8")
         report = dp.recover(self.root)
         self.assertIn("git settings changed", report["refused"][0])
         self.assertTrue((self.root / dr.STATE).exists())
@@ -246,7 +246,7 @@ class LockTests(DispatchCase):
         values = {"pid": os.getpid(), "start": dr.start_identity(os.getpid()), "boot": dr.boot_id(),
                   "host": socket.gethostname(), "started_at": "then", "heartbeat": "then"}
         values.update(owner)
-        (lock / dr.OWNER).write_text(json.dumps(values))
+        (lock / dr.OWNER).write_text(json.dumps(values), encoding="utf-8")
 
     def assert_refused(self, text):
         before = sorted(p.name for p in (self.root / dr.LOCK).iterdir())
@@ -280,7 +280,7 @@ class LockTests(DispatchCase):
         lock = dr.DispatchLock(self.root, heartbeat_seconds=0.02)
         lock.take()
         self.addCleanup(lock.release)
-        read = lambda: json.loads((self.root / dr.LOCK / dr.OWNER).read_text())
+        read = lambda: json.loads((self.root / dr.LOCK / dr.OWNER).read_text(encoding="utf-8"))
         first = read()
         self.assertEqual((first["pid"], first["host"]), (os.getpid(), socket.gethostname()))
         self.assertTrue(first["start"] or os.name != "posix")
@@ -292,7 +292,7 @@ class LockTests(DispatchCase):
     def test_a_repository_cannot_supply_the_recovery_state(self):
         path = self.root / dr.STATE
         path.parent.mkdir(parents=True)
-        path.write_text("{}")
+        path.write_text("{}", encoding="utf-8")
         git(self.root, "add", "-f", dr.STATE.as_posix())
         with self.assertRaisesRegex(dp.DispatchError, "tracked by git"):
             dp.recover(self.root)

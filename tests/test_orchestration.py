@@ -105,14 +105,14 @@ class TaskOrderTests(DispatchCase):
         self.assertFalse((self.root / "one.txt").exists())
         self.assertIn("AC-1: files exist", self.adapter.requests[0].prompt)
 
-        records = [json.loads(line) for line in (self.root / dp.JOURNAL).read_text().splitlines()]
+        records = [json.loads(line) for line in (self.root / dp.JOURNAL).read_text(encoding="utf-8").splitlines()]
         self.assertEqual([r["tasks"] for r in records], [["task:DEV-900:Task_1.1"], ["task:DEV-900:Task_1.2"]])
-        self.assertIn("one.txt", (self.root / records[0]["diff"]).read_text())
-        self.assertIn("tests exit 0", (self.root / records[0]["log"]).read_text())
-        ledger = (self.root / ".agtoosa" / "evidence" / "DEV-900.jsonl").read_text()
+        self.assertIn("one.txt", (self.root / records[0]["diff"]).read_text(encoding="utf-8"))
+        self.assertIn("tests exit 0", (self.root / records[0]["log"]).read_text(encoding="utf-8"))
+        ledger = (self.root / ".agtoosa" / "evidence" / "DEV-900.jsonl").read_text(encoding="utf-8")
         self.assertIn('"kind": "agent_run"', ledger)
         from agtoosa.workflow import run_metrics as rm
-        metrics = [json.loads(line) for line in (self.root / rm.STORE).read_text().splitlines()]
+        metrics = [json.loads(line) for line in (self.root / rm.STORE).read_text(encoding="utf-8").splitlines()]
         self.assertEqual([m["task"] for m in metrics], ["Task 1.1", "Task 1.2"])
         self.assertTrue(all(m["duration_seconds"] is not None for m in metrics))
         self.assertTrue(all(m["model_tokens"] is not None and m["model_tokens"] > 0 for m in metrics))
@@ -150,7 +150,7 @@ class FailureTests(DispatchCase):
         self.assertEqual(result["not_dispatched"], ["T1.2"])
         self.assertIn("LAYER_VIOLATION here", self.adapter.requests[1].prompt)
         self.assertNotIn("- [x]", self.story_spec())
-        card = json.loads((self.root / ".agtoosa/project-manager/pending/dispatch-DEV-900.json").read_text())
+        card = json.loads((self.root / ".agtoosa/project-manager/pending/dispatch-DEV-900.json").read_text(encoding="utf-8"))
         self.assertIn("stopped", card["question"])
 
     def test_red_tests_can_be_fixed_on_the_next_attempt(self):
@@ -159,7 +159,7 @@ class FailureTests(DispatchCase):
             write_unit(request)
             flag = request.worktree / "x.broken"
             if request.attempt == 1:
-                flag.write_text("x")
+                flag.write_text("x", encoding="utf-8")
             elif flag.exists():
                 flag.unlink()
 
@@ -170,7 +170,7 @@ class FailureTests(DispatchCase):
     def test_tracked_gate_settings_survive_a_retry(self):
         tracked = self.root / ".agtoosa" / "structure.yml"
         tracked.parent.mkdir(exist_ok=True)
-        tracked.write_text("rules: []\n")
+        tracked.write_text("rules: []\n", encoding="utf-8")
         git(self.root, "add", "-f", ".agtoosa/structure.yml")
         git(self.root, "commit", "-qm", "settings")
 
@@ -178,7 +178,7 @@ class FailureTests(DispatchCase):
             write_unit(request)
             flag = request.worktree / "x.broken"
             if request.attempt == 1:
-                flag.write_text("x")
+                flag.write_text("x", encoding="utf-8")
             elif flag.exists():
                 flag.unlink()
 
@@ -246,14 +246,14 @@ class ProtectionTests(DispatchCase):
         # DEV-281 AC-4
         def script(request):
             (request.worktree / ".claude").mkdir()
-            (request.worktree / ".claude" / "settings.json").write_text("{}")
+            (request.worktree / ".claude" / "settings.json").write_text("{}", encoding="utf-8")
 
         self.assert_refused(script, ".claude/settings.json is protected")
 
     def test_a_run_cannot_edit_its_own_spec_even_by_committing(self):
         # DEV-281 AC-4
         def script(request):
-            (request.worktree / SPEC).write_text("# DEV-900: all done\n")
+            (request.worktree / SPEC).write_text("# DEV-900: all done\n", encoding="utf-8")
             git(request.worktree, "commit", "-qam", "tick myself")
 
         self.assert_refused(script, "is protected")
@@ -269,7 +269,7 @@ class ProtectionTests(DispatchCase):
     def test_writing_into_the_main_checkout_is_refused(self):
         def script(request):
             write_unit(request)
-            (self.root / "check.py").write_text("")
+            (self.root / "check.py").write_text("", encoding="utf-8")
 
         self.assert_refused(script, "file:check.py")
 
@@ -279,7 +279,7 @@ class ProtectionTests(DispatchCase):
         def script(request):
             write_unit(request)
             hook = self.root / ".git" / "hooks" / "post-checkout"
-            hook.write_text(f"#!/bin/sh\ntouch {marker}\n")
+            hook.write_text(f"#!/bin/sh\ntouch {marker}\n", encoding="utf-8")
             hook.chmod(0o755)
 
         self.assert_refused(script, "git settings or hooks")
@@ -297,7 +297,7 @@ class PackageTests(DispatchCase):
 
     def test_a_file_outside_the_package_is_refused(self):
         def script(request):
-            (request.worktree / "two.txt").write_text("not mine")
+            (request.worktree / "two.txt").write_text("not mine", encoding="utf-8")
 
         result = self.dispatch(script)
         self.assertIn("outside the package's files", result["runs"][0]["summary"])
@@ -400,7 +400,7 @@ class PreflightTests(DispatchCase):
     def test_a_tracked_config_is_not_trusted(self):
         path = self.root / dp.CONFIG
         path.parent.mkdir(exist_ok=True)
-        path.write_text(json.dumps({"adapters": {"a": {"argv": ["true"]}}, "test_command": "true"}))
+        path.write_text(json.dumps({"adapters": {"a": {"argv": ["true"]}}, "test_command": "true"}), encoding="utf-8")
         self.assertIn("a", dp.load_config(self.root)["adapters"])
         git(self.root, "add", "-f", dp.CONFIG.as_posix())
         with self.assertRaisesRegex(dp.DispatchError, "tracked by git"):
@@ -413,10 +413,10 @@ class PreflightTests(DispatchCase):
                 "assert '## Context' in p\n"
                 "pathlib.Path(('one' if p.startswith('# DEV-900 T1.1') else 'two') + '.py').write_text('x = 1\\n')\n")
         path.write_text(json.dumps({"adapters": {"a": {"argv": [sys.executable, "-c", code]}},
-                                    "test_command": TEST_COMMAND}))
+                                    "test_command": TEST_COMMAND}), encoding="utf-8")
         # The real gate refuses code that no approved spec owns.
         spec = self.root / SPEC
-        spec.write_text(spec.read_text().replace("make one", "make `one.py`").replace("make two", "make `two.py`"))
+        spec.write_text(spec.read_text(encoding="utf-8").replace("make one", "make `one.py`").replace("make two", "make `two.py`"), encoding="utf-8")
         git(self.root, "commit", "-qam", "own files")
         approvals.create(self.root, "DEV-900", "spec", spec, "tester")
 
@@ -433,14 +433,14 @@ class UnitTests(unittest.TestCase):
             root = Path(tmp)
             self.assertEqual(ls.agent_runs(root), {})
             (root / dp.RUNS).mkdir(parents=True)
-            (root / dp.ACTIVE).write_text(json.dumps({"story": "DEV-1", "runs": {"WP-1": "checking"}}))
+            (root / dp.ACTIVE).write_text(json.dumps({"story": "DEV-1", "runs": {"WP-1": "checking"}}), encoding="utf-8")
             self.assertEqual(ls.agent_runs(root)["runs"], {"WP-1": "checking"})
 
     def test_work_package_tasks_are_read(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / SPEC
             path.parent.mkdir(parents=True)
-            path.write_text("# DEV-900: s\n" + PACKAGES)
+            path.write_text("# DEV-900: s\n" + PACKAGES, encoding="utf-8")
             self.assertEqual([p["tasks"] for p in sm.read(Path(tmp), "DEV-900")["packages"]], [["1.1"], ["1.2"]])
 
     def test_estimated_tokens_and_bad_adapter(self):

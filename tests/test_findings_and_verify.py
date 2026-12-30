@@ -55,7 +55,7 @@ def test_sarif_is_structurally_valid_and_fingerprints_are_stable():
 
 @pytest.fixture
 def ws(tmp_path):
-    (tmp_path / "ok.py").write_text("def used():\n    return 1\n\n\nprint(used())\n")
+    (tmp_path / "ok.py").write_text("def used():\n    return 1\n\n\nprint(used())\n", encoding="utf-8")
     return tmp_path
 
 
@@ -74,7 +74,7 @@ def test_clean_run_is_exit_zero_with_a_receipt(ws, capsys):
 
 
 def test_unparsable_file_is_unexamined_and_flips_the_result(ws, capsys):
-    (ws / "broken.py").write_text("def broken(:\n")
+    (ws / "broken.py").write_text("def broken(:\n", encoding="utf-8")
     build(ws)
     for fmt in ("json", "sarif", "markdown"):
         code, text = run_cli(capsys, "-C", str(ws), "refactor", "dead-code", "--format", fmt)
@@ -85,7 +85,7 @@ def test_unparsable_file_is_unexamined_and_flips_the_result(ws, capsys):
 
 
 def test_unsupported_and_oversized_are_listed_and_required_only_when_strict(ws, capsys):
-    (ws / "data.xyz").write_text("x")
+    (ws / "data.xyz").write_text("x", encoding="utf-8")
     (ws / "big.txt").write_bytes(b"x" * (2 * 1024 * 1024 + 5))
     build(ws)
     code, text = run_cli(capsys, "-C", str(ws), "refactor", "dead-code", "--format", "json")
@@ -103,7 +103,7 @@ def test_output_file(ws, tmp_path, capsys):
     build(ws)
     target = tmp_path / "out.sarif"
     assert main(["-C", str(ws), "refactor", "dead-code", "--format", "sarif", "-o", str(target)]) == 0
-    assert fd.validate_sarif(json.loads(target.read_text())) == []
+    assert fd.validate_sarif(json.loads(target.read_text(encoding="utf-8"))) == []
 
 
 # --- verifier gates ----------------------------------------------------------------------------
@@ -123,7 +123,7 @@ def test_plan_gate_flags_a_dead_link(proj, capsys):
     root, _ = proj
     assert verify(capsys, root, "plan")[0] == 0
     plan = root / "docs/Master-Plan.md"
-    plan.write_text(plan.read_text() + "\n[spec](specs/spec-DEV-999-missing.md)\n")
+    plan.write_text(plan.read_text(encoding="utf-8") + "\n[spec](specs/spec-DEV-999-missing.md)\n", encoding="utf-8")
     code, data = verify(capsys, root, "1")
     assert code == 1 and data["findings"][0]["rule_id"] == "AGT-VERIFY-PLAN"
 
@@ -131,11 +131,11 @@ def test_plan_gate_flags_a_dead_link(proj, capsys):
 def test_drift_gate_needs_a_signed_approval_when_the_policy_requires_one(proj, capsys):
     root, story = proj
     (root / ".agtoosa").mkdir(exist_ok=True)
-    (root / ".agtoosa/policy.yml").write_text("version: 1\napprovals:\n  require_signature: true\n")
+    (root / ".agtoosa/policy.yml").write_text("version: 1\napprovals:\n  require_signature: true\n", encoding="utf-8")
     path = sa.find_spec(root, story)
-    path.write_text(path.read_text().replace("**Status:** Planned", "**Status:** Build-ready"))
+    path.write_text(path.read_text(encoding="utf-8").replace("**Status:** Planned", "**Status:** Build-ready"), encoding="utf-8")
     assert verify(capsys, root, "drift")[0] == 1
-    path.write_text(path.read_text().replace("**Status:** Build-ready", "**Status:** Planned"))
+    path.write_text(path.read_text(encoding="utf-8").replace("**Status:** Build-ready", "**Status:** Planned"), encoding="utf-8")
     sa.approve(root, story, "Navid")
     assert verify(capsys, root, "drift")[0] == 0
 
@@ -143,10 +143,10 @@ def test_drift_gate_needs_a_signed_approval_when_the_policy_requires_one(proj, c
 def test_evidence_gate_uses_the_assurance_profile(proj, capsys):
     root, story = proj
     path = sa.find_spec(root, story)
-    path.write_text(path.read_text().replace("**Status:** Planned", "**Status:** ✅ Done"))
+    path.write_text(path.read_text(encoding="utf-8").replace("**Status:** Planned", "**Status:** ✅ Done"), encoding="utf-8")
     assert verify(capsys, root, "evidence")[0] == 0  # default level is basic: no evidence required
     (root / ".agtoosa").mkdir(exist_ok=True)
-    (root / ".agtoosa/evidence.yml").write_text(f"version: 1\ndefault: standard\nlevels:\n  standard: [evidence]\n")
+    (root / ".agtoosa/evidence.yml").write_text(f"version: 1\ndefault: standard\nlevels:\n  standard: [evidence]\n", encoding="utf-8")
     assert verify(capsys, root, "evidence")[0] == 1
     ev.run(root, story, "AC-1", OK)
     assert verify(capsys, root, "evidence")[0] == 0
@@ -155,10 +155,10 @@ def test_evidence_gate_uses_the_assurance_profile(proj, capsys):
 def test_tampering_with_cited_evidence_fails_the_fingerprint_gate(proj, capsys):
     root, story = proj
     report = root / "report.txt"
-    report.write_text("42 passed\n")
+    report.write_text("42 passed\n", encoding="utf-8")
     ev.run(root, story, "AC-1", OK, cite=["report.txt"])
     assert verify(capsys, root, "fingerprints")[0] == 0
-    report.write_text("0 failed, trust me\n")
+    report.write_text("0 failed, trust me\n", encoding="utf-8")
     code, data = verify(capsys, root, "fingerprints")
     assert code == 1 and "changed since" in data["findings"][0]["message"]
     report.unlink()

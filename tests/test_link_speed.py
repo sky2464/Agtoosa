@@ -35,7 +35,7 @@ BY_PACKAGE_TWICE = ("app.ts", "@acme/ui", [_function("packages/ui/src/b.ts", "dr
 def _linker(root, case, calls=1, unrelated=0):
     """A graph with ``calls`` unlinked calls, as the parsers leave it."""
     (root / "packages" / "ui").mkdir(parents=True)
-    (root / "packages" / "ui" / "package.json").write_text(json.dumps({"name": "@acme/ui"}))
+    (root / "packages" / "ui" / "package.json").write_text(json.dumps({"name": "@acme/ui"}), encoding="utf-8")
     path, module, targets = case
     callers = [_function(path, f"caller_{i}") for i in range(calls)]
     others = [_function(f"other_{i}.py", f"unrelated_{i}") for i in range(unrelated)]
@@ -94,11 +94,11 @@ def test_a_project_links_as_before(tmp_path):
     """DEV-348 AC-2: resolved, ambiguous and unresolved calls through the whole indexer."""
     for name in ("one", "two"):
         (tmp_path / name).mkdir()
-        (tmp_path / name / "tools.py").write_text("def shared():\n    return 1\n")
-    (tmp_path / "lib.py").write_text("def helper():\n    return 1\n")
+        (tmp_path / name / "tools.py").write_text("def shared():\n    return 1\n", encoding="utf-8")
+    (tmp_path / "lib.py").write_text("def helper():\n    return 1\n", encoding="utf-8")
     (tmp_path / "app.py").write_text(
         "from lib import helper\nfrom tools import shared\n\n"
-        "def first():\n    return helper()\n\ndef second():\n    return shared()\n\ndef third():\n    return missing()\n")
+        "def first():\n    return helper()\n\ndef second():\n    return shared()\n\ndef third():\n    return missing()\n", encoding="utf-8")
     store = GraphStore(tmp_path / "g.db")
     ParserEngine().index_workspace(tmp_path, store)
     with store._get_connection() as conn:

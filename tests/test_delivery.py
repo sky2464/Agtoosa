@@ -47,7 +47,7 @@ SPEC = """# DEV-901: Sample story
 
 def mk(tmp_path):
     (tmp_path / "docs/specs").mkdir(parents=True)
-    (tmp_path / "docs/specs/spec-DEV-901-sample-story.md").write_text(SPEC)
+    (tmp_path / "docs/specs/spec-DEV-901-sample-story.md").write_text(SPEC, encoding="utf-8")
     return tmp_path
 
 
@@ -60,7 +60,7 @@ def repo(tmp_path):
     git(tmp_path, "init", "-q", "-b", "main")
     git(tmp_path, "config", "user.email", "t@example.com")
     git(tmp_path, "config", "user.name", "T")
-    (tmp_path / ".gitignore").write_text(".agtoosa/\n")
+    (tmp_path / ".gitignore").write_text(".agtoosa/\n", encoding="utf-8")
     git(tmp_path, "add", "-A")
     git(tmp_path, "commit", "-q", "-m", "init")
     return tmp_path
@@ -100,11 +100,11 @@ def test_lanes_build_in_parallel_and_merge_in_order(tmp_path):
     assert plan["mode"] == "parallel" and plan["levels"] == [["WP-1", "WP-2"], ["WP-3"]]
     paths = {w: wp.create(root, "DEV-901", w) for w in ("WP-1", "WP-2", "WP-3")}
     (paths["WP-1"] / "src/api").mkdir(parents=True)
-    (paths["WP-1"] / "src/api/a.py").write_text("a = 1\n")
+    (paths["WP-1"] / "src/api/a.py").write_text("a = 1\n", encoding="utf-8")
     (paths["WP-2"] / "docs").mkdir(exist_ok=True)
-    (paths["WP-2"] / "docs/guide.md").write_text("guide\n")
+    (paths["WP-2"] / "docs/guide.md").write_text("guide\n", encoding="utf-8")
     (paths["WP-3"] / "src").mkdir(exist_ok=True)
-    (paths["WP-3"] / "src/main.py").write_text("import api\n")
+    (paths["WP-3"] / "src/main.py").write_text("import api\n", encoding="utf-8")
     for w, p in paths.items():
         git(p, "add", "-A")
         git(p, "commit", "-q", "-m", f"work {w}")
@@ -112,7 +112,7 @@ def test_lanes_build_in_parallel_and_merge_in_order(tmp_path):
     done = lg.merge(root, "DEV-901", cleanup=True, gate=lambda tree, timeout, review: (True, ""))
     assert done == {"merged": ["WP-1", "WP-2", "WP-3"], "waiting": []}
     assert (root / "src/api/a.py").is_file() and (root / "docs/guide.md").is_file() and (root / "src/main.py").is_file()
-    log = [json.loads(line) for line in (root / wp.LANES / "log.jsonl").read_text().splitlines()]
+    log = [json.loads(line) for line in (root / wp.LANES / "log.jsonl").read_text(encoding="utf-8").splitlines()]
     assert [e["action"] for e in log if "action" in e].count("merge") == 3
 
 
@@ -122,12 +122,12 @@ def test_fallback_to_sequential_is_automatic_and_logged(tmp_path, monkeypatch):
     monkeypatch.setenv("AGTOOSA_LANES", "off")
     plan = wp.plan(tmp_path, "DEV-901", pk)
     assert plan["mode"] == "sequential" and [lvl[0] for lvl in plan["levels"]] == ["WP-1", "WP-2", "WP-3"]
-    assert "sequential" in (tmp_path / wp.LANES / "log.jsonl").read_text()
+    assert "sequential" in (tmp_path / wp.LANES / "log.jsonl").read_text(encoding="utf-8")
 
 
 def test_merge_refuses_a_dirty_tree(tmp_path):
     root = repo(tmp_path)
-    (root / "docs/specs/spec-DEV-901-sample-story.md").write_text(SPEC + "\nchange\n")
+    (root / "docs/specs/spec-DEV-901-sample-story.md").write_text(SPEC + "\nchange\n", encoding="utf-8")
     with pytest.raises(wp.LaneError, match="uncommitted"):
         lg.merge(root, "DEV-901")
 
@@ -160,10 +160,10 @@ def test_capsule_round_trip_passes_and_out_of_scope_blocks(tmp_path):
 def test_capsules_are_secret_scanned_and_refuse_protected_paths(tmp_path):
     root = mk(tmp_path)
     spec = root / "docs/specs/spec-DEV-901-sample-story.md"
-    spec.write_text(SPEC.replace("Round trip works.", "Use key AKIAIOSFODNN7EXAMPLE and ghp_" + "a" * 36))
+    spec.write_text(SPEC.replace("Round trip works.", "Use key AKIAIOSFODNN7EXAMPLE and ghp_" + "a" * 36), encoding="utf-8")
     with pytest.raises(ho.HandoffError, match="credential"):
         ho.build(root, "DEV-901", files=["src/**"])
-    spec.write_text(SPEC)
+    spec.write_text(SPEC, encoding="utf-8")
     for bad in (".agtoosa/policy.yml", "/etc/passwd", "../x"):
         with pytest.raises(ho.HandoffError):
             ho.build(root, "DEV-901", files=[bad])
@@ -181,37 +181,37 @@ def test_export_is_stable_and_import_is_proposal_only(tmp_path):
     edited = tk.neutral(root)
     edited["stories"][0]["status"] = "Done"
     path = tk.import_proposals(root, edited)
-    assert json.loads(path.read_text())["proposals"][0]["field"] == "status" and spec.read_bytes() == before
+    assert json.loads(path.read_text(encoding="utf-8"))["proposals"][0]["field"] == "status" and spec.read_bytes() == before
     assert tk.linear_payload(desired[0])["externalId"] == "DEV-901"
 
 
 # ---- DEV-239 baseline ----
 def test_drift_is_deterministic_and_covers_added_changed_removed(tmp_path):
     (tmp_path / "src").mkdir()
-    (tmp_path / "src/a.py").write_text("1")
-    (tmp_path / "src/b.py").write_text("2")
-    (tmp_path / "README.md").write_text("r")
+    (tmp_path / "src/a.py").write_text("1", encoding="utf-8")
+    (tmp_path / "src/b.py").write_text("2", encoding="utf-8")
+    (tmp_path / "README.md").write_text("r", encoding="utf-8")
     with pytest.raises(bl.BaselineError):
         bl.drift(tmp_path)
     bl.freeze(tmp_path)
     assert bl.assess(tmp_path)["rigor"] == "light"
-    (tmp_path / "src/a.py").write_text("changed")
-    (tmp_path / "src/c.py").write_text("new")
+    (tmp_path / "src/a.py").write_text("changed", encoding="utf-8")
+    (tmp_path / "src/c.py").write_text("new", encoding="utf-8")
     (tmp_path / "src/b.py").unlink()
     first = bl.assess(tmp_path, lambda f: ["x"] * 6)
     assert first == bl.assess(tmp_path, lambda f: ["x"] * 6)
     assert first["drift"] == {"added": ["src/c.py"], "removed": ["src/b.py"], "changed": ["src/a.py"]}
     assert first["rigor"] == "deep" and not first["blocking"]
     assert bl.changed_since(tmp_path, ["src/a.py", "README.md"]) == ["src/a.py"]
-    (tmp_path / bl.CONFIG).write_text(json.dumps({"block_on": "deep"}))
+    (tmp_path / bl.CONFIG).write_text(json.dumps({"block_on": "deep"}), encoding="utf-8")
     assert bl.assess(tmp_path)["blocking"]
 
 
 def test_docs_only_changes_stay_light(tmp_path):
     (tmp_path / "docs").mkdir()
-    (tmp_path / "docs/a.md").write_text("1")
+    (tmp_path / "docs/a.md").write_text("1", encoding="utf-8")
     bl.freeze(tmp_path)
-    (tmp_path / "docs/a.md").write_text("2")
+    (tmp_path / "docs/a.md").write_text("2", encoding="utf-8")
     assert bl.assess(tmp_path)["rigor"] == "light"
 
 
@@ -273,7 +273,7 @@ def test_interchange_import_is_proposal_only_and_kiro_steering_is_read(tmp_path)
     spec = root / "docs/specs/spec-DEV-901-sample-story.md"
     before = spec.read_bytes()
     path = ix.import_proposal(root, files, "kiro")
-    assert json.loads(path.read_text())["status"] == "pending" and spec.read_bytes() == before
+    assert json.loads(path.read_text(encoding="utf-8"))["status"] == "pending" and spec.read_bytes() == before
     with pytest.raises(ix.InterchangeError):
         ix.import_proposal(root, {"x.md": "nothing"}, "bmad")
 
@@ -283,14 +283,14 @@ def test_cli_flow(tmp_path, monkeypatch, capsys):
     root = repo(tmp_path)
     monkeypatch.chdir(root)
     assert main(["handoff", "DEV-901", "--files", "src/api/**", "-o", "cap.json"]) == 0
-    cap = json.loads((root / "cap.json").read_text())
-    (root / "res.json").write_text(json.dumps(envelope(cap)))
+    cap = json.loads((root / "cap.json").read_text(encoding="utf-8"))
+    (root / "res.json").write_text(json.dumps(envelope(cap)), encoding="utf-8")
     assert main(["import", "check", "cap.json", "res.json"]) == 0 and main(["import", "run", "cap.json", "res.json"]) == 0
-    (root / "res.json").write_text(json.dumps(envelope(cap, changed_files=["elsewhere.py"])))
+    (root / "res.json").write_text(json.dumps(envelope(cap, changed_files=["elsewhere.py"])), encoding="utf-8")
     assert main(["import", "run", "cap.json", "res.json"]) == 1
     assert main(["lane", "plan", "DEV-901"]) == 0
     assert main(["registry", "list", "--all"]) == 0 and main(["registry", "install", "api"]) == 3 and main(["registry", "install", "api", "--yes"]) == 0
-    (root / "i.json").write_text("[]")
+    (root / "i.json").write_text("[]", encoding="utf-8")
     assert main(["catalog"]) == 0 and main(["tracker", "sync", "--existing", "i.json"]) == 0 and main(["tracker", "export", "-o", "n.json"]) == 0
     assert main(["tracker", "import", "n.json"]) == 0
     assert main(["baseline", "freeze"]) == 0 and main(["drift", "assess"]) == 0

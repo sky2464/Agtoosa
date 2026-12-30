@@ -125,5 +125,5 @@ def test_ac5_over_2gb_is_unsupported_naming_limit(tmp_path, monkeypatch, name):
 def test_ac5_core_dependencies_stay_empty():
     """DEV-321 AC-5"""
     import tomllib
-    data = tomllib.loads((repo_root / "pyproject.toml").read_text())
+    data = tomllib.loads((repo_root / "pyproject.toml").read_text(encoding="utf-8"))
     assert data["project"]["dependencies"] == []

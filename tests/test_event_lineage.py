@@ -62,7 +62,7 @@ def handle_notify(ch, method, properties, body):
     pass
 """
     test_file = tmp_path / "services.py"
-    test_file.write_text(code)
+    test_file.write_text(code, encoding="utf-8")
 
     db_path = tmp_path / ".agtoosa" / "graph.db"
     store = GraphStore(db_path)
@@ -144,7 +144,7 @@ queue.add('chargeUser', { amount: 100 });
 const worker = new Worker('billingQueue', async job => {});
 """
     test_file = tmp_path / "events.ts"
-    test_file.write_text(code)
+    test_file.write_text(code, encoding="utf-8")
 
     db_path = tmp_path / ".agtoosa" / "graph.db"
     store = GraphStore(db_path)
@@ -179,7 +179,7 @@ def publish_dead_letter():
     producer.send("unconsumed_alerts", b"alert!")
 """
     test_file = tmp_path / "producer_only.py"
-    test_file.write_text(code)
+    test_file.write_text(code, encoding="utf-8")
 
     db_path = tmp_path / ".agtoosa" / "graph.db"
     store = GraphStore(db_path)
@@ -207,7 +207,7 @@ def cons():
     c = KafkaConsumer("orders.v1")
 """
     test_file = tmp_path / "app.py"
-    test_file.write_text(code)
+    test_file.write_text(code, encoding="utf-8")
 
     # Build graph
     assert main(["-C", str(tmp_path), "graph", "build"]) == 0
@@ -238,7 +238,7 @@ r = redis.Redis()
 r.publish("presence", "online")
 """
     test_file = tmp_path / "presence.py"
-    test_file.write_text(code)
+    test_file.write_text(code, encoding="utf-8")
 
     db_path = tmp_path / ".agtoosa" / "graph.db"
     db_path.parent.mkdir(parents=True, exist_ok=True)

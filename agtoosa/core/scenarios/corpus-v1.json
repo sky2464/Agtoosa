@@ -30,7 +30,7 @@
     {
       "id": "progress-continuation-proof",
       "title": "Next continues the work instead of previewing it",
-      "description": "With nothing open after a ship, the next step is a new spec. With an open story, a bare next names the step to do now, while `agtoosa next dry` only shows it.",
+      "description": "With nothing open after a ship, the next step is a new spec. With an open story, next names the step to do now, and `/ag next` does that step instead of only showing it.",
       "platforms": [
         "claude-code",
         "codex",
@@ -50,6 +50,15 @@
         {
           "id": "next-names-a-step",
           "check": "next-command"
+        },
+        {
+          "id": "next-does-the-step",
+          "check": "skill-says",
+          "skill": "ag",
+          "markers": [
+            "follow the slash command it names",
+            "agtoosa next dry"
+          ]
         },
         {
           "id": "adapter-sentinel",

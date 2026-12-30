@@ -18,7 +18,7 @@ def _parse(parser, name, text):
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         f = root / name
-        f.write_text(text)
+        f.write_text(text, encoding="utf-8")
         return parser.parse(f, root)
 
 
