@@ -70,7 +70,7 @@
 - [x] **Task 6**: Do: correct the user guides and test their command tables against the definitions. Change only: `README.md`, `docs/simple-flow.md`, `docs/how-it-works.md`, `docs/power-users.md`, `docs/setup-tools.md`, `tests/test_docs_truth.py`. Leave alone: translated READMEs, which name only `/ag`. Test: a changed table row fails. Done when: `python -m pytest tests/test_docs_truth.py tests/test_docs_links.py -q` passes. (AC-6, AC-7)
 - [x] **Task 7**: Do: correct version, name and Python claims, and archive delivered milestones. Change only: `docs/Master-Plan.md`, `docs/archive/Master-Plan-Archive.md`, `docs/Capability-Matrix.md`, `docs/Master-Architecture.md`, `tests/test_docs_truth.py`, `tests/test_master_plan_reference.py`. Leave alone: the queue, the Delivered table and the legacy mapping. Test: story ids before and after the move are the same. Done when: `python -m pytest tests/test_docs_truth.py tests/test_master_plan_reference.py -q` and `agtoosa status plan` pass. (AC-8)
 
-- [ ] **Task 8**: Do: run setup in this repository so its checked-in commands match. Change only: `.agents/skills/`, `.claude/skills/`, `.opencode/skills/`, `.opencode/commands/`, `.cursor/commands/`, `.github/prompts/`, `.windsurf/workflows/`, `.gemini/commands/`, `CHANGELOG.md`. Leave alone: rules blocks in `AGENTS.md` and `CLAUDE.md` (TASK-001). Test: the installed files match the definitions. Done when: the whole suite and `agtoosa review --strict` pass. (AC-1, AC-3)
+- [x] **Task 8**: Do: run setup in this repository so its checked-in commands match. Change only: `.agents/skills/`, `.claude/skills/`, `.opencode/skills/`, `.opencode/commands/`, `.cursor/commands/`, `.github/prompts/`, `.windsurf/workflows/`, `.gemini/commands/`, `CHANGELOG.md`. Leave alone: rules blocks in `AGENTS.md` and `CLAUDE.md` (TASK-001). Test: the installed files match the definitions. Done when: the whole suite and `agtoosa review --strict` pass. (AC-1, AC-3)
 
 ## 4. Dependencies
 
@@ -99,3 +99,4 @@
 - 2026-12-30 Task 5: `python -m pytest -q tests/test_skill_router.py tests/test_ag_next_skill.py` passed (exit 0)
 - 2026-12-30 Task 6: `python -m pytest -q tests/test_docs_truth.py tests/test_docs_links.py` passed (exit 0)
 - 2026-12-30 Task 7: `python -m pytest -q tests/test_docs_truth.py tests/test_master_plan_reference.py` passed (exit 0)
+- 2026-12-30 Task 8: `python -m pytest -q -n auto --dist loadfile` passed (exit 0)

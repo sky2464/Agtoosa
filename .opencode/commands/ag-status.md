@@ -1,11 +1,11 @@
 ---
-description: "Show the Master-Plan (/ag-status): what is open and delivered, linked code and tests, plan health with fixes, and the one next step; read-only."
+description: "Show the Master-Plan: what is open and delivered, linked code and tests, plan health with fixes, and the one next step; read-only."
 ---
 
 <!-- agtoosa-managed-command -->
 # Show the Master-Plan and how healthy it is
 
-0. `agtoosa track` first: follow the rules it prints for the current track.
+0. `agtoosa track --request "<request>"` first: follow the status rules it prints.
 1. Read-only: never edit `docs/Master-Plan.md`, specs, git state or any file. Tick nothing; every finding names the command that fixes it.
 2. `agtoosa status plan` prints the plan from `docs/Master-Plan.md`: each wave and open epic with its state, then every open story with its tasks and, from the project graph, its code, tests and criteria no test cites. Below that is the health score. Unknown factors stay unknown; never count them as healthy. If it says there is no graph, run `agtoosa graph build` and repeat.
 3. `agtoosa release` shows each planned version with its stories, any story without a fitting version, and the next version by the project's rule. `agtoosa status git` summarises story activity from commit subjects, and `agtoosa next dry` names the one next step.
@@ -16,3 +16,5 @@ description: "Show the Master-Plan (/ag-status): what is open and delivered, lin
    - The one next step and the slash command that takes it.
 
 If `docs/Master-Plan.md` is missing, say so and point to `ag-plan`.
+
+Words typed after the command: $ARGUMENTS

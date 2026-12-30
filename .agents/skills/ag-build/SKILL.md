@@ -6,7 +6,7 @@ description: "Build the next task of a build-ready spec, check it, and tick it o
 <!-- agtoosa-managed-skill -->
 # Build the next task
 
-0. `agtoosa track` first: follow the build rules it prints for the current track.
+0. `agtoosa track --request "<request>"` first, with the person's words or the story title: follow the build rules it prints.
 1. `agtoosa graph build`, then `agtoosa next dry --json`. For an open task it holds the work order: the task, its criteria, the code to read and the tests that cover it. `agtoosa spec <DEV-id>` shows the whole story. Build one task only.
 2. Before changing shared code: `agtoosa graph impact <symbol>` for what depends on it.
 3. Make the change, with a test that cites the story and criterion (`# DEV-n AC-n`), so the graph links the proof.

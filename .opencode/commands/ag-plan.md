@@ -5,7 +5,7 @@ description: "Turn a request into a build-ready spec with acceptance criteria an
 <!-- agtoosa-managed-command -->
 # Plan the work
 
-0. `agtoosa track` first: follow the plan rules it prints for the current track.
+0. `agtoosa track --request "<request>"` first: follow the plan rules it prints.
 1. Run the interview below. It comes before every command that writes: `agtoosa init`, `agtoosa task add` and `agtoosa spec new`.
 2. First use only (skip if `.agtoosa/` exists): `agtoosa init --no-input --name <name> --goal "<one sentence>"`, with the other answers in `--users`, `--proof`, `--workflow` and `--epic`. Ask which version comes first and which test stages (alpha, beta, rc) precede a final release, and pass `--first-version <version>` and `--stages <list or none>`. In a project that is already set up, `agtoosa release` says whether that choice is still missing; ask before the first spec and save it with `agtoosa release rule --first <version> --stages <list>`. Small bug or chore with no spec needed: `agtoosa task add "<work order in one line>"`, then stop.
 3. `agtoosa graph build`, so the spec starts from the code as it is now.
@@ -38,3 +38,5 @@ If the person says to go ahead with your assumptions, stop asking and write down
 
 - Small task: show the work order and add it in the same turn.
 - Full spec: record the interview in the spec's `## Interview` section: what you found without asking, each question as `- **Q1**: question — **Answer:** answer`, and the assumptions. If the person accepted assumptions instead of answering, put their words after `- **Assumptions accepted by the person:**`. Show the spec, mark it ready, and do not wait for a reply.
+
+Words typed after the command: $ARGUMENTS
