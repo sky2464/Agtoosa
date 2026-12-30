@@ -2,6 +2,7 @@
 
 > **Cycle:** DEV-337  
 > **Status:** Planned  
+> **Target version:** 0.0.7  
 > **Type:** story  
 > **Interview:** required
 

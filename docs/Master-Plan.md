@@ -35,6 +35,17 @@ Release numbering follows acceptance. Accuracy before breadth, all current langu
 
 ---
 
+## Releases
+
+Written by `agtoosa release` from the specs' target versions. The numbering rule is in [the constitution](constitution.md).
+
+<!-- AGTOOSA_RELEASES_START -->
+| Version | Status | Released on | Progress | Stories |
+|---|---|---|---|---|
+| 0.0.6 | Released | 2026-12-30 | — | — |
+| 0.0.7 | Planned | — | 0 of 11 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343 |
+<!-- AGTOOSA_RELEASES_END -->
+
 ## Next Development Queue (reconciled 2026-12-15)
 
 Source of truth for **what to build next**. `agtoosa next` (DEV-225) reads this table. The same queue lives in tracker epic [#88](https://github.com/sky2464/Agtoosa/issues/88). New stories start at DEV-225; legacy ids DEV-159 to DEV-224 come from issues transferred from AgToosa-legacy and keep their tracker ids. Nothing is archived or pre-retired until the stories that carry its ideas ship.
@@ -128,6 +139,7 @@ DEV-342 first: it is small and unblocks Rust and Swift projects. Then the legacy
 | 7 | DEV-334 | Legacy parity: missing workflow guides | [#269](https://github.com/sky2464/Agtoosa/issues/269) | [spec](specs/spec-DEV-334-legacy-parity-missing-workflow-guides.md) |
 | 8 | DEV-338 | Legacy parity: repository maintenance commands | [#273](https://github.com/sky2464/Agtoosa/issues/273) | [spec](specs/spec-DEV-338-legacy-parity-repository-maintenance-commands.md) |
 | 9 | DEV-337 | Legacy parity: generator CLI options | [#272](https://github.com/sky2464/Agtoosa/issues/272) | [spec](specs/spec-DEV-337-legacy-parity-generator-cli-options.md) |
+| 10 | DEV-343 | Every story belongs to a release version | — | [spec](specs/spec-DEV-343-every-story-belongs-to-a-release-version.md) |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 

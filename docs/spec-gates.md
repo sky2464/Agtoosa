@@ -4,7 +4,8 @@
 `agtoosa constitution init|check|amend`. Each principle is `- **P-n** [error|warn]: text`, optionally followed by one indented
 `check:` line: `require-section <heading>`, `require <regex>`, `forbid <regex>` or `max-tasks <n>`. `forbid` also applies to the
 Master-Plan. Error-level violations block `spec approve`; principles with no check are reported as advisory (not machine-checkable).
-`constitution amend "why"` bumps the version and logs the change.
+`constitution amend "why"` bumps the version and logs the change. A `## Versioning` section holds the release numbering rule; see
+[release planning](release-planning.md).
 
 ## Spec quality (`agtoosa spec clarify|checklist|analyze DEV-n`)
 * `clarify`: open `[NEEDS CLARIFICATION: ...]` markers (must-fix), vague words and unobservable criteria (should-fix) with the question to ask.

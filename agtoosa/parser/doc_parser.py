@@ -24,6 +24,7 @@ class MarkdownDocParser(BaseParser):
         r"(?:(?:^>|\n>|\n|^)\s*\*\*Status:\*\*\s*([^\n]+)|(?:^##\s*Status\s*\n+([^\n]+)))",
         re.IGNORECASE | re.MULTILINE
     )
+    TARGET_VERSION_REGEX = re.compile(r"^>[ \t]*\*\*Target version:\*\*[ \t]*(\S+)", re.IGNORECASE | re.MULTILINE)
     MILESTONE_REGEX = re.compile(r"(?:>|\n>)\s*\*\*Milestone:\*\*\s*([^\n]+)", re.IGNORECASE)
     MARKDOWN_LINK_REGEX = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
     URL_REGEX = re.compile(r"https?://[^\s<>)\]\"'`]+")
@@ -119,6 +120,8 @@ class MarkdownDocParser(BaseParser):
             milestone_match = self.MILESTONE_REGEX.search(content)
             milestone_val = milestone_match.group(1).strip() if milestone_match else ""
 
+            target_match = self.TARGET_VERSION_REGEX.search(content)
+
             # Story Node
             nodes.append(
                 Node(
@@ -132,6 +135,7 @@ class MarkdownDocParser(BaseParser):
                         "title": story_title,
                         "status": status_val,
                         "milestone": milestone_val,
+                        "target_version": target_match.group(1) if target_match else "",
                     }
                 )
             )
