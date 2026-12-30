@@ -124,12 +124,12 @@ Aliases: `/Next`, "Naxt", "ag-Next", "Agtoosa Next".
 
 0. `agtoosa track` first: follow the plan rules it prints for the current track.
 1. Run the interview below. It comes before every command that writes: `agtoosa init`, `agtoosa task add` and `agtoosa spec new`.
-2. First use only (skip if `.agtoosa/` exists): `agtoosa init --no-input --name <name> --goal "<one sentence>"`, with the other answers in `--users`, `--proof`, `--workflow` and `--epic`. Small bug or chore with no spec needed: `agtoosa task add "<work order in one line>"`, then stop.
+2. First use only (skip if `.agtoosa/` exists): `agtoosa init --no-input --name <name> --goal "<one sentence>"`, with the other answers in `--users`, `--proof`, `--workflow` and `--epic`. Ask which version comes first and which test stages (alpha, beta, rc) precede a final release, and pass `--first-version <version>` and `--stages <list or none>`. In a project that is already set up, `agtoosa release` says whether that choice is still missing; ask before the first spec and save it with `agtoosa release rule --first <version> --stages <list>`. Small bug or chore with no spec needed: `agtoosa task add "<work order in one line>"`, then stop.
 3. `agtoosa graph build`, so the spec starts from the code as it is now.
-4. `agtoosa spec new "<title>" --goal "<goal>"`. For a suggestion from a scan: `agtoosa spec new --from-scan <scan id> --item SCAN-n`. Record the interview in its `## Interview` section; a full spec cannot be marked ready without it.
+4. `agtoosa spec new "<title>" --goal "<goal>" --change feature` (or `fix`, `breaking`). The spec, with all its tasks, joins the planned version that fits that size. Work for different versions goes in separate specs. For a suggestion from a scan: `agtoosa spec new --from-scan <scan id> --item SCAN-n`. Record the interview in its `## Interview` section; a full spec cannot be marked ready without it.
 5. Read the linked code, callers and tests it lists; they are suggestions. `agtoosa graph impact <symbol>` shows what else a change would reach. Fill in acceptance criteria that can be checked, and tasks written as work orders, small enough for one sitting, that name, in backticks, the files that will change. Those names link the story to its code in the graph.
 6. Run `agtoosa spec clarify <DEV-id>`, `agtoosa spec checklist <DEV-id>` and `agtoosa spec analyze <DEV-id>` until there are no must-fix gaps.
-7. Tell the person the goal, criteria and tasks in a few lines, then run `agtoosa spec approve <DEV-id>`: it checks the spec again and marks it ready to build. Do not wait for a signature. Only if a command says the policy requires a signed approval, ask the person to run it; `agtoosa spec verify <DEV-id>` confirms that one.
+7. Tell the person the goal, criteria, tasks and target version in a few lines (`agtoosa release plan <version> <DEV-id>` moves the story), then run `agtoosa spec approve <DEV-id>`: it checks the spec again and marks it ready to build. Do not wait for a signature. Only if a command says the policy requires a signed approval, ask the person to run it; `agtoosa spec verify <DEV-id>` confirms that one.
 
 Do not start building before the spec is marked Build-ready.
 """ + SMART_INTERVIEW,
@@ -162,8 +162,9 @@ If a test fails twice, stop and say what you tried. Do not edit the spec to pass
 4. Commit the story's changes on a branch (create one if on `main`). `agtoosa graph build`, then `agtoosa ci review --base-ref origin/main` checks the whole branch as CI does. Push, open a pull request if there is none, wait for CI and merge it into `main` when green.
 5. Stop and report instead of merging if CI fails, there is a conflict or the merge is refused. Never force-push or bypass branch protection.
 6. Deploying (`--deploy`) is only for a person at a terminal. Never run it yourself.
+7. The changelog line goes under the story's target version. When `agtoosa release` shows every story of that version done, say so and offer to release it. After a yes: `agtoosa ship <version> --readiness`, set the version in the files it names, then `agtoosa ship <version>` dates the changelog and updates the plan. Merge that, then leave tagging and publishing to the person unless they asked for it.
 
-Say what shipped and what the follow-ups are in a few lines.
+Say what shipped, in which version, and what the follow-ups are in a few lines.
 """,
     ),
     WorkflowSkill(
@@ -187,10 +188,10 @@ Say what shipped and what the follow-ups are in a few lines.
 0. `agtoosa track` first: follow the rules it prints for the current track.
 1. Read-only: never edit `docs/Master-Plan.md`, specs, git state or any file. Tick nothing; every finding names the command that fixes it.
 2. `agtoosa status plan` prints the plan from `docs/Master-Plan.md`: each wave and open epic with its state, then every open story with its tasks and, from the project graph, its code, tests and criteria no test cites. Below that is the health score. Unknown factors stay unknown; never count them as healthy. If it says there is no graph, run `agtoosa graph build` and repeat.
-3. `agtoosa status git` summarises story activity from commit subjects, and `agtoosa next dry` names the one next step.
+3. `agtoosa release` shows each planned version with its stories, any story without a fitting version, and the next version by the project's rule. `agtoosa status git` summarises story activity from commit subjects, and `agtoosa next dry` names the one next step.
 4. Read `docs/Master-Plan.md` for what the score does not cover (from AgToosa-legacy `docs/AgToosa_Status.md`, commit `3f0ea7a`): placeholder values like `[name]` or `[YYYY-MM-DD]`, and text that no longer matches the work.
 5. Answer in this order:
-   - The plan table, always shown, then the open stories with their linked code and tests.
+   - The plan table, always shown, then the planned versions and the open stories with their linked code and tests.
    - Findings, worst first, each with `Fix with:` and a command.
    - The one next step and the slash command that takes it.
 

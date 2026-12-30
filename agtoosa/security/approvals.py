@@ -96,6 +96,7 @@ def _key() -> bytes:
 
 
 _STATUS = re.compile(r"^>?\s*\*\*Status:\*\*[^\n]*$", re.MULTILINE)
+_TARGET = re.compile(r"^>[ \t]*\*\*Target version:\*\*[^\n]*\n", re.MULTILINE)
 _VOLATILE_SECTIONS = ("Approval", "Evidence")
 
 
@@ -103,10 +104,11 @@ def approvable_text(text: str) -> str:
     """The part of a spec an approval covers.
 
     Status, the Approval log and the Evidence log change as work proceeds, and task ticks are
-    progress, so they are excluded. Goal, criteria, task wording and amendments are covered, so
+    progress, so they are excluded. So is the target version: moving a story to another release does not
+    change what was approved (DEV-343). Goal, criteria, task wording and amendments are covered, so
     any change to what was approved invalidates the record.
     """
-    text = _STATUS.sub("", text)
+    text = _TARGET.sub("", _STATUS.sub("", text))
     for heading in _VOLATILE_SECTIONS:
         text = re.sub(rf"(?ms)^## {heading}\n.*?(?=^## |\Z)", "", text)
     text = re.sub(r"(?m)^- \[[xX]\] ", "- [ ] ", text)

@@ -35,7 +35,8 @@ Once the relevant release is published, users can run:
 ## Cutting a release
 
 1. Bump the version in `pyproject.toml`, `agtoosa/__init__.py` and `extension/package.json`; the MCP
-   server reads `agtoosa.__version__`. `tests/test_release_workflow.py` checks they match. Update `CHANGELOG.md`.
+   server reads `agtoosa.__version__`. `tests/test_release_workflow.py` checks they match. Then run `agtoosa ship X.Y.Z`: it refuses while a story planned for that version is open, dates
+   `CHANGELOG.md` and updates the Master-Plan. See [release planning](release-planning.md).
 2. Merge to `main` with green CI, then `git tag vX.Y.Z && git push origin vX.Y.Z`.
 3. Watch the workflow. If `verify-version` fails, nothing is published.
 4. Verify the GitHub Release assets/checksums, `Formula/agtoosa.rb` and the VSIX for `vX.Y.Z`.

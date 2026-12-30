@@ -8,6 +8,8 @@ its own line under it as ``check: <kind> <argument>``:
 * ``forbid <regex>``              no spec or plan may match the regex
 * ``max-tasks <n>``               a spec may not have more than n tasks
 
+A ``## Versioning`` section holds the project's release numbering rule (DEV-343); ``release_plan`` reads it.
+
 A principle without a check is advisory and listed as "not machine-checkable". Level is ``error`` (blocks
 approval) or ``warn``. Changes go through ``constitution amend`` so the version and history stay honest.
 """
@@ -23,6 +25,11 @@ PATH = Path("docs") / "constitution.md"
 PRINCIPLE = re.compile(r"^- \*\*(P-\d+)\*\*\s*\[(error|warn)\]:\s*(.+)$")
 CHECK = re.compile(r"^\s+check:\s*(require-section|require|forbid|max-tasks)\s+(.+?)\s*$")
 VERSION = re.compile(r"^>\s*\*\*Version:\*\*\s*(\d+)", re.MULTILINE)
+VERSIONING = re.compile(r"^## Versioning[ \t]*\n.*?(?=^## |\Z)", re.MULTILINE | re.DOTALL)
+SETTING = re.compile(r"^- \*\*([^*:]+):\*\*[ \t]*(.*)$", re.MULTILINE)
+VERSIONING_NOTE = ("Every story targets a release. `agtoosa release` reads these lines; change them with `agtoosa release rule`.\n"
+                   "Before 1.0, a feature raises the last number (`patch`) or the middle one (`minor`); a breaking change always raises "
+                   "the middle one.")
 RULE_IDS = {"AGT-CONST": "A spec or plan violates a constitution principle"}
 
 DEFAULT_TEXT = """# Project constitution
@@ -54,7 +61,14 @@ class ConstitutionError(ValueError):
 def init(root: Path) -> Path:
     path = root / PATH
     if path.exists():
-        raise ConstitutionError(f"{PATH} already exists; not overwriting")
+        text = path.read_text(encoding="utf-8")
+        if load(root)["principles"] or "\n## Principles\n" in text or "\n## Amendments\n" not in text:
+            raise ConstitutionError(f"{PATH} already exists; not overwriting")
+        # Only the versioning rule was chosen so far (DEV-343): add the default principles beside it.
+        start = DEFAULT_TEXT.index("## Principles\n")
+        principles = DEFAULT_TEXT[start:DEFAULT_TEXT.index("## Amendments\n")]
+        path.write_text(text.replace("\n## Amendments\n", f"\n{principles}## Amendments\n", 1), encoding="utf-8")
+        return path
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(DEFAULT_TEXT, encoding="utf-8")
     return path
@@ -85,6 +99,38 @@ def load(root: Path) -> Dict[str, Any]:
                 raise ConstitutionError(f"{principles[-1]['id']}: max-tasks needs a number")
             principles[-1]["check"] = (kind, arg)
     return {"present": True, "version": int(version.group(1)) if version else 1, "principles": principles}
+
+
+def versioning(root: Path) -> Dict[str, str]:
+    """The ``- **Name:** value`` lines of the ``## Versioning`` section, keyed by lower-case name (DEV-343)."""
+    path = root / PATH
+    section = VERSIONING.search(path.read_text(encoding="utf-8")) if path.is_file() else None
+    return {name.lower(): value.strip() for name, value in SETTING.findall(section.group(0))} if section else {}
+
+
+def set_versioning(root: Path, values: Dict[str, str]) -> bool:
+    """Write the ``## Versioning`` section and log the change. Returns False when nothing changed.
+
+    A project without a constitution gets one that holds only this rule, so no principle starts blocking its specs."""
+    path = root / PATH
+    lines = "".join(f"- **{name}:** {value}\n" for name, value in values.items())
+    section = f"## Versioning\n\n{VERSIONING_NOTE}\n\n{lines}\n"
+    if not path.is_file():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"# Project constitution\n\n> **Version:** 1\n\n{section}## Amendments\n", encoding="utf-8")
+        return True
+    if versioning(root) == {name.lower(): value for name, value in values.items()}:
+        return False
+    text = path.read_text(encoding="utf-8")
+    if VERSIONING.search(text):
+        text = VERSIONING.sub(lambda _: section, text, count=1)
+    elif "\n## Amendments\n" in text:
+        text = text.replace("\n## Amendments\n", f"\n{section}## Amendments\n", 1)
+    else:
+        text = text.rstrip("\n") + f"\n\n{section}## Amendments\n"
+    path.write_text(text, encoding="utf-8")
+    amend(root, "versioning rule: " + "; ".join(f"{name.lower()} {value}" for name, value in values.items()))
+    return True
 
 
 def _artifacts(root: Path, story: str = "") -> Dict[str, str]:

@@ -5,9 +5,12 @@
 - `agtoosa ship DEV-n --readiness` lists critical failures (open tasks, a forged approval, or no signed approval when the policy requires one, unproven criteria,
   tampered evidence files, dead Master-Plan links) and warnings (uncommitted changes outside `docs/`).
 - `agtoosa ship DEV-n --release [--release-version 1.2.0]` refuses on any critical item and says why. Otherwise, in one run:
-  adds a `CHANGELOG.md` entry (under `## Unreleased` or the given version), moves the spec to
+  adds a `CHANGELOG.md` entry (under the story's target version, or `## Unreleased` or the given version in a project without a
+  [versioning rule](release-planning.md)), moves the spec to
   `docs/archive/specs/` with status Shipped, updates the Master-Plan status and links, and removes the story's row from
   the Next Development Queue with a Shipped row noted. Evidence and approvals stay verifiable after archiving.
+- `agtoosa ship <version> [--readiness]` checks or closes a whole planned version: it dates the changelog and marks the version
+  released in the Master-Plan. It never tags or publishes. See [release planning](release-planning.md).
 - `agtoosa ship retro DEV-n` writes `docs/retros/<date>-<story>.md` (Keep / Stop / Start from the evidence ledger,
   amendment count and failed runs) and up to five follow-ups as `[PENDING]` items, also appended to
   `.agtoosa/proposals/pending.jsonl`. Nothing is added to specs or the plan until a person approves it.

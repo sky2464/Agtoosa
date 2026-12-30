@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from agtoosa.core import evidence as ev
-from agtoosa.workflow import plan_sync, planning
+from agtoosa.workflow import plan_sync, planning, release_plan
 
 STORY = re.compile(r"\bDEV-\d+\b")
 LINK = re.compile(r"\]\(((?:archive/)?specs/[^)\s]+\.md)\)")
@@ -245,10 +245,26 @@ def factor_cycles(root: Path) -> Factor:
     return Factor(name, 1.0, "every open story can be scheduled")
 
 
+def factor_versions(root: Path) -> Factor:
+    """Every open story belongs to an unreleased version large enough for its change (DEV-343)."""
+    name = "stories have a release"
+    try:
+        if release_plan.rule(root) is None:
+            return Factor(name, None, "no versioning rule; set one with `agtoosa release rule`")
+        waiting = [s for s in release_plan.stories(root).values() if not s["done"] and not s["parked"]]
+        gaps = release_plan.problems(root)
+    except release_plan.ReleaseError as exc:
+        return Factor(name, 0.0, str(exc), [{"item": str(exc), "fix": "agtoosa release rule"}])
+    if not waiting:
+        return Factor(name, None, "no open stories")
+    return Factor(name, 1 - len(gaps) / len(waiting), f"{len(waiting) - len(gaps)} of {len(waiting)} open stories have a version that fits",
+                  [{"item": g["item"], "fix": g["fix"]} for g in gaps])
+
+
 def health(root: Path) -> Dict[str, Any]:
     plan = parse_plan(root)
     factors = [factor_parse(plan), factor_links(root, plan), factor_orphans(root, plan), factor_untracked_rows(root, plan),
-               factor_consistency(root, plan), factor_headings(root, plan), factor_cycles(root), factor_freshness(root, plan), factor_evidence(root)]
+               factor_consistency(root, plan), factor_headings(root, plan), factor_cycles(root), factor_freshness(root, plan), factor_evidence(root), factor_versions(root)]
     known = [f.value for f in factors if f.value is not None]
     score = round(100 * sum(known) / len(known)) if known else None
     if known and min(known) < 1.0:

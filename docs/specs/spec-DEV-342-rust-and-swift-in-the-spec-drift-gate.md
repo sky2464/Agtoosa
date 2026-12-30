@@ -2,6 +2,7 @@
 
 > **Cycle:** DEV-342  
 > **Status:** Planned  
+> **Target version:** 0.0.7  
 > **Type:** story  
 > **Interview:** required  
 > **Tracker:** [sky2464/Agtoosa#276](https://github.com/sky2464/Agtoosa/issues/276)

@@ -35,6 +35,17 @@ Release numbering follows acceptance. Accuracy before breadth, all current langu
 
 ---
 
+## Releases
+
+Written by `agtoosa release` from the specs' target versions. The numbering rule is in [the constitution](constitution.md).
+
+<!-- AGTOOSA_RELEASES_START -->
+| Version | Status | Released on | Progress | Stories |
+|---|---|---|---|---|
+| 0.0.6 | Released | 2026-12-30 | — | — |
+| 0.0.7 | Planned | — | 1 of 11 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343 |
+<!-- AGTOOSA_RELEASES_END -->
+
 ## Next Development Queue (reconciled 2026-12-15)
 
 Source of truth for **what to build next**. `agtoosa next` (DEV-225) reads this table. The same queue lives in tracker epic [#88](https://github.com/sky2464/Agtoosa/issues/88). New stories start at DEV-225; legacy ids DEV-159 to DEV-224 come from issues transferred from AgToosa-legacy and keep their tracker ids. Nothing is archived or pre-retired until the stories that carry its ideas ship.
@@ -442,6 +453,7 @@ flowchart LR
 | DEV-322 | Portable graph outputs: agtoosa-out bundle with versioned JSON and guided report | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-322-portable-graph-outputs-agtoosa-out-bundle-with-versioned-jso.md) |
 | DEV-323 | Wider distribution: plugin manifests, project installs, container and pre-commit | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-323-wider-distribution-plugin-manifests-project-installs-contain.md) |
 | DEV-324 | Public proof: reproducible retrieval benchmarks and governance docs | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-324-public-proof-reproducible-retrieval-benchmarks-and-governanc.md) |
+| DEV-343 | Every story belongs to a release version | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-343-every-story-belongs-to-a-release-version.md) |
 
 ## Tasks
 
