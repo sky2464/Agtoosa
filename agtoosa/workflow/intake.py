@@ -78,7 +78,7 @@ def _create(path: Path, text: str, created: List[str], kept: List[str], root: Pa
         kept.append(rel)
         return
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding="utf-8")
+    path.write_text(text, encoding="utf-8", newline="\n")
     created.append(rel)
 
 

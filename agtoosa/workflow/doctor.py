@@ -223,6 +223,8 @@ def check_key(root: Path) -> Dict[str, str]:
     key = approvals._key_path()
     if not key.is_file():
         return _c("approval_key", "ok", "no approval signing key yet (created on the first approval)")
+    if os.name == "nt":
+        return _c("approval_key", "info", "approval key permissions are not checked on Windows; keep it in your own user profile")
     mode = key.stat().st_mode & 0o777
     if mode & 0o077:
         return _c("approval_key", "warn", f"approval key is readable by others (mode {oct(mode)})", f"run `chmod 600 {key}`")

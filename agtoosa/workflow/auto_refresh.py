@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from agtoosa.core.local_process import pid_running
+from agtoosa.core.local_process import pid_running, windows_start_time
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser import ParserEngine
 from agtoosa.review.freshness import workspace_changes
@@ -65,6 +65,9 @@ def changed_files(workspace_root: Path, store: GraphStore, *, use_stat: bool = T
 
 def _process_start_time(pid: int) -> Optional[str]:
     """A value that changes when a pid is reused, or None when it cannot be read."""
+    if os.name == "nt":
+        started = windows_start_time(pid)
+        return f"windows:{started}" if started else None
     try:
         stat_text = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8", errors="replace")
         rest = stat_text[stat_text.rfind(")") + 2:].split()

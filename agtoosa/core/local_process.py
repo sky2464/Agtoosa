@@ -31,18 +31,45 @@ def pid_running(pid: int) -> bool:
     return True
 
 
+def windows_start_time(pid: int) -> Optional[int]:
+    """When a Windows process started, as a system file time; None when it cannot be read."""
+    import ctypes
+    from ctypes import wintypes
+
+    kernel32, handle = _open_process(pid)
+    if not handle:
+        return None
+    try:
+        times = [wintypes.FILETIME() for _ in range(4)]  # created, exited, kernel, user
+        if not kernel32.GetProcessTimes(handle, *(ctypes.byref(t) for t in times)):
+            return None
+        return (times[0].dwHighDateTime << 32) | times[0].dwLowDateTime
+    finally:
+        kernel32.CloseHandle(handle)
+
+
+def _open_process(pid: int):
+    import ctypes
+    from ctypes import wintypes
+
+    query_limited_information = 0x1000
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined]
+    filetime = ctypes.POINTER(wintypes.FILETIME)
+    kernel32.OpenProcess.restype = wintypes.HANDLE
+    kernel32.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+    kernel32.GetExitCodeProcess.argtypes = (wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD))
+    kernel32.GetProcessTimes.argtypes = (wintypes.HANDLE, filetime, filetime, filetime, filetime)
+    kernel32.CloseHandle.argtypes = (wintypes.HANDLE,)
+    return kernel32, kernel32.OpenProcess(query_limited_information, False, pid)
+
+
 def _windows_pid_running(pid: int) -> bool:
     """Ask for the exit code. On Windows ``os.kill(pid, 0)`` sends Ctrl+C instead of testing the pid."""
     import ctypes
     from ctypes import wintypes
 
-    query_limited_information, still_active, access_denied = 0x1000, 259, 5
-    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined]
-    kernel32.OpenProcess.restype = wintypes.HANDLE
-    kernel32.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
-    kernel32.GetExitCodeProcess.argtypes = (wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD))
-    kernel32.CloseHandle.argtypes = (wintypes.HANDLE,)
-    handle = kernel32.OpenProcess(query_limited_information, False, pid)
+    still_active, access_denied = 259, 5
+    kernel32, handle = _open_process(pid)
     if not handle:
         return ctypes.get_last_error() == access_denied  # type: ignore[attr-defined]
     try:
