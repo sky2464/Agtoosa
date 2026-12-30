@@ -63,8 +63,8 @@ def test_frontmatter_is_quoted_so_a_colon_stays_valid_yaml(skill):
 
 def test_each_ag_command_uses_the_graph_and_build_reviews_before_it_commits():
     # DEV-310 AC-8
-    bodies = {w.name: w.body for w in ws.WORKFLOWS}
-    uses = {"ag-status": "linked code and tests", "ag-next": "project graph links", "ag-plan": "agtoosa graph impact",
+    bodies = {w.name: w.body for w in ALL}
+    uses = {"ag-status": "linked code and tests", "ag": "project graph links", "ag-plan": "agtoosa graph impact",
             "ag-build": "agtoosa graph impact", "ag-ship": "linked code, tests", "ag-handoff": "from the graph"}
     for name, text in uses.items():
         assert text in bodies[name], name

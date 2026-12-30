@@ -25,7 +25,7 @@ def test_priority_beats_trigger_count(tmp_path):
 
 def test_no_match_uses_fallback_and_says_so(tmp_path):
     res = sk.route(tmp_path, "hello there")
-    assert res["via"] == "fallback" and res["skill"] == "agtoosa-explore" and res["candidates"] == []
+    assert res["via"] == "fallback" and res["skill"] == "ag" and res["candidates"] == [] and res["install"] == ""
 
 
 def test_custom_default_fallback(tmp_path):
@@ -38,9 +38,9 @@ def test_whole_word_match_only(tmp_path):
 
 
 def test_deprecated_skill_redirects(tmp_path):
-    cfg(tmp_path, "skills:\n  agtoosa-review:\n    status: deprecated\n    replaced_by: agtoosa-spec\n")
+    cfg(tmp_path, "skills:\n  agtoosa-review:\n    status: deprecated\n    replaced_by: agtoosa-refactor\n")
     res = sk.route(tmp_path, "review this")
-    assert res["skill"] == "agtoosa-spec" and res["via"] == "replacement" and "deprecated" in res["note"]
+    assert res["skill"] == "agtoosa-refactor" and res["via"] == "replacement" and "deprecated" in res["note"]
 
 
 def test_deprecated_without_replacement_falls_back(tmp_path):
@@ -88,3 +88,25 @@ def test_plain_phrases_route_to_the_simple_flow(tmp_path):
     }
     for text, want in cases.items():
         assert sk.route(tmp_path, text)["skill"] == want, text
+
+
+def test_a_removed_command_is_never_the_answer(tmp_path):
+    # DEV-349 AC-5
+    from agtoosa.workflow import workflow_skills as ws
+    for text in ("spec", "write a spec", "approve the user story", "acceptance criteria", "next", "review", "status", "agi", "zzz"):
+        assert sk.route(tmp_path, text)["skill"] not in ws.REMOVED, text
+    cfg(tmp_path, "default_fallback: agi-status\nskills:\n  agtoosa-review:\n    status: deprecated\n    replaced_by: agtoosa-spec\n")
+    assert sk.route(tmp_path, "review this")["skill"] == "ag-status"
+    assert sk.route(tmp_path, "zzz")["skill"] == "ag-status"
+    assert not [p for p in sk.check(tmp_path) if p["level"] == "error"]
+
+
+def test_an_opt_in_command_that_is_missing_names_its_install_command(tmp_path, capsys):
+    # DEV-349 AC-5
+    from agtoosa.workflow import workflow_skills as ws
+    ask = ["-C", str(tmp_path), "skill", "route", "where", "is", "the", "parser"]
+    assert main(ask) == 0
+    assert "/agtoosa-explore is not installed here" in (out := capsys.readouterr().out) and ws.ADVANCED_INSTALL in out
+    assert main(["-C", str(tmp_path), "skill", "install", "--workflows", "--advanced"]) == 0
+    capsys.readouterr()
+    assert main(ask) == 0 and "not installed" not in capsys.readouterr().out

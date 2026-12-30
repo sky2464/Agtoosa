@@ -2,7 +2,7 @@
 
 > **Source of truth for AgToosa development.**  
 > **Architecture:** Unified Graph-Native Engineering Operating System.  
-> **Historical Archive:** See [docs/archive/Master-Plan-Archive.md](archive/Master-Plan-Archive.md) for full historical specifications of completed Milestones 1–14, 17, and EPIC-001.
+> **Historical Archive:** See [docs/archive/Master-Plan-Archive.md](archive/Master-Plan-Archive.md) for full historical specifications of completed Milestones 1–15, 17, 18, 20 and EPIC-001.
 
 ## Project Charter
 
@@ -10,17 +10,17 @@
 |---|---|
 | Product | `AgToosa` |
 | Repository | `https://github.com/sky2464/Agtoosa` |
-| Version | `1.0.0` (Active Frontier) |
+| Version | See [Releases](#releases) |
 | Core Engine | Python 3.11+ (SQLite FTS5, Zero-Dependency Standard Library) |
-| Active Milestone | `v1.0.0` — **GA delivered; EPIC-004 to EPIC-006 (Waves 7 to 9) are delivered too; open work is listed in the queue below** |
+| Open work | The next version in [Releases](#releases) and the [queue](#next-development-queue-reconciled-2026-12-15) |
 | Foundation Gate | [**EPIC-001 — Trusted Knowledge Intelligence**](specs/epic-001-trusted-knowledge-intelligence.md) (DEV-040–049) — implementation recorded; all-language acceptance gaps reopened by the [2026-09-30 review](research/2026-09-30-parity-revalidation.md) |
 | Delivered Milestones | Milestone 1–12, 14, 15, 17, 18 & EPIC-001 (All 55 Stages Delivered & Verified) |
 
-## Next Development Epic: Milestone 21 — Measured Parity and Complete Knowledge Coverage
+## Closed Epic: Milestone 21 — Measured Parity and Complete Knowledge Coverage
 
-**Future specification:** [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md). **Research:** [2026-09-30 parity revalidation](research/2026-09-30-parity-revalidation.md). **Status:** Closed 2026-12-20; its last open box is the paired comparison runs, which the owner skipped, so no parity claim is made. Existing release/stage labels above are historical development records, not evidence of all-language ag-graph parity.
+**Specification:** [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md). **Research:** [2026-09-30 parity revalidation](research/2026-09-30-parity-revalidation.md). **Status:** Closed 2026-12-20; its last open box is the paired comparison runs, which the owner skipped, so no parity claim is made. Existing release/stage labels above are historical development records, not evidence of all-language ag-graph parity.
 
-The latest source review and temporary probes show that the current evaluator assigns a precision constant over three fixture families, most non-Python parsers remain limited regex implementations, failed extraction can replace valid indexed symbols, and multimodal ingestion does not yet provide all advertised content formats. Preserve DEV-033–063 and the ongoing Studio work; close these acceptance gaps before broader intelligence claims.
+The 2026-09-30 review that opened this epic found that the evaluator assigned a precision constant over three fixture families, most non-Python parsers remain limited regex implementations, failed extraction can replace valid indexed symbols, and multimodal ingestion does not yet provide all advertised content formats. Preserve DEV-033–063 and the ongoing Studio work; close these acceptance gaps before broader intelligence claims.
 
 | Order | Story | Future development | Acceptance dependency | Spec |
 |---|---|---|---|---|
@@ -43,7 +43,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | Version | Status | Released on | Progress | Stories |
 |---|---|---|---|---|
 | 0.0.6 | Released | 2026-12-30 | — | — |
-| 0.0.7 | Planned | — | 15 of 17 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346, DEV-347, DEV-348, DEV-351 |
+| 0.0.7 | Planned | — | 16 of 18 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346, DEV-347, DEV-348, DEV-349, DEV-351 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -143,7 +143,7 @@ The legacy workflow pack is pinned to `sky2464/AgToosa-legacy` release `v0.3.64`
 
 | Legacy document (3f0ea7a) | Current equivalent |
 |---|---|
-| `AgToosa_Next.md` | `agtoosa next` (`dry` and `pick` subcommands), `/ag-*` product and `/agi-*` engine skills, DEV-225 / DEV-268 |
+| `AgToosa_Next.md` | `agtoosa next` (`dry` and `pick` subcommands), `/ag-*` commands, DEV-225 / DEV-268 |
 | `AgToosa_Init.md`, `AgToosa_Goal.md` | `agtoosa init` / `goal` and the context files, DEV-226 |
 | `AgToosa_Spec.md`, `SPEC-FORMAT.md` | `agtoosa spec new`, `amend`, `approve`, `verify`, `docs/specs/spec-DEV-*.md`, DEV-227 / DEV-267 |
 | `AgToosa_Build.md` | `agtoosa build --done --test`, `agtoosa task`, DEV-228 |
@@ -154,7 +154,7 @@ The legacy workflow pack is pinned to `sky2464/AgToosa-legacy` release `v0.3.64`
 
 ### Command rename map
 
-Legacy `/agtoosa-*` slash commands are renamed to `/ag-*` product skills and `/agi-*` engine-track skills. For example: `/agtoosa-next` → `/ag` and `/agi`; `/agtoosa-spec` → `/ag-plan` and `/agi-plan`; `/agtoosa-build` → `/ag-build` and `/agi-build`; `/agtoosa-ship` → `/ag-ship` and `/agi-ship`; `/agtoosa-handoff` → `/ag-handoff`; `/agtoosa-status` → `/ag-status` and `/agi-status`. New docs use only `/ag-*` and `/agi-*` names; legacy names appear only in historical mapping notes like this one.
+Legacy `/agtoosa-*` slash commands were renamed to `/ag-*`: `/agtoosa-next` → `/ag`, `/agtoosa-spec` → `/ag-plan`, `/agtoosa-build` → `/ag-build`, `/agtoosa-ship` → `/ag-ship`, `/agtoosa-status` → `/ag-status` and `/agtoosa-handoff` → `/ag-handoff` (opt-in). The later `/agi-*` engine commands and `/ag-next` were folded into `/ag-*` by DEV-349; see [the simple flow](simple-flow.md). Old names appear only in historical notes like this one.
 
 ### Approval and project-management deltas
 
@@ -174,52 +174,7 @@ The [legacy migration ledger](legacy-migration-ledger.md) maps every legacy id f
 
 ---
 
-## Active Frontier: Milestone 15 (v0.9.0) — Delivered & Shipped
-
-Milestone 15 establishes Agtoosa2 as an enterprise-grade trust and cross-service synthesis platform:
-
-| Rank | Cycle ID | Title | Rating | Milestone | Status | Strategic Value & Architectural Impact |
-|:---:|---|---|:---:|---|:---:|---|
-| 🥇 | **DEV-038** | Zero-Knowledge Architecture Cryptographic Attestation | **70 / 100** | Milestone 15 (v0.9.0) | ✅ Done | **Cryptographic Security Proofs**: Produces cryptographically signed architectural attestations verifying compliance with layer boundary invariants without exposing proprietary source code. |
-| 🥈 | **DEV-039** | Autonomous Cross-Language Microservice Synthesis | **68 / 100** | Milestone 15 (v0.9.0) | ✅ Done | **Multi-Language Generation**: Generates strongly-typed gRPC (.proto) and OpenAPI client/server adapters directly from federated multi-repo graph models. |
-
----
-
-### DEV-038: Zero-Knowledge Architecture Cryptographic Attestation
-
-- **Specification**: [docs/specs/spec-DEV-038-zero-knowledge-attestation.md](specs/spec-DEV-038-zero-knowledge-attestation.md)
-- **Objective**: Allow teams and vendors to prove architectural compliance (layer boundary invariants, cyclic dependency freedom, dependency tier discipline) to auditors, clients, and CI quality gates without revealing proprietary symbol names, file paths, or source code.
-- **Core Capabilities**:
-  1. **Salted Blind Symbol Commitments**: Obfuscates symbol identities and file paths ($H(\text{symbol\_id} \parallel \text{salt})$) while binding them to verified architectural tiers (Tier 1 Entrypoint, Tier 2 Application/Engine, Tier 3 Domain Core).
-  2. **Merkle Proof of Invariant Compliance**: Computes Merkle tree of compliant dependency edges ($T_a \to T_b$ where tier level $a \le b$) and guarantees zero circular dependencies (Tarjan cycle verification).
-  3. **Cryptographically Signed Attestation Envelope**: Packages the Merkle root, tier statistics, blinded violation proofs (if any), and an HMAC-SHA256 signature into an attestation document (`.agtoosa/attestation.json`).
-  4. **Zero-Knowledge Verification**: Third-party verifiers validate the digital signature, verify the Merkle root against known hashes, and verify invariant compliance without inspecting or accessing source code.
-- **CLI & MCP Tooling**:
-  - `agtoosa attest generate [--output <path>] [--key <secret>] [--json]`
-  - `agtoosa attest verify <file> [--key <secret>] [--json]`
-  - MCP Tools: `agtoosa_generate_attestation`, `agtoosa_verify_attestation`.
-
----
-
-### DEV-039: Autonomous Cross-Language Microservice Synthesis
-
-- **Specification**: [docs/specs/spec-DEV-039-microservice-synthesis.md](specs/spec-DEV-039-microservice-synthesis.md)
-- **Objective**: Transform discovered knowledge graph endpoints, data schemas, and service contracts into strongly-typed gRPC services, OpenAPI specifications, and multi-language client/server boilerplate.
-- **Core Capabilities**:
-  1. **Graph Endpoint & Schema Extraction**: Gathers discovered API endpoints (`NodeType.FUNCTION` with `rest_endpoint` or `grpc_method`) and schema models (`NodeType.SCHEMA` / ORM models) from the knowledge graph and federated repos.
-  2. **Protocol Buffers v3 Synthesis**: Generates clean, production-ready `.proto` definitions with message types, service RPC definitions, and standard options.
-  3. **OpenAPI 3.0 / 3.1 Synthesis**: Generates valid OpenAPI definitions with JSON schema definitions, route specifications, response codes, and tags.
-  4. **Multi-Language Client & Server Adapters**:
-     - **Python**: FastAPI router boilerplate & `httpx` async client SDK.
-     - **TypeScript**: Express router handler & typed `fetch` client SDK.
-     - **Go**: `net/http` standard library server mux & HTTP client struct.
-- **CLI & MCP Tooling**:
-  - `agtoosa synthesize microservice [--service <name>] [--target python|typescript|go] [--format proto|openapi|code] [--output <dir>] [--json]`
-  - MCP Tool: `agtoosa_synthesize_microservice`.
-
----
-
-## Executive Summary: Delivered Cycles Archive
+## Delivered milestones
 
 All previous milestones and foundation gates have been delivered, verified, and archived in [docs/archive/Master-Plan-Archive.md](archive/Master-Plan-Archive.md).
 
@@ -239,6 +194,8 @@ All previous milestones and foundation gates have been delivered, verified, and 
 | **Milestone 12 (v0.6.0)** | DEV-028–DEV-032 | C4 Architecture-as-Code, PR Review Bot, Distributed Tracing, PR Repair, Benchmarking CI | `test_c4.py`, `test_pr_bot.py`, `test_distributed_traces.py`, `test_pr_repair.py`, `test_benchmark.py` | [View Archive](archive/Master-Plan-Archive.md#milestone-12-cicd-pull-request-governance--deep-lineage-v060) |
 | **Foundation Gate (EPIC-001)** | DEV-040–DEV-049 | Trusted Knowledge Intelligence, Scoped Identity, Parity Ledger, Semantic Gateway | `test_parser_capabilities.py`, `test_symbol_resolution.py`, `test_semantic_gateway.py` | [View Archive](archive/Master-Plan-Archive.md#foundation-gate-epic-001--trusted-knowledge-intelligence-dev-040049) |
 | **Milestone 14 (v0.7.0)** | DEV-033–DEV-037 | Multimodal Ingestion, Living C4 Wiki, Zero-Trust Extraction, Socratic Audit, Universal Skill | `test_multimodal_drift.py`, `test_living_wiki.py`, `test_semantic_extraction.py`, `test_socratic_audit.py`, `test_universal_skill.py` | [View Archive](archive/Master-Plan-Archive.md#milestone-14-multimodal-ingestion-living-c4-architecture-wiki--verified-knowledge-intelligence-v070--v080) |
+| **Milestone 15 (v0.9.0)** | DEV-038 | Architecture Attestation | `test_attestation.py` | [Spec](specs/spec-DEV-038-zero-knowledge-attestation.md) |
+| **Milestone 15 (v0.9.0)** | DEV-039 | Cross-Language Microservice Synthesis | `test_synthesis.py` | [Spec](specs/spec-DEV-039-microservice-synthesis.md) |
 | **Milestone 17 (DX-01)** | DEV-050 | Actionable Architecture Hints & Guided Next-Steps Engine | `test_metrics.py`, `spec-DEV-050-actionable-hints-and-guided-workflows.md` | [View Archive](archive/Master-Plan-Archive.md#developer-experience--guidance-milestone-17-dev-050) |
 | **Milestone 17 (DX-02)** | DEV-051 | Human-Centric Dead-Code CLI Formatting & Progressive Dry-Run Preview | `test_dead_code.py`, `spec-DEV-051-dead-code-cli-ux.md` | [Spec](specs/spec-DEV-051-dead-code-cli-ux.md) |
 | **Milestone 18 (v0.9.5)** | DEV-052 | Algebraic and Spectral Graph Theory Core | `test_spectral.py` | [Spec](specs/spec-DEV-052-algebraic-and-spectral-graph-theory.md) |
@@ -257,43 +214,6 @@ All previous milestones and foundation gates have been delivered, verified, and 
 | **Milestone 20 (v1.1.0)** | DEV-071 | Feature & User Story Slice Lens | `store.py`, `visualizer.py`, `network_view.js` | [Spec](specs/spec-DEV-071-feature-story-slice-lens.md) |
 
 ---
-
-## Active Frontier: Milestone 18 (v0.9.5) — Mathematical Foundations & Formal Invariants
-
-| Rank | Cycle ID | Title | Rating | Milestone | Status | Strategic Value & Mathematical Foundation |
-|:---:|---|---|:---:|---|:---:|---|
-| 🥇 | **DEV-052** | Algebraic & Spectral Graph Theory Core | **95 / 100** | Milestone 18 (v0.9.5) | ✅ Done | **Spectral Invariants**: Graph Laplacian $\mathcal{L}$, Fiedler algebraic connectivity $\lambda_2$, Cheeger cut bounds, spectral radius $\lambda_1$, continuous resolvent shockwave blast radius, and Minimum Feedback Arc Set. |
-| 🥈 | **DEV-053** | Submodular Context Optimization | **92 / 100** | Milestone 18 (v0.9.5) | ✅ Done | **Information Theory**: Budgeted maximum coverage knapsack solver for prompt compilation. The fixed approximation bound first stated here was withdrawn by DEV-286, which certifies each pack instead. |
-| 🥉 | **DEV-054** | Discrete Differential Geometry & Curvature | **90 / 100** | Milestone 18 (v0.9.5) | ✅ Done | **Discrete Riemannian Geometry**: Forman-Ricci curvature $\mathbf{Ric}_F(e)$ detecting fragile hyperbolic choke points versus robust clusters; Gromov $\delta$-hyperbolicity. |
-| 🎖️ | **DEV-055** | Causal Architecture Inference & Pearl's Do-Calculus | **88 / 100** | Milestone 18 (v0.9.5) | ✅ Done | **Causal Inference**: Structural Causal Models (SCM), Back-Door Criterion admissibility, and Average Causal Effect (ACE) separating causal failure cascades from confounding telemetry correlations. |
-
----
-
-## Roadmap Graph
-
-```mermaid
-flowchart LR
-    M1[M1-M12: Core, Federation, CI & Studio ✅] --> M14[M14: Multimodal, Living Wiki, Socratic Audit ✅]
-    M1 --> EPIC1[EPIC-001: Trusted Knowledge Intelligence ✅]
-    EPIC1 --> M14
-    M14 --> M17[M17: Guided Workflows & CLI UX DEV-050, DEV-051 ✅]
-    M14 --> M15[Milestone 15: Attestation & Synthesis DEV-038, DEV-039 ✅]
-    M15 --> M18[Milestone 18: Mathematical Foundations DEV-052–DEV-055 ✅]
-    M17 --> M18
-    M18 --> M19[Milestone 19: Honest Governance DEV-056–DEV-059 ✅]
-    M19 --> M20[Milestone 20: Playbooks & Flow Stepper DEV-062, DEV-063, DEV-070, DEV-071 ✅]
-```
-
----
-
-## Milestone 20 (v1.1.0) — Actionable Architecture Playbooks & Flow Visualization (Complete)
-
-| Rank | Cycle ID | Title | Rating | Milestone | Status | Strategic Value & User Impact |
-|:---:|---|---|:---:|---|:---:|---|
-| 🥇 | **DEV-062** | Interactive Scenario Playbooks & Flow Stepper | **98 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Execution Storyboards**: Interactive stepper controls, narrative story card, focus attenuation, and animated energy packet pulses. |
-| 🥈 | **DEV-063** | Strict 4-Tier Directional Pipeline Swimlane Layout | **96 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Horizontal Pipeline DAG**: Strict left-to-right 4-tier layout with cubic Bézier routing and overhead crimson layer inversion bypass curves. |
-| 🥉 | **DEV-070** | Hierarchical Semantic Zoom & Subsystem Drilldown Engine | **95 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Progressive Disclosure**: 3 Levels of Detail (LOD 1, 2, 3), logarithmic conduit super-pipes, double-click subsystem framing, and breadcrumbs. |
-| 🎖️ | **DEV-071** | Feature & User Story Slice Lens | **95 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Vertical Architecture Slicing**: Isolates Story ➔ Criteria ➔ Impl ➔ Tests ➔ Shared Kernel, reducing noise by >95% with 1-click Bounded Context Pack export. |
 
 > **Numbering note (2026-12-15):** this repo took over the AgToosa name. New stories start at **DEV-225** so they never collide with the legacy Bash series (DEV-001..224). DEV-001..071 in this file are the former Agtoosa2 series.
 
@@ -460,6 +380,7 @@ flowchart LR
 | DEV-339 | Legacy parity: distribution and install experience | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-339-legacy-parity-distribution-and-install-experience.md) |
 | DEV-340 | Safe parallel AI build orchestration | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-340-safe-parallel-ai-build-orchestration.md) |
 | DEV-338 | Legacy parity: repository maintenance commands | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-338-legacy-parity-repository-maintenance-commands.md) |
+| DEV-349 | Five everyday slash commands and docs that match the code | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-349-five-everyday-slash-commands-and-docs-that-match-the-code.md) |
 
 ## Tasks
 

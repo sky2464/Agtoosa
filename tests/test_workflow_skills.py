@@ -30,7 +30,7 @@ def test_every_command_in_a_body_exists_in_the_cli(capsys):
     """Run `<command> --help` for each documented command; argparse exits 2 on an unknown one."""
     from agtoosa.cli.main import main
     seen = set()
-    for w in ws.WORKFLOWS:
+    for w in ws.WORKFLOWS + ws.OPTIONAL_WORKFLOWS:
         for span in re.findall(r"`(agtoosa [^`]+)`", w.body):
             words = []
             for word in span.split()[1:]:
@@ -54,8 +54,8 @@ def test_every_command_in_a_body_exists_in_the_cli(capsys):
     assert {"query", "review", "ship", "spec", "refactor dead-code", "wiki build"} <= seen
 
 
-# What a project other than Agtoosa itself receives: every workflow except the internal agi track.
-PRODUCT = tuple(w for w in ws.WORKFLOWS if not w.name.startswith("agi"))
+# What setup writes: the everyday commands.
+PRODUCT = ws.WORKFLOWS
 
 
 def test_install_writes_one_skill_per_workflow_for_each_host():
@@ -63,10 +63,10 @@ def test_install_writes_one_skill_per_workflow_for_each_host():
         root = Path(d)
         res = ws.install_workflows(root)
         assert len(res["installed_files"]) == 3 * len(PRODUCT)
-        text = (root / ".claude/skills/agtoosa-review/SKILL.md").read_text(encoding="utf-8")
-        assert text.startswith("---\nname: agtoosa-review\ndescription: ")
-        assert (root / ".agents/skills/agtoosa-spec/SKILL.md").exists()
-        assert (root / ".opencode/skills/agtoosa-review/SKILL.md").exists()
+        text = (root / ".claude/skills/ag-build/SKILL.md").read_text(encoding="utf-8")
+        assert text.startswith("---\nname: ag-build\ndescription: ")
+        assert (root / ".agents/skills/ag-plan/SKILL.md").exists()
+        assert (root / ".opencode/skills/ag-build/SKILL.md").exists()
 
 
 def test_opencode_installs_slash_commands_for_every_workflow(tmp_path):
@@ -114,7 +114,7 @@ def test_opencode_commands_keep_user_files_and_rerun_is_idempotent(tmp_path):
 def test_install_is_idempotent_and_keeps_user_files():
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
-        mine = root / ".claude/skills/agtoosa-review/SKILL.md"
+        mine = root / ".claude/skills/ag-build/SKILL.md"
         mine.parent.mkdir(parents=True)
         mine.write_text("my own skill", encoding="utf-8")
         res = ws.install_workflows(root, target="claude")
@@ -135,8 +135,8 @@ def test_cli_list_and_install(capsys):
         out = json.loads(capsys.readouterr().out)
         assert len(out["installed_files"]) == len(PRODUCT)
         assert out["installed_commands"] == []
-        assert (Path(d) / ".agents/skills/ag-handoff/SKILL.md").exists()
-        assert not (Path(d) / ".claude/skills/ag-handoff/SKILL.md").exists()
+        assert (Path(d) / ".agents/skills/ag-ship/SKILL.md").exists()
+        assert not (Path(d) / ".claude/skills/ag-ship/SKILL.md").exists()
         assert main(["--workspace", d, "skill", "install", "--workflows", "--json"]) == 0
         out = json.loads(capsys.readouterr().out)
         assert len(out["installed_files"]) == 3 * len(PRODUCT)
@@ -154,28 +154,25 @@ def test_setup_installs_opencode_slash_commands_and_dogfood_repo_has_them(tmp_pa
     assert (tmp_path / ".opencode/skills/ag-plan/SKILL.md").is_file()
 
     repo = Path(__file__).resolve().parent.parent
-    for name in ("ag", "ag-plan", "ag-build", "ag-ship", "ag-handoff"):
+    for name in ("ag", "ag-plan", "ag-build", "ag-ship", "ag-status"):
         assert (repo / ".opencode/commands" / f"{name}.md").is_file()
 
 
 def test_simple_flow_skills_exist_and_install(tmp_path):
     names = {w.name for w in ws.WORKFLOWS}
-    assert {"ag", "ag-plan", "ag-build", "ag-ship", "ag-handoff"} <= names
+    assert names == {"ag", "ag-plan", "ag-build", "ag-ship", "ag-status"}
     ws.install_workflows(tmp_path)
     assert (tmp_path / ".agents/skills/ag/SKILL.md").exists()
     assert (tmp_path / ".opencode/skills/ag/SKILL.md").exists()
     assert (tmp_path / ".claude/skills/ag/SKILL.md").exists()
-    assert (tmp_path / ".agents/skills/ag-handoff/SKILL.md").exists()
     ship = next(w for w in ws.WORKFLOWS if w.name == "ag-ship")
     assert "never run it yourself" in ship.body.lower()
-    for name in ("ag-ship", "agi-ship"):  # DEV-293 AC-1
-        body = next(w for w in ws.WORKFLOWS if w.name == name).body
-        assert "go-ahead:" not in body and "without asking for approval" in body
-        assert "when green" in body or "when CI is green" in body
-        assert "--readiness" in body and "bypass branch protection" in body
+    # DEV-293 AC-1
+    assert "go-ahead:" not in ship.body and "without asking for approval" in ship.body and "when green" in ship.body
+    assert "--readiness" in ship.body and "bypass branch protection" in ship.body
     plan = next(w for w in ws.WORKFLOWS if w.name == "ag-plan")
     assert "spec approve" in plan.body and "never by you" not in plan.body
-    handoff = next(w for w in ws.WORKFLOWS if w.name == "ag-handoff")
+    handoff = next(w for w in ws.OPTIONAL_WORKFLOWS if w.name == "ag-handoff")
     assert "agtoosa handoff --session" in handoff.body
     assert "Never include secrets" in handoff.body
 
@@ -184,25 +181,9 @@ def test_plan_skills_check_quality_before_approval_and_verify_after():
     plan = next(w for w in ws.WORKFLOWS if w.name == "ag-plan")
     assert "spec clarify" in plan.body and "spec checklist" in plan.body and "spec analyze" in plan.body
     assert plan.body.index("spec analyze") < plan.body.index("spec approve") < plan.body.index("spec verify")
-    internal = next(w for w in ws.WORKFLOWS if w.name == "agi-plan")
-    assert internal.body.index("spec analyze") < internal.body.index("spec approve") < internal.body.index("spec verify")
 
 
-def test_internal_agi_skills_force_the_engine_track_and_refuse_elsewhere(tmp_path):
-    names = {w.name for w in ws.WORKFLOWS}
-    assert {"agi", "agi-plan", "agi-build", "agi-ship"} <= names
-    for w in ws.WORKFLOWS:
-        if w.name.startswith("agi"):
-            assert "agtoosa track --request engine" in w.body and "stop" in w.body
-    build = next(w for w in ws.WORKFLOWS if w.name == "agi-build")
-    assert "Never lower a floor" in build.body
-    (tmp_path / "pyproject.toml").write_text('[project]\nname = "agtoosa"\n', encoding="utf-8")
-    (tmp_path / "agtoosa" / "graph").mkdir(parents=True)
-    ws.install_workflows(tmp_path)
-    assert (tmp_path / ".claude/skills/agi-plan/SKILL.md").exists()
-
-
-PLANNING = ("ag", "ag-plan", "agi-plan")
+PLANNING = ("ag", "ag-plan")
 
 
 def planning_bodies():
@@ -269,7 +250,7 @@ def test_installed_planning_skills_match_the_source():
         if w.name in PLANNING:
             for host in (".claude", ".agents", ".opencode"):
                 assert (repo / host / "skills" / w.name / "SKILL.md").read_text(encoding="utf-8") == w.render(), (host, w.name)
-            assert (repo / ".opencode" / "commands" / f"{w.name}.md").read_text(encoding="utf-8") == w.render_command()
+            assert (repo / ".opencode" / "commands" / f"{w.name}.md").read_text(encoding="utf-8") == w.render_command("opencode")
 
 
 def test_install_writes_slash_commands_for_every_agent_host(tmp_path):
@@ -279,17 +260,17 @@ def test_install_writes_slash_commands_for_every_agent_host(tmp_path):
     for folder, suffix in [(".opencode/commands", ".md"), (".cursor/commands", ".md"),
                            (".github/prompts", ".prompt.md"), (".windsurf/workflows", ".md"),
                            (".gemini/commands", ".toml")]:
-        path = tmp_path / folder / f"ag-next{suffix}"
+        path = tmp_path / folder / f"ag-status{suffix}"
         assert path.is_file() and ws.COMMAND_MARKER in path.read_text(encoding="utf-8"), path
         assert str(path) in res["installed_commands"]
-    data = tomllib.loads((tmp_path / ".gemini/commands/ag-next.toml").read_text(encoding="utf-8"))
+    data = tomllib.loads((tmp_path / ".gemini/commands/ag-status.toml").read_text(encoding="utf-8"))
     assert "{{args}}" in data["prompt"] and data["description"]
     assert not (tmp_path / ".claude/commands").exists()  # Claude Code uses .claude/skills
 
 
 def test_install_keeps_user_written_command(tmp_path):
     # DEV-318 AC-4
-    mine = tmp_path / ".cursor/commands/ag-next.md"
+    mine = tmp_path / ".cursor/commands/ag-status.md"
     mine.parent.mkdir(parents=True)
     mine.write_text("my own command\n", encoding="utf-8")
     res = ws.install_workflows(tmp_path)

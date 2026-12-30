@@ -21,7 +21,7 @@ cd /path/to/your/repo
 agtoosa onboard
 ```
 
-`agtoosa onboard` creates the missing project context files, installs agent rules, `/ag-*` workflow skills and git hooks (it asks before adding any that can block you), registers the Agtoosa MCP server in `.mcp.json`, and builds `.agtoosa/graph.db`. It is safe to re-run: existing files, your edits and other MCP servers are kept. Pass `--no-git-hooks`, `--no-mcp` or `--no-graph` to skip a step, or `-t opencode` / `claude` / `cursor` to target one agent environment.
+`agtoosa onboard` creates the missing project context files, installs agent rules, five slash commands and git hooks (it asks before adding any that can block you), registers the Agtoosa MCP server in `.mcp.json`, and builds `.agtoosa/graph.db`. It is safe to re-run: existing files, your edits and other MCP servers are kept. Pass `--no-git-hooks`, `--no-mcp` or `--no-graph` to skip a step, or `-t opencode` / `claude` / `cursor` to target one agent environment.
 
 **Versions.** Onboarding asks which version comes first and which test stages you use, and saves the numbering rule in `docs/constitution.md`. Every new spec then joins a planned version. See [release planning](release-planning.md).
 
@@ -130,11 +130,11 @@ Setup never hides an existing `AGENTS.md`: a new `CLAUDE.md` imports it with `@A
 }
 ```
 
-For an assistant that reads a different config file, copy the same entry into its MCP settings. Tools exposed: `agtoosa_search_graph`, `agtoosa_get_symbol`, `agtoosa_query_impact`, `agtoosa_compile_context`.
+For an assistant that reads a different config file, copy the same entry into its MCP settings. Eight tools are listed by default: `agtoosa_ask_project`, `agtoosa_search_graph`, `agtoosa_get_symbol`, `agtoosa_query_impact`, `agtoosa_get_task_context`, `agtoosa_investigate`, `agtoosa_next_work_order`, `agtoosa_verify_ship`. `agtoosa mcp --all-tools` lists the rest.
 
 ### Workflow skills and slash commands
 
-`agtoosa autopilot` (or `agtoosa skill install --workflows`) installs the `/ag`, `/ag-plan`, `/ag-build`, `/ag-status`, `/ag-ship` and `/ag-handoff` workflow skills. OpenCode also gets one slash command per workflow in `.opencode/commands/`. See [docs/simple-flow.md](simple-flow.md).
+`agtoosa onboard` installs five everyday slash commands: `/ag`, `/ag-plan`, `/ag-build`, `/ag-ship` and `/ag-status`. `agtoosa skill install --workflows --advanced` adds six for power users, and `agtoosa skill remove --advanced` takes them out. See [the simple flow](simple-flow.md).
 
 ## Architecture gate in CI
 

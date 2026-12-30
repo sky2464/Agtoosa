@@ -569,6 +569,88 @@ DEV-047–049 were added on 2026-09-14 from a second parity audit (findings R-12
 | 🥇 | **DEV-038** | Zero-Knowledge Architecture Cryptographic Attestation | **70 / 100** | Milestone 15 (v0.9.0) | **Cryptographic Security Proofs**: Produces cryptographically signed architectural attestations verifying compliance with layer boundary invariants without exposing proprietary source code. |
 | 🥈 | **DEV-039** | Autonomous Cross-Language Microservice Synthesis | **68 / 100** | Milestone 15 (v0.9.0) | **Multi-Language Generation**: Generates strongly-typed gRPC and OpenAPI client/server adapters directly from federated multi-repo graph models. |
 
+---
 
+<!-- Moved from docs/Master-Plan.md by DEV-349. Version labels are the milestone names of the time, not package versions. -->
 
+## Milestone 15 (v0.9.0) — Delivered & Shipped
 
+Milestone 15 establishes Agtoosa2 as an enterprise-grade trust and cross-service synthesis platform:
+
+| Rank | Cycle ID | Title | Rating | Milestone | Status | Strategic Value & Architectural Impact |
+|:---:|---|---|:---:|---|:---:|---|
+| 🥇 | **DEV-038** | Zero-Knowledge Architecture Cryptographic Attestation | **70 / 100** | Milestone 15 (v0.9.0) | ✅ Done | **Cryptographic Security Proofs**: Produces cryptographically signed architectural attestations verifying compliance with layer boundary invariants without exposing proprietary source code. |
+| 🥈 | **DEV-039** | Autonomous Cross-Language Microservice Synthesis | **68 / 100** | Milestone 15 (v0.9.0) | ✅ Done | **Multi-Language Generation**: Generates strongly-typed gRPC (.proto) and OpenAPI client/server adapters directly from federated multi-repo graph models. |
+
+---
+
+### DEV-038: Zero-Knowledge Architecture Cryptographic Attestation
+
+- **Specification**: [docs/specs/spec-DEV-038-zero-knowledge-attestation.md](../specs/spec-DEV-038-zero-knowledge-attestation.md)
+- **Objective**: Allow teams and vendors to prove architectural compliance (layer boundary invariants, cyclic dependency freedom, dependency tier discipline) to auditors, clients, and CI quality gates without revealing proprietary symbol names, file paths, or source code.
+- **Core Capabilities**:
+  1. **Salted Blind Symbol Commitments**: Obfuscates symbol identities and file paths ($H(\text{symbol\_id} \parallel \text{salt})$) while binding them to verified architectural tiers (Tier 1 Entrypoint, Tier 2 Application/Engine, Tier 3 Domain Core).
+  2. **Merkle Proof of Invariant Compliance**: Computes Merkle tree of compliant dependency edges ($T_a \to T_b$ where tier level $a \le b$) and guarantees zero circular dependencies (Tarjan cycle verification).
+  3. **Cryptographically Signed Attestation Envelope**: Packages the Merkle root, tier statistics, blinded violation proofs (if any), and an HMAC-SHA256 signature into an attestation document (`.agtoosa/attestation.json`).
+  4. **Zero-Knowledge Verification**: Third-party verifiers validate the digital signature, verify the Merkle root against known hashes, and verify invariant compliance without inspecting or accessing source code.
+- **CLI & MCP Tooling**:
+  - `agtoosa attest generate [--output <path>] [--key <secret>] [--json]`
+  - `agtoosa attest verify <file> [--key <secret>] [--json]`
+  - MCP Tools: `agtoosa_generate_attestation`, `agtoosa_verify_attestation`.
+
+---
+
+### DEV-039: Autonomous Cross-Language Microservice Synthesis
+
+- **Specification**: [docs/specs/spec-DEV-039-microservice-synthesis.md](../specs/spec-DEV-039-microservice-synthesis.md)
+- **Objective**: Transform discovered knowledge graph endpoints, data schemas, and service contracts into strongly-typed gRPC services, OpenAPI specifications, and multi-language client/server boilerplate.
+- **Core Capabilities**:
+  1. **Graph Endpoint & Schema Extraction**: Gathers discovered API endpoints (`NodeType.FUNCTION` with `rest_endpoint` or `grpc_method`) and schema models (`NodeType.SCHEMA` / ORM models) from the knowledge graph and federated repos.
+  2. **Protocol Buffers v3 Synthesis**: Generates clean, production-ready `.proto` definitions with message types, service RPC definitions, and standard options.
+  3. **OpenAPI 3.0 / 3.1 Synthesis**: Generates valid OpenAPI definitions with JSON schema definitions, route specifications, response codes, and tags.
+  4. **Multi-Language Client & Server Adapters**:
+     - **Python**: FastAPI router boilerplate & `httpx` async client SDK.
+     - **TypeScript**: Express router handler & typed `fetch` client SDK.
+     - **Go**: `net/http` standard library server mux & HTTP client struct.
+- **CLI & MCP Tooling**:
+  - `agtoosa synthesize microservice [--service <name>] [--target python|typescript|go] [--format proto|openapi|code] [--output <dir>] [--json]`
+  - MCP Tool: `agtoosa_synthesize_microservice`.
+
+---
+
+## Milestone 18 (v0.9.5) — Mathematical Foundations & Formal Invariants
+
+| Rank | Cycle ID | Title | Rating | Milestone | Status | Strategic Value & Mathematical Foundation |
+|:---:|---|---|:---:|---|:---:|---|
+| 🥇 | **DEV-052** | Algebraic & Spectral Graph Theory Core | **95 / 100** | Milestone 18 (v0.9.5) | ✅ Done | **Spectral Invariants**: Graph Laplacian $\mathcal{L}$, Fiedler algebraic connectivity $\lambda_2$, Cheeger cut bounds, spectral radius $\lambda_1$, continuous resolvent shockwave blast radius, and Minimum Feedback Arc Set. |
+| 🥈 | **DEV-053** | Submodular Context Optimization | **92 / 100** | Milestone 18 (v0.9.5) | ✅ Done | **Information Theory**: Budgeted maximum coverage knapsack solver for prompt compilation. The fixed approximation bound first stated here was withdrawn by DEV-286, which certifies each pack instead. |
+| 🥉 | **DEV-054** | Discrete Differential Geometry & Curvature | **90 / 100** | Milestone 18 (v0.9.5) | ✅ Done | **Discrete Riemannian Geometry**: Forman-Ricci curvature $\mathbf{Ric}_F(e)$ detecting fragile hyperbolic choke points versus robust clusters; Gromov $\delta$-hyperbolicity. |
+| 🎖️ | **DEV-055** | Causal Architecture Inference & Pearl's Do-Calculus | **88 / 100** | Milestone 18 (v0.9.5) | ✅ Done | **Causal Inference**: Structural Causal Models (SCM), Back-Door Criterion admissibility, and Average Causal Effect (ACE) separating causal failure cascades from confounding telemetry correlations. |
+
+---
+
+## Roadmap Graph
+
+```mermaid
+flowchart LR
+    M1[M1-M12: Core, Federation, CI & Studio ✅] --> M14[M14: Multimodal, Living Wiki, Socratic Audit ✅]
+    M1 --> EPIC1[EPIC-001: Trusted Knowledge Intelligence ✅]
+    EPIC1 --> M14
+    M14 --> M17[M17: Guided Workflows & CLI UX DEV-050, DEV-051 ✅]
+    M14 --> M15[Milestone 15: Attestation & Synthesis DEV-038, DEV-039 ✅]
+    M15 --> M18[Milestone 18: Mathematical Foundations DEV-052–DEV-055 ✅]
+    M17 --> M18
+    M18 --> M19[Milestone 19: Honest Governance DEV-056–DEV-059 ✅]
+    M19 --> M20[Milestone 20: Playbooks & Flow Stepper DEV-062, DEV-063, DEV-070, DEV-071 ✅]
+```
+
+---
+
+## Milestone 20 (v1.1.0) — Actionable Architecture Playbooks & Flow Visualization (Complete)
+
+| Rank | Cycle ID | Title | Rating | Milestone | Status | Strategic Value & User Impact |
+|:---:|---|---|:---:|---|:---:|---|
+| 🥇 | **DEV-062** | Interactive Scenario Playbooks & Flow Stepper | **98 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Execution Storyboards**: Interactive stepper controls, narrative story card, focus attenuation, and animated energy packet pulses. |
+| 🥈 | **DEV-063** | Strict 4-Tier Directional Pipeline Swimlane Layout | **96 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Horizontal Pipeline DAG**: Strict left-to-right 4-tier layout with cubic Bézier routing and overhead crimson layer inversion bypass curves. |
+| 🥉 | **DEV-070** | Hierarchical Semantic Zoom & Subsystem Drilldown Engine | **95 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Progressive Disclosure**: 3 Levels of Detail (LOD 1, 2, 3), logarithmic conduit super-pipes, double-click subsystem framing, and breadcrumbs. |
+| 🎖️ | **DEV-071** | Feature & User Story Slice Lens | **95 / 100** | Milestone 20 (v1.1.0) | ✅ Done | **Vertical Architecture Slicing**: Isolates Story ➔ Criteria ➔ Impl ➔ Tests ➔ Shared Kernel, reducing noise by >95% with 1-click Bounded Context Pack export. |
