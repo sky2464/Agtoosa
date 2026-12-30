@@ -1,6 +1,7 @@
 """``agtoosa release`` and ``agtoosa ship <version>``: tie the Master-Plan to versions (DEV-343)."""
 
 import json
+import subprocess
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -118,4 +119,35 @@ def cmd_ship_version(args: Any, root: Path) -> int:
              *[f"   ⚠️ {w}" for w in result["warnings"]],
              f"   Nothing was tagged or published. After this is merged, a person can run: {result['tag']}"]
     print(json.dumps(result, indent=2) if args.json else "\n".join(lines))
+    return 0
+
+
+def cmd_merge_driver(args: Any, root: Path) -> int:
+    """``agtoosa merge-driver install|run`` (DEV-353)."""
+    from agtoosa.workflow import plan_merge as pm
+    if args.md_action == "run":
+        if len(args.md_files) < 3:
+            print("❌ merge-driver run needs the base, current and other file (git passes %O %A %B %P)")
+            return 2
+        base, current, other = (Path(f) for f in args.md_files[:3])
+        path = args.md_files[3] if len(args.md_files) > 3 else ""
+        try:
+            return pm.run_driver(base, current, other, path)
+        except (OSError, RuntimeError) as exc:
+            print(f"❌ merge-driver: {exc}")
+            return 2
+    try:
+        done = pm.install(root)
+    except (OSError, ValueError) as exc:
+        print(f"❌ merge-driver install: {exc}")
+        return 1
+    except subprocess.CalledProcessError as exc:  # not a git repository
+        print(f"❌ merge-driver install needs a git repository: {exc}")
+        return 1
+    if getattr(args, "json", False):
+        print(json.dumps(done, indent=2))
+        return 0
+    print("✅ CHANGELOG.md and docs/Master-Plan.md now merge by story: both sides' entries and rows are kept")
+    print("   .gitattributes: " + ("added " + ", ".join(done["added"]) if done["added"] else "already set"))
+    print("   git config merge.agtoosa-plan.driver set for this clone")
     return 0
