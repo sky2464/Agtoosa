@@ -780,6 +780,12 @@ def main(argv=None) -> int:
     add_versioning_args(release_p, first=False)
     release_p.add_argument("--json", action="store_true", help="Output as JSON")
 
+    # agtoosa merge-driver (DEV-353)
+    md_p = subparsers.add_parser("merge-driver", help="Merge CHANGELOG.md and the Master-Plan without conflicts between parallel stories")
+    md_p.add_argument("md_action", choices=["install", "run"], help="install: set up .gitattributes and git config; run: called by git")
+    md_p.add_argument("md_files", nargs="*", metavar="file", help="run: the base, current and other file, then the path (git's %%O %%A %%B %%P)")
+    md_p.add_argument("--json", action="store_true", help="Output as JSON")
+
     goal_p = subparsers.add_parser("goal", help="Write a Goal Contract (outcome and success proof)")
     goal_p.add_argument("kind", choices=["project", "story"])
     goal_p.add_argument("story", nargs="?", help="Story id, required for 'goal story' (e.g. DEV-012)")
@@ -1657,6 +1663,9 @@ def main(argv=None) -> int:
     elif args.command == "qa":
         from agtoosa.cli.phase_cmds import cmd_qa
         return cmd_qa(args, workspace_root)
+    elif args.command == "merge-driver":
+        from agtoosa.cli.release_cmd import cmd_merge_driver
+        return cmd_merge_driver(args, workspace_root)
     elif args.command == "release":
         from agtoosa.cli.release_cmd import cmd_release
         return cmd_release(args, workspace_root)
