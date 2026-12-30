@@ -92,5 +92,5 @@ def test_dev320_ac6_changed_tier2_modules_do_not_import_tier1():
     for rel in ("agtoosa/graph/community.py", "agtoosa/graph/query.py", "agtoosa/parser/grammar_adapters.py",
                 "agtoosa/parser/polyglot_parser.py", "agtoosa/parser/js_ts_parser.py",
                 "agtoosa/parser/python_parser.py"):
-        text = (repo_root / rel).read_text()
+        text = (repo_root / rel).read_text(encoding="utf-8")
         assert not re.search(r"^\s*(from|import)\s+agtoosa\.(cli|mcp)\b", text, re.M), rel

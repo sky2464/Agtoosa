@@ -33,8 +33,8 @@ class Clock:
 
 @pytest.fixture
 def ws(tmp_path):
-    (tmp_path / "a.py").write_text("def helper():\n    return 1\n")
-    (tmp_path / "b.py").write_text("from a import helper\n\ndef caller():\n    return helper()\n")
+    (tmp_path / "a.py").write_text("def helper():\n    return 1\n", encoding="utf-8")
+    (tmp_path / "b.py").write_text("from a import helper\n\ndef caller():\n    return helper()\n", encoding="utf-8")
     return tmp_path
 
 

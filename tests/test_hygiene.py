@@ -12,7 +12,7 @@ from agtoosa.workflow import structure_rules as sr
 
 # ---- deps (DEV-206) ----
 def _reqs(tmp_path, text):
-    (tmp_path / "requirements.txt").write_text(text)
+    (tmp_path / "requirements.txt").write_text(text, encoding="utf-8")
 
 
 def fake(table):
@@ -23,7 +23,7 @@ def fake(table):
 
 def test_parse_manifests_pins_and_ranges(tmp_path):
     _reqs(tmp_path, "requests==2.0.0\nflask>=2\n# c\n")
-    (tmp_path / "package.json").write_text(json.dumps({"dependencies": {"left-pad": "1.0.0", "x": "^2.0.0"}}))
+    (tmp_path / "package.json").write_text(json.dumps({"dependencies": {"left-pad": "1.0.0", "x": "^2.0.0"}}), encoding="utf-8")
     deps, bad = dp.parse_manifests(tmp_path)
     got = {(d["name"], d["version"]) for d in deps}
     assert ("requests", "2.0.0") in got and ("flask", None) in got and ("left-pad", "1.0.0") in got and ("x", None) in got and not bad
@@ -58,7 +58,7 @@ def test_offline_uses_cache_only(tmp_path):
 
 def test_policy_denied_host_is_unexamined(tmp_path):
     (tmp_path / ".agtoosa").mkdir()
-    (tmp_path / ".agtoosa/policy.yml").write_text("version: 1\nnetwork:\n  allow_hosts: [example.com]\n")
+    (tmp_path / ".agtoosa/policy.yml").write_text("version: 1\nnetwork:\n  allow_hosts: [example.com]\n", encoding="utf-8")
     _reqs(tmp_path, "requests==2.0.0\n")
     res = dp.check(tmp_path, fetch=fake({"requests": {"latest": "2.0.0", "advisories": []}}))
     assert "policy denies" in res["unexamined"][0]["reason"]
@@ -67,7 +67,7 @@ def test_policy_denied_host_is_unexamined(tmp_path):
 # ---- structure (DEV-207) ----
 def _cfg(tmp_path, body):
     (tmp_path / ".agtoosa").mkdir(exist_ok=True)
-    (tmp_path / ".agtoosa/structure.yml").write_text("version: 1\nrules:\n" + body)
+    (tmp_path / ".agtoosa/structure.yml").write_text("version: 1\nrules:\n" + body, encoding="utf-8")
 
 
 LONG = "def f(a, b, c):\n" + "    x = 1\n" * 12 + "    return x\n"
@@ -75,24 +75,24 @@ LONG = "def f(a, b, c):\n" + "    x = 1\n" * 12 + "    return x\n"
 
 def test_levels_map_to_finding_levels(tmp_path):
     _cfg(tmp_path, "  max_function_lines:\n    level: error\n    limit: 5\n  max_params:\n    level: warn\n    limit: 2\n")
-    (tmp_path / "a.py").write_text(LONG)
+    (tmp_path / "a.py").write_text(LONG, encoding="utf-8")
     levels = {f.rule_id: f.level for f in sr.run(tmp_path)["findings"]}
     assert levels == {"AGT-STRUCT-FUNC": "error", "AGT-STRUCT-PARAMS": "warning"}
 
 
 def test_off_rule_reports_nothing_and_forbidden_import(tmp_path):
     _cfg(tmp_path, "  max_function_lines:\n    level: off\n    limit: 1\n  forbidden_imports:\n    level: error\n    modules: [pickle]\n")
-    (tmp_path / "a.py").write_text("import pickle\nfrom os import path\n" + LONG)
+    (tmp_path / "a.py").write_text("import pickle\nfrom os import path\n" + LONG, encoding="utf-8")
     res = sr.run(tmp_path)
     assert [f.rule_id for f in res["findings"]] == ["AGT-STRUCT-IMPORT"]
 
 
 def test_exclude_and_unparseable_file_is_unexamined(tmp_path):
     _cfg(tmp_path, "  max_file_lines:\n    level: error\n    limit: 1\n")
-    (tmp_path / ".agtoosa/structure.yml").write_text((tmp_path / ".agtoosa/structure.yml").read_text() + "exclude:\n  - skip/**\n")
+    (tmp_path / ".agtoosa/structure.yml").write_text((tmp_path / ".agtoosa/structure.yml").read_text(encoding="utf-8") + "exclude:\n  - skip/**\n", encoding="utf-8")
     (tmp_path / "skip").mkdir()
-    (tmp_path / "skip/a.py").write_text("x=1\ny=2\n")
-    (tmp_path / "bad.py").write_text("def (:\n")
+    (tmp_path / "skip/a.py").write_text("x=1\ny=2\n", encoding="utf-8")
+    (tmp_path / "bad.py").write_text("def (:\n", encoding="utf-8")
     res = sr.run(tmp_path)
     assert not res["findings"] and res["unexamined"] == ["bad.py"]
 
@@ -105,7 +105,7 @@ def test_invalid_config_names_the_problem(tmp_path):
 
 def test_structure_cli_exit_codes(tmp_path, capsys):
     _cfg(tmp_path, "  max_function_lines:\n    level: error\n    limit: 5\n")
-    (tmp_path / "a.py").write_text(LONG)
+    (tmp_path / "a.py").write_text(LONG, encoding="utf-8")
     assert main(["--workspace", str(tmp_path), "structure", "check"]) == 1
     _cfg(tmp_path, "  max_function_lines:\n    level: warn\n    limit: 5\n")
     assert main(["--workspace", str(tmp_path), "structure", "check"]) == 0
@@ -124,7 +124,7 @@ def _repo(tmp_path):
 
 def test_secret_in_source_fails_build_stage_and_allow_marker(tmp_path):
     _repo(tmp_path)
-    (tmp_path / "a.py").write_text('API = "AKIAABCDEFGHIJKLMNOP"\nOK = "AKIAABCDEFGHIJKLMNOQ"  # agtoosa: allow-secret\n')
+    (tmp_path / "a.py").write_text('API = "AKIAABCDEFGHIJKLMNOP"\nOK = "AKIAABCDEFGHIJKLMNOQ"  # agtoosa: allow-secret\n', encoding="utf-8")
     subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
     rep = cp.run_stages(tmp_path, ["build"])
     assert rep["stages"]["build"]["status"] == "fail"
@@ -150,7 +150,7 @@ def test_ship_stage_uses_cached_advisories(tmp_path):
 def test_invalid_policy_fails_review_stage(tmp_path):
     _repo(tmp_path)
     (tmp_path / ".agtoosa").mkdir()
-    (tmp_path / ".agtoosa/policy.yml").write_text("version: 1\nbogus: 1\n")
+    (tmp_path / ".agtoosa/policy.yml").write_text("version: 1\nbogus: 1\n", encoding="utf-8")
     assert cp.run_stages(tmp_path, ["review"])["stages"]["review"]["status"] == "fail"
 
 
@@ -158,6 +158,6 @@ def test_compliance_cli_json_and_file(tmp_path, capsys):
     _repo(tmp_path)
     out = tmp_path / "r.md"
     main(["--workspace", str(tmp_path), "compliance", "--stage", "review", "-o", str(out)])
-    assert out.read_text().startswith("# Compliance report")
+    assert out.read_text(encoding="utf-8").startswith("# Compliance report")
     main(["--workspace", str(tmp_path), "compliance", "--stage", "review", "--format", "json"])
     assert json.loads(capsys.readouterr().out)["tool"] == "compliance"

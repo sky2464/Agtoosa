@@ -20,6 +20,7 @@ from agtoosa.workflow import checkpoints
 from agtoosa.workflow import release_plan
 from agtoosa.workflow import spec_authoring as sa
 from agtoosa.workflow import verify as vf
+from agtoosa.core.processes import split_command
 
 STORY_ID = re.compile(r"^DEV-\d+$")
 OPEN_TASK = re.compile(r"^- \[ \] ", re.MULTILINE)
@@ -261,6 +262,5 @@ def deploy(root: Path, story: str, confirm: Optional[str] = None) -> Dict[str, A
     command = str(pol.parse_yaml(cfg.read_text(encoding="utf-8")).get("deploy") or "")
     if not command:
         raise ShipError(".agtoosa/ship.yml has no `deploy:` command")
-    import shlex
-    res = subprocess.run(shlex.split(command), cwd=root, capture_output=True, text=True)
+    res = subprocess.run(split_command(command), cwd=root, capture_output=True, text=True)
     return {"story": story, "command": command, "exit_code": res.returncode}

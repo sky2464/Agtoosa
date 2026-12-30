@@ -7,7 +7,6 @@ as they were before the prune, and a file someone else edits meanwhile is never 
 import ast
 import json
 from pathlib import Path
-import shlex
 import shutil
 import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
@@ -15,6 +14,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from agtoosa.graph.store import GraphStore
 from agtoosa.refactor.dead_code import DeadCodePruner, DeadCodeReport
 from agtoosa.refactor.engine import PatchAction, PatchPlan, RefactorEngine
+from agtoosa.core.processes import split_command
 
 LOCK_NAME = "prune.lock"
 TEST_SECONDS = 15 * 60
@@ -198,7 +198,7 @@ def run_prune(root: Path, store: GraphStore, min_confidence: str = "high", dry_r
         if not plan.actions:
             return {**result, "status": "noop", "error": why}
 
-        argv = shlex.split(saved_test_command(root) if test_command is None else test_command)
+        argv = split_command(saved_test_command(root) if test_command is None else test_command)
         if argv:
             say("\n   🧪 Running your tests before deleting anything...")
             before = _Trial(engine, plan, argv, say)

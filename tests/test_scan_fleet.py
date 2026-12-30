@@ -109,7 +109,7 @@ def _manifest(tmp_path: Path, extra: str = "") -> Path:
     _provider(tmp_path / "users-api")
     _consumer(tmp_path / "web")
     path = tmp_path / "fleet.yml"
-    path.write_text("defaults:\n  max_files: 100\nrepos:\n  users-api:\n    target: users-api\n  web:\n    target: web\n" + extra)
+    path.write_text("defaults:\n  max_files: 100\nrepos:\n  users-api:\n    target: users-api\n  web:\n    target: web\n" + extra, encoding="utf-8")
     return path
 
 
@@ -122,7 +122,7 @@ def test_fleet_finds_cross_repo_call_through_federation(tmp_path):
     cross = [e for e in store.get_all_edges() if e["metadata"].get("cross_repo")]
     assert len(cross) == 1 and cross[0]["source_id"].startswith("repo:web:") and cross[0]["target_id"].startswith("repo:users-api:")
     assert any(n["id"].startswith("repo:users-api:") for n in store.get_all_nodes())
-    assert "calls" in (tmp_path / "fleet" / sf.FLEET_MD).read_text()
+    assert "calls" in (tmp_path / "fleet" / sf.FLEET_MD).read_text(encoding="utf-8")
 
 
 def test_one_failing_repo_does_not_stop_the_fleet_and_limits_are_per_repo(tmp_path, capsys):
@@ -140,7 +140,7 @@ def test_one_failing_repo_does_not_stop_the_fleet_and_limits_are_per_repo(tmp_pa
 
 def test_fleet_with_every_repo_failing_exits_nonzero(tmp_path, capsys):
     path = tmp_path / "f.json"
-    path.write_text(json.dumps({"repos": {"x": {"target": "nowhere-at-all"}}}))
+    path.write_text(json.dumps({"repos": {"x": {"target": "nowhere-at-all"}}}), encoding="utf-8")
     assert main(["scan", "fleet", str(path), "--out", str(tmp_path / "out")]) == 1
 
 
@@ -154,7 +154,7 @@ def test_fleet_with_every_repo_failing_exits_nonzero(tmp_path, capsys):
 ])
 def test_manifest_validation(tmp_path, body, message):
     path = tmp_path / "m.yml"
-    path.write_text(body)
+    path.write_text(body, encoding="utf-8")
     with pytest.raises(sc.ScanError, match=message):
         sf.load_fleet_manifest(path)
 
@@ -175,14 +175,14 @@ NOW = datetime(2026, 12, 24, 8, 0, tzinfo=timezone.utc)
 
 def _git_stub(root: Path, sha: str) -> None:
     (root / ".git").mkdir(exist_ok=True)
-    (root / ".git" / "HEAD").write_text(sha + "\n")
+    (root / ".git" / "HEAD").write_text(sha + "\n", encoding="utf-8")
 
 
 def test_rescan_compares_with_last_scan_and_skips_unchanged(tmp_path):
     repo = _cyclic(tmp_path / "repo")
     _git_stub(repo, "a" * 40)
     manifest = tmp_path / "m.yml"
-    manifest.write_text("repos:\n  repo:\n    target: repo\n")
+    manifest.write_text("repos:\n  repo:\n    target: repo\n", encoding="utf-8")
     first = sf.run_rescan(manifest, out_dir=tmp_path / "fleet", now=NOW)
     assert first["counts"]["scanned"] == 1 and "First scan" in first["digest"]
     again = sf.run_rescan(manifest, out_dir=tmp_path / "fleet", now=NOW)
@@ -194,14 +194,14 @@ def test_rescan_compares_with_last_scan_and_skips_unchanged(tmp_path):
     assert third["counts"]["scanned"] == 1
     row = third["repos"][0]
     assert len(row["diff"]["cycles"]["new"]) == 1
-    assert "1 new" in third["digest"] and (tmp_path / "fleet" / sf.DIGEST_MD).read_text() == third["digest"]
+    assert "1 new" in third["digest"] and (tmp_path / "fleet" / sf.DIGEST_MD).read_text(encoding="utf-8") == third["digest"]
 
 
 def test_rescan_never_writes_to_targets_or_proposes_issues_unless_enabled(tmp_path):
     repo = _cyclic(tmp_path / "repo")
     _git_stub(repo, "a" * 40)
     manifest = tmp_path / "m.yml"
-    manifest.write_text("repos:\n  repo:\n    target: repo\n")
+    manifest.write_text("repos:\n  repo:\n    target: repo\n", encoding="utf-8")
     before = _snapshot(repo)
     sf.run_rescan(manifest, out_dir=tmp_path / "fleet", now=NOW)
     _write(repo, {"pkg/c.py": "from pkg import d\n\ndef cc():\n    return d.dd()\n", "pkg/d.py": "from pkg import c\n\ndef dd():\n    return c.cc()\n"})
@@ -218,7 +218,7 @@ def test_rescan_proposes_issues_only_when_a_human_enabled_it_and_breaker_closed(
     repo = _cyclic(tmp_path / "repo")
     _git_stub(repo, "a" * 40)
     manifest = tmp_path / "m.yml"
-    manifest.write_text("repos:\n  repo:\n    target: repo\n    file_issues: true\n    max_open_prs: 2\n    visibility: private\n")
+    manifest.write_text("repos:\n  repo:\n    target: repo\n    file_issues: true\n    max_open_prs: 2\n    visibility: private\n", encoding="utf-8")
     sf.run_rescan(manifest, out_dir=tmp_path / "fleet", now=NOW)
     _write(repo, {"pkg/c.py": "from pkg import d\n\ndef cc():\n    return d.dd()\n", "pkg/d.py": "from pkg import c\n\ndef dd():\n    return c.cc()\n"})
     _git_stub(repo, "b" * 40)
@@ -235,7 +235,7 @@ def test_rescan_proposes_issues_only_when_a_human_enabled_it_and_breaker_closed(
 def test_rescan_circuit_breaker_pauses_a_repo_that_keeps_failing(tmp_path):
     ok = _cyclic(tmp_path / "ok")
     manifest = tmp_path / "m.yml"
-    manifest.write_text("repos:\n  ok:\n    target: ok\n  broken:\n    target: not-here\n")
+    manifest.write_text("repos:\n  ok:\n    target: ok\n  broken:\n    target: not-here\n", encoding="utf-8")
     for _ in range(sf.MAX_FAILURES):
         res = sf.run_rescan(manifest, out_dir=tmp_path / "fleet", now=NOW)
         assert {r["name"]: r["status"] for r in res["repos"]}["broken"] == "failed"
@@ -249,7 +249,7 @@ def test_public_repo_digest_has_counts_only(tmp_path):
     repo = _cyclic(tmp_path / "repo")
     _git_stub(repo, "a" * 40)
     manifest = tmp_path / "m.yml"
-    manifest.write_text("repos:\n  repo:\n    target: repo\n")
+    manifest.write_text("repos:\n  repo:\n    target: repo\n", encoding="utf-8")
     sf.run_rescan(manifest, out_dir=tmp_path / "fleet", now=NOW)
     _write(repo, {"pkg/c.py": "from pkg import d\n\ndef cc():\n    return d.dd()\n", "pkg/d.py": "from pkg import c\n\ndef dd():\n    return c.cc()\n"})
     _git_stub(repo, "b" * 40)
@@ -260,11 +260,11 @@ def test_public_repo_digest_has_counts_only(tmp_path):
 def test_rescan_cli_and_damaged_state(tmp_path, capsys):
     _cyclic(tmp_path / "repo")
     manifest = tmp_path / "m.yml"
-    manifest.write_text("repos:\n  repo:\n    target: repo\n")
+    manifest.write_text("repos:\n  repo:\n    target: repo\n", encoding="utf-8")
     out = tmp_path / "fleet"
     assert main(["scan", "rescan", str(manifest), "--out", str(out)]) == 0
     assert "Scan digest" in capsys.readouterr().out
-    (out / sf.RESCAN_STATE).write_text("{not json")
+    (out / sf.RESCAN_STATE).write_text("{not json", encoding="utf-8")
     assert main(["scan", "rescan", str(manifest), "--out", str(out)]) == 1
     assert "damaged" in capsys.readouterr().err
 
@@ -281,11 +281,11 @@ def test_static_report_has_citations_and_no_secrets_or_markup(tmp_path, capsys):
     for fmt in ("html", "md"):
         dest = tmp_path / f"share.{fmt}"
         assert main(["scan", "report", scan_id, "--format", fmt, "--out", str(dest)]) == 0
-        text = dest.read_text()
+        text = dest.read_text(encoding="utf-8")
         assert key not in text and "<script" not in text
         assert "<img" not in text.replace("\\<img", "")
         assert "pkg/a.py" in text
-    html = (tmp_path / "share.html").read_text()
+    html = (tmp_path / "share.html").read_text(encoding="utf-8")
     assert html.startswith("<!doctype html>") and "http://" not in html and "https://" not in html
     assert "Suggested spec backlog" in html
     with pytest.raises(ValueError, match="format"):
@@ -309,4 +309,4 @@ def test_report_includes_baseline_diff(tmp_path):
     sc.run_scan(str(repo), out_dir=tmp_path / "second")
     dest = tmp_path / "diff.html"
     assert main(["scan", "report", str(tmp_path / "second"), "--baseline", scan_id, "--format", "html", "--out", str(dest)]) == 0
-    assert "Changes since the baseline" in dest.read_text() and "1 resolved" in dest.read_text()
+    assert "Changes since the baseline" in dest.read_text(encoding="utf-8") and "1 resolved" in dest.read_text(encoding="utf-8")

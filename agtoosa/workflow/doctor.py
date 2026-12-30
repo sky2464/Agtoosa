@@ -211,7 +211,7 @@ def check_writable(root: Path) -> Dict[str, str]:
     try:
         target.mkdir(exist_ok=True)
         probe = target / ".doctor-probe"
-        probe.write_text("x")
+        probe.write_text("x", encoding="utf-8")
         probe.unlink()
     except OSError as exc:
         return _c("writable", "fail", f".agtoosa is not writable ({type(exc).__name__})", "fix the directory permissions")

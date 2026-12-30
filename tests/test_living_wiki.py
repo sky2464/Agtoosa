@@ -71,14 +71,14 @@ def test_wiki_generation_obsidian_and_standard(wiki_store):
     assert "index.md" in res["articles_created"]
     assert len(res["articles_created"]) > 1
 
-    index_content = (wiki_dir / "index.md").read_text()
+    index_content = (wiki_dir / "index.md").read_text(encoding="utf-8")
     assert "Architecture Wiki" in index_content
     assert "[[Subsystem-" in index_content  # Obsidian wikilink style
 
     # Test standard format
     wiki_std = root / "docs" / "wiki"
     res_std = generator.generate_wiki(wiki_dir=wiki_std, format="standard")
-    std_index = (wiki_std / "index.md").read_text()
+    std_index = (wiki_std / "index.md").read_text(encoding="utf-8")
     assert ".md)" in std_index
 
 

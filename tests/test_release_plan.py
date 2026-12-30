@@ -40,10 +40,10 @@ def spec(root, title, **extra):
 
 def finish(root, story):
     """Build, prove and ship one story."""
-    if not sa.is_approved(sa.find_spec(root, story).read_text()):
+    if not sa.is_approved(sa.find_spec(root, story).read_text(encoding="utf-8")):
         sa.approve(root, story, "Navid")
     name = f"{story.lower()}.py"
-    (root / name).write_text(f"x = '{story}'\n")
+    (root / name).write_text(f"x = '{story}'\n", encoding="utf-8")
     git(root, "add", name)
     bl.complete_task(root, story, OK)
     ev.run(root, story, "AC-1", OK)
@@ -55,7 +55,7 @@ def repo(tmp_path):
     git(tmp_path, "init", "-q")
     git(tmp_path, "config", "user.email", "t@example.com")
     git(tmp_path, "config", "user.name", "t")
-    (tmp_path / "readme.txt").write_text("x\n")
+    (tmp_path / "readme.txt").write_text("x\n", encoding="utf-8")
     git(tmp_path, "add", "-A")
     git(tmp_path, "commit", "-qm", "init")
     return tmp_path
@@ -64,7 +64,7 @@ def repo(tmp_path):
 @pytest.fixture
 def ruled(repo):
     """0.3.1 is released, features raise the middle number, 0.3.2 is planned."""
-    (repo / "CHANGELOG.md").write_text("# Changelog\n\n## 0.3.1 - 2026-01-02\n\n- old\n")
+    (repo / "CHANGELOG.md").write_text("# Changelog\n\n## 0.3.1 - 2026-01-02\n\n- old\n", encoding="utf-8")
     rp.choose_rule(repo, "0.3.2", ["alpha", "beta"], "minor")
     return repo
 
@@ -122,11 +122,11 @@ def test_the_size_is_guessed_with_a_reason_unless_stated(title, goal, change):  
 
 def test_without_a_rule_nothing_changes(repo):  # DEV-343 AC-3
     made = spec(repo, "Export")
-    text = (repo / made["path"]).read_text()
+    text = (repo / made["path"]).read_text(encoding="utf-8")
     assert made["target_version"] is None and "agtoosa release rule" in made["version_note"]
-    assert "Target version" not in text and "## Releases" not in (repo / rp.PLAN).read_text()
+    assert "Target version" not in text and "## Releases" not in (repo / rp.PLAN).read_text(encoding="utf-8")
     finish(repo, made["story"])
-    assert "## Unreleased" in (repo / "CHANGELOG.md").read_text() and not (repo / cn.PATH).exists()
+    assert "## Unreleased" in (repo / "CHANGELOG.md").read_text(encoding="utf-8") and not (repo / cn.PATH).exists()
     with pytest.raises(rp.ReleaseError, match="ask the person"):
         rp.add(repo, "0.2.0")
 
@@ -158,12 +158,12 @@ def test_setup_asks_at_a_terminal(repo, monkeypatch):  # DEV-343 AC-3
 
 def test_the_suggestion_follows_what_the_project_does(repo):  # DEV-343 AC-3
     assert rp.suggest_rule(repo)["first"] == "0.1.0"
-    (repo / "package.json").write_text('{"version": "0.4.0"}')
+    (repo / "package.json").write_text('{"version": "0.4.0"}', encoding="utf-8")
     assert rp.suggest_rule(repo)["first"] == "0.4.0"
     git(repo, "tag", "v0.0.6")
     git(repo, "tag", "nightly")
     assert rp.suggest_rule(repo) == {"current": "0.0.6", "first": "0.0.7", "stages": ["alpha", "beta", "rc"], "before_one": "patch"}
-    (repo / "CHANGELOG.md").write_text("# Changelog\n\n## [1.2.0] - 2026-01-02\n\n- x\n")
+    (repo / "CHANGELOG.md").write_text("# Changelog\n\n## [1.2.0] - 2026-01-02\n\n- x\n", encoding="utf-8")
     assert rp.suggest_rule(repo)["first"] == "1.3.0"
 
 
@@ -171,10 +171,10 @@ def test_the_constitution_keeps_its_principles_and_logs_the_rule(repo):  # DEV-3
     cn.init(repo)
     before = cn.load(repo)["principles"]
     rp.choose_rule(repo, "0.1.0")
-    text = (repo / cn.PATH).read_text()
+    text = (repo / cn.PATH).read_text(encoding="utf-8")
     assert cn.load(repo)["principles"] == before and cn.load(repo)["version"] == 2 and "versioning rule: first version 0.1.0" in text
     rp.choose_rule(repo, "0.1.0")
-    assert (repo / cn.PATH).read_text() == text
+    assert (repo / cn.PATH).read_text(encoding="utf-8") == text
 
 
 def test_principles_can_join_a_constitution_that_holds_only_the_rule(repo):  # DEV-343 AC-3
@@ -188,7 +188,7 @@ def test_principles_can_join_a_constitution_that_holds_only_the_rule(repo):  # D
 
 def test_an_unreadable_rule_is_reported(ruled):  # DEV-343 AC-3
     path = ruled / cn.PATH
-    path.write_text(path.read_text().replace("alpha, beta", "alpha, gamma"))
+    path.write_text(path.read_text(encoding="utf-8").replace("alpha, beta", "alpha, gamma"), encoding="utf-8")
     with pytest.raises(rp.ReleaseError, match="unknown stage 'gamma'"):
         rp.rule(ruled)
     factor = ph.factor_versions(ruled)
@@ -201,8 +201,8 @@ def test_a_new_spec_joins_the_lowest_version_that_fits(ruled):  # DEV-343 AC-4 A
     fix, feature = spec(ruled, "Fix the export"), spec(ruled, "Import CSV")
     assert (fix["target_version"], feature["target_version"]) == ("0.3.2", "0.4.0")
     assert "its title says 'Fix'" in fix["version_note"]
-    assert "> **Target version:** 0.4.0" in (ruled / feature["path"]).read_text()
-    plan = (ruled / rp.PLAN).read_text()
+    assert "> **Target version:** 0.4.0" in (ruled / feature["path"]).read_text(encoding="utf-8")
+    plan = (ruled / rp.PLAN).read_text(encoding="utf-8")
     assert "| 0.3.1 | Released | 2026-01-02 | — | — |" in plan
     assert "| 0.3.2 | Planned | — | 0 of 1 stories done | DEV-001 |" in plan
     assert "| 0.4.0 | Planned | — | 0 of 1 stories done | DEV-002 |" in plan
@@ -210,11 +210,11 @@ def test_a_new_spec_joins_the_lowest_version_that_fits(ruled):  # DEV-343 AC-4 A
 
 
 def test_a_requested_version_is_checked_before_anything_is_written(ruled, capsys):  # DEV-343 AC-4
-    before = (ruled / rp.PLAN).read_text()
+    before = (ruled / rp.PLAN).read_text(encoding="utf-8")
     for wanted, why in (("0.3.2", "needs 0.4.0 or later"), ("0.3.1", "not after the released version"), ("0.5.0-rc", "not one of this project's stages")):
         code, out = cli(capsys, ruled, "spec", "new", "Import CSV", "--target-version", wanted, "--no-links")
         assert code == 1 and why in out
-    assert (ruled / rp.PLAN).read_text() == before and not (ruled / "docs/specs").exists()
+    assert (ruled / rp.PLAN).read_text(encoding="utf-8") == before and not (ruled / "docs/specs").exists()
     code, out = cli(capsys, ruled, "spec", "quick", "Import CSV", "--target-version", "1.0.0", "--no-links", "--json")
     assert code == 0 and json.loads(out)["target_version"] == "1.0.0"
     assert spec(ruled, "New format", change="breaking", target_version="next")["target_version"] == "0.4.0"
@@ -248,8 +248,8 @@ def test_moving_a_story_keeps_its_signed_approval(ruled):  # DEV-343 AC-6
     sa.approve(ruled, story, "Navid")
     rp.add(ruled, "0.5.0", [story])
     path = sa.find_spec(ruled, story)
-    assert "0.5.0" in path.read_text() and approvals.verify(ruled, story, "spec", path).valid
-    path.write_text(path.read_text().replace("a file is written", "two files are written"))
+    assert "0.5.0" in path.read_text(encoding="utf-8") and approvals.verify(ruled, story, "spec", path).valid
+    path.write_text(path.read_text(encoding="utf-8").replace("a file is written", "two files are written"), encoding="utf-8")
     assert not approvals.verify(ruled, story, "spec", path).valid
 
 
@@ -260,47 +260,47 @@ def test_a_story_ships_under_its_version(ruled):  # DEV-343 AC-7
     with pytest.raises(sp.ShipError, match="this project plans its releases"):
         sp.release(ruled, story, "0.3.2")
     assert finish(ruled, story)["heading"] == "## 0.3.2 (unreleased)"
-    assert "| 0.3.2 | Planned | — | 1 of 1 stories done | DEV-001 |" in (ruled / rp.PLAN).read_text()
+    assert "| 0.3.2 | Planned | — | 1 of 1 stories done | DEV-001 |" in (ruled / rp.PLAN).read_text(encoding="utf-8")
 
 
 def test_shipping_refuses_a_story_whose_version_does_not_fit(ruled):  # DEV-343 AC-7
     story = spec(ruled, "Import CSV")["story"]
     sa.approve(ruled, story, "Navid")
     path = sa.find_spec(ruled, story)
-    good = path.read_text()
+    good = path.read_text(encoding="utf-8")
     for value, why in (("0.3.2", "needs 0.4.0"), ("0.3.1", "already released"), ("soon", "is not a version"), ("", "has no target version")):
-        path.write_text(rp.set_header(good, "Target version", value))
+        path.write_text(rp.set_header(good, "Target version", value), encoding="utf-8")
         assert any(why in i["message"] and i["severity"] == "critical" for i in sp.readiness(ruled, story)), value
-    path.write_text(good)
+    path.write_text(good, encoding="utf-8")
     assert not any("release:" in i["message"] for i in sp.readiness(ruled, story))
 
 
 def test_a_version_closes_only_when_its_stories_are_done(ruled, capsys):  # DEV-343 AC-8 AC-9
     first, second = spec(ruled, "Fix the export")["story"], spec(ruled, "Fix the import")["story"]
     finish(ruled, first)
-    log, plan = (ruled / "CHANGELOG.md").read_text(), (ruled / rp.PLAN).read_text()
+    log, plan = (ruled / "CHANGELOG.md").read_text(encoding="utf-8"), (ruled / rp.PLAN).read_text(encoding="utf-8")
     code, out = cli(capsys, ruled, "ship", "0.3.2")
     assert code == 1 and f"{second} is not finished" in out
-    assert (ruled / "CHANGELOG.md").read_text() == log and (ruled / rp.PLAN).read_text() == plan
+    assert (ruled / "CHANGELOG.md").read_text(encoding="utf-8") == log and (ruled / rp.PLAN).read_text(encoding="utf-8") == plan
     assert nr.decide(ruled).story.id == second
 
     finish(ruled, second)
-    (ruled / "pyproject.toml").write_text('[project]\nname = "x"\nversion = "0.3.1"\n')
+    (ruled / "pyproject.toml").write_text('[project]\nname = "x"\nversion = "0.3.1"\n', encoding="utf-8")
     log = ruled / "CHANGELOG.md"
-    log.write_text(log.read_text().replace("# Changelog\n", "# Changelog\n\n## Unreleased\n\n- a loose note\n", 1))
+    log.write_text(log.read_text(encoding="utf-8").replace("# Changelog\n", "# Changelog\n\n## Unreleased\n\n- a loose note\n", 1), encoding="utf-8")
     step = nr.decide(ruled)
     assert (step.phase, step.command) == ("ship", ["ship", "0.3.2", "--readiness"])
     code, out = cli(capsys, ruled, "ship", "v0.3.2", "--readiness")
-    assert code == 0 and "pyproject.toml says 0.3.1" in out and "(unreleased)" in log.read_text()
+    assert code == 0 and "pyproject.toml says 0.3.1" in out and "(unreleased)" in log.read_text(encoding="utf-8")
 
     code, out = cli(capsys, ruled, "ship", "0.3.2", "--json")
     done = json.loads(out)
     assert code == 0 and done["stories"] == [first, second] and done["tag"].startswith("git tag v0.3.2")
-    text = log.read_text()
+    text = log.read_text(encoding="utf-8")
     body = text[text.index("## 0.3.2 - "):text.index("## 0.3.1 - ")]
     assert all(part in body for part in (first, second, "a loose note")) and "(unreleased)" not in text
     assert text.index("## Unreleased") < text.index("## 0.3.2 - ") and text.endswith("- old\n")
-    assert f"| 0.3.2 | Released | {done['date']} | 2 of 2 stories done | {first}, {second} |" in (ruled / rp.PLAN).read_text()
+    assert f"| 0.3.2 | Released | {done['date']} | 2 of 2 stories done | {first}, {second} |" in (ruled / rp.PLAN).read_text(encoding="utf-8")
     assert git(ruled, "tag") == "" and str(rp.current(ruled)) == "0.3.2"
     assert "already released" in cli(capsys, ruled, "ship", "0.3.2")[1]
 
@@ -313,16 +313,16 @@ def test_a_version_needs_a_plan_row_and_changelog_entries(ruled, capsys):  # DEV
 
 def test_a_release_dated_by_hand_counts_as_released(ruled):  # DEV-343 AC-8
     log = ruled / "CHANGELOG.md"
-    log.write_text(log.read_text().replace("## 0.3.1", "## 0.3.2 - 2026-02-03\n\n- by hand\n\n## 0.3.1"))
+    log.write_text(log.read_text(encoding="utf-8").replace("## 0.3.1", "## 0.3.2 - 2026-02-03\n\n- by hand\n\n## 0.3.1"), encoding="utf-8")
     rp.refresh_table(ruled)
-    assert "| 0.3.2 | Released | 2026-02-03 |" in (ruled / rp.PLAN).read_text() and rp.planned(ruled) == []
+    assert "| 0.3.2 | Released | 2026-02-03 |" in (ruled / rp.PLAN).read_text(encoding="utf-8") and rp.planned(ruled) == []
 
 
 def test_plan_health_and_status_show_versions(ruled, capsys):  # DEV-343 AC-9
     story = spec(ruled, "Fix the export")["story"]
     assert ph.factor_versions(ruled).value == 1.0
     path = sa.find_spec(ruled, story)
-    path.write_text(rp.set_header(path.read_text(), "Change", "breaking"))
+    path.write_text(rp.set_header(path.read_text(encoding="utf-8"), "Change", "breaking"), encoding="utf-8")
     factor = ph.factor_versions(ruled)
     assert factor.value == 0.0 and factor.items[0]["fix"] == f"agtoosa release plan next {story}"
     assert po.overview(ruled)["releases"] == [{"version": "0.3.2", "done": 0, "stories": [story]}]

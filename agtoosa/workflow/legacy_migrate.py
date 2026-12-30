@@ -197,7 +197,7 @@ def apply(root: Path) -> Dict[str, Any]:
             cur = cur.parent
         for d in reversed(missing):
             d.mkdir()
-            created_dirs.add(str(d.relative_to(root)))
+            created_dirs.add(d.relative_to(root).as_posix())  # "/" depth sorts on Windows too (DEV-325)
 
     def save_original(rel: str) -> None:
         target = backup / rel

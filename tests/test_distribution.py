@@ -98,9 +98,9 @@ class TestHomebrewFormula(unittest.TestCase):
     def test_parse_checksums_from_dir(self):
         with tempfile.TemporaryDirectory() as td:
             dir_path = Path(td)
-            (dir_path / "agtoosa-v0.2.1-darwin-arm64.tar.gz.sha256").write_text("hash_arm64  file.tar.gz\n")
-            (dir_path / "agtoosa-v0.2.1-darwin-x86_64.tar.gz.sha256").write_text("hash_x86  file.tar.gz\n")
-            (dir_path / "agtoosa-v0.2.1-linux-x86_64.tar.gz.sha256").write_text("hash_linux  file.tar.gz\n")
+            (dir_path / "agtoosa-v0.2.1-darwin-arm64.tar.gz.sha256").write_text("hash_arm64  file.tar.gz\n", encoding="utf-8")
+            (dir_path / "agtoosa-v0.2.1-darwin-x86_64.tar.gz.sha256").write_text("hash_x86  file.tar.gz\n", encoding="utf-8")
+            (dir_path / "agtoosa-v0.2.1-linux-x86_64.tar.gz.sha256").write_text("hash_linux  file.tar.gz\n", encoding="utf-8")
 
             checksums = parse_checksums_from_dir(dir_path)
             self.assertEqual(checksums["darwin_arm64"], "hash_arm64")
@@ -249,15 +249,15 @@ class TestPluginManifests(unittest.TestCase):
         for rel, expected in mod.manifests().items():
             path = REPO_ROOT / rel
             self.assertTrue(path.is_file(), rel)
-            data = json.loads(path.read_text())
+            data = json.loads(path.read_text(encoding="utf-8"))
             self.assertEqual(data["version"], version, rel)
             self.assertEqual(data["version"], __version__, rel)
-            self.assertEqual(path.read_text(), mod.render(expected), f"{rel} is stale; run scripts/build_manifests.py")
+            self.assertEqual(path.read_text(encoding="utf-8"), mod.render(expected), f"{rel} is stale; run scripts/build_manifests.py")
         self.assertEqual(mod.main(["--check"]), 0)
 
     def test_ac4_pre_commit_hook_runs_build_then_strict_review(self):
         """DEV-323 AC-4"""
-        text = (REPO_ROOT / ".pre-commit-hooks.yaml").read_text()
+        text = (REPO_ROOT / ".pre-commit-hooks.yaml").read_text(encoding="utf-8")
         self.assertIn("- id: agtoosa-review", text)
         entry = next(line for line in text.splitlines() if line.strip().startswith("entry:"))
         self.assertLess(entry.index("agtoosa graph build"), entry.index("agtoosa review --strict"))
@@ -269,14 +269,14 @@ class TestContainerImage(unittest.TestCase):
 
     def test_ac5_dockerfile_non_root_and_dockerignore_excludes_secrets(self):
         """DEV-323 AC-5"""
-        docker = (REPO_ROOT / "Dockerfile").read_text()
+        docker = (REPO_ROOT / "Dockerfile").read_text(encoding="utf-8")
         self.assertIn("FROM python:3.12-slim", docker)
         user_lines = [l for l in docker.splitlines() if l.startswith("USER ")]
         self.assertTrue(user_lines and user_lines[-1].split()[1].split(":")[0] not in ("0", "root"))
         self.assertNotRegex(docker, r"(?m)^COPY \. ")
-        ignore = (REPO_ROOT / ".dockerignore").read_text().splitlines()
+        ignore = (REPO_ROOT / ".dockerignore").read_text(encoding="utf-8").splitlines()
         for entry in (".env", ".agtoosa/"):
             self.assertIn(entry, ignore)
-        ci = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text()
+        ci = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
         self.assertIn("docker build", ci)
         self.assertIn("--version", ci)

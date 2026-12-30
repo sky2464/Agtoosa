@@ -14,7 +14,7 @@ def build(tmp_path, files):
     for rel, text in files.items():
         target = tmp_path / rel
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text)
+        target.write_text(text, encoding="utf-8")
     store = GraphStore(tmp_path / ".agtoosa" / "graph.db")
     ParserEngine().index_workspace(tmp_path, store)
     return store
@@ -123,7 +123,7 @@ def test_no_edge_without_a_known_owner(tmp_path, source):  # DEV-301 AC-6
 def test_links_follow_incremental_changes(tmp_path):  # DEV-301 AC-5 AC-6
     store = build(tmp_path, {"A.swift": "struct S { func go() { free() } }\n", "B.swift": "func free() {}\n"})
     assert calls(store) == {("S.go", "free")}
-    (tmp_path / "C.swift").write_text("func free() {}\n")
+    (tmp_path / "C.swift").write_text("func free() {}\n", encoding="utf-8")
     ParserEngine().index_workspace(tmp_path, store)
     assert calls(store) == set()
     (tmp_path / "C.swift").unlink()
@@ -173,7 +173,7 @@ def test_trial_run_is_recorded_as_counts_only():  # DEV-301 AC-10
     """Checks the record only; the run and the hand check of 30 calls are manual."""
     from pathlib import Path
 
-    record = (Path(__file__).parents[1] / "docs/research/2026-12-23-swift-grammar-spike.md").read_text()
+    record = (Path(__file__).parents[1] / "docs/research/2026-12-23-swift-grammar-spike.md").read_text(encoding="utf-8")
     section = record.split("## Run on the trial app", 1)[1]
     for measure in ("Swift files parsed", "Files with syntax errors", "Types", "Functions", "linked", "build` time",
                     "Hand check"):

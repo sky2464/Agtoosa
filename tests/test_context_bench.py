@@ -57,7 +57,7 @@ def test_transcripts_replace_the_simulation(tmp_path, capsys):
         runs.append({"task": t["id"], "mode": "raw", "tokens": 1000, "tool_calls": 10, "wall_s": 3.0, "success": True})
         runs.append({"task": t["id"], "mode": "graph", "tokens": 400, "tool_calls": 4, "wall_s": 1.0, "success": t["id"] != "T1"})
     path = tmp_path / "runs.json"
-    path.write_text(json.dumps(runs))
+    path.write_text(json.dumps(runs), encoding="utf-8")
     _, out = run_cli(None, capsys, "--transcripts", str(path), "--json")
     rep = json.loads(out)
     assert rep["agent"] == "recorded transcripts"
@@ -67,11 +67,11 @@ def test_transcripts_replace_the_simulation(tmp_path, capsys):
 
 def test_bad_transcript_and_bad_task_set_fail(tmp_path, capsys):
     bad = tmp_path / "bad.json"
-    bad.write_text(json.dumps([{"task": "T1", "mode": "other"}]))
+    bad.write_text(json.dumps([{"task": "T1", "mode": "other"}]), encoding="utf-8")
     code, out = run_cli(None, capsys, "--transcripts", str(bad))
     assert code == 1 and "missing" in out
     broken = tmp_path / "tasks.json"
-    broken.write_text(json.dumps({"corpus": {}, "tasks": [{"id": "X", "target": "t", "query": "q", "needs": ["nope.py"]}]}))
+    broken.write_text(json.dumps({"corpus": {}, "tasks": [{"id": "X", "target": "t", "query": "q", "needs": ["nope.py"]}]}), encoding="utf-8")
     code, out = run_cli(None, capsys, "--tasks", str(broken))
     assert code == 1 and "outside the corpus" in out
     code, out = run_cli(None, capsys, "--tasks", str(tmp_path / "missing.json"))
@@ -110,8 +110,8 @@ def test_pre_edit_previews_and_rejects_escape(indexed):
 def test_post_edit_fails_on_new_cycle(indexed):
     root, store = indexed
     assert edit_guard.post_edit(store, root, ["shop/pricing.py"])["passed"] in (True, False)
-    (root / "shop/cyc_a.py").write_text("from shop.cyc_b import b\n\ndef a():\n    return b()\n")
-    (root / "shop/cyc_b.py").write_text("from shop.cyc_a import a\n\ndef b():\n    return a()\n")
+    (root / "shop/cyc_a.py").write_text("from shop.cyc_b import b\n\ndef a():\n    return b()\n", encoding="utf-8")
+    (root / "shop/cyc_b.py").write_text("from shop.cyc_a import a\n\ndef b():\n    return a()\n", encoding="utf-8")
     res = edit_guard.post_edit(store, root, ["shop/cyc_a.py"])
     assert res["passed"] is False and res["errors"]
 
@@ -126,10 +126,10 @@ def test_guard_cli_requires_path(indexed, capsys):
 
 
 def make_docs(tmp_path, readme, ledger=None):
-    (tmp_path / "README.md").write_text(readme)
+    (tmp_path / "README.md").write_text(readme, encoding="utf-8")
     if ledger is not None:
         (tmp_path / "docs/evidence").mkdir(parents=True)
-        (tmp_path / claims.LEDGER).write_text(json.dumps({"claims": ledger}))
+        (tmp_path / claims.LEDGER).write_text(json.dumps({"claims": ledger}), encoding="utf-8")
     return tmp_path
 
 

@@ -41,7 +41,7 @@ def story(tmp_path, monkeypatch):
     (root / ".gitignore").write_text(".agtoosa/\n", encoding="utf-8")
     name = sa.create(root, "Add export", goal="g", proof="p", criteria=["a"], tasks=["t"], interview=ANSWERS)["story"]
     path = sa.find_spec(root, name)
-    path.write_text(path.read_text().replace("**Status:** Planned", "**Status:** Build-ready"))
+    path.write_text(path.read_text(encoding="utf-8").replace("**Status:** Planned", "**Status:** Build-ready"), encoding="utf-8")
     git(root, "add", "-A")
     git(root, "commit", "-q", "-m", "start")
     return root, name, path
@@ -90,7 +90,7 @@ def test_the_policy_can_require_a_signature(story, policy):
     assert drift_levels(root) == ["error"]
     approvals.create(root, name, "spec", path, "Test")
     assert approval_items(root, name) == [] and drift_levels(root) == []
-    path.write_text(path.read_text().replace("- **AC-1**: a", "- **AC-1**: a and b"))
+    path.write_text(path.read_text(encoding="utf-8").replace("- **AC-1**: a", "- **AC-1**: a and b"), encoding="utf-8")
     with pytest.raises(bl.BuildError, match="content_changed"):
         build(root, name)
     assert drift_levels(root) == ["error"]
@@ -100,7 +100,7 @@ def test_a_spec_changed_after_approval_is_shown_but_does_not_stop_work(story):
     # DEV-311 AC-1
     root, name, path = story
     approvals.create(root, name, "spec", path, "Test")
-    path.write_text(path.read_text().replace("- **AC-1**: a", "- **AC-1**: a and b"))
+    path.write_text(path.read_text(encoding="utf-8").replace("- **AC-1**: a", "- **AC-1**: a and b"), encoding="utf-8")
     assert drift_levels(root) == ["info"]
     assert "changed after it was approved" in approval_items(root, name)[0]["message"]
     build(root, name)
@@ -178,10 +178,10 @@ def test_studio_starts_a_ready_unsigned_story_only(story):
     def studio():
         return StudioData(root, None, spawn=spawn)
 
-    path.write_text(path.read_text().replace("**Status:** Build-ready", "**Status:** Planned"))
+    path.write_text(path.read_text(encoding="utf-8").replace("**Status:** Build-ready", "**Status:** Planned"), encoding="utf-8")
     with pytest.raises(StudioActionError, match="not build-ready"):
         studio().start_run(name)
-    path.write_text(path.read_text().replace("**Status:** Planned", "**Status:** Build-ready"))
+    path.write_text(path.read_text(encoding="utf-8").replace("**Status:** Planned", "**Status:** Build-ready"), encoding="utf-8")
     entry = next(s for s in studio().specs(private=True)["stories"] if s["story"] == name)
     assert entry["approval"]["ready"] and not entry["approval"]["required"] and not entry["approval"]["approved"]
     assert [r["story"] for r in studio().agents()["runnable"]] == [name]
@@ -229,7 +229,7 @@ class DispatchWithoutSignatureTests(DispatchCase):
         # DEV-311 AC-5
         git(self.root, "checkout", "-q", "-b", "agtoosa/story/DEV-900")
         spec = self.root / SPEC
-        spec.write_text(spec.read_text().replace("files exist", "nothing exists"), encoding="utf-8")
+        spec.write_text(spec.read_text(encoding="utf-8").replace("files exist", "nothing exists"), encoding="utf-8")
         git(self.root, "commit", "-qam", "weaken")
         git(self.root, "checkout", "-q", "main")
         with self.assertRaisesRegex(dp.DispatchError, "differs from the one here"):

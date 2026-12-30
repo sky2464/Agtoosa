@@ -77,7 +77,7 @@ def spec(root, sid, status="Build-ready", tasks="- [ ] **Task 1.1**: Add totals 
     path = root / where / f"spec-{sid}-x.md"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(f"# {sid}: Story {sid}\n\n> **Status:** {status}\n\n## Acceptance Criteria\n\n- **AC-1**: one\n- **AC-2**: two\n\n"
-                    f"## Tasks\n\n{tasks}\n\n## Dependencies\n\n- {deps}\n")
+                    f"## Tasks\n\n{tasks}\n\n## Dependencies\n\n- {deps}\n", encoding="utf-8")
     return path
 
 
@@ -85,17 +85,17 @@ def plan(root, rows, heading="Wave 1 — first", body=""):
     (root / "docs").mkdir(exist_ok=True)
     table = "".join(f"| {i} | {sid} | Story {sid} | — | [spec](specs/spec-{sid}-x.md) |\n" for i, sid in enumerate(rows, 1))
     (root / "docs/Master-Plan.md").write_text(f"# Plan\n\n## Next Development Queue\n\n### {heading}\n\n{body}\n\n"
-                                              f"| # | Story | Title | Issue | Spec |\n|---|---|---|---|---|\n{table}\n")
+                                              f"| # | Story | Title | Issue | Spec |\n|---|---|---|---|---|\n{table}\n", encoding="utf-8")
 
 
 @pytest.fixture
 def shop(tmp_path):
     spec(tmp_path, "DEV-001")
     plan(tmp_path, ["DEV-001"])
-    (tmp_path / "shop.py").write_text("def total(items):\n    return sum(items)\n")
-    (tmp_path / "till.py").write_text("from shop import total\n\n\ndef pay(items):\n    return total(items)\n")
+    (tmp_path / "shop.py").write_text("def total(items):\n    return sum(items)\n", encoding="utf-8")
+    (tmp_path / "till.py").write_text("from shop import total\n\n\ndef pay(items):\n    return total(items)\n", encoding="utf-8")
     (tmp_path / "tests").mkdir()
-    (tmp_path / "tests/test_shop.py").write_text("from shop import total\n\n\ndef test_total():\n    # DEV-001 AC-1\n    assert total([1]) == 1\n")
+    (tmp_path / "tests/test_shop.py").write_text("from shop import total\n\n\ndef test_total():\n    # DEV-001 AC-1\n    assert total([1]) == 1\n", encoding="utf-8")
     return tmp_path
 
 
@@ -159,8 +159,8 @@ def test_status_plan_without_a_graph_or_a_plan(shop, tmp_path_factory, capsys):
 
 def test_epics_with_open_boxes_are_part_of_the_plan(shop):
     # DEV-310 AC-2
-    (shop / "docs/specs/epic-001-a.md").write_text("# Epic EPIC-001: Big\n\n- [x] one\n- [ ] two\n")
-    (shop / "docs/specs/epic-002-b.md").write_text("# Epic EPIC-002: Finished\n\n- [x] one\n")
+    (shop / "docs/specs/epic-001-a.md").write_text("# Epic EPIC-001: Big\n\n- [x] one\n- [ ] two\n", encoding="utf-8")
+    (shop / "docs/specs/epic-002-b.md").write_text("# Epic EPIC-002: Finished\n\n- [x] one\n", encoding="utf-8")
     parts = plan_overview.overview(shop)["parts"]
     assert [p["part"] for p in parts] == ["Wave 1 — first", "EPIC-001 — Big"] and parts[1]["state"] == "1 of 2 boxes open"
 
@@ -220,9 +220,9 @@ def test_next_dry_shows_linked_code_and_suggests_untested_code_when_idle(shop, c
     assert "Code: shop.py" in out and "Slash command: /ag-build" in out
     spec(shop, "DEV-001", status="Done", tasks="- [x] **Task 1.1**: x")
     plan(shop, [])
-    (shop / "tax.py").write_text("def rate():\n    return 1\n")
+    (shop / "tax.py").write_text("def rate():\n    return 1\n", encoding="utf-8")
     for name in ("a", "b"):
-        (shop / f"{name}.py").write_text(f"from tax import rate\n\n\ndef use_{name}():\n    return rate()\n")
+        (shop / f"{name}.py").write_text(f"from tax import rate\n\n\ndef use_{name}():\n    return rate()\n", encoding="utf-8")
     index(shop)
     assert main(["-C", str(shop), "next", "dry"]) == 0
     out = capsys.readouterr().out
@@ -260,7 +260,7 @@ def test_a_loop_among_finished_stories_does_not_stop_planning():
 def test_status_under_a_heading_is_read(tmp_path, text):
     # DEV-310 AC-5
     path = tmp_path / "spec-DEV-001-x.md"
-    path.write_text(f"# DEV-001: X\n\n{text}")
+    path.write_text(f"# DEV-001: X\n\n{text}", encoding="utf-8")
     assert plan_sync.parse_spec(path)["status"] == "done"
 
 

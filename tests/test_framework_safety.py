@@ -26,15 +26,15 @@ def test_docs_only_change_needs_no_tests(tmp_path):
 
 def test_code_change_requires_related_tests(tmp_path):
     (tmp_path / "tests").mkdir()
-    (tmp_path / "tests/test_widget.py").write_text("def test_a(): pass\n")
-    (tmp_path / "tests/test_other.py").write_text("def test_b(): pass\n")
+    (tmp_path / "tests/test_widget.py").write_text("def test_a(): pass\n", encoding="utf-8")
+    (tmp_path / "tests/test_other.py").write_text("def test_b(): pass\n", encoding="utf-8")
     res = ts.decide(tmp_path, ["src/widget.py"])
     assert res["verdict"] == "required" and res["tests"] == ["tests/test_widget.py"] and "test_other" not in res["run"]
 
 
 def test_import_fallback_and_full_suite_hint(tmp_path):
     (tmp_path / "tests").mkdir()
-    (tmp_path / "tests/test_all.py").write_text("from pkg.mod import f\n")
+    (tmp_path / "tests/test_all.py").write_text("from pkg.mod import f\n", encoding="utf-8")
     assert ts.decide(tmp_path, ["pkg/mod.py"])["tests"] == ["tests/test_all.py"]
     assert "full suite" in ts.decide(tmp_path, ["zzz/none.py"])["run"]
 
@@ -61,7 +61,7 @@ def test_window_expires_and_damaged_state_is_closed(tmp_path):
     mt.open_window(tmp_path, 5, "x")
     later = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=6)
     assert mt.status(tmp_path, now=later)["open"] is False
-    (tmp_path / mt.STATE).write_text("{not json")
+    (tmp_path / mt.STATE).write_text("{not json", encoding="utf-8")
     assert mt.status(tmp_path)["open"] is False
 
 
@@ -84,11 +84,11 @@ def test_window_needs_reason_and_sane_length(tmp_path):
 # ---- DEV-190 ----
 def test_write_journals_and_undo_restores(tmp_path):
     f = tmp_path / "a.txt"
-    f.write_text("old")
+    f.write_text("old", encoding="utf-8")
     uid = sw.write(f, "new", root=tmp_path)
-    assert f.read_text() == "new" and sw.entries(tmp_path)[0]["id"] == uid
+    assert f.read_text(encoding="utf-8") == "new" and sw.entries(tmp_path)[0]["id"] == uid
     sw.undo(tmp_path)
-    assert f.read_text() == "old" and not sw.entries(tmp_path)
+    assert f.read_text(encoding="utf-8") == "old" and not sw.entries(tmp_path)
 
 
 def test_undo_removes_a_file_the_command_created(tmp_path):
@@ -99,25 +99,25 @@ def test_undo_removes_a_file_the_command_created(tmp_path):
 
 def test_undo_refuses_after_later_edit_unless_forced(tmp_path):
     f = tmp_path / "a.txt"
-    f.write_text("old")
+    f.write_text("old", encoding="utf-8")
     sw.write(f, "new", root=tmp_path)
-    f.write_text("hand edited")
+    f.write_text("hand edited", encoding="utf-8")
     with pytest.raises(sw.SafeWriteError, match="edited"):
         sw.undo(tmp_path)
     sw.undo(tmp_path, force=True)
-    assert f.read_text() == "old"
+    assert f.read_text(encoding="utf-8") == "old"
 
 
 def test_undo_goes_newest_first_per_file(tmp_path):
     f = tmp_path / "a.txt"
-    f.write_text("v0")
+    f.write_text("v0", encoding="utf-8")
     first = sw.write(f, "v1", root=tmp_path)
     sw.write(f, "v2", root=tmp_path)
     with pytest.raises(sw.SafeWriteError, match="later command"):
         sw.undo(tmp_path, first)
     sw.undo(tmp_path)
     sw.undo(tmp_path)
-    assert f.read_text() == "v0"
+    assert f.read_text(encoding="utf-8") == "v0"
 
 
 def test_secrets_are_refused_and_nothing_is_written(tmp_path):

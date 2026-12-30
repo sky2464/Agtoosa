@@ -18,6 +18,7 @@ from typing import Any, Dict, List, Optional
 from agtoosa.core import evidence as ev
 from agtoosa.core.security import redact_secrets
 from agtoosa.workflow import build_loop as bl
+from agtoosa.core.processes import split_command
 
 PHASES = ["Build a feedback loop", "Reproduce", "Minimise", "Hypothesise", "Fix", "Regression-test"]
 QUICK_PHASES = 3
@@ -87,7 +88,7 @@ def phase(root: Path, slug: str, n: int, notes: str) -> Dict[str, Any]:
 def repro(root: Path, slug: str, command: str, timeout: int = 300) -> Dict[str, Any]:
     """Run the minimal repro (no shell). A repro must fail; one that passes proves nothing."""
     session = _load(root, slug)
-    argv = shlex.split(command or "")
+    argv = split_command(command or "")
     if not argv:
         raise DebugQAError("a repro command is required")
     try:

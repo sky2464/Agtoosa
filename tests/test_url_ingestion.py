@@ -50,5 +50,5 @@ def test_ingest_refuses_path_outside_workspace(tmp_path):
     ws = tmp_path / "ws"
     ws.mkdir()
     outside = tmp_path / "secret.md"
-    outside.write_text("# s\n")
+    outside.write_text("# s\n", encoding="utf-8")
     assert main(["-C", str(ws), "ingest", str(outside)]) == 1

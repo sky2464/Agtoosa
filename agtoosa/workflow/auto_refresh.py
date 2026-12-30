@@ -22,6 +22,7 @@ from typing import Dict, List, Optional, Tuple
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser import ParserEngine
 from agtoosa.review.freshness import workspace_changes
+from agtoosa.core.processes import pid_alive
 
 MAX_CHANGED_FILES = 200
 TIME_LIMIT_SECONDS = 2.0
@@ -98,15 +99,8 @@ def _lock_is_stale(info: Optional[Dict]) -> bool:
     pid = info.get("pid")
     if not isinstance(pid, int) or pid <= 0:
         return True
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
+    if not pid_alive(pid):  # never signal 0: on Windows that sends Ctrl+C (DEV-325)
         return True
-    except PermissionError:
-        pass
-    except OSError as exc:
-        if exc.errno == errno.ESRCH:
-            return True
     recorded = info.get("start_time")
     if recorded:
         current = _process_start_time(pid)

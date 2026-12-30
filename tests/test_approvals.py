@@ -57,9 +57,9 @@ def test_hand_written_approval_is_rejected(tmp_path):
               "approver": "bot", "approved_at": "2026-01-01T00:00:00Z", "signature": "0" * 64}
     rec = approvals.record_path(tmp_path, story, "spec")
     rec.parent.mkdir(parents=True)
-    rec.write_text(json.dumps(forged))
+    rec.write_text(json.dumps(forged), encoding="utf-8")
     assert approvals.verify(tmp_path, story, "spec", path).reason == "bad_signature"
-    path.write_text(path.read_text().replace("**Status:** Planned", "**Status:** Build-ready"))
+    path.write_text(path.read_text(encoding="utf-8").replace("**Status:** Planned", "**Status:** Build-ready"), encoding="utf-8")
     with pytest.raises(bl.BuildError, match="bad_signature"):
         bl.complete_task(tmp_path, story, "true")
 
@@ -68,7 +68,7 @@ def test_status_edit_alone_does_not_unlock_build_when_signatures_are_required(tm
     story = make(tmp_path)
     require_signatures(tmp_path)
     path = sa.find_spec(tmp_path, story)
-    path.write_text(path.read_text().replace("**Status:** Planned", "**Status:** Build-ready"))
+    path.write_text(path.read_text(encoding="utf-8").replace("**Status:** Planned", "**Status:** Build-ready"), encoding="utf-8")
     with pytest.raises(bl.BuildError, match="no_approval"):
         bl.complete_task(tmp_path, story, "true")
 
@@ -78,7 +78,7 @@ def test_approval_for_v1_does_not_unlock_v2(tmp_path):
     sa.approve(tmp_path, story, "Navid")
     path = sa.find_spec(tmp_path, story)
     assert approvals.verify(tmp_path, story, "spec", path).valid
-    path.write_text(path.read_text().replace("- **AC-1**: a", "- **AC-1**: a and b"))
+    path.write_text(path.read_text(encoding="utf-8").replace("- **AC-1**: a", "- **AC-1**: a and b"), encoding="utf-8")
     assert approvals.verify(tmp_path, story, "spec", path).reason == "content_changed"
 
 
@@ -93,7 +93,7 @@ def test_progress_ticks_and_evidence_keep_approval_valid(tmp_path):
     story = make(tmp_path)
     sa.approve(tmp_path, story, "Navid")
     path = sa.find_spec(tmp_path, story)
-    path.write_text(path.read_text().replace("- [ ] **Task 1.1**", "- [x] **Task 1.1**") + "\n## Evidence\n\n- ok\n")
+    path.write_text(path.read_text(encoding="utf-8").replace("- [ ] **Task 1.1**", "- [x] **Task 1.1**") + "\n## Evidence\n\n- ok\n", encoding="utf-8")
     assert approvals.verify(tmp_path, story, "spec", path).valid
 
 
@@ -102,7 +102,7 @@ def test_record_cannot_be_replayed_on_another_story(tmp_path):
     sa.approve(tmp_path, a, "Navid")
     src = approvals.record_path(tmp_path, a, "spec")
     dst = approvals.record_path(tmp_path, b, "spec")
-    dst.write_text(src.read_text())
+    dst.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
     assert not approvals.verify(tmp_path, b, "spec", sa.find_spec(tmp_path, b)).valid
 
 

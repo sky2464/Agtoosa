@@ -16,12 +16,12 @@ import datetime
 import hashlib
 import json
 import re
-import shlex
 import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from agtoosa.core.security import redact_secrets
+from agtoosa.core.processes import split_command
 
 PROVEN, CONTRADICTED, CLAIMED, MISSING = "proven", "contradicted", "claimed", "missing"
 STATES = (PROVEN, CONTRADICTED, CLAIMED, MISSING)
@@ -123,7 +123,7 @@ def run(root: Path, story: str, criterion: str, command: str, timeout: int = 900
     ``fingerprints`` verify gate can detect later tampering.
     """
     text = _check_criterion(root, story, criterion)
-    argv = shlex.split(command or "")
+    argv = split_command(command or "")
     if not argv:
         raise EvidenceError("a command is required")
     try:

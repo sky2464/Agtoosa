@@ -18,7 +18,6 @@ import hashlib
 import json
 import os
 import re
-import shlex
 import shutil
 import subprocess
 import sys
@@ -44,6 +43,7 @@ from agtoosa.workflow import spec_model as sm
 from agtoosa.workflow import work_packages as wp
 from agtoosa.workflow.hook_guard import PROTECTED_PARTS
 from agtoosa.workflow.project_manager import PM_DIR
+from agtoosa.core.processes import split_command
 
 CONFIG = Path(".agtoosa") / "dispatch.json"
 RUNS = Path(".agtoosa") / "runs"
@@ -155,7 +155,7 @@ def fallbacks_from(config: Dict[str, Any], primary: str) -> List[aa.CommandAdapt
 
 def settings_from(config: Dict[str, Any], test_command: str = "", parallel: Optional[int] = None) -> Settings:
     command = test_command or config.get("test_command") or ""
-    if not shlex.split(command):
+    if not split_command(command):
         raise DispatchError("a test command is required (--test or test_command): a task is never done without a result")
     out = Settings(test_command=command)
     for key in ("token_budget", "time_budget_seconds", "max_attempts", "parallel", "check_timeout_seconds"):
@@ -702,7 +702,7 @@ class Dispatcher:
 
         _local_settings(self.root, tree)
         timeout = self.settings.check_timeout_seconds
-        code, output, timed_out = aa.bounded_run(shlex.split(self.settings.test_command), tree, _check_env(), timeout)
+        code, output, timed_out = aa.bounded_run(split_command(self.settings.test_command), tree, _check_env(), timeout)
         log.append(f"== tests exit {code}\n{_tail(output, 40)}")
         judged("tests", code == 0 and not timed_out)
         if code != 0 or timed_out:

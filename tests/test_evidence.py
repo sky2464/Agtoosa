@@ -56,9 +56,9 @@ def test_changed_spec_invalidates_old_evidence_but_ticks_do_not(story):
     root, sid = story
     ev.run(root, sid, "AC-1", OK)
     path = sa.find_spec(root, sid)
-    path.write_text(path.read_text().replace("- [ ] **Task 1.1**", "- [x] **Task 1.1**"))
+    path.write_text(path.read_text(encoding="utf-8").replace("- [ ] **Task 1.1**", "- [x] **Task 1.1**"), encoding="utf-8")
     assert states(root, sid)["AC-1"] == ev.PROVEN
-    path.write_text(path.read_text().replace("**AC-1**: one", "**AC-1**: one and more"))
+    path.write_text(path.read_text(encoding="utf-8").replace("**AC-1**: one", "**AC-1**: one and more"), encoding="utf-8")
     assert states(root, sid)["AC-1"] == ev.MISSING
 
 
@@ -67,7 +67,7 @@ def test_unknown_criterion_and_damaged_ledger(story):
     with pytest.raises(ev.EvidenceError):
         ev.run(root, sid, "AC-9", OK)
     ev.run(root, sid, "AC-1", OK)
-    with ev.ledger_path(root, sid).open("a") as fh:
+    with ev.ledger_path(root, sid).open("a", encoding="utf-8") as fh:
         fh.write("not json\n")
     assert states(root, sid)["AC-1"] == ev.PROVEN
 
@@ -87,7 +87,7 @@ def test_ship_require_evidence_uses_the_ledger(story):
 
     root, sid = story
     path = sa.find_spec(root, sid)
-    path.write_text(path.read_text().replace("- [ ] **Task 1.1**", "- [x] **Task 1.1**"))
+    path.write_text(path.read_text(encoding="utf-8").replace("- [ ] **Task 1.1**", "- [x] **Task 1.1**"), encoding="utf-8")
     assert main(["-C", str(root), "graph", "build"]) == 0
     engine = LifecycleEngine(GraphStore(root / ".agtoosa/graph.db"), root)
     ok, reasons = engine.verify_ship_proof(sid, require_evidence=True)

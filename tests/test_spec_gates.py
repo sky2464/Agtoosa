@@ -28,7 +28,7 @@ GOOD = """# DEV-001: Thing
 def spec(tmp_path, text=GOOD, n="001"):
     d = tmp_path / "docs/specs"
     d.mkdir(parents=True, exist_ok=True)
-    (d / f"spec-DEV-{n}-thing.md").write_text(text)
+    (d / f"spec-DEV-{n}-thing.md").write_text(text, encoding="utf-8")
 
 
 # ---- DEV-215 ----
@@ -55,7 +55,7 @@ def test_analyze_duplicates_bad_task_refs_and_done_with_open_tasks(tmp_path):
 
 def test_analyze_unknown_story_reference_and_plan_row(tmp_path):
     spec(tmp_path, GOOD + "\nDepends on DEV-777.\n")
-    (tmp_path / "docs/Master-Plan.md").write_text("| 1 | DEV-002 | other | x | y |\n")
+    (tmp_path / "docs/Master-Plan.md").write_text("| 1 | DEV-002 | other | x | y |\n", encoding="utf-8")
     msgs = " | ".join(i["issue"] for i in sq.analyze(tmp_path, "DEV-001"))
     assert "DEV-777" in msgs and "no row" in msgs
 
@@ -88,7 +88,7 @@ def test_constitution_violations_and_levels(tmp_path):
 
 def test_forbid_applies_to_plan_too(tmp_path):
     cn.init(tmp_path)
-    (tmp_path / "docs/Master-Plan.md").write_text("api_key = abcdefgh12345\n")
+    (tmp_path / "docs/Master-Plan.md").write_text("api_key = abcdefgh12345\n", encoding="utf-8")
     assert any("Master-Plan" in f.path for f in cn.check(tmp_path)["findings"])
 
 
@@ -105,7 +105,7 @@ def test_error_violation_blocks_approval_but_warn_does_not(tmp_path):
 def test_amend_bumps_version_and_logs(tmp_path):
     cn.init(tmp_path)
     assert cn.amend(tmp_path, "relax task limit")["version"] == 2
-    assert cn.load(tmp_path)["version"] == 2 and "relax task limit" in (tmp_path / cn.PATH).read_text()
+    assert cn.load(tmp_path)["version"] == 2 and "relax task limit" in (tmp_path / cn.PATH).read_text(encoding="utf-8")
     with pytest.raises(cn.ConstitutionError):
         cn.amend(tmp_path, "  ")
 
@@ -113,7 +113,7 @@ def test_amend_bumps_version_and_logs(tmp_path):
 def test_invalid_check_regex_and_advisory_listed(tmp_path):
     cn.init(tmp_path)
     p = tmp_path / cn.PATH
-    p.write_text(p.read_text().replace("## Amendments", "- **P-9** [warn]: Be kind.\n- **P-8** [error]: bad\n  check: forbid (\n\n## Amendments"))
+    p.write_text(p.read_text(encoding="utf-8").replace("## Amendments", "- **P-9** [warn]: Be kind.\n- **P-8** [error]: bad\n  check: forbid (\n\n## Amendments"), encoding="utf-8")
     with pytest.raises(cn.ConstitutionError, match="invalid regex"):
         cn.load(tmp_path)
 

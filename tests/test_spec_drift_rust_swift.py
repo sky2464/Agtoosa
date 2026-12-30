@@ -185,9 +185,9 @@ def test_ac7_junit_from_nextest_and_swift_test_fails_criteria(tmp_path):
     root = _repo(tmp_path, {"src/lib.rs": LIB_RS, "Tests/AdderTests/AdderTests.swift": SWIFT_TEST})
     texts = drift.native_test_texts(root)
     unmatched: list = []
-    failed = drift.failing_test_files((FIXTURES / "cargo-nextest.xml").read_text(), texts, unmatched)
+    failed = drift.failing_test_files((FIXTURES / "cargo-nextest.xml").read_text(encoding="utf-8"), texts, unmatched)
     assert "src/lib.rs" in failed and unmatched == ["adder::removed::gone_test"]
-    failed = drift.failing_test_files((FIXTURES / "swift-test.xml").read_text(), texts, [])
+    failed = drift.failing_test_files((FIXTURES / "swift-test.xml").read_text(encoding="utf-8"), texts, [])
     assert "Tests/AdderTests/AdderTests.swift" in failed
     (root / "src" / "lib.rs").write_text(LIB_RS + "\n", encoding="utf-8")
     result = drift.run(root, base_ref="HEAD", junit_path=str(FIXTURES / "cargo-nextest.xml"))

@@ -109,11 +109,11 @@ class TestClaudeFolders(unittest.TestCase):
     def test_default_policy_file_does_not_close_the_folders(self):
         from agtoosa.security import policy
         (self.root / ".agtoosa").mkdir()
-        (self.root / ".agtoosa" / "policy.yml").write_text(policy.default_text())
+        (self.root / ".agtoosa" / "policy.yml").write_text(policy.default_text(), encoding="utf-8")
         self.assertTrue(self.decide(self.memory / "a.md").allow)
         self.assertTrue(self.decide(self.scratch / "a.txt").allow)
         self.assert_denied(self.memory / "secrets" / "a.md", "policy_path_denied[paths.deny:secrets/**]")
-        (self.root / ".agtoosa" / "policy.yml").write_text("version: 1\npaths:\n  allow: [src/**]\n")
+        (self.root / ".agtoosa" / "policy.yml").write_text("version: 1\npaths:\n  allow: [src/**]\n", encoding="utf-8")
         self.assertTrue(self.decide(self.memory / "a.md").allow)
         self.assertFalse(self.decide(self.root / "other.py").allow)
 
@@ -158,9 +158,9 @@ class TestClaudeFolders(unittest.TestCase):
         tree.mkdir()
         gitdir = self.root / ".git" / "worktrees" / "tree"
         gitdir.mkdir(parents=True)
-        (tree / ".git").write_text(f"gitdir: {gitdir}\n")
+        (tree / ".git").write_text(f"gitdir: {gitdir}\n", encoding="utf-8")
         self.assert_denied(self.memory / "a.md", root=tree)
-        (gitdir / "gitdir").write_text(f"{tree / '.git'}\n")
+        (gitdir / "gitdir").write_text(f"{tree / '.git'}\n", encoding="utf-8")
         self.assertTrue(self.decide(self.memory / "a.md", root=tree).allow)
         self.assertTrue(self.decide(self.memory / "a.md", root=self.root / "work").allow)
 
@@ -201,10 +201,10 @@ class TestInstall(unittest.TestCase):
             root = Path(d)
             p = root / ".claude" / "settings.json"
             p.parent.mkdir()
-            p.write_text(json.dumps({"model": "x", "hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "echo mine"}]}], "Stop": []}}))
+            p.write_text(json.dumps({"model": "x", "hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "echo mine"}]}], "Stop": []}}), encoding="utf-8")
             self.assertTrue(hook_guard.install_claude_hooks(root))
             self.assertTrue(hook_guard.install_claude_hooks(root))
-            data = json.loads(p.read_text())
+            data = json.loads(p.read_text(encoding="utf-8"))
             self.assertEqual(data["model"], "x")
             entries = data["hooks"]["PreToolUse"]
             self.assertEqual(len(entries), 2)
@@ -216,10 +216,10 @@ class TestInstall(unittest.TestCase):
             root = Path(d)
             p = root / ".claude" / "settings.json"
             p.parent.mkdir()
-            p.write_text(json.dumps({"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "echo mine"}]}]}}))
+            p.write_text(json.dumps({"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "echo mine"}]}]}}), encoding="utf-8")
             hook_guard.install_claude_hooks(root)
             self.assertTrue(hook_guard.uninstall_claude_hooks(root))
-            data = json.loads(p.read_text())
+            data = json.loads(p.read_text(encoding="utf-8"))
             self.assertEqual(len(data["hooks"]["PreToolUse"]), 1)
             self.assertFalse(hook_guard.claude_hooks_installed(root))
 
@@ -228,9 +228,9 @@ class TestInstall(unittest.TestCase):
             root = Path(d)
             p = root / ".claude" / "settings.json"
             p.parent.mkdir()
-            p.write_text("{ not json")
+            p.write_text("{ not json", encoding="utf-8")
             self.assertFalse(hook_guard.install_claude_hooks(root))
-            self.assertEqual(p.read_text(), "{ not json")
+            self.assertEqual(p.read_text(encoding="utf-8"), "{ not json")
 
     def test_agent_init_installs_hook_for_claude_target(self):
         from agtoosa.cli.main import main

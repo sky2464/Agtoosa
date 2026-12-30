@@ -165,7 +165,7 @@ def _replace_json(path: Path, data: Dict[str, Any]) -> None:
 def _guarded(root: Path) -> Iterator[None]:
     """One process at a time inspects and reclaims the lock. The system drops this guard when its holder dies."""
     (root / GUARD).parent.mkdir(parents=True, exist_ok=True)
-    with (root / GUARD).open("a") as fh:
+    with (root / GUARD).open("a", encoding="utf-8") as fh:
         if fcntl is not None:
             fcntl.flock(fh, fcntl.LOCK_EX)
         yield

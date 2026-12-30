@@ -17,7 +17,7 @@ def spec(root: Path, sid: str, title: str, status="Planned", criteria=1, tasks=(
     lines += ["", "## Tasks"]
     for i, done in enumerate(tasks, 1):
         lines.append(f"- [{'x' if done else ' '}] **Task {i}.1**: step {i}")
-    (d / f"spec-{sid}-{title.lower().replace(' ', '-')}.md").write_text("\n".join(lines) + "\n")
+    (d / f"spec-{sid}-{title.lower().replace(' ', '-')}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def master_plan(root: Path, waves):
@@ -28,7 +28,7 @@ def master_plan(root: Path, waves):
         lines += [f"### Wave {number}", "", "| # | Story | Title | Issue | Spec |", "|---|---|---|---|---|"]
         lines += [f"| {i} | {sid} | {title} | — | — |" for i, (sid, title) in enumerate(rows, 1)]
         lines.append("")
-    (docs / "Master-Plan.md").write_text("\n".join(lines) + "\n")
+    (docs / "Master-Plan.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def plan_json(root: Path, deps, statuses=None):
@@ -60,9 +60,9 @@ def test_skips_not_ready_story_and_never_changes_wave_order(tmp_path):
     spec(tmp_path, "DEV-003", "Ready dependency", tasks=[False])
     master_plan(tmp_path, [(1, [("DEV-002", "Blocked story"), ("DEV-003", "Ready dependency")])])
     plan_json(tmp_path, {"DEV-002": ["DEV-003"], "DEV-003": []})
-    master_before = (tmp_path / "docs/Master-Plan.md").read_text()
+    master_before = (tmp_path / "docs/Master-Plan.md").read_text(encoding="utf-8")
     assert next_router.decide(tmp_path).story.id == "DEV-003"
-    assert (tmp_path / "docs/Master-Plan.md").read_text() == master_before
+    assert (tmp_path / "docs/Master-Plan.md").read_text(encoding="utf-8") == master_before
 
     spec(tmp_path, "DEV-001", "Earlier wave", tasks=[False])
     spec(tmp_path, "DEV-010", "Later wave one", tasks=[False])

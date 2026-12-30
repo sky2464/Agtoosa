@@ -7,7 +7,6 @@ aborted build resumes at the first unticked task.
 
 import datetime
 import re
-import shlex
 import subprocess
 import time
 from pathlib import Path
@@ -16,6 +15,7 @@ from typing import Any, Dict, List, Optional
 from agtoosa.security import approvals
 from agtoosa.core.security import is_sensitive_filename, redact_secrets
 from agtoosa.workflow import run_metrics
+from agtoosa.core.processes import split_command
 
 STORY_ID = re.compile(r"^DEV-\d+$")
 OPEN_TASK = re.compile(r"^- \[ \] +(?:\*\*(Task +[\d.]+)\*\*: *)?(.+)$", re.MULTILINE)
@@ -105,7 +105,7 @@ def complete_task(root: Path, story_id: str, test_command: str, expedite: bool =
         problem = approvals.spec_signature(root, story_id, path).problem
         if problem:
             raise BuildError(f"{problem}, or pass --expedite")
-    argv = shlex.split(test_command or "")
+    argv = split_command(test_command or "")
     if not argv:
         raise BuildError("a test command is required: a task is never done without a recorded result")
     if _git(root, "rev-parse", "--is-inside-work-tree").returncode != 0:
