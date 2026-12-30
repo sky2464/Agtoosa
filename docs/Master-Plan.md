@@ -43,7 +43,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | Version | Status | Released on | Progress | Stories |
 |---|---|---|---|---|
 | 0.0.6 | Released | 2026-12-30 | — | — |
-| 0.0.7 | Planned | — | 6 of 16 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346, DEV-347, DEV-348 |
+| 0.0.7 | Planned | — | 7 of 16 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346, DEV-347, DEV-348 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -136,7 +136,6 @@ DEV-342 first: it is small and unblocks Rust and Swift projects. Then the legacy
 | 4 | DEV-333 | Legacy parity: full official packs and pack validation | [#268](https://github.com/sky2464/Agtoosa/issues/268) | [spec](specs/spec-DEV-333-legacy-parity-full-official-packs-and-pack-validation.md) |
 | 5 | DEV-335 | Legacy parity: published contract schemas and scenario corpus | [#270](https://github.com/sky2464/Agtoosa/issues/270) | [spec](specs/spec-DEV-335-legacy-parity-published-contract-schemas-and-scenario-corpus.md) |
 | 6 | DEV-336 | Legacy parity: capsules, scenarios, proof graph, drift and product truth | [#271](https://github.com/sky2464/Agtoosa/issues/271) | [spec](specs/spec-DEV-336-legacy-parity-capsules-scenarios-proof-graph-drift-and-produ.md) |
-| 7 | DEV-334 | Legacy parity: missing workflow guides | [#269](https://github.com/sky2464/Agtoosa/issues/269) | [spec](specs/spec-DEV-334-legacy-parity-missing-workflow-guides.md) |
 | 8 | DEV-338 | Legacy parity: repository maintenance commands | [#273](https://github.com/sky2464/Agtoosa/issues/273) | [spec](specs/spec-DEV-338-legacy-parity-repository-maintenance-commands.md) |
 | 9 | DEV-337 | Legacy parity: generator CLI options | [#272](https://github.com/sky2464/Agtoosa/issues/272) | [spec](specs/spec-DEV-337-legacy-parity-generator-cli-options.md) |
 
@@ -459,6 +458,7 @@ flowchart LR
 | DEV-346 | Install hints that work and updates that keep extras | Done | [spec](specs/spec-DEV-346-install-hints-that-work-and-updates-that-keep-extras.md) |
 | DEV-347 | Graph build shows its progress | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-347-graph-build-shows-its-progress.md) |
 | DEV-348 | Linking calls stays fast on a large project | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-348-linking-calls-stays-fast-on-a-large-project.md) |
+| DEV-334 | Legacy parity: missing workflow guides | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-334-legacy-parity-missing-workflow-guides.md) |
 
 ## Tasks
 

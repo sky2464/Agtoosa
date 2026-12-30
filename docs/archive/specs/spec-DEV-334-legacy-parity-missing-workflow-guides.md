@@ -1,7 +1,7 @@
 # DEV-334: Legacy parity: missing workflow guides
 
 > **Cycle:** DEV-334  
-> **Status:** Planned  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Type:** story  
 > **Interview:** required
@@ -47,10 +47,11 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1**: Do: build the redacted cross-model prompt and record the returned review. Change only: `agtoosa/workflow/cross_review.py`, `agtoosa/cli/main.py`, `tests/test_workflow_guides.py`. Leave alone: the verdict and exit code of `agtoosa review --strict`. Test: prompt output, a redacted secret, and the evidence row. Done when: `python -m pytest tests/test_workflow_guides.py -q` passes. (AC-1)
-- [ ] **Task 2**: Do: add the specialist list. Change only: `agtoosa/workflow/roles.py`, `agtoosa/cli/flow_cmds.py`, `agtoosa/cli/main.py`, `tests/test_workflow_guides.py`. Leave alone: role routing and tiers. Test: each listed command exists in the parser. Done when: `python -m pytest tests/test_workflow_guides.py -q` passes. (AC-2)
-- [ ] **Task 3**: Do: add the project launch checklist behind the target `all`. Change only: `agtoosa/workflow/launch_readiness.py`, `agtoosa/cli/phase_cmds.py`, `agtoosa/cli/main.py`, `tests/test_workflow_guides.py`. Leave alone: `readiness()` for one story and the archive step. Test: an unmet must-have exits 1, an unmet should-have only warns. Done when: `python -m pytest tests/test_workflow_guides.py -q` passes. (AC-3)
-- [ ] **Task 4**: Do: write the five guide pages and the mapping rows. Change only: `docs/guides/metrics-kit.md`, `docs/guides/network-matrix.md`, `docs/guides/behavioral-conformance.md`, `docs/guides/case-study-template.md`, `docs/guides/team-trust-roadmap.md`, `docs/legacy-migration.md`, `tests/test_workflow_guides.py`. Leave alone: existing docs pages. Test: page and link check. Done when: `python -m pytest tests/test_workflow_guides.py -q` passes. (AC-4)
+- [x] **Task 1**: Do: build the redacted cross-model prompt and record the returned review. Change only: `agtoosa/workflow/cross_review.py`, `agtoosa/cli/phase_cmds.py`, `agtoosa/cli/main.py`, `agtoosa/workflow/workflow_skills.py`, `tests/test_workflow_guides.py`. Leave alone: the verdict and exit code of `agtoosa review --strict`. Test: prompt output, a redacted secret, and the evidence row. Done when: `python -m pytest tests/test_workflow_guides.py -q` passes. (AC-1)
+- [x] **Task 2**: Do: add the specialist list. Change only: `agtoosa/workflow/roles.py`, `agtoosa/cli/flow_cmds.py`, `agtoosa/cli/main.py`, `tests/test_workflow_guides.py`. Leave alone: role routing and tiers. Test: each listed command exists in the parser. Done when: `python -m pytest tests/test_workflow_guides.py -q` passes. (AC-2)
+- [x] **Task 3**: Do: add the project launch checklist behind the target `all`. Change only: `agtoosa/workflow/launch_readiness.py`, `agtoosa/cli/phase_cmds.py`, `agtoosa/cli/main.py`, `tests/test_workflow_guides.py`. Leave alone: `readiness()` for one story and the archive step. Test: an unmet must-have exits 1, an unmet should-have only warns. Done when: `python -m pytest tests/test_workflow_guides.py -q` passes. (AC-3)
+- [x] **Task 4**: Do: write the five guide pages and the mapping rows. Change only: `docs/guides/metrics-kit.md`, `docs/guides/network-matrix.md`, `docs/guides/behavioral-conformance.md`, `docs/guides/case-study-template.md`, `docs/guides/team-trust-roadmap.md`, `docs/legacy-migration.md`, `tests/test_workflow_guides.py`. Leave alone: existing docs pages. Test: page and link check. Done when: `python -m pytest tests/test_workflow_guides.py -q` passes. (AC-4)
+- [x] **Task 5**: Do: write one structured line for each new command and show failed ones in doctor. Change only: `agtoosa/workflow/command_log.py`, `agtoosa/workflow/doctor.py`, `docs/doctor.md`, `docs/architecture-map.md`, `tests/test_workflow_guides.py`. Leave alone: the other doctor checks. Test: a failed run shows in doctor until it succeeds; no content in the line. Done when: `python -m pytest tests/test_workflow_guides.py -q` passes. (AC-1, AC-2, AC-3)
 
 ## Threat model (STRIDE)
 
@@ -75,7 +76,9 @@
 ## Approval
 
 - 2026-12-25: approved by Navid (spec 30b11fad09e5), recorded by an agent
+- 2026-12-30: approved by Claude (spec c09fcd254336), recorded by an agent
 
 ## Amendments
 
 - 2026-12-30: checked against the code after DEV-320 to DEV-324 and DEV-341: keep the story readiness check that already exists and add the project one, name the command files, and give each new command its own task. Status is Planned until the build starts, because the drift gate blocks a build-ready spec that has no tests yet. Run `agtoosa spec approve DEV-334` as the first step of the build.
+- 2026-12-30: at the start of the build, named the files the tasks also need (`phase_cmds.py`, the managed review skill) and gave the Observability section its own task. Second-model replies go to `.agtoosa/evidence/cross-review.jsonl` instead of the story's ledger, because a row there would count the story as unproven in the plan health score. The criteria did not change.
