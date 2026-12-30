@@ -1,5 +1,63 @@
 {
   "platforms": {
+    "aider": {
+      "checks": {
+        "install": {
+          "detail": "install, idempotent re-install and user-text preservation ok",
+          "passed": true
+        },
+        "render": {
+          "detail": "format rules satisfied",
+          "passed": true
+        },
+        "scenarios_static": {
+          "detail": "all scenario directives present",
+          "passed": true
+        }
+      },
+      "claim": "render-tested",
+      "downgraded_by": [],
+      "file": "CONVENTIONS.md",
+      "last_live_evidence": null,
+      "live_scenarios": {
+        "S1-discover-before-change": null,
+        "S2-sync-graph": null,
+        "S3-review-gate": null,
+        "S4-rollback": null
+      },
+      "name": "Aider",
+      "tier": 2,
+      "tier_name": "render-tested"
+    },
+    "amp": {
+      "checks": {
+        "install": {
+          "detail": "install, idempotent re-install and user-text preservation ok",
+          "passed": true
+        },
+        "render": {
+          "detail": "format rules satisfied",
+          "passed": true
+        },
+        "scenarios_static": {
+          "detail": "all scenario directives present",
+          "passed": true
+        }
+      },
+      "claim": "render-tested",
+      "downgraded_by": [],
+      "file": "AGENTS.md",
+      "last_live_evidence": null,
+      "live_scenarios": {
+        "S1-discover-before-change": null,
+        "S2-sync-graph": null,
+        "S3-review-gate": null,
+        "S4-rollback": null
+      },
+      "name": "Amp",
+      "tier": 2,
+      "tier_name": "render-tested"
+    },
     "claude-code": {
       "checks": {
         "install": {
@@ -29,6 +87,64 @@
       "tier": 2,
       "tier_name": "render-tested"
     },
+    "cline": {
+      "checks": {
+        "install": {
+          "detail": "install, idempotent re-install and user-text preservation ok",
+          "passed": true
+        },
+        "render": {
+          "detail": "format rules satisfied",
+          "passed": true
+        },
+        "scenarios_static": {
+          "detail": "all scenario directives present",
+          "passed": true
+        }
+      },
+      "claim": "render-tested",
+      "downgraded_by": [],
+      "file": ".clinerules/agtoosa.md",
+      "last_live_evidence": null,
+      "live_scenarios": {
+        "S1-discover-before-change": null,
+        "S2-sync-graph": null,
+        "S3-review-gate": null,
+        "S4-rollback": null
+      },
+      "name": "Cline",
+      "tier": 2,
+      "tier_name": "render-tested"
+    },
+    "codebuddy": {
+      "checks": {
+        "install": {
+          "detail": "install, idempotent re-install and user-text preservation ok",
+          "passed": true
+        },
+        "render": {
+          "detail": "format rules satisfied",
+          "passed": true
+        },
+        "scenarios_static": {
+          "detail": "all scenario directives present",
+          "passed": true
+        }
+      },
+      "claim": "render-tested",
+      "downgraded_by": [],
+      "file": "CODEBUDDY.md",
+      "last_live_evidence": null,
+      "live_scenarios": {
+        "S1-discover-before-change": null,
+        "S2-sync-graph": null,
+        "S3-review-gate": null,
+        "S4-rollback": null
+      },
+      "name": "CodeBuddy",
+      "tier": 2,
+      "tier_name": "render-tested"
+    },
     "codex": {
       "checks": {
         "install": {
@@ -55,6 +171,35 @@
         "S4-rollback": null
       },
       "name": "Codex CLI",
+      "tier": 2,
+      "tier_name": "render-tested"
+    },
+    "continue": {
+      "checks": {
+        "install": {
+          "detail": "install, idempotent re-install and user-text preservation ok",
+          "passed": true
+        },
+        "render": {
+          "detail": "format rules satisfied",
+          "passed": true
+        },
+        "scenarios_static": {
+          "detail": "all scenario directives present",
+          "passed": true
+        }
+      },
+      "claim": "render-tested",
+      "downgraded_by": [],
+      "file": ".continue/rules/agtoosa.md",
+      "last_live_evidence": null,
+      "live_scenarios": {
+        "S1-discover-before-change": null,
+        "S2-sync-graph": null,
+        "S3-review-gate": null,
+        "S4-rollback": null
+      },
+      "name": "Continue",
       "tier": 2,
       "tier_name": "render-tested"
     },
@@ -203,6 +348,64 @@
       "tier": 2,
       "tier_name": "render-tested"
     },
+    "roo-code": {
+      "checks": {
+        "install": {
+          "detail": "install, idempotent re-install and user-text preservation ok",
+          "passed": true
+        },
+        "render": {
+          "detail": "format rules satisfied",
+          "passed": true
+        },
+        "scenarios_static": {
+          "detail": "all scenario directives present",
+          "passed": true
+        }
+      },
+      "claim": "render-tested",
+      "downgraded_by": [],
+      "file": ".roo/rules/agtoosa.md",
+      "last_live_evidence": null,
+      "live_scenarios": {
+        "S1-discover-before-change": null,
+        "S2-sync-graph": null,
+        "S3-review-gate": null,
+        "S4-rollback": null
+      },
+      "name": "Roo Code",
+      "tier": 2,
+      "tier_name": "render-tested"
+    },
+    "trae": {
+      "checks": {
+        "install": {
+          "detail": "install, idempotent re-install and user-text preservation ok",
+          "passed": true
+        },
+        "render": {
+          "detail": "format rules satisfied",
+          "passed": true
+        },
+        "scenarios_static": {
+          "detail": "all scenario directives present",
+          "passed": true
+        }
+      },
+      "claim": "render-tested",
+      "downgraded_by": [],
+      "file": ".trae/rules/project_rules.md",
+      "last_live_evidence": null,
+      "live_scenarios": {
+        "S1-discover-before-change": null,
+        "S2-sync-graph": null,
+        "S3-review-gate": null,
+        "S4-rollback": null
+      },
+      "name": "Trae",
+      "tier": 2,
+      "tier_name": "render-tested"
+    },
     "windsurf": {
       "checks": {
         "install": {
@@ -229,6 +432,35 @@
         "S4-rollback": null
       },
       "name": "Windsurf",
+      "tier": 2,
+      "tier_name": "render-tested"
+    },
+    "zed": {
+      "checks": {
+        "install": {
+          "detail": "install, idempotent re-install and user-text preservation ok",
+          "passed": true
+        },
+        "render": {
+          "detail": "format rules satisfied",
+          "passed": true
+        },
+        "scenarios_static": {
+          "detail": "all scenario directives present",
+          "passed": true
+        }
+      },
+      "claim": "render-tested",
+      "downgraded_by": [],
+      "file": ".rules",
+      "last_live_evidence": null,
+      "live_scenarios": {
+        "S1-discover-before-change": null,
+        "S2-sync-graph": null,
+        "S3-review-gate": null,
+        "S4-rollback": null
+      },
+      "name": "Zed",
       "tier": 2,
       "tier_name": "render-tested"
     }

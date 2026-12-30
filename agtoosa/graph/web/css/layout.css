@@ -82,6 +82,9 @@
       transition: all 0.2s;
       white-space: nowrap;
     }
+    .tab-btn[hidden] {
+      display: none;
+    }
     .tab-btn:hover {
       color: var(--text);
       background: rgba(255, 255, 255, 0.05);

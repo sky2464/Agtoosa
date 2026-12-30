@@ -12,6 +12,32 @@ from typing import Dict, List, Set, Any, Optional
 from agtoosa.core.model import NodeType, EdgeType
 
 
+class _SliceIndex:
+    """One pass over the graph, so each slice reads only its own part of it. Keeps the graph's order."""
+
+    def __init__(self, nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]]):
+        self.node_map = {n["id"]: n for n in nodes}
+        self.tests: List[Any] = []
+        self.units: Dict[str, List[Any]] = {}
+        self.outgoing: Dict[str, List[Any]] = {}
+        for position, n in enumerate(nodes):
+            path = n.get("path") or ""
+            if path.startswith("tests/"):
+                self.tests.append((n, path, n.get("docstring") or "", (n.get("name") or "").lower()))
+            if n["node_type"] in ("file", "class", "function"):
+                self.units.setdefault(path, []).append((position, n))
+        for position, e in enumerate(edges):
+            self.outgoing.setdefault(e["source_id"], []).append((position, e))
+
+    def units_in(self, paths: Set[str]) -> List[Dict[str, Any]]:
+        found = [entry for path in paths for entry in self.units.get(path, ())]
+        return [n for _, n in sorted(found, key=lambda entry: entry[0])]
+
+    def edges_from(self, node_ids: Set[str]) -> List[Dict[str, Any]]:
+        found = [entry for nid in node_ids for entry in self.outgoing.get(nid, ())]
+        return [e for _, e in sorted(found, key=lambda entry: entry[0])]
+
+
 class FeatureSliceExtractor:
     """Extracts bounded vertical subgraphs and generates context packs for user stories."""
 
@@ -23,6 +49,13 @@ class FeatureSliceExtractor:
         self.workspace_root = workspace_root or Path.cwd()
         self.nodes = nodes
         self.edges = edges
+        self._shared_index = _SliceIndex(nodes, edges) if nodes is not None and edges is not None else None
+
+    def _graph_index(self) -> "_SliceIndex":
+        if self._shared_index is not None:
+            return self._shared_index
+        nodes = self.nodes if self.nodes is not None else self.store.get_all_nodes()
+        return _SliceIndex(nodes, self.edges if self.edges is not None else self.store.get_all_edges())
 
     def extract_slice(self, story_id: str) -> Optional[Dict[str, Any]]:
         """Extract the vertical architectural slice for a story.
@@ -89,28 +122,18 @@ class FeatureSliceExtractor:
         test_files = {p for p in mentioned_paths if p.startswith("tests/")}
 
         # 3. Locate automated tests matching story ID
-        all_nodes = self.nodes if self.nodes is not None else self.store.get_all_nodes()
+        index = self._graph_index()
         test_nodes_list = []
-        for n in all_nodes:
-            path = n.get("path") or ""
-            if path.startswith("tests/"):
-                doc = n.get("docstring") or ""
-                name = n.get("name") or ""
-                if clean_id in doc or clean_id.lower() in name.lower():
-                    test_files.add(path)
-                    test_nodes_list.append(n)
-                elif path in test_files:
-                    test_nodes_list.append(n)
+        for n, path, doc, lowered_name in index.tests:
+            if clean_id in doc or clean_id.lower() in lowered_name:
+                test_files.add(path)
+                test_nodes_list.append(n)
+            elif path in test_files:
+                test_nodes_list.append(n)
 
         # 4. Locate concrete implementation units (files, classes, functions)
-        impl_nodes_list = []
-        all_node_map = {n["id"]: n for n in all_nodes}
-
-        for n in all_nodes:
-            path = n.get("path") or ""
-            if path in impl_files:
-                if n["node_type"] in ("file", "class", "function"):
-                    impl_nodes_list.append(n)
+        impl_nodes_list = index.units_in(impl_files)
+        all_node_map = index.node_map
 
         # If no specific files were mentioned, find symbols matching story terms via FTS
         if not impl_nodes_list and criteria:
@@ -127,17 +150,15 @@ class FeatureSliceExtractor:
 
         # 5. Identify Shared Kernels (Foundational Hubs)
         impl_node_ids = {n["id"] for n in impl_nodes_list}
-        all_edges = self.edges if self.edges is not None else self.store.get_all_edges()
         shared_kernel_ids: Set[str] = set()
 
-        for e in all_edges:
-            if e["source_id"] in impl_node_ids:
-                tgt_id = e["target_id"]
-                tgt_node = all_node_map.get(tgt_id)
-                if tgt_node and tgt_id not in impl_node_ids:
-                    path = tgt_node.get("path") or ""
-                    if any(k in path for k in ("core/model", "graph/store", "core/security", "core/config")):
-                        shared_kernel_ids.add(tgt_id)
+        for e in index.edges_from(impl_node_ids):
+            tgt_id = e["target_id"]
+            tgt_node = all_node_map.get(tgt_id)
+            if tgt_node and tgt_id not in impl_node_ids:
+                path = tgt_node.get("path") or ""
+                if any(k in path for k in ("core/model", "graph/store", "core/security", "core/config")):
+                    shared_kernel_ids.add(tgt_id)
 
         shared_kernel_nodes = [all_node_map[nid] for nid in shared_kernel_ids if nid in all_node_map]
 
@@ -198,10 +219,7 @@ class FeatureSliceExtractor:
         slice_nodes = list(slice_node_dict.values())
         slice_node_ids = set(slice_node_dict.keys())
 
-        slice_edges = [
-            e for e in all_edges
-            if e["source_id"] in slice_node_ids and e["target_id"] in slice_node_ids
-        ]
+        slice_edges = [e for e in index.edges_from(slice_node_ids) if e["target_id"] in slice_node_ids]
 
         verified_count = sum(1 for v in verification_status.values() if v.get("verified"))
         gap_count = len(verification_status) - verified_count

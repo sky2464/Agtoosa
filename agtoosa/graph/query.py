@@ -76,52 +76,80 @@ def explain_node(store: GraphStore, target: str) -> Optional[Dict[str, Any]]:
     }
 
 
-def find_path(store: GraphStore, source_query: str, target_query: str, max_depth: int = 5) -> Optional[List[Dict[str, Any]]]:
-    """Find the shortest directed path between two entities using BFS."""
+def find_path(
+    store: GraphStore,
+    source_query: str,
+    target_query: str,
+    max_depth: int = 5,
+    with_confidence: bool = False,
+) -> Optional[Any]:
+    """Find the shortest directed path between two entities (DEV-320 bottleneck scoring).
+
+    Among all shortest paths (BFS depth), the one with the highest minimum edge
+    confidence is chosen; remaining ties go to the lexically smallest node ids.
+    Returns the step list, or with ``with_confidence`` a dict with ``steps``,
+    ``confidence`` (= min edge weight) and ``weakest_hop``.
+    """
+    from agtoosa.core.model import edge_confidence
+
     source_node = resolve_node(store, source_query)
     target_node = resolve_node(store, target_query)
 
     if not source_node or not target_node:
         return None
 
-    if source_node["id"] == target_node["id"]:
-        return [{"node": source_node, "edge": None}]
+    def _wrap(steps, confidence, weakest):
+        if not with_confidence:
+            return steps
+        return {"steps": steps, "confidence": confidence, "weakest_hop": weakest}
 
-    queue = deque([([source_node["id"]], [])])  # (node_path, edge_path)
-    visited: Set[str] = {source_node["id"]}
+    src_id, tgt_id = source_node["id"], target_node["id"]
+    if src_id == tgt_id:
+        return _wrap([{"node": source_node, "edge": None}], 1.0, None)
 
-    while queue:
-        current_path, current_edges = queue.popleft()
-        curr_id = current_path[-1]
+    # Layered BFS; best[n] = (bottleneck, node_path, edge_path) for the best shortest path to n.
+    best: Dict[str, Tuple[float, List[str], List[Dict[str, Any]]]] = {src_id: (1.0, [src_id], [])}
+    frontier = [src_id]
+    depth = 0
+    found = False
+    while frontier and depth < max_depth and not found:
+        depth += 1
+        layer: Dict[str, Tuple[float, List[str], List[Dict[str, Any]]]] = {}
+        for curr_id in sorted(frontier):
+            cur_conf, cur_nodes, cur_edges = best[curr_id]
+            for neighbor in store.get_neighbors(curr_id, direction="out"):
+                nxt_id = neighbor["id"]
+                if nxt_id in best:
+                    continue
+                weight = edge_confidence(neighbor.get("provenance"))
+                edge_info = {
+                    "source": curr_id,
+                    "target": nxt_id,
+                    "edge_type": neighbor["edge_type"],
+                    "provenance": neighbor.get("provenance"),
+                    "confidence": weight,
+                }
+                cand = (min(cur_conf, weight), cur_nodes + [nxt_id], cur_edges + [edge_info])
+                prev = layer.get(nxt_id)
+                if prev is None or cand[0] > prev[0] or (cand[0] == prev[0] and cand[1] < prev[1]):
+                    layer[nxt_id] = cand
+                if nxt_id == tgt_id:
+                    found = True
+        best.update(layer)
+        frontier = list(layer)
 
-        if len(current_path) > max_depth:
-            continue
-
-        neighbors = store.get_neighbors(curr_id, direction="out")
-        for neighbor in neighbors:
-            nxt_id = neighbor["id"]
-            edge_info = {
-                "source": curr_id,
-                "target": nxt_id,
-                "edge_type": neighbor["edge_type"]
-            }
-
-            if nxt_id == target_node["id"]:
-                full_node_ids = current_path + [nxt_id]
-                full_edges = current_edges + [edge_info]
-                # Reconstruct full path
-                res = []
-                for idx, nid in enumerate(full_node_ids):
-                    n_data = store.get_node(nid) or {"id": nid, "name": nid}
-                    e_data = full_edges[idx - 1] if idx > 0 else None
-                    res.append({"node": n_data, "edge": e_data})
-                return res
-
-            if nxt_id not in visited:
-                visited.add(nxt_id)
-                queue.append((current_path + [nxt_id], current_edges + [edge_info]))
-
-    return None
+    if tgt_id not in best:
+        return None
+    confidence, node_ids, edge_path = best[tgt_id]
+    steps = []
+    for idx, nid in enumerate(node_ids):
+        n_data = store.get_node(nid) or {"id": nid, "name": nid}
+        steps.append({"node": n_data, "edge": edge_path[idx - 1] if idx > 0 else None})
+    weakest = None
+    for e in edge_path:
+        if weakest is None or e["confidence"] < weakest["confidence"]:
+            weakest = e
+    return _wrap(steps, confidence, weakest)
 
 
 def compute_impact(

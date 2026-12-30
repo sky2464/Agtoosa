@@ -70,4 +70,4 @@ def test_extras_declared_in_pyproject():
 def test_cli_adapters_json():
     out = subprocess.run([sys.executable, "-m", "agtoosa.cli.main", "content", "--adapters", "--json"],
                          cwd=ROOT, capture_output=True, text=True, check=True).stdout
-    assert {a["adapter"] for a in json.loads(out)} == {"pdf", "ocr", "audio"}
+    assert {a["adapter"] for a in json.loads(out)} == {"pdf", "ocr", "audio", "video"}

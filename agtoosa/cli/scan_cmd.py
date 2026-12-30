@@ -116,6 +116,7 @@ def _serve(args: Any, meta: dict) -> int:
     except OSError as exc:
         print(f"❌ Could not start Studio: {exc}", file=sys.stderr)
         return 1
+    server.page_cache.warm_page()
     url = f"http://127.0.0.1:{server.server_address[1]}/"
     print(f"🚀 Studio (read-only) over the scan at {url}\n   Press Ctrl+C to stop.", flush=True)
     if args.open:

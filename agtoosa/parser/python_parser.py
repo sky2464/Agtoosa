@@ -158,6 +158,15 @@ class PythonASTParser(BaseParser):
                             provenance="inferred"
                         )
                     )
+                    if base.split(".")[-1].endswith("Mixin") and len(bases) > 1:
+                        edges.append(
+                            Edge(
+                                source_id=class_id,
+                                target_id=f"type:{base}",
+                                edge_type=EdgeType.MIXES_IN,
+                                provenance="extracted"
+                            )
+                        )
 
                 prev_parent = self.current_parent_id
                 self.current_parent_id = class_id

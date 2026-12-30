@@ -1,0 +1,12 @@
+# DEV-323: use from another repository's .pre-commit-config.yaml:
+#   - repo: https://github.com/sky2464/Agtoosa
+#     rev: v0.0.5
+#     hooks: [{id: agtoosa-review}]
+- id: agtoosa-review
+  name: agtoosa review (graph build + strict architecture gate)
+  description: Rebuild the Agtoosa graph, then run `agtoosa review --strict`.
+  entry: sh -c 'agtoosa graph build && agtoosa review --strict'
+  language: python
+  pass_filenames: false
+  always_run: true
+  stages: [pre-commit]

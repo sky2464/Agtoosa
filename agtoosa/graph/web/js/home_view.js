@@ -85,6 +85,15 @@
       studioScreen.timer = setTimeout(refreshStudio, STUDIO_POLL_MS);
     }
 
+    // A scan has a graph but no plan, specs or agents, so its Studio offers only the graph.
+    function showGraphOnly() {
+      Object.keys(STUDIO_SCREENS).forEach(view => {
+        const tab = document.getElementById(`tab-${view}`);
+        if (tab) tab.hidden = true;
+      });
+      if (studioScreen.view) switchView("overview");
+    }
+
     function showStudioScreen(view) {
       studioScreen.view = view;
       studioScreen.seen = "";

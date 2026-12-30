@@ -250,5 +250,13 @@ class JavaScriptTypeScriptParser(BaseParser):
                 node_id_map[evn.id] = evn
         edges.extend(ev_edges)
 
+        # DEV-320: Object.assign(X.prototype, A, B) records X mixes_in A, B.
+        for m in re.finditer(r"Object\.assign\(\s*([A-Za-z_$][\w$]*)\.prototype\s*,([^)]*)\)", content):
+            target_class = m.group(1)
+            for mixin in m.group(2).split(","):
+                mixin = mixin.strip()
+                if re.fullmatch(r"[A-Za-z_$][\w$.]*", mixin):
+                    edges.append(Edge(source_id=f"class:{rel_path}:{target_class}", target_id=f"type:{mixin}",
+                                      edge_type=EdgeType.MIXES_IN, provenance="extracted"))
         return nodes, edges
 

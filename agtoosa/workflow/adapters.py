@@ -43,6 +43,21 @@ PLATFORMS: Dict[str, Dict[str, Any]] = {
     "copilot": {"name": "GitHub Copilot", "file": ".github/copilot-instructions.md", "header": "# GitHub Copilot Instructions",
                 "format": "markdown"},
 }
+# Installed when no platform is named; the DEV-323 additions are opt-in by name.
+DEFAULT_PLATFORMS = tuple(PLATFORMS)
+
+# DEV-323: eight more assistants (17 in total). Project-scoped files; per-user files live in global_install.
+PLATFORMS.update({
+    "cline": {"name": "Cline", "file": ".clinerules/agtoosa.md", "header": "# Agtoosa Rules", "format": "markdown"},
+    "roo-code": {"name": "Roo Code", "file": ".roo/rules/agtoosa.md", "header": "# Agtoosa Rules", "format": "markdown"},
+    "aider": {"name": "Aider", "file": "CONVENTIONS.md", "header": "# Conventions", "format": "markdown"},
+    "continue": {"name": "Continue", "file": ".continue/rules/agtoosa.md",
+                 "header": "---\nname: Agtoosa rules\nalwaysApply: true\n---", "format": "markdown"},
+    "zed": {"name": "Zed", "file": ".rules", "header": "", "format": "markdown"},
+    "amp": {"name": "Amp", "file": "AGENTS.md", "header": "# Repository Guidelines", "format": "markdown"},
+    "trae": {"name": "Trae", "file": ".trae/rules/project_rules.md", "header": "# Project Rules", "format": "markdown"},
+    "codebuddy": {"name": "CodeBuddy", "file": "CODEBUDDY.md", "header": "# CodeBuddy Guidelines", "format": "markdown"},
+})
 
 # Scenario corpus: a fixed task, and the directive the platform's instructions must carry to complete it.
 SCENARIOS: List[Dict[str, str]] = [
@@ -71,7 +86,7 @@ def render(platform: str) -> str:
 def install(root: Path, platforms: Optional[List[str]] = None, journal: bool = True) -> List[str]:
     written = []
     # CLAUDE.md goes last so it can import an AGENTS.md written in the same run.
-    for pid in sorted(platforms or list(PLATFORMS), key=lambda item: item == "claude-code"):
+    for pid in sorted(platforms or list(DEFAULT_PLATFORMS), key=lambda item: item == "claude-code"):
         spec = PLATFORMS.get(pid)
         if not spec:
             raise AdapterError(f"unknown platform '{pid}'")
@@ -208,3 +223,27 @@ def matrix_markdown(matrix: Dict[str, Any]) -> str:
     for pid, p in matrix["platforms"].items():
         rows.append(f"| {p['name']} (`{pid}`) | `{p['file']}` | {p['tier']} | {p['claim']} | {p['last_live_evidence'] or 'none'} |")
     return "\n".join(rows)
+
+
+def uninstall(root: Path, platforms: Optional[List[str]] = None) -> List[str]:
+    """Remove only the managed rules block from project files; user text stays (DEV-323)."""
+    block = re.compile(re.escape(ar.RULES_START_TAG) + r"[\s\S]*?" + re.escape(ar.RULES_END_TAG) + r"\n?")
+    removed: List[str] = []
+    for pid in platforms or list(PLATFORMS):
+        spec = PLATFORMS.get(pid)
+        if not spec:
+            raise AdapterError(f"unknown platform '{pid}'")
+        f = root / spec["file"]
+        if spec["file"] in removed or not f.is_file():
+            continue
+        text = f.read_text(encoding="utf-8")
+        new = block.sub("", text)
+        if new == text:
+            continue
+        header = spec["header"].strip()
+        if not new.strip() or (header and new.strip() == header):
+            f.unlink()
+        else:
+            f.write_text(new, encoding="utf-8")
+        removed.append(spec["file"])
+    return removed

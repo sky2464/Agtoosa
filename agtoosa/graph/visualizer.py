@@ -271,10 +271,13 @@ class VisualizerEngine:
         # Story delivery proofs
         stories = [n for n in nodes if n["node_type"] == "story"]
         story_cards = []
+        targets_of: Dict[str, List[str]] = defaultdict(list)
+        for e in edges:
+            targets_of[e["source_id"]].append(e["target_id"])
         for s in stories:
             s_id = s["id"]
-            linked_crits = [e["target_id"] for e in edges if e["source_id"] == s_id and "criterion" in e["target_id"]]
-            linked_tasks = [e["target_id"] for e in edges if e["source_id"] == s_id and "task" in e["target_id"]]
+            linked_crits = [target for target in targets_of[s_id] if "criterion" in target]
+            linked_tasks = [target for target in targets_of[s_id] if "task" in target]
             story_cards.append({
                 "id": s["id"],
                 "name": s["name"],

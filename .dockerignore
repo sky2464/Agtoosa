@@ -1,0 +1,19 @@
+# DEV-323: never send secrets, local state or build output to the image.
+.env
+.env.*
+*.pem
+*.key
+.agtoosa/
+.git/
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+agtoosa-out/
+tests/
+docs/

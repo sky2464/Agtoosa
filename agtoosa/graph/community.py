@@ -108,7 +108,7 @@ def detect_communities_modularity(
 
             nx_comms = list(nx.community.greedy_modularity_communities(g))
             if nx_comms:
-                partition = [set(c) for c in nx_comms]
+                partition = leiden_refine(adj, [set(c) for c in nx_comms], m)
                 q = compute_modularity(adj, partition, m)
                 return _format_result(partition, q, "greedy_modularity_networkx", node_map)
         except Exception:
@@ -118,6 +118,7 @@ def detect_communities_modularity(
     # Start with each node in its own community
     # Greedily merge pair that maximizes Delta Q
     partition = _pure_python_greedy_modularity(valid_node_ids, adj, edge_set)
+    partition = leiden_refine(adj, partition, m)
     q = compute_modularity(adj, partition, m)
 
     return _format_result(partition, q, "greedy_modularity_core", node_map)
@@ -207,6 +208,104 @@ def _pure_python_greedy_modularity(
     return partition
 
 
+def _connected_parts(members: Set[str], adj: Dict[str, Set[str]]) -> List[Set[str]]:
+    """Split a node set into the connected components of its induced subgraph."""
+    parts: List[Set[str]] = []
+    unseen = set(members)
+    for start in sorted(members):
+        if start not in unseen:
+            continue
+        unseen.discard(start)
+        part, stack = {start}, [start]
+        while stack:
+            for nb in sorted(adj.get(stack.pop(), ())):
+                if nb in unseen:
+                    unseen.discard(nb)
+                    part.add(nb)
+                    stack.append(nb)
+        parts.append(part)
+    return parts
+
+
+def leiden_refine(
+    adj: Dict[str, Set[str]],
+    partition: List[Set[str]],
+    total_edges: int,
+    resolution: float = 1.0,
+    max_rounds: int = 50,
+) -> List[Set[str]]:
+    """Leiden-style refinement of an existing partition (DEV-320).
+
+    Repeats, to a fixed point: local moving (each node, in sorted order, joins the
+    neighbouring community with the largest positive modularity gain), then
+    refinement (every community is split into its connected parts), then
+    aggregation (the refined parts become the next round's communities).
+
+    Each move has a strictly positive gain and splitting a disconnected community
+    never lowers Q (internal edges are unchanged; the squared degree term shrinks),
+    so Q(after) >= Q(before) and every returned community is connected.
+    Node order is sorted, so the result is deterministic.
+    """
+    m = total_edges
+    if m <= 0 or not partition:
+        return [set(c) for c in partition if c]
+    m2 = 2.0 * m
+    node_comm: Dict[str, int] = {}
+    for idx, comm in enumerate(partition):
+        for nid in comm:
+            node_comm[nid] = idx
+    for nid in adj:
+        if nid not in node_comm:
+            node_comm[nid] = len(partition) + len(node_comm)
+    tot: Dict[int, float] = defaultdict(float)
+    for nid, c in node_comm.items():
+        tot[c] += len(adj.get(nid, ()))
+    order = sorted(node_comm)
+
+    for _ in range(max_rounds):
+        moved = False
+        # Local moving phase.
+        for nid in order:
+            k = float(len(adj.get(nid, ())))
+            if k == 0:
+                continue
+            own = node_comm[nid]
+            links: Dict[int, int] = defaultdict(int)
+            for nb in adj[nid]:
+                links[node_comm[nb]] += 1
+            tot[own] -= k
+            base = links.get(own, 0) - resolution * k * tot[own] / m2
+            best, best_gain = own, 0.0
+            for c in sorted(links):
+                if c == own:
+                    continue
+                gain = links[c] - resolution * k * tot[c] / m2 - base
+                if gain > best_gain + 1e-12:
+                    best, best_gain = c, gain
+            tot[best] += k
+            if best != own:
+                node_comm[nid] = best
+                moved = True
+        # Refinement + aggregation: connected parts become the new communities.
+        groups: Dict[int, Set[str]] = defaultdict(set)
+        for nid, c in node_comm.items():
+            groups[c].add(nid)
+        refined: List[Set[str]] = []
+        for c in sorted(groups, key=lambda key: min(groups[key])):
+            refined.extend(_connected_parts(groups[c], adj))
+        split = len(refined) != len(groups)
+        node_comm = {nid: idx for idx, part in enumerate(refined) for nid in part}
+        tot = defaultdict(float)
+        for nid, c in node_comm.items():
+            tot[c] += len(adj.get(nid, ()))
+        if not moved and not split:
+            break
+    groups = defaultdict(set)
+    for nid, c in node_comm.items():
+        groups[c].add(nid)
+    return [groups[c] for c in sorted(groups, key=lambda key: min(groups[key]))]
+
+
 def _format_result(
     partition: List[Set[str]],
     modularity: float,
@@ -238,5 +337,6 @@ def _format_result(
         "algorithm": algorithm,
         "modularity": round(modularity, 4),
         "communities": results,
+        "refinement": "leiden",
         "reason": None
     }

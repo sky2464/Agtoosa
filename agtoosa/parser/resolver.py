@@ -6,6 +6,7 @@ when queries or references are ambiguous.
 """
 
 import contextlib
+import io
 import re
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -293,6 +294,54 @@ def _import_module_key(
     return ""
 
 
+# Public methods of the built-in and pathlib types that turn up as untyped receivers. The parser
+# does not know what ``row`` is in ``row.get()``, so a project symbol sharing one of these names
+# is a possible target, never a proven one.
+_BUILTIN_METHOD_NAMES = frozenset(
+    name
+    for builtin_type in (dict, list, set, tuple, str, bytes, io.TextIOWrapper, Path)
+    for name in dir(builtin_type)
+    if not name.startswith("_")
+)
+_OWN_CLASS_RECEIVERS = frozenset({"self", "cls", "super()"})
+
+
+def _receiver_module_keys(
+    import_rows: List[Tuple[Any, ...]], production_module_keys: Set[str]
+) -> Dict[str, Dict[str, str]]:
+    """Map each file's imported local names to the module path key they come from."""
+    keys: Dict[str, Dict[str, str]] = defaultdict(dict)
+    for _imp_id, full_import_name, imp_path, raw_meta in import_rows:
+        try:
+            meta = json.loads(raw_meta) if raw_meta else {}
+        except (TypeError, ValueError):
+            meta = {}
+        if not isinstance(meta, dict):
+            meta = {}
+        full_name = str(full_import_name or "")
+        local_name = str(meta.get("asname") or meta.get("name") or full_name)
+        module_key = _import_module_key(full_name, raw_meta, production_module_keys)
+        if not module_key and not meta.get("module"):
+            module_key = full_name.replace(".", "/").strip("/")
+        if local_name and module_key:
+            keys[imp_path][local_name] = module_key
+    return keys
+
+
+def _unproven_name_match(
+    cand: ResolutionCandidate, caller_path: str, receiver: str, receiver_modules: Dict[str, str]
+) -> Optional[str]:
+    """Why a project-wide unique name is not enough to link this call; None when it is."""
+    if _is_test_file(cand.path) and not _is_test_file(caller_path):
+        return "test_only_definition"
+    if not receiver or receiver in _OWN_CLASS_RECEIVERS or cand.name not in _BUILTIN_METHOD_NAMES:
+        return None
+    module_key = receiver_modules.get(receiver)
+    if module_key and f"/{_module_key_from_path(cand.path)}".endswith(f"/{module_key}"):
+        return None
+    return "builtin_method_name"
+
+
 class SymbolResolver:
     """Resolves cross-file imports and function calls using scoped candidate sets."""
 
@@ -565,6 +614,8 @@ class SymbolResolver:
                 import_rows, production_module_keys
             )
 
+            receiver_modules = _receiver_module_keys(import_rows, production_module_keys)
+
             if resolution_edges:
                 conn.executemany(
                     """
@@ -711,9 +762,14 @@ class SymbolResolver:
                 if not resolved_cand:
                     # Fallback to candidate list
                     cands = candidates_by_name.get(callee_name, [])
-                    if len(cands) == 1:
+                    unproven = _unproven_name_match(
+                        cands[0], caller_path, receiver, receiver_modules.get(caller_path, {})
+                    ) if len(cands) == 1 else None
+                    if unproven == "test_only_definition":
+                        cands = []
+                    if len(cands) == 1 and not unproven:
                         resolved_cand = cands[0]
-                    elif len(cands) > 1:
+                    elif cands:
                         # Ambiguous: Do not guess an arbitrary target! Keep original placeholder and record candidates
                         meta["resolution_status"] = "ambiguous"
                         meta["candidates"] = [c.node_id for c in cands]

@@ -3479,6 +3479,81 @@
         "title": "Direct tests for sync_safely, require_human and open_store"
       },
       "title": "Direct tests for sync_safely, require_human and open_store"
+    },
+    "DEV-320": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "Graph analysis depth: Leiden communities, path confidence, mixin edges, wider grammars"
+      },
+      "title": "Graph analysis depth: Leiden communities, path confidence, mixin edges, wider grammars"
+    },
+    "DEV-321": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "Media and visual inputs: audio, video and image ingest"
+      },
+      "title": "Media and visual inputs: audio, video and image ingest"
+    },
+    "DEV-322": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "Portable graph outputs: agtoosa-out bundle with versioned JSON and guided report"
+      },
+      "title": "Portable graph outputs: agtoosa-out bundle with versioned JSON and guided report"
+    },
+    "DEV-323": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "Wider distribution: plugin manifests, project installs, container and pre-commit"
+      },
+      "title": "Wider distribution: plugin manifests, project installs, container and pre-commit"
+    },
+    "DEV-324": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "Public proof: reproducible retrieval benchmarks and governance docs"
+      },
+      "title": "Public proof: reproducible retrieval benchmarks and governance docs"
     }
   },
   "version": 1

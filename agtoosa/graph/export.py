@@ -304,3 +304,127 @@ class MultiFormatExporter:
 
         lines.append("}")
         return "\n".join(lines)
+
+
+# --- DEV-322 Task 3.1: portable agtoosa-out bundle ------------------------------------------
+
+BUNDLE_SCHEMA_VERSION = 1
+BUNDLE_DIRNAME = "agtoosa-out"
+BUNDLE_FILES = ("graph.html", "AGTOOSA_REPORT.md", "graph.json")
+SCHEMA_PATH = Path(__file__).resolve().parents[2] / "docs" / "schemas" / "graph.schema.json"
+
+
+# Copy of docs/schemas/graph.schema.json for installs without the docs tree (a test keeps them equal).
+EMBEDDED_SCHEMA: Dict[str, Any] = json.loads("{\"$id\": \"agtoosa/graph.schema.json\", \"$schema\": \"https://json-schema.org/draft/2020-12/schema\", \"properties\": {\"agtoosa_version\": {\"type\": \"string\"}, \"edges\": {\"items\": {\"properties\": {\"edge_type\": {\"type\": \"string\"}, \"provenance\": {\"type\": [\"string\", \"null\"]}, \"source\": {\"type\": \"string\"}, \"target\": {\"type\": \"string\"}}, \"required\": [\"source\", \"target\", \"edge_type\"], \"type\": \"object\"}, \"type\": \"array\"}, \"generated_at\": {\"type\": \"string\"}, \"nodes\": {\"items\": {\"properties\": {\"end_line\": {\"type\": [\"integer\", \"null\"]}, \"id\": {\"type\": \"string\"}, \"name\": {\"type\": \"string\"}, \"node_type\": {\"type\": \"string\"}, \"path\": {\"type\": [\"string\", \"null\"]}, \"start_line\": {\"type\": [\"integer\", \"null\"]}}, \"required\": [\"id\", \"name\", \"node_type\"], \"type\": \"object\"}, \"type\": \"array\"}, \"schema_version\": {\"minimum\": 1, \"type\": \"integer\"}, \"stats\": {\"type\": \"object\"}}, \"required\": [\"schema_version\", \"agtoosa_version\", \"generated_at\", \"nodes\", \"edges\"], \"title\": \"Agtoosa portable graph (agtoosa-out/graph.json)\", \"type\": \"object\"}")
+
+
+def _load_schema(schema_path: Path) -> Dict[str, Any]:
+    try:
+        return json.loads(Path(schema_path).read_text(encoding="utf-8"))
+    except OSError:
+        return EMBEDDED_SCHEMA
+
+
+class BundleSchemaError(ValueError):
+    """graph.json does not match the schema, or uses a newer schema than this reader."""
+
+
+def build_graph_document(store: GraphStore, generated_at: Optional[str] = None) -> Dict[str, Any]:
+    """Versioned, deterministically ordered graph document (only ``generated_at`` varies)."""
+    from datetime import datetime, timezone
+    from agtoosa import __version__
+
+    nodes = []
+    for n in sorted(store.get_all_nodes(), key=lambda x: x["id"]):
+        nodes.append({"id": n["id"], "name": n.get("name") or n["id"], "node_type": n.get("node_type") or "unknown",
+                      "path": n.get("path"), "start_line": n.get("start_line"), "end_line": n.get("end_line")})
+    edges = []
+    for e in store.get_all_edges():
+        edges.append({"source": e["source_id"], "target": e["target_id"], "edge_type": e.get("edge_type") or "",
+                      "provenance": e.get("provenance")})
+    edges.sort(key=lambda x: (x["source"], x["target"], x["edge_type"], x["provenance"] or ""))
+    return {
+        "schema_version": BUNDLE_SCHEMA_VERSION,
+        "agtoosa_version": __version__,
+        "generated_at": generated_at or datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "stats": {"nodes": len(nodes), "edges": len(edges)},
+        "nodes": nodes,
+        "edges": edges,
+    }
+
+
+_JSON_TYPES = {"object": dict, "array": list, "string": str, "integer": int, "number": (int, float),
+               "boolean": bool, "null": type(None)}
+
+
+def _check(value: Any, schema: Dict[str, Any], where: str) -> None:
+    types = schema.get("type")
+    if types:
+        allowed = types if isinstance(types, list) else [types]
+        ok = any(isinstance(value, _JSON_TYPES[t]) and not (t in ("integer", "number") and isinstance(value, bool))
+                 for t in allowed)
+        if not ok:
+            raise BundleSchemaError(f"{where}: expected {'/'.join(allowed)}")
+    if "minimum" in schema and isinstance(value, (int, float)) and value < schema["minimum"]:
+        raise BundleSchemaError(f"{where}: below minimum {schema['minimum']}")
+    if isinstance(value, dict):
+        for key in schema.get("required", []):
+            if key not in value:
+                raise BundleSchemaError(f"{where}: missing '{key}'")
+        for key, sub in schema.get("properties", {}).items():
+            if key in value:
+                _check(value[key], sub, f"{where}.{key}")
+    if isinstance(value, list) and "items" in schema:
+        for i, item in enumerate(value):
+            _check(item, schema["items"], f"{where}[{i}]")
+
+
+def validate_graph_document(doc: Any, schema_path: Path = SCHEMA_PATH) -> None:
+    """Validate against the checked-in schema (stdlib subset: type, required, properties, items, minimum)."""
+    _check(doc, _load_schema(schema_path), "graph.json")
+
+
+def load_graph_document(path: Path, schema_path: Path = SCHEMA_PATH) -> Dict[str, Any]:
+    """Read a bundle graph.json, refusing a newer major schema with a clear message."""
+    doc = json.loads(Path(path).read_text(encoding="utf-8"))
+    version = doc.get("schema_version") if isinstance(doc, dict) else None
+    if isinstance(version, int) and not isinstance(version, bool) and version > BUNDLE_SCHEMA_VERSION:
+        raise BundleSchemaError(
+            f"graph.json uses schema_version {version}, but this Agtoosa reads up to {BUNDLE_SCHEMA_VERSION}; "
+            "upgrade Agtoosa to read it")
+    validate_graph_document(doc, schema_path)
+    return doc
+
+
+def write_bundle(store: GraphStore, workspace_root: Path, out_dir: Optional[Path] = None,
+                 generated_at: Optional[str] = None) -> Dict[str, Path]:
+    """Write ``agtoosa-out/`` with graph.html (offline), AGTOOSA_REPORT.md and graph.json."""
+    from agtoosa.core.security import is_safe_path
+    from agtoosa.graph.visualizer import VisualizerEngine
+    from agtoosa.graph.wiki import render_bundle_report
+
+    root = Path(workspace_root).resolve()
+    base = Path(out_dir) if out_dir else root
+    if not base.is_absolute():
+        base = root / base
+    target = base if base.name == BUNDLE_DIRNAME else base / BUNDLE_DIRNAME
+    if not is_safe_path(target, root):
+        raise ValueError(f"bundle directory must stay inside the workspace: {target}")
+    target.mkdir(parents=True, exist_ok=True)
+
+    doc = build_graph_document(store, generated_at)
+    validate_graph_document(doc)
+    html_text = VisualizerEngine(store, root).generate_html()
+    # The health delta compares with this machine's run history; a portable snapshot drops it.
+    html_text = re.sub(r'"score_delta":\s*-?[0-9.]+', '"score_delta": null', html_text)
+    if re.search(r"(?:src|href)\s*=\s*[\"']\s*(?:https?:)?//", html_text, re.I):
+        raise ValueError("graph.html would load a network resource; refusing to write a non-offline bundle")
+    paths = {
+        "graph.json": target / "graph.json",
+        "AGTOOSA_REPORT.md": target / "AGTOOSA_REPORT.md",
+        "graph.html": target / "graph.html",
+    }
+    paths["graph.json"].write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    paths["AGTOOSA_REPORT.md"].write_text(render_bundle_report(store), encoding="utf-8")
+    paths["graph.html"].write_text(html_text, encoding="utf-8")
+    return paths

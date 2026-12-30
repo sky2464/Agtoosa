@@ -1,0 +1,315 @@
+{
+  "dataset": "longmemeval",
+  "dataset_sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+  "dataset_url": "https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned/resolve/main/longmemeval_s_cleaned.json",
+  "granularity": "session",
+  "k": 5,
+  "n": 50,
+  "passed": true,
+  "per_question": [
+    {
+      "corpus": 47,
+      "qid": "01493427",
+      "recall": 1.0,
+      "relevant": 2
+    },
+    {
+      "corpus": 50,
+      "qid": "0862e8bf",
+      "recall": 1.0,
+      "relevant": 1
+    },
+    {
+      "corpus": 45,
+      "qid": "08e075c7",
+      "recall": 1.0,
+      "relevant": 2
+    },
+    {
+      "corpus": 44,
+      "qid": "0977f2af",
+      "recall": 0.5,
+      "relevant": 2
+    },
+    {
+      "corpus": 46,
+      "qid": "099778bb",
+      "recall": 1.0,
+      "relevant": 2
+    },
+    {
+      "corpus": 46,
+      "qid": "195a1a1b",
+      "recall": 1.0,
+      "relevant": 1
+    },
+    {
+      "corpus": 51,
+      "qid": "1a8a66a6",
+      "recall": 0.75,
+      "relevant": 4
+    },
+    {
+      "corpus": 51,
+      "qid": "1c0ddc50",
+      "recall": 1.0,
+      "relevant": 1
+    },
+    {
+      "corpus": 55,
+      "qid": "1d4da289",
+      "recall": 1.0,
+      "relevant": 1
+    },
+    {
+      "corpus": 51,
+      "qid": "1f2b8d4f",
+      "recall": 1.0,
+      "relevant": 2
+    },
+    {
+      "corpus": 38,
+      "qid": "28dc39ac",
+      "recall": 1.0,
+      "relevant": 5
+    },
+    {
+      "corpus": 43,
+      "qid": "2ebe6c90",
+      "recall": 1.0,
+      "relevant": 2
+    },
+    {
+      "corpus": 52,
+      "qid": "311778f1",
+      "recall": 1.0,
+      "relevant": 1
+    },
+    {
+      "corpus": 50,
+      "qid": "4100d0a0",
+      "recall": 1.0,
+      "relevant": 1
+    },
+    {
+      "corpus": 51,
+      "qid": "4b24c848",
+      "recall": 1.0,
+      "relevant": 2
+    },
+    {
+      "corpus": 49,
+      "qid": "4baee567",
+      "recall": 1.0,
+      "relevant": 1
+    },
+    {
+      "corpus": 48,
+      "qid": "4bc144e2",
+      "recall": 1.0,
+      "relevant": 2
+    },
+    {
+      "corpus": 52,
+      "qid": "4d6b87c8",
+      "recall": 1.0,
+      "relevant": 2
+    },
+    {
+      "corpus": 46,
+      "qid": "5025383b",
+      "recall": 1.0,
+      "relevant": 2
+    },
+    {
+      "corpus": 49,
+      "qid": "54026fce",
+      "recall": 1.0,
+      "relevant": 1
+    },
+    {
+      "corpus": 53,
+      "qid": "5d3d2817",
+      "recall": 1.0,
+      "relevant": 1
+    },
+    {
+      "corpus": 44,
+      "qid": "60036106",
+      "recall": 1.0,
+      "relevant": 2
+    },
+    {
+      "corpus": 47,
+      "qid": "7024f17c",
+      "recall": 1.0,
+      "relevant": 3
+    },
+    {
+      "corpus": 49,
+      "qid": "71017276",
+      "recall": 1.0,
+      "relevant": 1
+    },
+    {
+      "corpus": 47,
+      "qid": "7401057b",
+      "recall": 1.0,
+      "relevant": 2
+    },
+    {
+      "corpus": 62,
+      "qid": "7e00a6cb",
+      "recall": 1.0,
+      "relevant": 1
+    },
+    {
+      "corpus": 51,
+      "qid": "8a137a7f",
+      "recall": 1.0,
+      "relevant": 1
+    },
+    {
+      "corpus": 48,
+      "qid": "8aef76bc",
+      "recall": 1.0,
+      "relevant": 1
+    },
+    {
+      "corpus": 49,
+      "qid": "95228167",
+      "recall": 1.0,
+      "relevant": 1
+    },
+    {
+      "corpus": 44,
+      "qid": "ad7109d1",
+      "recall": 1.0,
+      "relevant": 1
+    },
+    {
+      "corpus": 45,
+      "qid": "bbf86515",
+      "recall": 1.0,
+      "relevant": 2
+    },
+    {
+      "corpus": 53,
+      "qid": "c2ac3c61",
+      "recall": 1.0,
+      "relevant": 2
+    },
+    {
+      "corpus": 43,
+      "qid": "caf9ead2",
+      "recall": 1.0,
+      "relevant": 1
+    },
+    {
+      "corpus": 42,
+      "qid": "cc06de0d",
+      "recall": 1.0,
+      "relevant": 2
+    },
+    {
+      "corpus": 50,
+      "qid": "ceb54acb",
+      "recall": 1.0,
+      "relevant": 1
+    },
+    {
+      "corpus": 49,
+      "qid": "dd2973ad",
+      "recall": 0.5,
+      "relevant": 2
+    },
+    {
+      "corpus": 53,
+      "qid": "e3fc4d6e",
+      "recall": 1.0,
+      "relevant": 1
+    },
+    {
+      "corpus": 43,
+      "qid": "eac54add",
+      "recall": 0.0,
+      "relevant": 2
+    },
+    {
+      "corpus": 50,
+      "qid": "f0e564bc",
+      "recall": 1.0,
+      "relevant": 2
+    },
+    {
+      "corpus": 52,
+      "qid": "f4f1d8a4",
+      "recall": 1.0,
+      "relevant": 1
+    },
+    {
+      "corpus": 42,
+      "qid": "fca762bc",
+      "recall": 1.0,
+      "relevant": 1
+    },
+    {
+      "corpus": 48,
+      "qid": "gpt4_1e4a8aeb",
+      "recall": 1.0,
+      "relevant": 2
+    },
+    {
+      "corpus": 45,
+      "qid": "gpt4_213fd887",
+      "recall": 1.0,
+      "relevant": 2
+    },
+    {
+      "corpus": 45,
+      "qid": "gpt4_2f584639",
+      "recall": 1.0,
+      "relevant": 2
+    },
+    {
+      "corpus": 53,
+      "qid": "gpt4_2f91af09",
+      "recall": 1.0,
+      "relevant": 3
+    },
+    {
+      "corpus": 50,
+      "qid": "gpt4_68e94287",
+      "recall": 0.5,
+      "relevant": 2
+    },
+    {
+      "corpus": 48,
+      "qid": "gpt4_6dc9b45b",
+      "recall": 1.0,
+      "relevant": 1
+    },
+    {
+      "corpus": 50,
+      "qid": "gpt4_8c8961ae",
+      "recall": 1.0,
+      "relevant": 2
+    },
+    {
+      "corpus": 47,
+      "qid": "gpt4_b4a80587",
+      "recall": 1.0,
+      "relevant": 2
+    },
+    {
+      "corpus": 46,
+      "qid": "gpt4_e05b82a6",
+      "recall": 1.0,
+      "relevant": 4
+    }
+  ],
+  "recall_at_k": 0.945,
+  "report_version": 1,
+  "retriever": "bm25-stdlib(k1=1.5,b=0.75)",
+  "seed": 42
+}

@@ -145,3 +145,10 @@ adapters were tuned on the earlier smoke corpora, 1.0 here is a regression check
 Still unverified: `require_human` is tested with patched TTY objects, not a real terminal or pseudo-terminal, and
 `tests/conftest.py` replaces `caller_identity` for every other test, so only tests that restore the real function
 exercise the identity check.
+
+## DEV-320 to DEV-324 (2026-12-25)
+
+- Grammars: `grammar_adapters.parse_declarations` extracts functions, classes and imports for Go, Rust, Java, Kotlin, C, C++, C#, Ruby, PHP and Scala when the grammar imports, and `grammar_availability()` reports `unavailable` otherwise. Tested on one small sample per language; no held-out gold rows exist for C, Ruby, PHP or Scala, so they are not measured.
+- Mixins: `mixes_in` edges for Python `*Mixin` bases, Ruby `include`/`extend`/`prepend` and JS `Object.assign(X.prototype, ...)`. Not scored in the gold corpus.
+- Retrieval benchmark (stdlib BM25, seed 42): LoCoMo recall@10 0.4986 (n=300, turn level), LongMemEval-S recall@10 0.965 (n=50, session level). See BENCHMARKS.md. QA accuracy is not measured, and no comparison with other tools is claimed.
+- Media: video and new audio formats are tested with a fake transcriber and ffmpeg runner; no real transcription quality is measured.

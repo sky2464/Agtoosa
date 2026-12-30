@@ -107,3 +107,34 @@ def cmd_integrity(args: Any, root: Path) -> int:
         print(f"❌ {sid} was in the Master-Plan at {args.since} and is gone without a Done spec")
     print("✅ Nothing dropped" if not gone else f"{len(gone)} dropped")
     return 1 if gone else 0
+
+
+def cmd_benchmark_retrieval(args: Any, root: Path) -> int:
+    """`agtoosa benchmark retrieval --dataset {locomo,longmemeval} --k N` (DEV-324)."""
+    import json as _json
+    from agtoosa.benchmark import retrieval_bench as rb
+
+    cache = Path(args.cache) if getattr(args, "cache", None) else Path.home() / ".cache" / "agtoosa" / "datasets"
+    judgments = None
+    if getattr(args, "judgments", None):
+        judgments = _json.loads(Path(args.judgments).read_text(encoding="utf-8"))
+    try:
+        report = rb.run(args.dataset, args.k, cache, n=args.n, seed=args.seed, judgments=judgments,
+                        path=Path(args.path) if getattr(args, "path", None) else None)
+    except (rb.BenchmarkError, OSError, ValueError, KeyError) as exc:
+        print(f"❌ {exc}")
+        return 1
+    out = rb.write_report(report, root / (args.output or "docs/evidence/retrieval-bench"))
+    if getattr(args, "json", False):
+        print(_json.dumps({k: v for k, v in report.items() if k != "per_question"}, indent=2))
+    else:
+        print(f"📏 {report['dataset']} recall@{report['k']} = {report['recall_at_k']} "
+              f"(n={report['n']}, seed={report['seed']}, sha256 {report['dataset_sha256'][:12]}…)")
+        if "qa" in report:
+            qa = report["qa"]
+            print(f"   QA accuracy {qa['accuracy']}, judge agreement {qa['judge_agreement']}, kappa {qa['kappa']}")
+        print(f"   Report: {out}")
+    if "qa" in report and not report["qa"]["passed"]:
+        print(f"❌ Judge agreement too low: kappa {report['qa']['kappa']} < {rb.KAPPA_FLOOR}; scores rejected")
+        return 1
+    return 0

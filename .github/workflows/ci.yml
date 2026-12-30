@@ -1,0 +1,32 @@
+name: Container Image
+
+on:
+  pull_request:
+    branches: [main, master, develop]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    name: Docker build and --version smoke (DEV-323)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t agtoosa:ci .
+
+      - name: Version matches the package and the image runs as non-root
+        run: |
+          expected="agtoosa $(python3 -c 'import tomllib;print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')"
+          actual="$(docker run --rm agtoosa:ci --version)"
+          echo "expected=$expected actual=$actual"
+          test "$actual" = "$expected"
+          test "$(docker run --rm --entrypoint id agtoosa:ci -u)" != "0"
+
+      - name: No secrets or local state in the image
+        run: |
+          docker run --rm --entrypoint sh agtoosa:ci -c 'test ! -e /workspace/.env && test ! -e /workspace/.agtoosa'

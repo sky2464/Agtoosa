@@ -3,6 +3,9 @@
 import json
 import tempfile
 from pathlib import Path
+
+import pytest
+
 from agtoosa.core.model import Node, Edge, NodeType, EdgeType
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser.resolver import (
@@ -231,3 +234,70 @@ def test_ambiguous_test_calls_never_verify_while_unique_scoped_calls_do():
         assert len(resolved) == 1 and resolved[0]["target_id"] == method_c
         assert method_a not in verify_targets and method_b not in verify_targets
         assert method_c in verify_targets
+
+
+def _resolve_one_call(tmp_path, caller_path, target, callee, receiver=None, extra=()):
+    """Resolve a single placeholder call and return its (target_id, provenance, metadata)."""
+    store = GraphStore(tmp_path / "test.db")
+    caller = Node(id=f"func:{caller_path}:caller", name="caller", node_type=NodeType.FUNCTION, path=caller_path)
+    call = Edge(
+        source_id=caller.id, target_id=f"func_call:{callee}", edge_type=EdgeType.CALLS,
+        provenance="inferred", metadata={"receiver": receiver} if receiver else {},
+    )
+    store.insert_batch([caller, target, *extra], [call])
+    SymbolResolver(store).resolve_all_symbols()
+    with store._get_connection() as conn:
+        row = conn.execute(
+            "SELECT target_id, provenance, metadata_json FROM edges WHERE source_id = ? AND edge_type = 'calls';",
+            (caller.id,),
+        ).fetchone()
+    return row["target_id"], row["provenance"], json.loads(row["metadata_json"])
+
+
+def _function(path, qualified_name):
+    return Node(
+        id=f"func:{path}:{qualified_name}", name=qualified_name.split(".")[-1],
+        node_type=NodeType.FUNCTION, path=path,
+    )
+
+
+@pytest.mark.parametrize("callee, receiver", [("get", "row"), ("get", None), ("on_tick", "guard")])
+def test_production_call_never_links_to_a_test_file_by_name(tmp_path, callee, receiver):
+    """The only definition of a name being in a test file does not make it the callee."""
+    target = _function("tests/test_studio_runs.py", f"RunsCase.{callee}")
+    target_id, provenance, _ = _resolve_one_call(tmp_path, "app/main.py", target, callee, receiver)
+    assert target_id == f"func_call:{callee}"
+    assert provenance == "unresolved"
+
+
+@pytest.mark.parametrize("caller_path", ["app/main.py", "tests/test_main.py"])
+@pytest.mark.parametrize("callee", ["get", "items", "append", "strip", "is_file"])
+def test_builtin_method_name_on_unknown_receiver_is_not_guessed(tmp_path, caller_path, callee):
+    """``row.get()`` may be a dict call, so one project method named ``get`` is only a candidate."""
+    target = _function("app/cache.py", f"Cache.{callee}")
+    target_id, provenance, meta = _resolve_one_call(tmp_path, caller_path, target, callee, "row")
+    assert target_id == f"func_call:{callee}"
+    assert provenance == "ambiguous"
+    assert meta["candidates"] == [target.id]
+
+
+def test_builtin_method_name_resolves_through_an_imported_module(tmp_path):
+    """``cache.get()`` still links when ``cache`` is imported and defines ``get``."""
+    target = _function("app/cache.py", "get")
+    imp = _import_node("app/main.py", "app", "cache")
+    target_id, provenance, _ = _resolve_one_call(tmp_path, "app/main.py", target, "get", "cache", [imp])
+    assert (target_id, provenance) == (target.id, "resolved")
+
+
+def test_project_specific_method_name_still_resolves(tmp_path):
+    """Names no built-in type has keep the unique-name link."""
+    target = _function("app/store.py", "Store.insert_batch")
+    target_id, provenance, _ = _resolve_one_call(tmp_path, "app/main.py", target, "insert_batch", "store")
+    assert (target_id, provenance) == (target.id, "resolved")
+
+
+def test_plain_call_to_a_builtin_method_name_still_resolves(tmp_path):
+    """``clean()`` style calls have no receiver, so the built-in method rule does not apply."""
+    target = _function("app/text.py", "strip")
+    target_id, provenance, _ = _resolve_one_call(tmp_path, "app/main.py", target, "strip")
+    assert (target_id, provenance) == (target.id, "resolved")
