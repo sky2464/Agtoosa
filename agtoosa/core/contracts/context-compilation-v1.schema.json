@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agtoosa/contracts/context-compilation-v1.schema.json",
+  "title": "Context compilation record",
+  "description": "What a context pack included and left out, as `agtoosa context explain --json` prints it.",
+  "type": "object",
+  "required": [
+    "target",
+    "included",
+    "excluded"
+  ],
+  "properties": {
+    "target": {
+      "type": "string"
+    },
+    "included": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "excluded": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "path",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "pack_tokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "stale": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "coverage": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "item": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "node_type",
+        "citation"
+      ],
+      "properties": {
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "node_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "citation": {
+          "type": "object",
+          "required": [
+            "path",
+            "start_line",
+            "end_line",
+            "revision",
+            "reason",
+            "freshness",
+            "score"
+          ],
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "start_line": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "end_line": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "revision": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "freshness": {
+              "enum": [
+                "fresh",
+                "stale",
+                "missing",
+                "unindexed"
+              ]
+            },
+            "score": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

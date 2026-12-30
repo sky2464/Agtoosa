@@ -193,6 +193,11 @@ def extract_decision_journal(rel_path: str, text: str, content_hash: str, known_
     return nodes, edges
 
 
+def is_test_file_path(path: str) -> bool:
+    """A file under ``tests/``, or a Swift file under a folder whose name ends in ``Tests`` (DEV-342)."""
+    return path.startswith("tests/") or "/tests/" in path or (path.endswith(".swift") and "Tests/" in path)
+
+
 def spec_link_edges(named: Dict[str, Iterable[str]], cited: Dict[Tuple[str, str], Iterable[str]],
                     known_ids: Set[str]) -> List[Edge]:
     """Edges from code and tests to the specs that name them (DEV-310).
@@ -203,8 +208,7 @@ def spec_link_edges(named: Dict[str, Iterable[str]], cited: Dict[Tuple[str, str]
     pairs = []
     for story, paths in named.items():
         for path in paths:
-            is_test = path.startswith("tests/") or "/tests/" in path
-            pairs.append((f"file:{path}", f"story:{story}", EdgeType.VERIFIES if is_test else EdgeType.IMPLEMENTS))
+            pairs.append((f"file:{path}", f"story:{story}", EdgeType.VERIFIES if is_test_file_path(path) else EdgeType.IMPLEMENTS))
     for (story, criterion), paths in cited.items():
         pairs += [(f"file:{path}", f"criterion:{story}:{criterion}", EdgeType.VERIFIES) for path in paths]
     return [Edge(source_id=s, target_id=t, edge_type=kind, provenance=SPEC_LINK_PROVENANCE)

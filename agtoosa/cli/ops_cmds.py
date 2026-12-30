@@ -108,6 +108,10 @@ def cmd_live_status(args: Any, root: Path) -> int:
             event = {}
         ls.record(root, event if isinstance(event, dict) else {})
         return 0
+    if getattr(args, "line", False):
+        line = ls.status_line(root)
+        print(json.dumps({"line": line}) if args.json else line)
+        return 0
     res = ls.read(root)
     runs = ls.agent_runs(root)
     if runs:

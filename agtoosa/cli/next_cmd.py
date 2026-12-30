@@ -1,6 +1,7 @@
 """``agtoosa next`` — run exactly one lifecycle phase (DEV-225)."""
 
 import json
+import sys
 from pathlib import Path
 from typing import Any, Callable, List
 
@@ -39,6 +40,16 @@ def cmd_next(args: Any, workspace_root: Path, run: Callable[[List[str]], int]) -
     tributary = mode if mode in ("fix", "test", "docs") else None
     as_json = getattr(args, "json", False)
     store = _open_store(workspace_root)
+
+    if getattr(args, "hint", False):
+        if mode in ("pick", "auto"):
+            print(f"❌ --hint does not go with 'next {mode}'", file=sys.stderr)
+            return 2
+        decision = next_router.decide(workspace_root, store, getattr(args, "story", None), tributary).to_dict()
+        line = next_router.hint_line(decision)
+        print(json.dumps({"hint": line, "command": decision["command"], "skill": decision["skill"], "story": decision["story"],
+                          "reason": decision["reason"]}) if as_json else line)
+        return 0
     if store is not None and mode not in ("pick", "dry"):
         from agtoosa.workflow import auto_refresh
         auto_refresh.refresh_for_read(workspace_root, store, no_refresh=getattr(args, "no_refresh", False),

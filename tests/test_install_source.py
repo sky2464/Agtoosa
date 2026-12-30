@@ -12,6 +12,7 @@ from agtoosa.cli import main as main_cli
 from agtoosa.core import install_source
 from agtoosa.parser import swift_parser
 from agtoosa.parser.multimodal import optional_adapters
+from agtoosa.workflow import self_update
 
 GIT = "git+https://github.com/sky2464/Agtoosa.git"
 REQUIRES = ['pypdf>=4.0; extra == "pdf"', 'tree-sitter>=0.22; extra == "grammars"',
@@ -119,13 +120,16 @@ def test_a_copy_without_package_details_has_no_extras(monkeypatch):
     (PIPX, "pipx", ["pipx", "install", "--force"]),
     ("/venv", None, ["/venv/bin/python", "-m", "pip", "install", "--upgrade"]),
 ])
-@pytest.mark.parametrize("packages,package", [((), GIT), (("pypdf",), f"agtoosa[pdf] @ {GIT}")])
-def test_update_keeps_the_extras(copy_of, monkeypatch, tmp_path, capsys, prefix, tool, command, packages, package):
-    # DEV-346 AC-3
+@pytest.mark.parametrize("packages,start", [((), ""), (("pypdf",), "agtoosa[pdf] @ ")])
+def test_update_keeps_the_extras(copy_of, monkeypatch, tmp_path, capsys, prefix, tool, command, packages, start):
+    # DEV-346 AC-3, with the checked release wheel of DEV-337 as the source
+    wheel = tmp_path / "agtoosa-9.0.0-py3-none-any.whl"
+    monkeypatch.setattr(self_update, "newest_release", lambda opener: self_update.Release("9.0.0", wheel.name, "", ""))
+    monkeypatch.setattr(self_update, "download", lambda *args: wheel)
     copy_of(prefix, packages)
     calls = []
     monkeypatch.setattr(subprocess, "run", lambda argv, **kw: calls.append(argv) or subprocess.CompletedProcess(argv, 0))
     monkeypatch.setattr("shutil.which", lambda name: name if name == tool else None)
-    assert main_cli.cmd_update(argparse.Namespace(), tmp_path) == 0
-    assert calls == [command + [package]]
+    assert main_cli.cmd_update(argparse.Namespace(accept_breaking=True), tmp_path) == 0
+    assert calls == [command + [start + wheel.resolve().as_uri()]]
     assert ("Keeping optional extras: pdf" in capsys.readouterr().out) is bool(packages)

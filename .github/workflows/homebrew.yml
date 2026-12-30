@@ -1,0 +1,39 @@
+name: Homebrew formula
+
+# Installs the committed formula from a throwaway local tap. It never touches the public tap.
+on:
+  pull_request:
+    paths:
+      - 'Formula/**'
+      - '.github/workflows/homebrew.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'Formula/**'
+      - '.github/workflows/homebrew.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: brew install on macOS (DEV-339)
+    runs-on: macos-latest
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the committed formula
+        run: |
+          brew tap-new --no-git local/ci
+          cp Formula/agtoosa.rb "$(brew --repository local/ci)/Formula/agtoosa.rb"
+          brew install local/ci/agtoosa
+      - name: The installed command prints the formula's version
+        run: |
+          expected="$(sed -n 's/^  version "\(.*\)"$/\1/p' Formula/agtoosa.rb)"
+          test -n "$expected"
+          "$(brew --prefix)/bin/agtoosa" version | tee version.txt
+          grep -F "AgToosa v$expected " version.txt
+          brew test local/ci/agtoosa

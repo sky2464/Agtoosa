@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agtoosa/contracts/drift-baseline-v1.schema.json",
+  "title": "Drift baseline",
+  "description": "Written by `agtoosa baseline freeze`: a shortened SHA-256 for each file.",
+  "type": "object",
+  "required": [
+    "version",
+    "files"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{20}$"
+      }
+    }
+  },
+  "additionalProperties": false
+}

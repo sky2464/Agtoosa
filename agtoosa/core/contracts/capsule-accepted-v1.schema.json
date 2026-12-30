@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agtoosa/contracts/capsule-accepted-v1.schema.json",
+  "title": "Accepted capsule result",
+  "description": "Written by `agtoosa import run` when a result passes its capsule.",
+  "type": "object",
+  "required": [
+    "capsule_id",
+    "story",
+    "changed_files"
+  ],
+  "properties": {
+    "capsule_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "story": {
+      "type": "string",
+      "pattern": "^DEV-[0-9]+$"
+    },
+    "changed_files": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "additionalProperties": false
+}

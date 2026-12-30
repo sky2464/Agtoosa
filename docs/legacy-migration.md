@@ -1,5 +1,7 @@
 # Legacy migration (`agtoosa migrate`)
 
+The older generator is kept at [AgToosa-legacy](https://github.com/sky2464/AgToosa-legacy).
+
 `agtoosa migrate legacy` plans, and with `--apply` performs, a reversible move of an older AgToosa layout into the current one.
 
 | Legacy | Becomes |
@@ -13,6 +15,18 @@
 | platform `agtoosa-*` command files in `.claude`, `.cursor`, `.gemini`, `.github/prompts`, `.windsurf/workflows`, `.codex` | `<platform>/legacy-agtoosa/` |
 | root `CLAUDE.md` / `AGENTS.md` | user text kept; the AgToosa adapter rules block is appended |
 | `bootstrap.sh --ref`, `bootstrap.ps1 -Ref` | `install.sh --ref vX.Y.Z`, `install.ps1 -Ref vX.Y.Z` ([install guide](install.md)); the old names pass the ref on |
+| the Homebrew formula `agtoosa` from the legacy generator | `agtoosa` now installs this project; the generator is a separate formula, `agtoosa-legacy` |
+
+## Legacy features and where they are now
+
+Nothing here is moved by `agtoosa migrate`: these files lived in the AgToosa-legacy repository, not in projects. The legacy names are not kept as aliases.
+
+| Legacy | Now |
+|---|---|
+| `data/contracts/*-v1.schema.json` | `agtoosa/core/contracts/`, checked with `agtoosa contracts check`. The schemas describe the current files, so a legacy artifact does not pass them; see `docs/contracts.md` |
+| `data/scenarios/corpus-v1.json` and its two proof files | `agtoosa/core/scenarios/corpus-v1.json`, one file. Checks name built-in behaviour instead of artifacts a person collects by hand |
+
+## How a migration behaves
 
 Both `Docs/` and `docs/` source roots are recognised; destinations use the lowercase `docs/` layout. Paths that resolve outside the workspace root are refused.
 
@@ -21,6 +35,23 @@ Both `Docs/` and `docs/` source roots are recognised; destinations use the lower
 * `agtoosa migrate revert <id>` restores the tree byte for byte, including removing directories the migration created.
   It refuses if migrated files were edited since, unless `--force`.
 * `agtoosa migrate list` shows recorded migrations.
+
+## Generator options
+
+What the options of the old `agtoosa.sh` generator became. The old names are not kept as aliases.
+
+| Legacy option | Now |
+|---|---|
+| `--route-hint` | `agtoosa next --hint` |
+| `--status-line` | `agtoosa live-status --line` |
+| `--transaction-status` | `agtoosa setup transaction status` |
+| `--transaction-recover` | `agtoosa setup transaction recover <id>` |
+| `--only`, `--clean`, `--reinstall` | `agtoosa setup --only <part> --clean` |
+| `--list-template-files` | `agtoosa scaffold patterns` |
+| `--allow-unverified` | `agtoosa update --allow-unverified` |
+| `--accept-breaking` | `agtoosa update --accept-breaking` |
+| `--projects` | `agtoosa workspace list` |
+| `--sync-test-copy` | dropped; it was a test helper of the generator |
 
 ## Packs
 
