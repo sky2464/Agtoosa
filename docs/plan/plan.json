@@ -3709,22 +3709,25 @@
       "title": "Legacy parity: repository maintenance commands"
     },
     "DEV-339": {
+      "actual": 4.0,
       "depends_on": [
         "DEV-323",
         "DEV-325"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 4.0,
         "depends_on": [
           "DEV-323",
           "DEV-325"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "Legacy parity: distribution and install experience"
       },
       "title": "Legacy parity: distribution and install experience"

@@ -147,6 +147,7 @@ jobs:
         run: |
           mkdir -p final_assets
           find all_artifacts -type f -exec cp {} final_assets/ \;
+          cp docs/assets/agtoosa-explainer.gif final_assets/
           ls -la final_assets/
       - name: Verify release archives and checksums
         run: |
@@ -169,9 +170,12 @@ jobs:
               missing.extend(["wheel", "sdist"])
           if not any(p.name == f"agtoosa-vscode-{version}.vsix" for p in vsix):
               missing.append("vsix")
+          demo = assets / "agtoosa-explainer.gif"
+          if not demo.is_file():
+              missing.append("demo GIF")
           if missing:
               raise SystemExit("missing release assets: " + ", ".join(missing))
-          for archive in [assets / name for name in expected] + wheels + sdists + vsix:
+          for archive in [assets / name for name in expected] + wheels + sdists + vsix + [demo]:
               checksum = Path(str(archive) + ".sha256")
               digest = hashlib.sha256(archive.read_bytes()).hexdigest()
               if checksum.is_file():
