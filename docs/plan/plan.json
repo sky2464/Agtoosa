@@ -3727,6 +3727,7 @@
       "title": "Legacy parity: distribution and install experience"
     },
     "DEV-340": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-225",
         "DEV-236",
@@ -3734,19 +3735,21 @@
         "DEV-281"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-225",
           "DEV-236",
           "DEV-240",
           "DEV-281"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "Safe parallel AI build orchestration"
       },
       "title": "Safe parallel AI build orchestration"

@@ -14,6 +14,8 @@ from agtoosa.workflow import spec_model as sm
 FRAMEWORKS = ("speckit", "openspec", "bmad", "kiro")
 ALWAYS_LOST = ("work_packages", "tracker_link", "priority")
 UNSUPPORTED = {"speckit": ("status", "notes"), "openspec": ("status", "notes"), "bmad": ("notes",), "kiro": ("status",)}
+KIRO_TASK = re.compile(r"^\s*- \[([ xX])\]\*?\s+(?:(\d+(?:\.\d+)*)\.?\s+)?(.+)$")
+KIRO_DEPENDS = re.compile(r"^\s*[-*]\s+_(?:Depends(?: on)?|Dependencies):\s*(.+?)_\s*$", re.IGNORECASE)
 PROPOSALS = Path(".agtoosa") / "proposals"
 
 
@@ -27,8 +29,17 @@ def slug(title: str) -> str:
 
 def manifest_from_spec(root: Path, story: str) -> Dict[str, Any]:
     s = sm.read(root, story)
+    tasks: List[Dict[str, Any]] = [{"text": t["text"], "done": t["done"]} for t in s["tasks"]]
+    place = {t["id"]: i for i, t in enumerate(s["tasks"], 1)}
+    inside = {p["id"]: [t for t in p.get("tasks", []) if t in place] for p in s["packages"]}
+    for p in s["packages"]:  # tasks inherit the order of the packages that hold them
+        before = {place[t] for d in p["depends"] for t in inside.get(d, [])}
+        for t in inside[p["id"]]:
+            found = {int(n) for n in tasks[place[t] - 1].get("depends", [])} | before - {place[t]}
+            if found:
+                tasks[place[t] - 1]["depends"] = [str(n) for n in sorted(found)]
     return {"story": story, "title": s["title"], "status": s["status"], "acceptance": [a["text"] for a in s["acs"]],
-            "tasks": [{"text": t["text"], "done": t["done"]} for t in s["tasks"]], "notes": []}
+            "tasks": tasks, "notes": []}
 
 
 def _box(done: bool) -> str:
@@ -54,11 +65,35 @@ def export(m: Dict[str, Any], fw: str) -> Dict[str, str]:
         return {f"docs/stories/{s}.md": body}
     req = (f"# Requirements Document\n\n## Introduction\n\n{m['title']}\n\n## Requirements\n\n### Requirement 1\n\n**User Story:** {m['title']}\n\n#### Acceptance Criteria\n\n"
            + "\n".join(f"{i}. {a}" for i, a in enumerate(acs, 1)) + "\n")
-    tasks = "# Implementation Plan\n\n" + "\n".join(f"- [{_box(x['done'])}] {i}. {x['text']}" for i, x in enumerate(t, 1)) + "\n"
+    tasks = "# Implementation Plan\n\n" + "\n".join(_kiro_task(i, x) for i, x in enumerate(t, 1)) + "\n"
     files = {f".kiro/specs/{s}/requirements.md": req, f".kiro/specs/{s}/tasks.md": tasks}
     for note in m.get("notes", []):
         files[f".kiro/steering/{slug(note[:30])}.md"] = note + "\n"
     return files
+
+
+def _kiro_task(place: int, task: Dict[str, Any]) -> str:
+    """A Kiro task under its own number, with its dependencies in the style of Kiro's ``_Requirements: 1.1_`` line."""
+    number = task.get("number") or str(place)
+    indent = "  " * number.count(".")
+    line = f"{indent}- [{_box(task['done'])}] {number}{'' if '.' in number else '.'} {task['text']}"
+    return line + (f"\n{indent}  - _Depends: {', '.join(task['depends'])}_" if task.get("depends") else "")
+
+
+def _kiro_tasks(text: str) -> List[Dict[str, Any]]:
+    """Tasks and sub-tasks of a Kiro ``tasks.md`` with the task numbers each one depends on."""
+    out: List[Dict[str, Any]] = []
+    for line in text.splitlines():
+        task = KIRO_TASK.match(line)
+        if task:
+            out.append({"text": untrusted.sanitize(task.group(3), 300), "done": task.group(1).lower() == "x"})
+            if task.group(2) and task.group(2) != str(len(out)):
+                out[-1]["number"] = task.group(2)
+            continue
+        needs = KIRO_DEPENDS.match(line)
+        if needs and out:
+            out[-1]["depends"] = out[-1].get("depends", []) + re.findall(r"\d+(?:\.\d+)*", needs.group(1))
+    return out
 
 
 def _tasks(text: str) -> List[Dict[str, Any]]:
@@ -77,7 +112,7 @@ def parse(files: Dict[str, str], fw: str) -> Dict[str, Any]:
     for path, text in sorted(files.items()):
         base = path.rsplit("/", 1)[-1]
         if base == "tasks.md":
-            m["tasks"] += _tasks(text)
+            m["tasks"] += _kiro_tasks(text) if fw == "kiro" else _tasks(text)
         elif ".kiro/steering/" in path:
             m["notes"].append(untrusted.sanitize(text.strip(), 2000))
         elif fw == "speckit" and base == "spec.md":
@@ -105,9 +140,14 @@ def parse(files: Dict[str, str], fw: str) -> Dict[str, Any]:
 
 def loss_report(source: Dict[str, Any], fw: str, parsed: Dict[str, Any]) -> Dict[str, Any]:
     lost = list(ALWAYS_LOST)
-    for f in ("title", "status", "acceptance", "tasks", "notes"):
+    for f in ("title", "status", "acceptance", "notes"):
         if source.get(f) and source.get(f) != parsed.get(f):
             lost.append(f)
+    before, after = source.get("tasks") or [], parsed.get("tasks") or []
+    if [(t["text"], t["done"]) for t in before] != [(t["text"], t["done"]) for t in after] and before:
+        lost.append("tasks")
+    if any(t.get("depends") for t in before) and [t.get("depends") for t in before] != [t.get("depends") for t in after]:
+        lost.append("task_dependencies")
     return {"framework": fw, "lost": sorted(set(lost)), "unsupported_by_framework": list(UNSUPPORTED[fw])}
 
 
