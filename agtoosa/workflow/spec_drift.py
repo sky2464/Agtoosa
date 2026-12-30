@@ -18,6 +18,7 @@ Overrides reuse the logged human approvals of ``agtoosa override`` under the rul
 from __future__ import annotations
 
 import fnmatch
+import os
 import json
 import re
 import subprocess
@@ -27,6 +28,7 @@ from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
 from agtoosa.core.findings import Finding
 from agtoosa.workflow import overrides as ov
+from agtoosa.workflow import proof_regions
 from agtoosa.workflow import work_packages as wp
 from agtoosa.workflow.change_base import find_change_base
 
@@ -34,7 +36,9 @@ RULE_ID = "AGT-SPEC_DRIFT"
 CONFIG_PATH = Path("docs") / "spec-drift.json"
 SPEC_GLOB = "docs/specs/spec-DEV-*.md"
 ARCHIVE_DIR = "docs/archive/specs"
-CODE_SUFFIXES = (".py", ".js", ".ts", ".tsx", ".sh", ".css", ".html")
+CODE_SUFFIXES = (".py", ".js", ".ts", ".tsx", ".sh", ".css", ".html", ".rs", ".swift")
+BUILD_DIRS = ("target", ".build")  # Rust and Swift build output (DEV-342)
+SKIP_WALK = set(BUILD_DIRS) | {".git", ".venv", "node_modules", "vendor", "build", "dist", ".agtoosa", "__pycache__"}
 # Generated, vendored, test and documentation paths never need an owner spec.
 DEFAULT_ALLOWLIST = (
     "build/*", "dist/*", "node_modules/*", "vendor/*", "*.egg-info/*", ".venv/*", ".git/*", ".github/*",
@@ -122,7 +126,21 @@ def is_allowlisted(path: str, allowlist: Iterable[str]) -> bool:
     return any(fnmatch.fnmatch(path, pat) or wp.owns(pat, path) for pat in allowlist)
 
 
+def is_native_test_or_build(path: str) -> bool:
+    """Rust tests under any ``tests/``, Swift tests under ``Tests/`` or ``*Tests/``, and build output (DEV-342)."""
+    parts = path.split("/")[:-1]
+    if any(p in BUILD_DIRS for p in parts):
+        return True
+    if path.endswith(".rs"):
+        return "tests" in parts
+    if path.endswith(".swift"):
+        return any(p.endswith("Tests") for p in parts)
+    return False
+
+
 def is_code_unit(path: str, allowlist: Iterable[str]) -> bool:
+    if path.endswith(proof_regions.PROOF_SUFFIXES) and is_native_test_or_build(path):
+        return False
     return path.endswith(CODE_SUFFIXES) and not is_allowlisted(path, allowlist)
 
 
@@ -131,6 +149,7 @@ def proof_pairs(test_texts: Dict[str, str]) -> Dict[Tuple[str, str], Set[str]]:
     citing exactly one story proves that story's criteria wherever they appear in the file."""
     pairs: Dict[Tuple[str, str], Set[str]] = {}
     for path, text in test_texts.items():
+        text = proof_regions.test_code(path, text)  # Rust and Swift: test code only (DEV-342)
         stories = set(STORY_ID.findall(text))
         for line in text.splitlines():
             line_stories, line_criteria = STORY_ID.findall(line), CRITERION_ID.findall(line)
@@ -144,9 +163,13 @@ def proof_pairs(test_texts: Dict[str, str]) -> Dict[Tuple[str, str], Set[str]]:
     return pairs
 
 
-def failing_test_files(junit_xml: str) -> Set[str]:
-    """Test files with a failed or errored case in a JUnit report."""
+def failing_test_files(junit_xml: str, test_texts: Optional[Dict[str, str]] = None,
+                       unmatched: Optional[List[str]] = None) -> Set[str]:
+    """Test files with a failed or errored case in a JUnit report. With ``test_texts``, Rust and Swift
+    cases (cargo nextest, swift test) are matched by test name; cases matching no file go to ``unmatched``."""
     failed: Set[str] = set()
+    native = {p: proof_regions.test_names(p, t) for p, t in (test_texts or {}).items()
+              if proof_regions.is_proof_source(p)}
     try:
         root = ElementTree.fromstring(junit_xml)
     except ElementTree.ParseError as exc:
@@ -158,8 +181,15 @@ def failing_test_files(junit_xml: str) -> Set[str]:
             failed.add(case.get("file", "").replace("\\", "/"))
             continue
         dotted = case.get("classname", "")  # module path, or module.Class for a test class
-        failed.add(dotted.replace(".", "/") + ".py")
-        failed.add(dotted.rsplit(".", 1)[0].replace(".", "/") + ".py")
+        guesses = {dotted.replace(".", "/") + ".py", dotted.rsplit(".", 1)[0].replace(".", "/") + ".py"}
+        failed |= guesses
+        if test_texts is None:
+            continue
+        name = proof_regions.last_name(case.get("name"))
+        hits = {p for p, names in native.items() if name in names}
+        failed |= hits
+        if not hits and not guesses & set(test_texts) and unmatched is not None:
+            unmatched.append(f"{dotted}::{case.get('name', '')}".strip(":"))
     return failed
 
 
@@ -274,6 +304,8 @@ def summary_lines(result: Dict[str, Any]) -> List[str]:
         lines.append(f"- {spec['story']} {spec['title']}: {states}")
     for f in result["findings"]:
         lines.append(f"- {f['message'] if isinstance(f, dict) else f.message}")
+    for name in result.get("unmatched_failures", []):
+        lines.append(f"- failed test matches no test file: {name}")
     for c in result["overridden"]:
         lines.append(f"- overridden by {c['approved_by']} until {c['expires']} ({c['override']}): {c['finding']['message']}")
     return lines
@@ -373,6 +405,20 @@ def newly_archived_specs(root: Path, base_ref: Optional[str]) -> List[Path]:
     return fresh
 
 
+def native_test_texts(root: Path) -> Dict[str, str]:
+    """Rust and Swift files that cite a criterion, outside build output (DEV-342)."""
+    out: Dict[str, str] = {}
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_WALK)
+        for name in sorted(filenames):
+            if name.endswith(proof_regions.PROOF_SUFFIXES):
+                path = Path(dirpath) / name
+                text = _read_text(path)
+                if CRITERION_ID.search(text):
+                    out[path.relative_to(root).as_posix()] = text
+    return out
+
+
 def collect_inputs(root: Path, base_ref: Optional[str]) -> Dict[str, Any]:
     """Spec records, current and base-ref test texts, and the allowlist."""
     specs = []
@@ -380,6 +426,7 @@ def collect_inputs(root: Path, base_ref: Optional[str]) -> Dict[str, Any]:
         specs.append(parse_spec(path.relative_to(root).as_posix(), _read_text(path)))
     tests_now = {p.relative_to(root).as_posix(): _read_text(p) for p in sorted((root / "tests").rglob("*.py"))} \
         if (root / "tests").is_dir() else {}
+    tests_now.update(native_test_texts(root))
     tests_before: Dict[str, str] = {}
     base_ok = False
     if base_ref:
@@ -387,6 +434,14 @@ def collect_inputs(root: Path, base_ref: Optional[str]) -> Dict[str, Any]:
         base_ok = listing is not None or _git(root, "rev-parse", "--verify", base_ref) is not None
         for line in (listing or "").splitlines():
             rel = line.split(":", 1)[-1].strip()
+            body = _git(root, "show", f"{base_ref}:{rel}")
+            if body:
+                tests_before[rel] = body[:MAX_TEXT]
+        native = _git(root, "grep", "-l", "-E", "AC-[0-9]+", base_ref, "--", "*.rs", "*.swift")
+        for line in (native or "").splitlines():
+            rel = line.split(":", 1)[-1].strip()
+            if rel in tests_before or any(p in SKIP_WALK for p in rel.split("/")[:-1]):
+                continue
             body = _git(root, "show", f"{base_ref}:{rel}")
             if body:
                 tests_before[rel] = body[:MAX_TEXT]
@@ -402,8 +457,9 @@ def run(root: Path, base_ref: Optional[str] = None, junit_path: Optional[str] = 
         base_ref = find_change_base(root, base_ref).ref  # first, so a download lands before the base is read
     inputs = collect_inputs(root, base_ref)
     failing: Set[str] = set()
+    unmatched: List[str] = []
     if junit_path:
-        failing = failing_test_files(_read_text(Path(junit_path)))
+        failing = failing_test_files(_read_text(Path(junit_path)), inputs["tests_now"], unmatched)
     try:
         active = ov.active(root)
     except ov.OverrideError:
@@ -411,6 +467,7 @@ def run(root: Path, base_ref: Optional[str] = None, junit_path: Optional[str] = 
     result = evaluate(files if files is not None else changed_files(root, base_ref), inputs["specs"],
                       proof_pairs(inputs["tests_now"]), proof_pairs(inputs["tests_before"]),
                       inputs["allowlist"], failing, linked, active)
+    result["unmatched_failures"] = unmatched
     result["base_ref"] = base_ref
     result["base_found"] = inputs["base_ok"] if base_ref else None
     result["specs"] = inputs["specs"]

@@ -1,7 +1,7 @@
 # DEV-342: Rust and Swift in the spec drift gate
 
 > **Cycle:** DEV-342  
-> **Status:** Planned  
+> **Status:** In progress  
 > **Target version:** 0.0.7  
 > **Type:** story  
 > **Interview:** required  
@@ -48,11 +48,11 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1**: Do: write a small scanner that returns the test code of a Rust or Swift file, with its comments, from the text alone. Change only: `agtoosa/workflow/proof_regions.py`, `tests/test_spec_drift_rust_swift.py`. Leave alone: the tree-sitter parsers. Test: inline modules, async test attributes, XCTest, `@Test`, raw strings, nested comments, an unclosed brace. Done when: `python -m pytest tests/test_spec_drift_rust_swift.py -q` passes. (AC-3, AC-4, AC-5)
-- [ ] **Task 2**: Do: add the two suffixes, the test and build folders, and the new proof to the gate, now and at the base ref. Change only: `agtoosa/workflow/spec_drift.py`, `tests/test_spec_drift_rust_swift.py`. Leave alone: the proof rules and test folders for Python. Test: unowned file, proven, unproven and lost criteria in a temporary git repository. Done when: `python -m pytest tests/test_spec_drift_rust_swift.py tests/test_spec_drift.py -q` passes. (AC-1, AC-2, AC-6, AC-9)
-- [ ] **Task 3**: Do: match failed Rust and Swift tests from JUnit reports to their files. Change only: `agtoosa/workflow/spec_drift.py`, `tests/test_spec_drift_rust_swift.py`, `tests/fixtures/junit/`. Leave alone: matching of pytest reports. Test: one report made by each real tool, saved as a fixture, and a failed test with no file. Done when: `python -m pytest tests/test_spec_drift_rust_swift.py -q` passes. (AC-7)
-- [ ] **Task 4**: Do: use the same proof in the graph links and Studio. Change only: `agtoosa/graph/project_graph.py`, `agtoosa/workflow/studio_data.py`, `tests/test_spec_drift_rust_swift.py`. Leave alone: the edge types. Test: a story links to an inline Rust test and a Swift test. Done when: `python -m pytest tests/test_spec_drift_rust_swift.py tests/test_project_graph.py -q` passes. (AC-8)
-- [ ] **Task 5**: Do: document the languages, the test rules and how to exempt a folder. Change only: `docs/spec-drift.md`, `CHANGELOG.md`. Leave alone: other docs. Test: the examples in the page are the ones the tests use. Done when: `python -m pytest tests/test_spec_drift_rust_swift.py -q` passes. (AC-1, AC-2)
+- [x] **Task 1**: Do: write a small scanner that returns the test code of a Rust or Swift file, with its comments, from the text alone. Change only: `agtoosa/workflow/proof_regions.py`, `tests/test_spec_drift_rust_swift.py`. Leave alone: the tree-sitter parsers. Test: inline modules, async test attributes, XCTest, `@Test`, raw strings, nested comments, an unclosed brace. Done when: `python -m pytest tests/test_spec_drift_rust_swift.py -q` passes. (AC-3, AC-4, AC-5)
+- [x] **Task 2**: Do: add the two suffixes, the test and build folders, and the new proof to the gate, now and at the base ref. Change only: `agtoosa/workflow/spec_drift.py`, `tests/test_spec_drift_rust_swift.py`. Leave alone: the proof rules and test folders for Python. Test: unowned file, proven, unproven and lost criteria in a temporary git repository. Done when: `python -m pytest tests/test_spec_drift_rust_swift.py tests/test_spec_drift.py -q` passes. (AC-1, AC-2, AC-6, AC-9)
+- [x] **Task 3**: Do: match failed Rust and Swift tests from JUnit reports to their files. Change only: `agtoosa/workflow/spec_drift.py`, `tests/test_spec_drift_rust_swift.py`, `tests/fixtures/junit/`. Leave alone: matching of pytest reports. Test: one report made by each real tool, saved as a fixture, and a failed test with no file. Done when: `python -m pytest tests/test_spec_drift_rust_swift.py -q` passes. (AC-7)
+- [x] **Task 4**: Do: use the same proof in the graph links and Studio. Change only: `agtoosa/graph/project_graph.py`, `agtoosa/workflow/studio_data.py`, `tests/test_spec_drift_rust_swift.py`. Leave alone: the edge types. Test: a story links to an inline Rust test and a Swift test. Done when: `python -m pytest tests/test_spec_drift_rust_swift.py tests/test_project_graph.py -q` passes. (AC-8)
+- [x] **Task 5**: Do: document the languages, the test rules and how to exempt a folder. Change only: `docs/spec-drift.md`, `CHANGELOG.md`. Leave alone: other docs. Test: the examples in the page are the ones the tests use. Done when: `python -m pytest tests/test_spec_drift_rust_swift.py -q` passes. (AC-1, AC-2)
 
 ## Threat model (STRIDE)
 
@@ -72,3 +72,7 @@
 ## 4. Dependencies
 
 - None.
+
+## Evidence
+
+- 2026-12-30 Task 1: `.venv/bin/python -m pytest tests/test_spec_drift_rust_swift.py tests/test_spec_drift.py tests/test_project_graph.py -q` passed (exit 0)

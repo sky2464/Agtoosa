@@ -3764,10 +3764,10 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "in_progress",
       "synced": {
         "depends_on": [],
-        "status": "backlog",
+        "status": "in_progress",
         "title": "Rust and Swift in the spec drift gate"
       },
       "title": "Rust and Swift in the spec drift gate"
