@@ -442,7 +442,6 @@ flowchart LR
 | DEV-322 | Portable graph outputs: agtoosa-out bundle with versioned JSON and guided report | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-322-portable-graph-outputs-agtoosa-out-bundle-with-versioned-jso.md) |
 | DEV-323 | Wider distribution: plugin manifests, project installs, container and pre-commit | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-323-wider-distribution-plugin-manifests-project-installs-contain.md) |
 | DEV-324 | Public proof: reproducible retrieval benchmarks and governance docs | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-324-public-proof-reproducible-retrieval-benchmarks-and-governanc.md) |
-| DEV-343 | Ruby, PHP and Scala files are indexed through their grammars | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-343-ruby-php-and-scala-files-are-indexed-through-their-grammars.md) |
 
 ## Tasks
 

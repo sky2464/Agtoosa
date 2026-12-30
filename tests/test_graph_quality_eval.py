@@ -106,7 +106,7 @@ def test_every_current_family_is_labelled_and_reported_separately():
     assert res["verdict"] == "PASSED", res["regressions"]
     mapped = {"javascript_typescript": "typescript"}
     declared = {mapped.get(c.family_id, c.family_id) for c in CAPABILITY_REGISTRY.list_all() if c.family_id != "markdown"}
-    for family in ("swift", "ruby", "php", "scala"):  # DEV-301, DEV-343 AC-3: these cases need their grammar
+    for family in ("swift", "ruby", "php", "scala"):  # DEV-301, DEV-344 AC-3: these cases need their grammar
         if not grammar_adapters.available(family):
             declared.discard(family)
     assert declared <= set(res["families"]), declared - set(res["families"])

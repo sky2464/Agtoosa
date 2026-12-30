@@ -513,19 +513,19 @@ def test_dev320_missing_grammar_reports_unavailable(monkeypatch):
     monkeypatch.delitem(ga._PARSERS, "scala", raising=False)
 
 
-# --- DEV-343: the grammars are used when a workspace is indexed, not only when called directly ---
+# --- DEV-344: the grammars are used when a workspace is indexed, not only when called directly ---
 
-_DEV343_FILES = {
+_DEV344_FILES = {
     "ruby": ("a.rb", 'require "json"\nclass Shop < Base\n  include Countable\n  # def ghost; end\n  def run; end\nend\n'),
     "php": ("a.php", '<?php\nuse Foo\\Bar;\nclass Shop { function run() {} /* function ghost() {} */ }\n'),
     "scala": ("a.scala", 'import a.b\nclass Shop { def run(): Unit = () /* def ghost() = 1 */ }\n'),
 }
 
 
-def _index_dev343(tmp_path, lang):
+def _index_dev344(tmp_path, lang):
     from agtoosa.graph.store import GraphStore
     from agtoosa.parser import ParserEngine
-    name, src = _DEV343_FILES[lang]
+    name, src = _DEV344_FILES[lang]
     (tmp_path / name).write_text(src, encoding="utf-8")
     store = GraphStore(tmp_path / ".agtoosa" / "graph.db")
     ParserEngine().index_workspace(tmp_path, store)
@@ -533,13 +533,13 @@ def _index_dev343(tmp_path, lang):
     return name, nodes, store.get_all_edges()
 
 
-@pytest.mark.parametrize("lang", sorted(_DEV343_FILES))
-def test_dev343_indexing_records_functions_classes_and_imports(tmp_path, lang):
-    """DEV-343 AC-1: declarations reach the graph; Ruby keeps its mixin and inheritance edges."""
+@pytest.mark.parametrize("lang", sorted(_DEV344_FILES))
+def test_dev344_indexing_records_functions_classes_and_imports(tmp_path, lang):
+    """DEV-344 AC-1: declarations reach the graph; Ruby keeps its mixin and inheritance edges."""
     from agtoosa.parser import grammar_adapters as ga
     if ga._parser_for(lang) is None:
         pytest.skip(f"{lang} grammar not installed")
-    name, nodes, edges = _index_dev343(tmp_path, lang)
+    name, nodes, edges = _index_dev344(tmp_path, lang)
     kinds = {(n["node_type"], n["name"]) for n in nodes}
     assert ("class", "Shop") in kinds and ("function", "run") in kinds
     assert any(kind == "import" for kind, _ in kinds)
@@ -551,13 +551,13 @@ def test_dev343_indexing_records_functions_classes_and_imports(tmp_path, lang):
         assert {"mixes_in", "inherits"} <= kept
 
 
-@pytest.mark.parametrize("lang", sorted(_DEV343_FILES))
-def test_dev343_indexing_without_the_grammar_is_reported_truthfully(tmp_path, monkeypatch, lang):
-    """DEV-343 AC-2: no grammar means a regex fallback for Ruby and unavailable for PHP and Scala."""
+@pytest.mark.parametrize("lang", sorted(_DEV344_FILES))
+def test_dev344_indexing_without_the_grammar_is_reported_truthfully(tmp_path, monkeypatch, lang):
+    """DEV-344 AC-2: no grammar means a regex fallback for Ruby and unavailable for PHP and Scala."""
     from agtoosa.parser import grammar_adapters as ga
     from agtoosa.parser.capabilities import CAPABILITY_REGISTRY
     monkeypatch.setitem(ga._PARSERS, lang, None)
-    name, nodes, _ = _index_dev343(tmp_path, lang)
+    name, nodes, _ = _index_dev344(tmp_path, lang)
     names = {n["name"] for n in nodes}
     assert name in names
     if lang == "ruby":
@@ -568,8 +568,8 @@ def test_dev343_indexing_without_the_grammar_is_reported_truthfully(tmp_path, mo
         assert CAPABILITY_REGISTRY.effective(lang) == ("unavailable", "planned")
 
 
-def test_dev343_existing_graph_is_reread_after_the_upgrade(tmp_path, monkeypatch):
-    """DEV-343 AC-4: a graph built by the previous parser version re-reads unchanged files."""
+def test_dev344_existing_graph_is_reread_after_the_upgrade(tmp_path, monkeypatch):
+    """DEV-344 AC-4: a graph built by the previous parser version re-reads unchanged files."""
     from agtoosa.graph.store import GraphStore
     from agtoosa.parser import ParserEngine
     assert ParserEngine.PARSER_VERSION >= 6

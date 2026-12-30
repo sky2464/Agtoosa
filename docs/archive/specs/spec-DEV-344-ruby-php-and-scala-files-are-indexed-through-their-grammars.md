@@ -1,7 +1,9 @@
-# DEV-343: Ruby, PHP and Scala files are indexed through their grammars
+# DEV-344: Ruby, PHP and Scala files are indexed through their grammars
 
-> **Cycle:** DEV-343  
+> **Cycle:** DEV-344  
 > **Status:** ✅ Shipped  
+> **Target version:** 0.0.7  
+> **Change:** fix  
 > **Type:** quick
 
 ---
@@ -11,7 +13,7 @@
 - DEV-320 added `parse_declarations` for ten languages, but only tests called it. Indexing a small PHP and a small Scala file on 2026-12-29 recorded just the file, and Ruby used regex.
 - DEV-320 shipped in PR 277 before the fix was merged, so its archived spec cannot own this change.
 - Navid chose to connect the languages and to land the fix as a follow-up (2026-12-29 and 2026-12-30). An agent wrote this spec; Navid was not interviewed.
-- Navid approved this spec as DEV-342 on 2026-12-30. That number was taken on main by another story at the same time, so this one was renumbered.
+- Navid approved this spec as DEV-342 and again as DEV-343 on 2026-12-30. Other stories took both numbers on main at the same time, so it is now DEV-344. The approval was given under the old number and was not copied to this one.
 
 ## 1. Goal Contract
 
@@ -53,10 +55,6 @@ Suggested by the project graph from this spec's own words. Treat it as a startin
 - `scripts/evaluate_graph_quality.py`: `_missing_grammar`
   - Called by: nothing outside this file
   - Tests: none found
-
-## Approval
-
-- 2026-12-30: approved by Navid (spec 5e1d7122cc73)
 
 ## Evidence
 

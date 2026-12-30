@@ -282,7 +282,7 @@ class ParserCapabilityRegistry:
             supports_rationale_markers=False,
             limitations=["Needs the grammars extra; calls through variables, inheritance and protocols are not linked"]
         ))
-        # DEV-343: Ruby has a regex fallback; PHP and Scala are not examined without their grammar.
+        # DEV-344: Ruby has a regex fallback; PHP and Scala are not examined without their grammar.
         self.register(LanguageCapability(
             family_id="ruby",
             display_name="Ruby",

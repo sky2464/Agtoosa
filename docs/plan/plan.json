@@ -3771,24 +3771,6 @@
         "title": "Rust and Swift in the spec drift gate"
       },
       "title": "Rust and Swift in the spec drift gate"
-    },
-    "DEV-343": {
-      "actual": 1.0,
-      "depends_on": [],
-      "origins": {
-        "actual": "derived",
-        "depends_on": "sync",
-        "status": "sync",
-        "title": "sync"
-      },
-      "status": "done",
-      "synced": {
-        "actual": 1.0,
-        "depends_on": [],
-        "status": "done",
-        "title": "Ruby, PHP and Scala files are indexed through their grammars"
-      },
-      "title": "Ruby, PHP and Scala files are indexed through their grammars"
     }
   },
   "version": 1
