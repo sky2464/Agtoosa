@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "name": "ext-ml-pipeline",
+  "version": "1.0.0",
+  "kind": "extension",
+  "summary": "Machine learning pipelines: data, experiments and model release",
+  "files": [
+    "manifest.json",
+    "SKILL.md",
+    "EXAMPLES.md",
+    "COMPATIBILITY.md",
+    "MAINTENANCE.md"
+  ]
+}

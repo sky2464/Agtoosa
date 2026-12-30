@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "name": "preset-fullstack-ml",
+  "version": "1.0.0",
+  "kind": "preset",
+  "summary": "Preset: ML pipeline and React Native together",
+  "includes": [
+    "ext-ml-pipeline",
+    "ext-react-native"
+  ],
+  "files": [
+    "manifest.json",
+    "README.md"
+  ]
+}

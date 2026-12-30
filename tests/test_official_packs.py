@@ -81,3 +81,21 @@ def test_the_web_stack_preset_still_installs_its_parts(tmp_path):
     # DEV-333 AC-1
     rg.install(tmp_path, "web-stack", True)
     assert set(rg.installed(tmp_path)) == {"web-stack", "web", "api", "security"}
+
+
+@pytest.mark.parametrize("name", ("ext-ml-pipeline", "ext-react-native", "preset-fullstack-ml"))
+def test_ported_extensions_and_preset_write_every_listed_file(tmp_path, name):
+    # DEV-333 AC-2
+    _install(tmp_path, name, REPO)
+    packs = tmp_path / ".agtoosa" / "packs"
+    manifest = json.loads((op.PACK_DIR / name / "manifest.json").read_text(encoding="utf-8"))
+    wanted = [name, *manifest.get("includes", [])]
+    assert set(rg.installed(tmp_path)) == set(wanted)
+    for pack in wanted:
+        listed = json.loads((op.PACK_DIR / pack / "manifest.json").read_text(encoding="utf-8"))["files"]
+        assert {p.name for p in (packs / pack / pack).iterdir()} == set(listed)
+
+
+def test_the_ml_preset_includes_both_extensions():
+    # DEV-333 AC-2
+    assert op.PACKS["preset-fullstack-ml"]["includes"] == ["ext-ml-pipeline", "ext-react-native"]

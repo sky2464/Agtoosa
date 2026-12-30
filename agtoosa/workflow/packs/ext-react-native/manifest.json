@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "name": "ext-react-native",
+  "version": "1.0.0",
+  "kind": "extension",
+  "summary": "React Native apps: platform checks, permissions and store releases",
+  "files": [
+    "manifest.json",
+    "SKILL.md",
+    "EXAMPLES.md",
+    "COMPATIBILITY.md",
+    "MAINTENANCE.md"
+  ]
+}
