@@ -99,7 +99,19 @@ Run `agtoosa` alone to see where you are. Every other command still works: `agto
 
 <img alt="Plan with /ag-plan, build with /ag-build, ship with /ag-ship." src="docs/assets/readme-flow.png">
 
-**Not sure what to do next? Type `/ag`.** Or use `/ag-next` (aliases `/Next`, `Naxt`, `ag-Next`, `Agtoosa Next`) to review the Master-Plan and hand off the next step to `/ag-plan`, `/ag-build` or `/ag-ship`. Slash commands work in Claude Code and OpenCode. In Cursor, Copilot and Windsurf, just ask in plain words.
+**Not sure what to do next? Type `/ag`.** Follow it with what you want, such as `/ag add discount codes`. With nothing after it, or as `/ag next`, it does the one next step in your plan.
+
+<!-- AGTOOSA_COMMANDS_START -->
+| Command | What it does |
+|---|---|
+| `/ag` | Start here: turn a plain request into a build-ready spec. With no request, or as `/ag next`, do the one next step in the plan. |
+| `/ag-plan` | Turn a request into a build-ready spec with acceptance criteria and tasks. Sets the project up on first use. |
+| `/ag-build` | Build the next task of a build-ready spec, check it, and tick it off. Includes the architecture review. |
+| `/ag-ship` | Check a finished story is ready, then release it: changelog, archive, plan update, short retro. |
+| `/ag-status` | Show the Master-Plan: what is open and delivered, linked code and tests, plan health with fixes, and the one next step; read-only. |
+<!-- AGTOOSA_COMMANDS_END -->
+
+Setup adds these five to Claude Code, OpenCode, Cursor, GitHub Copilot, Windsurf and Gemini CLI. Other assistants: just ask in plain words. Six more commands for advanced users are [added only when you ask](docs/simple-flow.md#advanced-commands).
 
 ## 🧠 How the map, the spec and your AI fit together
 
