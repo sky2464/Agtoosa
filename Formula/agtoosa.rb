@@ -6,7 +6,6 @@ class Agtoosa < Formula
   homepage "https://github.com/sky2464/Agtoosa"
   version "0.0.6"
   license "MIT"
-  # Copies from the old 1.0.0 formula count as outdated, so 'brew upgrade' replaces them.
   version_scheme 1
 
   on_macos do
