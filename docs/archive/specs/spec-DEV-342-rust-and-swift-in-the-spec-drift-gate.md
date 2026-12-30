@@ -1,7 +1,7 @@
 # DEV-342: Rust and Swift in the spec drift gate
 
 > **Cycle:** DEV-342  
-> **Status:** In progress  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Type:** story  
 > **Interview:** required  

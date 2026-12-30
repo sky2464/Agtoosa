@@ -43,7 +43,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | Version | Status | Released on | Progress | Stories |
 |---|---|---|---|---|
 | 0.0.6 | Released | 2026-12-30 | — | — |
-| 0.0.7 | Planned | — | 6 of 16 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346, DEV-347, DEV-348 |
+| 0.0.7 | Planned | — | 7 of 16 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346, DEV-347, DEV-348 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -130,7 +130,6 @@ DEV-342 first: it is small and unblocks Rust and Swift projects. Then the legacy
 
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
-| 1 | DEV-342 | Rust and Swift in the spec drift gate | [#276](https://github.com/sky2464/Agtoosa/issues/276) | [spec](specs/spec-DEV-342-rust-and-swift-in-the-spec-drift-gate.md) |
 | 2 | DEV-325 | Legacy parity: Windows install and bootstrap | [#267](https://github.com/sky2464/Agtoosa/issues/267) | [spec](specs/spec-DEV-325-legacy-parity-windows-install-and-bootstrap.md) |
 | 3 | DEV-339 | Legacy parity: distribution and install experience | [#274](https://github.com/sky2464/Agtoosa/issues/274) | [spec](specs/spec-DEV-339-legacy-parity-distribution-and-install-experience.md) |
 | 4 | DEV-333 | Legacy parity: full official packs and pack validation | [#268](https://github.com/sky2464/Agtoosa/issues/268) | [spec](specs/spec-DEV-333-legacy-parity-full-official-packs-and-pack-validation.md) |
@@ -459,6 +458,7 @@ flowchart LR
 | DEV-346 | Install hints that work and updates that keep extras | Done | [spec](specs/spec-DEV-346-install-hints-that-work-and-updates-that-keep-extras.md) |
 | DEV-347 | Graph build shows its progress | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-347-graph-build-shows-its-progress.md) |
 | DEV-348 | Linking calls stays fast on a large project | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-348-linking-calls-stays-fast-on-a-large-project.md) |
+| DEV-342 | Rust and Swift in the spec drift gate | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-342-rust-and-swift-in-the-spec-drift-gate.md) |
 
 ## Tasks
 
