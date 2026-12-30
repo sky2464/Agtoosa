@@ -133,7 +133,6 @@ DEV-342 first: it is small and unblocks Rust and Swift projects. Then the legacy
 | 1 | DEV-342 | Rust and Swift in the spec drift gate | [#276](https://github.com/sky2464/Agtoosa/issues/276) | [spec](specs/spec-DEV-342-rust-and-swift-in-the-spec-drift-gate.md) |
 | 2 | DEV-325 | Legacy parity: Windows install and bootstrap | [#267](https://github.com/sky2464/Agtoosa/issues/267) | [spec](specs/spec-DEV-325-legacy-parity-windows-install-and-bootstrap.md) |
 | 3 | DEV-339 | Legacy parity: distribution and install experience | [#274](https://github.com/sky2464/Agtoosa/issues/274) | [spec](specs/spec-DEV-339-legacy-parity-distribution-and-install-experience.md) |
-| 4 | DEV-333 | Legacy parity: full official packs and pack validation | [#268](https://github.com/sky2464/Agtoosa/issues/268) | [spec](specs/spec-DEV-333-legacy-parity-full-official-packs-and-pack-validation.md) |
 | 5 | DEV-335 | Legacy parity: published contract schemas and scenario corpus | [#270](https://github.com/sky2464/Agtoosa/issues/270) | [spec](specs/spec-DEV-335-legacy-parity-published-contract-schemas-and-scenario-corpus.md) |
 | 6 | DEV-336 | Legacy parity: capsules, scenarios, proof graph, drift and product truth | [#271](https://github.com/sky2464/Agtoosa/issues/271) | [spec](specs/spec-DEV-336-legacy-parity-capsules-scenarios-proof-graph-drift-and-produ.md) |
 | 8 | DEV-338 | Legacy parity: repository maintenance commands | [#273](https://github.com/sky2464/Agtoosa/issues/273) | [spec](specs/spec-DEV-338-legacy-parity-repository-maintenance-commands.md) |
@@ -459,6 +458,7 @@ flowchart LR
 | DEV-347 | Graph build shows its progress | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-347-graph-build-shows-its-progress.md) |
 | DEV-348 | Linking calls stays fast on a large project | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-348-linking-calls-stays-fast-on-a-large-project.md) |
 | DEV-334 | Legacy parity: missing workflow guides | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-334-legacy-parity-missing-workflow-guides.md) |
+| DEV-333 | Legacy parity: full official packs and pack validation | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-333-legacy-parity-full-official-packs-and-pack-validation.md) |
 
 ## Tasks
 

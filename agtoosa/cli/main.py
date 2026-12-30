@@ -559,8 +559,9 @@ def main(argv=None) -> int:
     lane_p.add_argument("--cleanup", action="store_true", help="With merge: remove lanes afterwards")
 
     reg_p = subparsers.add_parser("registry", help="Verified pack registry (offline by default)")
-    reg_p.add_argument("registry_action", choices=["list", "search", "show", "install"])
-    reg_p.add_argument("name", nargs="?")
+    reg_p.add_argument("registry_action", choices=["list", "search", "show", "install", "validate"])
+    reg_p.add_argument("name", nargs="?", help="Pack name; with validate, a pack name or a folder (default: every official pack)")
+    reg_p.add_argument("--json", action="store_true", help="With validate: output as JSON")
     reg_p.add_argument("--yes", action="store_true", help="Consent to the previewed writes")
     reg_p.add_argument("--online", action="store_true", help="Use a remote index (needs --index-url and policy approval)")
     reg_p.add_argument("--index-url", type=str)

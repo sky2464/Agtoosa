@@ -65,7 +65,8 @@ grammars = [
 ]
 dev = [
     "pytest>=7.0",
-    "pytest-xdist>=3.0"
+    "pytest-xdist>=3.0",
+    "setuptools>=61.0"
 ]
 
 [project.scripts]
@@ -79,6 +80,7 @@ exclude = ["Formula*", "extension*", "tests*", "scripts*"]
 "agtoosa" = [
     "graph/web/*",
     "graph/web/**/*",
+    "workflow/packs/**/*",
 ]
 
 [tool.pytest.ini_options]
