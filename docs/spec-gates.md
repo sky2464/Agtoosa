@@ -17,12 +17,13 @@ checkable, consistent and complete on the page.
 
 ## Skill routing (`agtoosa skill route|check`)
 `skill route "<request>"` picks a workflow skill deterministically: highest priority, then most distinct trigger phrases matched,
-then longest trigger, then name. It prints every candidate. No match uses the fallback (default `agtoosa-explore`, or
+then longest trigger, then name. It prints every candidate. No match uses the fallback (default `ag`, or
 `default_fallback` in `.agtoosa/skills.yml`) and says so. Deprecated skills redirect to `replaced_by`. Triggers match whole words only.
+When the answer is an opt-in command that is not installed, it prints the command that installs it.
 `skill check` validates the catalog. Project routes live in `.agtoosa/skills.yml`:
 
 ```yaml
-default_fallback: agtoosa-explore
+default_fallback: ag
 skills:
   my-skill:
     priority: 30
