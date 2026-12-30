@@ -3,6 +3,7 @@
 ## 0.0.7 (unreleased)
 
 - DEV-343: Every story and its tasks belong to a planned version. Setup asks which version comes first and saves the numbering rule in the constitution, `spec new` picks the version that fits a fix, feature or breaking change, `agtoosa release` shows and changes the plan, and `agtoosa ship <version>` closes a version once its stories are done. Nothing changes until a rule is set; see `docs/release-planning.md` (`docs/archive/specs/spec-DEV-343-every-story-belongs-to-a-release-version.md`)
+- DEV-344: `agtoosa graph build` now reads classes, functions and imports from Ruby, PHP and Scala files through their grammars. DEV-320 added the extraction but indexing never called it. PHP and Scala need `agtoosa[grammars]`; the next build re-reads every file once. (`docs/archive/specs/spec-DEV-344-ruby-php-and-scala-files-are-indexed-through-their-grammars.md`)
 
 ## Unreleased
 

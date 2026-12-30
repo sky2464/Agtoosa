@@ -3789,6 +3789,24 @@
         "title": "Every story belongs to a release version"
       },
       "title": "Every story belongs to a release version"
+    },
+    "DEV-344": {
+      "actual": 1.0,
+      "depends_on": [],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "Ruby, PHP and Scala files are indexed through their grammars"
+      },
+      "title": "Ruby, PHP and Scala files are indexed through their grammars"
     }
   },
   "version": 1
