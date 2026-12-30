@@ -1,7 +1,7 @@
 # DEV-333: Legacy parity: full official packs and pack validation
 
 > **Cycle:** DEV-333  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Type:** story  
 > **Interview:** required
