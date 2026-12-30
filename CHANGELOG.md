@@ -6,6 +6,7 @@
 - DEV-344: `agtoosa offboard` lists everything setup added to a project, removes it after your yes and keeps a backup in `~/.agtoosa/removed/`. **Changed default:** `onboard`, `setup`, `agent-init`, `autopilot`, Studio and `scan --adopt` no longer add `pre-commit` and `pre-push` hooks unasked; answer the question, pass `--git-hooks`, or run `agtoosa guard --install-hooks`. Hooks already in place stay (`docs/archive/specs/spec-DEV-344-remove-a-whole-agtoosa-setup-with-one-command.md`)
 - DEV-345: `agtoosa graph build` now reads classes, functions and imports from Ruby, PHP and Scala files through their grammars. DEV-320 added the extraction but indexing never called it. PHP and Scala need `agtoosa[grammars]`; the next build re-reads every file once. (`docs/archive/specs/spec-DEV-345-ruby-php-and-scala-files-are-indexed-through-their-grammars.md`)
 - DEV-346: Messages about optional extras print a command that works for your install (uv, pipx or pip, from GitHub). They used to name a PyPI package that Agtoosa does not publish. `agtoosa update` now keeps the extras you installed.
+- DEV-347: `agtoosa graph build` and `agtoosa onboard` show the current step, how far it is, the time left in that step once the pace is measured, and how long the build took. In CI, a pipe or an agent, a build longer than 10 seconds adds one plain line to stderr every 10 seconds (`docs/archive/specs/spec-DEV-347-graph-build-shows-its-progress.md`)
 
 ## Unreleased
 

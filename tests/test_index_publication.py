@@ -36,7 +36,7 @@ def test_failure_after_staging_rolls_back_the_whole_publication(tmp_path, monkey
     _write_pair(tmp_path, "two")
     from agtoosa.parser import resolver
 
-    def boom(self, conn=None):
+    def boom(self, conn=None, **_progress):
         raise RuntimeError("injected write failure during resolution")
 
     monkeypatch.setattr(resolver.SymbolResolver, "resolve_all_symbols", boom)

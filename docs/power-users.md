@@ -68,6 +68,8 @@ agtoosa review                     # check architecture rules
 
 Index a project from anywhere with `agtoosa -C /path/to/project graph build`.
 
+A terminal shows the current step, how far it is and, once the pace is measured, the time left in that step. In CI, a pipe or an agent, a build longer than 10 seconds adds one plain line to stderr every 10 seconds; stdout holds only the result.
+
 ## Common tasks
 
 | Goal | Command |

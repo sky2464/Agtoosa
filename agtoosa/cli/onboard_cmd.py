@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any, List
 
 from agtoosa.cli import release_cmd
+from agtoosa.cli.progress import IndexProgress
 from agtoosa.watcher.hooks import BLOCKING_HOOKS, new_blocking_hooks
 from agtoosa.workflow import offboard
 from agtoosa.workflow import onboard as ob
@@ -48,16 +49,20 @@ def cmd_onboard(args: Any, workspace_root: Path) -> int:
     root = workspace_root.resolve()
     untouched = offboard.untouched_docs(root)
     try:
-        report = ob.onboard(
-            workspace_root,
-            target=getattr(args, "target", "all") or "all",
-            answers=answers,
-            build_graph=not getattr(args, "no_graph", False),
-            clean=getattr(args, "clean", False),
-            with_git_hooks=not getattr(args, "no_git_hooks", False),
-            blocking_hooks=want_blocking_hooks(args, workspace_root, interactive),
-            with_mcp=not getattr(args, "no_mcp", False),
-        )
+        # With --json nothing but the report is written, so `2>&1` stays valid JSON.
+        blocking = want_blocking_hooks(args, workspace_root, interactive)
+        with IndexProgress(enabled=not getattr(args, "json", False)) as shown:
+            report = ob.onboard(
+                workspace_root,
+                target=getattr(args, "target", "all") or "all",
+                answers=answers,
+                build_graph=not getattr(args, "no_graph", False),
+                clean=getattr(args, "clean", False),
+                with_git_hooks=not getattr(args, "no_git_hooks", False),
+                blocking_hooks=blocking,
+                with_mcp=not getattr(args, "no_mcp", False),
+                progress=shown.report,
+            )
     except OSError as exc:
         print(f"❌ Onboarding failed: {exc}", file=sys.stderr)
         return 1

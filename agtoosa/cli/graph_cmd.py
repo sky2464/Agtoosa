@@ -6,6 +6,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List
 
+from agtoosa.cli.progress import IndexProgress, spoken_time
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser import ParserEngine
 from agtoosa.parser.swift_parser import missing_grammar_note
@@ -37,11 +38,17 @@ def cmd_graph_build(args: Any, workspace_root: Path) -> int:
 
     clean = getattr(args, "clean", False)
     action_str = "Rebuilding" if clean else "Building"
-    print(f"🧠 {action_str} AgToosa Knowledge Graph at {db_path}...")
+    print(f"🧠 {action_str} AgToosa Knowledge Graph at {db_path}...", flush=True)
 
-    stats = engine.index_workspace(workspace_root, store, clean=clean)
+    try:
+        with IndexProgress() as shown:
+            stats = engine.index_workspace(workspace_root, store, clean=clean, progress=shown.report)
+            swift_note = missing_grammar_note(workspace_root)
+    except KeyboardInterrupt:
+        print("⏹️  Stopped before the graph was finished. Run 'agtoosa graph build' to try again.", file=sys.stderr)
+        return 130
 
-    print("✅ Indexing complete!")
+    print(f"✅ Indexing complete in {spoken_time(shown.elapsed)}!")
     print(f"   • Total Nodes: {stats.total_nodes}")
     print(f"   • Total Edges: {stats.total_edges}")
     print(f"   • Files Indexed: {stats.files_indexed}")
@@ -50,7 +57,6 @@ def cmd_graph_build(args: Any, workspace_root: Path) -> int:
         for ntype, count in sorted(stats.node_counts_by_type.items()):
             print(f"     - {ntype}: {count}")
 
-    swift_note = missing_grammar_note(workspace_root)
     if swift_note:
         print(f"\nℹ️  {swift_note}")
 

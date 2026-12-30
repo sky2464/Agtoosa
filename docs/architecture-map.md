@@ -50,6 +50,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/cli/plan_cmds.py` — ``agtoosa plan ...``: dependencies, schedule, capacity, views, estimates, what-if, import/export, report, rules, advice.
 - `agtoosa/cli/platform_cmds.py` — ``adapters``, ``migrate``, ``status plan|git`` and ``doctor`` (DEV-233, DEV-242, DEV-241, DEV-253).
 - `agtoosa/cli/policy_cmd.py` — ``agtoosa policy init|show|check|migrate`` (DEV-237).
+- `agtoosa/cli/progress.py` — Progress display for long index runs (DEV-347).
 - `agtoosa/cli/refactor_cmd.py` — CLI commands for autonomous architecture refactoring (DEV-019, DEV-020, DEV-022).
 - `agtoosa/cli/release_cmd.py` — ``agtoosa release`` and ``agtoosa ship <version>``: tie the Master-Plan to versions (DEV-343).
 - `agtoosa/cli/scan_cmd.py` — ``agtoosa scan``: scan a repository you do not own into a graph and report (DEV-283).

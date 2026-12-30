@@ -6,7 +6,7 @@ import time
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Set
+from typing import Callable, Dict, List, Optional, Set
 
 from agtoosa.core.security import (
     is_safe_path, is_sensitive_filename, load_gitignore_patterns, matches_gitignore, redact_secrets,
@@ -281,7 +281,8 @@ def _looks_binary(path: Path) -> bool:
 
 
 def scan_workspace_report(workspace_root: Path, limits: Optional[ScanLimits] = None,
-                          known_files: Optional[Set[str]] = None) -> ScanReport:
+                          known_files: Optional[Set[str]] = None,
+                          on_found: Optional[Callable[[int], None]] = None) -> ScanReport:
     """Read-only walk of a workspace. Nothing in the target is executed, imported or followed outside it.
 
     Symlinks (file or directory), paths that resolve outside the root, devices, FIFOs, sockets, oversized
@@ -291,6 +292,8 @@ def scan_workspace_report(workspace_root: Path, limits: Optional[ScanLimits] = N
     ``known_files`` are relative paths already fingerprinted by the graph; their bytes were accepted as
     text before, so the binary sniff is skipped for them (a content change is caught by the fingerprint
     check and the full index run still scans the new bytes).
+
+    ``on_found`` is called with the number of files accepted so far.
     """
     limits = limits or ScanLimits.from_env()
     known = known_files or set()
@@ -416,6 +419,8 @@ def scan_workspace_report(workspace_root: Path, limits: Optional[ScanLimits] = N
 
             report.files.append(file_path)
             report.total_bytes += st.st_size
+            if on_found is not None:
+                on_found(len(report.files))
 
     return _finish(report)
 
@@ -426,9 +431,10 @@ def _finish(report: ScanReport) -> ScanReport:
 
 
 def scan_workspace(workspace_root: Path, limits: Optional[ScanLimits] = None,
-                   known_files: Optional[Set[str]] = None) -> List[Path]:
+                   known_files: Optional[Set[str]] = None,
+                   on_found: Optional[Callable[[int], None]] = None) -> List[Path]:
     """Scan workspace directory and return list of processable source files with security sandboxing."""
-    return scan_workspace_report(workspace_root, limits, known_files=known_files).files
+    return scan_workspace_report(workspace_root, limits, known_files=known_files, on_found=on_found).files
 
 
 def mark_scan_content(rel_path: str, text: str, limit: int = 2000) -> str:

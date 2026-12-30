@@ -3847,6 +3847,24 @@
         "title": "Install hints that work and updates that keep extras"
       },
       "title": "Install hints that work and updates that keep extras"
+    },
+    "DEV-347": {
+      "actual": 1.0,
+      "depends_on": [],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "Graph build shows its progress"
+      },
+      "title": "Graph build shows its progress"
     }
   },
   "version": 1
