@@ -2,6 +2,7 @@
 
 import pytest
 
+from agtoosa.core import install_source
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser import ParserEngine, grammar_adapters
 from agtoosa.parser.capabilities import CAPABILITY_REGISTRY
@@ -153,7 +154,7 @@ def test_without_grammar_swift_is_unsupported(tmp_path, monkeypatch):  # DEV-301
     assert [(u.item, u.reason) for u in receipt.unexamined] == [("A.swift", "unsupported_language")]
     assert CAPABILITY_REGISTRY.effective("swift") == ("unavailable", "planned")
     from agtoosa.parser.swift_parser import missing_grammar_note
-    assert "agtoosa[grammars]" in missing_grammar_note(tmp_path)
+    assert install_source.install_hint("grammars") in missing_grammar_note(tmp_path)
 
 
 def test_quality_evaluation_scores_swift_or_skips_it():  # DEV-301 AC-9

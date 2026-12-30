@@ -8,6 +8,7 @@ from unittest import mock
 
 import pytest
 
+from agtoosa.core import install_source
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser import ParserEngine, grammar_adapters
 from agtoosa.parser.base import BaseParser
@@ -209,7 +210,7 @@ def test_optional_adapters(tmp_path):
     assert optional_adapters._importable("definitely_not_a_module_xyz") is False
     assert optional_adapters.adapter_available(AdapterSpec("x", "x", ("json",), (".x",))) is True
     assert optional_adapters.adapter_available(AdapterSpec("x", "x", ("nope_xyz",), (".x",))) is False
-    assert "agtoosa[pdf]" in optional_adapters.missing_message(spec)
+    assert install_source.install_hint("pdf") in optional_adapters.missing_message(spec)
 
     make_result = lambda shown, fmt, status, sections, diags: (status, sections, diags)  # noqa: E731
     make_section = lambda sid, title, text, cite: (sid, title, text, cite)  # noqa: E731
