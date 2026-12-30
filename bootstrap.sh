@@ -3,25 +3,30 @@
 #
 # Older docs install AgToosa with:
 #   bash <(curl -fsSL https://raw.githubusercontent.com/sky2464/AgToosa/main/bootstrap.sh)
-# That one-liner now installs the current AgToosa (this repository) through install.sh.
-# --ref vX.Y.Z is passed on so the named release is installed (DEV-325); other legacy flags are ignored.
+# That one-liner now installs the current AgToosa (this repository) through
+# install.sh. '--ref vX.Y.Z' is passed on, so it installs that release. Other
+# flags meant for the legacy Bash generator (-- args) are ignored on purpose.
 set -euo pipefail
 
-PASS=()
-while [ $# -gt 0 ]; do
+INSTALLER_URL="https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh"
+PINNED=false
+REF=""
+while [ "$#" -gt 0 ]; do
     case "$1" in
-        --ref) PASS+=(--ref "${2:-}"); shift ;;
-        --ref=*) PASS+=(--ref "${1#--ref=}") ;;
-        --dry-run) PASS+=(--dry-run) ;;
+        --) break ;;
+        --ref=*) PINNED=true; REF="${1#--ref=}" ;;
+        --ref)
+            PINNED=true
+            if [ "$#" -gt 1 ]; then REF="$2"; shift; fi
+            ;;
     esac
     shift
 done
 
-INSTALLER_URL="${AGTOOSA_INSTALLER_URL:-https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh}"
-if [ ${#PASS[@]} -gt 0 ]; then
-    echo "ℹ️  Installing AgToosa ${PASS[*]}."
-    curl -fsSL --proto '=https,file' "$INSTALLER_URL" | bash -s -- "${PASS[@]}"
+if [ "$PINNED" = true ]; then
+    echo "ℹ️  Installing AgToosa $REF."
+    curl -fsSL "$INSTALLER_URL" | bash -s -- --ref "$REF"
 else
     echo "ℹ️  Installing the current AgToosa."
-    curl -fsSL --proto '=https,file' "$INSTALLER_URL" | bash
+    curl -fsSL "$INSTALLER_URL" | bash
 fi

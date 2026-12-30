@@ -117,7 +117,7 @@ def test_same_length_edit_is_detected_when_mtime_changes(tmp_path):
 def test_fingerprint_record_carries_size_and_old_records_still_work(tmp_path):
     store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
     content_hash, mtime, size = store.get_fingerprint_records()["calc.py"]
-    assert content_hash and mtime and size == len("def total():\n    return 1\n")
+    assert content_hash and mtime and size == (tmp_path / "calc.py").stat().st_size
     # A fingerprint written by an older caller (no size) still compares by hash.
     store.set_fingerprint("calc.py", content_hash, mtime)
     assert auto_refresh.changed_files(tmp_path, store) == []

@@ -5,36 +5,39 @@
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh | bash
 #   curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh | bash -s -- --onboard
-#   OR inside repo: ./install.sh [--onboard]
+#   curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh | bash -s -- --ref v0.0.6
+#   OR inside repo: ./install.sh [--onboard] [--ref vX.Y.Z] [--dry-run]
 # ==============================================================================
 
 set -euo pipefail
 
 ONBOARD=false
-REF=""
 DRY_RUN=false
-while [ $# -gt 0 ]; do
+PINNED=false
+REF=""
+while [ "$#" -gt 0 ]; do
     case "$1" in
         --onboard) ONBOARD=true ;;
-        --ref) REF="${2:-}"; shift ;;
-        --ref=*) REF="${1#--ref=}" ;;
         --dry-run) DRY_RUN=true ;;
+        --ref=*) PINNED=true; REF="${1#--ref=}" ;;
+        --ref)
+            PINNED=true
+            if [ "$#" -gt 1 ]; then REF="$2"; shift; fi
+            ;;
         -h|--help)
-            echo "Usage: install.sh [--ref vX.Y.Z] [--dry-run] [--onboard]"
-            echo "  --ref      Install that release's wheel after checking its SHA-256 (default: newest main)."
-            echo "  --dry-run  Check the release and print the plan; install nothing."
-            echo "  --onboard  After installing, run 'agtoosa onboard' in the current directory."
+            echo "Usage: install.sh [--onboard] [--ref vX.Y.Z] [--dry-run]"
+            echo "  --onboard     After installing, run 'agtoosa onboard' in the current directory."
+            echo "  --ref vX.Y.Z  Install that release after checking its SHA-256 (default: the newest main)."
+            echo "  --dry-run     Show what would be installed and change nothing."
             exit 0
             ;;
     esac
     shift
 done
-# DEV-325: releases are read over HTTPS; AGTOOSA_RELEASE_BASE may point at a local file:// copy for tests.
-RELEASE_BASE="${AGTOOSA_RELEASE_BASE:-https://github.com/sky2464/Agtoosa/releases/download}"
 
 REPO_URL="git+https://github.com/sky2464/Agtoosa.git"
+RELEASES_URL="https://github.com/sky2464/Agtoosa/releases/download"
 INSTALL_DIR="$HOME/.local/bin"
-mkdir -p "$INSTALL_DIR"
 
 BOLD="\033[1m"
 GREEN="\033[32m"
@@ -71,54 +74,66 @@ fi
 
 echo -e "   • Found Python: ${GREEN}$PYTHON_BIN ($VER)${RESET}"
 
-# Determine package target (local repo or GitHub)
+refuse() {
+    echo -e "${RED}❌ $1${RESET}" >&2
+    echo "   Nothing was installed or changed." >&2
+    exit 1
+}
+
+# fetch_asset <url> <file> <message when the file does not exist>
+fetch_asset() {
+    local status=0
+    curl -fsSL --proto '=https' --max-time 300 --max-filesize 104857600 -o "$2" "$1" || status=$?
+    if [ "$status" -eq 22 ]; then refuse "$3"; fi
+    if [ "$status" -ne 0 ]; then refuse "Could not download $1 (curl error $status)."; fi
+}
+
+# Determine package target (pinned release, local repo or GitHub)
 PKG_SPEC="$REPO_URL"
-if [ -z "$REF" ] && [ -f "pyproject.toml" ] && grep -q 'name = "agtoosa"' pyproject.toml 2>/dev/null; then
+if [ "$PINNED" = true ]; then
+    VERSION="${REF#v}"
+    if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+((a|b|rc)[0-9]+)?$ ]]; then
+        refuse "'$REF' is not a release. Use --ref vX.Y.Z, or leave --ref out to install the newest main."
+    fi
+    WHEEL="agtoosa-$VERSION-py3-none-any.whl"
+    DOWNLOAD_DIR="$(mktemp -d)"
+    trap 'rm -rf "$DOWNLOAD_DIR"' EXIT
+    echo -e "   • Downloading release ${GREEN}v$VERSION${RESET}"
+    fetch_asset "$RELEASES_URL/v$VERSION/$WHEEL" "$DOWNLOAD_DIR/$WHEEL" \
+        "There is no release v$VERSION with a wheel. See https://github.com/sky2464/Agtoosa/releases"
+    fetch_asset "$RELEASES_URL/v$VERSION/$WHEEL.sha256" "$DOWNLOAD_DIR/$WHEEL.sha256" \
+        "Release v$VERSION has no checksum for $WHEEL, so it cannot be checked."
+    EXPECTED="$(awk 'NR == 1 { print tolower($1) }' "$DOWNLOAD_DIR/$WHEEL.sha256" | tr -d '\r')"
+    ACTUAL="$("$PYTHON_BIN" -c 'import hashlib, sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$DOWNLOAD_DIR/$WHEEL")"
+    if [ -z "$EXPECTED" ] || [ "$EXPECTED" != "$ACTUAL" ]; then
+        refuse "The checksum of $WHEEL does not match the one in release v$VERSION."
+    fi
+    echo -e "   • Checksum matches: $ACTUAL"
+    # uv and pipx remember where a package came from, so the checked wheel is kept.
+    PKG_SPEC="$HOME/.agtoosa/releases/$WHEEL"
+    if [ "$DRY_RUN" = false ]; then
+        mkdir -p "$HOME/.agtoosa/releases"
+        mv -f "$DOWNLOAD_DIR/$WHEEL" "$PKG_SPEC"
+    fi
+elif [ -f "pyproject.toml" ] && grep -q 'name = "agtoosa"' pyproject.toml 2>/dev/null; then
     PKG_SPEC="$(pwd)"
     echo -e "   • Detected local repository: ${GREEN}$PKG_SPEC${RESET}"
 else
     echo -e "   • Package source: ${GREEN}$PKG_SPEC${RESET}"
 fi
 
-# Pinned release (DEV-325): download the wheel, check its SHA-256, refuse anything else.
-if [ -n "$REF" ]; then
-    case "$REF" in
-        v[0-9]*.[0-9]*.[0-9]*) ;;
-        *) echo -e "${RED}❌ --ref must look like vX.Y.Z (got '$REF'). Nothing was installed.${RESET}"; exit 2 ;;
-    esac
-    case "$RELEASE_BASE" in
-        https://*|file://*) ;;
-        *) echo -e "${RED}❌ Releases are only read over HTTPS. Nothing was installed.${RESET}"; exit 2 ;;
-    esac
-    VERSION="${REF#v}"
-    WHEEL="agtoosa-${VERSION}-py3-none-any.whl"
-    WORK_DIR="$(mktemp -d)"
-    trap 'rm -rf "$WORK_DIR"' EXIT
-    URL="$RELEASE_BASE/$REF/$WHEEL"
-    echo -e "   • Release: ${GREEN}$REF${RESET} ($URL)"
-    if ! curl -fsSL --proto '=https,file' --max-time 120 -o "$WORK_DIR/$WHEEL" "$URL" 2>/dev/null; then
-        echo -e "${RED}❌ No release $REF with $WHEEL was found. Nothing was installed.${RESET}"
-        exit 3
-    fi
-    if ! curl -fsSL --proto '=https,file' --max-time 60 -o "$WORK_DIR/$WHEEL.sha256" "$URL.sha256" 2>/dev/null; then
-        echo -e "${RED}❌ $REF has no $WHEEL.sha256 checksum. Nothing was installed.${RESET}"
-        exit 4
-    fi
-    EXPECTED="$(awk 'NR==1 {print tolower($1)}' "$WORK_DIR/$WHEEL.sha256")"
-    ACTUAL="$("$PYTHON_BIN" -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$WORK_DIR/$WHEEL")"
-    if [ -z "$EXPECTED" ] || [ "$EXPECTED" != "$ACTUAL" ]; then
-        echo -e "${RED}❌ Checksum mismatch for $WHEEL (expected ${EXPECTED:-none}, got $ACTUAL). Nothing was installed.${RESET}"
-        exit 4
-    fi
-    echo -e "   • SHA-256 verified: ${GREEN}$ACTUAL${RESET}"
-    PKG_SPEC="$WORK_DIR/$WHEEL"
-fi
-
 if [ "$DRY_RUN" = true ]; then
-    if command -v uv >/dev/null 2>&1; then VIA="uv tool"; elif command -v pipx >/dev/null 2>&1; then VIA="pipx"; else VIA="venv (~/.agtoosa/venv)"; fi
-    echo "Dry run: would install $PKG_SPEC via $VIA. Nothing was installed."
+    if command -v uv >/dev/null 2>&1; then TOOL="uv tool"
+    elif command -v pipx >/dev/null 2>&1; then TOOL="pipx"
+    else TOOL="a virtual environment in ~/.agtoosa/venv"; fi
+    echo ""
+    echo "Dry run: would install $PKG_SPEC with $TOOL."
+    if [ "$ONBOARD" = true ]; then echo "Dry run: would then run 'agtoosa onboard' in $(pwd)."; fi
+    echo "Nothing was installed or changed."
     exit 0
 fi
+
+mkdir -p "$INSTALL_DIR"
 
 # Clean up any existing broken symlinks or conflicting files safely
 if [ -e "$INSTALL_DIR/agtoosa" ] || [ -L "$INSTALL_DIR/agtoosa" ]; then
@@ -128,10 +143,17 @@ fi
 
 # 2. Preferred installation tool order: uv -> pipx -> isolated venv
 INSTALLED_VIA=""
+# A pinned release replaces an installed copy that has the same version number.
+UV_PIN=""
+PIP_PIN=""
+if [ "$PINNED" = true ]; then
+    UV_PIN="--reinstall"
+    PIP_PIN="--force-reinstall"
+fi
 
 if command -v uv >/dev/null 2>&1; then
     echo -e "   • Installing via ${BOLD}uv tool${RESET} (fastest)..."
-    uv tool install --force "$PKG_SPEC"
+    uv tool install --force $UV_PIN "$PKG_SPEC"
     INSTALLED_VIA="uv"
 elif command -v pipx >/dev/null 2>&1; then
     echo -e "   • Installing via ${BOLD}pipx${RESET}..."
@@ -143,7 +165,7 @@ else
     mkdir -p "$HOME/.agtoosa"
     "$PYTHON_BIN" -m venv "$VENV_DIR"
     "$VENV_DIR/bin/python" -m pip install --quiet --upgrade pip
-    "$VENV_DIR/bin/pip" install --quiet --upgrade "$PKG_SPEC"
+    "$VENV_DIR/bin/pip" install --quiet --upgrade $PIP_PIN "$PKG_SPEC"
     ln -sf "$VENV_DIR/bin/agtoosa" "$INSTALL_DIR/agtoosa"
     INSTALLED_VIA="venv"
 fi

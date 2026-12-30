@@ -51,7 +51,7 @@ def terminal(monkeypatch, answer):
     return asked
 
 
-def mine(root):
+def mine(root, newline="\n"):
     """A project that already has its own files in every place setup writes to."""
     texts = {
         "CLAUDE.md": "# Mine\n\nKeep this.\n",
@@ -65,14 +65,14 @@ def mine(root):
     }
     for rel, text in texts.items():
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
-        (root / rel).write_text(text, encoding="utf-8")
+        (root / rel).write_text(text, encoding="utf-8", newline=newline)
 
 
-@pytest.mark.parametrize("prepared", [False, True])
+@pytest.mark.parametrize("prepared", [None, "\n", "\r\n"])
 @pytest.mark.parametrize("flags", [("--git-hooks", "--goal", "Sell shoes", "--first-version", "0.1.0"), ("--no-graph",)])
-def test_offboard_puts_the_project_back(repo, capsys, prepared, flags):  # DEV-344 AC-1 AC-3 AC-4
+def test_offboard_puts_the_project_back(repo, capsys, prepared, flags):  # DEV-344 AC-1 AC-3 AC-4, DEV-325 AC-4
     if prepared:
-        mine(repo)
+        mine(repo, newline=prepared)
     before = files(repo)
     assert cli(capsys, repo, "onboard", *flags)[0] == 0
     assert cli(capsys, repo, "adapters", "install")[0] == 0

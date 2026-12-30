@@ -142,7 +142,7 @@ def cmd_catalog(args: Any, root: Path) -> int:
 
 
 def _gh(argv, text):
-    res = subprocess.run(argv, input=text, text=True, capture_output=True, timeout=120)
+    res = subprocess.run(argv, input=text, text=True, encoding="utf-8", errors="replace", capture_output=True, timeout=120)
     return res.returncode, res.stdout
 
 

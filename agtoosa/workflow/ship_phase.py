@@ -14,13 +14,13 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from agtoosa.core import evidence as ev
+from agtoosa.core.local_process import command_argv
 from agtoosa.security import approvals
 from agtoosa.security import policy as pol
 from agtoosa.workflow import checkpoints
 from agtoosa.workflow import release_plan
 from agtoosa.workflow import spec_authoring as sa
 from agtoosa.workflow import verify as vf
-from agtoosa.core.processes import split_command
 
 STORY_ID = re.compile(r"^DEV-\d+$")
 OPEN_TASK = re.compile(r"^- \[ \] ", re.MULTILINE)
@@ -48,7 +48,7 @@ def _spec(root: Path, story: str) -> Path:
 
 
 def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 def readiness(root: Path, story: str) -> List[Dict[str, str]]:
@@ -189,13 +189,13 @@ def release(root: Path, story: str, version: Optional[str] = None) -> Dict[str, 
             out = root / "docs" / "releases" / f"sbom-{story}.cdx.json"
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-            sbom_path = str(out.relative_to(root))
+            sbom_path = out.relative_to(root).as_posix()
         else:
             warnings.append("no dependency manifests found, so no SBOM was attached")
     except (OSError, ValueError) as exc:
         warnings.append(f"SBOM was not attached: {exc}")
     return {"story": story, "changelog": "CHANGELOG.md", "heading": heading,
-            "archived_to": str(target.relative_to(root)), "plan_updated": plan_updated, "sbom": sbom_path,
+            "archived_to": target.relative_to(root).as_posix(), "plan_updated": plan_updated, "sbom": sbom_path,
             "warnings": warnings}
 
 
@@ -248,7 +248,7 @@ def retro(root: Path, story: str) -> Dict[str, Any]:
     with (pending / "pending.jsonl").open("a", encoding="utf-8") as fh:
         for p in proposals:
             fh.write(json.dumps({"story": story, "proposal": p, "state": "pending", "at": _today()}) + "\n")
-    return {"story": story, "retro": str(out.relative_to(root)), "proposals": proposals, "applied": False}
+    return {"story": story, "retro": out.relative_to(root).as_posix(), "proposals": proposals, "applied": False}
 
 
 def deploy(root: Path, story: str, confirm: Optional[str] = None) -> Dict[str, Any]:
@@ -262,5 +262,5 @@ def deploy(root: Path, story: str, confirm: Optional[str] = None) -> Dict[str, A
     command = str(pol.parse_yaml(cfg.read_text(encoding="utf-8")).get("deploy") or "")
     if not command:
         raise ShipError(".agtoosa/ship.yml has no `deploy:` command")
-    res = subprocess.run(split_command(command), cwd=root, capture_output=True, text=True)
+    res = subprocess.run(command_argv(command), cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace")
     return {"story": story, "command": command, "exit_code": res.returncode}

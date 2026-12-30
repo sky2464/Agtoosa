@@ -274,7 +274,8 @@ def test_rescan_cli_and_damaged_state(tmp_path, capsys):
 def test_static_report_has_citations_and_no_secrets_or_markup(tmp_path, capsys):
     key = "AKIA" + "ABCDEFGHIJKLMNOP"
     repo = _cyclic(tmp_path / "repo")
-    _write(repo, {"<img src=x onerror=alert(1)>.py": "def x():\n    return 1\n", f"{key}.py": "def y():\n    return 2\n",
+    markup = "<img src=x onerror=alert(1)>.py" if os.name != "nt" else "&lt;img onerror=alert(1).py"  # no < in Windows names
+    _write(repo, {markup: "def x():\n    return 1\n", f"{key}.py": "def y():\n    return 2\n",
                   ".env": f"TOKEN={key}\n"})
     result = sc.run_scan(str(repo))
     scan_id = result["meta"]["id"]

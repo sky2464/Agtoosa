@@ -1,17 +1,17 @@
 # AgToosa bootstrap (compatibility shim).
 # Older docs install AgToosa from .../sky2464/AgToosa/<ref>/bootstrap.ps1.
-# That now installs the current AgToosa through install.ps1. -Ref vX.Y.Z is passed on so the named
-# release is installed (DEV-325); other legacy parameters are ignored.
+# That now installs the current AgToosa through install.ps1. '-Ref vX.Y.Z' is passed on, so it
+# installs that release. Other legacy parameters are ignored.
+[CmdletBinding(PositionalBinding = $false)]
 param(
-    [string]$Ref = "",
-    [switch]$DryRun,
+    [string]$Ref,
     [Parameter(ValueFromRemainingArguments = $true)] $Rest
 )
-$InstallerUrl = if ($env:AGTOOSA_INSTALLER_URL) { $env:AGTOOSA_INSTALLER_URL } else { "https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.ps1" }
-if ($InstallerUrl.StartsWith("file://")) {
-    $Script = Get-Content -LiteralPath ([System.Uri]$InstallerUrl).LocalPath -Raw
+$Installer = [scriptblock]::Create((Invoke-RestMethod https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.ps1))
+if ($PSBoundParameters.ContainsKey("Ref")) {
+    Write-Host "Installing AgToosa $Ref."
+    & $Installer -Ref $Ref
 } else {
-    $Script = Invoke-RestMethod $InstallerUrl
+    Write-Host "Installing the current AgToosa."
+    & $Installer
 }
-if ($Ref) { Write-Host "Installing AgToosa $Ref." } else { Write-Host "Installing the current AgToosa." }
-& ([scriptblock]::Create($Script)) -Ref $Ref -DryRun:$DryRun

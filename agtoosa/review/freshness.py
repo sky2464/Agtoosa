@@ -101,7 +101,7 @@ def workspace_changes(
     current: Set[str] = set()
     for path in on_disk:
         try:
-            rel = str(path.relative_to(root))
+            rel = path.relative_to(root).as_posix()
         except ValueError:
             continue
         current.add(rel)

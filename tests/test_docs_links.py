@@ -1,4 +1,6 @@
-"""DEV-324 Task 5.3 (AC-4): governance docs exist and the README links them and 5 translations."""
+"""Install commands (DEV-325 AC-5).
+
+DEV-324 Task 5.3 (AC-4): governance docs exist and the README links them and 5 translations."""
 
 import re
 import sys
@@ -44,29 +46,27 @@ def test_ac4_every_local_link_resolves(rel):
 def test_ac4_missing_file_is_detected(tmp_path):
     """DEV-324 AC-4: the checker itself reports a missing target."""
     doc = tmp_path / "README.md"
-    doc.write_text("[gone](SUPPORT.md)", encoding="utf-8")
+    doc.write_text("[gone](SUPPORT.md)")
     assert [t for t in _local_links(doc) if not (tmp_path / t).exists()] == ["SUPPORT.md"]
 
 
+RAW = "https://raw.githubusercontent.com/sky2464/Agtoosa/main"
 INSTALL_COMMANDS = {
-    "macOS / Linux": "install.sh | bash",
-    "macOS / Linux, pinned": "install.sh | bash -s -- --ref v",
-    "Windows": "install.ps1",
-    "Windows, pinned": "install.ps1))) -Ref v",
+    "macOS and Linux": f"curl -fsSL {RAW}/install.sh | bash\n",
+    "macOS and Linux, pinned": f"curl -fsSL {RAW}/install.sh | bash -s -- --ref v",
+    "Windows": f"irm {RAW}/install.ps1 | iex\n",
+    "Windows, pinned": f"& ([scriptblock]::Create((irm {RAW}/install.ps1))) -Ref v",
 }
 
 
-def _missing_install_commands(text: str):
+def _missing_install_commands(text):
     return [name for name, command in INSTALL_COMMANDS.items() if command not in text]
 
 
 @pytest.mark.parametrize("rel", ["README.md", "docs/install.md"])
-def test_dev325_ac5_install_matrix_is_documented(rel):
+def test_ac5_install_commands_for_every_system(rel):
     """DEV-325 AC-5"""
-    assert _missing_install_commands((repo_root / rel).read_text(encoding="utf-8")) == []
-
-
-def test_dev325_ac5_removing_one_command_is_detected():
-    """DEV-325 AC-5"""
-    text = (repo_root / "docs/install.md").read_text(encoding="utf-8")
-    assert _missing_install_commands(text.replace("-Ref v", "-Version v")) == ["Windows, pinned"]
+    text = (repo_root / rel).read_text(encoding="utf-8")
+    assert _missing_install_commands(text) == []
+    for name, command in INSTALL_COMMANDS.items():
+        assert _missing_install_commands(text.replace(command, "")) == [name]

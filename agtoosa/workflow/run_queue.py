@@ -14,7 +14,8 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterator, List, Optional
-from agtoosa.core.processes import pid_alive
+
+from agtoosa.core.local_process import pid_running
 
 QUEUE = Path(".agtoosa") / "queue" / "queue.json"
 LIMIT = re.compile(r"(?i)(usage limit|rate limit|limit reached|too many requests|\b429\b|quota exceeded|resets? (at|in))")
@@ -120,7 +121,7 @@ def recover(root: Path, now: Optional[datetime.datetime] = None) -> int:
 
 
 def _alive(pid: int) -> bool:
-    return pid_alive(pid)  # never signal 0: on Windows that sends Ctrl+C (DEV-325)
+    return pid_running(pid)
 
 
 def parse_reset(text: str, now: Optional[datetime.datetime] = None) -> Optional[datetime.datetime]:

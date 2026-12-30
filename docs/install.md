@@ -1,49 +1,51 @@
-# Installing Agtoosa (DEV-325)
+# Install Agtoosa
 
-Agtoosa needs Python 3.11 or newer. The installers use `uv` if it is installed, then `pipx`, then a private venv in `~/.agtoosa/venv`. They never ask for admin rights.
+You need [Python 3.11 or newer](https://www.python.org/downloads/) and [Git](https://git-scm.com/downloads). The installers put the `agtoosa` command in `~/.local/bin`, for your user only, and never ask for administrator rights.
 
-## Newest version (from `main`)
+## The newest version
 
-macOS / Linux:
+This installs the current `main` branch.
+
+**macOS / Linux**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh | bash
 ```
 
-Windows (PowerShell):
+**Windows (PowerShell)**
 
 ```powershell
 irm https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.ps1 | iex
 ```
 
-## A pinned release
+## One exact version
 
-A pinned install downloads that release's wheel, checks its SHA-256 against the release's `.sha256` file and installs it. It refuses a tag with no release, and a wheel whose checksum is missing or different, and then installs nothing.
+Pick a version from the [releases page](https://github.com/sky2464/Agtoosa/releases).
 
-macOS / Linux:
+**macOS / Linux**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh | bash -s -- --ref v0.0.6
 ```
 
-Windows (PowerShell):
+**Windows (PowerShell)**
 
 ```powershell
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.ps1))) -Ref v0.0.6
 ```
 
-Add `--dry-run` (macOS / Linux) or `-DryRun` (Windows) to check the release and print the plan without installing. Add `--onboard` / `-Onboard` to set up the current folder after installing.
+The installer downloads that release's wheel and checks its SHA-256 against the `.sha256` file in the same release. If the release does not exist, or its checksum is missing or different, it stops and leaves your installed copy as it was. The check catches a damaged or altered download. Releases are not signed, so it cannot protect you if the GitHub account itself is taken over.
 
-The checksum comes from the same GitHub release as the wheel. It catches a damaged or swapped download, not a compromised GitHub account.
+The checked wheel is kept in `~/.agtoosa/releases/`, because `uv` and `pipx` remember where a package came from.
 
-## Legacy bootstrap one-liners
+## Options
 
-The old `bootstrap.sh` and `bootstrap.ps1` commands still work and install the current Agtoosa. `--ref vX.Y.Z` (`-Ref vX.Y.Z` on Windows) is passed on to the installer, so you get that release. Other legacy flags are ignored.
+| macOS / Linux | Windows | What it does |
+|---|---|---|
+| `--ref v0.0.6` | `-Ref v0.0.6` | Install that release |
+| `--dry-run` | `-DryRun` | Check the release, show what would be installed, and change nothing |
+| `--onboard` | `-Onboard` | Also set up the project in the current folder |
 
-```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/bootstrap.sh) --ref v0.0.6
-```
+The installer uses `uv` when you have it, then `pipx`, and otherwise its own virtual environment in `~/.agtoosa/venv`.
 
-```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/sky2464/Agtoosa/main/bootstrap.ps1))) -Ref v0.0.6
-```
+Older instructions use `bootstrap.sh` or `bootstrap.ps1`. Both still work, and pass `--ref` or `-Ref` on to the installers above.

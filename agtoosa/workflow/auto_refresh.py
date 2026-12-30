@@ -19,10 +19,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+from agtoosa.core.local_process import pid_running, windows_start_time
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser import ParserEngine
 from agtoosa.review.freshness import workspace_changes
-from agtoosa.core.processes import pid_alive
 
 MAX_CHANGED_FILES = 200
 TIME_LIMIT_SECONDS = 2.0
@@ -65,6 +65,9 @@ def changed_files(workspace_root: Path, store: GraphStore, *, use_stat: bool = T
 
 def _process_start_time(pid: int) -> Optional[str]:
     """A value that changes when a pid is reused, or None when it cannot be read."""
+    if os.name == "nt":
+        started = windows_start_time(pid)
+        return f"windows:{started}" if started else None
     try:
         stat_text = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8", errors="replace")
         rest = stat_text[stat_text.rfind(")") + 2:].split()
@@ -76,7 +79,7 @@ def _process_start_time(pid: int) -> Optional[str]:
     try:
         proc = subprocess.run(
             ["ps", "-o", "lstart=", "-p", str(pid)],
-            capture_output=True, text=True, timeout=1,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1,
             env={**os.environ, "LC_ALL": "C"},
         )
     except (OSError, subprocess.SubprocessError):
@@ -99,7 +102,7 @@ def _lock_is_stale(info: Optional[Dict]) -> bool:
     pid = info.get("pid")
     if not isinstance(pid, int) or pid <= 0:
         return True
-    if not pid_alive(pid):  # never signal 0: on Windows that sends Ctrl+C (DEV-325)
+    if not pid_running(pid):
         return True
     recorded = info.get("start_time")
     if recorded:

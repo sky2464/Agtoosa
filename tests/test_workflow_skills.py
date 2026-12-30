@@ -299,5 +299,5 @@ def test_install_keeps_user_written_command(tmp_path):
 def test_single_target_installs_only_that_tools_commands(tmp_path):
     # DEV-318 AC-5
     res = ws.install_workflows(tmp_path, target="cursor")
-    assert res["installed_commands"] and all("/.cursor/commands/" in p for p in res["installed_commands"])
+    assert res["installed_commands"] and all("/.cursor/commands/" in Path(p).as_posix() for p in res["installed_commands"])
     assert not (tmp_path / ".gemini").exists() and not (tmp_path / ".windsurf").exists()

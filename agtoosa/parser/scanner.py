@@ -338,7 +338,7 @@ def scan_workspace_report(workspace_root: Path, limits: Optional[ScanLimits] = N
                 if is_sensitive_filename(root / file_name) and not (root / file_name).is_symlink():
                     report.skipped[SKIP_SENSITIVE] += 1
                     if len(report.sensitive_paths) < MAX_SENSITIVE_PATHS:
-                        report.sensitive_paths.append(str((root / file_name).relative_to(workspace_root)))
+                        report.sensitive_paths.append((root / file_name).relative_to(workspace_root).as_posix())
                 continue
             if file_name.lower() in DEFAULT_IGNORE_FILENAMES:
                 continue
@@ -378,7 +378,7 @@ def scan_workspace_report(workspace_root: Path, limits: Optional[ScanLimits] = N
             if is_sensitive_filename(file_path):
                 report.skipped[SKIP_SENSITIVE] += 1
                 if len(report.sensitive_paths) < MAX_SENSITIVE_PATHS:
-                    report.sensitive_paths.append(str(file_path.relative_to(workspace_root)))
+                    report.sensitive_paths.append(file_path.relative_to(workspace_root).as_posix())
                 continue
 
             # 4. Extension exclusions
@@ -388,7 +388,7 @@ def scan_workspace_report(workspace_root: Path, limits: Optional[ScanLimits] = N
 
             # 5. .gitignore pattern enforcement
             try:
-                rel_path_str = str(file_path.relative_to(workspace_root))
+                rel_path_str = file_path.relative_to(workspace_root).as_posix()
             except ValueError:
                 report.skipped[SKIP_ESCAPE] += 1
                 continue

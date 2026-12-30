@@ -81,7 +81,7 @@ def test_multi_ecosystem_noise_exclusions():
             nf.write_text("binary noise data", encoding="utf-8")
 
         scanned = scan_workspace(root)
-        scanned_rel = [str(p.relative_to(root)) for p in scanned]
+        scanned_rel = [p.relative_to(root).as_posix() for p in scanned]
 
         # Valid source files must be preserved
         assert "src/main.py" in scanned_rel

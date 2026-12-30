@@ -1,116 +1,256 @@
-"""Pinned, checksum-checked installs and the bootstrap shims (DEV-325).
+"""DEV-325: pinned installs, the bootstrap shims, and what the package needs to run on Windows."""
 
-Proof map:
-- DEV-325 AC-1: test_ac1_install_ps1_pins_checks_and_refuses
-- DEV-325 AC-2: test_ac2_install_sh_pins_checks_and_refuses
-- DEV-325 AC-3: test_ac3_bootstrap_sh_passes_the_ref_on, test_ac3_bootstrap_ps1_passes_the_ref_on
-"""
-
+import ast
+import functools
 import hashlib
+import http.server
 import os
+import re
 import shutil
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parent.parent
-BASH = shutil.which("bash") if os.name != "nt" else None
-PWSH = shutil.which("pwsh") or (shutil.which("powershell") if os.name == "nt" else None)
-REF = "v9.9.9"
-WHEEL = "agtoosa-9.9.9-py3-none-any.whl"
+from agtoosa.core import local_process
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+WINDOWS = os.name == "nt"
+PWSH = shutil.which("pwsh") or shutil.which("powershell")
+WHEEL = "agtoosa-{0}-py3-none-any.whl"
+posix_only = pytest.mark.skipif(WINDOWS, reason="install.sh is for macOS and Linux")
+needs_powershell = pytest.mark.skipif(PWSH is None, reason="PowerShell is not installed")
 
 
-def _release(tmp_path: Path, checksum: str = "good") -> str:
-    """A local copy of a release: ``<base>/<ref>/<wheel>`` plus its ``.sha256``."""
-    folder = tmp_path / "releases" / REF
-    folder.mkdir(parents=True)
-    body = b"not really a wheel"
-    (folder / WHEEL).write_bytes(body)
-    digest = hashlib.sha256(body).hexdigest() if checksum == "good" else "0" * 64
-    if checksum != "missing":
-        (folder / f"{WHEEL}.sha256").write_text(f"{digest}  {WHEEL}\n", encoding="utf-8")
-    return (tmp_path / "releases").as_uri()
+@pytest.fixture
+def releases(tmp_path):
+    """v9.0.1 is good, v9.0.2 has no checksum, v9.0.3 has another file's checksum."""
+    base = tmp_path / "releases"
+    for version, digest in (("9.0.1", None), ("9.0.2", ""), ("9.0.3", "0" * 64)):
+        folder = base / f"v{version}"
+        folder.mkdir(parents=True)
+        data = f"wheel {version}".encode()
+        (folder / WHEEL.format(version)).write_bytes(data)
+        if digest != "":
+            line = f"{digest or hashlib.sha256(data).hexdigest()}  {WHEEL.format(version)}\n"
+            (folder / (WHEEL.format(version) + ".sha256")).write_text(line, encoding="utf-8")
+    return base
 
 
-def _env(base: str, tmp_path: Path) -> dict:
-    env = dict(os.environ, AGTOOSA_RELEASE_BASE=base, HOME=str(tmp_path / "home"), USERPROFILE=str(tmp_path / "home"))
-    (tmp_path / "home").mkdir(exist_ok=True)
-    return env
+def _script(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("#!/bin/sh\n" + text, encoding="utf-8")
+    path.chmod(0o755)
+    return path
 
 
-def _sh(script: str, args: list, env: dict, cwd: Path) -> subprocess.CompletedProcess:
-    return subprocess.run([BASH, str(ROOT / script), *args], env=env, cwd=cwd, capture_output=True, text=True,
-                          timeout=120)
+@pytest.fixture
+def shell(tmp_path, releases):
+    """Run a shell script with a stand-in curl (serves the fixture releases) and uv (logs its arguments)."""
+    home, tools, calls = tmp_path / "home", tmp_path / "tools", tmp_path / "calls.txt"
+    installed = _script(home / ".local" / "bin" / "agtoosa", 'echo "old copy"\n')
+    _script(tools / "curl", f'''
+while [ $# -gt 0 ]; do
+  case "$1" in -o) out="$2"; shift ;; https://*) url="$1" ;; --proto|--max-time|--max-filesize) shift ;; esac
+  shift
+done
+case "$url" in
+  */main/install.sh) cat "{REPO_ROOT}/install.sh"; exit 0 ;;
+esac
+file="{releases}/${{url#https://github.com/sky2464/Agtoosa/releases/download/}}"
+[ -f "$file" ] || exit 22
+cp "$file" "$out"
+''')
+    _script(tools / "uv", f'''echo "$@" >> "{calls}"
+for spec in "$@"; do :; done
+printf '#!/bin/sh\\necho "installed $1 from %s"\\n' "$(cat "$spec" 2>/dev/null || echo main)" > "$HOME/.local/bin/agtoosa"
+chmod +x "$HOME/.local/bin/agtoosa"
+''')
+    env = {"HOME": str(home), "PATH": os.pathsep.join([str(tools), str(Path(sys.executable).parent), "/usr/bin", "/bin"])}
+
+    def run(script, *args):
+        done = subprocess.run([shutil.which("bash"), str(REPO_ROOT / script), *args], cwd=tmp_path, env=env,
+                              capture_output=True, text=True, encoding="utf-8", timeout=60)
+        done.calls = calls.read_text(encoding="utf-8").splitlines() if calls.exists() else []
+        done.kept = "old copy" in installed.read_text(encoding="utf-8")
+        return done
+    run.home = home
+    return run
 
 
-def _ps(script: str, args: list, env: dict, cwd: Path) -> subprocess.CompletedProcess:
-    return subprocess.run([PWSH, "-NoProfile", "-NonInteractive", "-File", str(ROOT / script), *args], env=env,
-                          cwd=cwd, capture_output=True, text=True, timeout=180)
+@posix_only
+@pytest.mark.parametrize("args", [("--ref", "v9.0.1"), ("--ref=9.0.1",)])
+def test_install_sh_installs_the_named_release(shell, args):  # DEV-325 AC-2
+    done = shell("install.sh", *args)
+    wheel = shell.home / ".agtoosa" / "releases" / WHEEL.format("9.0.1")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert done.calls == [f"tool install --force --reinstall {wheel}"]
+    assert "from wheel 9.0.1" in done.stdout
 
 
-def _check_refusals(run, ref_flag: str, tmp_path: Path) -> None:
-    good = _release(tmp_path / "good")
-    out = run([ref_flag, REF, "-DryRun" if ref_flag == "-Ref" else "--dry-run"], _env(good, tmp_path), tmp_path)
-    assert out.returncode == 0, out.stdout + out.stderr
-    assert "SHA-256 verified" in out.stdout and "Nothing was installed" in out.stdout and WHEEL in out.stdout
-    dry = "-DryRun" if ref_flag == "-Ref" else "--dry-run"
-    unknown = run([ref_flag, "v0.0.0", dry], _env(good, tmp_path), tmp_path)
-    assert unknown.returncode == 3 and "No release v0.0.0" in unknown.stdout
-    for kind, code, words in (("missing", 4, "has no"), ("bad", 4, "Checksum mismatch")):
-        base = _release(tmp_path / kind, kind)
-        # No dry run: a refused wheel must stop before anything is installed or removed.
-        out = run([ref_flag, REF], _env(base, tmp_path), tmp_path)
-        assert out.returncode == code and words in out.stdout, out.stdout + out.stderr
-        assert "Nothing was installed" in out.stdout
-        assert not (tmp_path / "home" / ".agtoosa").exists()
-    bad_ref = run([ref_flag, "main", dry], _env(good, tmp_path), tmp_path)
-    assert bad_ref.returncode == 2
-    insecure = run([ref_flag, REF, dry], _env("http://example.invalid/r", tmp_path), tmp_path)
-    assert insecure.returncode == 2 and "HTTPS" in insecure.stdout
+REFUSED = [("v9.9.9", "There is no release v9.9.9"), ("v9.0.2", "has no checksum"),
+           ("v9.0.3", "does not match"), ("main", "is not a release"), ("v1/../../x", "is not a release"),
+           ("", "is not a release")]
 
 
-@pytest.mark.skipif(BASH is None, reason="bash is not available")
-def test_ac2_install_sh_pins_checks_and_refuses(tmp_path):
-    # DEV-325 AC-2
-    _check_refusals(lambda args, env, cwd: _sh("install.sh", args, env, cwd), "--ref", tmp_path)
+@posix_only
+@pytest.mark.parametrize("ref,reason", REFUSED)
+@pytest.mark.parametrize("script", ["install.sh", "bootstrap.sh"])
+def test_shell_installers_refuse_and_change_nothing(shell, script, ref, reason):  # DEV-325 AC-2 AC-3
+    done = shell(script, "--ref", ref)
+    assert done.returncode != 0 and reason in done.stderr
+    assert done.kept and not done.calls and not (shell.home / ".agtoosa").exists()
 
 
-@pytest.mark.skipif(PWSH is None, reason="PowerShell is not available")
-def test_ac1_install_ps1_pins_checks_and_refuses(tmp_path):
-    # DEV-325 AC-1
-    _check_refusals(lambda args, env, cwd: _ps("install.ps1", args, env, cwd), "-Ref", tmp_path)
+@posix_only
+def test_install_sh_dry_run_checks_the_release_and_installs_nothing(shell):  # DEV-325 AC-2
+    done = shell("install.sh", "--ref", "v9.0.1", "--dry-run")
+    assert done.returncode == 0 and "Checksum matches" in done.stdout and "would install" in done.stdout
+    assert done.kept and not done.calls and not (shell.home / ".agtoosa").exists()
+    assert shell("install.sh", "--ref", "v9.0.3", "--dry-run").returncode != 0
 
 
-@pytest.mark.skipif(BASH is None, reason="bash is not available")
-def test_ac3_bootstrap_sh_passes_the_ref_on(tmp_path):
-    # DEV-325 AC-3
-    env = _env(_release(tmp_path), tmp_path)
-    env["AGTOOSA_INSTALLER_URL"] = (ROOT / "install.sh").as_uri()
-    out = _sh("bootstrap.sh", ["--ref", REF, "--dry-run", "--legacy-flag"], env, tmp_path)
-    assert out.returncode == 0, out.stdout + out.stderr
-    assert "Release:" in out.stdout and REF in out.stdout and "SHA-256 verified" in out.stdout
-    unknown = _sh("bootstrap.sh", ["--ref=v0.0.0", "--dry-run"], env, tmp_path)
-    assert "No release v0.0.0" in unknown.stdout
+@posix_only
+def test_bootstrap_sh_passes_the_ref_on_and_ignores_legacy_flags(shell):  # DEV-325 AC-3
+    pinned = shell("bootstrap.sh", "--ref", "v9.0.1", "--", "--ref", "v9.0.3")
+    assert pinned.returncode == 0 and "from wheel 9.0.1" in pinned.stdout
+    newest = shell("bootstrap.sh", "--", "--claude")
+    assert newest.returncode == 0
+    assert newest.calls[-1] == "tool install --force git+https://github.com/sky2464/Agtoosa.git"
 
 
-@pytest.mark.skipif(PWSH is None, reason="PowerShell is not available")
-def test_ac3_bootstrap_ps1_passes_the_ref_on(tmp_path):
-    # DEV-325 AC-3
-    env = _env(_release(tmp_path), tmp_path)
-    env["AGTOOSA_INSTALLER_URL"] = (ROOT / "install.ps1").as_uri()
-    out = _ps("bootstrap.ps1", ["-Ref", REF, "-DryRun"], env, tmp_path)
-    assert out.returncode == 0, out.stdout + out.stderr
-    assert "Release:" in out.stdout and REF in out.stdout and "SHA-256 verified" in out.stdout
+@pytest.fixture
+def powershell(tmp_path, releases):
+    """Run a PowerShell script; its real downloads go to a local server and 'uv' only logs its arguments."""
+    home, calls = tmp_path / "home", tmp_path / "calls.txt"
+    installed = home / ".local" / "bin" / "agtoosa.cmd"
+    installed.parent.mkdir(parents=True)
+    installed.write_text("@echo old copy\n", encoding="utf-8")
+
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(releases)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    env = {**os.environ, "HOME": str(home), "USERPROFILE": str(home), "HOMEDRIVE": home.drive,
+           "HOMEPATH": str(home)[len(home.drive):], "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"}
+
+    def run(script, args):
+        command = f'''
+$ErrorActionPreference = "Stop"
+function Invoke-WebRequest($Uri, $OutFile, [switch]$UseBasicParsing, $TimeoutSec) {{
+    $local = $Uri -replace "^https://github.com/sky2464/Agtoosa/releases/download", "http://127.0.0.1:{server.server_port}"
+    Microsoft.PowerShell.Utility\\Invoke-WebRequest -Uri $local -OutFile $OutFile -UseBasicParsing
+}}
+function Invoke-RestMethod($Uri) {{ Get-Content -Raw -Encoding UTF8 "{REPO_ROOT / 'install.ps1'}" }}
+function uv {{
+    Add-Content -Path "{calls}" -Value ($args -join " ")
+    Set-Content -Path "{installed}" -Value "@echo installed %1 for test"
+    $global:LASTEXITCODE = 0
+}}
+& ([scriptblock]::Create((Get-Content -Raw -Encoding UTF8 "{REPO_ROOT / script}"))) {args}
+'''
+        done = subprocess.run([PWSH, "-NoProfile", "-NonInteractive", "-Command", command], cwd=tmp_path, env=env,
+                              capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        done.calls = calls.read_text(encoding="utf-8-sig").splitlines() if calls.exists() else []
+        done.kept = "old copy" in installed.read_text(encoding="utf-8")
+        done.text = re.sub(r"\x1b\[[0-9;]*m|\s*\|\s|\s+", " ", done.stdout + done.stderr)
+        return done
+    run.home = home
+    yield run
+    server.shutdown()
+    server.server_close()
 
 
-def test_ac3_shims_no_longer_ignore_the_ref():
-    # DEV-325 AC-3
-    for name in ("bootstrap.sh", "bootstrap.ps1"):
-        text = (ROOT / name).read_text(encoding="utf-8")
-        assert "DEV-325" in text and "are ignored." not in text.split("other legacy")[0]
+@needs_powershell
+@pytest.mark.parametrize("script", ["install.ps1", "bootstrap.ps1"])
+def test_powershell_installers_install_the_named_release(powershell, script):  # DEV-325 AC-1 AC-3
+    done = powershell(script, "-Ref v9.0.1")
+    wheel = powershell.home / ".agtoosa" / "releases" / WHEEL.format("9.0.1")
+    assert done.returncode == 0, done.text
+    assert done.calls == [f"tool install --force --reinstall {wheel}"]
+    assert wheel.read_bytes() == b"wheel 9.0.1"
+    if WINDOWS:
+        assert "installed version for test" in done.text
 
 
-if __name__ == "__main__":  # pragma: no cover
-    sys.exit(pytest.main([__file__, "-q"]))
+@needs_powershell
+@pytest.mark.parametrize("ref,reason", REFUSED)
+@pytest.mark.parametrize("script", ["install.ps1", "bootstrap.ps1"])
+def test_powershell_installers_refuse_and_change_nothing(powershell, script, ref, reason):  # DEV-325 AC-1 AC-3
+    done = powershell(script, f"-Ref '{ref}'")
+    assert done.returncode != 0 and reason in done.text, done.text
+    assert done.kept and not done.calls and not (powershell.home / ".agtoosa").exists()
+
+
+@needs_powershell
+def test_install_ps1_dry_run_checks_the_release_and_installs_nothing(powershell):  # DEV-325 AC-1
+    done = powershell("install.ps1", "-Ref v9.0.1 -DryRun")
+    assert done.returncode == 0 and "Checksum matches" in done.text and "would install" in done.text
+    assert done.kept and not done.calls and not (powershell.home / ".agtoosa").exists()
+
+
+@needs_powershell
+def test_bootstrap_ps1_without_a_ref_ignores_legacy_parameters(powershell):  # DEV-325 AC-3
+    done = powershell("bootstrap.ps1", "legacy arguments")
+    assert done.returncode == 0, done.text
+    assert done.calls == ["tool install --force git+https://github.com/sky2464/Agtoosa.git"]
+
+
+def test_the_windows_job_runs_the_whole_suite():  # DEV-325 AC-4
+    text = (REPO_ROOT / ".github" / "workflows" / "pytest.yml").read_text(encoding="utf-8")
+    job = text.split("\n  windows:\n", 1)[1].split("\n  grammars:\n", 1)[0]
+    assert "runs-on: windows-latest" in job and "run: python -m pytest -q -n auto --dist loadfile" in job
+    assert "./install.ps1 -Ref" in job and "continue-on-error" not in job and "--ignore" not in job
+
+
+def test_package_text_io_names_its_encoding_and_paths_use_slashes():  # DEV-325 AC-4
+    """Windows defaults to cp1252 and backslashes; graph ids and records must not depend on that."""
+    problems = []
+    for path in sorted((REPO_ROOT / "agtoosa").rglob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        normalised = {id(n.value) for n in ast.walk(tree) if isinstance(n, ast.Attribute) and n.attr == "replace"}
+        for call in (n for n in ast.walk(tree) if isinstance(n, ast.Call)):
+            name = getattr(call.func, "attr", getattr(call.func, "id", ""))
+            keywords = {k.arg for k in call.keywords}
+            where = f"{path.relative_to(REPO_ROOT).as_posix()}:{call.lineno} {name}"
+            if name in ("run", "Popen", "check_output") and "text" in keywords and "encoding" not in keywords:
+                problems.append(where)
+            if name in ("read_text", "write_text") and "encoding" not in keywords and len(call.args) < 2:
+                if name == "write_text" or not call.args:
+                    problems.append(where)
+            if name == "str" and call.args and id(call) not in normalised:
+                inner = call.args[0]
+                if isinstance(inner, ast.Call) and getattr(inner.func, "attr", "") == "relative_to":
+                    problems.append(where + "(relative_to), use as_posix()")
+    assert not problems
+
+
+def test_command_lines_keep_windows_paths():  # DEV-325 AC-4
+    line = r'C:\Python\python.exe -c "raise SystemExit(0)" --name=\'a b\''.replace(r"\'", "'")
+    assert local_process.command_argv(line, windows=True) == [
+        r"C:\Python\python.exe", "-c", "raise SystemExit(0)", "--name=a b"]
+    assert local_process.command_argv(r"echo a\ b '#c' #d", windows=False) == ["echo", "a b", "#c", "#d"]
+    assert local_process.command_argv(None) == []
+
+
+def test_pid_check_does_not_disturb_the_process():  # DEV-325 AC-4
+    child = subprocess.Popen([sys.executable, "-c", "input()"], stdin=subprocess.PIPE)
+    try:
+        assert local_process.pid_running(child.pid) and local_process.pid_running(os.getpid())
+        assert child.poll() is None
+    finally:
+        child.communicate(b"\n", timeout=30)
+    assert child.returncode == 0
+    assert not local_process.pid_running(child.pid) and not local_process.pid_running(0)
+
+
+def test_the_installed_command_prints_emoji_to_a_cp1252_pipe(tmp_path):  # DEV-325 AC-4
+    env = {**os.environ, "PYTHONUTF8": "0", "PYTHONIOENCODING": "cp1252", "PYTHONPATH": str(REPO_ROOT)}
+    code = "import sys; sys.argv = ['agtoosa', 'version']; from agtoosa.cli.main import main; sys.exit(main())"
+    done = subprocess.run([sys.executable, "-c", code], cwd=tmp_path, env=env, capture_output=True, timeout=60)
+    assert done.returncode == 0, done.stderr.decode("utf-8", "replace")
+    assert "AgToosa v" in done.stdout.decode("utf-8")

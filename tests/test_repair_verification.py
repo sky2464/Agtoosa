@@ -47,7 +47,7 @@ def test_stale_source_detection_aborts_apply():
         engine = PRAgentRepairEngine(store, workspace)
 
         test_file = workspace / "test.py"
-        test_file.write_text("x = 1\n", encoding="utf-8")
+        test_file.write_text("x = 1\n")
 
         # Plan synthesized when content was 'x = 1\n' (hash recorded)
         import hashlib
@@ -66,14 +66,14 @@ def test_stale_source_detection_aborts_apply():
         )
 
         # File changes before apply
-        test_file.write_text("x = 2 # modified\n", encoding="utf-8")
+        test_file.write_text("x = 2 # modified\n")
 
         result = engine.apply_and_verify(plan, dry_run=False)
         assert result["success"] is False
         assert result["stale"] is True
         assert result["verified"] is False
         # File should remain untouched
-        assert test_file.read_text(encoding="utf-8") == "x = 2 # modified\n"
+        assert test_file.read_text() == "x = 2 # modified\n"
 
 
 def test_verification_command_failure_triggers_rollback():
@@ -87,7 +87,7 @@ def test_verification_command_failure_triggers_rollback():
 
         test_file = workspace / "test.py"
         original_content = "def keeper():\n    return 42\n"
-        test_file.write_text(original_content, encoding="utf-8")
+        test_file.write_text(original_content, newline="\n")
 
         import hashlib
         orig_hash = hashlib.sha256(original_content.encode("utf-8")).hexdigest()
@@ -112,7 +112,7 @@ def test_verification_command_failure_triggers_rollback():
         assert result["rolled_back"] is True
         assert result["verified"] is False
         # Content was restored
-        assert test_file.read_text(encoding="utf-8") == original_content
+        assert test_file.read_text() == original_content
 
 
 def _plan_for(workspace, content, action):
@@ -133,13 +133,13 @@ def test_reindex_after_successful_repair_reflects_new_source(tmp_path):
     db.parent.mkdir(parents=True)
     store = GraphStore(db)
     content = "def keeper():\n    return 1\n\n\ndef helper():\n    return 2\n"
-    (tmp_path / "m.py").write_text(content, encoding="utf-8")
+    (tmp_path / "m.py").write_text(content, newline="\n")
     ParserEngine().index_workspace(tmp_path, store)
     assert store.query_fts("helper")
     plan = _plan_for(tmp_path, content, PatchAction("DELETE_SYMBOL", "m.py", "helper", 5, 6, ""))
     result = PRAgentRepairEngine(store, tmp_path).apply_and_verify(plan, dry_run=False, verification_commands=[[sys.executable, "-c", "pass"]])
     assert result["success"] is True and result["verified"] is True
-    assert "helper" not in (tmp_path / "m.py").read_text(encoding="utf-8")
+    assert "helper" not in (tmp_path / "m.py").read_text()
     assert not [n for n in store.query_fts("helper") if n["name"] == "helper"]
 
 
@@ -149,10 +149,10 @@ def test_required_project_check_failure_rolls_back_and_restores_graph(tmp_path):
     db.parent.mkdir(parents=True)
     store = GraphStore(db)
     content = "def keeper():\n    return 1\n\n\ndef helper():\n    return 2\n"
-    (tmp_path / "m.py").write_text(content, encoding="utf-8")
+    (tmp_path / "m.py").write_text(content, newline="\n")
     ParserEngine().index_workspace(tmp_path, store)
     plan = _plan_for(tmp_path, content, PatchAction("DELETE_SYMBOL", "m.py", "helper", 5, 6, ""))
     result = PRAgentRepairEngine(store, tmp_path).apply_and_verify(plan, dry_run=False, verification_commands=[[sys.executable, "-c", "import sys; sys.exit(3)"]])
     assert result["rolled_back"] is True and result["verified"] is False
-    assert (tmp_path / "m.py").read_text(encoding="utf-8") == content
+    assert (tmp_path / "m.py").read_text() == content
     assert [n for n in store.query_fts("helper") if n["name"] == "helper"]

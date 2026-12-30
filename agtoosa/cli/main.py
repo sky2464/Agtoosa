@@ -173,8 +173,20 @@ def cmd_update(args: Any, workspace_root: Path) -> int:
     return res.returncode or 1
 
 
+def ensure_utf8_stdio() -> None:
+    """Read and write UTF-8 also where Windows defaults to cp1252, which has no emoji."""
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
+
+
 def main(argv=None) -> int:
     if argv is None:
+        ensure_utf8_stdio()  # the installed 'agtoosa' command starts here, not in __main__
         argv = sys.argv[1:]
 
     # Fast-path for emergency rollback: always works even if codebase has syntax errors
