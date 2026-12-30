@@ -50,7 +50,7 @@
 ## 3. Tasks
 
 - [x] **Task 1**: Do: add ref pinning, the checksum check and a dry-run mode that prints the plan and installs nothing. Change only: `install.ps1`, `install.sh`, `tests/test_bootstrap_windows.py`. Leave alone: the install order and the unpinned path. Test: run `install.sh` against a local fixture release with a good, missing and wrong checksum and an unknown ref; check `install.ps1` the same way when PowerShell is present. Done when: `python -m pytest tests/test_bootstrap_windows.py -q` passes. (AC-1, AC-2)
-- [ ] **Task 2**: Do: pass the ref through the two shims. Change only: `bootstrap.ps1`, `bootstrap.sh`, `tests/test_bootstrap_windows.py`. Leave alone: other legacy flags, which stay ignored. Test: the shim calls the installer with the same ref. Done when: `python -m pytest tests/test_bootstrap_windows.py -q` passes. (AC-3)
+- [x] **Task 2**: Do: pass the ref through the two shims. Change only: `bootstrap.ps1`, `bootstrap.sh`, `tests/test_bootstrap_windows.py`. Leave alone: other legacy flags, which stay ignored. Test: the shim calls the installer with the same ref. Done when: `python -m pytest tests/test_bootstrap_windows.py -q` passes. (AC-3)
 - [ ] **Task 3**: Do: add the Windows test job and fix the path or encoding failures it finds; if a fix needs a file not named here, amend this spec first. Change only: `.github/workflows/pytest.yml`, `agtoosa/core/processes.py`, `agtoosa/workflow/run_queue.py`, `agtoosa/workflow/auto_refresh.py`, `agtoosa/workflow/legacy_migrate.py`, `agtoosa/workflow/build_loop.py`, `agtoosa/workflow/debug_qa.py`, `agtoosa/workflow/dispatch.py`, `agtoosa/workflow/dispatch_recovery.py`, `agtoosa/workflow/doctor.py`, `agtoosa/workflow/ship_phase.py`, `agtoosa/core/evidence.py`, `agtoosa/refactor/prune.py`, `tests/`, `docs/architecture-map.md`. Leave alone: tier rules; do not skip tests to get green. Test: the suite and `install.ps1 -Ref` in dry-run mode on windows-latest. Done when: the Windows job is green. (AC-1, AC-4)
 - [ ] **Task 4**: Do: document the install matrix. Change only: `README.md`, `docs/install.md`, `docs/legacy-migration.md`, `tests/test_docs_links.py`. Leave alone: the translated READMEs. Test: the doc test fails when one command is removed. Done when: `python -m pytest tests/test_docs_links.py -q` passes. (AC-5)
 
@@ -88,3 +88,4 @@
 ## Evidence
 
 - 2026-12-30 Task 1: `.venv/bin/python -m pytest tests/test_bootstrap_windows.py -q` passed (exit 0)
+- 2026-12-30 Task 2: `.venv/bin/python -m pytest tests/test_bootstrap_windows.py -q` passed (exit 0)
