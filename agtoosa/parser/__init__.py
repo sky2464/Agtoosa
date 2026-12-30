@@ -179,7 +179,7 @@ class ParserEngine:
 
         return store.get_stats()
 
-    PARSER_VERSION = 5
+    PARSER_VERSION = 6
 
     def parser_signature(self, workspace_root: Path) -> str:
         """Hash of the parser set, its version and the path-alias configuration."""

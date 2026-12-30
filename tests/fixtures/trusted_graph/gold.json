@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "scope_note": "Hand-labelled from the fixture sources. Eleven families, one tiny fixture each (shell, rust, jvm, cpp, csharp, sql, dockerfile, prisma were added by DEV-064 follow-up). Counts are small; this is a smoke corpus and not broad parity evidence.",
+ "scope_note": "Hand-labelled from the fixture sources. One tiny fixture per family (Ruby, PHP and Scala were added by DEV-345 and need their grammar; shell, rust, jvm, cpp, csharp, sql, dockerfile, prisma were added by DEV-064 follow-up). Counts are small; this is a smoke corpus and not broad parity evidence.",
  "families": {
   "python": {
    "root": "python",
@@ -521,6 +521,150 @@
      "func:swift/shapes.swift:Canvas.reset"
     ]
    ]
+  },
+  "ruby": {
+   "root": "ruby",
+   "requires_grammar": "ruby",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:ruby/scope_fixture.rb:Invoice",
+    "func:ruby/scope_fixture.rb:Invoice.total",
+    "class:ruby/scope_fixture.rb:Receipt",
+    "func:ruby/scope_fixture.rb:Receipt.total",
+    "func:ruby/scope_fixture.rb:format_total"
+   ],
+   "negative_nodes": [
+    "class:ruby/scope_fixture.rb:GhostInComment",
+    "func:ruby/scope_fixture.rb:ghost_in_string"
+   ],
+   "edges": [
+    [
+     "file:ruby/scope_fixture.rb",
+     "contains",
+     "class:ruby/scope_fixture.rb:Invoice"
+    ],
+    [
+     "class:ruby/scope_fixture.rb:Invoice",
+     "contains",
+     "func:ruby/scope_fixture.rb:Invoice.total"
+    ],
+    [
+     "file:ruby/scope_fixture.rb",
+     "contains",
+     "class:ruby/scope_fixture.rb:Receipt"
+    ],
+    [
+     "class:ruby/scope_fixture.rb:Receipt",
+     "contains",
+     "func:ruby/scope_fixture.rb:Receipt.total"
+    ],
+    [
+     "file:ruby/scope_fixture.rb",
+     "contains",
+     "func:ruby/scope_fixture.rb:format_total"
+    ]
+   ],
+   "negative_edges": []
+  },
+  "php": {
+   "root": "php",
+   "requires_grammar": "php",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:php/scope_fixture.php:Invoice",
+    "func:php/scope_fixture.php:Invoice.total",
+    "class:php/scope_fixture.php:Payable",
+    "func:php/scope_fixture.php:Payable.total",
+    "func:php/scope_fixture.php:format_total"
+   ],
+   "negative_nodes": [
+    "func:php/scope_fixture.php:ghostInComment",
+    "func:php/scope_fixture.php:ghostInString"
+   ],
+   "edges": [
+    [
+     "file:php/scope_fixture.php",
+     "contains",
+     "class:php/scope_fixture.php:Invoice"
+    ],
+    [
+     "class:php/scope_fixture.php:Invoice",
+     "contains",
+     "func:php/scope_fixture.php:Invoice.total"
+    ],
+    [
+     "file:php/scope_fixture.php",
+     "contains",
+     "class:php/scope_fixture.php:Payable"
+    ],
+    [
+     "class:php/scope_fixture.php:Payable",
+     "contains",
+     "func:php/scope_fixture.php:Payable.total"
+    ],
+    [
+     "file:php/scope_fixture.php",
+     "contains",
+     "func:php/scope_fixture.php:format_total"
+    ]
+   ],
+   "negative_edges": []
+  },
+  "scala": {
+   "root": "scala",
+   "requires_grammar": "scala",
+   "edge_types": [
+    "contains"
+   ],
+   "nodes": [
+    "class:scala/ScopeFixture.scala:Invoice",
+    "func:scala/ScopeFixture.scala:Invoice.total",
+    "class:scala/ScopeFixture.scala:Receipt",
+    "func:scala/ScopeFixture.scala:Receipt.total",
+    "class:scala/ScopeFixture.scala:Payable",
+    "func:scala/ScopeFixture.scala:Payable.pay"
+   ],
+   "negative_nodes": [
+    "class:scala/ScopeFixture.scala:GhostInComment",
+    "func:scala/ScopeFixture.scala:ghostInString"
+   ],
+   "edges": [
+    [
+     "file:scala/ScopeFixture.scala",
+     "contains",
+     "class:scala/ScopeFixture.scala:Invoice"
+    ],
+    [
+     "class:scala/ScopeFixture.scala:Invoice",
+     "contains",
+     "func:scala/ScopeFixture.scala:Invoice.total"
+    ],
+    [
+     "file:scala/ScopeFixture.scala",
+     "contains",
+     "class:scala/ScopeFixture.scala:Receipt"
+    ],
+    [
+     "class:scala/ScopeFixture.scala:Receipt",
+     "contains",
+     "func:scala/ScopeFixture.scala:Receipt.total"
+    ],
+    [
+     "file:scala/ScopeFixture.scala",
+     "contains",
+     "class:scala/ScopeFixture.scala:Payable"
+    ],
+    [
+     "class:scala/ScopeFixture.scala:Payable",
+     "contains",
+     "func:scala/ScopeFixture.scala:Payable.pay"
+    ]
+   ],
+   "negative_edges": []
   }
  },
  "ambiguity": [
@@ -613,6 +757,24 @@
    "edge_recall": 1.0
   },
   "swift": {
+   "node_precision": 1.0,
+   "node_recall": 1.0,
+   "edge_precision": 1.0,
+   "edge_recall": 1.0
+  },
+  "ruby": {
+   "node_precision": 1.0,
+   "node_recall": 1.0,
+   "edge_precision": 1.0,
+   "edge_recall": 1.0
+  },
+  "php": {
+   "node_precision": 1.0,
+   "node_recall": 1.0,
+   "edge_precision": 1.0,
+   "edge_recall": 1.0
+  },
+  "scala": {
    "node_precision": 1.0,
    "node_recall": 1.0,
    "edge_precision": 1.0,

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from agtoosa.core import install_source
 from agtoosa.parser.multimodal import optional_adapters as oa
 from agtoosa.parser.multimodal.office_reader import read_content
 
@@ -23,14 +24,14 @@ def test_missing_adapter_is_unsupported_and_names_extra(tmp_path, monkeypatch):
         f.write_bytes(b"x")
         res = read_content(f)
         assert res.status == "unsupported" and not res.complete
-        assert f"agtoosa[{extra}]" in res.diagnostics[0]
+        assert install_source.install_hint(extra) in res.diagnostics[0]
 
 
 def test_status_reflects_actual_importability(monkeypatch):
     monkeypatch.setattr(oa, "_importable", lambda m: m == "pypdf")
     st = {a["adapter"]: a for a in oa.adapter_status()}
     assert st["pdf"]["installed"] and st["pdf"]["install_hint"] == ""
-    assert not st["ocr"]["installed"] and "agtoosa[ocr]" in st["ocr"]["install_hint"]
+    assert not st["ocr"]["installed"] and st["ocr"]["install_hint"] == install_source.install_hint("ocr")
     assert not st["audio"]["installed"]
 
 

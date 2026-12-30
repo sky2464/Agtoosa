@@ -9,7 +9,10 @@ from agtoosa.parser.base import BaseParser
 
 
 class PolyglotParser(BaseParser):
-    """Extracts symbols, definitions, and dependencies from Go, Rust, Java/Kotlin, C/C++, C#, SQL, and Dockerfile."""
+    """Extracts symbols, definitions, and dependencies from Go, Rust, Java/Kotlin, C/C++, C#, Ruby, SQL, and Dockerfile.
+
+    PHP and Scala are read only when their optional grammar is installed (DEV-345).
+    """
 
     # Supported extensions and special filenames
     SUPPORTED_EXTENSIONS = {
@@ -28,6 +31,8 @@ class PolyglotParser(BaseParser):
         ".cs": "csharp",
         ".sql": "sql",
         ".rb": "ruby",
+        ".php": "php",
+        ".scala": "scala",
     }
 
     # Go Regexes
@@ -140,6 +145,8 @@ class PolyglotParser(BaseParser):
             "csharp": self._parse_csharp,
             "sql": self._parse_sql,
             "ruby": self._parse_ruby,
+            "php": self._parse_grammar_only,
+            "scala": self._parse_grammar_only,
             "dockerfile": self._parse_dockerfile,
         }
 
@@ -149,13 +156,16 @@ class PolyglotParser(BaseParser):
             from agtoosa.parser import grammar_adapters
             grammar_key = {"rust": "rust", "java": "java", "csharp": "csharp", "c_cpp": "cpp",
                            "kotlin": "kotlin"}.get(lang)
-            diag_key = grammar_key or {"go": "go", "sql": "sql", "dockerfile": "dockerfile"}.get(lang)
+            declared_key = lang if lang in ("ruby", "php", "scala") else None
+            diag_key = grammar_key or declared_key or {"go": "go", "sql": "sql", "dockerfile": "dockerfile"}.get(lang)
             if diag_key and grammar_adapters.active_backend(diag_key) == "tree_sitter":
                 nodes[0].metadata["backend"] = "tree_sitter"
                 errors = grammar_adapters.syntax_error_lines(content, diag_key)
                 if errors:
                     nodes[0].metadata["syntax_error_lines"] = errors
             adapted = grammar_adapters.parse_class_like(grammar_key, content, rel_path, file_node_id) if grammar_key else None
+            if declared_key:
+                adapted = grammar_adapters.parse_declarations(declared_key, content, rel_path, file_node_id)
             if adapted is not None:
                 # The grammar decides which classes and functions exist and who contains whom; regex facts
                 # for symbols it confirms (kind, extends/implements edges) and imports are kept.
@@ -164,6 +174,8 @@ class PolyglotParser(BaseParser):
                 stale = decl - a_ids
                 n = [x for x in n if x.id not in stale]
                 e = [x for x in e if x.edge_type != EdgeType.CONTAINS and x.source_id not in stale and x.target_id not in stale]
+                found = {(x.source_id, x.target_id, x.edge_type) for x in adapted[1]}
+                e = [x for x in e if (x.source_id, x.target_id, x.edge_type) not in found]
                 kept = {x.id for x in n}
                 n = n + [x for x in adapted[0] if x.id not in kept]
                 e = e + adapted[1]
@@ -426,6 +438,10 @@ class PolyglotParser(BaseParser):
         """Replace comments and string literals with spaces (same length) so DDL inside them is not parsed."""
         return re.sub(r"--[^\n]*|/\*.*?\*/|'(?:[^']|'')*'",
                       lambda m: re.sub(r"[^\n]", " ", m.group(0)), content, flags=re.DOTALL)
+
+    def _parse_grammar_only(self, content: str, rel_path: str, file_node_id: str) -> Tuple[List[Node], List[Edge]]:
+        """No regex fallback: without the grammar only the file itself is recorded (DEV-345)."""
+        return [], []
 
     RUBY_CLASS_REGEX = re.compile(r"^\s*(class|module)\s+([A-Z][\w:]*)(?:\s*<\s*([A-Z][\w:]*))?", re.MULTILINE)
     RUBY_DEF_REGEX = re.compile(r"^\s*def\s+(?:self\.)?([a-zA-Z_][\w]*[?!=]?)", re.MULTILINE)
