@@ -140,6 +140,58 @@ def envelope(cap, **kw):
     return env
 
 
+@pytest.mark.parametrize("before,after,ok", [
+    ("Build it", "Build more", False), ("Round trip works.", "Different.", False),
+    ("pytest -q", "pytest -v", False), ("src/main.py", "src/new.py", False),
+    ("**Status:** 📝 Spec", "**Status:** Build-ready", True),
+])
+def test_return_contract_drift(tmp_path, before, after, ok):
+    """DEV-355 AC-3"""
+    root = mk(tmp_path)
+    cap = ho.build(root, "DEV-901", ["src/api/**"])
+    ho.pack(root, cap)
+    spec = next((root / "docs/specs").glob("*.md"))
+    spec.write_text(SPEC.replace(before, after), encoding="utf-8")
+    result = root / "result.json"
+    result.write_text(json.dumps(envelope(cap)), encoding="utf-8")
+    assert ho.take_back(root, "DEV-901", result)["ok"] is ok
+    assert (root / ho.DIR / "DEV-901.accepted.json").exists() is ok
+
+
+@pytest.mark.parametrize("previous", [False, True])
+@pytest.mark.parametrize("write", ["result", "receipt"])
+def test_receipt_publication_failure(tmp_path, monkeypatch, previous, write):
+    """DEV-355 AC-4"""
+    root = mk(tmp_path)
+    cap = ho.build(root, "DEV-901")
+    ho.pack(root, cap)
+    result = root / "result.json"
+    receipt = root / ho.DIR / "DEV-901.accepted.json"
+    if previous:
+        result.write_text(json.dumps(envelope(cap)), encoding="utf-8")
+        assert ho.take_back(root, "DEV-901", result)["ok"]
+    before = receipt.read_bytes() if previous else None
+    result.write_text(json.dumps(envelope(cap, notes="second")), encoding="utf-8")
+    replace = ho.os.replace
+
+    def interrupt(src, dest):
+        if (dest == receipt) == (write == "receipt"):
+            raise OSError("interrupted")
+        replace(src, dest)
+
+    with monkeypatch.context() as m:
+        m.setattr(ho.os, "replace", interrupt)
+        with pytest.raises(OSError, match="interrupted"):
+            ho.take_back(root, "DEV-901", result)
+    assert (receipt.read_bytes() if receipt.exists() else None) == before
+    assert ho.verify_saved(root, "DEV-901")["ok"]
+    assert ho.take_back(root, "DEV-901", result)["ok"]
+    assert ho.verify_saved(root, "DEV-901")["ok"]
+    saved = ho._result_path(receipt, json.loads(receipt.read_text(encoding="utf-8")))
+    saved.unlink()
+    assert not ho.verify_saved(root, "DEV-901")["ok"]
+
+
 def test_capsule_round_trip_passes_and_out_of_scope_blocks(tmp_path):
     root = mk(tmp_path)
     cap = ho.build(root, "DEV-901", files=["src/api/**"])
