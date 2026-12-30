@@ -228,6 +228,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/interchange.py` — Cross-framework interchange with Spec Kit, OpenSpec, BMAD and Kiro, with an explicit loss report (DEV-240).
 - `agtoosa/workflow/investigation.py` — Cited investigation answers with visible uncertainty (DEV-068).
 - `agtoosa/workflow/issue_sync.py` — Keep GitHub issues matching the Master-Plan (DEV-303, /ag-sync).
+- `agtoosa/workflow/lane_gate.py` — Checks that every parallel result passes, and the merge of lanes that a person or host built (DEV-340).
 - `agtoosa/workflow/launch_readiness.py` — Project launch checklist behind ``agtoosa ship all --readiness`` (DEV-334).
 - `agtoosa/workflow/lean_budget.py` — Lean token budget: a light first start and a lean context per slice (DEV-181). Token counts are estimates (chars / 4).
 - `agtoosa/workflow/legacy_migrate.py` — Move a project scaffolded by AgToosa-legacy onto AgToosa (DEV-242).

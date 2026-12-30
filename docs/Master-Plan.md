@@ -43,7 +43,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | Version | Status | Released on | Progress | Stories |
 |---|---|---|---|---|
 | 0.0.6 | Released | 2026-12-30 | — | — |
-| 0.0.7 | Planned | — | 10 of 16 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346, DEV-347, DEV-348 |
+| 0.0.7 | Planned | — | 11 of 16 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346, DEV-347, DEV-348 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -116,25 +116,24 @@ From the 2026-12-24 architecture review. Each story fixes a fault that was repro
 | # | Story | Title | Issue | Spec |
 |---|---|---|---|---|
 
-### Wave 12 — safe parallel AI builds
+### Wave 12 — safe parallel AI builds (delivered 2026-12-30)
 
 Enforced work-package DAG, graph-aware parallel gate and worktree lanes for `/ag-plan` and `/ag-build`. It improves on the agent-instructed legacy orchestration and worktree docs.
 
-| # | Story | Title | Issue | Spec |
-|---|---|---|---|---|
-| 1 | DEV-340 | Safe parallel AI build orchestration | [#275](https://github.com/sky2464/Agtoosa/issues/275) | [spec](specs/spec-DEV-340-safe-parallel-ai-build-orchestration.md) |
+| # | Story | Title | Issue | Spec | Parallel |
+|---|---|---|---|---|---|
 
 ### Wave 13 — v0.0.7: Rust and Swift proof, and legacy parity
 
-DEV-342 first: it is small and unblocks Rust and Swift projects. Then the legacy parity stories. Build DEV-325 before DEV-339, DEV-335 before DEV-336, and DEV-334 before DEV-338. DEV-340 (Wave 12) is also planned for v0.0.7.
+DEV-342 first: it is small and unblocks Rust and Swift projects. Then the legacy parity stories. Build DEV-325 before DEV-339, DEV-335 before DEV-336, and DEV-334 before DEV-338. DEV-340 (Wave 12) is done and also ships in v0.0.7.
 
-| # | Story | Title | Issue | Spec |
-|---|---|---|---|---|
-| 1 | DEV-342 | Rust and Swift in the spec drift gate | [#276](https://github.com/sky2464/Agtoosa/issues/276) | [spec](specs/spec-DEV-342-rust-and-swift-in-the-spec-drift-gate.md) |
-| 3 | DEV-339 | Legacy parity: distribution and install experience | [#274](https://github.com/sky2464/Agtoosa/issues/274) | [spec](specs/spec-DEV-339-legacy-parity-distribution-and-install-experience.md) |
-| 5 | DEV-335 | Legacy parity: published contract schemas and scenario corpus | [#270](https://github.com/sky2464/Agtoosa/issues/270) | [spec](specs/spec-DEV-335-legacy-parity-published-contract-schemas-and-scenario-corpus.md) |
-| 6 | DEV-336 | Legacy parity: capsules, scenarios, proof graph, drift and product truth | [#271](https://github.com/sky2464/Agtoosa/issues/271) | [spec](specs/spec-DEV-336-legacy-parity-capsules-scenarios-proof-graph-drift-and-produ.md) |
-| 9 | DEV-337 | Legacy parity: generator CLI options | [#272](https://github.com/sky2464/Agtoosa/issues/272) | [spec](specs/spec-DEV-337-legacy-parity-generator-cli-options.md) |
+| # | Story | Title | Issue | Spec | Parallel |
+|---|---|---|---|---|---|
+| 1 | DEV-342 | Rust and Swift in the spec drift gate | [#276](https://github.com/sky2464/Agtoosa/issues/276) | [spec](specs/spec-DEV-342-rust-and-swift-in-the-spec-drift-gate.md) | n/a |
+| 3 | DEV-339 | Legacy parity: distribution and install experience | [#274](https://github.com/sky2464/Agtoosa/issues/274) | [spec](specs/spec-DEV-339-legacy-parity-distribution-and-install-experience.md) | n/a |
+| 5 | DEV-335 | Legacy parity: published contract schemas and scenario corpus | [#270](https://github.com/sky2464/Agtoosa/issues/270) | [spec](specs/spec-DEV-335-legacy-parity-published-contract-schemas-and-scenario-corpus.md) | n/a |
+| 6 | DEV-336 | Legacy parity: capsules, scenarios, proof graph, drift and product truth | [#271](https://github.com/sky2464/Agtoosa/issues/271) | [spec](specs/spec-DEV-336-legacy-parity-capsules-scenarios-proof-graph-drift-and-produ.md) | n/a |
+| 9 | DEV-337 | Legacy parity: generator CLI options | [#272](https://github.com/sky2464/Agtoosa/issues/272) | [spec](specs/spec-DEV-337-legacy-parity-generator-cli-options.md) | n/a |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
@@ -458,6 +457,7 @@ flowchart LR
 | DEV-334 | Legacy parity: missing workflow guides | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-334-legacy-parity-missing-workflow-guides.md) |
 | DEV-333 | Legacy parity: full official packs and pack validation | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-333-legacy-parity-full-official-packs-and-pack-validation.md) |
 | DEV-325 | Legacy parity: Windows install and bootstrap | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-325-legacy-parity-windows-install-and-bootstrap.md) |
+| DEV-340 | Safe parallel AI build orchestration | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-340-safe-parallel-ai-build-orchestration.md) |
 | DEV-338 | Legacy parity: repository maintenance commands | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-338-legacy-parity-repository-maintenance-commands.md) |
 
 ## Tasks

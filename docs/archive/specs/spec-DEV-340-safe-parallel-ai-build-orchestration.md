@@ -1,7 +1,7 @@
 # DEV-340: Safe parallel AI build orchestration
 
 > **Cycle:** DEV-340  
-> **Status:** Planned  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Type:** story  
 > **Interview:** required  
@@ -65,12 +65,12 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1**: Do: read the table form next to the bullet form, and add `agtoosa plan check-parallel DEV-n` and `--all` with `--json`. Change only: `agtoosa/workflow/spec_model.py`, `agtoosa/workflow/work_packages.py`, `agtoosa/cli/plan_cmds.py`, `agtoosa/cli/main.py`, `tests/test_parallel_lanes.py`. Leave alone: how dispatch picks units. Test: both forms, an overlap, a graph coupling, a missing graph. Done when: `python -m pytest tests/test_parallel_lanes.py -q` passes. (AC-1, AC-2)
-- [ ] **Task 2**: Do: gate each lane before it merges, reusing the dispatcher's ownership and architecture checks. Change only: `agtoosa/workflow/lane_gate.py`, `agtoosa/workflow/work_packages.py`, `agtoosa/workflow/dispatch.py`, `agtoosa/cli/delivery_cmds.py`, `tests/test_parallel_lanes.py`. Leave alone: the dispatcher's behaviour; only move shared functions. Test: a clean three-package story, an outside file, a plan edit, a failing test and a failing review. Done when: `python -m pytest tests/test_parallel_lanes.py tests/test_delivery.py -q` passes. (AC-3, AC-4, AC-5, AC-7)
-- [ ] **Task 3**: Do: write a redacted handoff pack per lane and use one fallback line in both paths. Change only: `agtoosa/workflow/work_packages.py`, `agtoosa/workflow/handoff.py`, `agtoosa/workflow/dispatch.py`, `agtoosa/cli/delivery_cmds.py`, `agtoosa/cli/build_cmd.py`, `tests/test_parallel_lanes.py`. Leave alone: the capsule format. Test: a planted secret and an untracked file never reach a lane; each fallback reason gives the exact line. Done when: `python -m pytest tests/test_parallel_lanes.py -q` passes. (AC-6, AC-8)
-- [ ] **Task 4**: Do: keep dependencies when importing and exporting Kiro tasks. Change only: `agtoosa/workflow/interchange.py`, `tests/test_parallel_lanes.py`. Leave alone: the other three formats. Test: a round trip with two dependency levels. Done when: `python -m pytest tests/test_parallel_lanes.py tests/test_delivery.py -q` passes. (AC-10)
-- [ ] **Task 5**: Do: add the `Parallel` column and use it in `next pick`. Change only: `agtoosa/workflow/next_router.py`, `agtoosa/workflow/plan_sync.py`, `agtoosa/workflow/ship_phase.py`, `agtoosa/cli/next_cmd.py`, `docs/Master-Plan.md`, `tests/test_parallel_lanes.py`. Leave alone: the order of the queue. Test: plans with and without the column. Done when: `python -m pytest tests/test_parallel_lanes.py tests/test_next_router.py tests/test_plan_sync.py -q` passes. (AC-9)
-- [ ] **Task 6**: Do: teach `/ag-plan` and `/ag-build` the table and the lanes, check it on approval, and document it. Change only: `agtoosa/workflow/workflow_skills.py`, `agtoosa/workflow/spec_quality.py`, `docs/delivery.md`, `docs/agent-runs.md`, `tests/test_parallel_lanes.py`. Leave alone: the other skills. Test: approval fails on an overlap and passes with no table. Done when: `python -m pytest tests/test_parallel_lanes.py -q` passes. (AC-11)
+- [x] **Task 1**: Do: read the table form next to the bullet form, and add `agtoosa plan check-parallel DEV-n` and `--all` with `--json`. Change only: `agtoosa/workflow/spec_model.py`, `agtoosa/workflow/work_packages.py`, `agtoosa/cli/plan_cmds.py`, `agtoosa/cli/main.py`, `tests/test_parallel_lanes.py`. Leave alone: how dispatch picks units. Test: both forms, an overlap, a graph coupling, a missing graph. Done when: `python -m pytest tests/test_parallel_lanes.py -q` passes. (AC-1, AC-2)
+- [x] **Task 2**: Do: gate each lane before it merges, reusing the dispatcher's ownership and architecture checks. Change only: `agtoosa/workflow/lane_gate.py`, `agtoosa/workflow/work_packages.py`, `agtoosa/workflow/dispatch.py`, `agtoosa/cli/delivery_cmds.py`, `tests/test_parallel_lanes.py`. Leave alone: the dispatcher's behaviour; only move shared functions. Test: a clean three-package story, an outside file, a plan edit, a failing test and a failing review. Done when: `python -m pytest tests/test_parallel_lanes.py tests/test_delivery.py -q` passes. (AC-3, AC-4, AC-5, AC-7)
+- [x] **Task 3**: Do: write a redacted handoff pack per lane and use one fallback line in both paths. Change only: `agtoosa/workflow/work_packages.py`, `agtoosa/workflow/handoff.py`, `agtoosa/workflow/dispatch.py`, `agtoosa/cli/delivery_cmds.py`, `agtoosa/cli/build_cmd.py`, `tests/test_parallel_lanes.py`. Leave alone: the capsule format. Test: a planted secret and an untracked file never reach a lane; each fallback reason gives the exact line. Done when: `python -m pytest tests/test_parallel_lanes.py -q` passes. (AC-6, AC-8)
+- [x] **Task 4**: Do: keep dependencies when importing and exporting Kiro tasks. Change only: `agtoosa/workflow/interchange.py`, `tests/test_parallel_lanes.py`. Leave alone: the other three formats. Test: a round trip with two dependency levels. Done when: `python -m pytest tests/test_parallel_lanes.py tests/test_delivery.py -q` passes. (AC-10)
+- [x] **Task 5**: Do: add the `Parallel` column and use it in `next pick`. Change only: `agtoosa/workflow/next_router.py`, `agtoosa/workflow/plan_sync.py`, `agtoosa/workflow/ship_phase.py`, `agtoosa/cli/next_cmd.py`, `docs/Master-Plan.md`, `tests/test_parallel_lanes.py`. Leave alone: the order of the queue. Test: plans with and without the column. Done when: `python -m pytest tests/test_parallel_lanes.py tests/test_next_router.py tests/test_plan_sync.py -q` passes. (AC-9)
+- [x] **Task 6**: Do: teach `/ag-plan` and `/ag-build` the table and the lanes, check it on approval, and document it. Change only: `agtoosa/workflow/workflow_skills.py`, `agtoosa/workflow/spec_quality.py`, `docs/delivery.md`, `docs/agent-runs.md`, `tests/test_parallel_lanes.py`. Leave alone: the other skills. Test: approval fails on an overlap and passes with no table. Done when: `python -m pytest tests/test_parallel_lanes.py -q` passes. (AC-11)
 
 ## Threat model (STRIDE)
 
@@ -98,3 +98,18 @@
 ## Amendments
 
 - 2026-12-30: checked against the code. Most of the parallel engine already exists as `build --dispatch`, so the tasks now cover what is missing: the plan check, the lane merge gate, handoff packs, the fallback line, the queue column, Kiro dependencies and the skills. All ten criteria from issue #275 are kept; AC-11 was added for `/ag-plan`.
+- 2026-12-30, while building:
+  - A lane may not change tests it does not own, although a dispatched run may change all of `tests/`. AC-4 asks for this, and it shows two lanes editing one test at plan time.
+  - For lanes, an unresolved link separates two packages only when it may lead from one into the other. DEV-289 made any unresolved link run packages one at a time. With a real graph that includes every standard library call, so no two Python packages would ever share a wave. `build --dispatch` keeps the DEV-289 rule, because this story leaves how it picks units alone.
+  - A lane is checked in a scratch worktree on top of the lanes before it, and the main tree only moves to a commit that passed.
+  - The fallback applies to stories with two or more packages. Other stories build as before.
+  - New plan rows get the column too, in `agtoosa/workflow/spec_authoring.py`.
+  - Kiro documents no way to write task dependencies, so export uses a `_Depends: 1, 2_` line like its `_Requirements: 1.1_` line.
+
+## 5. Files
+
+- `agtoosa/workflow/spec_authoring.py`, `tests/test_delivery.py`, `docs/architecture-map.md`
+
+## Approval
+
+- 2026-12-30: approved by Claude (spec bd042426733a), recorded by an agent
