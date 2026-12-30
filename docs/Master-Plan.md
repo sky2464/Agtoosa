@@ -130,7 +130,6 @@ DEV-342 first: it is small and unblocks Rust and Swift projects. Then the legacy
 | # | Story | Title | Issue | Spec | Parallel |
 |---|---|---|---|---|---|
 | 6 | DEV-336 | Legacy parity: capsules, scenarios, proof graph, drift and product truth | [#271](https://github.com/sky2464/Agtoosa/issues/271) | [spec](specs/spec-DEV-336-legacy-parity-capsules-scenarios-proof-graph-drift-and-produ.md) | n/a |
-| 8 | DEV-338 | Legacy parity: repository maintenance commands | [#273](https://github.com/sky2464/Agtoosa/issues/273) | [spec](specs/spec-DEV-338-legacy-parity-repository-maintenance-commands.md) | n/a |
 | 10 | DEV-350 | The run queue keeps every command on Windows | — | [spec](specs/spec-DEV-350-the-run-queue-keeps-every-command-on-windows.md) | n/a |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
@@ -460,6 +459,7 @@ flowchart LR
 | DEV-335 | Legacy parity: published contract schemas and scenario corpus | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-335-legacy-parity-published-contract-schemas-and-scenario-corpus.md) |
 | DEV-339 | Legacy parity: distribution and install experience | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-339-legacy-parity-distribution-and-install-experience.md) |
 | DEV-340 | Safe parallel AI build orchestration | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-340-safe-parallel-ai-build-orchestration.md) |
+| DEV-338 | Legacy parity: repository maintenance commands | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-338-legacy-parity-repository-maintenance-commands.md) |
 
 ## Tasks
 

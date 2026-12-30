@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "labels": [
+    {"name": "bug", "color": "d73a4a", "description": "Something isn't working"},
+    {"name": "enhancement", "color": "a2eeef", "description": "New feature or request"},
+    {"name": "documentation", "color": "0075ca", "description": "Improvements or additions to documentation"},
+    {"name": "question", "color": "d876e3", "description": "Further information is requested"},
+    {"name": "duplicate", "color": "cfd3d7", "description": "This issue or pull request already exists"},
+    {"name": "invalid", "color": "e4e669", "description": "This doesn't seem right"},
+    {"name": "wontfix", "color": "ffffff", "description": "This will not be worked on"},
+    {"name": "good first issue", "color": "7057ff", "description": "Good for newcomers"},
+    {"name": "help wanted", "color": "008672", "description": "Extra attention is needed"},
+    {"name": "accessibility", "color": "f143ab", "description": "Barrier affecting people with disabilities"},
+    {"name": "security", "color": "e74c3c", "description": "Security and vulnerabilities"},
+    {"name": "testing", "color": "28a745", "description": "Test suite improvements"},
+    {"name": "chore", "color": "bfdadc", "description": "Maintenance and tooling"},
+    {"name": "dependencies", "color": "0366d6", "description": "Pull requests that update a dependency file"},
+    {"name": "priority-high", "color": "ff6600", "description": "High priority"},
+    {"name": "priority-medium", "color": "ffaa00", "description": "Medium priority"},
+    {"name": "priority-low", "color": "dddddd", "description": "Low priority"},
+    {"name": "status-backlog", "color": "1d76db", "description": "Not started"},
+    {"name": "status-in-progress", "color": "e99695", "description": "Being worked on"},
+    {"name": "epic", "color": "3e4b9e", "description": "Epic tracking issue"},
+    {"name": "spec", "color": "5319e7", "description": "Spec: a unit of planned work with its own spec file"},
+    {"name": "task", "color": "0e8a16", "description": "Task: a slice of a spec, linked as a sub-issue"}
+  ]
+}

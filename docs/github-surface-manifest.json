@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "settings": {
+    "description": "Give your AI a map before it touches your code. Agtoosa shows your coding agent what every change affects, hands it just the context it needs, and flags architecture problems before you merge. Runs locally. Open source.",
+    "homepage": "https://github.com/sky2464/Agtoosa/blob/main/docs/how-it-works.md",
+    "default_branch": "main",
+    "visibility": "public",
+    "has_issues": true,
+    "has_wiki": true,
+    "has_projects": true,
+    "has_discussions": true
+  },
+  "topics": [
+    "ai-agents",
+    "ai-coding",
+    "architecture",
+    "cli",
+    "code-graph",
+    "developer-tools",
+    "knowledge-graph",
+    "mcp",
+    "model-context-protocol",
+    "python",
+    "spec-driven-development",
+    "static-analysis"
+  ]
+}
