@@ -82,5 +82,5 @@
 
 - 2026-12-30: checked against the code after DEV-320 to DEV-324 and DEV-341: name the command file that holds the registry commands, add packaging of the data files, and add the mapping row. Status is Planned until the build starts, because the drift gate blocks a build-ready spec that has no tests yet. Run `agtoosa spec approve DEV-333` as the first step of the build.
 - 2026-12-30: built. The standalone binary (`scripts/agtoosa.spec`) and the sdist also carry the packs, and the test jobs install setuptools so the wheel test runs instead of being skipped.
-- 2026-12-30: the legacy repository held only catalog entries for `ext-ml-pipeline`, `ext-react-native` and `preset-fullstack-ml`; their files lived in repositories that are not available. Their content is therefore written new from the catalog summaries, not copied.
+- 2026-12-30: the legacy repository held only catalog entries for `ext-ml-pipeline`, `ext-react-native` and `preset-fullstack-ml`; their files were kept elsewhere. Their content is therefore written new from the catalog summaries, not copied.
 - 2026-12-30: `web-stack` keeps the same content and checksum. The five older packs move to 1.1.0. `registry validate` reports its result as text or `--json`; it writes no separate log line and adds no `agtoosa doctor` check.

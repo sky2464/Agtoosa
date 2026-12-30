@@ -96,7 +96,7 @@ def test_wheel_contains_the_packs_and_loads_them(tmp_path):
     with zipfile.ZipFile(next(tmp_path.glob("*.whl"))) as wheel:
         wheel.extractall(site)
     probe = "import sys; sys.path.insert(0, sys.argv[1]); from agtoosa.cli.main import main; sys.exit(main(['registry', 'validate']))"
-    out = subprocess.run([sys.executable, "-I", "-c", probe, str(site)], cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", timeout=120)
+    out = subprocess.run([sys.executable, "-I", "-X", "utf8", "-c", probe, str(site)], cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", timeout=120)
     assert out.returncode == 0, out.stdout + out.stderr
     assert f"{len(op.PACKS)} of {len(op.PACKS)} packs are valid" in out.stdout
 

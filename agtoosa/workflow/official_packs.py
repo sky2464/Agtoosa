@@ -27,9 +27,9 @@ def escapes(rel: Any) -> bool:
 
 def pack_text(folder: Path, rel: str) -> str:
     """The text of one pack file; refuses a path or a symlink that leads out of the pack, and an oversized file."""
-    path = folder / rel
-    if escapes(rel) or not path.resolve().is_relative_to(folder.resolve()):
+    if escapes(rel) or not (folder / rel).resolve().is_relative_to(folder.resolve()):
         raise PackError(f"{rel}: path escapes the pack")
+    path = folder / rel
     if not path.is_file():
         raise PackError(f"{rel}: listed but missing")
     if path.stat().st_size > MAX_FILE_BYTES:
