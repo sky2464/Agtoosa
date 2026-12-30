@@ -1168,7 +1168,7 @@ def _report_setup(args: Any, workspace_root: Path, res: Dict[str, Any], only: Op
     if res["workflow_files"]:
         print(f"\n   Workflow skills: {len(res['workflow_files'])} file(s)")
     if res["slash_commands"]:
-        print(f"   OpenCode slash commands: {len(res['slash_commands'])} file(s) in .opencode/commands/")
+        print(f"   Slash commands: {len(res['slash_commands'])} file(s)")
 
     if res.get("git_hooks_installed"):
         print("\n   Git Pre-Push & Review Hooks:")

@@ -5,7 +5,7 @@ description: "Build the next task of a build-ready spec, check it, and tick it o
 <!-- agtoosa-managed-command -->
 # Build the next task
 
-0. `agtoosa track` first: follow the build rules it prints for the current track.
+0. `agtoosa track --request "<request>"` first, with the person's words or the story title: follow the build rules it prints.
 1. `agtoosa graph build`. If the spec has a `## Work Packages` table and you can start several agents, use lanes: `agtoosa lane create <DEV-id>` opens the next wave with a handoff file per lane, one agent works in each and commits there, and `agtoosa lane merge <DEV-id>` checks and merges them. Repeat until no package waits, then do step 5 for each task. If it says "Parallel lanes ran sequentially", go on with one task.
    Otherwise `agtoosa next dry --json`. For an open task it holds the work order: the task, its criteria, the code to read and the tests that cover it. `agtoosa spec <DEV-id>` shows the whole story. Build one task only.
 2. Before changing shared code: `agtoosa graph impact <symbol>` for what depends on it.

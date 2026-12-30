@@ -4,6 +4,7 @@ prompt = """
 <!-- agtoosa-managed-command -->
 # Ship a story
 
+0. `agtoosa track --request "<request>"` first, with the person's words or the story title: follow the ship rules it prints.
 1. `agtoosa ship <DEV-id> --readiness` lists blockers (open tasks, unproven criteria, a forged approval). Report them and stop if any. `agtoosa next dry --story <DEV-id>` shows the story's linked code, tests and criteria no test cites.
 2. With no blockers, do the rest without asking for approval or showing a preview: running `ag-ship` is the go-ahead.
 3. `agtoosa ship <DEV-id> --release`, then `agtoosa ship retro <DEV-id>`. Retro follow-ups stay proposals until a person approves them.

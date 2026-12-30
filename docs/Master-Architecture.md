@@ -1,13 +1,13 @@
-# Agtoosa2 — Master Architecture
+# Agtoosa — Master Architecture
 
-> **Architecture Document for Agtoosa Revision 2**
+> **Architecture Document for Agtoosa**
 > **Core Concept:** Unified Graph-Native Engineering Operating System.
 
 ---
 
 ## 1. Architectural Mission
 
-Agtoosa2 unifies code comprehension, project planning, and delivery assurance into a single, queryable knowledge graph. Instead of relying on fragile text templates and duplicate shell scripts, Agtoosa2 delivers a Python 3.11+ engine that parses abstract syntax trees (ASTs), tracks engineering specifications and tasks, compiles bounded context for AI coding agents, and mathematically verifies lifecycle gates before release.
+Agtoosa unifies code comprehension, project planning, and delivery assurance into a single, queryable knowledge graph. Instead of relying on fragile text templates and duplicate shell scripts, Agtoosa delivers a Python 3.11+ engine that parses abstract syntax trees (ASTs), tracks engineering specifications and tasks, compiles bounded context for AI coding agents, and mathematically verifies lifecycle gates before release.
 
 ---
 
@@ -15,7 +15,7 @@ Agtoosa2 unifies code comprehension, project planning, and delivery assurance in
 
 | Attribute | Target | Architectural Mechanism |
 |---|---|---|
-| **Simplicity** | Single cross-platform runtime | Modern Python 3.14+ CLI replacing dual Bash/PowerShell codebases. |
+| **Simplicity** | Single cross-platform runtime | Python 3.11+ CLI replacing dual Bash/PowerShell codebases. |
 | **Performance** | Sub-second queries, fast indexing | SQLite transactional storage with FTS5 inverted indexes and NetworkX in-memory graphs. |
 | **Token Efficiency** | >70% context reduction for LLMs | Graph-compiled Context Packs (Context RAG v2) instead of giant static prompt dumps. |
 | **Integrity** | Mathematical proof of readiness | Graph invariant verification for `Spec → Build → Review → Ship` transitions. |
@@ -31,7 +31,7 @@ Agtoosa2 unifies code comprehension, project planning, and delivery assurance in
 flowchart LR
     Dev[Developer / Maintainer]
     Agent[AI Coding Agent\nClaude, Cursor, Gemini, Copilot]
-    Agtoosa[Agtoosa2 Core CLI & Engine]
+    Agtoosa[Agtoosa Core CLI & Engine]
     Repo[Codebase & Workspace]
     Graph[(Local Knowledge Graph\n.agtoosa/graph.db)]
 
