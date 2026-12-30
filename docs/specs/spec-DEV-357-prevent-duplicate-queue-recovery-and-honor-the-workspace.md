@@ -37,7 +37,7 @@
 ## 3. Tasks
 
 - [x] **Task 1.1**: Do: Bind completion to a claim generation and owner identity. Respect per-job timeouts without reissuing work to a second live worker. Test legacy records, time jumps and dead workers using a fake clock. Change only: `agtoosa/workflow/run_queue.py`, `tests/test_ops.py`. Leave alone: unrelated modules and existing user edits. Test: cite DEV-357 AC-1 in the regression test. Done when: `python -m pytest tests/test_ops.py -q` passes and the stated outcome is demonstrated (AC-1).
-- [ ] **Task 1.2**: Do: Pass the resolved workspace as the child working directory without global directory changes. Test two roots with spaces, default invocation and a missing target using temporary fixtures. Change only: `agtoosa/cli/ops_cmds.py`, `docs/operations.md`, `tests/test_ops.py`. Leave alone: unrelated modules and existing user edits. Test: cite DEV-357 AC-2 in the regression test. Done when: `python -m pytest tests/test_ops.py -q` passes and the stated outcome is demonstrated (AC-2).
+- [x] **Task 1.2**: Do: Pass the resolved workspace as the child working directory without global directory changes. Test two roots with spaces, default invocation and a missing target using temporary fixtures. Change only: `agtoosa/cli/ops_cmds.py`, `docs/operations.md`, `tests/test_ops.py`. Leave alone: unrelated modules and existing user edits. Test: cite DEV-357 AC-2 in the regression test. Done when: `python -m pytest tests/test_ops.py -q` passes and the stated outcome is demonstrated (AC-2).
 
 ## 4. Dependencies
 
@@ -71,3 +71,4 @@
 ## Evidence
 
 - 2026-12-30 Task 1.1: `python -m pytest tests/test_ops.py -q` passed (exit 0)
+- 2026-12-30 Task 1.2: `python -m pytest tests/test_ops.py -q` passed (exit 0)
