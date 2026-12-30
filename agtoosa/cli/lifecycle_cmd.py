@@ -727,10 +727,12 @@ def cmd_ci_benchmark(args: Any, workspace_root: Path) -> int:
 
     report = analyzer.analyze(results, threshold_pct=threshold_pct)
 
-    if save_baseline and results:
-        baseline_store.save_baseline(results, tag="ci")
+    payload = report.to_dict()
+    if save_baseline:
+        counts = baseline_store.save_with_counts(results, tag="ci")
+        payload["baseline"] = counts
         if not json_mode:
-            print("💾 Performance baseline saved to .agtoosa/benchmarks/baseline.json")
+            print(f"Baseline: {counts['saved_count']} saved, {counts['skipped_count']} skipped.")
 
     if output_path:
         Path(output_path).write_text(report.to_markdown(), encoding="utf-8")
@@ -738,11 +740,11 @@ def cmd_ci_benchmark(args: Any, workspace_root: Path) -> int:
             print(f"📝 Benchmark report written to {output_path}")
 
     if json_mode:
-        print(json.dumps(report.to_dict(), indent=2))
+        print(json.dumps(payload, indent=2))
     else:
         print("\n" + report.to_markdown())
 
-    if report.verdict == "REGRESSION_DETECTED" and strict:
+    if strict and report.verdict != "PASSED":
         return 1
     return 0
 
@@ -781,13 +783,15 @@ def cmd_benchmark_run(args: Any, workspace_root: Path) -> int:
 
     report = analyzer.analyze(results, threshold_pct=threshold_pct)
 
-    if save_baseline and results:
-        baseline_store.save_baseline(results)
+    payload = report.to_dict()
+    if save_baseline:
+        counts = baseline_store.save_with_counts(results)
+        payload["baseline"] = counts
         if not json_mode:
-            print("💾 Performance baseline snapshot updated.")
+            print(f"Baseline: {counts['saved_count']} saved, {counts['skipped_count']} skipped.")
 
     if json_mode:
-        print(json.dumps(report.to_dict(), indent=2))
+        print(json.dumps(payload, indent=2))
     else:
         print("\n" + report.to_markdown())
 
@@ -862,17 +866,22 @@ def cmd_benchmark_snapshot(args: Any, workspace_root: Path) -> int:
         res = harness.run_benchmark(t, iterations=50, warmup=5)
         results.append(res)
 
-    path = baseline_store.save_baseline(results, tag=name)
+    counts = baseline_store.save_with_counts(results, tag=name)
+    saved = counts["saved_count"]
+    path = baseline_store.baseline_file
 
     if json_mode:
         print(json.dumps({
-            "status": "snapshot_created",
+            "status": "snapshot_created" if saved else "snapshot_skipped",
             "tag": name,
-            "symbols_count": len(results),
-            "file": str(path)
+            "symbols_count": saved,
+            "file": str(path) if saved else None,
+            **counts,
         }, indent=2))
     else:
-        print(f"📸 Baseline snapshot '{name}' created with {len(results)} symbols at {path}")
+        print(f"Baseline snapshot '{name}': {saved} saved, {counts['skipped_count']} skipped.")
+        if saved:
+            print(f"Saved to {path}")
 
     return 0
 

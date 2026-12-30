@@ -37,7 +37,7 @@
 ## 3. Tasks
 
 - [x] **Task 1.1**: Do: Classify before comparison and propagate explicit failed or inconclusive results into text, JSON and strict exit codes. Test all-failed, empty, unsupported, mixed, new symbol and regression fixtures. Change only: `agtoosa/benchmark/analyzer.py`, `agtoosa/benchmark/models.py`, `agtoosa/cli/lifecycle_cmd.py`, `tests/test_benchmark.py`. Leave alone: unrelated modules and existing user edits. Test: cite DEV-356 AC-1 in the regression test. Done when: `python -m pytest tests/test_benchmark.py -q` passes and the stated outcome is demonstrated (AC-1).
-- [ ] **Task 1.2**: Do: Filter at the shared persistence boundary for CI, run and snapshot; retain prior rows and report saved and skipped counts. Test mixed and all-invalid saves with and without a prior baseline. Change only: `agtoosa/benchmark/baseline.py`, `agtoosa/cli/lifecycle_cmd.py`, `tests/test_benchmark.py`. Leave alone: unrelated modules and existing user edits. Test: cite DEV-356 AC-2 in the regression test. Done when: `python -m pytest tests/test_benchmark.py -q` passes and the stated outcome is demonstrated (AC-2).
+- [x] **Task 1.2**: Do: Filter at the shared persistence boundary for CI, run and snapshot; retain prior rows and report saved and skipped counts. Test mixed and all-invalid saves with and without a prior baseline. Change only: `agtoosa/benchmark/baseline.py`, `agtoosa/cli/lifecycle_cmd.py`, `tests/test_benchmark.py`. Leave alone: unrelated modules and existing user edits. Test: cite DEV-356 AC-2 in the regression test. Done when: `python -m pytest tests/test_benchmark.py -q` passes and the stated outcome is demonstrated (AC-2).
 
 ## 4. Dependencies
 
@@ -71,3 +71,4 @@
 ## Evidence
 
 - 2026-12-30 Task 1.1: `python -m pytest tests/test_benchmark.py -q` passed (exit 0)
+- 2026-12-30 Task 1.2: `python -m pytest tests/test_benchmark.py -q` passed (exit 0)
