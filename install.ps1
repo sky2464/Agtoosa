@@ -8,11 +8,27 @@
 # ==============================================================================
 
 param(
-    [switch]$Onboard
+    [switch]$Onboard,
+    [string]$Ref = "",
+    [switch]$DryRun
 )
 
 $ErrorActionPreference = "Stop"
 if ($env:AGTOOSA_ONBOARD -eq "1") { $Onboard = $true }
+if (-not $Ref -and $env:AGTOOSA_REF) { $Ref = $env:AGTOOSA_REF }
+# DEV-325: releases are read over HTTPS; AGTOOSA_RELEASE_BASE may point at a local file:// copy for tests.
+$ReleaseBase = if ($env:AGTOOSA_RELEASE_BASE) { $env:AGTOOSA_RELEASE_BASE } else { "https://github.com/sky2464/Agtoosa/releases/download" }
+
+function Get-ReleaseFile([string]$Url, [string]$Dest) {
+    try {
+        if ($Url.StartsWith("file://")) {
+            Copy-Item -LiteralPath ([System.Uri]$Url).LocalPath -Destination $Dest -ErrorAction Stop
+        } else {
+            Invoke-WebRequest -Uri $Url -OutFile $Dest -UseBasicParsing -TimeoutSec 120 -ErrorAction Stop | Out-Null
+        }
+        return $true
+    } catch { return $false }
+}
 
 $RepoUrl = "git+https://github.com/sky2464/Agtoosa.git"
 $InstallDir = Join-Path $HOME ".local\bin"
@@ -59,7 +75,7 @@ Write-Host "   • Found Python: $PythonCmd ($PythonVer)" -ForegroundColor Green
 
 # Determine package target (local repo or GitHub)
 $PkgSpec = $RepoUrl
-if (Test-Path "pyproject.toml") {
+if (-not $Ref -and (Test-Path "pyproject.toml")) {
     $tomlContent = Get-Content "pyproject.toml" -Raw
     if ($tomlContent -match 'name\s*=\s*"agtoosa"') {
         $PkgSpec = (Get-Location).Path
@@ -67,6 +83,48 @@ if (Test-Path "pyproject.toml") {
     }
 } else {
     Write-Host "   • Package source: $PkgSpec" -ForegroundColor Green
+}
+
+# Pinned release (DEV-325): download the wheel, check its SHA-256, refuse anything else.
+if ($Ref) {
+    if ($Ref -notmatch '^v\d+\.\d+\.\d+') {
+        Write-Host "❌ -Ref must look like vX.Y.Z (got '$Ref'). Nothing was installed." -ForegroundColor Red
+        exit 2
+    }
+    if (-not ($ReleaseBase.StartsWith("https://") -or $ReleaseBase.StartsWith("file://"))) {
+        Write-Host "❌ Releases are only read over HTTPS. Nothing was installed." -ForegroundColor Red
+        exit 2
+    }
+    $Version = $Ref.Substring(1)
+    $Wheel = "agtoosa-$Version-py3-none-any.whl"
+    $WorkDir = Join-Path ([System.IO.Path]::GetTempPath()) ("agtoosa-" + [System.Guid]::NewGuid().ToString("N"))
+    New-Item -ItemType Directory -Path $WorkDir -Force | Out-Null
+    $Url = "$ReleaseBase/$Ref/$Wheel"
+    Write-Host "   • Release: $Ref ($Url)" -ForegroundColor Green
+    $WheelPath = Join-Path $WorkDir $Wheel
+    if (-not (Get-ReleaseFile $Url $WheelPath)) {
+        Write-Host "❌ No release $Ref with $Wheel was found. Nothing was installed." -ForegroundColor Red
+        exit 3
+    }
+    $SumPath = "$WheelPath.sha256"
+    if (-not (Get-ReleaseFile "$Url.sha256" $SumPath)) {
+        Write-Host "❌ $Ref has no $Wheel.sha256 checksum. Nothing was installed." -ForegroundColor Red
+        exit 4
+    }
+    $Expected = ((Get-Content -LiteralPath $SumPath -TotalCount 1) -split '\s+')[0].ToLower()
+    $Actual = (Get-FileHash -LiteralPath $WheelPath -Algorithm SHA256).Hash.ToLower()
+    if (-not $Expected -or $Expected -ne $Actual) {
+        Write-Host "❌ Checksum mismatch for $Wheel (expected $Expected, got $Actual). Nothing was installed." -ForegroundColor Red
+        exit 4
+    }
+    Write-Host "   • SHA-256 verified: $Actual" -ForegroundColor Green
+    $PkgSpec = $WheelPath
+}
+
+if ($DryRun) {
+    $Via = if (Get-Command "uv" -ErrorAction SilentlyContinue) { "uv tool" } elseif (Get-Command "pipx" -ErrorAction SilentlyContinue) { "pipx" } else { "venv ($HOME\.agtoosa\venv)" }
+    Write-Host "Dry run: would install $PkgSpec via $Via. Nothing was installed."
+    exit 0
 }
 
 # 2. Installation order: uv -> pipx -> isolated venv

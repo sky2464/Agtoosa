@@ -11,16 +11,26 @@
 set -euo pipefail
 
 ONBOARD=false
-for arg in "$@"; do
-    case "$arg" in
+REF=""
+DRY_RUN=false
+while [ $# -gt 0 ]; do
+    case "$1" in
         --onboard) ONBOARD=true ;;
+        --ref) REF="${2:-}"; shift ;;
+        --ref=*) REF="${1#--ref=}" ;;
+        --dry-run) DRY_RUN=true ;;
         -h|--help)
-            echo "Usage: install.sh [--onboard]"
+            echo "Usage: install.sh [--ref vX.Y.Z] [--dry-run] [--onboard]"
+            echo "  --ref      Install that release's wheel after checking its SHA-256 (default: newest main)."
+            echo "  --dry-run  Check the release and print the plan; install nothing."
             echo "  --onboard  After installing, run 'agtoosa onboard' in the current directory."
             exit 0
             ;;
     esac
+    shift
 done
+# DEV-325: releases are read over HTTPS; AGTOOSA_RELEASE_BASE may point at a local file:// copy for tests.
+RELEASE_BASE="${AGTOOSA_RELEASE_BASE:-https://github.com/sky2464/Agtoosa/releases/download}"
 
 REPO_URL="git+https://github.com/sky2464/Agtoosa.git"
 INSTALL_DIR="$HOME/.local/bin"
@@ -63,11 +73,51 @@ echo -e "   • Found Python: ${GREEN}$PYTHON_BIN ($VER)${RESET}"
 
 # Determine package target (local repo or GitHub)
 PKG_SPEC="$REPO_URL"
-if [ -f "pyproject.toml" ] && grep -q 'name = "agtoosa"' pyproject.toml 2>/dev/null; then
+if [ -z "$REF" ] && [ -f "pyproject.toml" ] && grep -q 'name = "agtoosa"' pyproject.toml 2>/dev/null; then
     PKG_SPEC="$(pwd)"
     echo -e "   • Detected local repository: ${GREEN}$PKG_SPEC${RESET}"
 else
     echo -e "   • Package source: ${GREEN}$PKG_SPEC${RESET}"
+fi
+
+# Pinned release (DEV-325): download the wheel, check its SHA-256, refuse anything else.
+if [ -n "$REF" ]; then
+    case "$REF" in
+        v[0-9]*.[0-9]*.[0-9]*) ;;
+        *) echo -e "${RED}❌ --ref must look like vX.Y.Z (got '$REF'). Nothing was installed.${RESET}"; exit 2 ;;
+    esac
+    case "$RELEASE_BASE" in
+        https://*|file://*) ;;
+        *) echo -e "${RED}❌ Releases are only read over HTTPS. Nothing was installed.${RESET}"; exit 2 ;;
+    esac
+    VERSION="${REF#v}"
+    WHEEL="agtoosa-${VERSION}-py3-none-any.whl"
+    WORK_DIR="$(mktemp -d)"
+    trap 'rm -rf "$WORK_DIR"' EXIT
+    URL="$RELEASE_BASE/$REF/$WHEEL"
+    echo -e "   • Release: ${GREEN}$REF${RESET} ($URL)"
+    if ! curl -fsSL --proto '=https,file' --max-time 120 -o "$WORK_DIR/$WHEEL" "$URL" 2>/dev/null; then
+        echo -e "${RED}❌ No release $REF with $WHEEL was found. Nothing was installed.${RESET}"
+        exit 3
+    fi
+    if ! curl -fsSL --proto '=https,file' --max-time 60 -o "$WORK_DIR/$WHEEL.sha256" "$URL.sha256" 2>/dev/null; then
+        echo -e "${RED}❌ $REF has no $WHEEL.sha256 checksum. Nothing was installed.${RESET}"
+        exit 4
+    fi
+    EXPECTED="$(awk 'NR==1 {print tolower($1)}' "$WORK_DIR/$WHEEL.sha256")"
+    ACTUAL="$("$PYTHON_BIN" -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$WORK_DIR/$WHEEL")"
+    if [ -z "$EXPECTED" ] || [ "$EXPECTED" != "$ACTUAL" ]; then
+        echo -e "${RED}❌ Checksum mismatch for $WHEEL (expected ${EXPECTED:-none}, got $ACTUAL). Nothing was installed.${RESET}"
+        exit 4
+    fi
+    echo -e "   • SHA-256 verified: ${GREEN}$ACTUAL${RESET}"
+    PKG_SPEC="$WORK_DIR/$WHEEL"
+fi
+
+if [ "$DRY_RUN" = true ]; then
+    if command -v uv >/dev/null 2>&1; then VIA="uv tool"; elif command -v pipx >/dev/null 2>&1; then VIA="pipx"; else VIA="venv (~/.agtoosa/venv)"; fi
+    echo "Dry run: would install $PKG_SPEC via $VIA. Nothing was installed."
+    exit 0
 fi
 
 # Clean up any existing broken symlinks or conflicting files safely
