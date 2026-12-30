@@ -1,7 +1,7 @@
 # DEV-339: Legacy parity: distribution and install experience
 
 > **Cycle:** DEV-339  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Type:** story  
 > **Interview:** required
@@ -48,10 +48,10 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1**: Do: refuse missing checksums in the generator and test version alignment. Change only: `scripts/generate_homebrew_formula.py`, `Formula/agtoosa.rb`, `tests/test_distribution.py`. Leave alone: `project.dependencies` and the public tap. Test: missing hash, and a formula newer than the package. Done when: `python -m pytest tests/test_distribution.py -q` passes. (AC-1, AC-4)
-- [ ] **Task 2**: Do: attach the demo GIF and require it. Change only: `.github/workflows/release-binaries.yml`, `docs/releasing.md`, `RELEASING.md`, `tests/test_distribution.py`, `tests/test_release_workflow.py`. Leave alone: the tag and version checks. Test: the checklist test reads the workflow's list of required assets. Done when: `python -m pytest tests/test_distribution.py -q` passes. (AC-2)
-- [ ] **Task 3**: Do: add the Homebrew install job, run when the formula changes and on a manual run. Change only: `.github/workflows/homebrew.yml`, `tests/test_distribution.py`. Leave alone: the required checks of other pull requests. Test: the job installs from the committed formula in a local tap. Done when: the job is green. (AC-5)
-- [ ] **Task 4**: Do: link the legacy repository in the README. Change only: `README.md`, `docs/legacy-migration.md`, `tests/test_distribution.py`. Leave alone: the images that are already there. Test: the README names the diagram, the GIF and the legacy link. Done when: `python -m pytest tests/test_distribution.py -q` passes. (AC-3)
+- [x] **Task 1**: Do: refuse missing checksums in the generator and test version alignment. Change only: `scripts/generate_homebrew_formula.py`, `Formula/agtoosa.rb`, `tests/test_distribution.py`. Leave alone: `project.dependencies` and the public tap. Test: missing hash, and a formula newer than the package. Done when: `python -m pytest tests/test_distribution.py -q` passes. (AC-1, AC-4)
+- [x] **Task 2**: Do: attach the demo GIF and require it. Change only: `.github/workflows/release-binaries.yml`, `docs/releasing.md`, `RELEASING.md`, `tests/test_distribution.py`, `tests/test_release_workflow.py`. Leave alone: the tag and version checks. Test: the checklist test reads the workflow's list of required assets. Done when: `python -m pytest tests/test_distribution.py -q` passes. (AC-2)
+- [x] **Task 3**: Do: add the Homebrew install job, run when the formula changes and on a manual run. Change only: `.github/workflows/homebrew.yml`, `tests/test_distribution.py`. Leave alone: the required checks of other pull requests. Test: the job installs from the committed formula in a local tap. Done when: the job is green. (AC-5)
+- [x] **Task 4**: Do: link the legacy repository in the README. Change only: `README.md`, `docs/legacy-migration.md`, `tests/test_distribution.py`. Leave alone: the images that are already there. Test: the README names the diagram, the GIF and the legacy link. Done when: `python -m pytest tests/test_distribution.py -q` passes. (AC-3)
 
 ## Threat model (STRIDE)
 
