@@ -59,3 +59,13 @@ Verification command: `.venv/bin/python -m pytest tests/test_platform_tools.py -
 | `AgToosa_Team_Trust_Roadmap.md` | [trust for teams](guides/team-trust-roadmap.md) |
 
 The launch check does not fetch public URLs, so `--mode public` has no replacement.
+
+## Where the maintainer scripts went (DEV-338)
+
+| Legacy | Now |
+|---|---|
+| `scripts/github-labels-sync.sh` | `agtoosa maintainer labels [--apply]` with `docs/github-labels.json` |
+| `scripts/github-surface-audit.sh` | `agtoosa maintainer surface-audit` with `docs/github-surface-manifest.json` |
+| `scripts/cleanup-github-branches.sh` | `agtoosa maintainer branches [--days N] [--apply]`; it looks at merged branches instead of a name prefix and never closes a pull request |
+| `scripts/check-launch-readiness.sh` | `agtoosa maintainer readiness` |
+| `scripts/cursor-intake-fixture.sh` | `tests/fixtures/cursor_intake/` and its test |

@@ -482,8 +482,14 @@ def main(argv=None) -> int:
     live_p.add_argument("live_action", choices=["record", "show"])
     live_p.add_argument("--json", action="store_true")
 
-    maint_p = subparsers.add_parser("maintainer", help="Scheduled maintainer routine planning (docs/maintainer/manifest.yml)")
-    maint_p.add_argument("maintainer_action", choices=["validate", "plan"])
+    maint_p = subparsers.add_parser("maintainer", help="Repository upkeep: routine planning, GitHub labels, settings, merged branches and launch readiness")
+    maint_p.add_argument("maintainer_action", choices=["validate", "plan", "labels", "surface-audit", "branches", "readiness"],
+                         help="validate, plan: the scheduled routine (docs/maintainer/manifest.yml); labels: compare with docs/github-labels.json; "
+                              "surface-audit: compare settings with docs/github-surface-manifest.json; branches: list merged branches; "
+                              "readiness: the same check as 'ship all --readiness'")
+    maint_p.add_argument("--apply", action="store_true", help="labels: create and update; branches: delete. Without it nothing changes")
+    maint_p.add_argument("--days", type=int, default=30, help="branches: only those merged at least this many days ago (default: 30)")
+    maint_p.add_argument("--repo", type=str, help="labels, surface-audit, branches: owner/name (default: this folder's repository)")
     maint_p.add_argument("--facts", type=str, help="JSON {repo: {head_sha, open_prs}}")
     maint_p.add_argument("--findings", type=str, help="JSON {repo: [issue titles]}")
     maint_p.add_argument("--events", type=str, help="JSON of commits, PRs and CI: also reconcile the plan and print the digest (DEV-280)")
