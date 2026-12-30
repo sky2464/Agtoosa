@@ -163,6 +163,30 @@ def corpus_file(ws, *checks):
     return path
 
 
+@pytest.mark.parametrize("names,expected", [
+    (["skip"], 1), (["pass"], 0), (["pass", "skip"], 0), (["pass", "fail"], 1),
+])
+def test_scenario_verdict_parity(ws, capsys, names, expected):
+    """DEV-355 AC-1"""
+    checks = {"skip": {"id": "rules", "check": "rules-installed"},
+              "pass": {"id": "alpha", "check": "file-contains", "path": "a.py", "markers": ["alpha"]},
+              "fail": {"id": "missing", "check": "file-contains", "path": "absent.py"}}
+    corpus = corpus_file(ws, *(checks[name] for name in names))
+    for action in ("run", "verify"):
+        args = ["scenario", action, "--corpus", str(corpus)]
+        code, doc = run(ws, capsys, *args)
+        assert code == expected
+        assert doc["passed" if action == "run" else "ok"] is (expected == 0)
+        assert main(["-C", str(ws), *args]) == expected
+        success = "Scenarios passed" if action == "run" else "saved run still holds"
+        assert (success in capsys.readouterr().out) == (expected == 0)
+    path = ws / sr.REPORT
+    report = json.loads(path.read_text(encoding="utf-8"))
+    report["passed"] = not report["passed"]
+    path.write_text(json.dumps(report), encoding="utf-8")
+    assert run(ws, capsys, "scenario", "verify", "--corpus", corpus)[0] == 1
+
+
 def test_shipped_corpus_passes_on_a_set_up_project(ws, capsys):
     """DEV-336 AC-2"""
     adapters.install(ws, ["claude-code", "codex", "cursor"], journal=False)

@@ -43,7 +43,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | Version | Status | Released on | Progress | Stories |
 |---|---|---|---|---|
 | 0.0.6 | Released | 2026-12-30 | — | — |
-| 0.0.7 | Planned | — | 17 of 18 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346, DEV-347, DEV-348, DEV-349, DEV-350 |
+| 0.0.7 | Planned | — | 19 of 21 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346, DEV-347, DEV-348, DEV-349, DEV-350, DEV-351, DEV-353, DEV-355 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -130,6 +130,7 @@ DEV-342 first: it is small and unblocks Rust and Swift projects. Then the legacy
 | # | Story | Title | Issue | Spec | Parallel |
 |---|---|---|---|---|---|
 | 10 | DEV-351 | Windows: the full suite passes | — | [spec](specs/spec-DEV-351-windows-the-full-suite-passes.md) | n/a |
+| 11 | DEV-355 | Trust scenario, proof and capsule verdicts | — | [spec](specs/spec-DEV-355-trust-scenario-proof-and-capsule-verdicts.md) | serial: WP-1 and WP-3 overlap in the graph at tests/test_capsule_proof_drift.py |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
