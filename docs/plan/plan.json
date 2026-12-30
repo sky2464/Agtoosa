@@ -3712,13 +3712,13 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "ready",
       "synced": {
         "depends_on": [
           "DEV-323",
           "DEV-325"
         ],
-        "status": "backlog",
+        "status": "ready",
         "title": "Legacy parity: distribution and install experience"
       },
       "title": "Legacy parity: distribution and install experience"

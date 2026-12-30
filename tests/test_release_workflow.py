@@ -74,6 +74,7 @@ def release_assets(version: str = "1.0.0") -> list[str]:
         f"agtoosa-v{version}-windows-x86_64.zip",
         f"agtoosa-{version}-py3-none-any.whl",
         f"agtoosa-{version}.tar.gz",
+        "agtoosa-explainer.gif",
         f"agtoosa-vscode-{version}.vsix",
     ]
 

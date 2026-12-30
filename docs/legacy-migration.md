@@ -1,5 +1,7 @@
 # Legacy migration (`agtoosa migrate`)
 
+The older generator is kept at [AgToosa-legacy](https://github.com/sky2464/AgToosa-legacy).
+
 `agtoosa migrate legacy` plans, and with `--apply` performs, a reversible move of an older AgToosa layout into the current one.
 
 | Legacy | Becomes |
@@ -13,6 +15,7 @@
 | platform `agtoosa-*` command files in `.claude`, `.cursor`, `.gemini`, `.github/prompts`, `.windsurf/workflows`, `.codex` | `<platform>/legacy-agtoosa/` |
 | root `CLAUDE.md` / `AGENTS.md` | user text kept; the AgToosa adapter rules block is appended |
 | `bootstrap.sh --ref`, `bootstrap.ps1 -Ref` | `install.sh --ref vX.Y.Z`, `install.ps1 -Ref vX.Y.Z` ([install guide](install.md)); the old names pass the ref on |
+| the Homebrew formula `agtoosa` from the legacy generator | `agtoosa` now installs this project; the generator is a separate formula, `agtoosa-legacy` |
 
 Both `Docs/` and `docs/` source roots are recognised; destinations use the lowercase `docs/` layout. Paths that resolve outside the workspace root are refused.
 

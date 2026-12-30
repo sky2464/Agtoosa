@@ -181,6 +181,8 @@ Standalone downloads for macOS, Linux and Windows are on the [latest release](ht
 - [The Simple Flow](docs/simple-flow.md) · [Master Architecture](docs/Master-Architecture.md) · [Capability Matrix](docs/Capability-Matrix.md)
 - [Master Plan](docs/Master-Plan.md) · [Releasing](docs/releasing.md) · [Changelog](CHANGELOG.md)
 
+**Coming from the older AgToosa?** The Bash and PowerShell generator lives on in [AgToosa-legacy](https://github.com/sky2464/AgToosa-legacy). To move a project over, run `agtoosa migrate legacy`; see the [migration guide](docs/legacy-migration.md).
+
 ## 🤝 Contributing
 
 See [AGENTS.md](AGENTS.md). [MIT license](LICENSE).
