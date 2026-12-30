@@ -1,7 +1,7 @@
 # DEV-343: Every story belongs to a release version
 
 > **Cycle:** DEV-343  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Change:** feature  
 > **Type:** story

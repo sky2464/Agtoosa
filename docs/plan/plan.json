@@ -3773,16 +3773,19 @@
       "title": "Rust and Swift in the spec drift gate"
     },
     "DEV-343": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "ready",
+        "status": "done",
         "title": "Every story belongs to a release version"
       },
       "title": "Every story belongs to a release version"
