@@ -1057,44 +1057,107 @@ def cmd_lifecycle_spec(args: Any, workspace_root: Path) -> int:
     return 0
 
 
-def cmd_agent_init(args: Any, workspace_root: Path) -> int:
-    """Enforce AgToosa architectural guardrails in AGENTS.md, CLAUDE.md, and agent rules (DEV-058)."""
-    import json
-    from agtoosa.core.agent_rules import AgentWorkflowEnforcer
+def cmd_setup_transaction(args: Any, workspace_root: Path) -> int:
+    """List setup runs, or put back the files from before one (DEV-337)."""
+    from agtoosa.workflow import setup_transactions as stx
 
-    target = getattr(args, "target", "all")
-    # OpenCode reads AGENTS.md, the same rules file as the portable agents target.
-    targets = ["agents"] if target == "opencode" else ([target] if target != "all" else ["all"])
-    with_hooks = not getattr(args, "no_git_hooks", False)
+    as_json = getattr(args, "json", False)
+    if args.transaction_action == "status":
+        rows = stx.transactions(workspace_root)
+        if as_json:
+            print(json.dumps({"transactions": rows}, indent=2))
+        elif not rows:
+            print("No setup runs are recorded in this project.")
+        for row in [] if as_json else rows:
+            print(f"{row['id']}  {row['state']}, {len(row['files'])} file(s) changed")
+        return 0
+    try:
+        done = stx.recover(workspace_root, args.transaction_id, force=args.force)
+    except (stx.SetupTransactionError, OSError) as exc:
+        print(json.dumps({"error": str(exc)}) if as_json else f"❌ {exc}", file=sys.stdout if as_json else sys.stderr)
+        return 1
+    print(json.dumps(done, indent=2) if as_json else f"✅ {len(done['restored'])} file(s) are as they were before that setup run")
+    return 0
+
+
+def cmd_agent_init(args: Any, workspace_root: Path) -> int:
+    """Run setup, or one part of it, inside a transaction that can be taken back (DEV-058, DEV-337)."""
+    from agtoosa.cli.onboard_cmd import want_blocking_hooks
+    from agtoosa.workflow import setup_transactions as stx
+
+    if getattr(args, "setup_action", None) == "transaction":
+        return cmd_setup_transaction(args, workspace_root)
+    only, clean, target = getattr(args, "only", None), getattr(args, "clean", False), getattr(args, "target", "all")
+    problem = ("--clean needs --only <part>" if clean and not only
+               else "--only hooks and --no-git-hooks contradict each other" if only == "hooks" and getattr(args, "no_git_hooks", False)
+               else "the guard part is for Claude Code; leave out --target or use --target claude"
+               if only == "guard" and target not in ("all", "claude") else "")
+    if problem:
+        print(f"❌ {problem}", file=sys.stderr)
+        return 2
+    parts = [only] if only else [p for p in stx.PARTS if p != "hooks" or not getattr(args, "no_git_hooks", False)]
+    interactive = sys.stdin.isatty() and sys.stdout.isatty() and not getattr(args, "json", False)
+    blocking = "hooks" in parts and want_blocking_hooks(args, workspace_root, interactive)
+    tx = None
+    try:
+        with stx.recording(workspace_root) as tx:
+            res = _install_parts(workspace_root, target, parts, clean, blocking, tx)
+    except (KeyboardInterrupt, OSError, ValueError) as exc:
+        print(f"❌ Setup stopped: {str(exc) or 'interrupted'}", file=sys.stderr)
+        if tx is not None:
+            print(f"   To put your files back: agtoosa setup transaction recover {tx.id}", file=sys.stderr)
+        return 130 if isinstance(exc, KeyboardInterrupt) else 1
+    res["transaction"] = tx.id
+    return _report_setup(args, workspace_root, res, only)
+
+
+def _install_parts(workspace_root: Path, target: str, parts: List[str], clean: bool, blocking: bool, tx: Any) -> Dict[str, Any]:
+    """Write the chosen parts of a setup, noting each finished step in ``tx``."""
+    from agtoosa.core.agent_rules import AgentWorkflowEnforcer
+    from agtoosa.workflow import setup_transactions as stx
 
     enforcer = AgentWorkflowEnforcer(workspace_root)
-    res = enforcer.install_all(targets=targets, with_git_hooks=with_hooks)
-    res["git_hooks_installed"] = {}
-    if with_hooks:
+    res: Dict[str, Any] = {"workspace": str(enforcer.workspace_root), "installed_files": [], "retired_rules": [],
+                           "is_enforced": enforcer.is_enforced(), "git_hooks_installed": {}, "claude_hook_installed": False,
+                           "workflow_files": [], "slash_commands": []}
+    if "rules" in parts:
+        if clean:
+            stx.clear_own_rules(workspace_root, target)
+        # OpenCode reads AGENTS.md, the same rules file as the portable agents target.
+        res.update(enforcer.install_all(targets=["agents" if target == "opencode" else target]))
+        tx.step()
+    if "hooks" in parts:
         from agtoosa.watcher.hooks import install_git_hooks, new_blocking_hooks
-        from agtoosa.cli.onboard_cmd import want_blocking_hooks
-        interactive = sys.stdin.isatty() and sys.stdout.isatty() and not getattr(args, "json", False)
-        res["git_hooks_installed"] = install_git_hooks(workspace_root, blocking=want_blocking_hooks(args, workspace_root, interactive))
+        res["git_hooks_installed"] = install_git_hooks(workspace_root, blocking=blocking)
         res["hooks_not_added"] = new_blocking_hooks(workspace_root)
-    res["claude_hook_installed"] = False
-    if target in ("all", "claude"):
+        tx.step()
+    if "guard" in parts and target in ("all", "claude"):
         from agtoosa.workflow.hook_guard import install_claude_hooks
         if install_claude_hooks(workspace_root):
             res["claude_hook_installed"] = True
             res["installed_files"].append(".claude/settings.json (PreToolUse guard hook)")
-
-    # Install workflow skills and OpenCode slash commands for the selected host(s).
-    res["workflow_files"] = []
-    res["slash_commands"] = []
-    workflow_target = target if target in ("agents", "opencode", "claude", "cursor", "windsurf", "copilot", "gemini") else ("all" if target == "all" else None)
-    if workflow_target:
+        tx.step()
+    if "skills" in parts:
         from agtoosa.workflow.workflow_skills import install_workflows
-        wf = install_workflows(workspace_root, target=workflow_target)
+        wf = install_workflows(workspace_root, target=target)
         res["workflow_files"] = wf["installed_files"]
         res["slash_commands"] = wf["installed_commands"]
+        if clean:
+            res["removed_files"] = stx.clear_leftovers(workspace_root, target, [*wf["installed_files"], *wf["installed_commands"]])
+        tx.step()
+    return res
 
+
+def _report_setup(args: Any, workspace_root: Path, res: Dict[str, Any], only: Optional[str]) -> int:
     if getattr(args, "json", False):
         print(json.dumps(res, indent=2))
+        return 0
+    if only:
+        count = len(res["installed_files"]) + len(res["workflow_files"]) + len(res["slash_commands"]) + sum(res["git_hooks_installed"].values())
+        print(f"✅ Reinstalled {only}: {count} file(s) written, {len(res.get('removed_files', []))} left over from an older version removed")
+        if res.get("hooks_not_added"):
+            print("   Git hooks that can block a commit or push were not added. To add them: agtoosa guard --install-hooks")
+        print(f"   To take this back: agtoosa setup transaction recover {res['transaction']}")
         return 0
 
     print(f"\n🚀 AgToosa Architecture Autopilot ({workspace_root.name})")
@@ -1122,5 +1185,6 @@ def cmd_agent_init(args: Any, workspace_root: Path) -> int:
     if res.get("hooks_not_added"):
         print("   • Git hooks that can block a commit or push were not added. To add them: agtoosa guard --install-hooks")
     print("   From now on, every change you make automatically benefits without manual chores.")
+    print(f"   To take this setup back: agtoosa setup transaction recover {res['transaction']}")
     print("═" * 75 + "\n")
     return 0

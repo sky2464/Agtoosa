@@ -3670,16 +3670,19 @@
       "title": "Legacy parity: capsules, scenarios, proof graph, drift and product truth"
     },
     "DEV-337": {
+      "actual": 4.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 4.0,
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "Legacy parity: generator CLI options"
       },
       "title": "Legacy parity: generator CLI options"
