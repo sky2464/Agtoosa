@@ -529,6 +529,12 @@ class SymbolResolver:
                     mod_key = path.replace("\\", "/").rsplit(".", 1)[0]
                     scoped_candidates[(mod_key, name)] = cand
 
+            # The same candidates per symbol name, in the same order: a call is compared only with symbols
+            # that carry its name, not with every symbol of the project (DEV-348).
+            scoped_by_name: Dict[str, List[Tuple[str, ResolutionCandidate]]] = defaultdict(list)
+            for (mod_key, sym_name), cand in scoped_candidates.items():
+                scoped_by_name[sym_name].append((mod_key, cand))
+
             production_module_keys: Set[str] = {
                 _module_key_from_path(cand.path)
                 for cand in list(class_candidates.values()) + list(function_candidates.values())
@@ -656,8 +662,8 @@ class SymbolResolver:
                     target_mod = self.resolve_alias(imported_target).replace(".", "/")
                     # Look up by module and short name
                     matching_scoped = [
-                        cand for (mod_key, sym_name), cand in scoped_candidates.items()
-                        if sym_name == callee_name and (
+                        cand for mod_key, cand in scoped_by_name.get(callee_name, ())
+                        if (
                             target_mod.endswith(mod_key)
                             or mod_key.endswith(target_mod)
                             or mod_key == target_mod
@@ -746,8 +752,8 @@ class SymbolResolver:
                     pkg_cands = []
                     for pkg_target in file_package_imports[caller_path]:
                         clean_pkg = pkg_target.rstrip("/")
-                        for (mod_key, sym_name), cand in scoped_candidates.items():
-                            if sym_name == callee_name and (mod_key == clean_pkg or mod_key.startswith(f"{clean_pkg}/")):
+                        for mod_key, cand in scoped_by_name.get(callee_name, ()):
+                            if mod_key == clean_pkg or mod_key.startswith(f"{clean_pkg}/"):
                                 if cand not in pkg_cands:
                                     pkg_cands.append(cand)
                     if len(pkg_cands) == 1:

@@ -3875,12 +3875,12 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "ready",
       "synced": {
         "depends_on": [
           "DEV-347"
         ],
-        "status": "backlog",
+        "status": "ready",
         "title": "Linking calls stays fast on a large project"
       },
       "title": "Linking calls stays fast on a large project"
