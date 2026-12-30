@@ -3,7 +3,7 @@
 import json
 import time
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import Any, Callable, List, Optional, Tuple
 
 from agtoosa.core.model import Node, Edge, NodeType, GraphStats
 from agtoosa.graph.store import GraphStore
@@ -35,14 +35,20 @@ class ParserEngine:
 
     def index_workspace(self, workspace_root: Path, store: GraphStore, clean: bool = False,
                         files: Optional[List[Path]] = None,
-                        deadline: Optional[float] = None) -> GraphStats:
+                        deadline: Optional[float] = None,
+                        progress: Optional[Callable[..., Any]] = None) -> GraphStats:
         """Scan workspace, extract AST nodes/edges, and persist into SQLite graph.
 
         ``files`` lets a caller that already walked the tree (the scanner, with its own limits) reuse that walk.
         ``deadline`` is an absolute ``time.monotonic()`` limit: when it passes, staging aborts with
         ``TimeoutError`` before publishing, leaving the previous complete snapshot untouched.
+        ``progress(step, done, total, share)`` is told where the run is; see ``agtoosa.cli.progress`` (DEV-347).
         """
         import hashlib
+
+        def _tell(step: str, done: int = 0, total: int = 0, share: Optional[float] = None) -> None:
+            if progress is not None:
+                progress(step, done, total, share)
 
         def _check_deadline() -> None:
             if deadline is not None and time.monotonic() > deadline:
@@ -60,13 +66,15 @@ class ParserEngine:
         if existing_fingerprints and store.get_metadata("parser_signature") != signature:
             existing_fingerprints = {}
         if files is None:
-            files = scan_workspace(workspace_root)
+            _tell("scan")
+            files = scan_workspace(workspace_root, on_found=lambda found: _tell("scan", found))
         current_rel_paths = set()
 
         scanned = {}
         changed = set()
-        for file_path in files:
+        for position, file_path in enumerate(files):
             _check_deadline()
+            _tell("check", position, len(files))
             rel_path = str(file_path.relative_to(workspace_root))
             current_rel_paths.add(rel_path)
 
@@ -101,8 +109,13 @@ class ParserEngine:
         staged = []
         failures = self._load_failures(store)
         failures -= set(deleted)
-        for rel_path in sorted(to_reparse):
+        # Progress goes by bytes: files differ too much in size for a count to predict the time left.
+        bytes_total = sum(scanned[p][3] for p in to_reparse) or 1
+        bytes_done = 0
+        for position, rel_path in enumerate(sorted(to_reparse)):
             _check_deadline()
+            _tell("parse", position, len(to_reparse), bytes_done / bytes_total)
+            bytes_done += scanned[rel_path][3]
             file_path, content_hash, mtime, size = scanned[rel_path]
             failures.discard(rel_path)
             parsed = False
@@ -140,7 +153,13 @@ class ParserEngine:
         # and an error leaves the previous complete snapshot untouched.
         from agtoosa.parser.resolver import SymbolResolver
         _check_deadline()
+        _tell("save")
         resolver = SymbolResolver(store, workspace_root=workspace_root)
+
+        def _link(conn: Any) -> None:
+            _tell("link")
+            resolver.resolve_all_symbols(conn, on_call=lambda done, total: _tell("link", done, total))
+
         store.publish_index_run(
             replaced_paths=[r[0] for r in staged],
             deleted_paths=deleted,
@@ -149,12 +168,13 @@ class ParserEngine:
             fingerprints=fingerprints,
             metadata={"parse_failures": json.dumps(sorted(failures)),
                       "parser_signature": signature},
-            post_publish=resolver.resolve_all_symbols,
+            post_publish=_link,
         )
 
         # Decisions, plan items, PRs and runs join the graph after the code index is published;
         # a source that fails keeps its earlier records (DEV-278).
         from agtoosa.graph.project_graph import ingest_project_records
+        _tell("records")
         ingest_project_records(workspace_root, store)
 
         return store.get_stats()

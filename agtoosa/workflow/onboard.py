@@ -12,7 +12,7 @@ import re
 import shutil
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 from agtoosa.core.agent_rules import AgentWorkflowEnforcer
 from agtoosa.graph.store import GraphStore
@@ -150,10 +150,12 @@ def onboard(
     with_mcp: bool = True,
     accept_dispatch: Optional[str] = None,
     prompt: bool = True,
+    progress: Optional[Callable[..., Any]] = None,
 ) -> Dict[str, Any]:
     """Set up AgToosa in ``root`` in one idempotent pass and return a JSON-friendly report.
 
     Hooks that can stop a commit or push are added only with ``blocking_hooks`` (DEV-344).
+    ``progress`` is passed to the indexer (DEV-347).
     """
     global _CLI_ACCEPT, LAST_DISPATCH
     root = Path(root).resolve()
@@ -215,7 +217,7 @@ def onboard(
     if build_graph:
         db_path = root / ".agtoosa" / "graph.db"
         store = GraphStore(db_path)
-        stats = ParserEngine().index_workspace(root, store, clean=clean)
+        stats = ParserEngine().index_workspace(root, store, clean=clean, progress=progress)
         graph = {
             "built": True,
             "db": str(db_path.relative_to(root)),

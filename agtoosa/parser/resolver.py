@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 import json
 from pathlib import Path
-from typing import Dict, List, Optional, Set, Tuple, Any
+from typing import Callable, Dict, List, Optional, Set, Tuple, Any
 
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser.swift_linker import connect_swift_edges
@@ -494,10 +494,11 @@ class SymbolResolver:
                 aliases[imp_path][raw] = key
         return aliases
 
-    def resolve_all_symbols(self, conn=None) -> Dict[str, int]:
+    def resolve_all_symbols(self, conn=None, on_call: Optional[Callable[[int, int], None]] = None) -> Dict[str, int]:
         """Execute scoped cross-file symbol resolution against the SQLite graph store.
 
         Returns counts: {'resolved': N, 'ambiguous': N, 'unresolved': N}
+        ``on_call`` is told how many calls are done and how many there are.
         """
         stats = {"resolved": 0, "ambiguous": 0, "unresolved": 0}
 
@@ -631,7 +632,9 @@ class SymbolResolver:
                 "AND source_id NOT LIKE 'repo:%';"
             ).fetchall()
 
-            for rowid, src_id, tgt_placeholder, raw_meta in call_edges:
+            for position, (rowid, src_id, tgt_placeholder, raw_meta) in enumerate(call_edges):
+                if on_call is not None:
+                    on_call(position, len(call_edges))
                 callee_name = tgt_placeholder.split(":", 1)[-1]
                 meta = json.loads(raw_meta) if raw_meta else {}
                 meta["original_reference"] = callee_name
