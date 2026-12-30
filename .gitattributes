@@ -1,0 +1,2 @@
+# The installers and git hooks are shell scripts, and some tests pin file contents: always check out LF.
+* text=auto eol=lf

@@ -1,6 +1,7 @@
 """Tests for Continuous Watcher & Git Hooks (DEV-009)."""
 
 from pathlib import Path
+import os
 import stat
 import time
 import pytest
@@ -94,7 +95,7 @@ def test_git_hooks_management(tmp_path: Path):
     # Check file permissions
     pre_commit = ws / ".git" / "hooks" / "pre-commit"
     assert pre_commit.is_file()
-    assert bool(pre_commit.stat().st_mode & stat.S_IXUSR) is True
+    assert os.name == "nt" or pre_commit.stat().st_mode & stat.S_IXUSR
 
     # Remove hooks
     remove_res = remove_git_hooks(ws)

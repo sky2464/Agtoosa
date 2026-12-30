@@ -189,7 +189,7 @@ class SemanticExtractionEngine:
             except Exception:
                 pass
 
-        rel_path = str(file_path.relative_to(self.workspace_root) if file_path.is_relative_to(self.workspace_root) else file_path)
+        rel_path = (file_path.relative_to(self.workspace_root) if file_path.is_relative_to(self.workspace_root) else file_path).as_posix()
         doc_node_id = f"doc:{rel_path}"
 
         nodes: List[Node] = [

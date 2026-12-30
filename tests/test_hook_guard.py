@@ -138,8 +138,9 @@ class TestClaudeFolders(unittest.TestCase):
         (self.root / "into").symlink_to(self.memory)
         self.assert_denied(self.memory / "out" / "settings.json")
         self.assert_denied(self.scratch / "out" / "settings.json")
-        # Lexically this is <repo>/x; on disk it is beside the memory folder.
-        self.assert_denied(self.root / "into" / ".." / "x")
+        # Lexically this is <repo>/x; on disk it is beside the memory folder. Windows itself opens <repo>/x.
+        if os.name != "nt":
+            self.assert_denied(self.root / "into" / ".." / "x")
 
     def test_a_memory_folder_that_is_itself_a_link_is_denied(self):
         self.memory.rmdir()

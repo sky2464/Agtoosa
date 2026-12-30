@@ -74,7 +74,7 @@ def _read_manifests(root: Path, files: Iterable[Path]) -> Dict[str, str]:
     for path in files:
         if path.name.lower() not in sr.MANIFEST_NAMES and not re.match(r"requirements.*\.txt$", path.name.lower()):
             continue
-        rel = str(path.relative_to(root))
+        rel = path.relative_to(root).as_posix()
         if rel.count("/") > 4 or len(found) >= MAX_MANIFESTS or not is_safe_path(path, root):
             continue
         try:
@@ -155,7 +155,7 @@ def run_scan(
     families: Dict[str, Dict[str, Any]] = {}
     for path in walk.files:
         cap = registry.find_capability_for_file(path)
-        rel = str(path.relative_to(root))
+        rel = path.relative_to(root).as_posix()
         file_family[rel] = cap.family_id if cap else None
         if cap and cap.family_id not in families:
             backend, tier = registry.effective(cap.family_id)

@@ -153,7 +153,7 @@ def test_release_asset_list_and_checksums(tmp_path):
     bad_result, bad_assets = run_release_asset_check(bad_checksum_dir, release_assets())
     assert bad_result.returncode == 0
     target = bad_assets / "agtoosa-v1.0.0-darwin-arm64.tar.gz"
-    Path(str(target) + ".sha256").write_text("0" * 64 + "  " + target.name + "\n", encoding="utf-8")
+    Path(str(target) + ".sha256").write_text("0" * 64 + "  " + target.name + "\n", encoding="utf-8", newline="\n")
     script = heredoc(step_run(WF, "Verify release archives and checksums"))
     env = {**os.environ, "GITHUB_REF_NAME": "v1.0.0"}
     tampered = subprocess.run(

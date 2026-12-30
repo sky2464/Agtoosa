@@ -90,7 +90,7 @@ def check_graph(root: Path) -> Dict[str, str]:
     current: Dict[str, str] = {}
     for path in scan_workspace(root):
         try:
-            current[str(path.relative_to(root))] = hashlib.sha256(path.read_bytes()).hexdigest()
+            current[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
         except OSError:
             continue
     changed = [p for p, h in current.items() if recorded.get(p) != h]
@@ -211,7 +211,7 @@ def check_writable(root: Path) -> Dict[str, str]:
     try:
         target.mkdir(exist_ok=True)
         probe = target / ".doctor-probe"
-        probe.write_text("x")
+        probe.write_text("x", encoding="utf-8")
         probe.unlink()
     except OSError as exc:
         return _c("writable", "fail", f".agtoosa is not writable ({type(exc).__name__})", "fix the directory permissions")
@@ -223,6 +223,8 @@ def check_key(root: Path) -> Dict[str, str]:
     key = approvals._key_path()
     if not key.is_file():
         return _c("approval_key", "ok", "no approval signing key yet (created on the first approval)")
+    if os.name == "nt":
+        return _c("approval_key", "info", "approval key permissions are not checked on Windows; keep it in your own user profile")
     mode = key.stat().st_mode & 0o777
     if mode & 0o077:
         return _c("approval_key", "warn", f"approval key is readable by others (mode {oct(mode)})", f"run `chmod 600 {key}`")

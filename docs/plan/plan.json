@@ -3571,16 +3571,19 @@
       "title": "Public proof: reproducible retrieval benchmarks and governance docs"
     },
     "DEV-325": {
+      "actual": 4.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 4.0,
         "depends_on": [],
-        "status": "ready",
+        "status": "done",
         "title": "Legacy parity: Windows install and bootstrap"
       },
       "title": "Legacy parity: Windows install and bootstrap"

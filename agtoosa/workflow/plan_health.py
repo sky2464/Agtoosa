@@ -35,7 +35,7 @@ class Factor:
 
 def _git(root: Path, *args: str) -> Optional[str]:
     try:
-        res = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+        res = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
     except OSError:
         return None
     return res.stdout if res.returncode == 0 else None

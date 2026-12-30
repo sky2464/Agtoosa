@@ -64,7 +64,7 @@ class C4SyncManager:
             if current_body.strip() != new_block.strip():
                 drifts.append({
                     "level": level_str,
-                    "file": str(file_path.relative_to(self.workspace_root) if file_path.is_relative_to(self.workspace_root) else file_path.name)
+                    "file": file_path.relative_to(self.workspace_root).as_posix() if file_path.is_relative_to(self.workspace_root) else file_path.name
                 })
 
             return f"{start_tag}{new_block}{end_tag}"

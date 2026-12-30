@@ -12,6 +12,7 @@
 | other `Docs/AgToosa_*.md` and `Docs/` workflow files (including `Docs/AgToosa_Spec.md`) | `docs/legacy/` |
 | platform `agtoosa-*` command files in `.claude`, `.cursor`, `.gemini`, `.github/prompts`, `.windsurf/workflows`, `.codex` | `<platform>/legacy-agtoosa/` |
 | root `CLAUDE.md` / `AGENTS.md` | user text kept; the AgToosa adapter rules block is appended |
+| `bootstrap.sh --ref`, `bootstrap.ps1 -Ref` | `install.sh --ref vX.Y.Z`, `install.ps1 -Ref vX.Y.Z` ([install guide](install.md)); the old names pass the ref on |
 
 Both `Docs/` and `docs/` source roots are recognised; destinations use the lowercase `docs/` layout. Paths that resolve outside the workspace root are refused.
 

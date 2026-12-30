@@ -130,7 +130,7 @@ def create(
     _add_plan_row(root, story_id, title, path.name)
     if release["version"]:
         release_plan.register(root, release["version"])
-    return {"story": story_id, "path": str(path.relative_to(root)), "target_version": release["version"],
+    return {"story": story_id, "path": path.relative_to(root).as_posix(), "target_version": release["version"],
             "version_note": release["note"]}
 
 
@@ -248,7 +248,7 @@ def default_approver(root: Path) -> str:
     try:
         result = subprocess.run(
             ["git", "config", "--get", "user.name"],
-            cwd=root, capture_output=True, text=True, timeout=2,
+            cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=2,
         )
         name = _line(result.stdout)
         if result.returncode == 0 and name:
@@ -284,7 +284,7 @@ def approve(root: Path, story_id: str, approver: str = "", made_by: Optional[str
     safe_write.write(path, text, root=root, label="spec approve")
     record = approvals.create(root, story_id, "spec", path, approver, made_by=made_by)
     plan_updated = _mark_plan_build_ready(root, story_id)
-    return {"story": story_id, "path": str(path.relative_to(root)), "approved_by": approver,
+    return {"story": story_id, "path": path.relative_to(root).as_posix(), "approved_by": approver,
             "made_by": record.get("made_by"), "digest": digest, "plan_updated": plan_updated}
 
 
@@ -301,4 +301,4 @@ def amend(root: Path, story_id: str, note: str) -> Dict[str, Any]:
     if reapprove:
         text = _set_status(text, "Amended, needs re-approval")
     safe_write.write(path, text, root=root, label="spec amend")
-    return {"story": story_id, "path": str(path.relative_to(root)), "needs_reapproval": reapprove}
+    return {"story": story_id, "path": path.relative_to(root).as_posix(), "needs_reapproval": reapprove}
