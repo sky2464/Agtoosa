@@ -17,7 +17,7 @@ from typing import Any, Dict, List, Optional
 from agtoosa.core.agent_rules import AgentWorkflowEnforcer
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser import ParserEngine
-from agtoosa.watcher.hooks import install_git_hooks
+from agtoosa.watcher.hooks import install_git_hooks, new_blocking_hooks
 from agtoosa.workflow import hook_guard
 from agtoosa.workflow import intake
 from agtoosa.workflow import workflow_skills as ws
@@ -146,11 +146,15 @@ def onboard(
     build_graph: bool = True,
     clean: bool = False,
     with_git_hooks: bool = True,
+    blocking_hooks: bool = False,
     with_mcp: bool = True,
     accept_dispatch: Optional[str] = None,
     prompt: bool = True,
 ) -> Dict[str, Any]:
-    """Set up AgToosa in ``root`` in one idempotent pass and return a JSON-friendly report."""
+    """Set up AgToosa in ``root`` in one idempotent pass and return a JSON-friendly report.
+
+    Hooks that can stop a commit or push are added only with ``blocking_hooks`` (DEV-344).
+    """
     global _CLI_ACCEPT, LAST_DISPATCH
     root = Path(root).resolve()
     if accept_dispatch is None:
@@ -162,7 +166,7 @@ def onboard(
     targets = ["agents"] if target == "opencode" else [target]
     enforcer = AgentWorkflowEnforcer(root)
     agents = enforcer.install_all(targets=targets, with_git_hooks=with_git_hooks)
-    git_hooks = install_git_hooks(root) if with_git_hooks else {}
+    git_hooks = install_git_hooks(root, blocking=blocking_hooks) if with_git_hooks else {}
     claude_hook = False
     if target in ("all", "claude"):
         claude_hook = hook_guard.install_claude_hooks(root)
@@ -233,6 +237,7 @@ def onboard(
             "slash_commands": workflows["installed_commands"],
             "skipped_user_files": workflows["skipped_user_files"],
             "git_hooks": git_hooks,
+            "hooks_not_added": new_blocking_hooks(root) if with_git_hooks else [],
             "claude_hook": claude_hook,
         },
         "mcp": {"file": MCP_FILE, "status": mcp_status},

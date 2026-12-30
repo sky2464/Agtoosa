@@ -82,21 +82,11 @@ def _create(path: Path, text: str, created: List[str], kept: List[str], root: Pa
     created.append(rel)
 
 
-def init(workspace_root: Path, answers: Dict[str, Any]) -> Dict[str, Any]:
-    """Create missing context files, Master-Plan charter and the specs directory."""
-    facts = detect(workspace_root)
+def context_texts(workspace_root: Path, answers: Dict[str, Any], facts: Optional[Facts] = None) -> Dict[str, str]:
+    """The project documents ``init`` writes for these answers: relative path to text."""
+    facts = facts or detect(workspace_root)
     name = (answers.get("name") or workspace_root.name).strip()
     epics = [e.strip() for e in answers.get("epics") or [] if e.strip()]
-    created: List[str] = []
-    kept: List[str] = []
-    ctx = workspace_root / "docs" / "context"
-
-    _create(ctx / "product.md", (
-        f"# Product: {name}\n\n## Goal\n{_todo(answers.get('goal'), 'one-sentence outcome')}\n\n"
-        f"## Users\n{_todo(answers.get('users'), 'who this is for')}\n\n"
-        f"## Success proof\n{_todo(answers.get('proof'), 'how we will know it worked')}\n"
-    ), created, kept, workspace_root)
-
     if facts.brownfield:
         stack = (
             f"- Languages: {', '.join(facts.languages)}\n"
@@ -105,20 +95,33 @@ def init(workspace_root: Path, answers: Dict[str, Any]) -> Dict[str, Any]:
         )
     else:
         stack = f"- Languages: {_todo(answers.get('stack'), 'languages and runtime')}\n"
-    _create(ctx / "tech-stack.md", f"# Tech stack\n\n{stack}", created, kept, workspace_root)
-
-    _create(ctx / "workflow.md", (
-        "# Workflow\n\n"
-        f"{_todo(answers.get('workflow'), 'how work is specified, tested, reviewed and shipped')}\n"
-    ), created, kept, workspace_root)
-
     epic_lines = "\n".join(f"- **EPIC-{i:03d}**: {e}" for i, e in enumerate(epics, 1)) or "- [TODO: first epic]"
-    _create(workspace_root / "docs" / "Master-Plan.md", (
-        f"# Master Plan: {name}\n\n## Charter\n{_todo(answers.get('goal'), 'why this project exists')}\n\n"
-        f"Context: [product](context/product.md), [tech stack](context/tech-stack.md), "
-        f"[workflow](context/workflow.md).\n\n## Epics\n{epic_lines}\n"
-    ), created, kept, workspace_root)
+    return {
+        "docs/context/product.md": (
+            f"# Product: {name}\n\n## Goal\n{_todo(answers.get('goal'), 'one-sentence outcome')}\n\n"
+            f"## Users\n{_todo(answers.get('users'), 'who this is for')}\n\n"
+            f"## Success proof\n{_todo(answers.get('proof'), 'how we will know it worked')}\n"
+        ),
+        "docs/context/tech-stack.md": f"# Tech stack\n\n{stack}",
+        "docs/context/workflow.md": (
+            "# Workflow\n\n"
+            f"{_todo(answers.get('workflow'), 'how work is specified, tested, reviewed and shipped')}\n"
+        ),
+        "docs/Master-Plan.md": (
+            f"# Master Plan: {name}\n\n## Charter\n{_todo(answers.get('goal'), 'why this project exists')}\n\n"
+            f"Context: [product](context/product.md), [tech stack](context/tech-stack.md), "
+            f"[workflow](context/workflow.md).\n\n## Epics\n{epic_lines}\n"
+        ),
+    }
 
+
+def init(workspace_root: Path, answers: Dict[str, Any]) -> Dict[str, Any]:
+    """Create missing context files, Master-Plan charter and the specs directory."""
+    facts = detect(workspace_root)
+    created: List[str] = []
+    kept: List[str] = []
+    for rel, text in context_texts(workspace_root, answers, facts).items():
+        _create(workspace_root / rel, text, created, kept, workspace_root)
     (workspace_root / "docs" / "specs").mkdir(parents=True, exist_ok=True)
     return {"mode": "brownfield" if facts.brownfield else "greenfield", "created": created, "kept": kept}
 

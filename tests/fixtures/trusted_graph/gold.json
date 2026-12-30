@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "scope_note": "Hand-labelled from the fixture sources. One tiny fixture per family (Ruby, PHP and Scala were added by DEV-344 and need their grammar; shell, rust, jvm, cpp, csharp, sql, dockerfile, prisma were added by DEV-064 follow-up). Counts are small; this is a smoke corpus and not broad parity evidence.",
+ "scope_note": "Hand-labelled from the fixture sources. One tiny fixture per family (Ruby, PHP and Scala were added by DEV-345 and need their grammar; shell, rust, jvm, cpp, csharp, sql, dockerfile, prisma were added by DEV-064 follow-up). Counts are small; this is a smoke corpus and not broad parity evidence.",
  "families": {
   "python": {
    "root": "python",

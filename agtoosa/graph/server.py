@@ -399,7 +399,8 @@ class StudioHTTPHandler(BaseHTTPRequestHandler):
             if with_hooks and ws_root:
                 try:
                     from agtoosa.watcher.hooks import install_git_hooks
-                    hooks_status = install_git_hooks(ws_root)
+                    # Hooks that can stop a commit or push need an explicit yes (DEV-344).
+                    hooks_status = install_git_hooks(ws_root, blocking=bool(req_data.get("blocking_hooks", False)))
                 except Exception:
                     hooks_status = {}
             result["git_hooks_installed"] = hooks_status

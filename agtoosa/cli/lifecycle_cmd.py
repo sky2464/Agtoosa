@@ -1066,8 +1066,11 @@ def cmd_agent_init(args: Any, workspace_root: Path) -> int:
     res = enforcer.install_all(targets=targets, with_git_hooks=with_hooks)
     res["git_hooks_installed"] = {}
     if with_hooks:
-        from agtoosa.watcher.hooks import install_git_hooks
-        res["git_hooks_installed"] = install_git_hooks(workspace_root)
+        from agtoosa.watcher.hooks import install_git_hooks, new_blocking_hooks
+        from agtoosa.cli.onboard_cmd import want_blocking_hooks
+        interactive = sys.stdin.isatty() and sys.stdout.isatty() and not getattr(args, "json", False)
+        res["git_hooks_installed"] = install_git_hooks(workspace_root, blocking=want_blocking_hooks(args, workspace_root, interactive))
+        res["hooks_not_added"] = new_blocking_hooks(workspace_root)
     res["claude_hook_installed"] = False
     if target in ("all", "claude"):
         from agtoosa.workflow.hook_guard import install_claude_hooks
@@ -1109,7 +1112,10 @@ def cmd_agent_init(args: Any, workspace_root: Path) -> int:
     print("✨ Autopilot Active! You don't need to manually run commands:")
     print("   • AI agents (Cursor, Claude, Copilot, Antigravity) automatically query context")
     print("     and sync your AST knowledge graph via AGENTS.md.")
-    print("   • Git hooks automatically prevent circular dependencies before commits.")
+    if res["git_hooks_installed"].get("pre-commit"):
+        print("   • Git hooks automatically prevent circular dependencies before commits.")
+    if res.get("hooks_not_added"):
+        print("   • Git hooks that can block a commit or push were not added. To add them: agtoosa guard --install-hooks")
     print("   From now on, every change you make automatically benefits without manual chores.")
     print("═" * 75 + "\n")
     return 0

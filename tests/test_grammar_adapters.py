@@ -513,7 +513,7 @@ def test_dev320_missing_grammar_reports_unavailable(monkeypatch):
     monkeypatch.delitem(ga._PARSERS, "scala", raising=False)
 
 
-# --- DEV-344: the grammars are used when a workspace is indexed, not only when called directly ---
+# --- DEV-345: the grammars are used when a workspace is indexed, not only when called directly ---
 
 _DEV344_FILES = {
     "ruby": ("a.rb", 'require "json"\nclass Shop < Base\n  include Countable\n  # def ghost; end\n  def run; end\nend\n'),
@@ -522,7 +522,7 @@ _DEV344_FILES = {
 }
 
 
-def _index_dev344(tmp_path, lang):
+def _index_dev345(tmp_path, lang):
     from agtoosa.graph.store import GraphStore
     from agtoosa.parser import ParserEngine
     name, src = _DEV344_FILES[lang]
@@ -534,12 +534,12 @@ def _index_dev344(tmp_path, lang):
 
 
 @pytest.mark.parametrize("lang", sorted(_DEV344_FILES))
-def test_dev344_indexing_records_functions_classes_and_imports(tmp_path, lang):
-    """DEV-344 AC-1: declarations reach the graph; Ruby keeps its mixin and inheritance edges."""
+def test_dev345_indexing_records_functions_classes_and_imports(tmp_path, lang):
+    """DEV-345 AC-1: declarations reach the graph; Ruby keeps its mixin and inheritance edges."""
     from agtoosa.parser import grammar_adapters as ga
     if ga._parser_for(lang) is None:
         pytest.skip(f"{lang} grammar not installed")
-    name, nodes, edges = _index_dev344(tmp_path, lang)
+    name, nodes, edges = _index_dev345(tmp_path, lang)
     kinds = {(n["node_type"], n["name"]) for n in nodes}
     assert ("class", "Shop") in kinds and ("function", "run") in kinds
     assert any(kind == "import" for kind, _ in kinds)
@@ -552,12 +552,12 @@ def test_dev344_indexing_records_functions_classes_and_imports(tmp_path, lang):
 
 
 @pytest.mark.parametrize("lang", sorted(_DEV344_FILES))
-def test_dev344_indexing_without_the_grammar_is_reported_truthfully(tmp_path, monkeypatch, lang):
-    """DEV-344 AC-2: no grammar means a regex fallback for Ruby and unavailable for PHP and Scala."""
+def test_dev345_indexing_without_the_grammar_is_reported_truthfully(tmp_path, monkeypatch, lang):
+    """DEV-345 AC-2: no grammar means a regex fallback for Ruby and unavailable for PHP and Scala."""
     from agtoosa.parser import grammar_adapters as ga
     from agtoosa.parser.capabilities import CAPABILITY_REGISTRY
     monkeypatch.setitem(ga._PARSERS, lang, None)
-    name, nodes, _ = _index_dev344(tmp_path, lang)
+    name, nodes, _ = _index_dev345(tmp_path, lang)
     names = {n["name"] for n in nodes}
     assert name in names
     if lang == "ruby":
@@ -568,8 +568,8 @@ def test_dev344_indexing_without_the_grammar_is_reported_truthfully(tmp_path, mo
         assert CAPABILITY_REGISTRY.effective(lang) == ("unavailable", "planned")
 
 
-def test_dev344_existing_graph_is_reread_after_the_upgrade(tmp_path, monkeypatch):
-    """DEV-344 AC-4: a graph built by the previous parser version re-reads unchanged files."""
+def test_dev345_existing_graph_is_reread_after_the_upgrade(tmp_path, monkeypatch):
+    """DEV-345 AC-4: a graph built by the previous parser version re-reads unchanged files."""
     from agtoosa.graph.store import GraphStore
     from agtoosa.parser import ParserEngine
     assert ParserEngine.PARSER_VERSION >= 6

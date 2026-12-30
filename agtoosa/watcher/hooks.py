@@ -3,7 +3,7 @@
 import os
 from pathlib import Path
 import stat
-from typing import Dict
+from typing import Dict, List
 
 HOOK_SIGNATURE = "# Agtoosa Git Hook"
 
@@ -38,10 +38,18 @@ def _get_hooks_dir(workspace_root: Path) -> Path:
     return workspace_root / ".git" / "hooks"
 
 
-def install_git_hooks(workspace_root: Path) -> Dict[str, bool]:
+def new_blocking_hooks(workspace_root: Path) -> List[str]:
+    """Hooks that can stop a commit or push and that no one has in place yet (DEV-344)."""
+    if not (workspace_root / ".git").is_dir():
+        return []
+    return [name for name in BLOCKING_HOOKS if not (_get_hooks_dir(workspace_root) / name).exists()]
+
+
+def install_git_hooks(workspace_root: Path, blocking: bool = True) -> Dict[str, bool]:
     """Install pre-commit, pre-push, post-merge, and post-checkout hooks into repository .git/hooks/.
 
-    A hook the user already had is left as it is and reported as False.
+    A hook the user already had is left as it is and reported as False. With ``blocking=False`` the hooks that can
+    stop a commit or push are not added; one Agtoosa installed earlier is still refreshed.
     """
     hooks_dir = _get_hooks_dir(workspace_root)
     if not (workspace_root / ".git").is_dir():
@@ -50,7 +58,10 @@ def install_git_hooks(workspace_root: Path) -> Dict[str, bool]:
     hooks_dir.mkdir(parents=True, exist_ok=True)
     status: Dict[str, bool] = {}
 
+    waiting = [] if blocking else new_blocking_hooks(workspace_root)
     for hook_name, script_content in HOOK_SCRIPTS.items():
+        if hook_name in waiting:
+            continue
         hook_path = hooks_dir / hook_name
         try:
             if hook_path.exists() and HOOK_SIGNATURE not in hook_path.read_text(encoding="utf-8", errors="replace"):

@@ -11,7 +11,7 @@ from agtoosa.parser.base import BaseParser
 class PolyglotParser(BaseParser):
     """Extracts symbols, definitions, and dependencies from Go, Rust, Java/Kotlin, C/C++, C#, Ruby, SQL, and Dockerfile.
 
-    PHP and Scala are read only when their optional grammar is installed (DEV-344).
+    PHP and Scala are read only when their optional grammar is installed (DEV-345).
     """
 
     # Supported extensions and special filenames
@@ -440,7 +440,7 @@ class PolyglotParser(BaseParser):
                       lambda m: re.sub(r"[^\n]", " ", m.group(0)), content, flags=re.DOTALL)
 
     def _parse_grammar_only(self, content: str, rel_path: str, file_node_id: str) -> Tuple[List[Node], List[Edge]]:
-        """No regex fallback: without the grammar only the file itself is recorded (DEV-344)."""
+        """No regex fallback: without the grammar only the file itself is recorded (DEV-345)."""
         return [], []
 
     RUBY_CLASS_REGEX = re.compile(r"^\s*(class|module)\s+([A-Z][\w:]*)(?:\s*<\s*([A-Z][\w:]*))?", re.MULTILINE)
