@@ -19,7 +19,8 @@ Exit code: 1 on any `fail` (and on `warn` with `--strict`), else 0. `--migrate` 
 
 Checks: `python`, `install` (PATH conflicts), `hooks`, `git_hooks`, `guard`, `graph` (staleness), `adapters`
 (damaged or outdated rules block), `state` (graph schema and policy version), `writable`, `approval_key`,
-`instructions`, `commands` (recorded commands whose last run ended in an error, from `.agtoosa/commands.jsonl`).
+`instructions`, `commands` (recorded commands whose last run ended in an error, from `.agtoosa/commands.jsonl`),
+`setup` (the last `agtoosa setup` run did not finish).
 
 ## Instruction file audit
 

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agtoosa/contracts/interchange-manifest-v1.schema.json",
+  "title": "Interchange manifest",
+  "description": "A story in neutral form, between Agtoosa and another framework. `story` is absent on an import.",
+  "type": "object",
+  "required": [
+    "title",
+    "status",
+    "acceptance",
+    "tasks",
+    "notes"
+  ],
+  "properties": {
+    "story": {
+      "type": "string",
+      "pattern": "^DEV-[0-9]+$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "acceptance": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "text",
+          "done"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "done": {
+            "type": "boolean"
+          },
+          "depends": {
+            "type": "array",
+            "description": "Task numbers this task waits for.",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)*$"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -60,3 +60,13 @@ def failed_commands(root: Path) -> List[Dict[str, Any]]:
         if isinstance(entry, dict) and entry.get("command"):
             newest[str(entry["command"])] = entry
     return sorted((e for e in newest.values() if e.get("status") == "error"), key=lambda e: str(e.get("at")))
+
+
+LOG = JOURNAL
+
+
+def note_run(root: Path, command: str, started: float, code: int, story: str = "") -> None:
+    """Note one finished run (DEV-335). ``started`` comes from ``time.monotonic()``; any non-zero code is an error."""
+    _write_line(root, {"command": command, "story": story, "status": "ok" if code == 0 else "error",
+                       "duration_ms": int((time.monotonic() - started) * 1000), "engine": __version__, "inputs": "",
+                       "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")})
