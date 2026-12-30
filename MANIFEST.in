@@ -1,2 +1,3 @@
 include README.md
 recursive-include agtoosa/graph/web *
+recursive-include agtoosa/workflow/packs *

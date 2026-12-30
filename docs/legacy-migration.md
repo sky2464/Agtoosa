@@ -21,6 +21,25 @@ Both `Docs/` and `docs/` source roots are recognised; destinations use the lower
   It refuses if migrated files were edited since, unless `--force`.
 * `agtoosa migrate list` shows recorded migrations.
 
+## Packs
+
+The older generator's packs are official packs here, under shorter names. `agtoosa migrate legacy` does not install them; run `agtoosa registry install NAME --yes`.
+
+| Legacy pack | Official pack |
+|---|---|
+| `official-api` | `api` |
+| `official-infra` | `infra` |
+| `official-react` | `react` |
+| `official-security` | `security` |
+| `official-web` | `web` |
+| `ext-ml-pipeline` | `ext-ml-pipeline` |
+| `ext-react-native` | `ext-react-native` |
+| `preset-fullstack-ml` | `preset-fullstack-ml` |
+
+The older catalog only listed the last three and linked to files kept elsewhere, so their content here is new. `web-stack` is a preset the older generator did not have. `bash agtoosa.sh --registry install` becomes `agtoosa registry install`.
+
+## Verification
+
 Verified against a fixture built from the AgToosa-legacy template layout in `tests/test_platform_tools.py`; the four external legacy projects were outside this workspace.
 
 Verification command: `.venv/bin/python -m pytest tests/test_platform_tools.py -q`.
