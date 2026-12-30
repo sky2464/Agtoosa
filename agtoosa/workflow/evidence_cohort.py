@@ -25,7 +25,7 @@ def hash_corpus(directory: Path) -> str:
     """Stable sha256 over relative paths and bytes of every file under a directory."""
     h = hashlib.sha256()
     for p in sorted(x for x in directory.rglob("*") if x.is_file()):
-        h.update(str(p.relative_to(directory)).encode())
+        h.update(p.relative_to(directory).as_posix().encode())
         h.update(b"\0")
         h.update(p.read_bytes())
         h.update(b"\0")

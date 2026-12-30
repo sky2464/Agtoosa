@@ -473,7 +473,7 @@ def cmd_graph_symbols(args: Any, workspace_root: Path) -> int:
     try:
         p_obj = Path(rel_path)
         if p_obj.is_absolute():
-            rel_path = str(p_obj.relative_to(workspace_root))
+            rel_path = p_obj.relative_to(workspace_root).as_posix()
     except ValueError:
         pass
     rel_path = rel_path.replace("\\", "/")

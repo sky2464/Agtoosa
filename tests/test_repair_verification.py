@@ -87,7 +87,7 @@ def test_verification_command_failure_triggers_rollback():
 
         test_file = workspace / "test.py"
         original_content = "def keeper():\n    return 42\n"
-        test_file.write_text(original_content)
+        test_file.write_text(original_content, newline="\n")
 
         import hashlib
         orig_hash = hashlib.sha256(original_content.encode("utf-8")).hexdigest()
@@ -133,7 +133,7 @@ def test_reindex_after_successful_repair_reflects_new_source(tmp_path):
     db.parent.mkdir(parents=True)
     store = GraphStore(db)
     content = "def keeper():\n    return 1\n\n\ndef helper():\n    return 2\n"
-    (tmp_path / "m.py").write_text(content)
+    (tmp_path / "m.py").write_text(content, newline="\n")
     ParserEngine().index_workspace(tmp_path, store)
     assert store.query_fts("helper")
     plan = _plan_for(tmp_path, content, PatchAction("DELETE_SYMBOL", "m.py", "helper", 5, 6, ""))
@@ -149,7 +149,7 @@ def test_required_project_check_failure_rolls_back_and_restores_graph(tmp_path):
     db.parent.mkdir(parents=True)
     store = GraphStore(db)
     content = "def keeper():\n    return 1\n\n\ndef helper():\n    return 2\n"
-    (tmp_path / "m.py").write_text(content)
+    (tmp_path / "m.py").write_text(content, newline="\n")
     ParserEngine().index_workspace(tmp_path, store)
     plan = _plan_for(tmp_path, content, PatchAction("DELETE_SYMBOL", "m.py", "helper", 5, 6, ""))
     result = PRAgentRepairEngine(store, tmp_path).apply_and_verify(plan, dry_run=False, verification_commands=[[sys.executable, "-c", "import sys; sys.exit(3)"]])

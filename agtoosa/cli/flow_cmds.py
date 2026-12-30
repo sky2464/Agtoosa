@@ -8,6 +8,7 @@ from typing import Any
 from agtoosa.security import approvals
 from agtoosa.workflow import adapters as ad
 from agtoosa.workflow import checkpoints as cp
+from agtoosa.workflow import command_log
 from agtoosa.workflow import dogfood as dg
 from agtoosa.workflow import lean_budget as lb
 from agtoosa.workflow import roles as rl
@@ -78,8 +79,26 @@ def cmd_budget(args: Any, root: Path) -> int:
     return 0
 
 
+def _show_specialists(args: Any) -> int:
+    lanes = rl.specialists()
+    if args.json:
+        print(json.dumps({"specialists": lanes}, indent=2))
+        return 0
+    for kind, heading in (("job", "One per job:"), ("review", "One per point of view, for a review:")):
+        print(heading)
+        for lane in (s for s in lanes if s["kind"] == kind):
+            print(f"  {lane['specialist']:12} {lane['purpose']}{'' if lane['edits'] else ' Read-only.'}")
+            print(f"  {'':12} {', '.join(lane['commands'])}")
+    return 0
+
+
 @guarded
 def cmd_roles(args: Any, root: Path) -> int:
+    if args.roles_action == "specialists":
+        return command_log.run_noted(root, "roles specialists", "", {}, lambda: _show_specialists(args))
+    if args.json:
+        print(json.dumps(rl.route(root, args.job) if args.roles_action == "route" and args.job else rl.table(root), indent=2))
+        return 0
     if args.roles_action == "route":
         if not args.job:
             return _fail("give a job, for example: roles route review")

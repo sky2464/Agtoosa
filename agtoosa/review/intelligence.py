@@ -309,7 +309,7 @@ class ReviewIntelligenceEngine:
                 ["git", "status", "--porcelain", "-uall"],
                 cwd=self.workspace_root,
                 capture_output=True,
-                text=True,
+                text=True, encoding="utf-8", errors="replace",
                 check=True
             )
             files = []
@@ -329,7 +329,7 @@ class ReviewIntelligenceEngine:
 
     def _inside_git_tree(self) -> bool:
         probe = subprocess.run(["git", "rev-parse", "--is-inside-work-tree"],
-                               cwd=self.workspace_root, capture_output=True, text=True)
+                               cwd=self.workspace_root, capture_output=True, text=True, encoding="utf-8", errors="replace")
         return probe.returncode == 0
 
     def diff_against_git(self, base_ref: str = "HEAD") -> Dict[str, Any]:

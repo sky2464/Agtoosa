@@ -36,7 +36,7 @@ TEXT_SUFFIXES = {".py", ".js", ".ts", ".json", ".yml", ".yaml", ".toml", ".env",
 
 def _git_files(root: Path) -> Optional[List[str]]:
     try:
-        out = subprocess.run(["git", "ls-files"], cwd=root, capture_output=True, text=True, timeout=30, check=True).stdout
+        out = subprocess.run(["git", "ls-files"], cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30, check=True).stdout
     except (OSError, subprocess.SubprocessError):
         return None
     return [f for f in out.split("\n") if f]

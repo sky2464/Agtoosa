@@ -369,7 +369,7 @@ class PRAgentRepairEngine:
                         cmd,
                         cwd=str(self.workspace_root),
                         capture_output=True,
-                        text=True
+                        text=True, encoding="utf-8", errors="replace"
                     )
                     if proc.returncode != 0:
                         if backup_id:
@@ -428,7 +428,7 @@ class PRAgentRepairEngine:
                 ["git", "rev-parse", "--abbrev-ref", "HEAD"],
                 cwd=cwd,
                 capture_output=True,
-                text=True,
+                text=True, encoding="utf-8", errors="replace",
                 check=True
             )
             current_branch = branch_out.stdout.strip()
@@ -444,7 +444,7 @@ class PRAgentRepairEngine:
                     ["git", "checkout", "-b", branch_name],
                     cwd=cwd,
                     capture_output=True,
-                    text=True,
+                    text=True, encoding="utf-8", errors="replace",
                     check=True
                 )
 
@@ -454,7 +454,7 @@ class PRAgentRepairEngine:
                     ["git", "add", f],
                     cwd=cwd,
                     capture_output=True,
-                    text=True,
+                    text=True, encoding="utf-8", errors="replace",
                     check=True
                 )
 
@@ -464,7 +464,7 @@ class PRAgentRepairEngine:
                 ["git", "commit", "-m", commit_msg],
                 cwd=cwd,
                 capture_output=True,
-                text=True,
+                text=True, encoding="utf-8", errors="replace",
                 check=True
             )
 
@@ -473,7 +473,7 @@ class PRAgentRepairEngine:
                 ["git", "rev-parse", "HEAD"],
                 cwd=cwd,
                 capture_output=True,
-                text=True,
+                text=True, encoding="utf-8", errors="replace",
                 check=True
             )
             commit_hash = rev_res.stdout.strip()[:8]

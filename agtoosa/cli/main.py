@@ -173,8 +173,20 @@ def cmd_update(args: Any, workspace_root: Path) -> int:
     return res.returncode or 1
 
 
+def ensure_utf8_stdio() -> None:
+    """Read and write UTF-8 also where Windows defaults to cp1252, which has no emoji."""
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
+
+
 def main(argv=None) -> int:
     if argv is None:
+        ensure_utf8_stdio()  # the installed 'agtoosa' command starts here, not in __main__
         argv = sys.argv[1:]
 
     # Fast-path for emergency rollback: always works even if codebase has syntax errors
@@ -658,8 +670,10 @@ def main(argv=None) -> int:
     bud_p.add_argument("--json", action="store_true")
 
     rol_p = subparsers.add_parser("roles", help="Role agents and per-job model routing")
-    rol_p.add_argument("roles_action", choices=["list", "route"])
+    rol_p.add_argument("roles_action", choices=["list", "route", "specialists"],
+                       help="list: roles and tiers; route: the role for a job; specialists: job and review lanes with the commands each uses")
     rol_p.add_argument("job", nargs="?")
+    rol_p.add_argument("--json", action="store_true")
 
     trk_p = subparsers.add_parser("track", help="Dogfood track in the Agtoosa repo: engine (internal logic) or product (next specs)")
     trk_p.add_argument("track_value", nargs="?", choices=["engine", "product", "auto"])
@@ -999,6 +1013,10 @@ def main(argv=None) -> int:
     review_parser.add_argument("--strict", action="store_true", help="Fail with non-zero exit code on any drift warning")
     review_parser.add_argument("--junit", type=str, help="JUnit XML results for the spec drift gate (a failing proving test fails its criterion)")
     review_parser.add_argument("--json", action="store_true", help="Output review report as JSON")
+    review_parser.add_argument("--cross-model", action="store_true",
+                               help="Print a review prompt for a second model, with secrets redacted. Nothing is sent and no verdict is given")
+    review_parser.add_argument("--result", type=str, metavar="FILE", help="With --cross-model: record the second model's reply as evidence")
+    review_parser.add_argument("--story", type=str, metavar="DEV-n", help="With --cross-model: include this story's acceptance criteria")
     add_format_args(review_parser)
     review_sub = review_parser.add_subparsers(dest="review_action")
 
@@ -1136,7 +1154,7 @@ def main(argv=None) -> int:
     ship_parser.add_argument("story", nargs="?", default="all", help="Story ID to verify and ship, a planned version such as 0.2.0 to release, or 'all' (default: all)")
     ship_parser.add_argument("extra", nargs="?", default=None, help="With `ship retro`: the story id")
     ship_parser.add_argument("--release", action="store_true", help="Ship phase: readiness, changelog entry, spec archive and plan update in one run")
-    ship_parser.add_argument("--readiness", action="store_true", help="Show release readiness for the story without shipping")
+    ship_parser.add_argument("--readiness", action="store_true", help="Show what blocks the story without shipping; with 'all', run the project launch checklist")
     ship_parser.add_argument("--release-version", type=str, default=None, help="Changelog heading version (default: Unreleased)")
     ship_parser.add_argument("--deploy", action="store_true", help="After --release, run .agtoosa/ship.yml deploy hook (person at a terminal, explicit confirmation)")
     ship_parser.add_argument("--json", action="store_true", help="Output ship verification as JSON")
@@ -1576,6 +1594,12 @@ def main(argv=None) -> int:
         elif getattr(args, "review_action", None) == "boundaries":
             from agtoosa.cli.lifecycle_cmd import cmd_review_boundaries
             return cmd_review_boundaries(args, workspace_root)
+        elif args.cross_model:
+            from agtoosa.cli.phase_cmds import cmd_cross_review
+            return cmd_cross_review(args, workspace_root)
+        elif args.result or args.story:
+            print("❌ --result and --story go with --cross-model", file=sys.stderr)
+            return 3
         else:
             from agtoosa.cli.lifecycle_cmd import cmd_lifecycle_review
             return cmd_lifecycle_review(args, workspace_root)
