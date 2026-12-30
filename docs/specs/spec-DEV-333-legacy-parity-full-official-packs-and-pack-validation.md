@@ -50,7 +50,7 @@
 
 - [x] **Task 1**: Do: move pack content to data files, load them, and port the legacy pack docs. Change only: `agtoosa/workflow/official_packs.py`, `agtoosa/workflow/packs/`, `pyproject.toml`, `tests/test_official_packs.py`. Leave alone: `project.dependencies` and the `web-stack` preset's behaviour. Test: each pack installs its five files, and a wheel built in a temp folder contains them. Done when: `python -m pytest tests/test_official_packs.py -q` passes. (AC-1, AC-5)
 - [x] **Task 2**: Do: port the two extensions and the preset. Change only: `agtoosa/workflow/packs/`, `tests/test_official_packs.py`. Leave alone: existing pack names. Test: install of each; the preset also installs what it includes. Done when: `python -m pytest tests/test_official_packs.py -q` passes. (AC-2)
-- [ ] **Task 3**: Do: add `registry validate` with path containment and the `--json` output. Change only: `agtoosa/workflow/registry.py`, `agtoosa/cli/delivery_cmds.py`, `agtoosa/cli/main.py`, `tests/test_registry_validate.py`. Leave alone: online index code. Test: missing file, extra file, bad version and traversal cases fail. Done when: `python -m pytest tests/test_registry_validate.py -q` passes. (AC-3, AC-4)
+- [x] **Task 3**: Do: add `registry validate` with path containment and the `--json` output. Change only: `agtoosa/workflow/registry.py`, `agtoosa/cli/delivery_cmds.py`, `agtoosa/cli/main.py`, `tests/test_registry_validate.py`. Leave alone: online index code. Test: missing file, extra file, bad version and traversal cases fail. Done when: `python -m pytest tests/test_registry_validate.py -q` passes. (AC-3, AC-4)
 - [ ] **Task 4**: Do: add the pack rows to the legacy mapping. Change only: `docs/legacy-migration.md`. Leave alone: `docs/registry-pack-authoring.md`. Test: `agtoosa registry list` names every pack in the table. Done when: `python -m pytest tests/test_official_packs.py -q` passes. (AC-2)
 
 ## Threat model (STRIDE)
@@ -86,3 +86,4 @@
 
 - 2026-12-30 Task 1: `/Users/chicademy/Documents/Code/Agtoosa-DEV-333/../Agtoosa/.venv/bin/python -m pytest tests/test_official_packs.py -q` passed (exit 0)
 - 2026-12-30 Task 2: `/Users/chicademy/Documents/Code/Agtoosa-DEV-333/../Agtoosa/.venv/bin/python -m pytest tests/test_official_packs.py -q` passed (exit 0)
+- 2026-12-30 Task 3: `/Users/chicademy/Documents/Code/Agtoosa-DEV-333/../Agtoosa/.venv/bin/python -m pytest tests/test_registry_validate.py -q` passed (exit 0)

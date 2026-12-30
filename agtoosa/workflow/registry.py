@@ -13,8 +13,10 @@ from agtoosa.workflow import official_packs
 
 PACKS = Path(".agtoosa") / "packs"
 INSTALLED = PACKS / "installed.json"
+VERSION = re.compile(r"^\d+\.\d+\.\d+$")
 NAME = re.compile(r"^[a-z][a-z0-9-]{1,40}$")
 MAX_PACK_BYTES = 256 * 1024
+MANIFEST_TEXT = ("name", "version", "kind", "summary")
 
 
 class RegistryError(ValueError):
@@ -69,7 +71,7 @@ def render_problems(pack: Dict[str, Any]) -> List[str]:
     if pack.get("kind") not in ("extension", "preset"):
         errs.append("kind must be extension or preset")
     for rel, text in sorted(pack.get("files", {}).items()):
-        if rel.startswith("/") or ".." in Path(rel).parts or "\\" in rel:
+        if not official_packs.is_contained(PACKS, rel):
             errs.append(f"{rel}: path escapes the pack")
         elif not isinstance(text, str) or not text.strip():
             errs.append(f"{rel}: empty")
@@ -78,6 +80,79 @@ def render_problems(pack: Dict[str, Any]) -> List[str]:
     if pack.get("kind") == "preset" and not pack.get("includes"):
         errs.append("a preset must list includes")
     return errs
+
+
+def manifest_problems(folder: Path) -> List[str]:
+    """What is wrong with one pack folder: its manifest, its file list, and the files themselves."""
+    try:
+        path = folder / "manifest.json"
+        if path.stat().st_size > MAX_PACK_BYTES:
+            return ["manifest.json: too large"]
+        meta = json.loads(path.read_text(encoding="utf-8"))
+    except OSError:
+        return ["manifest.json: missing or unreadable"]
+    except ValueError:
+        return ["manifest.json: not valid JSON"]
+    if not isinstance(meta, dict):
+        return ["manifest.json: must be a JSON object"]
+    errs = [f"manifest.json: {key} must be non-empty text" for key in MANIFEST_TEXT if not isinstance(meta.get(key), str) or not meta[key].strip()]
+    if type(meta.get("schema_version")) is not int or meta["schema_version"] != 1:
+        errs.append("manifest.json: schema_version must be 1")
+    if meta.get("name") != folder.name:
+        errs.append(f"manifest.json: name must match the folder ({folder.name})")
+    if not VERSION.match(str(meta.get("version", ""))):
+        errs.append("manifest.json: version must look like 1.2.3")
+    includes = meta.get("includes", [])
+    if not isinstance(includes, list) or not all(isinstance(i, str) and NAME.match(i) for i in includes):
+        errs.append("manifest.json: includes must be a list of pack names")
+    listed = meta.get("files")
+    if not isinstance(listed, list) or not listed or not all(isinstance(rel, str) for rel in listed):
+        return errs + ["manifest.json: files must be a non-empty list of paths"]
+    if len(set(listed)) != len(listed):
+        errs.append("manifest.json: files lists a path twice")
+    texts: Dict[str, Any] = {}
+    size = 0
+    for rel in sorted(set(listed)):
+        if not official_packs.is_contained(folder, rel):
+            errs.append(f"{rel}: path escapes the pack")
+            continue
+        target = folder / rel
+        if not target.is_file():
+            errs.append(f"{rel}: listed but missing")
+            continue
+        size += target.stat().st_size
+        if size > MAX_PACK_BYTES:
+            return errs + ["the pack is too large"]
+        try:
+            texts[rel] = target.read_text(encoding="utf-8")
+        except (OSError, ValueError):
+            errs.append(f"{rel}: not readable as UTF-8 text")
+            continue
+        if safe_write.has_secret(texts[rel]):
+            errs.append(f"{rel}: looks like it contains a credential")
+    present = {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_symlink() or not p.is_dir()}
+    errs += [f"{rel}: not listed in the manifest" for rel in sorted(present - set(listed))]
+    return errs + render_problems({**meta, "files": texts})
+
+
+def validate(base: Optional[Path] = None, name: Optional[str] = None) -> Dict[str, List[str]]:
+    """Problems by pack for every folder under `base` (default: the packs that ship with Agtoosa), or for one pack."""
+    base = base or official_packs.PACK_DIR
+    folders = {p.name: p for p in sorted(base.iterdir()) if p.is_dir()} if base.is_dir() else {}
+    if not folders:
+        raise RegistryError(f"no packs found in {base}")
+    if name is not None and name not in folders:
+        raise RegistryError(f"no pack folder '{name}' to validate")
+    known = set(folders) | set(official_packs.PACKS)
+    out: Dict[str, List[str]] = {}
+    for pack, folder in folders.items():
+        if name is not None and pack != name:
+            continue
+        out[pack] = manifest_problems(folder)
+        if not out[pack]:
+            includes = json.loads((folder / "manifest.json").read_text(encoding="utf-8")).get("includes", [])
+            out[pack] = [f"manifest.json: includes unknown pack {i}" for i in includes if i not in known]
+    return out
 
 
 def preview(root: Path, name: str, index: Optional[Dict[str, Any]] = None, pack: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:

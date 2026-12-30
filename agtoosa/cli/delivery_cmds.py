@@ -106,6 +106,16 @@ def cmd_lane(args: Any, root: Path) -> int:
 
 @guarded
 def cmd_registry(args: Any, root: Path) -> int:
+    if args.registry_action == "validate":
+        found = rg.validate(name=args.name)
+        bad = sum(1 for problems in found.values() if problems)
+        if args.json:
+            print(json.dumps({"ok": not bad, "packs": found}, indent=2, sort_keys=True))
+        else:
+            for name, problems in found.items():
+                print(f"{'❌' if problems else '✅'} {name}" + "".join(f"\n   {p}" for p in problems))
+            print(f"{len(found)} pack(s) checked, {bad} with problems")
+        return 1 if bad else 0
     index = rg.load_index(root, args.index_url) if args.online else rg.official_index()
     act = args.registry_action
     if act == "list":

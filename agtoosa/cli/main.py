@@ -559,12 +559,14 @@ def main(argv=None) -> int:
     lane_p.add_argument("--cleanup", action="store_true", help="With merge: remove lanes afterwards")
 
     reg_p = subparsers.add_parser("registry", help="Verified pack registry (offline by default)")
-    reg_p.add_argument("registry_action", choices=["list", "search", "show", "install"])
+    reg_p.add_argument("registry_action", choices=["list", "search", "show", "install", "validate"],
+                       help="validate checks the packs that ship with Agtoosa")
     reg_p.add_argument("name", nargs="?")
     reg_p.add_argument("--yes", action="store_true", help="Consent to the previewed writes")
     reg_p.add_argument("--online", action="store_true", help="Use a remote index (needs --index-url and policy approval)")
     reg_p.add_argument("--index-url", type=str)
     reg_p.add_argument("--all", action="store_true", help="With list: show the whole index")
+    reg_p.add_argument("--json", action="store_true", help="With validate: output as JSON")
 
     subparsers.add_parser("catalog", help="Browse extensions and presets")
 
