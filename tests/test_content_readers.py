@@ -19,7 +19,7 @@ def _zip(path: Path, parts: dict) -> Path:
 
 def test_markdown_sections_have_stable_distinct_ids_and_line_citations(tmp_path):
     p = tmp_path / "d.md"
-    p.write_text("# Title\nintro\n## Usage\nfirst\n## Usage\nsecond\n```\n# not a heading\n```\n")
+    p.write_text("# Title\nintro\n## Usage\nfirst\n## Usage\nsecond\n```\n# not a heading\n```\n", encoding="utf-8")
     res = orr.read_content(p, "d.md")
     assert res.complete
     ids = [s.section_id for s in res.sections]

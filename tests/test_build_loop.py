@@ -25,8 +25,8 @@ def repo(tmp_path):
     git(tmp_path, "config", "user.name", "t")
     (tmp_path / "docs/specs").mkdir(parents=True)
     (tmp_path / "docs/specs/spec-DEV-001-x.md").write_text(
-        "# DEV-001: X\n\n> **Status:** Build-ready\n\n## Tasks\n\n- [ ] **Task 1.1**: first slice\n- [ ] **Task 1.2**: second slice\n")
-    (tmp_path / "docs/Master-Plan.md").write_text("# Plan\n\n## Stories\n\n| Story | Title | Status | Spec |\n|---|---|---|---|\n| DEV-001 | X | Planned | x |\n")
+        "# DEV-001: X\n\n> **Status:** Build-ready\n\n## Tasks\n\n- [ ] **Task 1.1**: first slice\n- [ ] **Task 1.2**: second slice\n", encoding="utf-8")
+    (tmp_path / "docs/Master-Plan.md").write_text("# Plan\n\n## Stories\n\n| Story | Title | Status | Spec |\n|---|---|---|---|\n| DEV-001 | X | Planned | x |\n", encoding="utf-8")
     approvals.create(tmp_path, "DEV-001", "spec", tmp_path / "docs/specs/spec-DEV-001-x.md", "tester")
     git(tmp_path, "add", "-A")
     git(tmp_path, "commit", "-qm", "init")
@@ -34,12 +34,12 @@ def repo(tmp_path):
 
 
 def stage(root, name="a.py", text="x = 1\n"):
-    (root / name).write_text(text)
+    (root / name).write_text(text, encoding="utf-8")
     git(root, "add", name)
 
 
 def spec_text(root):
-    return (root / "docs/specs/spec-DEV-001-x.md").read_text()
+    return (root / "docs/specs/spec-DEV-001-x.md").read_text(encoding="utf-8")
 
 
 def test_each_completed_task_gets_a_commit_and_a_recorded_result(repo):
@@ -50,11 +50,11 @@ def test_each_completed_task_gets_a_commit_and_a_recorded_result(repo):
     assert set(git(repo, "show", "--name-only", "--format=", "HEAD").split()) == {
         "a.py", "docs/Master-Plan.md", "docs/specs/spec-DEV-001-x.md"}
     assert "- [x] **Task 1.1**" in spec_text(repo) and "passed (exit 0)" in spec_text(repo)
-    assert "In progress (1/2)" in (repo / "docs/Master-Plan.md").read_text()
+    assert "In progress (1/2)" in (repo / "docs/Master-Plan.md").read_text(encoding="utf-8")
     stage(repo, "b.py")
     bl.complete_task(repo, "DEV-001", GREEN)
     assert spec_text(repo).count("passed (exit 0)") == 2
-    assert "Tasks complete" in (repo / "docs/Master-Plan.md").read_text()
+    assert "Tasks complete" in (repo / "docs/Master-Plan.md").read_text(encoding="utf-8")
     assert bl.next_task(repo, "DEV-001")["task"] is None
 
 
@@ -69,7 +69,7 @@ def test_red_tests_stop_and_leave_a_resumable_state(repo):
 
 def test_failed_commit_rolls_the_tick_back(repo):
     hook = repo / ".git/hooks/pre-commit"
-    hook.write_text("#!/bin/sh\nexit 1\n")
+    hook.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
     hook.chmod(0o755)
     stage(repo)
     before = spec_text(repo)
@@ -93,7 +93,7 @@ def test_refusals(repo):
 
 def test_unapproved_story_needs_expedite(repo):
     p = repo / "docs/specs/spec-DEV-001-x.md"
-    p.write_text(spec_text(repo).replace("Build-ready", "Planned"))
+    p.write_text(spec_text(repo).replace("Build-ready", "Planned"), encoding="utf-8")
     stage(repo)
     with pytest.raises(bl.BuildError, match="not build-ready"):
         bl.complete_task(repo, "DEV-001", GREEN)
@@ -104,7 +104,7 @@ def test_task_add_writes_well_formed_rows(repo, capsys):
     assert main(["-C", str(repo), "task", "add", "Fix", "a|b", "--type", "bug", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["task"] == "TASK-001"
     assert bl.add_task(repo, "second")["task"] == "TASK-002"
-    plan = (repo / "docs/Master-Plan.md").read_text()
+    plan = (repo / "docs/Master-Plan.md").read_text(encoding="utf-8")
     assert plan.count("## Tasks") == 1 and "| TASK-001 | bug | Fix a/b | Queued |" in plan
     assert main(["-C", str(repo), "task", "add", "--json"]) == 1
 

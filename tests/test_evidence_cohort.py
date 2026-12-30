@@ -8,7 +8,7 @@ from agtoosa.workflow import evidence_cohort as ec
 def _cohort(tmp_path, ref="a" * 40):
     corpus = tmp_path / "corpus"
     corpus.mkdir(exist_ok=True)
-    (corpus / "a.py").write_text("x = 1\n")
+    (corpus / "a.py").write_text("x = 1\n", encoding="utf-8")
     return ec.freeze_cohort({"agtoosa": "b" * 40, "reference": ref}, ["core"], {"dev": corpus}, ["x"],
                             {"provider": "offline"}, {"repeats": 2}), corpus
 
@@ -24,7 +24,7 @@ def test_measure_keeps_raw_samples_and_refuses_unfrozen_or_drifted_corpus(tmp_pa
     c, corpus = _cohort(tmp_path)
     out = ec.measure(c, {"p": lambda: sum(range(1000))}, repeats=3)
     assert len(out["phases"]["p"]["samples"]) == 3 and out["phases"]["p"]["median_ms"] >= 0
-    (corpus / "a.py").write_text("x = 2\n")
+    (corpus / "a.py").write_text("x = 2\n", encoding="utf-8")
     with pytest.raises(ValueError, match="changed after the freeze"):
         ec.measure(c, {"p": lambda: 0})
     with pytest.raises(ValueError, match="not frozen"):

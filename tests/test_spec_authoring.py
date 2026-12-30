@@ -29,68 +29,68 @@ def test_new_spec_parses_back_into_story_criteria_and_tasks(tmp_path):
     nodes = parsed(tmp_path, res)
     assert nodes[NodeType.STORY][0].metadata["story_id"] == res["story"] == "DEV-001"
     assert (len(nodes[NodeType.CRITERION]), len(nodes[NodeType.TASK])) == (2, 1)
-    assert res["story"] in (tmp_path / "docs/Master-Plan.md").read_text()
+    assert res["story"] in (tmp_path / "docs/Master-Plan.md").read_text(encoding="utf-8")
 
 
 def test_ids_never_collide_with_specs_or_master_plan(tmp_path):
     (tmp_path / "docs/specs").mkdir(parents=True)
-    (tmp_path / "docs/specs/spec-DEV-040-old.md").write_text("# DEV-040: Old\n")
-    (tmp_path / "docs/Master-Plan.md").write_text("# Plan\n\nqueued DEV-255\n\n## Later\ntext\n")
+    (tmp_path / "docs/specs/spec-DEV-040-old.md").write_text("# DEV-040: Old\n", encoding="utf-8")
+    (tmp_path / "docs/Master-Plan.md").write_text("# Plan\n\nqueued DEV-255\n\n## Later\ntext\n", encoding="utf-8")
     a, b = make(tmp_path, "First"), make(tmp_path, "Second")
     assert (a["story"], b["story"]) == ("DEV-256", "DEV-257")
-    plan = (tmp_path / "docs/Master-Plan.md").read_text()
+    plan = (tmp_path / "docs/Master-Plan.md").read_text(encoding="utf-8")
     assert "## Later\ntext" in plan and plan.index("DEV-256 |") < plan.index("DEV-257 |")
 
 
 def test_input_cannot_inject_structure(tmp_path):
     res = make(tmp_path, "T\n## Approval", criteria=["x\n- **AC-9**: sneaky"])
     assert len(parsed(tmp_path, res)[NodeType.CRITERION]) == 1
-    assert "\n## Approval" not in (tmp_path / res["path"]).read_text()
+    assert "\n## Approval" not in (tmp_path / res["path"]).read_text(encoding="utf-8")
 
 
 def test_approval_is_refused_while_gaps_remain(tmp_path):
     res = sa.create(tmp_path, "Vague")
     with pytest.raises(sa.SpecError, match="placeholder"):
         sa.approve(tmp_path, res["story"], "me")
-    assert "Planned" in (tmp_path / res["path"]).read_text()
+    assert "Planned" in (tmp_path / res["path"]).read_text(encoding="utf-8")
 
 
 def test_approve_then_amend_is_recorded_and_needs_reapproval(tmp_path):
     res = make(tmp_path)
     out = sa.approve(tmp_path, res["story"], "navid")
-    text = (tmp_path / res["path"]).read_text()
+    text = (tmp_path / res["path"]).read_text(encoding="utf-8")
     assert "**Status:** Build-ready" in text and f"approved by navid (spec {out['digest']})" in text
     with pytest.raises(sa.SpecError, match="already approved"):
         sa.approve(tmp_path, res["story"], "navid")
     assert sa.amend(tmp_path, res["story"], "add a column")["needs_reapproval"]
     assert sa.amend(tmp_path, res["story"], "rename it")["needs_reapproval"] is False
-    text = (tmp_path / res["path"]).read_text()
+    text = (tmp_path / res["path"]).read_text(encoding="utf-8")
     assert text.count("## Amendments") == 1 and "add a column (after approval" in text and "rename it" in text
     sa.approve(tmp_path, res["story"], "navid")
-    assert (tmp_path / res["path"]).read_text().count("approved by navid") == 2
+    assert (tmp_path / res["path"]).read_text(encoding="utf-8").count("approved by navid") == 2
 
 
 def test_approve_leaves_queue_row_columns_unchanged(tmp_path):
     res = make(tmp_path)
     plan = tmp_path / "docs/Master-Plan.md"
-    before = plan.read_text()
+    before = plan.read_text(encoding="utf-8")
     row = next(line for line in before.splitlines() if res["story"] in line)
     assert "| # | Story | Title | Issue | Spec |" in before and "## Stories" not in before
     assert res["story"] in row and "specs/spec-" in row
     out = sa.approve(tmp_path, res["story"], "navid")
     assert out["plan_updated"] is False
-    assert plan.read_text() == before
-    assert "**Status:** Build-ready" in (tmp_path / res["path"]).read_text()
+    assert plan.read_text(encoding="utf-8") == before
+    assert "**Status:** Build-ready" in (tmp_path / res["path"]).read_text(encoding="utf-8")
 
 
 def test_reapproval_and_amend_leave_queue_rows_unchanged(tmp_path):
     res = make(tmp_path)
     plan = tmp_path / "docs/Master-Plan.md"
-    before = plan.read_text()
+    before = plan.read_text(encoding="utf-8")
     sa.approve(tmp_path, res["story"], "navid")
     sa.amend(tmp_path, res["story"], "adjust wording")
     out = sa.approve(tmp_path, res["story"], "navid")
-    assert out["plan_updated"] is False and plan.read_text() == before
+    assert out["plan_updated"] is False and plan.read_text(encoding="utf-8") == before
 
 
 def test_queue_copy_real_master_plan_new_approve_and_quality_commands(tmp_path, capsys):

@@ -45,7 +45,7 @@ def test_env(tmp_path: Path):
         "# Authentication Architecture\n\n"
         "The system authenticates users via `AuthService` and calls `validate_token`.\n"
         "Legacy services attempted calling `verifyJwtToken` which is an invalid hallucination.\n"
-    )
+    , encoding="utf-8")
 
     return store, tmp_path, docs_dir
 

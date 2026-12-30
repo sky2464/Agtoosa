@@ -78,7 +78,7 @@ def test_real_corpus_reports_measured_numbers_and_passes():
 
 def test_empty_or_missing_manifest_fails(tmp_path):
     shutil.copytree(FIXTURES, tmp_path / "fx")
-    (tmp_path / "fx" / "gold.json").write_text(json.dumps({"families": {}}))
+    (tmp_path / "fx" / "gold.json").write_text(json.dumps({"families": {}}), encoding="utf-8")
     assert ev.run_evaluation(tmp_path / "fx")["verdict"] == "FAILED"
     (tmp_path / "fx" / "gold.json").unlink()
     assert ev.run_evaluation(tmp_path / "fx")["verdict"] == "FAILED"
@@ -87,14 +87,14 @@ def test_empty_or_missing_manifest_fails(tmp_path):
 def test_regression_and_wrong_concrete_guess_fail(tmp_path):
     fx = tmp_path / "fx"
     shutil.copytree(FIXTURES, fx)
-    m = json.loads((fx / "gold.json").read_text())
+    m = json.loads((fx / "gold.json").read_text(encoding="utf-8"))
     m["families"]["python"]["nodes"].append("func:python/scope_fixture.py:missing_fn")
-    (fx / "gold.json").write_text(json.dumps(m))
+    (fx / "gold.json").write_text(json.dumps(m), encoding="utf-8")
     res = ev.run_evaluation(fx)
     assert res["verdict"] == "FAILED" and any("python.node_recall" in r for r in res["regressions"])
-    m = json.loads((FIXTURES / "gold.json").read_text())
+    m = json.loads((FIXTURES / "gold.json").read_text(encoding="utf-8"))
     m["ambiguity"].append({"query": "UserService", "expect": "ambiguous", "min_candidates": 2})
-    (fx / "gold.json").write_text(json.dumps(m))
+    (fx / "gold.json").write_text(json.dumps(m), encoding="utf-8")
     res = ev.run_evaluation(fx)
     assert res["verdict"] == "FAILED" and "UserService" in res["wrong_target_guesses"]
 

@@ -15,8 +15,8 @@ REPO = Path(__file__).resolve().parent.parent
 
 
 def _workspace(tmp_path):
-    (tmp_path / "svc.py").write_text("def load_config(path):\n    '''Load the config file.'''\n    return path\n")
-    (tmp_path / "other.py").write_text("def load_config(path, strict):\n    return path\n")
+    (tmp_path / "svc.py").write_text("def load_config(path):\n    '''Load the config file.'''\n    return path\n", encoding="utf-8")
+    (tmp_path / "other.py").write_text("def load_config(path, strict):\n    return path\n", encoding="utf-8")
     store = GraphStore(tmp_path / ".agtoosa" / "graph.db")
     ParserEngine().index_workspace(tmp_path, store, clean=False)
     return store
@@ -48,8 +48,8 @@ def test_all_surfaces_return_identical_surface_block(tmp_path):
 
 
 def test_extension_reads_the_same_fields():
-    js = (REPO / "extension" / "extension.js").read_text()
-    pkg = json.loads((REPO / "extension" / "package.json").read_text())
+    js = (REPO / "extension" / "extension.js").read_text(encoding="utf-8")
+    pkg = json.loads((REPO / "extension" / "package.json").read_text(encoding="utf-8"))
     assert any(c["command"] == "agtoosa.investigate" for c in pkg["contributes"]["commands"])
     for f in SURFACE_FIELDS:
         assert f"s.{f}" in js or f"surface" in js

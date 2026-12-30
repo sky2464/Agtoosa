@@ -63,7 +63,7 @@ def test_install_writes_one_skill_per_workflow_for_each_host():
         root = Path(d)
         res = ws.install_workflows(root)
         assert len(res["installed_files"]) == 3 * len(PRODUCT)
-        text = (root / ".claude/skills/ag-build/SKILL.md").read_text()
+        text = (root / ".claude/skills/ag-build/SKILL.md").read_text(encoding="utf-8")
         assert text.startswith("---\nname: ag-build\ndescription: ")
         assert (root / ".agents/skills/ag-plan/SKILL.md").exists()
         assert (root / ".opencode/skills/ag-build/SKILL.md").exists()
@@ -116,10 +116,10 @@ def test_install_is_idempotent_and_keeps_user_files():
         root = Path(d)
         mine = root / ".claude/skills/ag-build/SKILL.md"
         mine.parent.mkdir(parents=True)
-        mine.write_text("my own skill")
+        mine.write_text("my own skill", encoding="utf-8")
         res = ws.install_workflows(root, target="claude")
         assert str(mine) in res["skipped_user_files"]
-        assert mine.read_text() == "my own skill"
+        assert mine.read_text(encoding="utf-8") == "my own skill"
         first = ws.install_workflows(root, target="claude")
         second = ws.install_workflows(root, target="claude")
         assert first["installed_files"] == second["installed_files"]
@@ -261,9 +261,9 @@ def test_install_writes_slash_commands_for_every_agent_host(tmp_path):
                            (".github/prompts", ".prompt.md"), (".windsurf/workflows", ".md"),
                            (".gemini/commands", ".toml")]:
         path = tmp_path / folder / f"ag-status{suffix}"
-        assert path.is_file() and ws.COMMAND_MARKER in path.read_text(), path
+        assert path.is_file() and ws.COMMAND_MARKER in path.read_text(encoding="utf-8"), path
         assert str(path) in res["installed_commands"]
-    data = tomllib.loads((tmp_path / ".gemini/commands/ag-status.toml").read_text())
+    data = tomllib.loads((tmp_path / ".gemini/commands/ag-status.toml").read_text(encoding="utf-8"))
     assert "{{args}}" in data["prompt"] and data["description"]
     assert not (tmp_path / ".claude/commands").exists()  # Claude Code uses .claude/skills
 
@@ -272,9 +272,9 @@ def test_install_keeps_user_written_command(tmp_path):
     # DEV-318 AC-4
     mine = tmp_path / ".cursor/commands/ag-status.md"
     mine.parent.mkdir(parents=True)
-    mine.write_text("my own command\n")
+    mine.write_text("my own command\n", encoding="utf-8")
     res = ws.install_workflows(tmp_path)
-    assert mine.read_text() == "my own command\n" and str(mine) in res["skipped_user_files"]
+    assert mine.read_text(encoding="utf-8") == "my own command\n" and str(mine) in res["skipped_user_files"]
 
 
 def test_single_target_installs_only_that_tools_commands(tmp_path):

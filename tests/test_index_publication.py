@@ -11,8 +11,8 @@ from agtoosa.parser import ParserEngine
 
 
 def _write_pair(root: Path, tag: str) -> None:
-    (root / "a.py").write_text(f"def fn_{tag}():\n    return 1\n")
-    (root / "b.py").write_text(f"def other_{tag}():\n    return fn_{tag}()\n")
+    (root / "a.py").write_text(f"def fn_{tag}():\n    return 1\n", encoding="utf-8")
+    (root / "b.py").write_text(f"def other_{tag}():\n    return fn_{tag}()\n", encoding="utf-8")
 
 
 def _state(db: Path):
@@ -84,7 +84,7 @@ def test_concurrent_readers_see_only_complete_snapshots(tmp_path):
 
 
 def test_parser_signature_change_reindexes_unchanged_files(tmp_path, monkeypatch):
-    (tmp_path / "a.py").write_text("def fn():\n    return 1\n")
+    (tmp_path / "a.py").write_text("def fn():\n    return 1\n", encoding="utf-8")
     store = GraphStore(tmp_path / "g.db")
     ParserEngine().index_workspace(tmp_path, store)
     parsed = []
