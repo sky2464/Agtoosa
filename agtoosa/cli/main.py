@@ -104,8 +104,13 @@ def cmd_update(args: Any, workspace_root: Path) -> int:
     import subprocess
     import sys
 
+    from agtoosa.core import install_source
+
     print("🚀 Checking for AgToosa updates...")
-    repo_url = "git+https://github.com/sky2464/Agtoosa.git"
+    extras = install_source.installed_extras()
+    package = install_source.package_spec(extras)
+    if extras:
+        print(f"   • Keeping optional extras: {', '.join(extras)}")
 
     exe_norm = sys.executable.replace("\\", "/").lower()
     prefix_norm = sys.prefix.replace("\\", "/").lower()
@@ -113,7 +118,7 @@ def cmd_update(args: Any, workspace_root: Path) -> int:
     # 1. Check if running as a uv tool
     if ("uv/tools" in exe_norm or "uv/tools" in prefix_norm) and shutil.which("uv"):
         print("   • Detected uv tool environment. Updating via uv tool...")
-        res = subprocess.run(["uv", "tool", "install", "--force", repo_url])
+        res = subprocess.run(["uv", "tool", "install", "--force", package])
         if res.returncode == 0:
             print("✅ AgToosa updated successfully to latest version via uv!")
             return 0
@@ -121,7 +126,7 @@ def cmd_update(args: Any, workspace_root: Path) -> int:
     # 2. Check if running as a pipx tool
     if ("pipx" in exe_norm or "pipx" in prefix_norm) and shutil.which("pipx"):
         print("   • Detected pipx environment. Updating via pipx...")
-        res = subprocess.run(["pipx", "install", "--force", repo_url])
+        res = subprocess.run(["pipx", "install", "--force", package])
         if res.returncode == 0:
             print("✅ AgToosa updated successfully to latest version via pipx!")
             return 0
@@ -142,7 +147,7 @@ def cmd_update(args: Any, workspace_root: Path) -> int:
     # 4. Check if installed via uv tool
     if shutil.which("uv"):
         print("   • Updating via uv tool...")
-        res = subprocess.run(["uv", "tool", "install", "--force", repo_url])
+        res = subprocess.run(["uv", "tool", "install", "--force", package])
         if res.returncode == 0:
             print("✅ AgToosa updated successfully to latest version via uv!")
             return 0
@@ -150,14 +155,14 @@ def cmd_update(args: Any, workspace_root: Path) -> int:
     # 5. Check if installed via pipx
     if shutil.which("pipx"):
         print("   • Updating via pipx...")
-        res = subprocess.run(["pipx", "install", "--force", repo_url])
+        res = subprocess.run(["pipx", "install", "--force", package])
         if res.returncode == 0:
             print("✅ AgToosa updated successfully to latest version via pipx!")
             return 0
 
     # 6. Fallback to pip
     print("   • Updating via pip...")
-    res = subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", repo_url])
+    res = subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", package])
     if res.returncode == 0:
         print("✅ AgToosa updated successfully to latest version via pip!")
         return 0

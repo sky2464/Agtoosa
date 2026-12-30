@@ -43,7 +43,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | Version | Status | Released on | Progress | Stories |
 |---|---|---|---|---|
 | 0.0.6 | Released | 2026-12-30 | — | — |
-| 0.0.7 | Planned | — | 3 of 13 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345 |
+| 0.0.7 | Planned | — | 4 of 14 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -456,6 +456,7 @@ flowchart LR
 | DEV-343 | Every story belongs to a release version | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-343-every-story-belongs-to-a-release-version.md) |
 | DEV-344 | Remove a whole Agtoosa setup with one command | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-344-remove-a-whole-agtoosa-setup-with-one-command.md) |
 | DEV-345 | Ruby, PHP and Scala files are indexed through their grammars | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-345-ruby-php-and-scala-files-are-indexed-through-their-grammars.md) |
+| DEV-346 | Install hints that work and updates that keep extras | Done | [spec](specs/spec-DEV-346-install-hints-that-work-and-updates-that-keep-extras.md) |
 
 ## Tasks
 

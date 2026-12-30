@@ -209,7 +209,7 @@ def test_optional_adapters(tmp_path):
     assert optional_adapters._importable("definitely_not_a_module_xyz") is False
     assert optional_adapters.adapter_available(AdapterSpec("x", "x", ("json",), (".x",))) is True
     assert optional_adapters.adapter_available(AdapterSpec("x", "x", ("nope_xyz",), (".x",))) is False
-    assert "pip install 'agtoosa[pdf]'" in optional_adapters.missing_message(spec)
+    assert "agtoosa[pdf]" in optional_adapters.missing_message(spec)
 
     make_result = lambda shown, fmt, status, sections, diags: (status, sections, diags)  # noqa: E731
     make_section = lambda sid, title, text, cite: (sid, title, text, cite)  # noqa: E731
