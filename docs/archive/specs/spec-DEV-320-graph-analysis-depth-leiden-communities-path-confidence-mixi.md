@@ -1,7 +1,7 @@
 # DEV-320: Graph analysis depth: Leiden communities, path confidence, mixin edges, wider grammars
 
 > **Cycle:** DEV-320  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Type:** story  
 > **Interview:** required
 

@@ -1,7 +1,7 @@
 # DEV-323: Wider distribution: plugin manifests, project installs, container and pre-commit
 
 > **Cycle:** DEV-323  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Type:** story  
 > **Interview:** required
 

@@ -1,7 +1,7 @@
 # DEV-324: Public proof: reproducible retrieval benchmarks and governance docs
 
 > **Cycle:** DEV-324  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Type:** story  
 > **Interview:** required
 

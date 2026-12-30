@@ -1,7 +1,7 @@
 # DEV-322: Portable graph outputs: agtoosa-out bundle with versioned JSON and guided report
 
 > **Cycle:** DEV-322  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Type:** story  
 > **Interview:** required
 

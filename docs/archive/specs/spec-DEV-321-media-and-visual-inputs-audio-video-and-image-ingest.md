@@ -1,7 +1,7 @@
 # DEV-321: Media and visual inputs: audio, video and image ingest
 
 > **Cycle:** DEV-321  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Type:** story  
 > **Interview:** required
 

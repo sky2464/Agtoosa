@@ -3481,76 +3481,91 @@
       "title": "Direct tests for sync_safely, require_human and open_store"
     },
     "DEV-320": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "ready",
+        "status": "done",
         "title": "Graph analysis depth: Leiden communities, path confidence, mixin edges, wider grammars"
       },
       "title": "Graph analysis depth: Leiden communities, path confidence, mixin edges, wider grammars"
     },
     "DEV-321": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "ready",
+        "status": "done",
         "title": "Media and visual inputs: audio, video and image ingest"
       },
       "title": "Media and visual inputs: audio, video and image ingest"
     },
     "DEV-322": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "ready",
+        "status": "done",
         "title": "Portable graph outputs: agtoosa-out bundle with versioned JSON and guided report"
       },
       "title": "Portable graph outputs: agtoosa-out bundle with versioned JSON and guided report"
     },
     "DEV-323": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "ready",
+        "status": "done",
         "title": "Wider distribution: plugin manifests, project installs, container and pre-commit"
       },
       "title": "Wider distribution: plugin manifests, project installs, container and pre-commit"
     },
     "DEV-324": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "ready",
+        "status": "done",
         "title": "Public proof: reproducible retrieval benchmarks and governance docs"
       },
       "title": "Public proof: reproducible retrieval benchmarks and governance docs"
@@ -3581,16 +3596,19 @@
       "title": "Safe parallel AI build orchestration"
     },
     "DEV-341": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "ready",
+        "status": "done",
         "title": "Studio opens quickly, scans show only the graph, and built-in calls are not mislinked"
       },
       "title": "Studio opens quickly, scans show only the graph, and built-in calls are not mislinked"

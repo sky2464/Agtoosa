@@ -1,7 +1,7 @@
 # DEV-341: Studio opens quickly, scans show only the graph, and built-in calls are not mislinked
 
 > **Cycle:** DEV-341  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Type:** quick
 
 ---
@@ -53,3 +53,6 @@ Suggested by the project graph from this spec's own words. Treat it as a startin
   - Called by: `extract_feature_slice` in `agtoosa/graph/store.py`, `extract_graph_data` in `agtoosa/graph/visualizer.py`
   - Tests: `test_feature_slice_extraction_dev_001` in `tests/test_feature_lens.py`, `test_context_pack_generation` in `tests/test_feature_lens.py`, `test_shared_kernel_detection` in `tests/test_feature_lens.py` and 2 more
 
+## Approval
+
+- 2026-12-30: approved by an agent, on Navid's request to ship (spec ca631e5d23ef), recorded by an agent
