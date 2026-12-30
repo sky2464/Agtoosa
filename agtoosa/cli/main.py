@@ -99,78 +99,15 @@ def cmd_version(args, workspace_root: Path) -> int:
 
 
 def cmd_update(args: Any, workspace_root: Path) -> int:
-    """Update AgToosa to the latest release or main branch."""
-    import shutil
-    import subprocess
-    import sys
+    """Install the newest checked release, or pull when this folder is Agtoosa's own source (DEV-337)."""
+    from agtoosa.workflow import command_log, self_update
 
-    from agtoosa.core import install_source
-
-    print("🚀 Checking for AgToosa updates...")
-    extras = install_source.installed_extras()
-    package = install_source.package_spec(extras)
-    if extras:
-        print(f"   • Keeping optional extras: {', '.join(extras)}")
-
-    exe_norm = sys.executable.replace("\\", "/").lower()
-    prefix_norm = sys.prefix.replace("\\", "/").lower()
-
-    # 1. Check if running as a uv tool
-    if ("uv/tools" in exe_norm or "uv/tools" in prefix_norm) and shutil.which("uv"):
-        print("   • Detected uv tool environment. Updating via uv tool...")
-        res = subprocess.run(["uv", "tool", "install", "--force", package])
-        if res.returncode == 0:
-            print("✅ AgToosa updated successfully to latest version via uv!")
-            return 0
-
-    # 2. Check if running as a pipx tool
-    if ("pipx" in exe_norm or "pipx" in prefix_norm) and shutil.which("pipx"):
-        print("   • Detected pipx environment. Updating via pipx...")
-        res = subprocess.run(["pipx", "install", "--force", package])
-        if res.returncode == 0:
-            print("✅ AgToosa updated successfully to latest version via pipx!")
-            return 0
-
-    # 3. Check if running inside local cloned Agtoosa git repo
-    pkg_toml = workspace_root / "pyproject.toml"
-    if pkg_toml.exists() and 'name = "agtoosa"' in pkg_toml.read_text(encoding="utf-8", errors="ignore"):
-        print("   • Detected local repository. Pulling latest commits...")
-        res = subprocess.run(["git", "pull"], cwd=workspace_root)
-        if res.returncode == 0:
-            if shutil.which("uv"):
-                subprocess.run(["uv", "pip", "install", "-e", ".[full]"], cwd=workspace_root)
-            else:
-                subprocess.run([sys.executable, "-m", "pip", "install", "-e", ".[full]"], cwd=workspace_root)
-            print("✅ AgToosa updated successfully from local git repository!")
-            return 0
-
-    # 4. Check if installed via uv tool
-    if shutil.which("uv"):
-        print("   • Updating via uv tool...")
-        res = subprocess.run(["uv", "tool", "install", "--force", package])
-        if res.returncode == 0:
-            print("✅ AgToosa updated successfully to latest version via uv!")
-            return 0
-
-    # 5. Check if installed via pipx
-    if shutil.which("pipx"):
-        print("   • Updating via pipx...")
-        res = subprocess.run(["pipx", "install", "--force", package])
-        if res.returncode == 0:
-            print("✅ AgToosa updated successfully to latest version via pipx!")
-            return 0
-
-    # 6. Fallback to pip
-    print("   • Updating via pip...")
-    res = subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", package])
-    if res.returncode == 0:
-        print("✅ AgToosa updated successfully to latest version via pip!")
-        return 0
-
-    # 7. No remote-script fallback: piping an unverified script into a shell is unsafe.
-    print("❌ Automatic update failed. Review the installer and run it manually:")
-    print("   https://github.com/sky2464/Agtoosa/blob/main/install.sh (or install.ps1 on Windows)")
-    return res.returncode or 1
+    flags = {name: bool(getattr(args, name, False)) for name in ("allow_unverified", "accept_breaking")}
+    try:
+        return command_log.run_noted(workspace_root, "update", "", flags, lambda: self_update.run(workspace_root, __version__, **flags))
+    except (self_update.UpdateError, OSError) as exc:
+        print(f"❌ {exc}", file=sys.stderr)
+        return 1
 
 
 def ensure_utf8_stdio() -> None:
@@ -479,7 +416,8 @@ def main(argv=None) -> int:
     queue_p.add_argument("--json", action="store_true")
 
     live_p = subparsers.add_parser("live-status", help="Coarse live status of the running agent (no content)")
-    live_p.add_argument("live_action", choices=["record", "show"])
+    live_p.add_argument("live_action", nargs="?", choices=["record", "show"], default="show")
+    live_p.add_argument("--line", action="store_true", help="One short line for a shell prompt; empty when no agent runs")
     live_p.add_argument("--json", action="store_true")
 
     maint_p = subparsers.add_parser("maintainer", help="Scheduled maintainer routine planning (docs/maintainer/manifest.yml)")
@@ -599,6 +537,12 @@ def main(argv=None) -> int:
     dr_p = subparsers.add_parser("drift", help="Assess drift since the baseline and suggest test rigor")
     dr_p.add_argument("drift_action", choices=["assess"])
     dr_p.add_argument("--json", action="store_true")
+
+    ct_p = subparsers.add_parser("contracts", help="Published file formats: list them, or check a file against its schema")
+    ct_p.add_argument("contracts_action", choices=["list", "check"])
+    ct_p.add_argument("file", nargs="?", help="With check: the JSON file (default: every file Agtoosa wrote here)")
+    ct_p.add_argument("--contract", type=str, help="With check FILE: the format, when it cannot be told from the content")
+    ct_p.add_argument("--json", action="store_true", help="Output as JSON")
 
     ix_p = subparsers.add_parser("interchange", help="Export or propose-import specs for Spec Kit, OpenSpec, BMAD and Kiro")
     ix_p.add_argument("interchange_action", choices=["export", "import"])
@@ -985,6 +929,18 @@ def main(argv=None) -> int:
     setup_p.add_argument("--no-git-hooks", action="store_true", help="Do not add any git hooks")
     setup_p.add_argument("--git-hooks", action="store_true", help="Add the git hooks that can block a commit or push without asking")
     setup_p.add_argument("--json", action="store_true", help="Output status report as JSON")
+    setup_p.add_argument("--only", choices=["rules", "skills", "guard", "hooks"],
+                         help="Reinstall one part: agent rules, skills and slash commands, the Claude Code guard, or git hooks")
+    setup_p.add_argument("--clean", action="store_true", help="With --only: also remove what an older version left in that part")
+    setup_sub = setup_p.add_subparsers(dest="setup_action")
+    setup_tx = setup_sub.add_parser("transaction", help="List setup runs, or put back the files from before one")
+    setup_tx_sub = setup_tx.add_subparsers(dest="transaction_action", required=True)
+    setup_status = setup_tx_sub.add_parser("status", help="List recorded setup runs, newest first")
+    setup_recover = setup_tx_sub.add_parser("recover", help="Restore the files as they were before a setup run")
+    setup_recover.add_argument("transaction_id")
+    setup_recover.add_argument("--force", action="store_true", help="Restore even files edited since; those edits are lost")
+    for sub_p in (setup_status, setup_recover):
+        sub_p.add_argument("--json", action="store_true", help="Output as JSON")
 
     # agtoosa context compile <target>
     context_parser = subparsers.add_parser("context", help="Context Compilation v2 (Graph RAG for AI Agents)")
@@ -1167,6 +1123,7 @@ def main(argv=None) -> int:
     next_p.add_argument("mode", nargs="?", choices=["dry", "pick", "fix", "test", "docs", "auto"],
                         help="dry: show the decision without running it; pick: list backlog candidates; fix, test, docs: tributary routing; auto: dispatch the approved story to a review-ready branch")
     next_p.add_argument("--story", type=str, help="Route a specific story instead of the highest-priority one")
+    next_p.add_argument("--hint", action="store_true", help="Print one line with the next command and why; runs nothing")
     next_p.add_argument("--limit", type=int, default=10, help="Candidates to list with 'pick' (default: 10)")
     next_p.add_argument("--json", action="store_true", help="Output the decision as JSON")
     next_p.add_argument("--explain", action="store_true", help="Also show how the next step was chosen")
@@ -1316,8 +1273,10 @@ def main(argv=None) -> int:
     scan_p.add_argument("--max-seconds", type=float, help="Stop after this many seconds")
 
     # agtoosa update / upgrade
-    subparsers.add_parser("update", help="Update AgToosa to the latest version from GitHub")
-    subparsers.add_parser("upgrade", help="Alias for update")
+    for name, text in (("update", "Update AgToosa to the newest checked release on GitHub"), ("upgrade", "Alias for update")):
+        update_p = subparsers.add_parser(name, help=text)
+        update_p.add_argument("--allow-unverified", action="store_true", help="Install even when the release has no usable checksum")
+        update_p.add_argument("--accept-breaking", action="store_true", help="Install a version that may need changes in your projects")
 
     help_p = subparsers.add_parser("help", help="Show the six commands, or 'help all' for every command")
     help_p.add_argument("topic", nargs="?", choices=["all"])
@@ -1472,6 +1431,9 @@ def main(argv=None) -> int:
                 "registry": delivery_cmds.cmd_registry, "catalog": delivery_cmds.cmd_catalog, "tracker": delivery_cmds.cmd_tracker,
                 "baseline": delivery_cmds.cmd_baseline, "drift": delivery_cmds.cmd_drift,
                 "interchange": delivery_cmds.cmd_interchange}[args.command](args, workspace_root)
+    elif args.command == "contracts":
+        from agtoosa.cli.contracts_cmd import cmd_contracts
+        return cmd_contracts(args, workspace_root)
     elif args.command in ("skills", "global", "state", "install", "uninstall"):
         from agtoosa.cli import setup_cmds
         return {"skills": setup_cmds.cmd_skills, "global": setup_cmds.cmd_global, "state": setup_cmds.cmd_state,

@@ -143,3 +143,15 @@ def test_each_tool_can_see_the_words_typed_after_ag(tmp_path):
     assert "{{args}}" in tomllib.loads((tmp_path / ".gemini/commands/ag.toml").read_text(encoding="utf-8"))["prompt"]
     for path in (".cursor/commands/ag.md", ".github/prompts/ag.prompt.md", ".windsurf/workflows/ag.md", ".claude/skills/ag/SKILL.md"):
         assert "$ARGUMENTS" not in (tmp_path / path).read_text(encoding="utf-8")
+
+
+def test_taking_a_setup_back_restores_removed_commands_and_a_clean_run_keeps_opt_in_ones(tmp_path, capsys):
+    # DEV-349 AC-2, DEV-349 AC-3
+    old_install(tmp_path, REMOVED + ADVANCED)
+    before = {p: p.read_bytes() for name in REMOVED + ADVANCED for p in places(tmp_path, name)}
+    assert main(["-C", str(tmp_path), "setup", "--only", "skills", "--clean", "--json"]) == 0
+    tx = json.loads(capsys.readouterr().out)["transaction"]
+    assert present(tmp_path) == set(EVERYDAY + ADVANCED)
+    assert main(["-C", str(tmp_path), "setup", "transaction", "recover", tx]) == 0
+    assert present(tmp_path) == set(REMOVED + ADVANCED)
+    assert {p: p.read_bytes() for p in before} == before

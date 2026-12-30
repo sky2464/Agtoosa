@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agtoosa/contracts/interchange-loss-report-v1.schema.json",
+  "title": "Interchange loss report",
+  "description": "What a framework's layout could not carry.",
+  "type": "object",
+  "required": [
+    "framework",
+    "lost",
+    "unsupported_by_framework"
+  ],
+  "properties": {
+    "framework": {
+      "enum": [
+        "speckit",
+        "openspec",
+        "bmad",
+        "kiro"
+      ]
+    },
+    "lost": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "unsupported_by_framework": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "additionalProperties": false
+}

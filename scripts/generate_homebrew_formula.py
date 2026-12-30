@@ -5,7 +5,7 @@ import argparse
 from pathlib import Path
 import re
 import sys
-from typing import Dict, Optional
+from typing import Dict, List
 
 FORMULA_TEMPLATE = """# typed: false
 # frozen_string_literal: true
@@ -81,6 +81,11 @@ def generate_formula(
     )
 
 
+def missing_checksums(hashes: Dict[str, str]) -> List[str]:
+    """Platforms whose value is not a SHA-256, such as a placeholder left by a missing release file."""
+    return [platform for platform, value in hashes.items() if not re.fullmatch(r"[0-9a-f]{64}", value)]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate Homebrew formula for Agtoosa")
     parser.add_argument("--version", type=str, default="0.2.1", help="Target release version")
@@ -103,6 +108,11 @@ def main() -> int:
             arm64_sha = extracted.get("darwin_arm64", arm64_sha)
             x86_sha = extracted.get("darwin_x86_64", x86_sha)
             linux_sha = extracted.get("linux_x86_64", linux_sha)
+
+    missing = missing_checksums({"darwin-arm64": arm64_sha, "darwin-x86_64": x86_sha, "linux-x86_64": linux_sha})
+    if missing:
+        print(f"❌ No formula written: missing or invalid SHA-256 for {', '.join(missing)}", file=sys.stderr)
+        return 1
 
     formula_str = generate_formula(
         version=args.version,

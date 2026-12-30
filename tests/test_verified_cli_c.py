@@ -17,6 +17,7 @@ from agtoosa.core import findings as fd
 from agtoosa.c4.generator import C4Level
 from agtoosa.graph.store import GraphStore
 from agtoosa.workflow import planning as pl
+from agtoosa.workflow import self_update
 from cli_capture import capture_args, make_workspace
 
 
@@ -180,10 +181,13 @@ def test_main_version_and_update(ws, monkeypatch, capsys):
     calls = []
     monkeypatch.setattr(subprocess, "run", lambda argv, **kw: calls.append(argv) or subprocess.CompletedProcess(argv, 0))
     monkeypatch.setattr("shutil.which", lambda name: None)
-    assert main_cli.cmd_update(argparse.Namespace(), ws) == 0
+    monkeypatch.setattr(self_update, "newest_release", lambda opener: self_update.Release("99.0.0", "a.whl", "", ""))
+    monkeypatch.setattr(self_update, "download", lambda *args: ws / "a.whl")
+    accept = argparse.Namespace(accept_breaking=True)
+    assert main_cli.cmd_update(accept, ws) == 0
     assert calls and "pip" in calls[0]
     monkeypatch.setattr(subprocess, "run", lambda argv, **kw: subprocess.CompletedProcess(argv, 5))
-    assert main_cli.cmd_update(argparse.Namespace(), ws) == 5
+    assert main_cli.cmd_update(accept, ws) == 1
 
 
 def test_refactor_rollback_and_economics(ws, tmp_path, capsys):

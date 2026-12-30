@@ -6,6 +6,8 @@ import os
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
+from agtoosa.core import schema_check
+
 BASELINE = Path(".agtoosa") / "baseline.json"
 CONFIG = Path(".agtoosa") / "rigor.json"
 SKIP = {".git", ".agtoosa", "node_modules", "__pycache__", ".venv", "venv", ".mypy_cache", ".pytest_cache"}
@@ -33,9 +35,11 @@ def snapshot(root: Path) -> Dict[str, str]:
 
 
 def freeze(root: Path) -> Path:
+    doc = {"version": 1, "files": snapshot(root)}
+    schema_check.require_contract("drift-baseline", doc)
     path = root / BASELINE
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"version": 1, "files": snapshot(root)}, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return path
 
 
@@ -81,7 +85,9 @@ def assess(root: Path, dependents: Optional[Callable[[str], List[str]]] = None) 
         if hot:
             rigor = "deep"
             reasons.append("high blast radius: " + ", ".join(hot[:3]))
-    return {"drift": d, "impact": impact, "rigor": rigor, "reasons": reasons, "blocking": blocks(root, rigor)}
+    report = {"drift": d, "impact": impact, "rigor": rigor, "reasons": reasons, "blocking": blocks(root, rigor)}
+    schema_check.require_contract("drift-report", report)
+    return report
 
 
 def blocks(root: Path, rigor: str) -> bool:

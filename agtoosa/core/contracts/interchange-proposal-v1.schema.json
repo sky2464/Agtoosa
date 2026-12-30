@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agtoosa/contracts/interchange-proposal-v1.schema.json",
+  "title": "Interchange proposal",
+  "description": "Written by `agtoosa interchange import` for a person to apply.",
+  "type": "object",
+  "required": [
+    "status",
+    "framework",
+    "proposal",
+    "apply_with"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "pending"
+      ]
+    },
+    "framework": {
+      "enum": [
+        "speckit",
+        "openspec",
+        "bmad",
+        "kiro"
+      ]
+    },
+    "proposal": {
+      "$ref": "interchange-manifest-v1.schema.json"
+    },
+    "apply_with": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

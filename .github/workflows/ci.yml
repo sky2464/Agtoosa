@@ -27,6 +27,9 @@ jobs:
           test "$actual" = "$expected"
           test "$(docker run --rm --entrypoint id agtoosa:ci -u)" != "0"
 
+      - name: The installed package carries its schemas and scenario corpus (DEV-335)
+        run: docker run --rm agtoosa:ci contracts check
+
       - name: No secrets or local state in the image
         run: |
           docker run --rm --entrypoint sh agtoosa:ci -c 'test ! -e /workspace/.env && test ! -e /workspace/.agtoosa'

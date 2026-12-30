@@ -17,7 +17,7 @@ beyond the workflow's built-in token are needed. Pushing a release tag is owner-
    `extension/package.json`.
 5. **GitHub Release (`publish-release`):** runs only on a `refs/tags/v` push after the build jobs
    pass. It verifies and attaches the wheel, sdist, four binary
-   archives, the VSIX, their `.sha256` files and `Formula/agtoosa.rb` generated from the actual
+   archives, the VSIX, their `.sha256` files, the demo GIF (`agtoosa-explainer.gif`) and `Formula/agtoosa.rb` generated from the actual
    checksums.
 
 ## Install paths
@@ -46,7 +46,7 @@ Once the relevant release is published, users can run:
 ## Not covered
 
 - Package registries: Python packages are distributed only as wheel/sdist assets on GitHub Releases.
-- A Homebrew tap: the formula is attached to each release, but `brew install agtoosa` needs a separate
+- A Homebrew tap: `.github/workflows/homebrew.yml` installs the committed formula on macOS whenever it changes. The formula is attached to each release, but `brew install agtoosa` needs a separate
   `homebrew-agtoosa` repository that these workflows do not update.
 - The Windows binary has no package-manager entry.
 - Binaries are unsigned, so macOS and Windows may show a warning on first run.
