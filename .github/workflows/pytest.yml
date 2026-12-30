@@ -35,7 +35,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install (not pip-installing the package, to catch import-path bugs)
-        run: python -m pip install pytest pytest-xdist networkx
+        run: python -m pip install pytest pytest-xdist setuptools networkx
       - name: Run pytest
         run: python -m pytest -q -n auto --dist loadfile
 
