@@ -12,6 +12,7 @@ APPROVED, and a review that reported findings routes to ``fix``.
 
 import json
 import re
+import shlex
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
@@ -100,6 +101,13 @@ class Decision:
             "command": ["agtoosa"] + self.command if self.command else None,
             "skill": self.skill or SKILLS.get(self.phase),
         }
+
+
+def hint_line(decision: Dict[str, Any]) -> str:
+    """The next command and why, on one line (DEV-337). Takes ``Decision.to_dict()``."""
+    command = shlex.join(decision["command"]) if decision.get("command") else decision.get("skill") or "agtoosa next pick"
+    who = f"{decision['story']}: " if decision.get("story") else ""
+    return " ".join(f"{command}  # {who}{decision.get('reason') or ''}".split()).rstrip(" #")
 
 
 def load_stories(workspace_root: Path) -> Dict[str, Story]:

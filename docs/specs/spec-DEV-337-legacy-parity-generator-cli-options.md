@@ -44,17 +44,17 @@
 
 - **AC-1**: `agtoosa next --hint` prints one line naming the next command and why.
 - **AC-2**: `agtoosa live-status --line` prints a single status line under 120 characters for shell prompts, and an empty line when no agent runs.
-- **AC-3**: Every `agtoosa setup` run is a transaction; `agtoosa setup transaction status` lists them and `agtoosa setup transaction recover <id>` restores the prior tree byte for byte. It refuses when those files were edited since, unless `--force`.
-- **AC-4**: `agtoosa update` installs the newest GitHub release after checking the wheel's SHA-256. It refuses a release it cannot verify unless `--allow-unverified`, and a breaking version unless `--accept-breaking`. Inside a source checkout it still pulls and reinstalls.
+- **AC-3**: Every `agtoosa setup` run is a transaction; `agtoosa setup transaction status` lists them and `agtoosa setup transaction recover <id>` restores the prior tree byte for byte. It refuses when those files were edited since, unless `--force`. An AI agent under the guard cannot recover, because that can remove the guard.
+- **AC-4**: `agtoosa update` installs the newest GitHub release after checking the wheel's SHA-256. It refuses a release it cannot verify unless `--allow-unverified`, and a breaking version unless `--accept-breaking`. A checksum that does not match is refused even with the flag. Inside a source checkout it still pulls and reinstalls, unless the copy is a uv or pipx tool, as before.
 - **AC-5**: `agtoosa setup --only <part> --clean` reinstalls one part and touches no other file. It is documented in the mapping table with `agtoosa scaffold patterns` and `agtoosa workspace list`.
 
 ## 3. Tasks
 
-- [ ] **Task 1**: Do: add the next hint and the status line. Change only: `agtoosa/workflow/next_router.py`, `agtoosa/workflow/live_status.py`, `agtoosa/cli/next_cmd.py`, `agtoosa/cli/ops_cmds.py`, `agtoosa/cli/main.py`, `tests/test_generator_options.py`. Leave alone: routing rules; `live-status record` and `show`. Test: output shape and length. Done when: `python -m pytest tests/test_generator_options.py -q` passes. (AC-1, AC-2)
-- [ ] **Task 2**: Do: back up every file setup is about to write and add status and recover. Change only: `agtoosa/workflow/setup_transactions.py`, `agtoosa/cli/lifecycle_cmd.py`, `agtoosa/cli/main.py`, `tests/test_generator_options.py`. Leave alone: migrate transactions. Test: a setup stopped halfway recovers; an edited file is refused. Done when: `python -m pytest tests/test_generator_options.py -q` passes. (AC-3)
-- [ ] **Task 3**: Do: add `--only` and `--clean` inside the same transaction. Change only: `agtoosa/cli/lifecycle_cmd.py`, `agtoosa/cli/main.py`, `tests/test_generator_options.py`. Leave alone: text a person wrote around the managed rules block. Test: other parts stay byte-identical. Done when: `python -m pytest tests/test_generator_options.py -q` passes. (AC-5)
-- [ ] **Task 4**: Do: move the update code to its own module and add the release check and the two flags. Change only: `agtoosa/workflow/self_update.py`, `agtoosa/cli/main.py`, `tests/test_generator_options.py`. Leave alone: the release workflow. Test with a fake opener, no real network: bad checksum, missing checksum, breaking version, and the source checkout path. Done when: `python -m pytest tests/test_generator_options.py -q` passes. (AC-4)
-- [ ] **Task 5**: Do: add the mapping rows. Change only: `docs/legacy-migration.md`, `tests/test_generator_options.py`. Leave alone: `docs/legacy-migration-ledger.md`. Test: every command in the table exists in the parser. Done when: `python -m pytest tests/test_generator_options.py -q` passes. (AC-5)
+- [x] **Task 1**: Do: add the next hint and the status line. Change only: `agtoosa/workflow/next_router.py`, `agtoosa/workflow/live_status.py`, `agtoosa/cli/next_cmd.py`, `agtoosa/cli/ops_cmds.py`, `agtoosa/cli/main.py`, `tests/test_generator_options.py`. Leave alone: routing rules; `live-status record` and `show`. Test: output shape and length. Done when: `python -m pytest tests/test_generator_options.py -q` passes. (AC-1, AC-2)
+- [x] **Task 2**: Do: back up every file setup is about to write and add status and recover. Change only: `agtoosa/workflow/setup_transactions.py`, `agtoosa/workflow/hook_guard.py`, `agtoosa/workflow/doctor.py`, `agtoosa/cli/lifecycle_cmd.py`, `agtoosa/cli/main.py`, `tests/test_generator_options.py`. Leave alone: migrate transactions. Test: a setup stopped halfway recovers; an edited file is refused. Done when: `python -m pytest tests/test_generator_options.py -q` passes. (AC-3)
+- [x] **Task 3**: Do: add `--only` and `--clean` inside the same transaction. Change only: `agtoosa/cli/lifecycle_cmd.py`, `agtoosa/cli/main.py`, `tests/test_generator_options.py`. Leave alone: text a person wrote around the managed rules block. Test: other parts stay byte-identical. Done when: `python -m pytest tests/test_generator_options.py -q` passes. (AC-5)
+- [x] **Task 4**: Do: move the update code to its own module and add the release check and the two flags. Change only: `agtoosa/workflow/self_update.py`, `agtoosa/cli/main.py`, `tests/test_generator_options.py`, `tests/test_install_source.py`, `tests/test_verified_cli_c.py`. Leave alone: the release workflow. Test with a fake opener, no real network: bad checksum, missing checksum, breaking version, and the source checkout path. Done when: `python -m pytest tests/test_generator_options.py -q` passes. (AC-4)
+- [x] **Task 5**: Do: add the mapping rows. Change only: `docs/legacy-migration.md`, `tests/test_generator_options.py`. Leave alone: `docs/legacy-migration-ledger.md`. Test: every command in the table exists in the parser. Done when: `python -m pytest tests/test_generator_options.py -q` passes. (AC-5)
 
 ## Threat model (STRIDE)
 
@@ -63,14 +63,14 @@
 | update download | Tampering in transit or a damaged file | HTTPS and SHA-256 check, opt-out only by explicit flag. Releases are not signed, so this does not protect against a compromised GitHub account |
 | transaction backup | Information disclosure | backups stay in `.agtoosa/`, gitignored |
 | all boundaries | Spoofing | not applicable beyond rows above: no identities or auth are added |
-| all boundaries | Repudiation | structured run log with engine version and inputs hash |
+| all boundaries | Repudiation | each setup run records its files and hashes under `.agtoosa/setup-transactions/`; updates are not logged |
 | all boundaries | Information disclosure | secret redaction via `agtoosa/core/security.py` and workspace-boundary checks |
 | all boundaries | Denial of service | size and timeout limits on every read |
 | all boundaries | Elevation of privilege | not applicable: runs as the invoking user, no shell=True, no setuid |
 
 ## Observability
 
-- Each command logs one structured line (command, story, status, duration_ms), never content or secrets; failures show in `agtoosa doctor`.
+- Each setup run keeps a record with its state and file hashes; `agtoosa doctor` warns when the last one did not finish. The other commands print their result and keep no log.
 
 ## 4. Dependencies
 
@@ -84,3 +84,4 @@
 
 - 2026-12-30: checked against the code after DEV-320 to DEV-324 and DEV-341: drop the two options that already exist, point setup, update and live-status at the files that hold them, and use the release checksum because releases are not signed. Status is Planned until the build starts, because the drift gate blocks a build-ready spec that has no tests yet. Run `agtoosa spec approve DEV-337` as the first step of the build.
 - 2026-12-30: DEV-346 made `agtoosa update` keep the optional extras already installed. When Task 4 moves the update code and installs a checked release wheel, build the package text with `install_source.package_spec(extras, source=<wheel URL or path>)` so extras are still kept, and keep `tests/test_install_source.py` passing.
+- 2026-12-30: built. A mismatched checksum is always refused. Parts are `rules`, `skills` (with slash commands), `guard` and `hooks`; `hooks` keeps the DEV-344 rule that blocking hooks need a yes. Recovering is for people only under the guard. The same or an older release is not installed, so a copy built from `main` is never downgraded. `tests/test_install_source.py` and `tests/test_verified_cli_c.py` now expect the release wheel instead of the `main` address. The structured log line was dropped: nothing in Agtoosa reads one.

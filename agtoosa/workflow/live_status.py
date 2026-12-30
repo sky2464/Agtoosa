@@ -10,6 +10,7 @@ import json
 import os
 import re
 import urllib.request
+from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, Optional
 
@@ -22,6 +23,9 @@ TOOL_PHRASE = {"Read": "reading files", "NotebookRead": "reading files", "Glob":
                "Edit": "editing files", "MultiEdit": "editing files", "Write": "editing files", "NotebookEdit": "editing files",
                "WebFetch": "looking something up", "WebSearch": "looking something up", "Task": "delegating to a helper",
                "TodoWrite": "planning"}
+
+
+LINE_LIMIT = 119
 
 
 def phrase(event: Dict[str, Any]) -> str:
@@ -80,6 +84,36 @@ def agent_runs(root: Path) -> Dict[str, Any]:
         return {"story": str(data["story"]), "runs": dict(data["runs"])}
     except (OSError, ValueError, KeyError, TypeError):
         return {}
+
+
+def _dispatcher_runs(root: Path) -> bool:
+    """Whether the process behind the recorded runs still exists; a crash can leave the record behind."""
+    try:
+        pid = int(json.loads((root / ".agtoosa" / "runs" / "active.json").read_text(encoding="utf-8"))["pid"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+    if os.name != "posix" or pid <= 0:
+        return False  # signalling a pid to test it would end it on Windows
+    try:
+        os.kill(pid, 0)
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+    return True
+
+
+def status_line(root: Path, now: Optional[datetime.datetime] = None) -> str:
+    """One line for a shell prompt, under 120 characters; empty when no agent runs (DEV-337)."""
+    seen, active = read(root, now), agent_runs(root)
+    if seen["idle"] and not _dispatcher_runs(root):
+        return ""
+    parts = [] if seen["idle"] else [str(seen["state"])]
+    if active.get("runs"):
+        counts = Counter(str(state).split(" ")[0] for state in active["runs"].values())
+        parts.append(f"{active['story']} " + ", ".join(f"{n} {state}" for state, n in sorted(counts.items())))
+    text = " ".join("".join(c if c.isprintable() else " " for c in " | ".join(parts)).split())
+    return f"agent: {text}"[:LINE_LIMIT] if text else ""
 
 
 def read(root: Path, now: Optional[datetime.datetime] = None, stale_minutes: int = 10) -> Dict[str, Any]:

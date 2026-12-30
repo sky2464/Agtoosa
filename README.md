@@ -72,7 +72,7 @@ agtoosa graph view --serve --open
 ## 🔄 3. Keep Agtoosa updated
 
 ```bash
-agtoosa update     # get the newest version
+agtoosa update     # get the newest checked release
 agtoosa onboard    # run inside each project to refresh its setup
 ```
 

@@ -35,7 +35,9 @@ PROTECTED_PARTS = ((".agtoosa", "approvals"), (".agtoosa", "policy.yml"), (".agt
                    (".agtoosa", "undo"), (".agtoosa", "checkpoints"), (".agtoosa", "overrides", "approved.json"), (".agtoosa", "overrides", "log.jsonl"))
 PROTECTED_MENTION = re.compile(r"\.agtoosa/(approvals|policy\.ya?ml|maintenance\.json|undo|checkpoints/|overrides/(approved\.json|log\.jsonl)|agents/[^\s/]+/(soul|persona)\.md)|approval\.key")
 WRITE_VERB = re.compile(r"(>|\btee\b|\bcp\b|\bmv\b|\brm\b|\bsed\s+-\S*i|\bdd\b|\bpython\d*\b|\bperl\b|\bnode\b|\bruby\b|\bchmod\b|\btouch\b|\bln\b)")
-HUMAN_ONLY_CMD = re.compile(r"\bagtoosa\s+(maintenance\s+(on|off))\b|\bagtoosa\b[^;&|\n]*\soffboard\b[^;&|\n]*\s(--y(es?)?|-y)\b")
+HUMAN_ONLY_CMD = re.compile(r"\bagtoosa\s+(maintenance\s+(on|off))\b|\bagtoosa\b[^;&|\n]*\soffboard\b[^;&|\n]*\s(--y(es?)?|-y)\b"
+                            # Taking a setup back can take the guard itself out.
+                            r"|\bagtoosa\b[^;&|\n]*\ssetup\b[^;&|\n]*\stransaction\s+recover\b")
 DANGEROUS_RM = re.compile(r"\brm\s+(-[a-zA-Z]*r[a-zA-Z]*f[a-zA-Z]*|-[a-zA-Z]*f[a-zA-Z]*r[a-zA-Z]*)\s+(/|~|\$HOME|\.)(\s|$|/\*)")
 
 

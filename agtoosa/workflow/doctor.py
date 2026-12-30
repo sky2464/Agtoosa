@@ -19,7 +19,7 @@ from agtoosa.core import agent_rules as ar
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser.scanner import scan_workspace
 from agtoosa.security import policy as pol
-from agtoosa.workflow import adapters, hook_guard, instruction_audit
+from agtoosa.workflow import adapters, hook_guard, instruction_audit, setup_transactions
 
 SCHEMA = 1
 GUARD_STALE_SECONDS = 24 * 3600
@@ -229,6 +229,14 @@ def check_key(root: Path) -> Dict[str, str]:
     return _c("approval_key", "ok", "approval key permissions are private")
 
 
+def check_setup(root: Path) -> Dict[str, str]:
+    rows = setup_transactions.transactions(root)
+    if rows and rows[0]["state"] != setup_transactions.DONE:
+        return _c("setup", "warn", f"the last setup run did not finish ({rows[0]['state']})",
+                  f"run `agtoosa setup` again, or put the files back with `agtoosa setup transaction recover {rows[0]['id']}`")
+    return _c("setup", "ok", f"{len(rows)} setup run(s) can be taken back" if rows else "no setup run is recorded")
+
+
 def check_instructions(root: Path) -> Dict[str, str]:
     try:
         problems = instruction_audit.audit(root)
@@ -243,7 +251,7 @@ def check_instructions(root: Path) -> Dict[str, str]:
 
 CHECKS: List[Callable[[Path], Dict[str, str]]] = [
     check_python, check_install, check_hooks, check_git_hooks, check_guard, check_graph, check_adapters,
-    check_dispatch, check_state, check_writable, check_key, check_instructions,
+    check_dispatch, check_state, check_writable, check_key, check_instructions, check_setup,
 ]
 
 

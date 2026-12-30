@@ -21,6 +21,23 @@ Both `Docs/` and `docs/` source roots are recognised; destinations use the lower
   It refuses if migrated files were edited since, unless `--force`.
 * `agtoosa migrate list` shows recorded migrations.
 
+## Generator options
+
+What the options of the old `agtoosa.sh` generator became. The old names are not kept as aliases.
+
+| Legacy option | Now |
+|---|---|
+| `--route-hint` | `agtoosa next --hint` |
+| `--status-line` | `agtoosa live-status --line` |
+| `--transaction-status` | `agtoosa setup transaction status` |
+| `--transaction-recover` | `agtoosa setup transaction recover <id>` |
+| `--only`, `--clean`, `--reinstall` | `agtoosa setup --only <part> --clean` |
+| `--list-template-files` | `agtoosa scaffold patterns` |
+| `--allow-unverified` | `agtoosa update --allow-unverified` |
+| `--accept-breaking` | `agtoosa update --accept-breaking` |
+| `--projects` | `agtoosa workspace list` |
+| `--sync-test-copy` | dropped; it was a test helper of the generator |
+
 Verified against a fixture built from the AgToosa-legacy template layout in `tests/test_platform_tools.py`; the four external legacy projects were outside this workspace.
 
 Verification command: `.venv/bin/python -m pytest tests/test_platform_tools.py -q`.
