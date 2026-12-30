@@ -28,7 +28,7 @@
 ## 3. Tasks
 
 - [x] **Task 1.1**: Do: send the three languages through parse_declarations while indexing, register them as capability families and raise the parser version. Change only: `agtoosa/parser/polyglot_parser.py`, `agtoosa/parser/grammar_adapters.py`, `agtoosa/parser/capabilities.py`, `agtoosa/parser/__init__.py`, `tests/test_grammar_adapters.py`. Leave alone: other languages' extraction. Test: index one real file per language, with and without its grammar. Done when: `python -m pytest tests/test_grammar_adapters.py -q` passes. (AC-1, AC-2, AC-4)
-- [ ] **Task 1.2**: Do: add labelled samples and install the grammars in CI. Change only: `tests/fixtures/trusted_graph/gold.json`, `tests/test_graph_quality_eval.py`, `.github/workflows/pytest.yml`. Test: the corpus evaluation. Done when: `python -m pytest tests/test_graph_quality_eval.py -q` passes. (AC-3)
+- [x] **Task 1.2**: Do: add labelled samples and install the grammars in CI. Change only: `tests/fixtures/trusted_graph/gold.json`, `tests/test_graph_quality_eval.py`, `.github/workflows/pytest.yml`. Test: the corpus evaluation. Done when: `python -m pytest tests/test_graph_quality_eval.py -q` passes. (AC-3)
 
 ## 4. Dependencies
 
@@ -61,3 +61,4 @@ Suggested by the project graph from this spec's own words. Treat it as a startin
 ## Evidence
 
 - 2026-12-30 Task 1.1: `python -m pytest tests/test_grammar_adapters.py -q` passed (exit 0)
+- 2026-12-30 Task 1.2: `python -m pytest tests/test_graph_quality_eval.py -q` passed (exit 0)
