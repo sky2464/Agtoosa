@@ -83,3 +83,4 @@
 ## Amendments
 
 - 2026-12-30: checked against the code after DEV-320 to DEV-324 and DEV-341: drop the two options that already exist, point setup, update and live-status at the files that hold them, and use the release checksum because releases are not signed. Status is Planned until the build starts, because the drift gate blocks a build-ready spec that has no tests yet. Run `agtoosa spec approve DEV-337` as the first step of the build.
+- 2026-12-30: DEV-346 made `agtoosa update` keep the optional extras already installed. When Task 4 moves the update code and installs a checked release wheel, build the package text with `install_source.package_spec(extras, source=<wheel URL or path>)` so extras are still kept, and keep `tests/test_install_source.py` passing.

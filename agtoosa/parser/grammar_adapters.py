@@ -1,7 +1,7 @@
 """Optional tree-sitter grammar adapters (DEV-065).
 
 An adapter is used only when ``tree-sitter`` and the language grammar are importable
-(``pip install 'agtoosa[grammars]'``). Otherwise ``parse_go`` returns ``None`` and the caller
+(the ``grammars`` extra). Otherwise ``parse_go`` returns ``None`` and the caller
 falls back to the regex parser. ``active_backend`` reports what would really run, so the
 capability ledger never claims a grammar backend that is not installed.
 """
