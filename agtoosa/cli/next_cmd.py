@@ -53,6 +53,9 @@ def cmd_next(args: Any, workspace_root: Path, run: Callable[[List[str]], int]) -
                              parallel=getattr(args, "parallel", None),
                              agent=getattr(args, "agent", None),
                              emit=(None if as_json else print))
+        except dp.LaneFallback as exc:
+            from agtoosa.cli.build_cmd import report_fallback
+            return report_fallback(exc.info, as_json)
         except (dp.DispatchError, bl.BuildError, OSError) as exc:
             print(json.dumps({"error": str(exc)}) if as_json else f"❌ {exc}")
             return 1
@@ -73,19 +76,25 @@ def cmd_next(args: Any, workspace_root: Path, run: Callable[[List[str]], int]) -
         return 1 if result.get("needs_human") else 0
 
     if mode == "pick":
-        stories = next_router.backlog(next_router.load_stories(workspace_root))[: getattr(args, "limit", 10)]
+        everything = next_router.load_stories(workspace_root)
+        stories = next_router.backlog(everything)[: getattr(args, "limit", 10)]
+        graph = (store.get_all_nodes(), store.get_all_edges()) if store is not None else None
+        together = next_router.run_together(workspace_root, everything, graph)
         rows = [{"story": s.id, "title": s.title, "wave": s.wave, "in_progress": s.in_progress,
-                 "has_spec": s.has_spec} for s in stories]
+                 "has_spec": s.has_spec, "parallel": s.parallel or None} for s in stories]
         if as_json:
-            print(json.dumps({"candidates": rows}, indent=2))
+            print(json.dumps({"candidates": rows, "together": together}, indent=2))
         else:
             print("\n📋 Backlog candidates (in progress first, then queue order)")
             for r in rows:
                 wave = f"wave {r['wave']}" if r["wave"] else "unqueued"
                 flag = "▶ in progress" if r["in_progress"] else ("no spec yet" if not r["has_spec"] else "planned")
-                print(f"   • {r['story']}  {r['title']}  [{wave}, {flag}]")
+                print(f"   • {r['story']}  {r['title']}  [{wave}, {flag}]"
+                      + (f"  parallel: {r['parallel']}" if r["parallel"] else ""))
             if not rows:
                 print("   (nothing open)")
+            if together:
+                print(f"   Can be built at the same time: {', '.join(together)}")
             print()
         return 0
 

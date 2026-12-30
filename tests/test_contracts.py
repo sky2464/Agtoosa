@@ -33,7 +33,8 @@ from agtoosa.workflow import interchange as ix
 
 HEX = "a" * 64
 CITATION = {"path": "a.py", "start_line": 1, "end_line": None, "revision": "abc", "reason": "target", "freshness": "fresh", "score": None}
-MANIFEST = {"title": "T", "status": "", "acceptance": ["works"], "tasks": [{"text": "do", "done": False}], "notes": []}
+MANIFEST = {"title": "T", "status": "", "acceptance": ["works"], "tasks": [{"text": "do", "done": False}, {"text": "next", "done": False, "depends": ["1"]}],
+            "notes": []}
 
 # contract -> (a valid document, the path of a field to break, a wrong value)
 SAMPLES = {

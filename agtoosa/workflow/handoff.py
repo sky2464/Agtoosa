@@ -36,13 +36,8 @@ def _id(capsule: Dict[str, Any]) -> str:
     return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()[:16]
 
 
-def build(root: Path, story: str, files: Optional[List[str]] = None, max_files: int = 50, max_minutes: int = 60) -> Dict[str, Any]:
-    spec = sm.read(root, story)
-    owned = list(files or [])
-    if not owned:
-        owned = sorted({f for p in spec["packages"] for f in p["files"]})
-    if not owned:
-        raise HandoffError("no owned files: pass --files or add work packages to the spec")
+def _refuse_unsafe(root: Path, owned: List[str]) -> None:
+    """Owned paths must be inside the repository and allowed by the policy."""
     for pat in owned:
         if pat.startswith(PROTECTED) or pat.startswith("/") or ".." in Path(pat).parts:
             raise HandoffError(f"'{pat}' cannot be handed off (protected or outside the repository)")
@@ -51,6 +46,16 @@ def build(root: Path, story: str, files: Optional[List[str]] = None, max_files: 
         for pat in owned:
             if "*" not in pat and not pol.check(policy, "path", pat, root).allow:
                 raise HandoffError(f"policy does not allow work on {pat}")
+
+
+def build(root: Path, story: str, files: Optional[List[str]] = None, max_files: int = 50, max_minutes: int = 60) -> Dict[str, Any]:
+    spec = sm.read(root, story)
+    owned = list(files or [])
+    if not owned:
+        owned = sorted({f for p in spec["packages"] for f in p["files"]})
+    if not owned:
+        raise HandoffError("no owned files: pass --files or add work packages to the spec")
+    _refuse_unsafe(root, owned)
     capsule: Dict[str, Any] = {
         "version": 1, "story": story, "title": spec["title"], "spec_sha": hashlib.sha256((root / spec["path"]).read_bytes()).hexdigest()[:16],
         "acceptance": spec["acs"], "tasks": [t for t in spec["tasks"] if not t["done"]], "owned_files": owned,
@@ -60,6 +65,25 @@ def build(root: Path, story: str, files: Optional[List[str]] = None, max_files: 
         raise HandoffError("the capsule would contain something that looks like a credential; remove it from the spec first")
     schema_check.require_contract("capsule", capsule)
     return capsule
+
+
+def lane_pack(root: Path, spec: Dict[str, Any], package: Dict[str, Any], left_out: List[str]) -> str:
+    """What the agent of one lane needs to know (DEV-340). Only text from the spec, with secrets redacted."""
+    _refuse_unsafe(root, package["files"])
+    wanted = package.get("tasks") or []
+    tasks = [f"- Task {t['id']}: {t['text']}" for t in spec["tasks"] if t["id"] in wanted]
+    lines = [f"# {spec['story']} {package['id']}: {package['title']}", "",
+             f"- Role: {package.get('role') or 'builder'}", f"- Tier: {package.get('tier') or 'standard'}",
+             "", "## Do", *(tasks or [f"- {package['title']}"]),
+             "", "## Acceptance criteria", *[f"- {a['id']}: {a['text']}" for a in spec["acs"]],
+             "", "## Change only", *[f"- `{f}`" for f in package["files"]],
+             "", "## Verification", *[f"- `{c}`" for c in package.get("verification") or spec["verify"]],
+             "", "## Rules", "- Work only in this lane and commit your work on its branch. Do not push or merge.",
+             "- Do not change specs, the Master-Plan or `docs/plan/`. A lane that does is refused.",
+             "- Uncommitted or untracked files also get the lane refused."]
+    if left_out:
+        lines.append(f"- Left out of this lane on purpose: {', '.join(left_out[:10])}. Do not add them.")
+    return redact_secrets("\n".join(lines) + "\n")
 
 
 def check(capsule: Dict[str, Any], envelope: Dict[str, Any]) -> Dict[str, Any]:
