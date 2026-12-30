@@ -1,7 +1,7 @@
 # DEV-348: Linking calls stays fast on a large project
 
 > **Cycle:** DEV-348  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Change:** fix  
 > **Type:** story
