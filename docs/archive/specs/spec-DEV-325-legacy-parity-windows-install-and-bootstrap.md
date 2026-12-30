@@ -1,7 +1,7 @@
 # DEV-325: Legacy parity: Windows install and bootstrap
 
 > **Cycle:** DEV-325  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Type:** story  
 > **Interview:** required
