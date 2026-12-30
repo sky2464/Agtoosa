@@ -1,7 +1,7 @@
 # DEV-348: Linking calls stays fast on a large project
 
 > **Cycle:** DEV-348  
-> **Status:** Planned  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Change:** fix  
 > **Type:** story
@@ -20,17 +20,18 @@ No interview was held: Navid asked for this spec on 2026-12-30 ("next ag-specs")
 
 | Build | Linking | Whole build |
 |---|---|---|
-| Today | 160.9s | 200.4s |
-| Trial with a list per name | 7.7s | 55.5s |
+| Before | 160.9s | 200.4s |
+| Trial with a list per name (two other builds running) | 7.7s | 55.5s |
+| Finished change | 5.1s | 37.9s |
 
-- Every edge of the two graphs was the same (source, target, type, provenance and metadata compared).
+- Every edge of the three graphs was the same (source, target, type, provenance and metadata compared).
 - The gain depends on the project. On a part of the Python standard library (319 files) linking takes only 4.0s of 16.5s today.
 
 ### Assumptions
 
 These were chosen by Claude, not by Navid, and are easy to change later.
 
-- Only linking calls is in scope. After this change reading files is the slowest step (roughly 45 of the 55 seconds above); reading several files at the same time would be a separate story.
+- Only linking calls is in scope. After this change reading files is the slowest step (most of the 38 seconds above); reading several files at the same time would be a separate story.
 - The graph must not change at all, so a faster rule that links calls differently is not acceptable.
 - The test counts how much work is done instead of timing it, because timings vary between CI machines.
 
@@ -47,9 +48,13 @@ These were chosen by Claude, not by Navid, and are easy to change later.
 
 ## 3. Tasks
 
-- [ ] **Task 1**: Do: in `resolve_all_symbols`, group the scoped symbols by name once, keep their order, and look up only the called name in the two places that now go through all of them. Change only: `agtoosa/parser/resolver.py`, `tests/test_link_speed.py`. Leave alone: which calls are linked, `PARSER_VERSION`, Swift linking and the progress calls. Test: comparisons do not grow with unrelated symbols; imported, package, ambiguous and unresolved calls give the edges they give today. Done when: `python -m pytest tests/test_link_speed.py tests/test_symbol_resolution.py tests/test_workspace_aliases.py tests/test_index_publication.py -q` passes. (AC-1, AC-2)
-- [ ] **Task 2**: Do: build the graph of the same pandas version before and after on one machine, compare all edges and record the times. Change only: `docs/specs/spec-DEV-348-linking-calls-stays-fast-on-a-large-project.md`. Leave alone: `BENCHMARKS.md`, which covers retrieval. Test: the edges are identical. Done when: the table above has a row for the finished change. (AC-2, AC-3)
+- [x] **Task 1**: Do: in `resolve_all_symbols`, group the scoped symbols by name once, keep their order, and look up only the called name in the two places that now go through all of them. Change only: `agtoosa/parser/resolver.py`, `tests/test_link_speed.py`. Leave alone: which calls are linked, `PARSER_VERSION`, Swift linking and the progress calls. Test: comparisons do not grow with unrelated symbols; imported, package, ambiguous and unresolved calls give the edges they give today. Done when: `python -m pytest tests/test_link_speed.py tests/test_symbol_resolution.py tests/test_workspace_aliases.py tests/test_index_publication.py -q` passes. (AC-1, AC-2)
+- [x] **Task 2**: Do: build the graph of the same pandas version before and after on one machine, compare all edges and record the times. Change only: `docs/specs/spec-DEV-348-linking-calls-stays-fast-on-a-large-project.md`. Leave alone: `BENCHMARKS.md`, which covers retrieval. Test: the edges are identical. Done when: the table above has a row for the finished change. (AC-2, AC-3)
 
 ## 4. Dependencies
 
 - DEV-347 (shipped): its progress for the linking step stays as it is.
+
+## Approval
+
+- 2026-12-30: approved by Claude (spec 96b8f9307397), recorded by an agent
