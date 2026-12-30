@@ -314,6 +314,24 @@ def test_check_without_a_file_covers_what_agtoosa_wrote(ws, capsys, monkeypatch)
     assert "graph" not in {r["contract"] for r in _check(ws, capsys)[1]["files"]}
 
 
+def test_proof_artifacts_are_discovered_and_checked_once(ws, capsys):
+    """DEV-355 AC-5"""
+    assert _check(ws, capsys)[0] == 0
+    for rel, name in [(".agtoosa/scenarios/run.json", "scenario-run"),
+                      (".agtoosa/drift-report.json", "drift-report"),
+                      (".agtoosa/proof/DEV-1.json", "proof-graph"),
+                      (".agtoosa/proof/DEV-2.json", "proof-graph"),
+                      ("docs/product-truth.json", "product-truth")]:
+        path = ws / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        doc, field, bad = SAMPLES[name]
+        path.write_text(json.dumps(_broken(doc, field, bad)), encoding="utf-8")
+        assert _check(ws, capsys)[0] == _check(ws, capsys, path)[0] == 1
+        path.write_text(json.dumps(doc), encoding="utf-8")
+        code, report = _check(ws, capsys)
+        assert code == 0 and [row["file"] for row in report["files"]].count(str(path)) == 1
+
+
 def test_list_and_plain_output(ws, capsys):
     """DEV-335 AC-3"""
     assert main(["-C", str(ws), "contracts", "list"]) == 0
