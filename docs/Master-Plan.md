@@ -129,7 +129,6 @@ DEV-342 first: it is small and unblocks Rust and Swift projects. Then the legacy
 
 | # | Story | Title | Issue | Spec | Parallel |
 |---|---|---|---|---|---|
-| 3 | DEV-339 | Legacy parity: distribution and install experience | [#274](https://github.com/sky2464/Agtoosa/issues/274) | [spec](specs/spec-DEV-339-legacy-parity-distribution-and-install-experience.md) | n/a |
 | 5 | DEV-335 | Legacy parity: published contract schemas and scenario corpus | [#270](https://github.com/sky2464/Agtoosa/issues/270) | [spec](specs/spec-DEV-335-legacy-parity-published-contract-schemas-and-scenario-corpus.md) | n/a |
 | 6 | DEV-336 | Legacy parity: capsules, scenarios, proof graph, drift and product truth | [#271](https://github.com/sky2464/Agtoosa/issues/271) | [spec](specs/spec-DEV-336-legacy-parity-capsules-scenarios-proof-graph-drift-and-produ.md) | n/a |
 | 8 | DEV-338 | Legacy parity: repository maintenance commands | [#273](https://github.com/sky2464/Agtoosa/issues/273) | [spec](specs/spec-DEV-338-legacy-parity-repository-maintenance-commands.md) | n/a |
