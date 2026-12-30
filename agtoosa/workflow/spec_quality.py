@@ -10,6 +10,8 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 from agtoosa.workflow import spec_authoring as sa
+from agtoosa.workflow import spec_model
+from agtoosa.workflow import work_packages
 
 VAGUE = ["fast", "quickly", "easy", "easily", "user-friendly", "robust", "scalable", "flexible", "appropriate", "as needed",
          "etc", "and so on", "simple", "intuitive", "seamless", "reasonable", "efficient", "good", "better", "properly"]
@@ -154,4 +156,6 @@ def must_fix(root: Path, story: str) -> List[str]:
     found += [f"clarify: {i['issue']}" for i in clarify(root, story) if i["severity"] == "must-fix"]
     found += [f"analyze: {i['issue']}" for i in analyze(root, story) if i["severity"] == "must-fix"]
     found += interview_gaps(_text(root, story))
+    packages = spec_model.read(root, story)["packages"]
+    found += [f"work packages: {e} (see `agtoosa plan check-parallel {story}`)" for e in work_packages.validate(packages)]
     return list(dict.fromkeys(found))
