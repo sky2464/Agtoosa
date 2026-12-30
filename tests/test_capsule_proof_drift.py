@@ -125,7 +125,7 @@ def test_a_result_changed_after_acceptance_is_found(ws, capsys):
     _, capsule = packed(ws, capsys)
     result = result_for(capsule)
     assert run(ws, capsys, "capsule", "return", "DEV-001", handed_back(ws, result))[0] == 0
-    saved = ws / ho.DIR / f"DEV-001-{capsule['capsule_id']}.return.json"
+    saved, = (ws / ho.DIR).glob("DEV-001-*.return.json")
     saved.write_text(json.dumps({**result, "evidence": [{"ac": "AC-1", "proof": "invented"}]}), encoding="utf-8")
     code, seen = run(ws, capsys, "capsule", "verify", "DEV-001")
     assert code == 1 and "changed after it was accepted" in seen["problems"][0]["detail"]

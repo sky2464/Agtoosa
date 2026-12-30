@@ -25,6 +25,9 @@
         "minLength": 1
       }
     },
+    "storage": {
+      "const": "content-addressed"
+    },
     "result_sha256": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
