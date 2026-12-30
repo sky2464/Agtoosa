@@ -30,7 +30,7 @@
     {
       "id": "progress-continuation-proof",
       "title": "Next continues the work instead of previewing it",
-      "description": "With nothing open after a ship, the next step is a new spec. With an open story, next names the step to do now, and the next skill does that step instead of only showing it.",
+      "description": "With nothing open after a ship, the next step is a new spec. With an open story, next names the step to do now, and `/ag next` does that step instead of only showing it.",
       "platforms": [
         "claude-code",
         "codex",
@@ -54,10 +54,10 @@
         {
           "id": "next-does-the-step",
           "check": "skill-says",
-          "skill": "ag-next",
+          "skill": "ag",
           "markers": [
-            "agtoosa next dry",
-            "then do it"
+            "follow the slash command it names",
+            "agtoosa next dry"
           ]
         },
         {
