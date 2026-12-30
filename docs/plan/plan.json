@@ -3961,6 +3961,63 @@
         "title": "The run queue keeps every command on Windows"
       },
       "title": "The run queue keeps every command on Windows"
+    },
+    "DEV-351": {
+      "depends_on": [
+        "DEV-325"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-325"
+        ],
+        "status": "backlog",
+        "title": "Windows: the full suite passes"
+      },
+      "title": "Windows: the full suite passes"
+    },
+    "DEV-353": {
+      "depends_on": [
+        "DEV-343"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "depends_on": [
+          "DEV-343"
+        ],
+        "status": "done",
+        "title": "Parallel stories merge without plan conflicts"
+      },
+      "title": "Parallel stories merge without plan conflicts"
+    },
+    "DEV-357": {
+      "depends_on": [
+        "DEV-249"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [
+          "DEV-249"
+        ],
+        "status": "ready",
+        "title": "Prevent duplicate queue recovery and honor the workspace"
+      },
+      "title": "Prevent duplicate queue recovery and honor the workspace"
     }
   },
   "version": 1

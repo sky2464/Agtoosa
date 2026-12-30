@@ -1,8 +1,9 @@
 import datetime
-import datetime
 import json
 import os
+import sys
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -111,6 +112,59 @@ def test_concurrency_cap_and_restart_survival(tmp_path):
     assert rq.status(tmp_path)["counts"]["waiting"] == 3
 
 
+def test_queue_live_owner_survives_clock_jumps(tmp_path, monkeypatch, capsys):  # DEV-357 AC-1
+    start = datetime.datetime(2026, 1, 1, tzinfo=UTC)
+    rq.enqueue(tmp_path, ["never-run"], max_seconds=10 * 3600)
+    item, = rq.claim(tmp_path, start)
+    monkeypatch.setattr(rq, "_now", lambda: start + datetime.timedelta(hours=7))
+    args = ["-C", str(tmp_path), "queue"]
+    assert main(args + ["status", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["counts"]["running"] == 1
+    assert main(args + ["run"]) == 0
+    assert "Ran 0" in capsys.readouterr().out
+    for hours in (-24, 7, 48):
+        assert rq.recover(tmp_path, start + datetime.timedelta(hours=hours)) == 0
+    assert rq.status(tmp_path)["items"] == [item]
+
+
+@pytest.mark.parametrize("legacy", [True, False])
+def test_queue_recover_once_and_fence_old_finish(tmp_path, monkeypatch, legacy):  # DEV-357 AC-1
+    start = datetime.datetime(2026, 1, 1, tzinfo=UTC)
+    monkeypatch.setattr(rq, "_process_start_time", lambda pid: "original")
+    rq.enqueue(tmp_path, ["job"])
+    old, = rq.claim(tmp_path, start)
+    if legacy:
+        data = rq._load(tmp_path)
+        del data["items"][0]["claim_id"], data["items"][0]["owner_started"]
+        rq._save(tmp_path, data)
+        assert rq.recover(tmp_path, start + datetime.timedelta(days=1)) == 0
+        monkeypatch.setattr(rq, "_alive", lambda pid: False)
+    else:
+        monkeypatch.setattr(rq, "_process_start_time", lambda pid: "reused")
+        with pytest.raises(rq.QueueError, match="stale claim"):
+            rq.finish(tmp_path, old["id"], 0, claim_id=old["claim_id"])
+
+    barrier = threading.Barrier(2)
+
+    def recover(_):
+        barrier.wait(timeout=5)
+        return rq.recover(tmp_path, start)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        assert sorted(pool.map(recover, range(2))) == [0, 1]
+    monkeypatch.setattr(rq, "_alive", lambda pid: True)
+    new, = rq.claim(tmp_path, start)
+    assert old["claim_id"] != new["claim_id"]
+    for state in ("running", "done"):
+        before = rq.status(tmp_path)
+        assert before["items"][0]["state"] == state
+        with pytest.raises(rq.QueueError, match="stale claim"):
+            rq.finish(tmp_path, old["id"], 1, "usage limit", claim_id=None if legacy else old["claim_id"])
+        assert rq.status(tmp_path) == before
+        if state == "running":
+            rq.finish(tmp_path, new["id"], 0, claim_id=new["claim_id"])
+
+
 def test_failing_item_stops_after_max_attempts(tmp_path):
     rq.enqueue(tmp_path, ["x"])
     rq.run_pending(tmp_path, lambda it: {"exit_code": 2, "output": "boom"})
@@ -189,6 +243,37 @@ def test_queue_cli(tmp_path, monkeypatch, capsys):
     capsys.readouterr()
     assert main(["queue", "status", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["counts"]["done"] == 1
+
+
+def test_queue_workspace_and_default(tmp_path, monkeypatch):  # DEV-357 AC-2
+    caller, target = tmp_path / "caller root", tmp_path / "second root"
+    for root in (caller, target):
+        root.mkdir()
+        (root / "input").write_text(root.name, encoding="utf-8")
+        (root / "copy.py").write_text(
+            "from pathlib import Path\nPath('output').write_bytes(Path('input').read_bytes())", encoding="utf-8")
+    monkeypatch.chdir(caller)
+    for root, args in ((target, ["-C", str(target)]), (caller, [])):
+        assert main(args + ["queue", "add", sys.executable, "copy.py"]) == 0
+        assert main(args + ["queue", "run"]) == 0
+        assert Path.cwd() == caller.resolve()
+        assert (root / "output").read_text(encoding="utf-8") == root.name
+        if root == target:
+            assert not (caller / "output").exists()
+    missing = tmp_path / "missing root"
+    assert main(["-C", str(missing), "queue", "run"]) != 0
+    assert not missing.exists() and Path.cwd() == caller.resolve()
+
+
+@pytest.mark.parametrize("code", [124, 127])
+def test_queue_child_failure_keeps_parent_directory(tmp_path, code):  # DEV-357 AC-2
+    caller = Path.cwd()
+    argv = [sys.executable, "-c", "import time; time.sleep(10)"] if code == 124 else ["no-such-queue-binary"]
+    rq.enqueue(tmp_path, argv, max_seconds=0.1)
+    assert main(["-C", str(tmp_path), "queue", "run"]) == 0
+    assert Path.cwd() == caller
+    item, = rq.status(tmp_path)["items"]
+    assert (item["state"], item["exit_code"], item["attempts"]) == ("failed", code, rq.MAX_ATTEMPTS)
 
 
 # ---- live status (DEV-250) ----
