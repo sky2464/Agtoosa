@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.0.6 - 2026-12-30
+
+Sixth GitHub-hosted release. Assets are attached to the GitHub Release only.
+
 - DEV-320: Leiden refinement for communities (connected, Q never drops), weakest-hop path confidence in `agtoosa graph path --json`, `mixes_in` edges (Python, Ruby, JS), and optional grammars for C, Ruby, PHP and Scala beside Go, Rust, Java, Kotlin, C++ and C# (`docs/archive/specs/spec-DEV-320-graph-analysis-depth-leiden-communities-path-confidence-mixi.md`)
 - DEV-321: video (.mp4/.mov/.webm/.mkv via local ffmpeg) and .m4a/.flac/.ogg audio transcription, 2 GB media limit, keyframe sections and an MCP caption round-trip stored as INFERRED with redaction (`docs/archive/specs/spec-DEV-321-media-and-visual-inputs-audio-video-and-image-ingest.md`)
 - DEV-322: `agtoosa graph export --bundle` writes `agtoosa-out/` (offline graph.html, AGTOOSA_REPORT.md with surprising links and suggested questions, schema-checked graph.json) (`docs/archive/specs/spec-DEV-322-portable-graph-outputs-agtoosa-out-bundle-with-versioned-jso.md`)
