@@ -44,5 +44,29 @@ def test_ac4_every_local_link_resolves(rel):
 def test_ac4_missing_file_is_detected(tmp_path):
     """DEV-324 AC-4: the checker itself reports a missing target."""
     doc = tmp_path / "README.md"
-    doc.write_text("[gone](SUPPORT.md)")
+    doc.write_text("[gone](SUPPORT.md)", encoding="utf-8")
     assert [t for t in _local_links(doc) if not (tmp_path / t).exists()] == ["SUPPORT.md"]
+
+
+INSTALL_COMMANDS = {
+    "macOS / Linux": "install.sh | bash",
+    "macOS / Linux, pinned": "install.sh | bash -s -- --ref v",
+    "Windows": "install.ps1",
+    "Windows, pinned": "install.ps1))) -Ref v",
+}
+
+
+def _missing_install_commands(text: str):
+    return [name for name, command in INSTALL_COMMANDS.items() if command not in text]
+
+
+@pytest.mark.parametrize("rel", ["README.md", "docs/install.md"])
+def test_dev325_ac5_install_matrix_is_documented(rel):
+    """DEV-325 AC-5"""
+    assert _missing_install_commands((repo_root / rel).read_text(encoding="utf-8")) == []
+
+
+def test_dev325_ac5_removing_one_command_is_detected():
+    """DEV-325 AC-5"""
+    text = (repo_root / "docs/install.md").read_text(encoding="utf-8")
+    assert _missing_install_commands(text.replace("-Ref v", "-Version v")) == ["Windows, pinned"]

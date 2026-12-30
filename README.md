@@ -76,6 +76,18 @@ agtoosa update     # get the newest version
 agtoosa onboard    # run inside each project to refresh its setup
 ```
 
+To install a pinned release, with its checksum checked first:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.sh | bash -s -- --ref v0.0.6
+```
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.ps1))) -Ref v0.0.6
+```
+
+All install commands for macOS, Linux and Windows are in [docs/install.md](docs/install.md).
+
 To take Agtoosa out of a project, run `agtoosa offboard`. It lists everything setup added, removes it only after your yes, and keeps a backup.
 
 ---
