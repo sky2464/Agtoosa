@@ -40,6 +40,7 @@ These were chosen by Claude, not by Navid, and are easy to change later.
 
 - [x] **Task 1**: Do: work out the install method, extras and command in one place. Change only: `agtoosa/core/install_source.py`, `tests/test_install_source.py`. Leave alone: how a version is chosen (DEV-337). Test: uv, pipx, pip, Homebrew, binary, editable checkout, missing package details. Done when: `python -m pytest tests/test_install_source.py -q` passes. (AC-1)
 - [x] **Task 2**: Do: use it in every message and in the update. Change only: `agtoosa/parser/swift_parser.py`, `agtoosa/parser/grammar_adapters.py`, `agtoosa/parser/multimodal/optional_adapters.py`, `agtoosa/parser/multimodal/office_reader.py`, `agtoosa/cli/main.py`, `tests/test_verified_parser_a.py`. Leave alone: the order in which update tries installers. Test: each message, and update with and without extras. Done when: `python -m pytest tests/test_install_source.py tests/test_optional_adapters.py -q` passes. (AC-2, AC-3)
+- [x] **Task 3**: Do: document the working command. Change only: `README.md`, `docs/knowledge-coverage.md`, `docs/architecture-map.md`. Leave alone: translated READMEs. Test: none, text only. Done when: no page outside `docs/specs` and `docs/archive` tells people to run `pip install 'agtoosa[...]'`. (AC-2)
 
 ## 4. Dependencies
 
