@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="TestResults" errors="0" tests="3" failures="3" skipped="0" time="0.004233747">
+    <testcase classname="DemoTests" name="freeSum()" time="0.002852273">
+      <failure message="Expectation failed: (add(2, 2) &#8594; 4) == 5" />
+    </testcase>
+    <testcase classname="DemoTests.SumTests" name="each(value:)" time="0.002264539">
+      <failure message="Expectation failed: (value &#8594; 2) == 1" />
+    </testcase>
+    <testcase classname="DemoTests.SumTests" name="sums()" time="0.002110599">
+      <failure message="Expectation failed: (add(1, 2) &#8594; 3) == 4" />
+    </testcase>
+  </testsuite>
+</testsuites>

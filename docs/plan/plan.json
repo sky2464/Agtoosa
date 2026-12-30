@@ -3773,16 +3773,19 @@
       "title": "Studio opens quickly, scans show only the graph, and built-in calls are not mislinked"
     },
     "DEV-342": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "in_progress",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "in_progress",
+        "status": "done",
         "title": "Rust and Swift in the spec drift gate"
       },
       "title": "Rust and Swift in the spec drift gate"
