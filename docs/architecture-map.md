@@ -68,6 +68,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/core/context_selection.py` — Shared context selection for every pack (DEV-286). Pure functions: callers read the graph and pass data in.
 - `agtoosa/core/evidence.py` — Evidence decision core (DEV-217): four-state evidence, obligations and guarded completion.
 - `agtoosa/core/findings.py` — Normalized findings, coverage receipts, SARIF 2.1.0 and the exit-code contract (DEV-244, DEV-245).
+- `agtoosa/core/install_source.py` — How this copy of Agtoosa was installed, and the command that reinstalls it (DEV-346).
 - `agtoosa/core/lifecycle.py` — Lifecycle State Machine: Review validation and mathematical proof verification.
 - `agtoosa/core/model.py` — Core domain models for AgToosa Knowledge Graph.
 - `agtoosa/core/pii.py` — PII redaction patterns that extend secret redaction (DEV-247).

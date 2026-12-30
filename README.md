@@ -147,6 +147,8 @@ uv tool install git+https://github.com/sky2464/Agtoosa.git
 pipx install git+https://github.com/sky2464/Agtoosa.git
 ```
 
+PDF, image, audio and extra language support are [optional extras](docs/knowledge-coverage.md#optional-adapters-pdf-ocr-audio); `agtoosa update` keeps the ones you installed.
+
 Standalone downloads for macOS, Linux and Windows are on the [latest release](https://github.com/sky2464/Agtoosa/releases/latest). Download the newest one there to update them.
 
 </details>
