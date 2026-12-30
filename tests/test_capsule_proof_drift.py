@@ -262,6 +262,25 @@ def record_run(ws, command="exit(0)"):
     return ev.run(ws, "DEV-001", "AC-1", f'"{Path(sys.executable).as_posix()}" "{script.as_posix()}"', cite=["report.txt"])
 
 
+def test_strict_proof_separates_integrity_execution_and_coverage(ws, capsys):
+    """DEV-355 AC-2"""
+    args = ("proof", "verify", "DEV-001")
+    record_run(ws, "exit(1)")
+    code, out = run(ws, capsys, *args, "--strict")
+    assert code == 1 and out["integrity_ok"] and not out["execution_ok"] and out["coverage_ok"]
+    spec = next((ws / "docs/specs").glob("spec-DEV-001*"))
+    spec.write_text(spec.read_text(encoding="utf-8").replace("works", "works\n- **AC-2**: more"), encoding="utf-8")
+    record_run(ws)
+    assert run(ws, capsys, *args)[0] == 0
+    code, out = run(ws, capsys, *args, "--strict")
+    assert code == 1 and out["execution_ok"] and not out["coverage_ok"]
+    ev.run(ws, "DEV-001", "AC-2", "git --version")
+    assert run(ws, capsys, *args, "--strict")[0] == 0
+    (ws / "report.txt").unlink()
+    code, out = run(ws, capsys, *args, "--strict")
+    assert code == 1 and not out["integrity_ok"] and out["execution_ok"]
+
+
 def test_proof_holds_until_a_cited_file_changes(ws, capsys):
     """DEV-336 AC-3"""
     assert run(ws, capsys, "proof", "verify", "DEV-001")[0] == 1  # nothing recorded
