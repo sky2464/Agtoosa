@@ -162,9 +162,13 @@ jobs:
       - name: Verify release archives and checksums
         run: |
           python - <<'PY'
-          import hashlib, os
+          import hashlib, os, re
           from pathlib import Path
           version = os.environ["GITHUB_REF_NAME"].lstrip("v")
+          # Python normalizes prereleases to PEP 440. Other assets retain the tag spelling.
+          stages = {"alpha": "a", "beta": "b", "rc": "rc"}
+          python_version = re.sub(r"-(alpha|beta|rc)(?:\.(\d+))?$",
+                                  lambda m: stages[m[1]] + str(int(m[2] or 0)), version)
           assets = Path("final_assets")
           expected = [
               f"agtoosa-v{version}-darwin-arm64.tar.gz",
@@ -176,8 +180,8 @@ jobs:
           wheels = sorted(assets.glob("agtoosa-*.whl"))
           sdists = [p for p in sorted(assets.glob("agtoosa-*.tar.gz")) if not p.name.startswith("agtoosa-v")]
           vsix = sorted(assets.glob("*.vsix"))
-          if (len(wheels) != 1 or not wheels[0].name.startswith(f"agtoosa-{version}-")
-                  or [p.name for p in sdists] != [f"agtoosa-{version}.tar.gz"]):
+          if (len(wheels) != 1 or not wheels[0].name.startswith(f"agtoosa-{python_version}-")
+                  or [p.name for p in sdists] != [f"agtoosa-{python_version}.tar.gz"]):
               missing.extend(["wheel", "sdist"])
           if [p.name for p in vsix] != [f"agtoosa-vscode-{version}.vsix"]:
               missing.append("vsix")

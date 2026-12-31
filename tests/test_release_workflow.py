@@ -165,6 +165,19 @@ def run_release_asset_check(tmp_path: Path, names: list[str], version: str = "1.
     ), assets
 
 
+@pytest.mark.parametrize("tag, package", [("1.0.0-alpha", "1.0.0a0"), ("1.0.0-beta.2", "1.0.0b2"),
+                                         ("1.0.0-rc.1", "1.0.0rc1")])
+def test_python_only_normalizes_prerelease_filenames(tmp_path, tag, package):  # DEV-375 AC-2
+    names = [name.replace(f"agtoosa-{tag}", f"agtoosa-{package}") for name in release_assets(tag)]
+    result, _ = run_release_asset_check(tmp_path, names, tag)
+    assert result.returncode == 0, result.stderr
+    wrong = tmp_path / "wrong"
+    wrong.mkdir()
+    stale = [name.replace(package, "0.9.0") if name.endswith(".whl") else name for name in names]
+    result, _ = run_release_asset_check(wrong, stale, tag)
+    assert result.returncode != 0 and "missing release assets" in result.stderr
+
+
 def test_nothing_is_published_to_a_package_registry():
     # DEV-170 AC-3: releases are GitHub assets only.
     assert "pypa/gh-action-pypi-publish" not in WF and "publish-pypi" not in WF
