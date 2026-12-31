@@ -24,6 +24,21 @@ class TestParsers(unittest.TestCase):
     def tearDown(self):
         self.temp_dir.cleanup()
 
+    def test_scanned_python_paths_match_graph_ids(self):
+        # DEV-351 AC-1
+        from agtoosa.parser.scanner import scan_workspace_report
+
+        rel = "service layer/src/main.py"
+        source = self.root / rel
+        source.parent.mkdir(parents=True)
+        source.write_text("def greet(): return 'hello'\n", encoding="utf-8")
+        report = scan_workspace_report(self.root)
+        self.assertIn(source, report.files)
+        nodes, _ = PythonASTParser().parse(source, self.root)
+        self.assertEqual({node.path for node in nodes}, {rel})
+        self.assertIn("file:" + rel, {node.id for node in nodes})
+        self.assertIn("func:" + rel + ":greet", {node.id for node in nodes})
+
     def test_python_parser(self):
         py_file = self.root / "sample.py"
         py_file.write_text(

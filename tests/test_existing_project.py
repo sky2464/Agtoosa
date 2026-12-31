@@ -70,6 +70,31 @@ def test_old_plan_rows_keep_their_status_and_leave_epics_out(tmp_path):  # DEV-3
     assert [s.id for s in next_router.backlog(stories)] == ["DEV-005a", "DEV-005b"]
 
 
+def test_nested_test_links_to_existing_spec_by_portable_id(tmp_path):
+    # DEV-351 AC-1
+    from agtoosa.parser import ParserEngine
+
+    root = tmp_path / "existing workspace"
+    spec = root / "docs/specs/spec-DEV-901-demo.md"
+    spec.parent.mkdir(parents=True)
+    spec.write_text("# DEV-901: Demo\n\n> **Status:** Build-ready\n\n## Acceptance Criteria\n\n"
+                    "- **AC-1**: works\n\n## Tasks\n\n- [ ] **Task 1.1**: Update `src/pkg/demo.py`\n",
+                    encoding="utf-8")
+    code = root / "src/pkg/demo.py"
+    code.parent.mkdir(parents=True)
+    code.write_text("def demo(): return 1\n", encoding="utf-8")
+    test = root / "tests/demo cases/test_demo.py"
+    test.parent.mkdir(parents=True)
+    test.write_text("from src.pkg.demo import demo\n\ndef test_demo():\n    # DEV-901 AC-1\n    assert demo() == 1\n",
+                    encoding="utf-8")
+    store = GraphStore(root / ".agtoosa/graph.db")
+    ParserEngine().index_workspace(root, store)
+    links = {(e["source_id"], e["edge_type"], e["target_id"]) for e in store.get_all_edges()
+             if e["provenance"] == "spec-link"}
+    assert ("file:src/pkg/demo.py", "implements", "story:DEV-901") in links
+    assert ("file:tests/demo cases/test_demo.py", "verifies", "criterion:DEV-901:AC-1") in links
+
+
 def test_a_written_spec_wins_over_the_old_plan_row(tmp_path):  # DEV-309 AC-1
     old_plan(tmp_path, OLD_PLAN.replace("DEV-005a", "DEV-007"))
     (tmp_path / "docs" / "specs").mkdir()
