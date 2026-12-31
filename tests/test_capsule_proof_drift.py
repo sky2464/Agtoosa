@@ -125,7 +125,7 @@ def test_a_result_changed_after_acceptance_is_found(ws, capsys):
     _, capsule = packed(ws, capsys)
     result = result_for(capsule)
     assert run(ws, capsys, "capsule", "return", "DEV-001", handed_back(ws, result))[0] == 0
-    saved = ws / ho.DIR / f"DEV-001-{capsule['capsule_id']}.return.json"
+    saved, = (ws / ho.DIR).glob("DEV-001-*.return.json")
     saved.write_text(json.dumps({**result, "evidence": [{"ac": "AC-1", "proof": "invented"}]}), encoding="utf-8")
     code, seen = run(ws, capsys, "capsule", "verify", "DEV-001")
     assert code == 1 and "changed after it was accepted" in seen["problems"][0]["detail"]
@@ -161,6 +161,30 @@ def corpus_file(ws, *checks):
     path.write_text(json.dumps({"version": 1, "scenarios": [
         {"id": "sample", "title": "S", "description": "d", "platforms": ["codex", "zed"], "checks": list(checks)}]}), encoding="utf-8")
     return path
+
+
+@pytest.mark.parametrize("names,expected", [
+    (["skip"], 1), (["pass"], 0), (["pass", "skip"], 0), (["pass", "fail"], 1),
+])
+def test_scenario_verdict_parity(ws, capsys, names, expected):
+    """DEV-355 AC-1"""
+    checks = {"skip": {"id": "rules", "check": "rules-installed"},
+              "pass": {"id": "alpha", "check": "file-contains", "path": "a.py", "markers": ["alpha"]},
+              "fail": {"id": "missing", "check": "file-contains", "path": "absent.py"}}
+    corpus = corpus_file(ws, *(checks[name] for name in names))
+    for action in ("run", "verify"):
+        args = ["scenario", action, "--corpus", str(corpus)]
+        code, doc = run(ws, capsys, *args)
+        assert code == expected
+        assert doc["passed" if action == "run" else "ok"] is (expected == 0)
+        assert main(["-C", str(ws), *args]) == expected
+        success = "Scenarios passed" if action == "run" else "saved run still holds"
+        assert (success in capsys.readouterr().out) == (expected == 0)
+    path = ws / sr.REPORT
+    report = json.loads(path.read_text(encoding="utf-8"))
+    report["passed"] = not report["passed"]
+    path.write_text(json.dumps(report), encoding="utf-8")
+    assert run(ws, capsys, "scenario", "verify", "--corpus", corpus)[0] == 1
 
 
 def test_shipped_corpus_passes_on_a_set_up_project(ws, capsys):
@@ -236,6 +260,25 @@ def record_run(ws, command="exit(0)"):
     script = ws / "job.py"
     script.write_text(f"{command}\n", encoding="utf-8")
     return ev.run(ws, "DEV-001", "AC-1", f'"{Path(sys.executable).as_posix()}" "{script.as_posix()}"', cite=["report.txt"])
+
+
+def test_strict_proof_separates_integrity_execution_and_coverage(ws, capsys):
+    """DEV-355 AC-2"""
+    args = ("proof", "verify", "DEV-001")
+    record_run(ws, "exit(1)")
+    code, out = run(ws, capsys, *args, "--strict")
+    assert code == 1 and out["integrity_ok"] and not out["execution_ok"] and out["coverage_ok"]
+    spec = next((ws / "docs/specs").glob("spec-DEV-001*"))
+    spec.write_text(spec.read_text(encoding="utf-8").replace("works", "works\n- **AC-2**: more"), encoding="utf-8")
+    record_run(ws)
+    assert run(ws, capsys, *args)[0] == 0
+    code, out = run(ws, capsys, *args, "--strict")
+    assert code == 1 and out["execution_ok"] and not out["coverage_ok"]
+    ev.run(ws, "DEV-001", "AC-2", "git --version")
+    assert run(ws, capsys, *args, "--strict")[0] == 0
+    (ws / "report.txt").unlink()
+    code, out = run(ws, capsys, *args, "--strict")
+    assert code == 1 and not out["integrity_ok"] and out["execution_ok"]
 
 
 def test_proof_holds_until_a_cited_file_changes(ws, capsys):

@@ -7,6 +7,8 @@ Network matrix: everything below is **offline** except `registry --online` (an h
 The agent returns an envelope: `{"capsule_id", "changed_files", "evidence": [{"ac", "proof"}], "commands": [{"cmd", "exit_code"}]}`.
 `agtoosa import check CAPSULE RESULT` reports tampering, edits outside the owned files, too many files, ACs without evidence, verify commands not run or failing, and secrets. `import run` records acceptance only when the check is clean.
 
+`agtoosa proof verify DEV-n --json` reports file integrity (`integrity_ok`), run exit status (`execution_ok`) and current criterion coverage (`coverage_ok`) separately. A failed run can have intact files. The default still rejects failed runs, stale specs, missing evidence and hash mismatches. Add `--strict` to also reject partial coverage.
+
 `agtoosa capsule pack|return|verify DEV-n` wraps these steps, exports Markdown too and detects later changes; see [Proof commands](proof-commands.md).
 
 ## Session handoff (`/ag-handoff`)
