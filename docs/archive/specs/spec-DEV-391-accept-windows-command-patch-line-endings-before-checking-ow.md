@@ -1,10 +1,10 @@
 # DEV-391: Accept Windows command patch line endings before checking owned files
 
-> **Cycle:** DEV-391  
-> **Status:** Build-ready  
-> **Target version:** 0.1.0  
-> **Change:** fix  
-> **Type:** story  
+> **Cycle:** DEV-391
+> **Status:** ✅ Shipped
+> **Target version:** 0.1.0
+> **Change:** fix
+> **Type:** story
 > **Interview:** required
 
 ---
