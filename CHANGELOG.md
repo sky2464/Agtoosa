@@ -28,6 +28,7 @@
 - DEV-357: The run queue no longer restarts a long job that is still running, ignores a late result from a replaced worker, and with `agtoosa -C <folder> queue run` runs commands in that folder (`docs/archive/specs/spec-DEV-357-prevent-duplicate-queue-recovery-and-honor-the-workspace.md`)
 - DEV-356: `agtoosa ci benchmark --strict` fails when a measurement failed or none was valid, and reports unsupported targets separately. Failed and unsupported results never replace a saved baseline (`docs/archive/specs/spec-DEV-356-keep-invalid-benchmarks-out-of-ci-passes-and-baselines.md`)
 - DEV-358: `agtoosa spec new` never reuses a story number found in a spec, the archive, the Master-Plan or a branch name. `docs/evidence-recovery.md` explains how to refresh evidence whose files changed (`docs/archive/specs/spec-DEV-358-prevent-story-id-reuse-and-restore-release-evidence.md`)
+- DEV-363: `agtoosa ci benchmark --strict` passes with the verdict `NOT_APPLICABLE` when a pull request changes no measurable Python source, such as documents or tests only. It used to time 15 unrelated functions and fail as inconclusive (`docs/archive/specs/spec-DEV-363-the-benchmark-check-passes-when-no-measurable-code-changed.md`)
 
 ## Unreleased
 

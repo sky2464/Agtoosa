@@ -43,7 +43,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | Version | Status | Released on | Progress | Stories |
 |---|---|---|---|---|
 | 0.0.6 | Released | 2026-12-30 | — | — |
-| 0.0.7 | Planned | — | 23 of 26 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346, DEV-347, DEV-348, DEV-349, DEV-350, DEV-351, DEV-353, DEV-355, DEV-356, DEV-357, DEV-358, DEV-361, DEV-363 |
+| 0.0.7 | Planned | — | 24 of 26 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346, DEV-347, DEV-348, DEV-349, DEV-350, DEV-351, DEV-353, DEV-355, DEV-356, DEV-357, DEV-358, DEV-361, DEV-363 |
 | 0.0.8 | Planned | — | 1 of 1 stories done | DEV-359 |
 <!-- AGTOOSA_RELEASES_END -->
 
@@ -132,7 +132,6 @@ DEV-342 first: it is small and unblocks Rust and Swift projects. Then the legacy
 |---|---|---|---|---|---|
 | 10 | DEV-351 | Windows: the full suite passes | — | [spec](specs/spec-DEV-351-windows-the-full-suite-passes.md) | n/a |
 | 11 | DEV-361 | Refuse unsafe file names in a capsule result | — | [spec](specs/spec-DEV-361-refuse-unsafe-file-names-in-a-capsule-result.md) | n/a |
-| 12 | DEV-363 | The benchmark check passes when no measurable code changed | — | [spec](specs/spec-DEV-363-the-benchmark-check-passes-when-no-measurable-code-changed.md) | n/a |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
@@ -390,6 +389,7 @@ All previous milestones and foundation gates have been delivered, verified, and 
 | DEV-356 | Keep invalid benchmarks out of CI passes and baselines | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-356-keep-invalid-benchmarks-out-of-ci-passes-and-baselines.md) |
 | DEV-358 | Prevent story ID reuse and restore release evidence | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-358-prevent-story-id-reuse-and-restore-release-evidence.md) |
 | DEV-359 | Bound queue execution and make benchmark and graph results deterministic | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-359-bound-queue-execution-and-make-benchmark-and-graph-results-d.md) |
+| DEV-363 | The benchmark check passes when no measurable code changed | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-363-the-benchmark-check-passes-when-no-measurable-code-changed.md) |
 
 ## Tasks
 

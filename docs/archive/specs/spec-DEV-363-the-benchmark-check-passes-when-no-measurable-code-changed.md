@@ -1,7 +1,7 @@
 # DEV-363: The benchmark check passes when no measurable code changed
 
 > **Cycle:** DEV-363  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Change:** fix  
 > **Type:** quick
