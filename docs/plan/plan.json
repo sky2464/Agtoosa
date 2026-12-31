@@ -4063,16 +4063,19 @@
       "title": "Prevent duplicate queue recovery and honor the workspace"
     },
     "DEV-358": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "ready",
+        "status": "done",
         "title": "Prevent story ID reuse and restore release evidence"
       },
       "title": "Prevent story ID reuse and restore release evidence"

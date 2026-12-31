@@ -23,6 +23,7 @@
 - DEV-355: Trust scenario, proof and capsule verdicts (`docs/archive/specs/spec-DEV-355-trust-scenario-proof-and-capsule-verdicts.md`)
 - DEV-357: Prevent duplicate queue recovery and honor the workspace (`docs/archive/specs/spec-DEV-357-prevent-duplicate-queue-recovery-and-honor-the-workspace.md`)
 - DEV-356: Keep invalid benchmarks out of CI passes and baselines (`docs/archive/specs/spec-DEV-356-keep-invalid-benchmarks-out-of-ci-passes-and-baselines.md`)
+- DEV-358: Prevent story ID reuse and restore release evidence (`docs/archive/specs/spec-DEV-358-prevent-story-id-reuse-and-restore-release-evidence.md`)
 
 ## Unreleased
 

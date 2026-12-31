@@ -1,7 +1,7 @@
 # DEV-358: Prevent story ID reuse and restore release evidence
 
 > **Cycle:** DEV-358  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Change:** fix  
 > **Type:** story  
