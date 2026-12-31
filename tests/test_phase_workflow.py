@@ -61,6 +61,31 @@ def test_release_blocks_on_critical_readiness_and_says_why(repo):
         sp.release(root, story)
 
 
+def test_release_rolls_back_after_plan_failure(repo, monkeypatch):  # DEV-370 AC-2
+    from agtoosa.workflow import release_transaction as rt
+
+    root, story = repo
+    build_all(root, story)
+    for criterion in ("AC-1", "AC-2"):
+        ev.run(root, story, criterion, OK)
+    plan = root / "docs/Master-Plan.md"
+    path = sp._spec(root, story)
+    original = path.read_bytes(), plan.read_bytes()
+    publish = rt._publish
+
+    def fail_plan(dest, *args):
+        if dest == plan:
+            raise OSError("plan unavailable")
+        publish(dest, *args)
+
+    monkeypatch.setattr(rt, "_publish", fail_plan)
+    with pytest.raises(sp.ShipError, match="plan unavailable"):
+        sp.release(root, story)
+    assert (path.read_bytes(), plan.read_bytes()) == original
+    assert not (root / "docs/archive/specs" / path.name).exists()
+    assert not (root / "CHANGELOG.md").exists()
+
+
 def test_release_updates_changelog_archive_and_plan_in_one_run(repo):
     root, story = repo
     build_all(root, story)

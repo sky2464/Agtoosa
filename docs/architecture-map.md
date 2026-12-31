@@ -267,6 +267,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/receipts.py` — Coverage receipts (DEV-245): requested scope, analyzed set and what was not examined.
 - `agtoosa/workflow/registry.py` — Registry, catalog and verified install of packs (DEV-234). Offline by default.
 - `agtoosa/workflow/release_plan.py` — Tie the Master-Plan to release versions (DEV-343).
+- `agtoosa/workflow/release_transaction.py` — Recoverable multi-file publication for story and version shipping.
 - `agtoosa/workflow/repo_upkeep.py` — GitHub upkeep for one repository: labels, settings and merged branches (DEV-338).
 - `agtoosa/workflow/revert.py` — Logical-unit revert (DEV-231): undo a story, a phase or a task, not a commit hash.
 - `agtoosa/workflow/roles.py` — Role agents and per-job model routing (DEV-182). Tiers are fixed; model names come from the project's config.

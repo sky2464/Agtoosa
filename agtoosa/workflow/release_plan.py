@@ -21,6 +21,7 @@ from agtoosa.core import safe_write
 from agtoosa.core import versioning as vr
 from agtoosa.core.versioning import Version, VersionError
 from agtoosa.workflow import constitution, plan_sync
+from agtoosa.workflow.release_transaction import ReleaseTransaction, shipping
 
 PLAN = Path("docs") / "Master-Plan.md"
 CHANGELOG = Path("CHANGELOG.md")
@@ -230,8 +231,11 @@ def _assign(root: Path, story: Dict[str, Any], version: Version) -> None:
 
 # ---- the Releases table -------------------------------------------------------------------------
 
-def _write_table(root: Path, rows: List[Dict[str, Any]]) -> None:
+def render_table(root: Path, rows: List[Dict[str, Any]], text: str, shipped: str = "") -> str:
+    """Render against staged plan text, including the story about to be archived."""
     everything = stories(root)
+    if shipped in everything:
+        everything[shipped]["done"] = True
     lines = [START, "| Version | Status | Released on | Progress | Stories |", "|---|---|---|---|---|"]
     for row in sorted(rows, key=lambda r: r["version"].order):
         inside = _in_version(everything, row["version"])
@@ -239,8 +243,6 @@ def _write_table(root: Path, rows: List[Dict[str, Any]]) -> None:
         lines.append(f"| {row['version']} | {'Released' if row['released'] else 'Planned'} | {row['date'] or '—'} | "
                      f"{f'{done} of {len(inside)} stories done' if inside else '—'} | {', '.join(s['id'] for s in inside) or '—'} |")
     block = "\n".join(lines + [END])
-    path = root / PLAN
-    text = _text(path) or "# Master Plan\n"
     if BLOCK.search(text):
         new = BLOCK.sub(lambda _: block, text, count=1)
     else:
@@ -248,6 +250,13 @@ def _write_table(root: Path, rows: List[Dict[str, Any]]) -> None:
                    f"The numbering rule is in [the constitution](constitution.md).\n\n{block}\n")
         queue = QUEUE.search(text)
         new = (text[:queue.start()] + section + "\n" + text[queue.start():]) if queue else text.rstrip("\n") + "\n\n" + section
+    return new
+
+
+def _write_table(root: Path, rows: List[Dict[str, Any]]) -> None:
+    path = root / PLAN
+    text = _text(path) or "# Master Plan\n"
+    new = render_table(root, rows, text)
     if new != text or not path.is_file():
         path.parent.mkdir(parents=True, exist_ok=True)
         safe_write.write(path, new, root=root, label="release table")
@@ -511,19 +520,26 @@ def readiness(root: Path, wanted: str) -> List[Dict[str, str]]:
 
 def close_version(root: Path, wanted: str) -> Dict[str, Any]:
     """Date the changelog section and mark the version released in the plan. Tagging stays a separate step."""
+    with shipping(root, ReleaseError) as tx:
+        return _stage_close(root, wanted, tx)
+
+
+def _stage_close(root: Path, wanted: str, tx: ReleaseTransaction) -> Dict[str, Any]:
     version = _version(wanted)
+    plan = tx.read(root / PLAN)
+    changelog = tx.read(root / CHANGELOG)
     found = readiness(root, wanted)
     critical = [i["message"] for i in found if i["severity"] == "critical"]
     if critical:
         raise ReleaseError(f"{version} is not ready, nothing was changed: " + "; ".join(critical))
     day = datetime.date.today().isoformat()
     log = root / CHANGELOG
-    parts = _split_changelog(log.read_text(encoding="utf-8"), version)
+    parts = _split_changelog(changelog, version)
     kept = [p if p.endswith("\n") else p + "\n" for p in parts["kept"]]
     kept[parts["at"]:parts["at"]] = [f"{UNRELEASED}\n\n", f"## {version} - {day}\n\n{parts['entries']}\n\n"]
-    safe_write.write(log, "".join(kept).rstrip("\n") + "\n", root=root, label="release changelog")
+    tx.write(log, "".join(kept).rstrip("\n") + "\n")
     rows = [{**r, "released": True, "date": day} if r["version"] == version else r for r in table(root)]
-    _write_table(root, rows)
+    tx.write(root / PLAN, render_table(root, rows, plan))
     return {"version": str(version), "date": day, "stories": [s["id"] for s in _in_version(stories(root), version)],
             "warnings": [i["message"] for i in found if i["severity"] == "warning"],
             "tag": f"git tag v{version} && git push origin v{version}"}

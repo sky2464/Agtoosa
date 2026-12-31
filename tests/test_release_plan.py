@@ -275,6 +275,30 @@ def test_shipping_refuses_a_story_whose_version_does_not_fit(ruled):  # DEV-343 
     assert not any("release:" in i["message"] for i in sp.readiness(ruled, story))
 
 
+@pytest.mark.parametrize("failed", [rp.CHANGELOG, rp.PLAN])
+def test_close_version_recovers_each_write(ruled, monkeypatch, failed):  # DEV-370 AC-2
+    from agtoosa.workflow import release_transaction as rt
+
+    story = spec(ruled, "Fix the export")["story"]
+    finish(ruled, story)
+    original = {path: (ruled / path).read_bytes() for path in (rp.CHANGELOG, rp.PLAN)}
+    publish = rt._publish
+
+    def fail_once(path, *args):
+        publish(path, *args)
+        if path == ruled / failed:
+            monkeypatch.setattr(rt, "_publish", publish)
+            raise OSError("interrupted")
+
+    monkeypatch.setattr(rt, "_publish", fail_once)
+    with pytest.raises(rp.ReleaseError, match="interrupted"):
+        rp.close_version(ruled, "0.3.2")
+    assert all((ruled / path).read_bytes() == data for path, data in original.items())
+    rp.close_version(ruled, "0.3.2")
+    assert (ruled / rp.CHANGELOG).read_bytes().count(b"## 0.3.2 - ") == 1
+    assert (ruled / rp.PLAN).read_bytes().count(b"| 0.3.2 | Released") == 1
+
+
 def test_a_version_closes_only_when_its_stories_are_done(ruled, capsys):  # DEV-343 AC-8 AC-9
     first, second = spec(ruled, "Fix the export")["story"], spec(ruled, "Fix the import")["story"]
     finish(ruled, first)
