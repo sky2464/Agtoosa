@@ -69,6 +69,7 @@ class ParserEngine:
         if existing_fingerprints and store.get_metadata("parser_signature") != signature:
             existing_fingerprints = {}
         current_rel_paths = set()
+        failures = set() if clean else self._load_failures(store)
 
         scanned = {}
         changed = set()
@@ -89,8 +90,9 @@ class ParserEngine:
                 continue
 
             scanned[rel_path] = (file_path, content_hash, mtime, size)
-            if rel_path in existing_fingerprints and existing_fingerprints[rel_path] == content_hash:
-                # Unchanged - skip parsing
+            # A matching fingerprint describes the last successful extraction,
+            # not necessarily the last attempt (restoration or parser upgrade).
+            if rel_path not in failures and existing_fingerprints.get(rel_path) == content_hash:
                 continue
             changed.add(rel_path)
 
@@ -110,8 +112,8 @@ class ParserEngine:
         # raises keeps its previous nodes/edges and fingerprint, so it is retried next run and
         # is never reported as current.
         staged = []
-        failures = set() if clean else self._load_failures(store)
-        failures -= set(deleted)
+        # A file that never parsed has no fingerprint to put in deleted.
+        failures.intersection_update(current_rel_paths)
         # Progress goes by bytes: files differ too much in size for a count to predict the time left.
         bytes_total = sum(scanned[p][3] for p in to_reparse) or 1
         bytes_done = 0
@@ -167,10 +169,19 @@ class ParserEngine:
         _check_deadline()
         resolver = SymbolResolver(store, workspace_root=workspace_root)
 
+        def _finish_staging() -> None:
+            # The last cancellable progress event must precede the commit, even
+            # when there are no symbols to resolve.
+            _tell("records")
+            _check_deadline()
+
         def _link(conn: Any) -> None:
             _tell("link")
             resolver.resolve_all_symbols(conn, on_call=lambda done, total: _tell("link", done, total))
-            _check_deadline()
+            _finish_staging()
+
+        if not (all_nodes or all_edges or any(p.endswith(".swift") for p in deleted)):
+            _finish_staging()
 
         store.publish_index_run(
             replaced_paths=[r[0] for r in staged],
@@ -187,7 +198,6 @@ class ParserEngine:
         # Decisions, plan items, PRs and runs join the graph after the code index is published;
         # a source that fails keeps its earlier records (DEV-278).
         from agtoosa.graph.project_graph import ingest_project_records
-        _tell("records")
         ingest_project_records(workspace_root, store)
 
         return store.get_stats()
