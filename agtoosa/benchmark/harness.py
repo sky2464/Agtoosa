@@ -19,6 +19,15 @@ from agtoosa.core.model import Node, NodeType
 from agtoosa.graph.store import GraphStore
 from agtoosa.benchmark.models import BenchmarkResult
 
+# Folders whose Python files are never timed: they run arbitrary code on import, or re-enter the command line.
+UNTIMED_FOLDERS = ("tests/", "docs/", "scripts/", "agtoosa/cli/")
+__benchmark_args__ = {"is_measurable_source": ("agtoosa/benchmark/harness.py",)}
+
+
+def is_measurable_source(path: str) -> bool:
+    """Whether a change to this file could change a timing. In doubt it could (DEV-363)."""
+    return path.endswith(".py") and not path.startswith(UNTIMED_FOLDERS)
+
 
 class BenchmarkHarness:
     """Automated benchmark executor and AST target discovery harness."""
@@ -26,6 +35,8 @@ class BenchmarkHarness:
     def __init__(self, store: GraphStore, workspace_root: Optional[Path] = None):
         self.store = store
         self.workspace_root = (workspace_root or Path.cwd()).resolve()
+        # Set by discover_targets: the comparison worked and no changed file can be timed (DEV-363).
+        self.nothing_to_measure = False
 
     def discover_targets(
         self,
@@ -51,16 +62,19 @@ class BenchmarkHarness:
 
         # 2. If base_ref provided, find git changed files
         changed_files: Set[str] = set()
+        self.nothing_to_measure = False
+        compared = False
         if base_ref:
             try:
                 res = subprocess.run(
-                    ["git", "diff", "--name-only", base_ref],
+                    ["git", "-c", "core.quotePath=off", "diff", "--name-only", base_ref],
                     cwd=self.workspace_root,
                     capture_output=True,
                     text=True, encoding="utf-8", errors="replace",
                     check=False
                 )
                 if res.returncode == 0:
+                    compared = True
                     for line in res.stdout.splitlines():
                         if line.strip():
                             changed_files.add(line.strip())
@@ -70,7 +84,7 @@ class BenchmarkHarness:
         # 3. Also include uncommitted working tree changes
         try:
             res = subprocess.run(
-                ["git", "status", "--porcelain"],
+                ["git", "-c", "core.quotePath=off", "status", "--porcelain", "--untracked-files=all"],
                 cwd=self.workspace_root,
                 capture_output=True,
                 text=True, encoding="utf-8", errors="replace",
@@ -80,7 +94,8 @@ class BenchmarkHarness:
                 for line in res.stdout.splitlines():
                     parts = line.strip().split(maxsplit=1)
                     if len(parts) == 2:
-                        changed_files.add(parts[1])
+                        # A path with a space is quoted; a rename reads "old -> new".
+                        changed_files.update(name.strip('"') for name in parts[1].split(" -> "))
         except Exception:
             pass
 
@@ -97,6 +112,9 @@ class BenchmarkHarness:
             ]
             if matched_nodes:
                 return matched_nodes
+            if compared and not any(map(is_measurable_source, changed_files)):
+                self.nothing_to_measure = True
+                return []
 
         # Fallback: if no git changes or initial repository setup, return top callable symbols
         return [

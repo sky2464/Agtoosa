@@ -5,6 +5,7 @@ from contextlib import redirect_stdout
 from io import StringIO
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import time
 import unittest
@@ -331,6 +332,68 @@ class TestContinuousBenchmarking(unittest.TestCase):
         ):
             rc = command(args, self.workspace)
         return rc, json.loads(output.getvalue()) if args.json else output.getvalue()
+
+    def _ci_on_branch(self, changes, base="base", commit=True, **options):
+        """Run the strict check in a real git repository on a branch that made these changes."""
+        def git(*args):
+            subprocess.run(["git", "-c", "user.name=T", "-c", "user.email=t@example.com", *args],
+                           cwd=self.workspace, check=True, capture_output=True)
+        lib = self.workspace / "agtoosa" / "lib.py"
+        lib.parent.mkdir(exist_ok=True)
+        lib.write_text("def needs(value):\n    return value\n", encoding="utf-8")
+        self.store.insert_batch([Node(id="function:agtoosa/lib.py:needs", name="needs", node_type=NodeType.FUNCTION,
+                                      path="agtoosa/lib.py", start_line=1, end_line=2)], [])
+        (self.workspace / ".gitignore").write_text(".agtoosa/\n", encoding="utf-8")
+        git("init", "-q")
+        git("add", "-A")
+        git("commit", "-q", "-m", "base")
+        git("branch", "base")
+        for name, text in changes.items():
+            target = self.workspace / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
+        if commit and changes:
+            git("add", "-A")
+            git("commit", "-q", "-m", "change")
+        args = argparse.Namespace(**{"strict": True, "json": True, "base": base, **options})
+        output = StringIO()
+        with redirect_stdout(output):
+            code = cmd_ci_benchmark(args, self.workspace)
+        return code, json.loads(output.getvalue()) if args.json else output.getvalue()
+
+    def test_a_branch_without_measurable_source_passes_the_strict_check(self):
+        # DEV-363 AC-1
+        comment = self.workspace / "comment.md"
+        code, report = self._ci_on_branch({
+            "README.md": "# Hi\n", "docs/new guide é.md": "x\n", "tests/test_x.py": "x = 1\n",
+            "agtoosa/cli/extra.py": "x = 1\n"}, output=str(comment))
+        self.assertEqual((code, report["verdict"], report["total_benchmarked"]), (0, "NOT_APPLICABLE", 0))
+        self.assertIn("nothing was timed", comment.read_text(encoding="utf-8"))
+
+    def test_the_text_output_says_nothing_was_timed(self):
+        # DEV-363 AC-1
+        code, text = self._ci_on_branch({"README.md": "# Hi\n"}, json=False)
+        self.assertEqual(code, 0)
+        self.assertIn("No measurable Python source changed, so nothing was timed.", text)
+
+    def test_changed_source_without_a_valid_measurement_still_fails(self):
+        # DEV-363 AC-2: known to the graph, unknown to it, and in a project of its own.
+        for name in ("agtoosa/lib.py", "agtoosa/unindexed.py", "app/compute.py"):
+            with self.subTest(name):
+                self.tearDown()
+                self.setUp()
+                code, report = self._ci_on_branch({name: "def needs(value):\n    return 2\n", "README.md": "# Hi\n"})
+                self.assertEqual((code, report["verdict"]), (1, "INCONCLUSIVE"))
+
+    def test_uncommitted_source_in_a_new_folder_still_counts(self):
+        # DEV-363 AC-2
+        code, report = self._ci_on_branch({"agtoosa/fresh/new part.py": "x = 1\n"}, commit=False)
+        self.assertEqual((code, report["verdict"]), (1, "INCONCLUSIVE"))
+
+    def test_a_base_that_cannot_be_compared_still_fails(self):
+        # DEV-363 AC-2
+        code, report = self._ci_on_branch({"README.md": "# Hi\n"}, base="origin/missing", commit=False)
+        self.assertEqual((code, report["verdict"]), (1, "INCONCLUSIVE"))
 
     def test_strict_ci_classifies_measurements_before_comparison(self):
         # DEV-356 AC-1
