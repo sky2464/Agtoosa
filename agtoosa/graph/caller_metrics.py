@@ -1,8 +1,9 @@
 """Caller evidence for editor symbol metrics."""
 
 import sqlite3
+from collections.abc import Iterable
 
-from agtoosa.core.model import EdgeType
+from agtoosa.graph.store import GraphStore
 
 __benchmark_args__ = {"caller_risk": (5,)}
 
@@ -20,13 +21,9 @@ def caller_risk(count: int) -> str:
 
 def caller_names(conn: sqlite3.Connection, symbol_id: str) -> list[str]:
     """Return one name per distinct incoming caller, even for namesakes."""
-    rows = conn.execute(
-        """
-        SELECT DISTINCT n.id, n.name
-        FROM edges e JOIN nodes n ON n.id = e.source_id
-        WHERE e.target_id = ? AND e.edge_type = ?
-        ORDER BY n.name, n.id
-        """,
-        (symbol_id, EdgeType.CALLS.value),
-    )
-    return [row[1] for row in rows]
+    return caller_names_batch(conn, [symbol_id])[symbol_id]
+
+
+def caller_names_batch(conn: sqlite3.Connection, symbol_ids: Iterable[str]) -> dict[str, list[str]]:
+    """Include empty lists for symbols without incoming calls."""
+    return GraphStore.caller_names_by_id(conn, symbol_ids)
