@@ -1,7 +1,7 @@
 # DEV-359: Bound queue execution and make benchmark and graph results deterministic
 
 > **Cycle:** DEV-359  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.8  
 > **Change:** fix  
 > **Type:** story  

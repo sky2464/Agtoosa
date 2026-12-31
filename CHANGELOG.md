@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.8 (unreleased)
+
+- DEV-359: Bound queue execution and make benchmark and graph results deterministic (`docs/archive/specs/spec-DEV-359-bound-queue-execution-and-make-benchmark-and-graph-results-d.md`)
+
 ## 0.0.7 (unreleased)
 
 - DEV-342: The spec drift gate treats `.rs` and `.swift` files as code that needs an owning spec, and counts Rust tests (including inline `#[cfg(test)]` modules) and Swift tests (XCTest and `@Test`) as proof. Only citations inside test code count. Failed tests in `cargo nextest` and `swift test` JUnit reports fail the criteria they prove. **Changed behavior:** Rust and Swift projects that use specs now see blocks for files no spec owns; exempt folders in `docs/spec-drift.json`; see `docs/spec-drift.md` (`docs/archive/specs/spec-DEV-342-rust-and-swift-in-the-spec-drift-gate.md`)
