@@ -1,7 +1,7 @@
 # DEV-372: Explicit MCP tool failure results
 
 > **Cycle:** DEV-372  
-> **Status:** Amended, needs re-approval  
+> **Status:** Build-ready  
 > **Target version:** 0.0.8  
 > **Change:** fix  
 > **Type:** story  
@@ -37,9 +37,9 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Do: Define a typed failure contract retaining successful text payloads. Change only: `agtoosa/mcp/results.py`, `tests/test_mcp_result_contract.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_mcp_result_contract.py -q` passes (AC-1).
-- [ ] **Task 1.2**: Do: Mark handled caption and federation errors and other tool failures with isError while retaining redaction. Change only: `agtoosa/mcp/server.py`, `agtoosa/mcp/results.py`, `tests/test_mcp_result_contract.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_mcp_result_contract.py -q` passes (AC-2).
-- [ ] **Task 1.3**: Do: Verify success, ordinary empty results and handled and unhandled errors over the protocol. Change only: `agtoosa/mcp/server.py`, `tests/test_mcp.py`, `tests/test_mcp_result_contract.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_mcp.py tests/test_mcp_result_contract.py -q` passes (AC-3).
+- [x] **Task 1.1**: Do: Define a typed failure contract retaining successful text payloads. Change only: `agtoosa/mcp/results.py`, `tests/test_mcp_result_contract.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_mcp_result_contract.py -q` passes (AC-1).
+- [x] **Task 1.2**: Do: Mark handled caption and federation errors and other tool failures with isError while retaining redaction. Change only: `agtoosa/mcp/server.py`, `agtoosa/mcp/results.py`, `tests/test_mcp_result_contract.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_mcp_result_contract.py -q` passes (AC-2).
+- [x] **Task 1.3**: Do: Verify success, ordinary empty results and handled and unhandled errors over the protocol. Change only: `agtoosa/mcp/server.py`, `tests/test_mcp.py`, `tests/test_mcp_result_contract.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_mcp.py tests/test_mcp_result_contract.py -q` passes (AC-3).
 
 ## 4. Dependencies
 
@@ -56,7 +56,14 @@
 ## Approval
 
 - 2026-12-31: approved by Perplexity (spec c87858d20f6d), recorded by an agent
+- 2026-12-31: approved by Perplexity (spec dcd324611fc9), recorded by an agent
 
 ## Amendments
 
 - 2026-12-31: Queue now; reapprove in the isolated build branch together with regression tests for all three criteria. (after approval; needs re-approval)
+
+## Evidence
+
+- 2026-12-31 Task 1.1: `python -m pytest tests/test_mcp_result_contract.py -q` passed (exit 0)
+- 2026-12-31 Task 1.2: `python -m pytest tests/test_mcp_result_contract.py -q` passed (exit 0)
+- 2026-12-31 Task 1.3: `python -m pytest tests/test_mcp.py tests/test_mcp_result_contract.py -q` passed (exit 0)

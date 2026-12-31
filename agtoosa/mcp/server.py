@@ -11,6 +11,7 @@ from agtoosa.graph.query import explain_node, compute_impact
 from agtoosa.core.context_compiler import ContextCompiler
 from agtoosa.core.lifecycle import LifecycleEngine
 from agtoosa.cli.graph_cmd import get_default_db_path
+from agtoosa.mcp.results import ToolFailure, tool_result
 
 
 class MCPServer:
@@ -468,7 +469,7 @@ class MCPServer:
 
     def handle_tool_call(self, name: str, args: Dict[str, Any]) -> str:
         if self.read_only and name in self.WRITE_TOOLS:
-            return json.dumps({"error": f"{name} is disabled: this server is read-only over a scan."})
+            return ToolFailure.error(f"{name} is disabled: this server is read-only over a scan.")
         if self.read_only and name == "agtoosa_get_socratic_audit":
             args = {**args, "generate_blueprints": False}
         if name not in self.WRITE_TOOLS:
@@ -494,7 +495,7 @@ class MCPServer:
                 record = captions.submit(str(args.get("request_id", "")), str(args.get("caption", "")),
                                          str(args.get("model") or "assistant"))
             except ValueError as exc:
-                return json.dumps({"error": str(exc)})
+                return ToolFailure.error(str(exc))
             nodes, edges = derived.caption_graph_records(record)
             self.store.insert_batch(nodes, edges)
             return json.dumps({**record, "node_id": nodes[0].id}, indent=2)
@@ -528,12 +529,14 @@ class MCPServer:
                 res = mgr.sync_repository(repo_name) if repo_name else mgr.sync_all()
                 return json.dumps(res, indent=2)
             except Exception as e:
-                return json.dumps({"error": str(e)}, indent=2)
+                return ToolFailure.error(str(e), indent=2)
 
         elif name == "agtoosa_get_symbol":
             symbol = args.get("symbol", "")
             res = explain_node(self.store, symbol)
-            return json.dumps(res or {"error": f"Symbol '{symbol}' not found"}, indent=2)
+            if not res:
+                return ToolFailure.error(f"Symbol '{symbol}' not found", indent=2)
+            return json.dumps(res, indent=2)
 
         elif name == "agtoosa_query_impact":
             target = args.get("target", "")
@@ -545,13 +548,18 @@ class MCPServer:
             except (ValueError, TypeError):
                 depth = 3
             res = compute_impact(self.store, target, max_depth=depth, federated=federated, production=production)
-            return json.dumps(res or {"error": f"Target '{target}' not found"}, indent=2)
+            if not res:
+                return ToolFailure.error(f"Target '{target}' not found", indent=2)
+            return json.dumps(res, indent=2)
 
         elif name == "agtoosa_get_task_context":
             target = args.get("task_or_story", "")
             hybrid = args.get("hybrid", True)
             pack = self.compiler.compile_context(target, hybrid=hybrid, budget_tokens=int(args.get("budget_tokens", 1500)))
-            return pack or f"Target '{target}' not found in knowledge graph."
+            if not pack:
+                from agtoosa.core.security import redact_secrets
+                return ToolFailure(redact_secrets(f"Target '{target}' not found in knowledge graph."))
+            return pack
 
         elif name == "agtoosa_verify_ship":
             story_id = args.get("story_id", "")
@@ -800,7 +808,7 @@ class MCPServer:
             target_node = resolve_node(self.store, target)
             pack_md = self.compiler.compile_context(target, hybrid=True, budget_tokens=budget) if target_node else None
             if pack_md is None:
-                return json.dumps({"error": f"Target '{target}' not found in knowledge graph"}, indent=2)
+                return ToolFailure.error(f"Target '{target}' not found in knowledge graph", indent=2)
             report = self.compiler.last_report
             return json.dumps({
                 "target": target_node["id"],
@@ -863,7 +871,7 @@ class MCPServer:
                 res["causal_effect"] = causal_res
             return json.dumps(res, indent=2)
 
-        return json.dumps({"error": f"Unknown tool: {name}"})
+        return ToolFailure.error(f"Unknown tool: {name}")
 
 
     def notify_resource_updated(self, uri: str) -> None:
@@ -895,11 +903,8 @@ class MCPServer:
             kind = type(exc).__name__
             sys.stderr.write(redact_secrets(f"agtoosa-mcp: tool {name} failed: {kind}") + "\n")
             line = " ".join(redact_secrets(f"{name} failed: {kind}: {exc}").split())[:300]
-            return {"content": [{"type": "text", "text": line}], "isError": True}
-        result: Dict[str, Any] = {"content": [{"type": "text", "text": text}]}
-        if text == json.dumps({"error": f"Unknown tool: {name}"}):
-            result["isError"] = True
-        return result
+            text = ToolFailure(line)
+        return tool_result(text)
 
     def handle_message(self, msg: Any) -> Optional[Dict[str, Any]]:
         # DEV-315: check the shape of every message before using it.
