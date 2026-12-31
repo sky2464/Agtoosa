@@ -1,7 +1,7 @@
 # DEV-365: The plan file merges by story and update merges credit no bot
 
 > **Cycle:** DEV-365  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Change:** fix  
 > **Type:** quick

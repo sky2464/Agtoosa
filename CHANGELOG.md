@@ -32,6 +32,7 @@
 - DEV-363: `agtoosa ci benchmark --strict` passes with the verdict `NOT_APPLICABLE` when a pull request changes no measurable Python source, such as documents or tests only. It used to time 15 unrelated functions and fail as inconclusive (`docs/archive/specs/spec-DEV-363-the-benchmark-check-passes-when-no-measurable-code-changed.md`)
 - DEV-353: `agtoosa merge-driver install` makes git merge `CHANGELOG.md` and `docs/Master-Plan.md` by story, so parallel stories no longer conflict there. A GitHub workflow uses it to merge main into each open pull request, and leaves those with other conflicts alone (`docs/archive/specs/spec-DEV-353-parallel-stories-merge-without-plan-conflicts.md`)
 - DEV-361: `agtoosa capsule return` and `agtoosa import check|run` refuse a result whose changed files are absolute, contain `..` or a backslash, or start with a drive letter. Files inside `.git/` or `.agtoosa/` are always out of scope (`docs/archive/specs/spec-DEV-361-refuse-unsafe-file-names-in-a-capsule-result.md`)
+- DEV-365: `agtoosa merge-driver` also merges `docs/plan/plan.json`, so two new stories no longer conflict or get mixed together there. The workflow that takes main into open pull requests authors its merge as the branch author, so a squash adds no bot co-author (`docs/archive/specs/spec-DEV-365-the-plan-file-merges-by-story-and-update-merges-credit-no-bo.md`)
 
 ## Unreleased
 
