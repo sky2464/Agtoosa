@@ -93,6 +93,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 
 ## agtoosa/graph
 
+- `agtoosa/graph/caller_metrics.py` — Caller evidence for editor symbol metrics.
 - `agtoosa/graph/community.py` — First-party deterministic community detection using modularity optimization (DEV-048).
 - `agtoosa/graph/curvature.py` — Discrete differential geometry and curvature engine for software architecture graphs.
 - `agtoosa/graph/embeddings.py` — Zero-dependency hashed feature embedding engine and vector search for AgToosa.
