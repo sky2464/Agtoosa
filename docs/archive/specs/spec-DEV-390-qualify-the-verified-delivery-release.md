@@ -1,7 +1,7 @@
 # DEV-390: Qualify the verified delivery release
 
 > **Cycle:** DEV-390  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped
 > **Target version:** 0.1.0  
 > **Change:** feature  
 > **Type:** story  

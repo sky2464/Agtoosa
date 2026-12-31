@@ -136,7 +136,7 @@ def _apply(lane: Path, patch: str, owned: tuple[str, ...], deadline: float):
 
     common = Path(os.fsdecode(git("rev-parse", "--path-format=absolute", "--git-common-dir").strip()))
     gitdir = Path(os.fsdecode(git("rev-parse", "--absolute-git-dir").strip()))
-    if gitdir.parent != common / "worktrees" or Path((gitdir / "gitdir").read_text().strip()) != lane / ".git":
+    if gitdir.parent != common / "worktrees" or Path((gitdir / "gitdir").read_text(encoding="utf-8").strip()) != lane / ".git":
         raise ValueError
     # Only text hunks: no renames, copies, symlink modes, gitlinks or binary patches.
     if not patch.startswith("--- ") or any(not line.startswith((" ", "+", "-", "@@ ", "\\ "))

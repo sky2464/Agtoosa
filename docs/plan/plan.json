@@ -4468,159 +4468,187 @@
       "title": "Confirm a slowdown before the performance check fails"
     },
     "DEV-381": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "Explain graph confidence and freshness in one result"
       },
       "title": "Explain graph confidence and freshness in one result"
     },
     "DEV-382": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "Measure graph performance at multiple scales"
       },
       "title": "Measure graph performance at multiple scales"
     },
     "DEV-383": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "Verify AI delivery from evidence"
       },
       "title": "Verify AI delivery from evidence"
     },
     "DEV-384": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "Run command and native providers under one privacy policy"
       },
       "title": "Run command and native providers under one privacy policy"
     },
     "DEV-385": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "Choose eligible agents within hard limits"
       },
       "title": "Choose eligible agents within hard limits"
     },
     "DEV-386": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-381"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-381"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "Show graph trust across developer tools"
       },
       "title": "Show graph trust across developer tools"
     },
     "DEV-387": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-384",
         "DEV-385"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-384",
           "DEV-385"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "Connect policy routing to isolated agent runs"
       },
       "title": "Connect policy routing to isolated agent runs"
     },
     "DEV-388": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "Control automation scope and checkpoints"
       },
       "title": "Control automation scope and checkpoints"
     },
     "DEV-389": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-383",
         "DEV-387",
         "DEV-388"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-383",
           "DEV-387",
           "DEV-388"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "Run approved work until release or backlog completion"
       },
       "title": "Run approved work until release or backlog completion"
     },
     "DEV-390": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-381",
         "DEV-382",
@@ -4633,12 +4661,14 @@
         "DEV-389"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-381",
           "DEV-382",
@@ -4650,7 +4680,7 @@
           "DEV-388",
           "DEV-389"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "Qualify the verified delivery release"
       },
       "title": "Qualify the verified delivery release"

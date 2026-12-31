@@ -192,7 +192,7 @@ def _candidate(root, item, state, run, driver, options):
     if shipped["sbom"]:
         paths.add(shipped["sbom"])
     if (tree / release_plan.PLAN).is_file():
-        paths.add(str(release_plan.PLAN))
+        paths.add(release_plan.PLAN.as_posix())
     if (tree / "docs/plan/plan.json").is_file():
         plan_sync.sync(tree, "verified-loop")
         paths.add("docs/plan/plan.json")

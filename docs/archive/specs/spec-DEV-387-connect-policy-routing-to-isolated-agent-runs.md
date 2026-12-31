@@ -1,7 +1,7 @@
 # DEV-387: Connect policy routing to isolated agent runs
 
 > **Cycle:** DEV-387  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped
 > **Target version:** 0.1.0  
 > **Change:** feature  
 > **Type:** story  

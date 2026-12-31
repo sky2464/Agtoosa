@@ -343,6 +343,9 @@ def scan_workspace_report(workspace_root: Path, limits: Optional[ScanLimits] = N
         dirs[:] = kept
 
         for file_name in files:
+            # A repeated offline export must not count its own output as new source.
+            if root.name == "agtoosa-out" and file_name in ("graph.html", "graph.json", "AGTOOSA_REPORT.md"):
+                continue
             if file_name.startswith("."):
                 # Hidden files are never read, but a credential-looking name is worth reporting.
                 if is_sensitive_filename(root / file_name) and not (root / file_name).is_symlink():

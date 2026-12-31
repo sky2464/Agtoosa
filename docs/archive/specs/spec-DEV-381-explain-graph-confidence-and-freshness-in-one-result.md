@@ -1,7 +1,7 @@
 # DEV-381: Explain graph confidence and freshness in one result
 
 > **Cycle:** DEV-381  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped
 > **Target version:** 0.1.0  
 > **Change:** feature  
 > **Type:** story  

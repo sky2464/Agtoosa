@@ -1,7 +1,7 @@
 # DEV-386: Show graph trust across developer tools
 
 > **Cycle:** DEV-386  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped
 > **Target version:** 0.1.0  
 > **Change:** feature  
 > **Type:** story  

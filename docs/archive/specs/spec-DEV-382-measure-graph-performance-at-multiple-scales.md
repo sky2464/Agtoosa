@@ -1,7 +1,7 @@
 # DEV-382: Measure graph performance at multiple scales
 
 > **Cycle:** DEV-382  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped
 > **Target version:** 0.1.0  
 > **Change:** feature  
 > **Type:** story  

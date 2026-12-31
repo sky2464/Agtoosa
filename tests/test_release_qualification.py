@@ -5,7 +5,7 @@ import io
 import json
 import sys
 import tomllib
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from unittest.mock import patch
 
 from agtoosa import __version__
@@ -74,7 +74,8 @@ class ReleaseQualification(DispatchCase):
             }
 
         diff = "--- /dev/null\n+++ b/one.txt\n@@ -0,0 +1 @@\n+one\n"
-        with patch.object(hybrid_agents, "_native", return_value=(diff, 80)) as transport, \
+        with patch.object(verified_loop.release_plan, "PLAN", PureWindowsPath("docs/Master-Plan.md")), \
+                patch.object(hybrid_agents, "_native", return_value=(diff, 80)) as transport, \
                 patch.object(verified_loop.Driver, "__call__", evidence):
             failure = self.cli(*args, expected=1)
             self.assertIn("ci: stale", failure["error"])

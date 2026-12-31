@@ -1,7 +1,7 @@
 # DEV-388: Control automation scope and checkpoints
 
 > **Cycle:** DEV-388  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped
 > **Target version:** 0.1.0  
 > **Change:** feature  
 > **Type:** story  

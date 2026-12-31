@@ -1,7 +1,7 @@
 # DEV-383: Verify AI delivery from evidence
 
 > **Cycle:** DEV-383  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped
 > **Target version:** 0.1.0  
 > **Change:** feature  
 > **Type:** story  

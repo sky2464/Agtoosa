@@ -1,7 +1,7 @@
 # DEV-384: Run command and native providers under one privacy policy
 
 > **Cycle:** DEV-384  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped
 > **Target version:** 0.1.0  
 > **Change:** feature  
 > **Type:** story  
