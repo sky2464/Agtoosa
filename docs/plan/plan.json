@@ -4080,6 +4080,27 @@
       },
       "title": "Prevent story ID reuse and restore release evidence"
     },
+    "DEV-359": {
+      "depends_on": [
+        "DEV-356",
+        "DEV-357"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [
+          "DEV-356",
+          "DEV-357"
+        ],
+        "status": "ready",
+        "title": "Bound queue execution and make benchmark and graph results deterministic"
+      },
+      "title": "Bound queue execution and make benchmark and graph results deterministic"
+    },
     "DEV-361": {
       "depends_on": [
         "DEV-336"
