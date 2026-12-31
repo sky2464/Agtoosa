@@ -8,7 +8,6 @@ Deploying is a separate, explicit, human-confirmed step and never happens implic
 import datetime
 import json
 import re
-import shutil
 import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -19,6 +18,7 @@ from agtoosa.security import approvals
 from agtoosa.security import policy as pol
 from agtoosa.workflow import checkpoints
 from agtoosa.workflow import release_plan
+from agtoosa.workflow.release_transaction import ReleaseTransaction, shipping
 from agtoosa.workflow import spec_authoring as sa
 from agtoosa.workflow import verify as vf
 
@@ -27,6 +27,7 @@ OPEN_TASK = re.compile(r"^- \[ \] ", re.MULTILINE)
 TITLE = re.compile(r"^# (DEV-\d+): (.+)$", re.MULTILINE)
 QUEUE_HEADING = re.compile(r"^##\s+Next Development Queue\b", re.IGNORECASE)
 MAX_PROPOSALS = 5
+__benchmark_args__ = {"_drop_queue_rows": ("## Next Development Queue\n\n| 1 | DEV-012 | Fix parser |\n", "DEV-012")}
 
 
 class ShipError(ValueError):
@@ -129,21 +130,28 @@ def release(root: Path, story: str, version: Optional[str] = None) -> Dict[str, 
     """Part 1: changelog entry, spec archive and plan update, in one run.
 
     In a project with a versioning rule the entry goes under the story's target version (DEV-343)."""
+    with shipping(root, ShipError) as tx:
+        return _stage_release(root, story, version, tx)
+
+
+def _stage_release(root: Path, story: str, version: Optional[str], tx: ReleaseTransaction) -> Dict[str, Any]:
     if version and release_plan.rule(root):
         raise ShipError(f"this project plans its releases: move the story with `agtoosa release plan {version} {story}`, "
                         f"ship it, then run `agtoosa ship {version}`")
     path = _spec(root, story)
+    text = tx.read(path)
+    plan = root / release_plan.PLAN
+    old = tx.read(plan)
+    changelog = root / release_plan.CHANGELOG
+    body = tx.read(changelog, "# Changelog\n")
     problems = readiness(root, story)
     critical = [p for p in problems if p["severity"] == "critical"]
     if critical:
         raise ShipError("readiness failed, not shipped: " + "; ".join(p["message"] for p in critical))
-    text = path.read_text(encoding="utf-8")
     title = _title(text, story)
     day = _today()
     heading = f"## {version} - {day}" if version else release_plan.changelog_heading(root, story)
 
-    changelog = root / "CHANGELOG.md"
-    body = changelog.read_text(encoding="utf-8") if changelog.is_file() else "# Changelog\n"
     entry = f"- {story}: {title} (`docs/archive/specs/{path.name}`)"
     if f"{story}:" in body:
         raise ShipError(f"{story} already has a changelog entry")
@@ -157,29 +165,27 @@ def release(root: Path, story: str, version: Optional[str] = None) -> Dict[str, 
         nxt = body.find("\n## ", idx)
         nxt = len(body) if nxt == -1 else nxt
         body = body[:nxt].rstrip("\n") + "\n" + entry + "\n" + body[nxt:]
-    changelog.write_text(body, encoding="utf-8")
+    tx.write(changelog, body)
 
     archive_dir = root / "docs" / "archive" / "specs"
-    archive_dir.mkdir(parents=True, exist_ok=True)
     target = archive_dir / path.name
     text = re.sub(r"(\*\*Status:\*\*)[^\n]*", r"\1 ✅ Shipped  ", text, count=1)
-    path.write_text(text, encoding="utf-8")
-    shutil.move(str(path), str(target))
+    tx.archive(path, target, text)
     # approvals and evidence are keyed by story id, so they stay valid next to the archived spec
 
-    plan = root / "docs" / "Master-Plan.md"
     plan_updated = False
     if plan.is_file():
-        old = plan.read_text(encoding="utf-8")
         new, _ = _drop_queue_rows(old, story)
         new = new.replace(f"(specs/{path.name})", f"(archive/specs/{path.name})")
         new = re.sub(rf"^(\| *{story} *\|[^|\n]*\|)[^|\n]*(\|)", lambda m: f"{m.group(1)} Shipped {day} {m.group(2)}",
                      new, count=1, flags=re.MULTILINE)
         new, _ = _ensure_delivered_row(new, story, title, day, path.name)
+        rows = release_plan.table(root)
+        if rows:
+            new = release_plan.render_table(root, rows, new, shipped=story)
         if new != old:
-            plan.write_text(new, encoding="utf-8")
+            tx.write(plan, new)
             plan_updated = True
-    release_plan.refresh_table(root)
     warnings = [p["message"] for p in problems if p["severity"] == "warning"]
     sbom_path = ""
     try:
@@ -187,8 +193,7 @@ def release(root: Path, story: str, version: Optional[str] = None) -> Dict[str, 
         doc = sb.build(root, version=version or "")
         if doc["components"]:
             out = root / "docs" / "releases" / f"sbom-{story}.cdx.json"
-            out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            tx.write(out, json.dumps(doc, indent=2, sort_keys=True) + "\n")
             sbom_path = out.relative_to(root).as_posix()
         else:
             warnings.append("no dependency manifests found, so no SBOM was attached")

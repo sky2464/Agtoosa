@@ -3,9 +3,23 @@
 import os
 import sqlite3
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 from agtoosa.core import safe_write
+
+
+@contextmanager
+def shipping(root: Path, error: type[ValueError]):
+    """Run recovery before readiness and preserve the caller's CLI error contract."""
+    try:
+        with ReleaseTransaction(root) as tx:
+            yield tx
+            tx.commit()
+    except (OSError, sqlite3.Error, ValueError) as exc:
+        if isinstance(exc, error):
+            raise
+        raise error(f"release failed: {exc}") from exc
 
 
 def _bytes(path: Path) -> bytes | None:
@@ -128,7 +142,9 @@ class ReleaseTransaction:
         try:
             with self.db:
                 self.db.execute("BEGIN IMMEDIATE")
-                if self.db.execute("SELECT count(*) FROM pending").fetchone()[0] != len(self.after):
+                journal = self.db.execute("SELECT * FROM pending ORDER BY rowid").fetchall()
+                expected = [(str(p.relative_to(self.root)), self.before[p], new) for p, new in self.after.items()]
+                if journal != expected:
                     raise ValueError("release interrupted; retry")
                 for path, new in self.after.items():
                     _publish(self._checked(path), self.before[path], new)

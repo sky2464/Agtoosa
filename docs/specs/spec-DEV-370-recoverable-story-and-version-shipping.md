@@ -38,7 +38,7 @@
 ## 3. Tasks
 
 - [x] **Task 1.1**: Do: Stage multi-file changes and support recovery without overwriting unrelated edits. Change only: `agtoosa/workflow/release_transaction.py`, `tests/test_release_transaction.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_release_transaction.py -q` passes (AC-1).
-- [ ] **Task 1.2**: Do: Use the transaction for archive, changelog, plan and version close operations. Change only: `agtoosa/workflow/ship_phase.py`, `agtoosa/workflow/release_plan.py`, `agtoosa/workflow/release_transaction.py`, `tests/test_phase_workflow.py`, `tests/test_release_plan.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_phase_workflow.py tests/test_release_plan.py -q` passes (AC-2).
+- [x] **Task 1.2**: Do: Use the transaction for archive, changelog, plan and version close operations. Change only: `agtoosa/workflow/ship_phase.py`, `agtoosa/workflow/release_plan.py`, `agtoosa/workflow/release_transaction.py`, `tests/test_phase_workflow.py`, `tests/test_release_plan.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_phase_workflow.py tests/test_release_plan.py -q` passes (AC-2).
 - [ ] **Task 1.3**: Do: Inject failure at each write or move and demonstrate rollback or repeatable recovery with a single entry and valid links. Change only: `agtoosa/workflow/release_transaction.py`, `agtoosa/workflow/ship_phase.py`, `agtoosa/workflow/release_plan.py`, `tests/test_release_transaction.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_release_transaction.py -q` passes (AC-3).
 
 ## 4. Dependencies
@@ -65,3 +65,4 @@
 ## Evidence
 
 - 2026-12-31 Task 1.1: `env -u GIT_CONFIG_COUNT python -m pytest tests/test_release_transaction.py -q` passed (exit 0)
+- 2026-12-31 Task 1.2: `python -m pytest tests/test_phase_workflow.py tests/test_release_plan.py -q` passed (exit 0)
