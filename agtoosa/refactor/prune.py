@@ -21,6 +21,20 @@ TEST_SECONDS = 15 * 60
 EXTRA_RUNS = 10
 NO_TESTS = ("tests were not run. Pass --test \"<command>\", or save \"test_command\" in .agtoosa/dispatch.json.")
 
+__benchmark_args__ = {"parse_symbol": ("src/shop.py:old_price:12",)}
+
+
+def parse_symbol(text: str) -> Tuple[str, str, int]:
+    """(path, name, line) from ``PATH:NAME`` or ``PATH:NAME:LINE``; the line is 0 when it is not given."""
+    path, _, name = text.rpartition(":")
+    line = "0"
+    if name.isdecimal():
+        line = name
+        path, _, name = path.rpartition(":")
+    if not path or not name:
+        raise ValueError(f"'{text}' is not PATH:NAME or PATH:NAME:LINE")
+    return Path(path).as_posix(), name, int(line)
+
 
 class PruneStopped(Exception):
     """The prune cannot go on. The files are put back before this reaches the caller."""
@@ -154,12 +168,16 @@ def _candidates(root: Path, store: GraphStore, engine: RefactorEngine, min_confi
         path, name, line = only
         chosen = [z for z in report.zombies if (z.path, z.name) == (path, name)]
         if len(chosen) > 1:
+            found = ", ".join(str(z.start_line) for z in chosen)
             chosen = [z for z in chosen if z.start_line == line]
+            why = "" if chosen else f"'{name}' in {path} is defined more than once (lines {found}). Add the line"
         if not chosen:
-            why = f"'{name}' in {path} is in use or no longer there"
+            why = why or f"'{name}' in {path} is in use or no longer there"
         elif not chosen[0].safe_to_delete:
             why = f"'{name}' in {path} needs review: {chosen[0].review_reason}"
     plan = engine.create_dead_code_plan(chosen, min_confidence=min_confidence)
+    if only and not why and not plan.actions:
+        why = f"'{name}' in {path} is only a {chosen[0].confidence}-confidence candidate"
     unread = set(json.loads(store.get_metadata("parse_failures") or "[]")) & {a.file_path for a in plan.actions}
     if unread:
         raise PruneStopped(f"{', '.join(sorted(unread))} could not be parsed")

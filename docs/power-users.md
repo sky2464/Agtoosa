@@ -105,7 +105,7 @@ agtoosa refactor dead-code --dry-run                     # show what would go
 agtoosa refactor dead-code --apply --test "pytest -q"    # delete it and check with your tests
 ```
 
-Both rescan first if the code changed. `--apply` deletes all high-confidence dead Python code (add `--min-confidence medium` for more). A symbol that a library, a template or a run-time name may use is kept and listed as "Needs Review", and so is code in other languages. Your tests run before and after; if they fail after, only the symbols they need are put back. Save the command as `test_command` in `.agtoosa/dispatch.json` to use it every time, also from Studio. Undo with `agtoosa refactor rollback <backup id>`, which restores whole files as they were before the prune.
+Both rescan first if the code changed. `--apply` deletes all high-confidence dead Python code (add `--min-confidence medium` for more). A symbol that a library, a template or a run-time name may use is kept and listed as "Needs Review", and so is code in other languages. Your tests run before and after; if they fail after, only the symbols they need are put back. Save the command as `test_command` in `.agtoosa/dispatch.json` to use it every time, also from Studio. To remove one symbol, add `--only path/to/file.py:name` (and `:line` when the file has two of that name). Undo with `agtoosa refactor rollback <backup id>`, which restores whole files as they were before the prune.
 
 ## Architecture rules
 

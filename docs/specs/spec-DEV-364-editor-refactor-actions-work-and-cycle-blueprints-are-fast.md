@@ -22,7 +22,7 @@
 ## 3. Tasks
 
 - [x] **Task 1.1**: Do: read cycles with `detect_cycles` in the decoupler. Change only: `agtoosa/refactor/decoupler.py`, `tests/test_decoupler.py`. Leave alone: the cycle finder and the blueprints. Test: the full metrics are never computed. Done when: `python -m pytest tests/test_decoupler.py -q` passes. (AC-1)
-- [ ] **Task 1.2**: Do: add `--only` to the dead-code command. Change only: `agtoosa/cli/main.py`, `agtoosa/cli/refactor_cmd.py`, `agtoosa/refactor/prune.py`, `docs/power-users.md`, `tests/test_prune.py`. Leave alone: pruning without `--only`. Test: one of two dead symbols, a used symbol, bad input, a path outside the workspace. Done when: `python -m pytest tests/test_prune.py -q` passes. (AC-2)
+- [x] **Task 1.2**: Do: add `--only` to the dead-code command. Change only: `agtoosa/cli/main.py`, `agtoosa/cli/refactor_cmd.py`, `agtoosa/refactor/prune.py`, `docs/power-users.md`, `tests/test_prune.py`. Leave alone: pruning without `--only`. Test: one of two dead symbols, a used symbol, bad input, a path outside the workspace. Done when: `python -m pytest tests/test_prune.py -q` passes. (AC-2)
 - [ ] **Task 1.3**: Do: use it from the editor. Change only: `extension/extension.js`, `extension/README.md`, `tests/test_extension.py`, `tests/extension_stub.js`. Leave alone: the other editor commands. Test: run the extension in node with a stand-in for the editor. Done when: `python -m pytest tests/test_extension.py -q` passes. (AC-3)
 
 ## 4. Dependencies
@@ -56,3 +56,4 @@ Suggested by the project graph from this spec's own words. Treat it as a startin
 ## Evidence
 
 - 2026-12-31 Task 1.1: `python -m pytest tests/test_decoupler.py -q` passed (exit 0)
+- 2026-12-31 Task 1.2: `python -m pytest tests/test_prune.py -q` passed (exit 0)
