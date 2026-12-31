@@ -1,0 +1,75 @@
+"""Three-way merge of release destinations."""
+
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from agtoosa.workflow import plan_merge as pm
+
+PLAN = "docs/Master-Plan.md"
+
+
+def plan(first="DEV-1", second="—", third="—"):
+    return "".join(
+        f"| 1.0.{i} | Planned | — | 0 of 0 stories done | {ids} |\n"
+        for i, ids in enumerate((first, second, third))
+    ) + "\n| DEV-1 | Finished | Done |\n"
+
+
+def test_representative_release_merge():
+    """DEV-371 AC-1"""
+    merged = pm._join_release(*pm.__benchmark_args__["_join_release"])
+    assert merged.endswith("| DEV-2, DEV-3, DEV-4 |\n")
+
+
+def test_move_and_independent_additions():
+    """DEV-371 AC-2"""
+    text, clean = pm.merge_text(plan(), plan("—", "DEV-1"), plan("DEV-1, DEV-2", "DEV-3"), PLAN)
+    assert clean and "| 0 of 1 stories done | DEV-2 |" in text
+    assert "| 1 of 2 stories done | DEV-1, DEV-3 |" in text
+
+
+@pytest.mark.parametrize("other", [plan("—", "—", "DEV-1"), plan("—")])
+def test_move_vs_different_move_or_removal(other):
+    """DEV-371 AC-2"""
+    text, clean = pm.merge_text(plan(), plan("—", "DEV-1"), other, PLAN)
+    assert not clean and "<<<<<<< ours" in text and ">>>>>>> theirs" in text
+
+
+def test_disjoint_destinations_without_git_markers():
+    """DEV-371 AC-2"""
+    base = plan("—")
+    left, right = plan("DEV-1"), plan("—", "—", "DEV-1")
+    text, clean = pm.merge_text(base, left, right, PLAN)
+    assert not clean and left in text and right in text
+
+
+def test_git_preserves_move_and_recounts(tmp_path, monkeypatch):
+    """DEV-371 AC-3"""
+    def git(*args):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+
+    monkeypatch.setenv("PYTHONPATH", str(Path(__file__).resolve().parents[1]))
+    git("init", "-q", "-b", "main")
+    git("config", "user.name", "tester")
+    git("config", "user.email", "test@example.com")
+    pm.install(tmp_path)
+    git("config", "merge.agtoosa-plan.driver", f'"{sys.executable}" -m agtoosa merge-driver run %O %A %B %P')
+    path = tmp_path / PLAN
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(plan(), encoding="utf-8")
+    git("add", "-A")
+    git("commit", "-qm", "base")
+    git("checkout", "-qb", "move")
+    path.write_text(plan("—", "DEV-1"), encoding="utf-8")
+    git("commit", "-qam", "move")
+    git("checkout", "-q", "main")
+    path.write_text(plan("DEV-1, DEV-2"), encoding="utf-8")
+    git("commit", "-qam", "add")
+    git("merge", "--no-edit", "move")
+    merged = path.read_text(encoding="utf-8")
+    assert merged.split("\n\n")[0].count("DEV-1") == 1
+    assert "| 0 of 1 stories done | DEV-2 |" in merged
+    assert "| 1 of 1 stories done | DEV-1 |" in merged

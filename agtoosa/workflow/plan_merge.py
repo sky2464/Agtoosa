@@ -25,6 +25,13 @@ from typing import Any, Dict, List, Optional, Tuple
 from agtoosa.workflow import planning
 
 DRIVER = "agtoosa-plan"
+__benchmark_args__ = {
+    "_join_release": (
+        "| 1.0.0 | Planned | — | 1 of 2 stories done | DEV-2, DEV-3 |",
+        "| 1.0.0 | Planned | — | 1 of 3 stories done | DEV-1, DEV-2, DEV-4 |",
+        "| 1.0.0 | Planned | — | 1 of 2 stories done | DEV-1, DEV-2 |",
+    ),
+}
 FILES = ("CHANGELOG.md", "docs/Master-Plan.md", planning.PLAN.as_posix())
 # git runs the driver through sh. The driver exits 0 (merged) or 1 (a conflict is left, with markers). Any other
 # exit, such as agtoosa missing (127) or an older agtoosa without this command (2), falls back to git's own merge,
@@ -165,6 +172,12 @@ def _merge_value(base: Any, ours: Any, theirs: Any, key: str = "") -> Any:
     raise _Conflict(key)
 
 
+def _destinations(text: str) -> Dict[str, str]:
+    """A story has one destination across all release rows, even across unrelated Git hunks."""
+    return _unique([(story, row.group(1)) for line in text.splitlines()
+                    if (row := RELEASE_ROW.match(line)) for story in _story_ids(line)])
+
+
 def _merge_plan_json(base: str, ours: str, theirs: str) -> Optional[str]:
     """The plan file merged by key; ``None`` when a person has to decide."""
     try:
@@ -209,6 +222,16 @@ def merge_text(base: str, ours: str, theirs: str, path: str = "") -> Tuple[str, 
         return got[0]
 
     text = HUNK.sub(fix, text)
+    if clean and (base_rows or any(RELEASE_ROW.match(line) for line in text.splitlines())):
+        # Git can merge two different moves without a textual conflict. Check the complete
+        # result against one three-way value per story, including deletion as a destination.
+        try:
+            expected = _merge_value(_destinations(base), _destinations(ours), _destinations(theirs))
+            if _destinations(text) != expected:
+                raise _Conflict("release membership")
+        except (ValueError, _Conflict):
+            left, right = ours.rstrip("\n"), theirs.rstrip("\n")
+            return f"<<<<<<< ours\n{left}\n=======\n{right}\n>>>>>>> theirs\n", False
     if path.replace("\\", "/").endswith("Master-Plan.md"):
         text = _tidy_plan(text)
     return text, clean
