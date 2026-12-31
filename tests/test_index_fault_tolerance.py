@@ -1,7 +1,9 @@
 """DEV-066: failed extraction keeps the published snapshot; incremental equals clean."""
 
 import json
+from itertools import count
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -34,7 +36,11 @@ def test_truncated_discovery_preserves_snapshot(tmp_path, monkeypatch, clean, li
     (deep / "b.py").write_text("def b(): pass\n")
     store = _index(root, tmp_path / "g.db")
     before = _snapshot(store), store.get_fingerprints()
-    monkeypatch.setenv(f"AGTOOSA_SCAN_{limit.upper()}", "1e-12" if limit == "max_seconds" else "1")
+    monkeypatch.setenv(f"AGTOOSA_SCAN_{limit.upper()}", "1")
+    if limit == "max_seconds":
+        # Advance only the scanner's clock past the limit, independent of OS timer resolution.
+        clock = SimpleNamespace(monotonic=count(0, 2).__next__)
+        monkeypatch.setattr("agtoosa.parser.scanner.time", clock)
     with pytest.raises(RuntimeError, match=limit):
         ParserEngine().index_workspace(root, store, clean=clean)
     assert (_snapshot(store), store.get_fingerprints()) == before
