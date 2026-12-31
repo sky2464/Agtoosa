@@ -407,9 +407,9 @@ class TestContinuousBenchmarking(unittest.TestCase):
             ([failed], "FAILED", 1),
             ([unsupported], "INCONCLUSIVE", 1),
             ([self._measurement("skip", "skipped")], "INCONCLUSIVE", 1),
-            ([valid], "PASSED", 0),
+            ([valid], "INCONCLUSIVE", 1),  # DEV-367 AC-3: no self-comparison
             ([valid, failed], "FAILED", 1),
-            ([valid, unsupported], "PASSED", 0),
+            ([valid, unsupported], "INCONCLUSIVE", 1),
             ([unsupported, regression], "REGRESSION_DETECTED", 1),
             ([failed, regression], "FAILED", 1),
         ]:
@@ -417,7 +417,7 @@ class TestContinuousBenchmarking(unittest.TestCase):
                 code, report = self._benchmark_cli(cmd_ci_benchmark, results)
                 self.assertEqual((code, report["verdict"]), (rc, verdict))
                 expected = [r.name for r in results if r.status == "completed"]
-                self.assertEqual([c["name"] for c in report["comparisons"]], expected)
+                self.assertEqual([c["name"] for c in report["comparisons"]], [n for n in expected if n == "known"])
                 self.assertEqual(report["valid_count"], len(expected))
                 self.assertEqual(report["failed_count"], results.count(failed))
                 self.assertEqual(report["unsupported_count"], results.count(unsupported))
