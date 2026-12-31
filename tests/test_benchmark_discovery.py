@@ -2,6 +2,7 @@ import argparse
 import json
 import subprocess
 
+from agtoosa.benchmark.harness import BenchmarkHarness
 from agtoosa.cli.lifecycle_cmd import cmd_ci_benchmark
 from agtoosa.core.model import Node, NodeType
 from agtoosa.graph.store import GraphStore
@@ -40,6 +41,40 @@ def test_no_unrelated_fallback(tmp_path, capsys):
     (tmp_path / "agtoosa/unknown.py").write_text("x = 1")
     code, report = check(tmp_path, capsys)
     assert (code, report["verdict"], report["total_benchmarked"]) == (1, "INCONCLUSIVE", 0)
+
+
+def test_indexed_javascript_and_docs_are_not_automatic_targets(tmp_path, capsys):
+    # DEV-367 AC-1
+    init_repo(tmp_path, "def work(): return 1\n")
+    path = "agtoosa/graph/web/js/radar_view.js"
+    store = GraphStore(tmp_path / ".agtoosa/graph.db")
+    store.insert_batch([Node(id=f"function:{path}:render", name="render",
+                             node_type=NodeType.FUNCTION, path=path, start_line=1, end_line=1)], [])
+    (tmp_path / "README.md").write_text("notes")
+    for with_js in (False, True):
+        if with_js:
+            (tmp_path / path).parent.mkdir(parents=True)
+            (tmp_path / path).write_text("function render() {}")
+        code, report = check(tmp_path, capsys)
+        assert (code, report["verdict"], report["total_benchmarked"]) == (0, "NOT_APPLICABLE", 0)
+    harness = BenchmarkHarness(store, tmp_path)
+    assert [node["path"] for node in harness.discover_targets(target_path_or_symbol="render")] == [path]
+    (tmp_path / "agtoosa/lib.py").write_text("def work(): return 2\n")
+    assert {node["path"] for node in harness.discover_targets(base_ref="HEAD")} == {"agtoosa/lib.py"}
+
+
+def test_runner_cannot_benchmark_itself(tmp_path):
+    # DEV-367 AC-1
+    init_repo(tmp_path, "def work(): return 1\n")
+    path = "agtoosa/benchmark/harness.py"
+    (tmp_path / path).parent.mkdir()
+    (tmp_path / path).write_text("def _revision_worker(): pass\ndef is_measurable_source(path): return True\n")
+    store = GraphStore(tmp_path / ".agtoosa/graph.db")
+    store.insert_batch([Node(id=f"function:{path}:{name}", name=name, node_type=NodeType.FUNCTION,
+                             path=path, start_line=i, end_line=i)
+                        for i, name in enumerate(("_revision_worker", "is_measurable_source"), 1)], [])
+    harness = BenchmarkHarness(store, tmp_path)
+    assert [node["name"] for node in harness.discover_targets(base_ref="HEAD")] == ["is_measurable_source"]
 
 
 def test_real_base_regression_and_coverage(tmp_path, capsys):

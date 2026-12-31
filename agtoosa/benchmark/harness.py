@@ -111,6 +111,7 @@ class BenchmarkHarness:
         # CLI entry point (main, cmd_*) with no arguments re-parses sys.argv and
         # re-enters this benchmark, and docs/scripts/tests files run arbitrary code
         # on import.
+        changed_files = {path for path in changed_files if is_measurable_source(path)}
         if changed_files:
             matched_nodes = [
                 n for n in all_nodes
@@ -121,7 +122,7 @@ class BenchmarkHarness:
             if matched_nodes:
                 return matched_nodes
         if self.base_commit:
-            self.nothing_to_measure = not any(map(is_measurable_source, changed_files))
+            self.nothing_to_measure = not changed_files
             return []
 
         # Fallback: if no git changes or initial repository setup, return top callable symbols
@@ -135,7 +136,10 @@ class BenchmarkHarness:
         """True for library callables that are safe to invoke with no arguments."""
         path = node.get("path", "") or ""
         name = node.get("name", "") or ""
-        if not path.startswith("agtoosa/") or path.startswith("agtoosa/cli/"):
+        if not path.startswith("agtoosa/") or not is_measurable_source(path):
+            return False
+        # The worker consumes stdin and resets imports; it is a process entry point.
+        if path == "agtoosa/benchmark/harness.py" and name == "_revision_worker":
             return False
         if path.endswith("__main__.py"):
             return False
@@ -356,8 +360,8 @@ class BenchmarkHarness:
 def _run_revision(root: Path, targets: List[Dict[str, Any]]) -> List[BenchmarkResult]:
     """Use the same runner for both trees, with fresh imports and no editable-install fallback."""
     bootstrap = (
-        "import sys; sys.path.insert(0, sys.argv[1]); "
-        "from agtoosa.benchmark.harness import _revision_worker; _revision_worker()"
+        "import json, sys; sys.path.insert(0, sys.argv[1]); "
+        "from agtoosa.benchmark.harness import _revision_worker; _revision_worker(json.load(sys.stdin))"
     )
     nodes = [{key: node.get(key) for key in ("id", "path", "name", "node_type")} for node in targets]
     proc = subprocess.run(
@@ -371,7 +375,7 @@ def _run_revision(root: Path, targets: List[Dict[str, Any]]) -> List[BenchmarkRe
     return results
 
 
-def _revision_worker() -> None:
+def _revision_worker(nodes: List[Dict[str, Any]]) -> None:
     """Keep the measurement engine but resolve target dependencies only from this checkout."""
     sys.path[0] = str(Path.cwd())
     for key in list(sys.modules):
@@ -379,5 +383,5 @@ def _revision_worker() -> None:
             del sys.modules[key]
     harness = BenchmarkHarness(None)
     with redirect_stdout(sys.stderr):
-        results = [harness.run_benchmark(node, iterations=50, warmup=5).to_dict() for node in json.load(sys.stdin)]
+        results = [harness.run_benchmark(node, iterations=50, warmup=5).to_dict() for node in nodes]
     print(json.dumps(results, allow_nan=False))
