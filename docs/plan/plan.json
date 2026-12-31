@@ -4000,6 +4000,11 @@
       },
       "title": "Parallel stories merge without plan conflicts"
     },
+    "DEV-361": {
+      "depends_on": [
+        "DEV-336"
+      ],
+      "origins": {
     "DEV-355": {
       "actual": 1.0,
       "depends_on": [
@@ -4019,6 +4024,15 @@
         "status": "sync",
         "title": "sync"
       },
+      "status": "ready",
+      "synced": {
+        "depends_on": [
+          "DEV-336"
+        ],
+        "status": "ready",
+        "title": "Refuse unsafe file names in a capsule result"
+      },
+      "title": "Refuse unsafe file names in a capsule result"
       "status": "done",
       "synced": {
         "actual": 1.0,

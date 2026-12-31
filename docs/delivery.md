@@ -5,7 +5,7 @@ Network matrix: everything below is **offline** except `registry --online` (an h
 ## Handoff capsules (DEV-235)
 `agtoosa handoff DEV-n [--files GLOB]... [-o file]` writes a capsule: acceptance criteria, open tasks, owned files (default: the spec's work packages), budgets and verify commands. It refuses protected paths (`.agtoosa/`, `.git/`, outside the repository), paths the policy denies, and anything that looks like a credential.
 The agent returns an envelope: `{"capsule_id", "changed_files", "evidence": [{"ac", "proof"}], "commands": [{"cmd", "exit_code"}]}`.
-`agtoosa import check CAPSULE RESULT` reports tampering, edits outside the owned files, too many files, ACs without evidence, verify commands not run or failing, and secrets. `import run` records acceptance only when the check is clean.
+`agtoosa import check CAPSULE RESULT` reports tampering, edits outside the owned files, file names that are not a plain path to a project file (such as `src/../x`), too many files, ACs without evidence, verify commands not run or failing, and secrets. `import run` records acceptance only when the check is clean.
 
 `agtoosa proof verify DEV-n --json` reports file integrity (`integrity_ok`), run exit status (`execution_ok`) and current criterion coverage (`coverage_ok`) separately. A failed run can have intact files. The default still rejects failed runs, stale specs, missing evidence and hash mismatches. Add `--strict` to also reject partial coverage.
 

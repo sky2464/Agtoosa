@@ -6,7 +6,7 @@
       "text": "A returned result is refused when it touches files outside the capsule, lacks evidence for a criterion, or skipped or failed a verify command.",
       "kind": "symbol",
       "target": "agtoosa/workflow/handoff.py:check",
-      "sha256": "773f020c4e4cc5a340611bd8af56e68ba48c424a7ad14742d30a8718de10c95b",
+      "sha256": "8f2bd6e9163b2c64eb418066da79493d1b04828936a0fde6aa462b56856b130e",
       "checked_at": "2026-12-30"
     },
     {
