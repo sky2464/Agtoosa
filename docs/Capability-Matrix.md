@@ -7,7 +7,7 @@
 > **Milestone 17:** Stages 50–51 Delivered: Actionable Architecture Hints & Guided Workflows (DEV-050) and Human-Centric Dead-Code CLI with Emergency Rollback (DEV-051).  
 > **Milestone 18:** Stages 52–55 Delivered: Algebraic & Spectral Graph Theory, Submodular Context Optimization, Discrete Differential Geometry, and Causal Architecture Inference.  
 > **Milestone 19:** Stages 56–58: Executive Studio Progressive Disclosure (DEV-056), Precision Scanning (DEV-057), and Adaptive Onboarding & AI Agent Workflow Enforcement (DEV-058).  
-> **Foundation Gate:** [EPIC-001](specs/epic-001-trusted-knowledge-intelligence.md) implementation is recorded; the [2026-09-30 revalidation](research/2026-09-30-parity-revalidation.md) reopens all-language acceptance. The current three-family smoke evaluator does not establish measured 100% relationship precision.
+> **Foundation Gate:** [EPIC-001](specs/epic-001-trusted-knowledge-intelligence.md) implementation is recorded; the [2026-09-30 revalidation](research/2026-09-30-parity-revalidation.md) reopened all-language acceptance, and EPIC-002 closed those gaps.
 > **Closed epic:** [EPIC-002 — Measured Parity and Complete Knowledge Coverage](specs/epic-002-measured-parity-and-knowledge-coverage.md), DEV-064–069, closed 2026-12-20.
 
 ---
@@ -97,17 +97,17 @@ These stories establish that indexed relationships are accurate before the matri
 |---|---|
 | Package version vs. roadmap label | ✅ `pyproject.toml`, `agtoosa.__version__` and the VS Code extension must match; tests check it. Milestone labels such as v0.9.5 are historical. |
 | "Semantic" vector search | ✅ Accurately labelled as token/character n-gram feature hashing in `HashedFeatureEmbeddingEngine` with explicit algorithm metadata (R-08 / DEV-043). |
-| Foundation Gate Invariants | Historical smoke-suite result; full acceptance pending DEV-064–066/069. Precision accounting and atomic publication have reproduced gaps; legacy test counts do not prove current all-language accuracy. |
+| Foundation Gate Invariants | Historical smoke-suite result. DEV-064–066 later replaced it with measured scores and atomic publication; see the next section. |
 
-## Future Acceptance Closure — EPIC-002 (DEV-064–069)
+## Acceptance Closure — EPIC-002 (DEV-064–069)
 
-Historical checked rows above describe implementation records; the table below identifies revalidated coverage and evidence gaps. Proposed tests and reports are not yet verification evidence.
+Closed 2026-12-20. Scores and known gaps are in [knowledge-coverage.md](knowledge-coverage.md); `agtoosa ledger` prints the state of your install.
 
-| Capability | Current research finding | Future owner | Acceptance status |
+| Capability | Story | What exists now | Remaining limit |
 |---|---|---|---|
-| Measured multilingual node/relationship quality | R-15/19: assigned precision constant; three fixture families | DEV-064 | Pending gold corpus, raw counts and metric tests |
-| All-current-language syntax coverage | R-16: most backends remain regex fallbacks | DEV-065 | Optional grammar adapters for all code families, specialized Prisma parser, explicit regex fallbacks; unresolved scope/overload rules pending |
-| Atomic publication of an index run | R-17: old symbol lost after injected parse failure | DEV-066 | Pending failure/retention/equivalence evidence |
-| Content-bearing documents and media | R-18: diagram/Markdown/URL routes; other formats unsupported | DEV-067 | Limited; pending content and page/region/time citations |
-| Cited answers and continuously current knowledge | Depends on validated snapshots and content | DEV-068 | Pending grounded-answer and shared-surface evidence |
-| ag-graph parity/superiority claims | Node and edge runs recorded on 2026-12-20 (`evidence/paired-runs.json`); retrieval, answer and citation runs are not | DEV-069 | No overall parity or superiority claim until those runs exist |
+| Measured node and relationship quality | DEV-064, DEV-276 | Raw counts per language on development and held-out sets (`scripts/evaluate_graph_quality.py`) | Small sets labelled by one author: a regression check, not parity evidence |
+| Language coverage | DEV-065, DEV-301, DEV-320, DEV-345 | Optional grammars with labelled fallbacks; dedicated Prisma parser; Swift, Ruby, PHP and Scala added | Swift, PHP and Scala need the `grammars` extra; calls are not linked in Ruby, PHP and Scala |
+| Atomic publication of an index run | DEV-066 | One transaction per run; failed files keep their earlier symbols | None recorded |
+| Documents and media | DEV-067, DEV-274, DEV-321 | Markdown, Office, PDF, images, audio and video with page, region or time citations | Image and media readers are tested with stand-ins, not real recognition quality |
+| Cited answers | DEV-068, DEV-273 | `agtoosa investigate` with the same citations and freshness in CLI, MCP, Studio and the extension | No learned semantic retrieval by default |
+| Comparison with ag-graph | DEV-069, DEV-275 | Node and edge runs recorded (`evidence/paired-runs.json`) | Retrieval, answer and citation runs were skipped, so no parity or superiority claim |

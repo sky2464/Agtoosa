@@ -1,7 +1,7 @@
 # DEV-353: Parallel stories merge without plan conflicts
 
 > **Cycle:** DEV-353  
-> **Status:** Done  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Change:** feature  
 > **Type:** story

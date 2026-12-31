@@ -264,3 +264,79 @@ def test_prunes_in_the_same_second_keep_their_own_backups(tmp_path):
     engine = RefactorEngine(root)
     assert engine.rollback(second["backup_id"]) and (root / "parts.py").read_text(encoding="utf-8") == functions(3)
     assert engine.rollback(first["backup_id"]) and (root / "parts.py").read_text(encoding="utf-8") == functions(2)
+
+
+def one(root, capsys, *args):
+    code = main(["-C", str(root), "refactor", "dead-code", "--json", *args])
+    return code, json.loads(capsys.readouterr().out)
+
+
+def test_only_the_named_symbol_is_removed(ten, capsys):
+    # DEV-364 AC-2
+    root, _ = ten
+    code, res = one(root, capsys, "--apply", "--only", "parts.py:_part_03")
+    assert (code, res["status"], res["deleted"]) == (0, "applied", [{"name": "_part_03", "path": "parts.py"}])
+    left = (root / "parts.py").read_text(encoding="utf-8")
+    assert "_part_03" not in left and left.count("def ") == 9
+    assert RefactorEngine(root).rollback(res["backup_id"])
+    assert (root / "parts.py").read_text(encoding="utf-8") == functions(10)
+
+
+def test_a_preview_of_one_symbol_changes_nothing(ten, capsys):
+    # DEV-364 AC-2
+    root, _ = ten
+    code, res = one(root, capsys, "--dry-run", "--only", "parts.py:_part_03")
+    assert (code, res["status"]) == (0, "dry_run") and "_part_03" in res["diffs"]["parts.py"]
+    assert main(["-C", str(root), "refactor", "dead-code", "--dry-run", "--only", "parts.py:_part_03"]) == 0
+    assert "Would remove _part_03 (parts.py)" in capsys.readouterr().out
+    assert (root / "parts.py").read_text(encoding="utf-8") == functions(10)
+
+
+def test_a_symbol_the_tests_need_is_kept_with_the_reason(ten, capsys):
+    # DEV-364 AC-2
+    root, _ = ten
+    code, res = one(root, capsys, "--apply", "--test", CHECK, "--only", "parts.py:_part_06")
+    assert (code, res["status"]) == (1, "noop") and "your tests need it" in res["error"]
+    assert (root / "parts.py").read_text(encoding="utf-8") == functions(10)
+
+
+@pytest.mark.parametrize("args, reason", [
+    (("--apply", "--only", "parts.py:used"), "in use or no longer there"),
+    (("--apply", "--only", "parts.py"), "is not PATH:NAME"),
+    (("--apply", "--only", ":x"), "is not PATH:NAME"),
+    (("--apply", "--only", "../parts.py:_part_01"), "outside the workspace"),
+    (("--only", "parts.py:_part_01"), "needs --apply or --dry-run"),
+])
+def test_a_wrong_choice_changes_nothing_and_says_why(ten, capsys, args, reason):
+    # DEV-364 AC-2
+    root, _ = ten
+    code, res = one(root, capsys, *args)
+    assert code == 1 and reason in res["error"] and not res["deleted"]
+    assert main(["-C", str(root), "refactor", "dead-code", *args]) == 1
+    assert reason in capsys.readouterr().out
+    assert (root / "parts.py").read_text(encoding="utf-8") == functions(10)
+
+
+def test_the_line_picks_one_of_two_symbols_with_the_same_name(tmp_path, capsys, monkeypatch):
+    # DEV-364 AC-2: the scan seldom lists both, so the report is given here.
+    from agtoosa.refactor.dead_code import DeadCodeReport, ZombieSymbol
+    root = tmp_path / "ws"
+    text = "if 1:\n    def _twin():\n        return 1\n    x = 1\nelse:\n    def _twin():\n        return 2\n    x = 2\n"
+    workspace(root, {"twins.py": text})
+    twins = [ZombieSymbol(f"t{n}", "_twin", "function", "twins.py", n, n + 1, "high", "no callers", 2, True, []) for n in (2, 6)]
+    monkeypatch.setattr(pr.DeadCodePruner, "analyze", lambda self, **k: DeadCodeReport(2, 2, 4, {"high": 2}, twins))
+    for choice in ("twins.py:_twin", "twins.py:_twin:3"):
+        code, res = one(root, capsys, "--apply", "--only", choice)
+        assert code == 1 and "defined more than once (lines 2, 6)" in res["error"]
+    assert (root / "twins.py").read_text(encoding="utf-8") == text
+    code, res = one(root, capsys, "--apply", "--only", "twins.py:_twin:6")
+    left = (root / "twins.py").read_text(encoding="utf-8")
+    assert code == 0 and "return 1" in left and "return 2" not in left
+
+
+def test_a_symbol_is_read_from_its_short_form():
+    # DEV-364 AC-2
+    assert pr.parse_symbol("src/a.py:f") == ("src/a.py", "f", 0)
+    assert pr.parse_symbol("src/a.py:C.f:12") == ("src/a.py", "C.f", 12)
+    with pytest.raises(ValueError):
+        pr.parse_symbol("12")

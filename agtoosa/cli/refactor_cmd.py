@@ -86,6 +86,9 @@ def cmd_refactor_dead_code(args: Any, workspace_root: Path) -> int:
     show_diff = getattr(args, "diff", False)
     pruner = DeadCodePruner(store, workspace_root)
 
+    if getattr(args, "only", None):
+        return _prune_one(args, workspace_root, store, show_diff)
+
     changes_files = getattr(args, "apply", False) or getattr(args, "dry_run", False)
     if changes_files and not out.wants_machine_output(args) and not getattr(args, "json", False):
         return _prune_dead_code(args, workspace_root, store, min_confidence, verbose, show_diff)
@@ -102,6 +105,41 @@ def cmd_refactor_dead_code(args: Any, workspace_root: Path) -> int:
 
     print(format_dead_code_text(report, verbose=verbose))
 
+    return 0
+
+
+def _prune_one(args: Any, workspace_root: Path, store: Any, show_diff: bool) -> int:
+    """Remove or preview one symbol, with the checks and confidence Studio uses (DEV-364)."""
+    from agtoosa.refactor.prune import NO_TESTS, parse_symbol, run_prune
+
+    as_json = getattr(args, "json", False)
+    dry_run = getattr(args, "dry_run", False)
+    confidence = getattr(args, "min_confidence", "low")
+    try:
+        if not (dry_run or getattr(args, "apply", False)):
+            raise ValueError("--only needs --apply or --dry-run")
+        only = parse_symbol(args.only)
+        RefactorEngine(workspace_root)._safe_path(only[0])
+        res = run_prune(workspace_root, store, min_confidence=confidence if confidence != "low" else "medium",
+                        dry_run=dry_run, test_command=getattr(args, "test", None), only=only,
+                        say=(lambda text: None) if as_json else print)
+    except ValueError as exc:
+        res = {"status": "stopped", "error": str(exc), "deleted": [], "kept": []}
+    done = res["status"] in ("applied", "dry_run")
+    if as_json:
+        print(json.dumps(res, indent=2))
+        return 0 if done else 1
+    if not done:
+        print(f"❌ Nothing was removed: {res['error']}")
+        return 1
+    names = ", ".join(f"{symbol['name']} ({symbol['path']})" for symbol in res["deleted"])
+    if dry_run:
+        print(f"🔍 Would remove {names}:")
+        print("\n".join(res["diffs"].values()) if show_diff else format_diffstat(res["diffs"]))
+        return 0
+    print(f"🚀 Removed {names}")
+    print("   🧪 Your tests pass." if res["tests"] == "passed" else f"   ⚠️  {NO_TESTS[0].upper()}{NO_TESTS[1:]}")
+    print(f"   🔄 To rollback, run: agtoosa refactor rollback {res['backup_id']}")
     return 0
 
 

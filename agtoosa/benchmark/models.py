@@ -69,7 +69,7 @@ class RegressionComparison:
 @dataclass
 class BenchmarkReport:
     """Aggregate report evaluating performance across all benchmarked symbols."""
-    verdict: str  # "PASSED", "FAILED", "INCONCLUSIVE", "REGRESSION_DETECTED"
+    verdict: str  # "PASSED", "FAILED", "INCONCLUSIVE", "NOT_APPLICABLE", "REGRESSION_DETECTED"
     total_benchmarked: int
     regressions_count: int
     threshold_pct: float
@@ -104,6 +104,7 @@ class BenchmarkReport:
         verdict_badge = {
             "PASSED": "✅ **PASSED**",
             "WARNING": "⚠️ **WARNING**",
+            "NOT_APPLICABLE": "➖ **NOT APPLICABLE**",
             "REGRESSION_DETECTED": "🚨 **REGRESSION DETECTED**"
         }.get(self.verdict, self.verdict)
 
@@ -137,5 +138,7 @@ class BenchmarkReport:
             lines.append(f"> ⚠️ **{self.regressions_count} performance regression(s) exceed the +{self.threshold_pct:.1f}% threshold.**")
         elif self.verdict == "PASSED":
             lines.append("> All valid measurements meet runtime latency SLAs.")
+        elif self.verdict == "NOT_APPLICABLE":
+            lines.append("> No measurable Python source changed, so nothing was timed.")
 
         return "\n".join(lines)

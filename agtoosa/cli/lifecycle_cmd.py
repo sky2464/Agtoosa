@@ -726,6 +726,8 @@ def cmd_ci_benchmark(args: Any, workspace_root: Path) -> int:
         results.append(res)
 
     report = analyzer.analyze(results, threshold_pct=threshold_pct)
+    if harness.nothing_to_measure:
+        report.verdict = "NOT_APPLICABLE"
 
     payload = report.to_dict()
     if save_baseline:
@@ -744,7 +746,7 @@ def cmd_ci_benchmark(args: Any, workspace_root: Path) -> int:
     else:
         print("\n" + report.to_markdown())
 
-    if strict and report.verdict != "PASSED":
+    if strict and report.verdict not in ("PASSED", "NOT_APPLICABLE"):
         return 1
     return 0
 
