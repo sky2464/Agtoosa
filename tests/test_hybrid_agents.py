@@ -128,6 +128,21 @@ def lane(tmp_path):
 PATCH = "--- a/a.txt\n+++ b/a.txt\n@@ -1 +1 @@\n-old\n+new\n"
 
 
+# DEV-391 AC-1, DEV-391 AC-2
+@pytest.mark.parametrize("outside", [False, True])
+def test_windows_command_transport_validates_entire_patch(lane, outside):
+    text = PATCH
+    if outside:
+        text += "--- /dev/null\n+++ b/outside.txt\n@@ -0,0 +1 @@\n+outside\n"
+    wire = (text + "\n").replace("\n", "\r\n").encode()
+    argv = (sys.executable, "-c", f"import sys; sys.stdout.buffer.write({wire!r})")
+    adapter = h.HybridAdapter(h.Provider("test", "command", argv=argv), external(), owned_files=("a.txt",))
+    result = adapter.run(request(lane))
+    assert (result.exit_code == 0) == (not outside)
+    assert (lane / "a.txt").read_text(encoding="utf-8") == ("old\n" if outside else "new\n")
+    assert not (lane / "outside.txt").exists()
+
+
 # DEV-384 AC-2
 def test_verified_owned_patch(monkeypatch, lane):
     adapter = h.HybridAdapter(h.Provider("test", "local", "model"), owned_files=("a.txt", ".env"))

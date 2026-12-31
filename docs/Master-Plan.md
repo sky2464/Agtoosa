@@ -48,7 +48,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | 0.0.9 | Released | 2026-12-31 | 4 of 4 stories done | DEV-374, DEV-375, DEV-376, DEV-377 |
 | 0.0.10 | Released | 2026-12-31 | 1 of 1 stories done | DEV-379 |
 | 0.0.11 | Released | 2026-12-31 | 1 of 1 stories done | DEV-380 |
-| 0.1.0 | Released | 2026-12-31 | 10 of 10 stories done | DEV-381, DEV-382, DEV-383, DEV-384, DEV-385, DEV-386, DEV-387, DEV-388, DEV-389, DEV-390 |
+| 0.1.0 | Planned | — | 10 of 11 stories done | DEV-381, DEV-382, DEV-383, DEV-384, DEV-385, DEV-386, DEV-387, DEV-388, DEV-389, DEV-390, DEV-391 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -145,6 +145,7 @@ Start independent foundations together. Client work follows the trust contract; 
 
 | # | Story | Title | Issue | Spec | Parallel |
 |---|---|---|---|---|---|
+| 1 | DEV-391 | Accept Windows command patch line endings before checking owned files | — | [spec](specs/spec-DEV-391-accept-windows-command-patch-line-endings-before-checking-ow.md) | n/a |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 

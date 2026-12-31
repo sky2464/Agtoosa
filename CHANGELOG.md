@@ -1,8 +1,6 @@
 # Changelog
 
-## Unreleased
-
-## 0.1.0 - 2026-12-31
+## 0.1.0 (unreleased)
 
 - DEV-381: Explain graph confidence and freshness in one result (`docs/archive/specs/spec-DEV-381-explain-graph-confidence-and-freshness-in-one-result.md`)
 - DEV-382: Measure graph performance at multiple scales (`docs/archive/specs/spec-DEV-382-measure-graph-performance-at-multiple-scales.md`)
@@ -14,6 +12,8 @@
 - DEV-387: Connect policy routing to isolated agent runs (`docs/archive/specs/spec-DEV-387-connect-policy-routing-to-isolated-agent-runs.md`)
 - DEV-389: Run approved work until release or backlog completion (`docs/archive/specs/spec-DEV-389-run-approved-work-until-release-or-backlog-completion.md`)
 - DEV-390: Qualify the verified delivery release (`docs/archive/specs/spec-DEV-390-qualify-the-verified-delivery-release.md`)
+
+## Unreleased
 
 ## 0.0.11 - 2026-12-31
 

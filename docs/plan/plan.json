@@ -4684,6 +4684,27 @@
         "title": "Qualify the verified delivery release"
       },
       "title": "Qualify the verified delivery release"
+    },
+    "DEV-391": {
+      "depends_on": [
+        "DEV-384",
+        "DEV-387"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [
+          "DEV-384",
+          "DEV-387"
+        ],
+        "status": "ready",
+        "title": "Accept Windows command patch line endings before checking owned files"
+      },
+      "title": "Accept Windows command patch line endings before checking owned files"
     }
   },
   "version": 1

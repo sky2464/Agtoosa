@@ -138,6 +138,11 @@ def _apply(lane: Path, patch: str, owned: tuple[str, ...], deadline: float):
     gitdir = Path(os.fsdecode(git("rev-parse", "--absolute-git-dir").strip()))
     if gitdir.parent != common / "worktrees" or Path((gitdir / "gitdir").read_text(encoding="utf-8").strip()) != lane / ".git":
         raise ValueError
+    # Windows text stdout translates LF to CRLF. Validate and apply the same
+    # normalized bytes; a stray carriage return is not a transport newline.
+    patch = patch.replace("\r\n", "\n")
+    if "\r" in patch:
+        raise ValueError
     # Only text hunks: no renames, copies, symlink modes, gitlinks or binary patches.
     if not patch.startswith("--- ") or any(not line.startswith((" ", "+", "-", "@@ ", "\\ "))
                                            for line in patch.rstrip("\n").split("\n")):
