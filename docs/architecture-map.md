@@ -113,6 +113,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 
 ## agtoosa/mcp
 
+- `agtoosa/mcp/results.py` — MCP tool outcomes that keep direct handle_tool_call callers string-compatible.
 - `agtoosa/mcp/server.py` — Native Model Context Protocol (MCP) Server for AgToosa.
 
 ## agtoosa/observability
