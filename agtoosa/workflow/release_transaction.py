@@ -10,16 +10,16 @@ from agtoosa.core import safe_write
 
 
 @contextmanager
-def shipping(root: Path, error: type[ValueError]):
+def shipping(root: Path, release_exception_type: type[ValueError]):
     """Run recovery before readiness and preserve the caller's CLI error contract."""
     try:
         with ReleaseTransaction(root) as tx:
             yield tx
             tx.commit()
     except (OSError, sqlite3.Error, ValueError) as exc:
-        if isinstance(exc, error):
+        if isinstance(exc, release_exception_type):
             raise
-        raise error(f"release failed: {exc}") from exc
+        raise release_exception_type(f"release failed: {exc}") from exc
 
 
 def _bytes(path: Path) -> bytes | None:
