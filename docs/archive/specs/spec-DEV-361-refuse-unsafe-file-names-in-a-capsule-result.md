@@ -1,7 +1,7 @@
 # DEV-361: Refuse unsafe file names in a capsule result
 
 > **Cycle:** DEV-361  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Change:** fix  
 > **Type:** quick
