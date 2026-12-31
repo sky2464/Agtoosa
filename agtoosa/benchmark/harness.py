@@ -112,6 +112,9 @@ class BenchmarkHarness:
         # re-enters this benchmark, and docs/scripts/tests files run arbitrary code
         # on import.
         changed_files = {path for path in changed_files if is_measurable_source(path)}
+        package = "agtoosa/__init__.py"
+        if self.base_commit and package in changed_files and self._version_only(package):
+            changed_files.remove(package)
         if changed_files:
             matched_nodes = [
                 n for n in all_nodes
@@ -130,6 +133,22 @@ class BenchmarkHarness:
             n for n in all_nodes
             if n.get("node_type") in callable_types and self._is_safe_target(n)
         ][:15]
+
+    def _version_only(self, package: str) -> bool:
+        """Exclude only a verified version-literal replacement in the package marker."""
+        path = self.workspace_root / package
+        if path.resolve() != path or not path.is_file():
+            return False
+        try:
+            previous = subprocess.run(
+                ["git", "cat-file", "blob", f"{self.base_commit}:{package}"],
+                cwd=self.workspace_root, capture_output=True, check=True,
+            ).stdout
+            before = _version_marker(previous)
+            after = _version_marker(path.read_bytes())
+            return bool(before and after and before[0] != after[0] and before[1] == after[1])
+        except (OSError, ValueError, SyntaxError, subprocess.CalledProcessError):
+            return False
 
     @staticmethod
     def _is_safe_target(node: Dict[str, Any]) -> bool:
@@ -375,6 +394,27 @@ class BenchmarkHarness:
 
         # Never substitute synthetic probe (R-09 / AC-17)
         return None
+
+
+def _version_marker(source: bytes) -> Optional[Tuple[str, bytes]]:
+    """Return the version and all bytes outside its literal, or reject executable content."""
+    source = source.replace(b"\r\n", b"\n")  # Git checkout may convert LF to CRLF.
+    tree = ast.parse(source.decode("utf-8"))
+    if len(tree.body) != 2 or ast.get_docstring(tree) is None:
+        return None
+    assignment = tree.body[1]
+    if not isinstance(assignment, ast.Assign) or len(assignment.targets) != 1:
+        return None
+    target, value = assignment.targets[0], assignment.value
+    if not isinstance(target, ast.Name) or target.id != "__version__":
+        return None
+    if not isinstance(value, ast.Constant) or not isinstance(value.value, str) or value.lineno != value.end_lineno:
+        return None
+    # AST columns are UTF-8 byte offsets. Keep the rest of the file byte-for-byte.
+    lines = source.splitlines(keepends=True)
+    line = lines[value.lineno - 1]
+    lines[value.lineno - 1] = line[:value.col_offset] + b'""' + line[value.end_col_offset:]
+    return value.value, b"".join(lines)
 
 
 def _literal_fixtures(path: Path) -> Dict[str, Optional[List[Any]]]:
