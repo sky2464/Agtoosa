@@ -1,7 +1,7 @@
 """Regression tests for graph caller metrics."""
 
 from agtoosa.core.model import Edge, EdgeType, Node, NodeType
-from agtoosa.graph.caller_metrics import caller_names
+from agtoosa.graph.caller_metrics import __benchmark_args__, caller_names, caller_risk
 from agtoosa.graph.store import GraphStore
 
 
@@ -40,3 +40,11 @@ def test_no_calls_for_contained_symbol(tmp_path):
     )
     with store._get_connection() as conn:
         assert caller_names(conn, "method") == []
+
+
+def test_risk_uses_distinct_caller_count():
+    # DEV-368 AC-2
+    assert caller_risk(0) == "LOW"
+    assert caller_risk(1) == "MODERATE"
+    assert caller_risk(*__benchmark_args__["caller_risk"]) == "HIGH"
+    assert caller_risk(10) == "CRITICAL"
