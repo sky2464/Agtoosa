@@ -11,11 +11,13 @@ import json
 import os
 import re
 import time
+import uuid
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterator, List, Optional
 
 from agtoosa.core.local_process import pid_running, replace_when_free
+from agtoosa.workflow.auto_refresh import _process_start_time
 
 QUEUE = Path(".agtoosa") / "queue" / "queue.json"
 LIMIT = re.compile(r"(?i)(usage limit|rate limit|limit reached|too many requests|\b429\b|quota exceeded|resets? (at|in))")
@@ -23,7 +25,6 @@ RESET_AT = re.compile(r"(?i)resets? at\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?")
 RESET_IN = re.compile(r"(?i)(?:resets?|try again) in\s+(\d+)\s*(second|minute|hour)s?")
 DEFAULT_PAUSE_MINUTES = 30
 MAX_ATTEMPTS = 3
-STALE_RUNNING_SECONDS = 6 * 3600
 
 
 class QueueError(ValueError):
@@ -106,19 +107,29 @@ def set_concurrency(root: Path, n: int) -> None:
         _save(root, q)
 
 
+def _owner_alive(item: Dict[str, Any]) -> bool:
+    pid = item.get("pid")
+    if not pid or not _alive(pid):
+        return False
+    # Legacy claims and restricted process tables may only give us a PID.
+    started = item.get("owner_started")
+    current = _process_start_time(pid) if started else None
+    return not current or current == started
+
+
 def recover(root: Path, now: Optional[datetime.datetime] = None) -> int:
-    """Items left 'running' by a process that died go back to waiting. Returns how many."""
-    now = now or _now()
+    """Reclaim dead owners only. The executor enforces max_seconds, not the wall clock."""
     n = 0
     with _locked(root):
         q = _load(root)
         for it in q["items"]:
-            if it["state"] == "running":
-                started = datetime.datetime.fromisoformat(it["started"]) if it.get("started") else None
-                pid_alive = bool(it.get("pid")) and _alive(it["pid"])
-                if not pid_alive or (started and (now - started).total_seconds() > STALE_RUNNING_SECONDS):
-                    it["state"], n = "waiting", n + 1
-        _save(root, q)
+            if it["state"] == "running" and not _owner_alive(it):
+                it.update(state="waiting", claim_id=None)
+                it.pop("pid", None)
+                it.pop("owner_started", None)
+                n += 1
+        if n:
+            _save(root, q)
     return n
 
 
@@ -164,7 +175,10 @@ def claim(root: Path, now: Optional[datetime.datetime] = None) -> List[Dict[str,
             if room <= 0:
                 break
             if it["state"] == "waiting":
-                it.update(state="running", started=_iso(now), pid=os.getpid())
+                if not claimed:
+                    owner_started = _process_start_time(os.getpid())
+                it.update(state="running", started=_iso(now), pid=os.getpid(),
+                          owner_started=owner_started, claim_id=uuid.uuid4().hex)
                 claimed.append(dict(it))
                 room -= 1
         _save(root, q)
@@ -172,13 +186,20 @@ def claim(root: Path, now: Optional[datetime.datetime] = None) -> List[Dict[str,
 
 
 def finish(root: Path, item_id: int, exit_code: int, output: str = "", now: Optional[datetime.datetime] = None,
-           pause_minutes: int = DEFAULT_PAUSE_MINUTES) -> Dict[str, Any]:
+           pause_minutes: int = DEFAULT_PAUSE_MINUTES, *, claim_id: Optional[str] = None) -> Dict[str, Any]:
     now = now or _now()
     with _locked(root):
         q = _load(root)
         it = next((i for i in q["items"] if i["id"] == item_id), None)
         if it is None:
             raise QueueError(f"no queue item {item_id}")
+        # A stale result must not even pause the queue. Only pre-generation
+        # records can still be completed via the legacy ID-only API.
+        if "claim_id" in it or claim_id is not None:
+            if (not claim_id or it.get("claim_id") != claim_id or it["state"] != "running"
+                    or it.get("pid") != os.getpid() or not _owner_alive(it)):
+                raise QueueError(f"stale claim for queue item {item_id}")
+            it["claim_id"] = None
         if exit_code != 0 and is_limit_error(output):
             until = parse_reset(output, now) or now + datetime.timedelta(minutes=pause_minutes)
             it.update(state="waiting", limit_hits=it["limit_hits"] + 1, last_error="usage limit")
@@ -191,6 +212,7 @@ def finish(root: Path, item_id: int, exit_code: int, output: str = "", now: Opti
             if exit_code != 0:
                 it["last_error"] = " ".join(output.split())[-200:]
         it.pop("pid", None)
+        it.pop("owner_started", None)
         _save(root, q)
         return dict(it)
 
@@ -213,5 +235,6 @@ def run_pending(root: Path, executor: Callable[[Dict[str, Any]], Dict[str, Any]]
             return done
         for it in batch:
             res = executor(it)
-            finish(root, it["id"], res.get("exit_code", 1), res.get("output", ""), now() if now else None)
+            finish(root, it["id"], res.get("exit_code", 1), res.get("output", ""), now() if now else None,
+                   claim_id=it["claim_id"])
             done += 1

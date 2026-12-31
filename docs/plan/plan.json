@@ -4000,6 +4000,11 @@
       },
       "title": "Parallel stories merge without plan conflicts"
     },
+    "DEV-357": {
+      "actual": 1.0,
+      "depends_on": [
+        "DEV-249"
+      ],
     "DEV-356": {
       "actual": 1.0,
       "depends_on": [],
@@ -4012,6 +4017,13 @@
       "status": "done",
       "synced": {
         "actual": 1.0,
+        "depends_on": [
+          "DEV-249"
+        ],
+        "status": "done",
+        "title": "Prevent duplicate queue recovery and honor the workspace"
+      },
+      "title": "Prevent duplicate queue recovery and honor the workspace"
         "depends_on": [],
         "status": "done",
         "title": "Keep invalid benchmarks out of CI passes and baselines"

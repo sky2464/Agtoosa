@@ -63,9 +63,10 @@ def cmd_economics(args: Any, root: Path) -> int:
     return 0
 
 
-def _execute(item: Dict[str, Any]) -> Dict[str, Any]:
+def _execute(item: Dict[str, Any], root: Path | None = None) -> Dict[str, Any]:
     try:
-        p = subprocess.run(item["argv"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=item.get("max_seconds", 1800))
+        p = subprocess.run(item["argv"], cwd=root, capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=item.get("max_seconds", 1800))
         return {"exit_code": p.returncode, "output": (p.stdout or "") + (p.stderr or "")}
     except subprocess.TimeoutExpired:
         return {"exit_code": 124, "output": "timed out"}
@@ -76,6 +77,8 @@ def _execute(item: Dict[str, Any]) -> Dict[str, Any]:
 def cmd_queue(args: Any, root: Path) -> int:
     try:
         act = args.queue_action
+        if not root.is_dir():
+            raise rq.QueueError(f"not a workspace directory: {root}")
         if act == "add":
             item = rq.enqueue(root, args.command_args, args.max_seconds, args.name or "")
             print(f"✅ Queued #{item['id']}: {item['name']}")
@@ -84,7 +87,8 @@ def cmd_queue(args: Any, root: Path) -> int:
             print(f"✅ Concurrency is now {args.n}")
         elif act == "run":
             rq.recover(root)
-            print(f"✅ Ran {rq.run_pending(root, _execute)} item(s)")
+            ran = rq.run_pending(root, lambda item: _execute(item, root))
+            print(f"✅ Ran {ran} item(s)")
         else:
             rq.recover(root)
             st = rq.status(root)
