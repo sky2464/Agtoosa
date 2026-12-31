@@ -45,7 +45,7 @@ Click the status bar item `$(shield) Agtoosa: Ready` or run `Agtoosa: Open Archi
 | `Agtoosa: Inspect Symbol Blast Radius` | Calculates upstream blast radius for any symbol or file. |
 | `Agtoosa: Investigate a Question` | Answers a question about the project with cited sources. |
 | `Agtoosa: Remember Architectural Rule` | Records a new architectural invariant into project memory. |
-| `Agtoosa: Safe Prune Dead Symbol` | Not working with the current command line. Use `agtoosa refactor dead-code --dry-run`, then `--apply`. |
+| `Agtoosa: Safe Prune Dead Symbol` | Removes the unused symbol under the cursor after you confirm, runs your saved test command if there is one, and shows how to undo it. |
 | `Agtoosa: Decouple Cyclic Dependency` | Plans how to break a dependency cycle. |
 | `Agtoosa: Toggle Runtime Telemetry Hotspots` | Shows or hides runtime hot paths beside the code. |
 
