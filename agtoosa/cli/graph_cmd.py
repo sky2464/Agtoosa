@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 from agtoosa.cli.progress import IndexProgress, spoken_time
+from agtoosa.graph.caller_metrics import caller_names, caller_risk
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser import ParserEngine
 from agtoosa.parser.swift_parser import missing_grammar_note
@@ -484,34 +485,21 @@ def cmd_graph_symbols(args: Any, workspace_root: Path) -> int:
             (rel_path, f"./{rel_path}")
         ).fetchall()
 
-    symbols = []
-    for r in rows:
-        sym_id = r["id"]
-        incoming = store.get_neighbors(sym_id, direction="in")
-        caller_nodes = [n for n in incoming if n.get("node_type") in ("function", "class", "file")]
-        caller_count = len(caller_nodes)
-
-        if caller_count >= 10:
-            risk = "CRITICAL"
-        elif caller_count >= 5:
-            risk = "HIGH"
-        elif caller_count >= 1:
-            risk = "MODERATE"
-        else:
-            risk = "LOW"
-
-        symbols.append({
-            "id": sym_id,
-            "name": r["name"],
-            "type": r["node_type"],
-            "path": r["path"],
-            "start_line": r["start_line"],
-            "end_line": r["end_line"],
-            "caller_count": caller_count,
-            "risk": risk,
-            "top_callers": [c["name"] for c in caller_nodes[:5]],
-            "docstring": (r["docstring"] or "").split("\n")[0] if r["docstring"] else None
-        })
+        symbols = []
+        for r in rows:
+            callers = caller_names(conn, r["id"])
+            symbols.append({
+                "id": r["id"],
+                "name": r["name"],
+                "type": r["node_type"],
+                "path": r["path"],
+                "start_line": r["start_line"],
+                "end_line": r["end_line"],
+                "caller_count": len(callers),
+                "risk": caller_risk(len(callers)),
+                "top_callers": callers[:5],
+                "docstring": (r["docstring"] or "").split("\n")[0] if r["docstring"] else None
+            })
 
     if getattr(args, "json", False):
         print(json.dumps(symbols, indent=2))
