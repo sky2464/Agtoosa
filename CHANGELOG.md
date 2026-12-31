@@ -28,6 +28,7 @@
 - DEV-357: The run queue no longer restarts a long job that is still running, ignores a late result from a replaced worker, and with `agtoosa -C <folder> queue run` runs commands in that folder (`docs/archive/specs/spec-DEV-357-prevent-duplicate-queue-recovery-and-honor-the-workspace.md`)
 - DEV-356: `agtoosa ci benchmark --strict` fails when a measurement failed or none was valid, and reports unsupported targets separately. Failed and unsupported results never replace a saved baseline (`docs/archive/specs/spec-DEV-356-keep-invalid-benchmarks-out-of-ci-passes-and-baselines.md`)
 - DEV-358: `agtoosa spec new` never reuses a story number found in a spec, the archive, the Master-Plan or a branch name. `docs/evidence-recovery.md` explains how to refresh evidence whose files changed (`docs/archive/specs/spec-DEV-358-prevent-story-id-reuse-and-restore-release-evidence.md`)
+- DEV-364: The editor's prune and cycle quick fixes appear and work, and its drift panel shows the findings of a blocked review; it used to say "Zero architectural drift". `agtoosa refactor dead-code --only PATH:NAME` removes or previews one symbol. `agtoosa refactor decouple` takes seconds on a large project instead of minutes (`docs/archive/specs/spec-DEV-364-editor-refactor-actions-work-and-cycle-blueprints-are-fast.md`)
 
 ## Unreleased
 

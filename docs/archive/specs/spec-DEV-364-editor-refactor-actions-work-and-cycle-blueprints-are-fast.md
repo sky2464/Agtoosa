@@ -1,7 +1,7 @@
 # DEV-364: Editor refactor actions work and cycle blueprints are fast
 
 > **Cycle:** DEV-364  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Change:** fix  
 > **Type:** quick
