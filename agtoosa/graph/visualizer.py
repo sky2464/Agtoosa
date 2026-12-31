@@ -495,6 +495,10 @@ class VisualizerEngine:
         except Exception:
             project_chains = {}
 
+        from agtoosa.graph.trust_report import report
+        trust_root = self.workspace_root or getattr(self.store, "workspace_root", None)
+        graph_trust = report(trust_root, self.store) if trust_root else None
+
         last_review_at = self.store.get_metadata("last_review_at")
         last_review_verdict = self.store.get_metadata("last_review_verdict")
         last_indexed_at = self.store.get_metadata("last_indexed_at")
@@ -502,6 +506,7 @@ class VisualizerEngine:
         return {
             "graphData": elements_data,
             "graphStats": stats,
+            "graphTrust": graph_trust,
             "healthData": health_scorecard,
             "domainConfig": self.DOMAIN_CONFIG,
             "domainCounts": dict(domain_counts),

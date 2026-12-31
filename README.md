@@ -4,7 +4,7 @@
 
 ### Your AI writes code. Agtoosa makes sure it knows your project first.
 
-Agtoosa gives your AI coding assistant a **map of your project** and a simple **plan, build, ship** routine. It runs on your computer and sends your code nowhere.
+Agtoosa gives your AI coding assistant a **map of your project** and a simple **plan, build, ship** routine. Indexing runs locally. External AI providers are optional and require explicit configuration.
 
 [![CI](https://github.com/sky2464/Agtoosa/actions/workflows/pytest.yml/badge.svg)](https://github.com/sky2464/Agtoosa/actions/workflows/pytest.yml)
 [![Release](https://img.shields.io/github/v/release/sky2464/Agtoosa)](https://github.com/sky2464/Agtoosa/releases/latest)
@@ -87,6 +87,8 @@ To take Agtoosa out of a project, run `agtoosa offboard`. It lists everything se
 | `agtoosa onboard` | Set up this repository |
 | `agtoosa spec` | Write down what you want built |
 | `agtoosa next` | Do the one next step (`next auto` builds a ready spec to a branch ready for review) |
+| `agtoosa graph trust --json` | Inspect graph coverage, freshness, unresolved references and next steps |
+| `agtoosa autonomy status` | Check local run controls and permissions without starting a build |
 | `agtoosa query "..."` | Ask about the code |
 | `agtoosa status` | See where the project stands |
 | `agtoosa ship` | Check finished work and release it |
@@ -134,7 +136,11 @@ Looking at code that is not yours? `agtoosa scan <folder or URL>` builds the sam
 - **See what breaks before you change it.** Your code becomes a connected map.
 - **Your AI stays on track.** Every task starts with a written plan you can read.
 - **Less noise for your AI.** It gets the parts that matter, not the whole project.
-- **Private by design.** Everything stays on your machine.
+- **Local by default.** Keep hybrid providers offline or opt into named external providers and hosts. Treat command agents and delivery drivers as trusted programs, not sandboxes.
+
+For multi-story builds, see [verified delivery](docs/architecture/verified-delivery.md).
+The [operator guide](docs/verified-loop.md) covers signed work, independent evidence,
+pause and recovery, and separate integration and publication permissions.
 
 ## 🛟 Stuck?
 

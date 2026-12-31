@@ -2,7 +2,7 @@
   "name": "agtoosa-vscode",
   "displayName": "Agtoosa — Architecture Command Center & Graph Navigator",
   "description": "Zero-dependency architecture intelligence, real-time caller blast radius, drift alarms, and C4 visualizer for VS Code & Cursor.",
-  "version": "0.0.11",
+  "version": "0.1.0",
   "publisher": "agtoosa",
   "icon": "resources/icon.png",
   "license": "MIT",
@@ -71,6 +71,11 @@
       ]
     },
     "commands": [
+      {
+        "command": "agtoosa.graphTrust",
+        "title": "Check Graph Trust and Freshness",
+        "category": "Agtoosa"
+      },
       {
         "command": "agtoosa.rebuildGraph",
         "title": "Agtoosa: Rebuild Knowledge Graph",

@@ -1,7 +1,7 @@
 # DEV-384: Run command and native providers under one privacy policy
 
 > **Cycle:** DEV-384  
-> **Status:** Planned  
+> **Status:** ✅ Shipped
 > **Target version:** 0.1.0  
 > **Change:** feature  
 > **Type:** story  
@@ -36,7 +36,7 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Do: Run command and native providers under one privacy policy. Change only: agtoosa/workflow/hybrid_agents.py docs/hybrid-agents.md, tests/test_hybrid_agents.py. Leave alone: unrelated workflows. Done when python -m pytest tests/test_hybrid_agents.py -q passes (AC-1, AC-2).
+- [x] **Task 1.1**: Do: Run command and native providers under one privacy policy. Change only: agtoosa/workflow/hybrid_agents.py docs/hybrid-agents.md, tests/test_hybrid_agents.py. Leave alone: unrelated workflows. Done when python -m pytest tests/test_hybrid_agents.py -q passes (AC-1, AC-2).
 
 ## 4. Dependencies
 
@@ -47,3 +47,11 @@
 | id | title | tasks | depends_on | owned_files | verification | role | tier |
 |---|---|---|---|---|---|---|---|
 | WP-1 | Run command and native providers under one privacy policy | 1.1 | — | `agtoosa/workflow/hybrid_agents.py`, `docs/hybrid-agents.md`, `tests/test_hybrid_agents.py` | `python -m pytest tests/test_hybrid_agents.py -q` | builder | standard |
+
+## Approval
+
+- 2026-12-31: approved by Perplexity (spec a07b415e889f), recorded by an agent
+
+## Evidence
+
+- 2026-12-31 Task 1.1: `python -m pytest tests/test_hybrid_agents.py -q` passed (exit 0)

@@ -12,6 +12,8 @@ def register(add) -> None:
 
     # agtoosa graph status
     graph_sub.add_parser("status", help="Display graph status and health metrics")
+    trust_p = graph_sub.add_parser("trust", help="Check graph coverage and freshness without reindexing")
+    trust_p.add_argument("--json", action="store_true", help="Emit the versioned graph trust report")
 
     # agtoosa graph query <query>
     query_p = graph_sub.add_parser("query", help="Full-text search across indexed nodes")
@@ -164,6 +166,9 @@ def dispatch(args, workspace_root):
         return cmd_graph_build(args, workspace_root)
     elif args.graph_action == "status":
         return cmd_graph_status(args, workspace_root)
+    elif args.graph_action == "trust":
+        from agtoosa.cli.graph_cmd import cmd_graph_trust
+        return cmd_graph_trust(args, workspace_root)
     elif args.graph_action == "query":
         return cmd_graph_query(args, workspace_root)
     elif args.graph_action == "explain":

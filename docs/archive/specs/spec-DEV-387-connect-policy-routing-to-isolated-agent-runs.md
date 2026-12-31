@@ -1,7 +1,7 @@
 # DEV-387: Connect policy routing to isolated agent runs
 
 > **Cycle:** DEV-387  
-> **Status:** Planned  
+> **Status:** ✅ Shipped
 > **Target version:** 0.1.0  
 > **Change:** feature  
 > **Type:** story  
@@ -36,7 +36,7 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Do: Connect policy routing to isolated agent runs. Change only: agtoosa/workflow/dispatch.py agtoosa/workflow/routed_dispatch.py docs/routed-dispatch.md, tests/test_routed_dispatch.py. Leave alone: unrelated workflows. Done when python -m pytest tests/test_routed_dispatch.py -q passes (AC-1, AC-2).
+- [x] **Task 1.1**: Do: Connect policy routing to isolated agent runs. Change only: agtoosa/workflow/dispatch.py agtoosa/workflow/routed_dispatch.py docs/routed-dispatch.md, tests/test_routed_dispatch.py. Leave alone: unrelated workflows. Done when python -m pytest tests/test_routed_dispatch.py -q passes (AC-1, AC-2).
 
 ## 4. Dependencies
 
@@ -47,3 +47,11 @@
 | id | title | tasks | depends_on | owned_files | verification | role | tier |
 |---|---|---|---|---|---|---|---|
 | WP-1 | Connect policy routing to isolated agent runs | 1.1 | — | `agtoosa/workflow/dispatch.py`, `agtoosa/workflow/routed_dispatch.py`, `docs/routed-dispatch.md`, `tests/test_routed_dispatch.py` | `python -m pytest tests/test_routed_dispatch.py -q` | builder | standard |
+
+## Approval
+
+- 2026-12-31: approved by Perplexity (spec 88ade99e7a68), recorded by an agent
+
+## Evidence
+
+- 2026-12-31 Task 1.1: `python -m pytest tests/test_routed_dispatch.py -q` passed (exit 0)

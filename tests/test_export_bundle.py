@@ -75,6 +75,17 @@ def test_ac4_deterministic_apart_from_timestamp(tmp_path):
     assert first == second
 
 
+def test_nested_bundle_does_not_hide_unrelated_sources(tmp_path):
+    from agtoosa.parser.scanner import scan_workspace_report
+
+    paths = ex.write_bundle(_store(tmp_path), tmp_path, tmp_path / "nested")
+    source = paths["graph.html"].with_name("real.py")
+    source.write_text("value = 1\n", encoding="utf-8")
+    files = set(scan_workspace_report(tmp_path).files)
+    assert source in files
+    assert files.isdisjoint(paths.values())
+
+
 def test_ac4_bundle_must_stay_inside_workspace(tmp_path):
     """DEV-322 AC-4"""
     ws = tmp_path / "ws"

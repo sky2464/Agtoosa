@@ -88,6 +88,13 @@ class JsonRpcTransport:
                 "id": msg_id,
                 "result": {"tools": self.listed_tools()}
             }
+        elif method == "resources/templates/list":
+            return {"jsonrpc": "2.0", "id": msg_id, "result": {"resourceTemplates": [{
+                "uriTemplate": "agtoosa://graph/{report}",
+                "name": "Graph reports",
+                "description": "Use trust for versioned coverage and freshness without refreshing, or stats for counts.",
+                "mimeType": "application/json",
+            }]}}
         elif method == "resources/list":
             return {
                 "jsonrpc": "2.0",
@@ -119,9 +126,13 @@ class JsonRpcTransport:
             return {"jsonrpc": "2.0", "id": msg_id, "result": {}}
         elif method == "resources/read":
             uri = params.get("uri")
-            if not self.read_only:
+            # Refreshing before a trust check would hide the staleness being measured.
+            if not self.read_only and uri != "agtoosa://graph/trust":
                 self._refresh_before_read()
-            if uri == "agtoosa://graph/stats":
+            if uri == "agtoosa://graph/trust":
+                from agtoosa.graph.trust_report import report
+                text = json.dumps(report(self.workspace_root, self.store), indent=2)
+            elif uri == "agtoosa://graph/stats":
                 text = json.dumps(self.store.get_stats().to_dict(), indent=2)
             elif uri == "agtoosa://graph/review":
                 text = json.dumps({"error": "disabled: read-only over a scan"} if self.read_only else self.lifecycle.review(), indent=2)

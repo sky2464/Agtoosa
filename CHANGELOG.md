@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 0.1.0 - 2026-12-31
+
+- DEV-381: Explain graph confidence and freshness in one result (`docs/archive/specs/spec-DEV-381-explain-graph-confidence-and-freshness-in-one-result.md`)
+- DEV-382: Measure graph performance at multiple scales (`docs/archive/specs/spec-DEV-382-measure-graph-performance-at-multiple-scales.md`)
+- DEV-383: Verify AI delivery from evidence (`docs/archive/specs/spec-DEV-383-verify-ai-delivery-from-evidence.md`)
+- DEV-384: Run command and native providers under one privacy policy (`docs/archive/specs/spec-DEV-384-run-command-and-native-providers-under-one-privacy-policy.md`)
+- DEV-385: Choose eligible agents within hard limits (`docs/archive/specs/spec-DEV-385-choose-eligible-agents-within-hard-limits.md`)
+- DEV-388: Control automation scope and checkpoints (`docs/archive/specs/spec-DEV-388-control-automation-scope-and-checkpoints.md`)
+- DEV-386: Show graph trust across developer tools (`docs/archive/specs/spec-DEV-386-show-graph-trust-across-developer-tools.md`)
+- DEV-387: Connect policy routing to isolated agent runs (`docs/archive/specs/spec-DEV-387-connect-policy-routing-to-isolated-agent-runs.md`)
+- DEV-389: Run approved work until release or backlog completion (`docs/archive/specs/spec-DEV-389-run-approved-work-until-release-or-backlog-completion.md`)
+- DEV-390: Qualify the verified delivery release (`docs/archive/specs/spec-DEV-390-qualify-the-verified-delivery-release.md`)
+- DEV-391: Accept Windows command patch line endings before checking owned files (`docs/archive/specs/spec-DEV-391-accept-windows-command-patch-line-endings-before-checking-ow.md`)
+
 ## 0.0.11 - 2026-12-31
 
 - DEV-380: The performance check measures a slower function up to four more times and fails only when it is over the threshold every time, so timing noise no longer turns a pull request red. The threshold itself is unchanged (`docs/archive/specs/spec-DEV-380-confirm-a-slowdown-before-the-performance-check-fails.md`)

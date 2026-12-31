@@ -20,7 +20,7 @@ def test_public_command_inventory(tmp_path, capsys):
         telemetry typecheck wiki baseline checkpoint compliance constitution contracts debug decide
         evidence import interchange ledger override policy product-truth proof qa revert scenario ship
         spec task test verify budget economics goal init maintainer maintenance next plan release status
-        track tracker adapters addons agent-init agent-memory autopilot capsule catalog ci guard handoff
+        track tracker adapters addons agent-init agent-memory autonomy autopilot capsule catalog ci guard handoff
         hook lane live-status logs mcp queue registry roles sandbox setup skill skills doctor global hello
         help install keep-awake level merge-driver migrate offboard onboard scaffold stack state undo
         uninstall update upgrade version workspace

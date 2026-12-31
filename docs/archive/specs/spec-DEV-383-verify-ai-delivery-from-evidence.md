@@ -1,7 +1,7 @@
 # DEV-383: Verify AI delivery from evidence
 
 > **Cycle:** DEV-383  
-> **Status:** Planned  
+> **Status:** ✅ Shipped
 > **Target version:** 0.1.0  
 > **Change:** feature  
 > **Type:** story  
@@ -36,7 +36,7 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Do: Verify AI delivery from evidence. Change only: agtoosa/workflow/delivery_verdict.py, tests/test_delivery_verdict.py. Leave alone: unrelated workflows. Done when python -m pytest tests/test_delivery_verdict.py -q passes (AC-1, AC-2).
+- [x] **Task 1.1**: Do: Verify AI delivery from evidence. Change only: agtoosa/workflow/delivery_verdict.py, tests/test_delivery_verdict.py. Leave alone: unrelated workflows. Done when python -m pytest tests/test_delivery_verdict.py -q passes (AC-1, AC-2).
 
 ## 4. Dependencies
 
@@ -47,3 +47,11 @@
 | id | title | tasks | depends_on | owned_files | verification | role | tier |
 |---|---|---|---|---|---|---|---|
 | WP-1 | Verify AI delivery from evidence | 1.1 | — | `agtoosa/workflow/delivery_verdict.py`, `tests/test_delivery_verdict.py` | `python -m pytest tests/test_delivery_verdict.py -q` | builder | standard |
+
+## Approval
+
+- 2026-12-31: approved by Perplexity (spec 272c5f9e31ce), recorded by an agent
+
+## Evidence
+
+- 2026-12-31 Task 1.1: `python -m pytest tests/test_delivery_verdict.py -q` passed (exit 0)

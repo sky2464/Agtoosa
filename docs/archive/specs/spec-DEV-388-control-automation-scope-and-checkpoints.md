@@ -1,7 +1,7 @@
 # DEV-388: Control automation scope and checkpoints
 
 > **Cycle:** DEV-388  
-> **Status:** Planned  
+> **Status:** ✅ Shipped
 > **Target version:** 0.1.0  
 > **Change:** feature  
 > **Type:** story  
@@ -36,7 +36,7 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Do: Control automation scope and checkpoints. Change only: agtoosa/workflow/autonomy.py agtoosa/cli/commands/autonomy.py agtoosa/cli/registry.py docs/autonomy.md, tests/test_autonomy_controls.py. Leave alone: unrelated workflows. Done when python -m pytest tests/test_autonomy_controls.py -q passes (AC-1, AC-2).
+- [x] **Task 1.1**: Do: Control automation scope and checkpoints. Change only: agtoosa/workflow/autonomy.py agtoosa/cli/commands/autonomy.py agtoosa/cli/registry.py docs/autonomy.md, tests/test_autonomy_controls.py. Leave alone: unrelated workflows. Done when python -m pytest tests/test_autonomy_controls.py -q passes (AC-1, AC-2).
 
 ## 4. Dependencies
 
@@ -47,3 +47,11 @@
 | id | title | tasks | depends_on | owned_files | verification | role | tier |
 |---|---|---|---|---|---|---|---|
 | WP-1 | Control automation scope and checkpoints | 1.1 | — | `agtoosa/workflow/autonomy.py`, `agtoosa/cli/commands/autonomy.py`, `agtoosa/cli/registry.py`, `docs/autonomy.md`, `tests/test_autonomy_controls.py` | `python -m pytest tests/test_autonomy_controls.py -q` | builder | standard |
+
+## Approval
+
+- 2026-12-31: approved by Perplexity (spec 4c7fcc3d3e04), recorded by an agent
+
+## Evidence
+
+- 2026-12-31 Task 1.1: `python -m pytest tests/test_autonomy_controls.py -q` passed (exit 0)

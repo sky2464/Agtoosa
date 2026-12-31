@@ -31,10 +31,12 @@ from agtoosa.core.untrusted import quote_for_prompt
 from agtoosa.security import approvals
 from agtoosa.security import policy as pol
 from agtoosa.workflow import agent_adapters as aa
+from agtoosa.workflow.agent_routing import RoutingError
 from agtoosa.workflow import build_loop as bl
 from agtoosa.workflow import dispatch_recovery as dr
 from agtoosa.workflow import handoff as ho
 from agtoosa.workflow import live_status as ls
+from agtoosa.workflow import routed_dispatch as rd
 from agtoosa.workflow import run_metrics as rm
 from agtoosa.workflow import run_queue as rq
 from agtoosa.workflow import spec_model as sm
@@ -52,6 +54,19 @@ JOURNAL = Path(".agtoosa") / "runs.jsonl"
 LOCK = dr.LOCK
 
 GUARDED_DIRS = ("approvals", "overrides", "hooks")
+
+# Compare real dispatch planning on both Git trees without launching an agent.
+__benchmark_args__ = {
+    "settings_from": ({"test_command": "python -m pytest tests/test_orchestration.py -q", "parallel": 2},),
+    "adapter_from": ({"default": "local", "adapters": {"local": {"argv": ["agent", "--stdio"]}}},),
+    "units_of": ({
+        "tasks": [{"id": "1.1", "done": True}, {"id": "1.2", "done": False}, {"id": "1.3", "done": False}],
+        "packages": [
+            {"id": "WP-1", "tasks": ["1.1", "1.2"], "files": ["src/core.py"], "depends": []},
+            {"id": "WP-2", "tasks": ["1.3"], "files": ["tests/test_core.py"], "depends": ["WP-1"]},
+        ],
+    },),
+}
 
 Checks = Callable[[Path, float], Tuple[bool, str]]
 ContextFor = Callable[[str, Dict[str, Any]], str]
@@ -104,6 +119,8 @@ class Outcome:
     agent: str = ""  # the adapter that did the latest work
     switches: List[Dict[str, str]] = field(default_factory=list)
     checks: List[Dict[str, Any]] = field(default_factory=list)
+    builders: List[str] = field(default_factory=list)
+    routes: List[Dict[str, Any]] = field(default_factory=list)
 
 
 # ---- configuration -------------------------------------------------------------------------------
@@ -123,6 +140,8 @@ def _must(cwd: Path, *args: str) -> str:
 
 def load_config(root: Path) -> Dict[str, Any]:
     path = root / CONFIG
+    if path.is_symlink() or path.parent.is_symlink():
+        raise DispatchError("dispatch configuration must be a local file")
     if not path.is_file():
         raise DispatchError(f'no agent adapters configured; create {CONFIG.as_posix()} like '
                             '{"default": "name", "adapters": {"name": {"argv": ["my-agent"]}}, "test_command": "pytest -q"}')
@@ -146,13 +165,19 @@ def require_lanes(root: Path, story: str, parallel: Optional[int] = None) -> Non
     if len(packages) < 2 or parallel == 1:
         return
     reason = wp.fallback_reason(root)
-    if not reason and not ((root / CONFIG).is_file() and load_config(root).get("adapters")):
+    config = load_config(root) if not reason and (root / CONFIG).is_file() else {}
+    if not reason and not (config.get("adapters") or config.get("providers")):
         reason = "no agent is configured"
     if reason:
         raise LaneFallback(wp.run_sequentially(root, story, reason))
 
 
-def adapter_from(config: Dict[str, Any], name: Optional[str] = None) -> aa.CommandAdapter:
+def adapter_from(config: Dict[str, Any], name: Optional[str] = None) -> aa.CommandAdapter | rd.RoutedDispatch:
+    if "providers" in config or "routing" in config or "privacy" in config:
+        try:
+            return rd.RoutedDispatch(config, name)
+        except (AttributeError, ValueError, TypeError, KeyError, OverflowError) as exc:
+            raise DispatchError("invalid hybrid configuration or no eligible provider for this selection") from exc
     adapters = config.get("adapters") or {}
     name = name or config.get("default") or (next(iter(adapters)) if len(adapters) == 1 else "")
     if name not in adapters:
@@ -309,15 +334,18 @@ def auto(root: Path, story: Optional[str] = None, adapter: Any = None, settings:
         emit(f"Approval: {signature.notice}" if signature.notice else
              f"Approval: {story} approved by {approval.get('approver') or 'unknown'} "
              f"(made by {approval.get('made_by') or 'unknown'})")
+    fallbacks = []
     if settings is None:
         require_lanes(root, story, parallel)
         config = load_config(root)
-        adapter = adapter or adapter_from(config, agent)
+        if adapter is None:
+            adapter = adapter_from(config, agent)
+            fallbacks = fallbacks_from(config, adapter.name)
         settings = settings_from(config, test_command, parallel)
     if adapter is None:
         raise DispatchError("an adapter is required when settings are passed")
     dispatcher = Dispatcher(root, story, adapter, settings, context_for=context_for or _default_packets(root),
-                            gate=gate, clock=clock)
+                            gate=gate, clock=clock, fallbacks=fallbacks)
     result = dispatcher.run()
     from agtoosa.workflow import ship_phase
     tree = dispatcher.story_tree if dispatcher.story_tree.exists() else None
@@ -467,6 +495,17 @@ class Dispatcher:
         log = _git(self.story_tree, "log", "--format=%(trailers:key=Agtoosa-Unit,valueonly)", "HEAD").stdout.split()
         return [entry.split(":", 1)[1] for entry in log if entry.startswith(self.story + ":")]
 
+    def _merged_builders(self) -> set[str]:
+        # First parent excludes agent-side commits. Keep identities on the story
+        # branch even when journals have been rotated or this invocation is a no-op.
+        lines = _must(self.story_tree, "log", "--first-parent", "--merges",
+                      "--format=%(trailers:key=Agtoosa-Builders,valueonly)", "HEAD")
+        builders = set()
+        for line in lines.splitlines():
+            if line.startswith(self.story + ":"):
+                builders.update(json.loads(line.partition(":")[2]))
+        return builders
+
     # -- live state ------------------------------------------------------------------------------
 
     def _set_state(self, unit: str, state: str) -> None:
@@ -541,20 +580,47 @@ class Dispatcher:
         feedback, same_tree = "", False
         waiting = list(self.adapters)
         adapter = waiting.pop(0)
-        failures = 0  # a run cut short by a usage limit does not spend an attempt
+        routing = self.adapter if isinstance(self.adapter, rd.RoutedDispatch) else None
+        excluded = []
+        failures = 0  # only legacy adapters get a free switch on usage limits
         while failures < cfg.max_attempts:
             left_tokens, left_seconds = cfg.token_budget - out.tokens, cfg.time_budget_seconds - out.seconds
             prompt = self._prompt(unit, spec, packet, feedback, note, same_tree)
             if left_seconds <= 0 or aa.estimate_tokens(prompt) >= left_tokens:
                 out.status, out.reason = "budget", "no time budget left" if left_seconds <= 0 else "the prompt does not fit the token budget"
                 return
+            if routing:
+                try:
+                    selected = routing.reserve(unit, prompt, left_tokens, left_seconds, excluded)
+                except ValueError as exc:
+                    if not excluded:
+                        out.status = "budget" if "limit" in str(exc) else "failed"
+                        out.reason = redact_secrets(str(exc))[:600]
+                    return
+                if adapter is not routing and selected.name != adapter.name:
+                    self._switch(out, spec, adapter, selected)
+                adapter = selected
+                out.agent = adapter.name
+                out.builders.append(adapter.identity)
+                out.routes.append({"agent": adapter.name, "identity": adapter.identity,
+                                   "reason": redact_secrets(adapter.ticket.reason),
+                                   "tokens": adapter.ticket.tokens, "seconds": adapter.ticket.seconds,
+                                   "reserved_spend": adapter.ticket.spend})
+            out.builders.append(adapter.name)
             out.attempts += 1
             attempt = out.attempts
             self._progress(out)
             self._set_state(unit["id"], f"running attempt {attempt}")
             started = self.clock()
-            result = adapter.run(aa.AgentRequest(out.run_id, self.story, unit["id"], attempt, prompt, lane,
-                                                 left_tokens, left_seconds))
+            overrun = False
+            try:
+                result = adapter.run(aa.AgentRequest(out.run_id, self.story, unit["id"], attempt, prompt, lane,
+                                                     left_tokens, left_seconds))
+            except RoutingError:
+                if not routing:
+                    raise
+                overrun = True
+                result = aa.AgentResult(1, "attempt exceeded reservation", adapter.ticket.tokens)
             spent = self.clock() - started
             out.seconds += spent
             out.tokens += result.tokens_used if result.tokens_used is not None else aa.estimate_tokens(prompt, result.output)
@@ -572,6 +638,9 @@ class Dispatcher:
             if refused:
                 out.status, out.reason = "violation", "; ".join(refused[:5])
                 return
+            if overrun:
+                out.status, out.reason = "budget", "attempt exceeded reservation"
+                return
             if result.timed_out or spent > left_seconds:
                 out.status, out.reason = "budget", "time budget used up"
                 return
@@ -581,6 +650,14 @@ class Dispatcher:
             if result.exit_code != 0:
                 if rq.is_limit_error(result.output):
                     out.status, out.reason = "paused", "the agent hit a usage limit"
+                    if routing:
+                        if routing.override or attempt >= cfg.max_attempts:
+                            return
+                        excluded.append(adapter.name)
+                        note, same_tree = self._note(out, spec), True
+                        ho.save_note(self.root, out.run_id, note)
+                        failures += 1
+                        continue
                     if not waiting:
                         if len(self.adapters) > 1:
                             names = ", ".join(a.name for a in self.adapters)
@@ -723,6 +800,7 @@ class Dispatcher:
             touched.append("docs/Master-Plan.md")
         _must(self.story_tree, "add", "--", *touched)
         trailer = f"Agtoosa-Unit: {self.story}:{unit['id']}"
+        trailer += f"\nAgtoosa-Builders: {self.story}:{json.dumps(sorted(set(out.builders)))}"
         res = _git(self.story_tree, "commit", "--no-verify", "-m", f"{self.story}: {unit['title']}"[:72], "-m", trailer)
         if res.returncode != 0:
             return undo("git commit failed: " + (res.stderr or res.stdout).strip()[-300:])
@@ -737,7 +815,7 @@ class Dispatcher:
         runs = self.root / RUNS
         runs.mkdir(parents=True, exist_ok=True)
         (runs / f"{out.run_id}.diff").write_text(redact_secrets(out.diff), encoding="utf-8")
-        (runs / f"{out.run_id}.log").write_text("\n".join(out.log) + "\n", encoding="utf-8")
+        (runs / f"{out.run_id}.log").write_text(redact_secrets("\n".join(out.log)) + "\n", encoding="utf-8")
         tasks = out.unit.get("tasks", [])
         record = {
             "id": out.run_id, "agent": out.agent, "status": out.status, "started_at": out.started_at,
@@ -749,6 +827,8 @@ class Dispatcher:
         }
         if out.checks:
             record["checks"] = out.checks
+        if out.routes:
+            record["routes"] = out.routes
         if out.switches:
             record["switches"] = out.switches
         if out.status != "passed":
@@ -811,6 +891,7 @@ class Dispatcher:
         spec = self._preflight()
         units = units_of(spec)
         done_units = self._merged_units()
+        builders = self._merged_builders() if done_units else set()
         done_tasks = {t["id"] for t in spec["tasks"] if t["done"]}
         pending = [u for u in units if u["id"] not in done_units
                    and not (u.get("tasks") and set(u["tasks"]) <= done_tasks)]
@@ -848,6 +929,7 @@ class Dispatcher:
                 for out in outcomes:
                     out.status, out.reason = "violation", "changed outside the run's worktree: " + ", ".join(moved[:5])
             for out, (lane, _), packet in zip(outcomes, lanes, packets):
+                builders.update(out.builders)
                 ticked: List[str] = []
                 if out.status == "passed":
                     ticked = self._integrate(out, spec, done_units, units)
@@ -866,7 +948,7 @@ class Dispatcher:
         open_tasks = [t["id"] for t in spec["tasks"] if not t["done"]]
         return {"story": self.story, "branch": self.story_branch, "runs": records, "not_dispatched": blocked,
                 "open_tasks": open_tasks, "needs_human": bool(stopped or blocked),
-                "serial_reasons": list(self.serial_reasons)}
+                "serial_reasons": list(self.serial_reasons), "builders": sorted(builders)}
 
     def _ready_batch(self, ready: List[Dict[str, Any]], graph: Optional[tuple]) -> List[Dict[str, Any]]:
         limit = max(1, self.settings.parallel)
