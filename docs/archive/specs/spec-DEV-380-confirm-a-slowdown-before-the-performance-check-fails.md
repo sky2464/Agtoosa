@@ -1,7 +1,7 @@
 # DEV-380: Confirm a slowdown before the performance check fails
 
 > **Cycle:** DEV-380  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.11  
 > **Change:** fix  
 > **Type:** story  
