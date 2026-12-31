@@ -14,20 +14,23 @@ set -euo pipefail
 ONBOARD=false
 DRY_RUN=false
 PINNED=false
+MAIN=false
 REF=""
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --onboard) ONBOARD=true ;;
         --dry-run) DRY_RUN=true ;;
+        --main) MAIN=true ;;
         --ref=*) PINNED=true; REF="${1#--ref=}" ;;
         --ref)
             PINNED=true
             if [ "$#" -gt 1 ]; then REF="$2"; shift; fi
             ;;
         -h|--help)
-            echo "Usage: install.sh [--onboard] [--ref vX.Y.Z] [--dry-run]"
+            echo "Usage: install.sh [--onboard] [--ref vX.Y.Z | --main] [--dry-run]"
             echo "  --onboard     After installing, run 'agtoosa onboard' in the current directory."
-            echo "  --ref vX.Y.Z  Install that release after checking its SHA-256 (default: the newest main)."
+            echo "  --ref vX.Y.Z  Install that release after checking its SHA-256 (default: the newest release)."
+            echo "  --main        Install the current main branch, which can hold unreleased changes."
             echo "  --dry-run     Show what would be installed and change nothing."
             exit 0
             ;;
@@ -36,6 +39,7 @@ while [ "$#" -gt 0 ]; do
 done
 
 REPO_URL="git+https://github.com/sky2464/Agtoosa.git"
+LATEST_URL="https://github.com/sky2464/Agtoosa/releases/latest"
 RELEASES_URL="https://github.com/sky2464/Agtoosa/releases/download"
 INSTALL_DIR="$HOME/.local/bin"
 
@@ -72,7 +76,7 @@ if [ -z "$PYTHON_BIN" ]; then
     exit 1
 fi
 
-echo -e "   • Found Python: ${GREEN}$PYTHON_BIN ($VER)${RESET}"
+echo -e "   • Found Python: ${GREEN}$PYTHON_BIN ($VER)${RESET} (uv or pipx may run Agtoosa with another version)"
 
 refuse() {
     echo -e "${RED}❌ $1${RESET}" >&2
@@ -88,12 +92,23 @@ fetch_asset() {
     if [ "$status" -ne 0 ]; then refuse "Could not download $1 (curl error $status)."; fi
 }
 
-# Determine package target (pinned release, local repo or GitHub)
+# Without --ref or --main, outside a checkout: install the newest release (DEV-379).
+IN_CHECKOUT=false
+if [ -f "pyproject.toml" ] && grep -q 'name = "agtoosa"' pyproject.toml 2>/dev/null; then IN_CHECKOUT=true; fi
+if [ "$PINNED" = true ] && [ "$MAIN" = true ]; then refuse "Use --ref or --main, not both."; fi
+if [ "$PINNED" = false ] && [ "$MAIN" = false ] && [ "$IN_CHECKOUT" = false ]; then
+    LATEST="$(curl -fsSL --proto '=https' --max-time 30 -o /dev/null -w '%{url_effective}' "$LATEST_URL")" \
+        || refuse "Could not find the newest release. Try again, or name one with --ref vX.Y.Z."
+    REF="${LATEST##*/}"
+    PINNED=true
+fi
+
+# Determine package target (release, local repo or main)
 PKG_SPEC="$REPO_URL"
 if [ "$PINNED" = true ]; then
     VERSION="${REF#v}"
     if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+((a|b|rc)[0-9]+)?$ ]]; then
-        refuse "'$REF' is not a release. Use --ref vX.Y.Z, or leave --ref out to install the newest main."
+        refuse "'$REF' is not a release. Use --ref vX.Y.Z, or leave --ref out to install the newest release."
     fi
     WHEEL="agtoosa-$VERSION-py3-none-any.whl"
     DOWNLOAD_DIR="$(mktemp -d)"
@@ -115,11 +130,11 @@ if [ "$PINNED" = true ]; then
         mkdir -p "$HOME/.agtoosa/releases"
         mv -f "$DOWNLOAD_DIR/$WHEEL" "$PKG_SPEC"
     fi
-elif [ -f "pyproject.toml" ] && grep -q 'name = "agtoosa"' pyproject.toml 2>/dev/null; then
+elif [ "$IN_CHECKOUT" = true ] && [ "$MAIN" = false ]; then
     PKG_SPEC="$(pwd)"
     echo -e "   • Detected local repository: ${GREEN}$PKG_SPEC${RESET}"
 else
-    echo -e "   • Package source: ${GREEN}$PKG_SPEC${RESET}"
+    echo -e "   • Package source: ${GREEN}$PKG_SPEC${RESET} (main, may hold unreleased changes)"
 fi
 
 if [ "$DRY_RUN" = true ]; then
