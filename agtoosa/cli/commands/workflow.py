@@ -132,6 +132,10 @@ def register_stories(add) -> None:
     next_p.add_argument("--test", type=str, help="With 'auto': test command for dispatched runs")
     next_p.add_argument("--agent", type=str, help="With 'auto': adapter name from .agtoosa/dispatch.json")
     next_p.add_argument("--parallel", type=int, help="With 'auto': how many runs at once")
+    next_p.add_argument("--until", choices=["release", "backlog-empty"],
+                        help="Opt into verified multi-story delivery with next auto")
+    next_p.add_argument("--run", help="Local automation run ID for checkpoints and controls")
+    next_p.add_argument("--delivery-driver", help="Absolute path to a trusted external evidence and release executable")
 
 
 def dispatch(args, workspace_root, *, run):

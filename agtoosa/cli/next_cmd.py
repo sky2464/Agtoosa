@@ -39,6 +39,19 @@ def cmd_next(args: Any, workspace_root: Path, run: Callable[[List[str]], int]) -
     mode = getattr(args, "mode", None) or "run"
     tributary = mode if mode in ("fix", "test", "docs") else None
     as_json = getattr(args, "json", False)
+    if any(getattr(args, name, None) for name in ("until", "run", "delivery_driver")):
+        from agtoosa.workflow import verified_loop
+        try:
+            if mode != "auto" or not args.until or args.hint or args.story:
+                raise ValueError("Use next auto --until with the queue, without --story or --hint")
+            result = verified_loop.run_queue(workspace_root, args.until, args.delivery_driver,
+                                             run=args.run or "default", limit=args.limit, agent=args.agent,
+                                             parallel=args.parallel, test_command=args.test or "")
+        except (ValueError, OSError) as exc:
+            print(json.dumps({"error": str(exc)}) if as_json else f"Stopped: {exc}")
+            return 1
+        print(json.dumps(result, indent=2) if as_json else result["status"])
+        return 0 if result["status"] in {"released", "backlog-empty"} else 1
     store = _open_store(workspace_root)
 
     if getattr(args, "hint", False):
