@@ -56,3 +56,63 @@ def test_historical_id_and_delivered_status_survive_collection(tmp_path):  # DEV
     plan.write_text("| Story | Title | Status |\n|---|---|---|\n"
                     "| DEV-004 | Historic | Delivered 2025-02-01 |\n", encoding="utf-8")
     assert plan_sync.collect(tmp_path)["DEV-004"]["status"] == "done"
+
+
+def test_local_manifest_checks_include_nested_distribution_files(tmp_path):  # DEV-375 AC-2
+    files = ("extension/package.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json",
+             "gemini-extension.json")
+    for name in files:
+        path = tmp_path / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_text('{"version": "1.2.3"}', encoding="utf-8")
+    package = tmp_path / "agtoosa/__init__.py"
+    package.parent.mkdir()
+    package.write_text('__version__ = "1.2.2"\n', encoding="utf-8")
+    found = rp.manifests(tmp_path)
+    assert all(str(found[name]) == "1.2.3" for name in files)
+    assert str(found["agtoosa/__init__.py"]) == "1.2.2"
+
+
+def test_archives_open_tasks_and_formatted_status_agree(tmp_path):  # DEV-375 AC-3
+    active = tmp_path / "docs/specs/spec-DEV-121-legacy.md"
+    active.parent.mkdir(parents=True)
+    active.write_text("# DEV-121: Legacy\n> **Status:** **Released**\n- [ ] unfinished\n", encoding="utf-8")
+    # The recorded planning status is independent of the stricter release task gate.
+    assert plan_sync.collect(tmp_path)["DEV-121"]["status"] == "done"
+    assert not rp.stories(tmp_path)["DEV-121"]["done"]
+    active.write_text("# DEV-121: Legacy\n> **Status:** **Released**\n- [x] done\n", encoding="utf-8")
+    assert plan_sync.collect(tmp_path)["DEV-121"]["status"] == "done"
+    assert rp.stories(tmp_path)["DEV-121"]["done"]
+    archived = tmp_path / "docs/archive/specs" / active.name
+    archived.parent.mkdir(parents=True)
+    active.rename(archived)
+    archived.write_text("# DEV-121: Legacy\n", encoding="utf-8")
+    assert rp.stories(tmp_path)["DEV-121"]["done"]
+    assert plan_sync.collect(tmp_path)["DEV-121"]["status"] == "done"
+    assert plan_sync.normalize_status("✔️ **Shipped**") == "done"
+    assert plan_sync.normalize_status("Not completed") != "done"
+
+
+def test_table_and_spec_links_are_checked_without_erasing_history(tmp_path):  # DEV-375 AC-3
+    rp.choose_rule(tmp_path, "1.0.0", ["alpha", "beta"], "minor")
+    plan = tmp_path / rp.PLAN
+    path = tmp_path / "docs/specs/spec-DEV-123-release.md"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text("# DEV-123: Release\n> **Target version:** 1.0.0\n", encoding="utf-8")
+    old = "| 0.9.0 | Released | 2025-01-01 | 1 of 1 stories done | DEV-004 |"
+    text = plan.read_text(encoding="utf-8").replace(rp.END, old + "\n" + rp.END)
+    text += ("\n| Story | Spec |\n|---|---|\n| DEV-123 | [spec](specs/wrong.md) |\n"
+             "| DEV-004 | [epic](specs/epic-001-history.md) |\n")
+    plan.write_text(text, encoding="utf-8")
+    issues = rp.roadmap(tmp_path)["problems"]
+    assert any("release table" in issue["item"] for issue in issues)
+    assert any(issue["story"] == "DEV-123" and "spec link" in issue["item"] for issue in issues)
+    assert plan.read_text(encoding="utf-8") == text
+    plan.write_text(text.replace("wrong.md", path.name), encoding="utf-8")
+    rp.refresh_table(tmp_path)
+    refreshed = plan.read_text(encoding="utf-8")
+    assert old in refreshed and refreshed.count("DEV-004") == 2
+    assert "0 of 1 stories done | DEV-123" in refreshed
+    assert not rp.record_problems(tmp_path, rp.stories(tmp_path))
+    path.unlink()
+    assert any("missing spec" in i["item"] for i in rp.record_problems(tmp_path, {}))

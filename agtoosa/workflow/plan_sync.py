@@ -100,10 +100,10 @@ def spec_status(text: str) -> str:
 
 def normalize_status(raw: str) -> str:
     """Map spec or Master-Plan status text to a plan status."""
-    value = (raw or "").strip().lower().lstrip("✅✔ ").strip()
+    value = (raw or "").casefold().strip().strip("*_`").lstrip("✅✔\ufe0f \t*_`").strip()
     if not value:
         return "backlog"
-    if value.startswith(("done", "complete", "shipped", "delivered", "implemented", "verified", "closed")):
+    if re.match(r"^(done|completed?|shipped|delivered|implemented|verified|closed|released)\b", value):
         return "done"
     if value.startswith(("in progress", "in-progress", "in_progress", "active", "tasks complete")):
         return "in_progress"
@@ -126,7 +126,8 @@ def parse_spec(path: Path) -> Optional[Dict[str, Any]]:
     if not title:
         slug = path.stem.split("-", 3)[-1]
         title = slug.replace("-", " ").strip()
-    status = normalize_status(spec_status(text))
+    archived = path.parent.name == "specs" and path.parent.parent.name == "archive"
+    status = "done" if archived else normalize_status(spec_status(text))
     evidence_dates: List[datetime.date] = []
     section = EVIDENCE_SECTION.search(text)
     for value in EVIDENCE_DATE.findall(section.group(1) if section else text):
