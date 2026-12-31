@@ -121,6 +121,44 @@ class TestExtensionRefactorActions(unittest.TestCase):
         self.assertEqual(res.returncode, 0, res.stderr)
         return json.loads(res.stdout)
 
+    def test_heatmap_gutter(self):
+        # DEV-373 AC-1
+        symbols = [{"id": key, "name": key, "start_line": n}
+                   for n, key in enumerate(("busy", "failed", "idle", "missing"), 1)]
+        heat = [{"node_id": "busy", "call_count": 100, "error_rate": 0},
+                {"node_id": "failed", "call_count": 101, "error_rate": 0.05},
+                {"node_id": "idle", "call_count": 0, "error_rate": 0},
+                {"node_id": "other", "name": "missing", "call_count": 300, "error_rate": 0}]
+        graph = {"match": "graph symbols", "stdout": json.dumps(symbols)}
+        out = self.run_extension([graph, {"match": "telemetry heatmap", "stdout": json.dumps(heat)}], gutter=True)
+        self.assertEqual(out["calls"][1]["args"][2:], ["telemetry", "heatmap", "--top", "10000", "--json"])
+        self.assertEqual(out["decorations"], {"hot": [0], "error": [1], "cold": [2]})
+        for reply in ({"code": 2}, {"stdout": "bad json"}, {"stdout": "[]"}):
+            out = self.run_extension([graph, {"match": "telemetry", **reply}], gutter=True)
+            self.assertEqual(out["decorations"], {"hot": [], "error": [], "cold": []})
+            self.assertEqual(out["shown"], [])
+
+    def test_gutter_arguments_parse_in_cli(self):
+        # DEV-373 AC-3
+        import io
+        from contextlib import redirect_stdout
+        graph = {"match": "graph symbols", "stdout": json.dumps([{"id": "shop", "start_line": 3}])}
+        out = self.run_extension([graph], gutter=True)
+        with tempfile.TemporaryDirectory() as workspace, redirect_stdout(io.StringIO()) as stdout:
+            state = Path(workspace) / ".agtoosa"
+            state.mkdir()
+            store = GraphStore(state / "graph.db")
+            # Put the active symbol below the CLI's default top twenty.
+            store.save_telemetry_batch([{"node_id": str(i), "call_count": 200} for i in range(20)]
+                                       + [{"node_id": "shop", "call_count": 100}])
+            self.assertEqual(main(["-C", workspace, *out["calls"][1]["args"][2:]]), 0)
+            self.assertEqual(json.loads(stdout.getvalue())[20]["node_id"], "shop")
+        heat = {"match": "telemetry", "stdout": stdout.getvalue()}
+        for mode, delayed, expected in (("disable", heat, []), ("refresh", {"code": 1}, [2])):
+            first = {"match": "telemetry", "defer": True, **delayed}
+            out = self.run_extension([graph, first, heat], gutter=True, overlap=mode)
+            self.assertEqual(out["decorations"], {"hot": expected, "error": [], "cold": []})
+
     def test_prune_is_offered_only_where_the_report_says_it_is_safe(self):
         # DEV-364 AC-3
         self.assertIn(PRUNE, self.run_extension()["actions"])

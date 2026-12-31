@@ -5,6 +5,10 @@ const path = require('path');
 const input = JSON.parse(process.argv[2]);
 const root = path.resolve('/ws');
 const calls = [];
+const decorations = {};
+let enabled = true;
+let signalPending;
+const pending = new Promise(resolve => { signalPending = resolve; });
 const shown = [];
 const commands = {};
 const disposable = { dispose() {} };
@@ -21,16 +25,19 @@ const anything = new Proxy(function () {}, { get: (_, key) => (key === 'then' ? 
 const vscode = {
     workspace: {
         workspaceFolders: [{ uri: { fsPath: root } }], textDocuments: [document],
-        getConfiguration: () => ({ get: (_, fallback) => fallback }), onDidSaveTextDocument: () => disposable
+        getConfiguration: () => ({ get: (key, fallback) => key === 'enableGutterHotspots' ? enabled : fallback }),
+        onDidSaveTextDocument: () => disposable
     },
     window: new Proxy({
-        activeTextEditor: { document, selection: { active: { line: input.line } }, setDecorations() {} },
+        activeTextEditor: { document, selection: { active: { line: input.line } },
+            setDecorations(icon, ranges) { decorations[icon] = ranges.map(range => range.start.line); } },
+        createTextEditorDecorationType: options => path.basename(options.gutterIconPath, '.svg'),
         showInformationMessage: say('info'), showWarningMessage: say('warning'), showErrorMessage: say('error'),
         createStatusBarItem: () => ({ show() {} })
     }, { get: (known, key) => (key in known ? known[key] : anything) }),
     commands: { registerCommand: (name, run) => { commands[name] = run; return disposable; } },
     EventEmitter: class { constructor() { this.event = () => disposable; } fire() {} },
-    TreeItem: Item, CodeAction: Kinded, CodeLens: Item, Range: class {}, ThemeColor: class {},
+    TreeItem: Item, CodeAction: Kinded, CodeLens: Item, Range: class { constructor(line) { this.start = { line }; } }, ThemeColor: class {},
     CodeActionKind: { QuickFix: 'quickfix', Refactor: 'refactor' }, TreeItemCollapsibleState: {},
     StatusBarAlignment: {}, OverviewRulerLane: {}, ConfigurationTarget: {}, languages: anything, env: anything, Uri: anything
 };
@@ -40,7 +47,13 @@ const children = {
         const line = args.join(' ');
         const reply = input.replies.find(r => (!r.command || r.command === command) && line.includes(r.match)) || { stdout: '{}' };
         const error = reply.code ? Object.assign(new Error(`Command failed: ${line}`), { code: reply.code }) : null;
-        setImmediate(() => done(error, reply.stdout || '', reply.stderr || ''));
+        const finish = () => done(error, reply.stdout || '', reply.stderr || '');
+        if (reply.defer) {
+            input.replies.splice(input.replies.indexOf(reply), 1);
+            signalPending(finish);
+        } else {
+            setImmediate(finish);
+        }
     },
     exec() { throw new Error('a shell was used'); }
 };
@@ -49,6 +62,19 @@ Module._load = (name, ...rest) => (name === 'vscode' ? vscode : name === 'child_
 
 (async () => {
     const extension = require(path.join(__dirname, '..', 'extension', 'extension.js'));
+    if (input.gutter) {
+        const gutter = new extension.AgtoosaGutterDecorator(root);
+        const first = gutter.updateDecorations(vscode.window.activeTextEditor);
+        if (input.overlap) {
+            const release = await pending;
+            enabled = input.overlap !== 'disable';
+            await gutter.updateDecorations(vscode.window.activeTextEditor);
+            release();
+        }
+        await first;
+        process.stdout.write(JSON.stringify({ calls, decorations, shown }));
+        return;
+    }
     const provider = new extension.AgtoosaCodeActionProvider(root);
     await provider.refreshFindings();
     const actions = provider.provideCodeActions(document, { start: { line: input.line } }) || [];
