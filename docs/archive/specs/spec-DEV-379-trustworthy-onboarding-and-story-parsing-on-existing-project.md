@@ -1,7 +1,7 @@
 # DEV-379: Trustworthy onboarding and story parsing on existing projects
 
 > **Cycle:** DEV-379  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.10  
 > **Change:** fix  
 > **Type:** story  

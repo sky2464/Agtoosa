@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.0.10 - 2026-12-31
+
+- DEV-379: Onboarding an existing project is more accurate. Story ids with a letter (`DEV-005a`) and older `# Spec — DEV-002:` headings are read, and examples in `docs/legacy` and `fixtures` no longer count as stories. `onboard` reports new, changed and removed setup files, can put them back, and lists what needs attention. Readiness fails on specs it cannot read, `doctor` finds a `Docs/` folder that Linux would miss, and `ci review` prints its findings. **Changed default:** `install.sh` and `install.ps1` install the newest release after checking its SHA-256; `--main` (`-Main`) installs the `main` branch as before (`docs/archive/specs/spec-DEV-379-trustworthy-onboarding-and-story-parsing-on-existing-project.md`)
+
 ## 0.0.9 - 2026-12-31
 
 - DEV-374: Batch symbol, dependency and telemetry queries while keeping each read on a single graph snapshot. (`docs/archive/specs/spec-DEV-374-batch-graph-and-telemetry-lookups.md`)

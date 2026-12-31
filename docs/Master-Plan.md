@@ -46,7 +46,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | 0.0.7 | Released | 2026-12-31 | 28 of 28 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346, DEV-347, DEV-348, DEV-349, DEV-350, DEV-351, DEV-353, DEV-355, DEV-356, DEV-357, DEV-358, DEV-361, DEV-363, DEV-364, DEV-365 |
 | 0.0.8 | Released | 2026-12-31 | 9 of 9 stories done | DEV-359, DEV-366, DEV-367, DEV-368, DEV-369, DEV-370, DEV-371, DEV-372, DEV-373 |
 | 0.0.9 | Released | 2026-12-31 | 4 of 4 stories done | DEV-374, DEV-375, DEV-376, DEV-377 |
-| 0.0.10 | Planned | — | 0 of 1 stories done | DEV-379 |
+| 0.0.10 | Released | 2026-12-31 | 1 of 1 stories done | DEV-379 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -141,7 +141,6 @@ The proposed 0.1.0 product features are not part of this queue.
 
 | # | Story | Title | Issue | Spec | Parallel |
 |---|---|---|---|---|---|
-| 13 | DEV-379 | Trustworthy onboarding and story parsing on existing projects | — | [spec](specs/spec-DEV-379-trustworthy-onboarding-and-story-parsing-on-existing-project.md) | n/a |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
@@ -417,6 +416,7 @@ All previous milestones and foundation gates have been delivered, verified, and 
 | DEV-375 | Release evidence and distribution consistency | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-375-release-evidence-and-distribution-consistency.md) |
 | DEV-376 | CLI compatibility and modular registration | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-376-cli-compatibility-and-modular-registration.md) |
 | DEV-377 | Modular MCP and interface parity | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-377-modular-mcp-and-interface-parity.md) |
+| DEV-379 | Trustworthy onboarding and story parsing on existing projects | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-379-trustworthy-onboarding-and-story-parsing-on-existing-project.md) |
 
 ## Tasks
 
