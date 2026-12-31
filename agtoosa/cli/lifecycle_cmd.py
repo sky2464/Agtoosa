@@ -741,7 +741,7 @@ def cmd_ci_benchmark(args: Any, workspace_root: Path) -> int:
             diagnostic = "Cannot verify the base revision or enumerate changed files."
         elif targets:
             try:
-                results, baseline, unmatched = harness.measure_revisions(targets)
+                results, baseline, unmatched = harness.measure_revisions(targets, threshold_pct=threshold_pct)
             except (OSError, subprocess.SubprocessError, ValueError, SyntaxError, TypeError):
                 diagnostic = "Could not collect revision measurements."
     else:

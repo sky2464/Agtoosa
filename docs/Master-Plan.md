@@ -47,6 +47,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | 0.0.8 | Released | 2026-12-31 | 9 of 9 stories done | DEV-359, DEV-366, DEV-367, DEV-368, DEV-369, DEV-370, DEV-371, DEV-372, DEV-373 |
 | 0.0.9 | Released | 2026-12-31 | 4 of 4 stories done | DEV-374, DEV-375, DEV-376, DEV-377 |
 | 0.0.10 | Released | 2026-12-31 | 1 of 1 stories done | DEV-379 |
+| 0.0.11 | Planned | — | 0 of 1 stories done | DEV-380 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -141,6 +142,7 @@ The proposed 0.1.0 product features are not part of this queue.
 
 | # | Story | Title | Issue | Spec | Parallel |
 |---|---|---|---|---|---|
+| 1 | DEV-380 | Confirm a slowdown before the performance check fails | — | [spec](specs/spec-DEV-380-confirm-a-slowdown-before-the-performance-check-fails.md) | n/a |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
