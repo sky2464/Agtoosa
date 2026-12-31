@@ -126,6 +126,25 @@ class TestContinuousBenchmarking(unittest.TestCase):
         self.assertEqual(res.iterations, 0)
         self.assertEqual(res.p50_ms, 0.0)
 
+    def test_benchmark_inputs_are_bound_before_timing(self):
+        """DEV-358 AC-3: incompatible inputs are not failures from the target body."""
+        source = self.workspace / "workload.py"
+        source.write_text(
+            "__benchmark_args__ = {'provided': (42,), 'invalid': (1, 2)}\n"
+            "def provided(value):\n    assert value == 42\n"
+            "def invalid(value): return value\n"
+            "def missing(value): return value\n"
+            "def raises(): raise TypeError('body failed')\n"
+            "async def deferred(): return 1\n", encoding="utf-8")
+        harness = BenchmarkHarness(self.store, self.workspace)
+        for name, expected in (("provided", "completed"), ("invalid", "unsupported"),
+                               ("missing", "unsupported"), ("raises", "failed"), ("deferred", "unsupported")):
+            result = harness.run_benchmark({"path": source.name, "name": name}, iterations=1)
+            self.assertEqual(result.status, expected, name)
+        allocator = BenchmarkHarness(self.store, Path(__file__).resolve().parents[1])
+        target = {"path": "agtoosa/workflow/spec_authoring.py", "name": "next_id"}
+        self.assertEqual(allocator.run_benchmark(target, iterations=1).status, "completed")
+
     def test_baseline_store_persistence(self):
         """Verify BenchmarkBaselineStore saves, loads, and tags snapshots."""
         b_store = BenchmarkBaselineStore(self.workspace)
