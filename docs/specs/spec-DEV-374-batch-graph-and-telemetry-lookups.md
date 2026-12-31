@@ -1,7 +1,7 @@
 # DEV-374: Batch graph and telemetry lookups
 
 > **Cycle:** DEV-374  
-> **Status:** Amended, needs re-approval  
+> **Status:** Build-ready  
 > **Target version:** 0.0.9  
 > **Change:** fix  
 > **Type:** story  
@@ -37,7 +37,7 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Do: Provide bulk dependencies, neighbors, caller and node retrieval equivalent to individual queries. Change only: `agtoosa/graph/store.py`, `tests/test_graph_batch_queries.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_graph_batch_queries.py -q` passes (AC-1).
+- [x] **Task 1.1**: Do: Provide bulk dependencies, neighbors, caller and node retrieval equivalent to individual queries. Change only: `agtoosa/graph/store.py`, `tests/test_graph_batch_queries.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_graph_batch_queries.py -q` passes (AC-1).
 - [ ] **Task 1.2**: Do: Batch incremental indexing and symbol lookups and skip unnecessary clean rebuild queries; enforce bounded query counts. Change only: `agtoosa/parser/__init__.py`, `agtoosa/graph/caller_metrics.py`, `agtoosa/cli/graph_cmd.py`, `tests/test_index_performance.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_index_performance.py -q` passes (AC-2).
 - [ ] **Task 1.3**: Do: Batch telemetry lookup while preserving rankings and verify query counts on larger fixtures. Change only: `agtoosa/observability/ingester.py`, `tests/test_telemetry.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_telemetry.py -q` passes (AC-3).
 
@@ -56,7 +56,12 @@
 ## Approval
 
 - 2026-12-31: approved by Perplexity (spec 2ab686a53dcd), recorded by an agent
+- 2026-12-31: approved by Perplexity (spec e0ec4e51db99), recorded by an agent
 
 ## Amendments
 
 - 2026-12-31: Queue now; reapprove in the isolated build branch together with regression tests for all three criteria. (after approval; needs re-approval)
+
+## Evidence
+
+- 2026-12-31 Task 1.1: `python -m pytest tests/test_graph_batch_queries.py -q` passed (exit 0)
