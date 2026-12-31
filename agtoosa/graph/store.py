@@ -30,6 +30,19 @@ def _batches(keys: Iterable[str]) -> Iterator[tuple[list[str], str]]:
         yield batch, ",".join("?" for _ in batch)
 
 
+@contextmanager
+def _read_snapshot(conn: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
+    """Pin related SELECTs without closing a transaction owned by the caller."""
+    if conn.in_transaction:
+        yield conn
+        return
+    conn.execute("BEGIN")
+    try:
+        yield conn
+    finally:
+        conn.rollback()
+
+
 class GraphStore:
     """Manages the SQLite-backed knowledge graph at .agtoosa/graph.db."""
 
@@ -66,6 +79,12 @@ class GraphStore:
                 yield conn
         finally:
             conn.close()
+
+    @contextmanager
+    def read_snapshot(self) -> Iterator[sqlite3.Connection]:
+        """Read one committed graph version across multiple statements."""
+        with self._get_connection() as conn, _read_snapshot(conn):
+            yield conn
 
     def _init_db(self) -> None:
         with self._get_connection() as conn:
@@ -377,7 +396,7 @@ class GraphStore:
         result = {path: [] for path in paths}
         if not result:
             return result
-        with self._get_connection() as conn:
+        with self.read_snapshot() as conn:
             for batch, marks in _batches(result):
                 for target, source in conn.execute(
                     f"""SELECT DISTINCT tgt.path, src.path FROM edges e
@@ -856,7 +875,7 @@ class GraphStore:
     def get_nodes_by_ids(self, node_ids: Iterable[str]) -> dict[str, dict[str, Any]]:
         """Return the requested nodes keyed by ID, omitting missing IDs."""
         result = {}
-        with self._get_connection() as conn:
+        with self.read_snapshot() as conn:
             for batch, marks in _batches(node_ids):
                 for row in conn.execute(f"SELECT * FROM nodes WHERE id IN ({marks})", batch):
                     node = dict(row)
@@ -868,15 +887,18 @@ class GraphStore:
     def caller_names_by_id(conn: sqlite3.Connection, node_ids: Iterable[str]) -> dict[str, list[str]]:
         """One name per caller identity, using the symbol query's connection."""
         result = {key: [] for key in node_ids}
-        for batch, marks in _batches(result):
-            rows = conn.execute(
-                f"""SELECT DISTINCT e.target_id, n.id, n.name
-                    FROM edges e JOIN nodes n ON n.id = e.source_id
-                    WHERE e.target_id IN ({marks}) AND e.edge_type = ?
-                    ORDER BY e.target_id, n.name, n.id""", [*batch, EdgeType.CALLS.value]
-            )
-            for target, _, name in rows:
-                result[target].append(name)
+        if not result:
+            return result
+        with _read_snapshot(conn):
+            for batch, marks in _batches(result):
+                rows = conn.execute(
+                    f"""SELECT DISTINCT e.target_id, n.id, n.name
+                        FROM edges e JOIN nodes n ON n.id = e.source_id
+                        WHERE e.target_id IN ({marks}) AND e.edge_type = ?
+                        ORDER BY e.target_id, n.name, n.id""", [*batch, EdgeType.CALLS.value]
+                )
+                for target, _, name in rows:
+                    result[target].append(name)
         return result
 
     def find_nodes_by_name(self, name: str, limit: int = 10) -> List[Dict[str, Any]]:
@@ -898,7 +920,7 @@ class GraphStore:
         results = {key: [] for key in node_ids}
         if not results:
             return results
-        with self._get_connection() as conn:
+        with self.read_snapshot() as conn:
             for side, key, other in (("out", "source_id", "target_id"), ("in", "target_id", "source_id")):
                 if direction not in (side, "both"):
                     continue

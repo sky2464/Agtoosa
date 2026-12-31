@@ -479,7 +479,7 @@ def cmd_graph_symbols(args: Any, workspace_root: Path) -> int:
         pass
     rel_path = rel_path.replace("\\", "/")
 
-    with store._get_connection() as conn:
+    with store.read_snapshot() as conn:
         rows = conn.execute(
             "SELECT id, name, node_type, path, start_line, end_line, docstring FROM nodes WHERE (path = ? OR path = ?) AND node_type IN ('class', 'function') ORDER BY start_line ASC;",
             (rel_path, f"./{rel_path}")

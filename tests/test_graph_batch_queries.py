@@ -61,4 +61,31 @@ def test_empty_and_chunked_lookups(tmp_path):
         assert store.caller_names_by_id(conn, []) == {}
         assert not queries
         assert store.caller_names_by_id(conn, ids)["1000"] == ["0"]
-        assert 1 <= len(queries) <= 3
+        assert 1 <= sum(q.lstrip().startswith("SELECT") for q in queries) <= 3
+
+
+def test_caller_batches_share_snapshot_and_respect_existing_transaction(tmp_path):
+    # DEV-374 AC-1
+    store = GraphStore(tmp_path / "graph.db")
+    ids = [str(i) for i in range(401)]
+    store.insert_batch([Node("src", "before", NodeType.FUNCTION, "src.py")],
+                       [Edge("src", key, EdgeType.CALLS) for key in ids])
+    reads = []
+    with store._get_connection() as reader, store._get_connection() as writer:
+        def publish_between_chunks(sql):
+            if sql.lstrip().startswith("SELECT"):
+                reads.append(sql)
+                if len(reads) == 2:
+                    writer.execute("UPDATE nodes SET name = 'after'")
+                    writer.commit()
+
+        reader.set_trace_callback(publish_between_chunks)
+        names = store.caller_names_by_id(reader, ids)
+        assert names["0"] == names["400"] == ["before"]
+        assert not reader.in_transaction
+        assert store.caller_names_by_id(reader, ["0"]) == {"0": ["after"]}
+        reader.execute("UPDATE nodes SET name = 'pending'")
+        assert store.caller_names_by_id(reader, ["0"]) == {"0": ["pending"]}
+        assert reader.in_transaction
+        reader.rollback()
+    assert store.get_node("src")["name"] == "after"

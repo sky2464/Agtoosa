@@ -61,3 +61,24 @@ def test_large_symbol_list_uses_chunked_caller_query(tmp_path, queries, capsys):
     assert len(symbols) == 825 and symbols[0]["caller_count"] == 0
     assert all(s["top_callers"] == ["fn0"] for s in symbols[1:])
     assert 1 <= sum("from edges" in q for q in queries if q.startswith("select")) <= 3
+
+
+def test_editor_symbols_and_callers_share_snapshot(tmp_path, monkeypatch, capsys):
+    # DEV-374 AC-2
+    from agtoosa.cli import graph_cmd
+
+    store = GraphStore(get_default_db_path(tmp_path))
+    store.insert_batch([Node("target", "target", NodeType.FUNCTION, "app.py"),
+                        Node("src", "before", NodeType.FUNCTION, "src.py")],
+                       [Edge("src", "target", EdgeType.CALLS)])
+    original = graph_cmd.caller_names_batch
+
+    def refresh_then_read(conn, ids):
+        with store._get_connection() as writer:
+            writer.execute("UPDATE nodes SET name = 'after' WHERE id = 'src'")
+        return original(conn, ids)
+
+    monkeypatch.setattr(graph_cmd, "caller_names_batch", refresh_then_read)
+    assert cmd_graph_symbols(Namespace(file="app.py", json=True), tmp_path) == 0
+    assert json.loads(capsys.readouterr().out)[0]["top_callers"] == ["before"]
+    assert store.get_node("src")["name"] == "after"
