@@ -47,7 +47,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | 0.0.8 | Released | 2026-12-31 | 9 of 9 stories done | DEV-359, DEV-366, DEV-367, DEV-368, DEV-369, DEV-370, DEV-371, DEV-372, DEV-373 |
 | 0.0.9 | Released | 2026-12-31 | 4 of 4 stories done | DEV-374, DEV-375, DEV-376, DEV-377 |
 | 0.0.10 | Released | 2026-12-31 | 1 of 1 stories done | DEV-379 |
-| 0.0.11 | Planned | — | 1 of 1 stories done | DEV-380 |
+| 0.0.11 | Released | 2026-12-31 | 1 of 1 stories done | DEV-380 |
 | 0.1.0 | Planned | — | 0 of 10 stories done | DEV-381, DEV-382, DEV-383, DEV-384, DEV-385, DEV-386, DEV-387, DEV-388, DEV-389, DEV-390 |
 <!-- AGTOOSA_RELEASES_END -->
 
