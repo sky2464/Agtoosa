@@ -201,10 +201,15 @@ def test_bootstrap_ps1_without_a_ref_ignores_legacy_parameters(powershell):  # D
 
 
 def test_the_windows_job_runs_the_whole_suite():  # DEV-325 AC-4
+    # DEV-351 AC-5
     text = (REPO_ROOT / ".github" / "workflows" / "pytest.yml").read_text(encoding="utf-8")
     job = text.split("\n  windows:\n", 1)[1].split("\n  grammars:\n", 1)[0]
-    assert "runs-on: windows-latest" in job and "run: python -m pytest -q -n auto --dist loadfile" in job
-    assert "./install.ps1 -Ref" in job and "continue-on-error" not in job and "--ignore" not in job
+    lines = [line.strip() for line in job.splitlines() if not line.lstrip().startswith("#")]
+    assert "runs-on: windows-latest" in lines
+    assert "run: python -m pytest -q -n auto --dist loadfile -rs" in lines
+    assert any(re.fullmatch(r"run: \./install\.ps1 -Ref v\d+\.\d+\.\d+ -DryRun", line) for line in lines)
+    assert not any(line.startswith(("if:", "- if:", "continue-on-error:", "PYTEST_ADDOPTS:")) for line in lines)
+    assert "--ignore" not in job
 
 
 def test_package_text_io_names_its_encoding_and_paths_use_slashes():  # DEV-325 AC-4

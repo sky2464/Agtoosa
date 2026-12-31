@@ -41,7 +41,7 @@ jobs:
       - name: Install (not pip-installing the package, to catch import-path bugs)
         run: python -m pip install pytest pytest-xdist setuptools networkx
       - name: Run pytest
-        run: python -m pytest -q -n auto --dist loadfile
+        run: python -m pytest -q -n auto --dist loadfile -rs
       - name: Check a pinned release without installing it
         shell: pwsh
         run: ./install.ps1 -Ref v0.0.6 -DryRun

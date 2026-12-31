@@ -130,7 +130,7 @@ DEV-342 first: it is small and unblocks Rust and Swift projects. Then the legacy
 
 | # | Story | Title | Issue | Spec | Parallel |
 |---|---|---|---|---|---|
-| 10 | DEV-351 | Windows: the full suite passes | — | [spec](specs/spec-DEV-351-windows-the-full-suite-passes.md) | serial: WP-1 and WP-2 overlap in the graph at agtoosa/parser/__init__.py |
+| 10 | DEV-351 | Windows: the full suite passes | — | [spec](specs/spec-DEV-351-windows-the-full-suite-passes.md) | serial: WP-1 and WP-2 may be linked at tests/test_dispatch_recovery.py (unresolved link) |
 | 11 | DEV-361 | Refuse unsafe file names in a capsule result | — | [spec](specs/spec-DEV-361-refuse-unsafe-file-names-in-a-capsule-result.md) | n/a |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
