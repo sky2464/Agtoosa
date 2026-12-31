@@ -128,6 +128,12 @@ def powershell(tmp_path, releases):
     installed = home / ".local" / "bin" / "agtoosa.cmd"
     installed.parent.mkdir(parents=True)
     installed.write_text("@echo old copy\n", encoding="utf-8")
+    wrapper = "@echo installed %1 for test"
+    if not WINDOWS:
+        # Runnable here, so a script that wrongly starts the .cmd prints this instead of opening the user's editor.
+        installed.chmod(0o755)
+        wrapper = "#!/bin/sh`necho started agtoosa.cmd"
+        _script(installed.with_suffix(""), 'echo "unix copy $1"\n')
 
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *args):
@@ -148,7 +154,7 @@ function Invoke-WebRequest($Uri, $OutFile, [switch]$UseBasicParsing, $TimeoutSec
 function Invoke-RestMethod($Uri) {{ Get-Content -Raw -Encoding UTF8 "{REPO_ROOT / 'install.ps1'}" }}
 function uv {{
     Add-Content -Path "{calls}" -Value ($args -join " ")
-    Set-Content -Path "{installed}" -Value "@echo installed %1 for test"
+    Set-Content -Path "{installed}" -Value "{wrapper}"
     $global:LASTEXITCODE = 0
 }}
 & ([scriptblock]::Create((Get-Content -Raw -Encoding UTF8 "{REPO_ROOT / script}"))) {args}
@@ -175,6 +181,16 @@ def test_powershell_installers_install_the_named_release(powershell, script):  #
     assert wheel.read_bytes() == b"wheel 9.0.1"
     if WINDOWS:
         assert "installed version for test" in done.text
+    else:
+        assert "unix copy version" in done.text and "started agtoosa.cmd" not in done.text
+
+
+@posix_only
+@needs_powershell
+def test_install_ps1_onboard_never_starts_the_cmd_file(powershell):
+    done = powershell("install.ps1", "-Ref v9.0.1 -Onboard")
+    assert done.returncode == 0, done.text
+    assert "unix copy onboard" in done.text and "started agtoosa.cmd" not in done.text
 
 
 @needs_powershell

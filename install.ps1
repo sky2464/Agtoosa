@@ -196,7 +196,10 @@ Write-Host "══════════════════════�
 Write-Host ""
 
 # 4. Show the installed version. It also names older or broken copies and how to remove them.
-foreach ($name in @("agtoosa.exe", "agtoosa.cmd")) {
+# Only Windows can run a .cmd file: macOS and Linux would open it in an editor instead.
+$InstalledNames = @("agtoosa")
+if ($env:OS -eq "Windows_NT") { $InstalledNames = @("agtoosa.exe", "agtoosa.cmd") }
+foreach ($name in $InstalledNames) {
     $installed = Join-Path $InstallDir $name
     if (Test-Path $installed) {
         try { & $installed version } catch {}
@@ -208,7 +211,7 @@ foreach ($name in @("agtoosa.exe", "agtoosa.cmd")) {
 if ($Onboard) {
     Write-Host "🚀 Onboarding current directory: $(Get-Location)" -ForegroundColor Cyan
     $AgtoosaCmd = $null
-    foreach ($name in @("agtoosa.exe", "agtoosa.cmd", "agtoosa")) {
+    foreach ($name in ($InstalledNames + "agtoosa")) {
         $candidate = Join-Path $InstallDir $name
         if (Test-Path $candidate) { $AgtoosaCmd = $candidate; break }
     }

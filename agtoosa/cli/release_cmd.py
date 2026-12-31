@@ -147,7 +147,7 @@ def cmd_merge_driver(args: Any, root: Path) -> int:
     if getattr(args, "json", False):
         print(json.dumps(done, indent=2))
         return 0
-    print("✅ CHANGELOG.md and docs/Master-Plan.md now merge by story: both sides' entries and rows are kept")
+    print("✅ CHANGELOG.md, docs/Master-Plan.md and docs/plan/plan.json now merge by story: both sides' entries and rows are kept")
     print("   .gitattributes: " + ("added " + ", ".join(done["added"]) if done["added"] else "already set"))
     print("   git config merge.agtoosa-plan.driver set for this clone")
     return 0

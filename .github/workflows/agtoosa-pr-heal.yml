@@ -1,8 +1,8 @@
 name: Agtoosa keep open PRs mergeable (DEV-352)
 
 # After every merge to main, take main into each open pull request of this repository with the Agtoosa merge
-# driver, so CHANGELOG.md and docs/Master-Plan.md never block a merge. A pull request whose conflict is in any
-# other file is left alone and listed in the job summary.
+# driver, so CHANGELOG.md, docs/Master-Plan.md and docs/plan/plan.json never block a merge. A pull request whose
+# conflict is in any other file is left alone and listed in the job summary.
 #
 # Pushes made with the default GITHUB_TOKEN do not start other workflows, so the pull request's checks would not
 # run again. Add a fine-grained token with "Contents: read and write" as the secret AGTOOSA_PR_HEAL_TOKEN to have
@@ -41,8 +41,6 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -u
-          git config user.name "agtoosa-bot"
-          git config user.email "agtoosa-bot@users.noreply.github.com"
           export PYTHONPATH="$PWD"
           # the driver runs from this checkout of main, so no install is needed
           git config merge.agtoosa-plan.driver "python -m agtoosa merge-driver run %O %A %B %P"
@@ -54,9 +52,15 @@ jobs:
           while read -r number branch; do
             git fetch -q origin "$branch" || { echo "| #$number | branch not found |" >> "$GITHUB_STEP_SUMMARY"; continue; }
             git checkout -q -B "heal-$number" "origin/$branch"
+            # The merge commit is authored by the branch's own author. A bot author would become a
+            # Co-authored-by line on main when the pull request is squashed.
+            who=$(git log -1 --no-merges --format=%an origin/main..HEAD)
+            mail=$(git log -1 --no-merges --format=%ae origin/main..HEAD)
             if git merge-base --is-ancestor origin/main HEAD; then
               echo "| #$number | already up to date |" >> "$GITHUB_STEP_SUMMARY"
-            elif git merge -q --no-edit -m "chore: merge main into $branch (agtoosa merge driver)" origin/main; then
+            elif [ -z "$who" ] || [ -z "$mail" ]; then
+              echo "| #$number | no commit author found |" >> "$GITHUB_STEP_SUMMARY"
+            elif git -c user.name="$who" -c user.email="$mail" merge -q --no-edit -m "chore: merge main into $branch (agtoosa merge driver)" origin/main; then
               if git push -q origin "HEAD:$branch"; then
                 echo "| #$number | took in main |" >> "$GITHUB_STEP_SUMMARY"
               else

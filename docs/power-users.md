@@ -96,7 +96,7 @@ A spec can split its work into packages that own different files. `agtoosa plan 
 
 - **Another agent:** `agtoosa capsule pack|return|verify` packs a story, then refuses a result that touched files outside it, lacks evidence or failed its checks. `agtoosa proof verify <STORY_ID>` finds evidence whose files changed. See [proof commands](proof-commands.md).
 - **Unattended runs:** `agtoosa queue` runs saved commands, pauses at a usage limit and continues when you run it again. See [operations](operations.md#queue).
-- **Several open stories:** `agtoosa merge-driver install` lets git merge `CHANGELOG.md` and `docs/Master-Plan.md` story by story. Run it once in each clone. See [merging parallel stories](merge-driver.md).
+- **Several open stories:** `agtoosa merge-driver install` lets git merge `CHANGELOG.md`, `docs/Master-Plan.md` and `docs/plan/plan.json` story by story. Run it once in each clone. See [merging parallel stories](merge-driver.md).
 
 ## Remove dead code
 
