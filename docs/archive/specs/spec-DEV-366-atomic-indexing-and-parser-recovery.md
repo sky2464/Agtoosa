@@ -1,7 +1,7 @@
 # DEV-366: Atomic indexing and parser recovery
 
 > **Cycle:** DEV-366  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.8  
 > **Change:** fix  
 > **Type:** story  

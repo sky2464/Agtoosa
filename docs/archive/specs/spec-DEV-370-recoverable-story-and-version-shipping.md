@@ -1,7 +1,7 @@
 # DEV-370: Recoverable story and version shipping
 
 > **Cycle:** DEV-370  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.8  
 > **Change:** fix  
 > **Type:** story  

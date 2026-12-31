@@ -1,7 +1,7 @@
 # DEV-369: Bounded queue retries and fairness
 
 > **Cycle:** DEV-369  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.8  
 > **Change:** fix  
 > **Type:** story  
