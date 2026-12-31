@@ -57,3 +57,37 @@ def test_cli_zero_reset_then_resume(tmp_path, monkeypatch, capsys):  # DEV-369 A
     assert run()["attempts"] == 0
     now = datetime.datetime.fromisoformat(summary["paused_until"])
     assert run()["done"] == 1
+
+
+def test_limits_rotate_fifo_and_exhaust_independently(tmp_path):  # DEV-369 AC-2
+    for name in ("a", "b"):
+        rq.enqueue(tmp_path, [name])
+    calls = []
+
+    def execute(job):
+        calls.append(job["name"])
+        return {"exit_code": 7, "output": "429 resets in 1 second"}
+
+    for tick in range(2 * rq.MAX_LIMIT_HITS):
+        now = NOW + datetime.timedelta(seconds=tick)
+        summary = rq.drain(tmp_path, execute, lambda: now)
+        assert summary["attempts"] == 1 and summary["paused"]
+        assert summary["failed"] == int(tick >= 2 * (rq.MAX_LIMIT_HITS - 1))
+    assert calls == ["a", "b"] * rq.MAX_LIMIT_HITS
+    assert not rq.claim(tmp_path, NOW + datetime.timedelta(days=1))
+    for item in rq.status(tmp_path)["items"]:
+        assert item["state"] == "failed" and item["exit_code"] == 7
+        assert item["attempts"] == 0 and item["limit_hits"] == rq.MAX_LIMIT_HITS
+
+
+def test_retry_precedes_new_arrivals_without_losing_attempts(tmp_path):  # DEV-369 AC-2
+    rq.enqueue(tmp_path, ["first"])
+    for message in ("ordinary failure", "429 resets in 1 second"):
+        job, = rq.claim(tmp_path, NOW)
+        rq.finish(tmp_path, job["id"], 1, message, NOW, claim_id=job["claim_id"])
+    rq.enqueue(tmp_path, ["late"])
+    later = NOW + datetime.timedelta(seconds=1)
+    retry, = rq.claim(tmp_path, later)
+    assert retry["name"] == "first"
+    saved = rq.finish(tmp_path, retry["id"], 0, now=later, claim_id=retry["claim_id"])
+    assert saved["attempts"] == 2 and saved["limit_hits"] == 1

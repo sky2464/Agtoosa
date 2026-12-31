@@ -38,7 +38,7 @@
 ## 3. Tasks
 
 - [x] **Task 1.1**: Do: Treat zero or invalid reset intervals as a positive delay with a fixed clock. Change only: `agtoosa/workflow/run_queue.py`, `tests/test_queue_backoff.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_queue_backoff.py -q` passes (AC-1).
-- [ ] **Task 1.2**: Do: Bound persistent rate limits while preserving attempt accounting, fairness and concurrency. Change only: `agtoosa/workflow/run_queue.py`, `tests/test_queue_backoff.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_queue_backoff.py -q` passes (AC-2).
+- [x] **Task 1.2**: Do: Bound persistent rate limits while preserving attempt accounting, fairness and concurrency. Change only: `agtoosa/workflow/run_queue.py`, `tests/test_queue_backoff.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_queue_backoff.py -q` passes (AC-2).
 - [ ] **Task 1.3**: Do: Exercise paused drains, recovery and bounded retries with deterministic CLI tests. Change only: `agtoosa/cli/ops_cmds.py`, `agtoosa/workflow/run_queue.py`, `tests/test_ops.py`, `tests/test_queue_backoff.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_ops.py tests/test_queue_backoff.py -q` passes (AC-3).
 
 ## 4. Dependencies
@@ -65,3 +65,4 @@
 ## Evidence
 
 - 2026-12-31 Task 1.1: `python -m pytest tests/test_queue_backoff.py -q` passed (exit 0)
+- 2026-12-31 Task 1.2: `python -m pytest tests/test_queue_backoff.py -q` passed (exit 0)

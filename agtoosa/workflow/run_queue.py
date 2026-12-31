@@ -2,7 +2,8 @@
 
 A file-backed queue (``.agtoosa/queue/queue.json``). Items wait, run (up to a concurrency cap) and finish. When a run ends with
 a usage-limit error the item goes back to *waiting* without spending an attempt and the whole queue pauses until the reset
-time (parsed from the message, else a default). Nothing is dropped, and the queue survives a restart: items left running by a
+time (parsed from the message, else a default). Repeated limits eventually fail the item independently of ordinary attempts.
+Nothing is dropped, and the queue survives a restart: items left running by a
 dead process are reclaimed. The executor is injected, so the queue logic is testable without a model.
 """
 
@@ -26,6 +27,9 @@ RESET_AT = re.compile(r"(?i)resets? at\s+(\d{1,2})(?::(\d{2}))?(?:\s*(am|pm))?\b
 RESET_IN = re.compile(r"(?i)(?:resets?|try again) in\s+(\d+)\s*(second|minute|hour)s?\b")
 DEFAULT_PAUSE_MINUTES = 30
 MAX_ATTEMPTS = 3
+MAX_LIMIT_HITS = 3
+
+__benchmark_args__ = {"parse_reset": ("Usage limit reached. Your limit resets in 10 minutes",)}
 
 
 class QueueError(ValueError):
@@ -86,6 +90,13 @@ def _save(root: Path, data: Dict[str, Any]) -> None:
     replace_when_free(tmp, path)
 
 
+def _next_position(q: Dict[str, Any]) -> int:
+    """Allocate FIFO positions under the queue lock. Legacy items use their IDs."""
+    position = q.get("next_position", q["next_id"])
+    q["next_position"] = position + 1
+    return position
+
+
 def enqueue(root: Path, argv: List[str], max_seconds: int = 1800, name: str = "") -> Dict[str, Any]:
     if not argv:
         raise QueueError("a command is required")
@@ -93,6 +104,7 @@ def enqueue(root: Path, argv: List[str], max_seconds: int = 1800, name: str = ""
         q = _load(root)
         item = {"id": q["next_id"], "name": name or " ".join(argv)[:60], "argv": argv, "max_seconds": max_seconds, "state": "waiting",
                 "attempts": 0, "limit_hits": 0, "added": _iso(_now()), "exit_code": None}
+        item["position"] = _next_position(q)
         q["next_id"] += 1
         q["items"].append(item)
         _save(root, q)
@@ -180,7 +192,8 @@ def claim(root: Path, now: Optional[datetime.datetime] = None, *, limit: Optiona
         if limit is not None:
             room = min(room, limit)
         claimed = []
-        for it in q["items"]:
+        # Keep status in insertion order, but schedule retries behind waiting peers.
+        for it in sorted(q["items"], key=lambda i: i.get("position", i["id"])):
             if room <= 0:
                 break
             if it["state"] == "waiting":
@@ -219,6 +232,11 @@ def finish(root: Path, item_id: int, exit_code: int, output: str = "", now: Opti
                 if until <= now:
                     until = now + datetime.timedelta(minutes=DEFAULT_PAUSE_MINUTES)
             it.update(state="waiting", limit_hits=it["limit_hits"] + 1, last_error="usage limit")
+            if it["limit_hits"] >= MAX_LIMIT_HITS:
+                it.update(state="failed", exit_code=exit_code, last_error="usage limit retry budget exhausted")
+            else:
+                it["position"] = _next_position(q)
+            # Even the last hit signals a provider-wide pause for other jobs.
             if q["paused_until"]:
                 until = max(until, datetime.datetime.fromisoformat(q["paused_until"]))
             q["paused_until"] = _iso(until)
