@@ -62,3 +62,36 @@ def test_read_only_denial_is_not_a_success(tmp_path):
     result = call(MCPServer(tmp_path, read_only=True), "agtoosa_sync_federation")
     assert result["isError"] is True
     assert "read-only" in json.loads(result["content"][0]["text"])["error"]
+
+
+def test_protocol_recovers_after_handled_and_unhandled_failures(tmp_path, monkeypatch, capsys):
+    # DEV-372 AC-3
+    server = MCPServer(tmp_path)
+    secret = "ghp_" + "B" * 36
+
+    def broken_search(*args, **kwargs):
+        raise RuntimeError(f"unexpected token={secret}")
+
+    def request(number, name, **arguments):
+        line = json.dumps({"jsonrpc": "2.0", "id": number, "method": "tools/call",
+                           "params": {"name": name, "arguments": arguments}})
+        reply = server._answer_line(line)
+        assert reply["id"] == number and "error" not in reply
+        assert secret not in json.dumps(reply)
+        return reply["result"]
+
+    denied = request(1, "agtoosa_caption_submit", request_id=secret)
+    assert denied["isError"] is True
+    assert "caption request" in json.loads(denied["content"][0]["text"])["error"]
+    with monkeypatch.context() as patch:
+        patch.setattr(server.store, "query_fts", broken_search)
+        failed = request(2, "agtoosa_search_graph", query="example")
+        assert failed["isError"] is True
+        assert "RuntimeError" in failed["content"][0]["text"]
+    assert secret not in capsys.readouterr().err
+    assert request(3, "agtoosa_search_graph", query="absent") == {
+        "content": [{"type": "text", "text": "[]"}]
+    }
+    synced = request(4, "agtoosa_sync_federation")
+    assert "isError" not in synced
+    assert json.loads(synced["content"][0]["text"]) == {"synced_count": 0, "repositories": []}
