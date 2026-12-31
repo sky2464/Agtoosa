@@ -105,6 +105,81 @@ class TestExtensionManifest(unittest.TestCase):
                 self.assertIn('Id="agtoosa-vscode"', manifest_xml)
 
 
+ZOMBIE = {"name": "_old", "path": "src/shop.py", "start_line": 3, "safe_to_delete": True}
+PRUNE = "agtoosa.pruneDeadSymbol"
+
+
+@unittest.skipIf(shutil.which("node") is None, "needs node")
+class TestExtensionRefactorActions(unittest.TestCase):
+    """The extension's own code, run in node with a stand-in editor and command line."""
+
+    def run_extension(self, replies=(), zombies=(ZOMBIE,), **given):
+        report = {"match": "dead-code --min-confidence", "stdout": json.dumps({"zombies": list(zombies)})}
+        case = {"file": "src/shop.py", "line": 2, "lineText": "def _old():", "replies": [*replies, report], **given}
+        res = subprocess.run([shutil.which("node"), str(REPO_ROOT / "tests" / "extension_stub.js"), json.dumps(case)],
+                             capture_output=True, text=True, encoding="utf-8", timeout=60)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        return json.loads(res.stdout)
+
+    def test_prune_is_offered_only_where_the_report_says_it_is_safe(self):
+        # DEV-364 AC-3
+        self.assertIn(PRUNE, self.run_extension()["actions"])
+        self.assertNotIn(PRUNE, self.run_extension(line=8)["actions"])
+        self.assertNotIn(PRUNE, self.run_extension(file="src/other.py")["actions"])
+        self.assertNotIn(PRUNE, self.run_extension(zombies=[{**ZOMBIE, "safe_to_delete": False}])["actions"])
+
+    def test_prune_removes_the_one_symbol_and_shows_how_to_undo_it(self):
+        # DEV-364 AC-3: from the quick fix and from the command palette
+        done = {"match": "--apply", "stdout": json.dumps({"status": "applied", "tests": "passed", "backup_id": "prune_1"})}
+        for passed in (True, False):
+            out = self.run_extension([done], command=PRUNE, confirm=True, **{"pass": passed})
+            changes = [c for c in out["calls"] if "--apply" in c["args"]]
+            self.assertEqual(len(changes), 1)
+            self.assertEqual(changes[0]["args"][2:], ["refactor", "dead-code", "--apply", "--json", "--only", "src/shop.py:_old:3"])
+            self.assertIn("agtoosa refactor rollback prune_1", out["shown"][-1]["text"])
+
+    def test_a_refused_prune_says_why_and_is_not_run_again(self):
+        # DEV-364 AC-3
+        refused = {"match": "--apply", "code": 1, "stdout": json.dumps({"status": "noop", "error": "your tests need it"})}
+        broken = {"match": "--apply", "code": 2, "stderr": "unrecognized arguments"}
+        for reply, reason in ((refused, "your tests need it"), (broken, "unrecognized arguments")):
+            out = self.run_extension([reply], command=PRUNE, confirm=True)
+            self.assertEqual(len([c for c in out["calls"] if "--apply" in c["args"]]), 1)
+            self.assertEqual(out["shown"][-1]["kind"], "error")
+            self.assertIn(reason, out["shown"][-1]["text"])
+
+    def test_nothing_runs_without_a_yes_a_safe_symbol_or_a_saved_file(self):
+        # DEV-364 AC-3
+        for case in ({"confirm": False}, {"confirm": True, "line": 8}, {"confirm": True, "dirty": True}):
+            out = self.run_extension(command=PRUNE, **case)
+            self.assertEqual([c for c in out["calls"] if "--apply" in c["args"]], [])
+
+    def test_uv_is_used_without_a_shell_only_when_the_command_is_missing(self):
+        # DEV-364 AC-3
+        replies = [{"command": "agtoosa", "match": "", "code": "ENOENT"},
+                   {"command": "uv", "match": "--apply", "stdout": json.dumps({"status": "applied", "backup_id": "b"})}]
+        odd = {**ZOMBIE, "path": "src/$(x) y.py"}
+        out = self.run_extension(replies, zombies=[odd], file="src/$(x) y.py", command=PRUNE, confirm=True)
+        change = [c for c in out["calls"] if c["command"] == "uv" and "--apply" in c["args"]]
+        self.assertEqual(change[0]["args"][:2] + change[0]["args"][-1:], ["run", "agtoosa", "src/$(x) y.py:_old:3"])
+        self.assertFalse(change[0]["shell"])
+
+    def test_a_blocked_review_shows_its_findings_and_the_cycle_action(self):
+        # DEV-364 AC-3
+        for named in ("_old", "src/shop.py"):
+            finding = {"severity": "ERROR", "category": "CYCLE", "symbol_or_path": named, "message": "loop"}
+            out = self.run_extension([{"match": "review --json", "code": 1, "stdout": json.dumps({"findings": [finding]})}])
+            self.assertEqual(out["tree"], [f"🚫 [CYCLE] in {named}"])
+            self.assertIn("agtoosa.decoupleCycle", out["actions"])
+
+    def test_a_review_that_cannot_run_is_not_an_all_clear(self):
+        # DEV-364 AC-3
+        out = self.run_extension([{"match": "review --json", "code": 3, "stderr": "no graph"}])
+        self.assertEqual(out["tree"], ["⚠️ The review could not run"])
+        clean = self.run_extension([{"match": "review --json", "stdout": json.dumps({"findings": []})}])
+        self.assertIn("Zero architectural drift", clean["tree"][0])
+
+
 class TestCLISymbolsAndJSONAPI(unittest.TestCase):
     """Test CLI commands consumed by the IDE extension (symbols, explain, impact)."""
 

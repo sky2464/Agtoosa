@@ -107,3 +107,22 @@ def test_mcp_suggest_cycle_decoupling(tmp_path: Path):
     res_str = server.handle_tool_call("agtoosa_suggest_cycle_decoupling", {})
     data = json.loads(res_str)
     assert "total_cycles_detected" in data
+
+
+def test_only_the_cycles_are_computed_and_they_are_the_same(tmp_path: Path, monkeypatch):
+    # DEV-364 AC-1
+    from agtoosa.graph.metrics import MetricsEngine
+    store = GraphStore(tmp_path / ".agtoosa/graph.db")
+    names = ["a", "b", "c", "d", "e"]
+    links = [("a", "b"), ("b", "a"), ("b", "c"), ("c", "d"), ("d", "b"), ("d", "e")]
+    store.insert_batch(
+        [Node(id=f"func:{n}", name=n, node_type=NodeType.FUNCTION, path=f"{n}.py", start_line=1, end_line=2) for n in names],
+        [Edge(source_id=f"func:{s}", target_id=f"func:{t}", edge_type=EdgeType.CALLS, provenance="ast") for s, t in links])
+    before = CycleDecouplerEngine(store, tmp_path).analyze_cycles(MetricsEngine(store).compute_all()["cycles"])
+    assert before.total_cycles_detected == 2
+
+    def full(*args, **kwargs):
+        raise AssertionError("the full metrics were computed")
+    monkeypatch.setattr(MetricsEngine, "compute_all", full)
+    monkeypatch.setattr(MetricsEngine, "_detect_communities", full)
+    assert CycleDecouplerEngine(store, tmp_path).analyze_cycles().to_dict() == before.to_dict()

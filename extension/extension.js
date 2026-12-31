@@ -5,12 +5,13 @@
  */
 
 const vscode = require('vscode');
-const { execFile, exec } = require('child_process');
+const { execFile } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
 /**
- * Execute Agtoosa CLI command within workspace.
+ * Execute Agtoosa CLI command within workspace. `uv run agtoosa` is tried only when the command is not
+ * installed: a command that ran and failed is never run again. A rejected error carries its `stdout`.
  */
 function runAgtoosaCli(args, workspaceRoot) {
     return new Promise((resolve, reject) => {
@@ -27,21 +28,47 @@ function runAgtoosaCli(args, workspaceRoot) {
         const fullArgs = ['-C', workspaceRoot, ...args];
 
         execFile(command, fullArgs, { cwd: workspaceRoot, maxBuffer: 10 * 1024 * 1024 }, (err, stdout, stderr) => {
-            if (err) {
-                // Fallback attempt with 'uv run agtoosa'
-                const fallbackCmd = `uv run agtoosa ${fullArgs.map(a => `"${a}"`).join(' ')}`;
-                exec(fallbackCmd, { cwd: workspaceRoot, maxBuffer: 10 * 1024 * 1024 }, (fbErr, fbStdout, fbStderr) => {
+            if (err && err.code === 'ENOENT') {
+                execFile('uv', ['run', 'agtoosa', ...fullArgs], { cwd: workspaceRoot, maxBuffer: 10 * 1024 * 1024 }, (fbErr, fbStdout, fbStderr) => {
                     if (fbErr) {
-                        reject(new Error(fbStderr || fbErr.message));
+                        reject(cliError(fbErr, fbStdout, fbStderr));
                     } else {
                         resolve(fbStdout);
                     }
                 });
+            } else if (err) {
+                reject(cliError(err, stdout, stderr));
             } else {
                 resolve(stdout);
             }
         });
     });
+}
+
+function cliError(err, stdout, stderr) {
+    const error = new Error(stderr || err.message);
+    error.stdout = stdout || '';
+    return error;
+}
+
+/**
+ * Run a --json command. Exit code 1 can mean "findings" or "refused", with the answer still on stdout.
+ */
+async function runAgtoosaJson(args, workspaceRoot) {
+    try {
+        return JSON.parse(await runAgtoosaCli(args, workspaceRoot));
+    } catch (e) {
+        try {
+            return JSON.parse(e.stdout);
+        } catch (_) {
+            throw e;
+        }
+    }
+}
+
+/** The path the graph uses for a document: relative to the workspace, with forward slashes. */
+function graphPath(workspaceRoot, document) {
+    return path.relative(workspaceRoot, document.uri.fsPath).split(path.sep).join('/');
 }
 
 /**
@@ -184,25 +211,29 @@ class AgtoosaGutterDecorator {
 class AgtoosaCodeActionProvider {
     constructor(workspaceRoot) {
         this.workspaceRoot = workspaceRoot;
-        this.deadCodeSymbols = new Set();
+        this.deadCodeSymbols = [];
         this.cyclicSymbols = new Set();
+    }
+
+    /** The symbol on this line that the report calls safe to delete, or undefined. */
+    deadSymbolAt(document, line) {
+        const file = graphPath(this.workspaceRoot, document);
+        return this.deadCodeSymbols.find(s => s.path === file && s.start_line === line + 1);
     }
 
     async refreshFindings() {
         try {
-            const deadRaw = await runAgtoosaCli(['refactor', 'dead-code', '--json'], this.workspaceRoot);
-            const deadReport = JSON.parse(deadRaw);
-            this.deadCodeSymbols = new Set((deadReport.dead_symbols || []).map(s => s.name));
+            const deadReport = await runAgtoosaJson(['refactor', 'dead-code', '--min-confidence', 'medium', '--json'], this.workspaceRoot);
+            this.deadCodeSymbols = (deadReport.zombies || []).filter(s => s.safe_to_delete);
         } catch (e) {
-            this.deadCodeSymbols = new Set();
+            this.deadCodeSymbols = [];
         }
 
         try {
-            const revRaw = await runAgtoosaCli(['review', '--json'], this.workspaceRoot);
-            const revReport = JSON.parse(revRaw);
+            const revReport = await runAgtoosaJson(['review', '--json'], this.workspaceRoot);
             this.cyclicSymbols = new Set(
                 (revReport.findings || [])
-                    .filter(f => f.category === 'CIRCULAR_DEPENDENCY')
+                    .filter(f => f.category === 'CYCLE')
                     .map(f => f.symbol_or_path)
             );
         } catch (e) {
@@ -238,7 +269,8 @@ class AgtoosaCodeActionProvider {
             actions.push(impactAction);
 
             // 2. Safe Prune Dead Code QuickFix
-            if (this.deadCodeSymbols.has(symbolName)) {
+            const deadSymbol = this.deadSymbolAt(document, line);
+            if (deadSymbol) {
                 const pruneAction = new vscode.CodeAction(
                     `✂️ Agtoosa: Safe Prune Dead Symbol '${symbolName}' (with Atomic Backup)`,
                     vscode.CodeActionKind.QuickFix
@@ -247,13 +279,13 @@ class AgtoosaCodeActionProvider {
                 pruneAction.command = {
                     command: 'agtoosa.pruneDeadSymbol',
                     title: 'Safe Prune Dead Symbol',
-                    arguments: [symbolName]
+                    arguments: [deadSymbol]
                 };
                 actions.push(pruneAction);
             }
 
             // 3. Decouple Cycle QuickFix
-            if (this.cyclicSymbols.has(symbolName) || this.cyclicSymbols.has(document.uri.fsPath)) {
+            if (this.cyclicSymbols.has(symbolName) || this.cyclicSymbols.has(graphPath(this.workspaceRoot, document))) {
                 const decoupleAction = new vscode.CodeAction(
                     `🔄 Agtoosa: Decouple Cyclic Dependency for '${symbolName}'`,
                     vscode.CodeActionKind.QuickFix
@@ -399,17 +431,19 @@ class AgtoosaDriftProvider {
     constructor(workspaceRoot) {
         this.workspaceRoot = workspaceRoot;
         this.findings = [];
+        this.problem = '';
         this._onDidChangeTreeData = new vscode.EventEmitter();
         this.onDidChangeTreeData = this._onDidChangeTreeData.event;
     }
 
     async review() {
         try {
-            const raw = await runAgtoosaCli(['review', '--json'], this.workspaceRoot);
-            const report = JSON.parse(raw);
+            const report = await runAgtoosaJson(['review', '--json'], this.workspaceRoot);
             this.findings = report.findings || [];
+            this.problem = '';
         } catch (e) {
             this.findings = [];
+            this.problem = e.message;
         }
         this._onDidChangeTreeData.fire();
     }
@@ -420,6 +454,11 @@ class AgtoosaDriftProvider {
 
     async getChildren(element) {
         if (!element) {
+            if (this.problem) {
+                const failed = new vscode.TreeItem('⚠️ The review could not run', vscode.TreeItemCollapsibleState.None);
+                failed.tooltip = this.problem;
+                return [failed];
+            }
             if (this.findings.length === 0) {
                 return [new vscode.TreeItem('✨ Zero architectural drift detected! Invariants clean.', vscode.TreeItemCollapsibleState.None)];
             }
@@ -609,7 +648,18 @@ function activate(context) {
     }));
 
     // 1-Click QuickFix Refactoring Commands
-    context.subscriptions.push(vscode.commands.registerCommand('agtoosa.pruneDeadSymbol', async (symbolName) => {
+    context.subscriptions.push(vscode.commands.registerCommand('agtoosa.pruneDeadSymbol', async (chosen) => {
+        const editor = vscode.window.activeTextEditor;
+        const symbol = chosen || (editor && codeActionProvider.deadSymbolAt(editor.document, editor.selection.active.line));
+        if (!symbol) {
+            vscode.window.showInformationMessage('Agtoosa: put the cursor on the first line of an unused symbol. This one is in use, or needs a review first.');
+            return;
+        }
+        if (vscode.workspace.textDocuments.some(d => d.isDirty && graphPath(workspaceRoot, d) === symbol.path)) {
+            vscode.window.showInformationMessage(`Agtoosa: save ${symbol.path} first, then try again.`);
+            return;
+        }
+        const symbolName = symbol.name;
         const confirm = await vscode.window.showWarningMessage(
             `Safe prune dead symbol '${symbolName}'? An atomic rollback snapshot will be created automatically.`,
             { modal: true },
@@ -617,10 +667,14 @@ function activate(context) {
         );
         if (confirm === 'Prune Dead Symbol') {
             try {
-                const res = await runAgtoosaCli(['refactor', 'dead-code', '--clean', '--json'], workspaceRoot);
-                const resultData = JSON.parse(res);
+                const result = await runAgtoosaJson(
+                    ['refactor', 'dead-code', '--apply', '--json', '--only', `${symbol.path}:${symbolName}:${symbol.start_line}`], workspaceRoot);
+                if (result.status !== 'applied') {
+                    throw new Error(result.error || 'nothing was removed');
+                }
+                const tested = result.tests === 'passed' ? 'Your tests pass.' : 'Your tests were not run.';
                 vscode.window.showInformationMessage(
-                    `✂️ Pruned dead symbol '${symbolName}'. Backup: ${resultData.backup_dir || 'available'}. Run 'agtoosa refactor rollback' if needed.`
+                    `✂️ Pruned dead symbol '${symbolName}'. ${tested} To undo: agtoosa refactor rollback ${result.backup_id}`
                 );
                 archProvider.refresh();
                 codeLensProvider.refresh();
@@ -674,5 +728,6 @@ module.exports = {
     deactivate,
     AgtoosaCodeLensProvider,
     AgtoosaGutterDecorator,
-    AgtoosaCodeActionProvider
+    AgtoosaCodeActionProvider,
+    AgtoosaDriftProvider
 };
