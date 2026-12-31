@@ -226,8 +226,8 @@ class TestCLISymbolsAndJSONAPI(unittest.TestCase):
         fetch_sym = next(s for s in symbols if s["name"] == "fetch_records")
         self.assertEqual(fetch_sym["start_line"], 20)
         self.assertEqual(fetch_sym["end_line"], 35)
-        self.assertEqual(fetch_sym["caller_count"], 2)  # called by get_data and contained in DataService
-        self.assertIn("get_data", fetch_sym["top_callers"])
+        self.assertEqual(fetch_sym["caller_count"], 1)  # DataService contains the method but does not call it.
+        self.assertEqual(fetch_sym["top_callers"], ["get_data"])
 
     def test_cli_graph_explain_json(self):
         import io
