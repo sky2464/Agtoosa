@@ -1,7 +1,7 @@
 # DEV-377: Modular MCP and interface parity
 
 > **Cycle:** DEV-377  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.9  
 > **Change:** fix  
 > **Type:** story  

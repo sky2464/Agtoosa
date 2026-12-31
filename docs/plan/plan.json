@@ -4328,48 +4328,55 @@
       "title": "Editor telemetry and scoped Studio recovery"
     },
     "DEV-374": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-366",
         "DEV-368"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-366",
           "DEV-368"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "Batch graph and telemetry lookups"
       },
       "title": "Batch graph and telemetry lookups"
     },
     "DEV-375": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-370",
         "DEV-371"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-370",
           "DEV-371"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "Release evidence and distribution consistency"
       },
       "title": "Release evidence and distribution consistency"
     },
     "DEV-376": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-367",
         "DEV-369",
@@ -4378,12 +4385,14 @@
         "DEV-375"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-367",
           "DEV-369",
@@ -4391,30 +4400,33 @@
           "DEV-374",
           "DEV-375"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "CLI compatibility and modular registration"
       },
       "title": "CLI compatibility and modular registration"
     },
     "DEV-377": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-368",
         "DEV-372",
         "DEV-373"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-368",
           "DEV-372",
           "DEV-373"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "Modular MCP and interface parity"
       },
       "title": "Modular MCP and interface parity"

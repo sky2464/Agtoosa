@@ -1,7 +1,7 @@
 # DEV-375: Release evidence and distribution consistency
 
 > **Cycle:** DEV-375  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.9  
 > **Change:** fix  
 > **Type:** story  

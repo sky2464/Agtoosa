@@ -1,7 +1,7 @@
 # DEV-376: CLI compatibility and modular registration
 
 > **Cycle:** DEV-376  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.9  
 > **Change:** fix  
 > **Type:** story  

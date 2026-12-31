@@ -1,6 +1,6 @@
 {
   "name": "agtoosa",
-  "version": "0.0.8",
+  "version": "0.0.9",
   "description": "Graph-native engineering OS: a local code graph, blast-radius analysis and architecture gates for developers and AI agents",
   "contextFileName": "GEMINI.md",
   "mcpServers": {
