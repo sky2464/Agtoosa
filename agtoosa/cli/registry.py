@@ -5,7 +5,7 @@ from functools import partial
 
 from agtoosa import __version__
 from agtoosa.cli.commands import (
-    agents, delivery, exploration, graph, onboarding, operations, project, quality,
+    agents, autonomy, delivery, exploration, graph, onboarding, operations, project, quality,
     runtime, tooling, workflow, workspace,
 )
 
@@ -60,6 +60,7 @@ def build_parser(*, run, version, update):
 
     workflow.register_stories(story_command)
     runtime.register(add_for(runtime.dispatch))
+    autonomy.register(add_for(autonomy.dispatch))
 
     # agtoosa update / upgrade
     for name, text in (("update", "Update AgToosa to the newest checked release on GitHub"), ("upgrade", "Alias for update")):
