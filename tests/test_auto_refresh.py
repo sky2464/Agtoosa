@@ -1,6 +1,7 @@
 """Read commands bring the graph up to date, starting with the changed-file check (DEV-287)."""
 
 import errno
+import hashlib
 import json
 import re
 import os
@@ -113,6 +114,26 @@ def test_same_length_edit_is_detected_when_mtime_changes(tmp_path):
     path = tmp_path / "calc.py"
     path.write_text("def total():\n    return 2\n", encoding="utf-8")
     assert auto_refresh.changed_files(tmp_path, store) == ["calc.py"]
+
+
+@pytest.mark.parametrize("first,second", [(b"\n", b"\r\n"), (b"\r\n", b"\n")], ids=["lf-to-crlf", "crlf-to-lf"])
+def test_fingerprint_tracks_only_line_ending_change(tmp_path, first, second):
+    # DEV-351 AC-2
+    path = tmp_path / "calc.py"
+    lines = ["# café".encode("utf-8"), b"def total():", b"    return 1", b""]
+    path.write_bytes(first.join(lines))
+    store = build(tmp_path, {})
+    for ending in (first, second):
+        if ending == second:
+            path.write_bytes(second.join(lines))
+            assert auto_refresh.changed_files(tmp_path, store) == ["calc.py"]
+            assert auto_refresh.refresh_graph(tmp_path, store).refreshed
+        expected = ending.join(lines)
+        digest, _, size = store.get_fingerprint_records()["calc.py"]
+        assert path.read_bytes() == expected
+        assert size == len(expected)
+        assert digest == hashlib.sha256(expected).hexdigest()
+        assert auto_refresh.changed_files(tmp_path, store, use_stat=False) == []
 
 
 def test_fingerprint_record_carries_size_and_old_records_still_work(tmp_path):

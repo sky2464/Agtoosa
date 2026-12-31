@@ -244,6 +244,28 @@ def test_studio_shows_the_real_version_and_no_fixed_readiness_claim(tmp_path):  
 
 # -- migrating after onboarding ------------------------------------------------------------------
 
+@pytest.mark.parametrize("ending", [b"\n", b"\r\n"], ids=["lf", "crlf"])
+def test_legacy_revert_restores_moved_and_modified_bytes(tmp_path, ending):
+    # DEV-351 AC-2
+    command = tmp_path / ".claude/commands/agtoosa-build.md"
+    command.parent.mkdir(parents=True)
+    rules = tmp_path / "AGENTS.md"
+    original = {
+        command: ending.join([b"# Build", "Café".encode("utf-8"), b""]),
+        rules: ending.join([b"# Rules", "東京".encode("utf-8"), b""]),
+    }
+    for path, data in original.items():
+        path.write_bytes(data)
+    result = legacy_migrate.apply(tmp_path)
+    assert not result["data_lost"] and not command.exists()
+    assert rules.read_bytes() != original[rules]
+    backup = tmp_path / result["backup"]
+    for path, data in original.items():
+        assert (backup / path.relative_to(tmp_path)).read_bytes() == data
+    legacy_migrate.revert(tmp_path, result["id"])
+    assert {path: path.read_bytes() for path in original} == original
+
+
 def test_migration_leaves_the_current_skills_in_place(tmp_path):  # DEV-309 AC-7
     old_plan(tmp_path)
     old = tmp_path / ".claude" / "commands" / "agtoosa-build.md"
