@@ -15,7 +15,7 @@ from agtoosa.parser.doc_parser import MarkdownDocParser
 from agtoosa.parser.polyglot_parser import PolyglotParser
 from agtoosa.parser.frameworks import PrismaParser
 from agtoosa.parser.swift_parser import SwiftParser
-from agtoosa.parser.scanner import scan_workspace
+from agtoosa.parser.scanner import complete_scan_files, scan_workspace_report
 
 
 class ParserEngine:
@@ -55,20 +55,21 @@ class ParserEngine:
                 raise TimeoutError("graph refresh exceeded its time limit")
 
         _check_deadline()
-        if clean:
-            store.clear()
-
-        existing_fingerprints = store.get_fingerprints()
+        if files is None:
+            _tell("scan")
+            files = complete_scan_files(scan_workspace_report(
+                workspace_root, on_found=lambda found: _tell("scan", found)
+            ))
+        # Clean builds stage every file without touching the published snapshot.
+        existing_fingerprints = {} if clean else store.get_fingerprints()
         # Parser or resolution-config changes invalidate every fingerprint even when source
         # bytes are unchanged (DEV-066).
         signature = self.parser_signature(workspace_root)
         stored_fingerprints = existing_fingerprints
         if existing_fingerprints and store.get_metadata("parser_signature") != signature:
             existing_fingerprints = {}
-        if files is None:
-            _tell("scan")
-            files = scan_workspace(workspace_root, on_found=lambda found: _tell("scan", found))
         current_rel_paths = set()
+        failures = set() if clean else self._load_failures(store)
 
         scanned = {}
         changed = set()
@@ -84,11 +85,14 @@ class ParserEngine:
                 stat = file_path.stat()
                 mtime, size = stat.st_mtime, stat.st_size
             except (OSError, PermissionError):
+                if clean:
+                    raise
                 continue
 
             scanned[rel_path] = (file_path, content_hash, mtime, size)
-            if rel_path in existing_fingerprints and existing_fingerprints[rel_path] == content_hash:
-                # Unchanged - skip parsing
+            # A matching fingerprint describes the last successful extraction,
+            # not necessarily the last attempt (restoration or parser upgrade).
+            if rel_path not in failures and existing_fingerprints.get(rel_path) == content_hash:
                 continue
             changed.add(rel_path)
 
@@ -98,17 +102,18 @@ class ParserEngine:
         # not change would lose those edges, so re-parse every file that depended on a
         # changed or deleted file. This keeps incremental equal to a clean rebuild.
         to_reparse = set(changed)
-        for rel_path in list(changed) + deleted:
-            for dependent in store.get_dependent_files(rel_path):
-                if dependent in scanned:
-                    to_reparse.add(dependent)
+        if not clean:
+            for rel_path in list(changed) + deleted:
+                for dependent in store.get_dependent_files(rel_path):
+                    if dependent in scanned:
+                        to_reparse.add(dependent)
 
         # Stage extraction before touching the published graph (DEV-066): a file whose parser
         # raises keeps its previous nodes/edges and fingerprint, so it is retried next run and
         # is never reported as current.
         staged = []
-        failures = self._load_failures(store)
-        failures -= set(deleted)
+        # A file that never parsed has no fingerprint to put in deleted.
+        failures.intersection_update(current_rel_paths)
         # Progress goes by bytes: files differ too much in size for a count to predict the time left.
         bytes_total = sum(scanned[p][3] for p in to_reparse) or 1
         bytes_done = 0
@@ -126,6 +131,8 @@ class ParserEngine:
                         result = parser.parse(file_path, workspace_root)
                         parsed = True
                     except Exception:
+                        if clean:
+                            raise
                         failures.add(rel_path)  # recorded so reviews can report it as not examined (DEV-245)
                     break
             if parsed and result and any((n.metadata or {}).get("parse_warning") for n in result[0]):
@@ -139,6 +146,11 @@ class ParserEngine:
                                 node_type=NodeType.FILE, path=rel_path)], [])
             staged.append((rel_path, content_hash, mtime, size, result))
             _check_deadline()
+
+        # A first scan can report syntax warnings, but never replace an existing
+        # snapshot with a partial clean rebuild.
+        if clean and failures and store.get_fingerprints():
+            raise RuntimeError(f"Clean rebuild failed to parse {len(failures)} file(s); graph not updated")
 
         all_nodes: List[Node] = []
         all_edges: List[Edge] = []
@@ -154,11 +166,22 @@ class ParserEngine:
         from agtoosa.parser.resolver import SymbolResolver
         _check_deadline()
         _tell("save")
+        _check_deadline()
         resolver = SymbolResolver(store, workspace_root=workspace_root)
+
+        def _finish_staging() -> None:
+            # The last cancellable progress event must precede the commit, even
+            # when there are no symbols to resolve.
+            _tell("records")
+            _check_deadline()
 
         def _link(conn: Any) -> None:
             _tell("link")
             resolver.resolve_all_symbols(conn, on_call=lambda done, total: _tell("link", done, total))
+            _finish_staging()
+
+        if not (all_nodes or all_edges or any(p.endswith(".swift") for p in deleted)):
+            _finish_staging()
 
         store.publish_index_run(
             replaced_paths=[r[0] for r in staged],
@@ -169,12 +192,12 @@ class ParserEngine:
             metadata={"parse_failures": json.dumps(sorted(failures)),
                       "parser_signature": signature},
             post_publish=_link,
+            clean=clean,
         )
 
         # Decisions, plan items, PRs and runs join the graph after the code index is published;
         # a source that fails keeps its earlier records (DEV-278).
         from agtoosa.graph.project_graph import ingest_project_records
-        _tell("records")
         ingest_project_records(workspace_root, store)
 
         return store.get_stats()
@@ -204,5 +227,3 @@ class ParserEngine:
         from agtoosa.parser.resolver import SymbolResolver
         resolver = SymbolResolver(store, workspace_root=workspace_root)
         resolver.resolve_all_symbols()
-
-

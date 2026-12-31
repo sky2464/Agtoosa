@@ -213,19 +213,24 @@ class GraphStore:
         conn.execute(f"DELETE FROM nodes WHERE node_type NOT IN ({node_marks});",
                      tuple(sorted(cls.MANUAL_RECORD_NODE_TYPES)))
 
+    def _reset_derived(self, conn) -> None:
+        """Reset the code index on the caller's transaction."""
+        self._delete_derived(conn)
+        conn.execute("DELETE FROM file_fingerprints;")
+        conn.execute("DELETE FROM node_embeddings;")
+        conn.execute("INSERT INTO nodes_fts(nodes_fts) VALUES('rebuild');")
+
     def clear(self, preserve_manual: bool = True) -> None:
         """Clear graph data. If preserve_manual=True, retains manual lifecycle/evidence records (DEV-042)."""
         with self._get_connection() as conn:
             if preserve_manual:
-                self._delete_derived(conn)
-                conn.execute("DELETE FROM file_fingerprints;")
-                conn.execute("DELETE FROM node_embeddings;")
+                self._reset_derived(conn)
             else:
                 conn.execute("DELETE FROM edges;")
                 conn.execute("DELETE FROM nodes;")
                 conn.execute("DELETE FROM file_fingerprints;")
                 conn.execute("DELETE FROM node_embeddings;")
-            conn.execute("INSERT INTO nodes_fts(nodes_fts) VALUES('rebuild');")
+                conn.execute("INSERT INTO nodes_fts(nodes_fts) VALUES('rebuild');")
 
     @staticmethod
     def _fingerprint_rows(fingerprints: Dict[str, Tuple]) -> List[Tuple[str, str, float, Optional[int]]]:
@@ -633,8 +638,9 @@ class GraphStore:
         fingerprints: Dict[str, Tuple],
         metadata: Dict[str, str],
         post_publish: Optional[Any] = None,
+        clean: bool = False,
     ) -> None:
-        """Publish one incremental index run in a SINGLE transaction (DEV-066).
+        """Publish one incremental or clean index run in a SINGLE transaction (DEV-066).
 
         Removes the replaced and deleted files, inserts the staged nodes and edges, records
         fingerprints and run metadata, then runs ``post_publish(conn)`` (cross-file
@@ -643,8 +649,11 @@ class GraphStore:
         """
         with self._get_connection() as conn:
             conn.execute("BEGIN IMMEDIATE;")
-            for rel_path in list(replaced_paths) + list(deleted_paths):
-                self._delete_file_rows(conn, rel_path)
+            if clean:
+                self._reset_derived(conn)
+            else:
+                for rel_path in list(replaced_paths) + list(deleted_paths):
+                    self._delete_file_rows(conn, rel_path)
             if nodes or edges:
                 self._insert_rows(conn, nodes, edges)
             if fingerprints:
@@ -964,4 +973,3 @@ if __name__ == "__main__":
         print(f"   • Total Edges: {stats.total_edges}")
         print(f"   • Files Indexed: {stats.files_indexed}")
         print(f"   • Last Indexed: {stats.last_indexed_at}")
-

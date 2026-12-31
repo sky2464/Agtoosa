@@ -1,7 +1,7 @@
 # DEV-366: Atomic indexing and parser recovery
 
 > **Cycle:** DEV-366  
-> **Status:** Amended, needs re-approval  
+> **Status:** Build-ready  
 > **Target version:** 0.0.8  
 > **Change:** fix  
 > **Type:** story  
@@ -37,9 +37,9 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Do: Reject truncated discovery before calculating deletions; preserve the prior graph on file, byte, depth or time limits. Change only: `agtoosa/parser/scanner.py`, `agtoosa/parser/__init__.py`, `tests/test_index_fault_tolerance.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_index_fault_tolerance.py -q` passes (AC-1).
-- [ ] **Task 1.2**: Do: Stage clean rebuilds and reset derived rows inside publication; failures and cancellation preserve previous snapshots and manual data. Change only: `agtoosa/parser/__init__.py`, `agtoosa/graph/store.py`, `tests/test_index_publication.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_index_publication.py -q` passes (AC-2).
-- [ ] **Task 1.3**: Do: Retry recorded parse failures despite matching fingerprints and clear stale failures on exact restoration. Change only: `agtoosa/parser/__init__.py`, `tests/test_index_fault_tolerance.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_index_fault_tolerance.py -q` passes (AC-3).
+- [x] **Task 1.1**: Do: Reject truncated discovery before calculating deletions; preserve the prior graph on file, byte, depth or time limits. Change only: `agtoosa/parser/scanner.py`, `agtoosa/parser/__init__.py`, `tests/test_index_fault_tolerance.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_index_fault_tolerance.py -q` passes (AC-1).
+- [x] **Task 1.2**: Do: Stage clean rebuilds and reset derived rows inside publication; failures and cancellation preserve previous snapshots and manual data. Change only: `agtoosa/parser/__init__.py`, `agtoosa/graph/store.py`, `tests/test_index_publication.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_index_publication.py -q` passes (AC-2).
+- [x] **Task 1.3**: Do: Retry recorded parse failures despite matching fingerprints and clear stale failures on exact restoration. Change only: `agtoosa/parser/__init__.py`, `tests/test_index_fault_tolerance.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_index_fault_tolerance.py -q` passes (AC-3).
 
 ## 4. Dependencies
 
@@ -56,7 +56,14 @@
 ## Approval
 
 - 2026-12-31: approved by Perplexity (spec 801f9b1bce15), recorded by an agent
+- 2026-12-31: approved by Perplexity (spec 2809974f765b), recorded by an agent
 
 ## Amendments
 
 - 2026-12-31: Queue now; reapprove in the isolated build branch together with regression tests for all three criteria. (after approval; needs re-approval)
+
+## Evidence
+
+- 2026-12-31 Task 1.1: `python -m pytest tests/test_index_fault_tolerance.py -q` passed (exit 0)
+- 2026-12-31 Task 1.2: `python -m pytest tests/test_index_publication.py -q` passed (exit 0)
+- 2026-12-31 Task 1.3: `python -m pytest tests/test_index_fault_tolerance.py -q` passed (exit 0)
