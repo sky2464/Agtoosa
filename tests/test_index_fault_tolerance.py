@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser import ParserEngine
 from agtoosa.parser.python_parser import PythonASTParser
@@ -18,6 +20,40 @@ def _index(root: Path, db: Path, clean=False) -> GraphStore:
     store = GraphStore(db)
     ParserEngine().index_workspace(root, store, clean=clean)
     return store
+
+
+# DEV-366 AC-1: a limited walk is not a deletion list.
+# DEV-366 AC-2: clean discovery must leave the last publication intact too.
+@pytest.mark.parametrize("clean", [False, True])
+@pytest.mark.parametrize("limit", ["max_files", "max_total_bytes", "max_depth", "max_seconds"])
+def test_truncated_discovery_preserves_snapshot(tmp_path, monkeypatch, clean, limit):
+    root = tmp_path / "src"
+    deep = root / "one" / "two"
+    deep.mkdir(parents=True)
+    (root / "a.py").write_text("def a(): pass\n")
+    (deep / "b.py").write_text("def b(): pass\n")
+    store = _index(root, tmp_path / "g.db")
+    before = _snapshot(store), store.get_fingerprints()
+    monkeypatch.setenv(f"AGTOOSA_SCAN_{limit.upper()}", "1e-12" if limit == "max_seconds" else "1")
+    with pytest.raises(RuntimeError, match=limit):
+        ParserEngine().index_workspace(root, store, clean=clean)
+    assert (_snapshot(store), store.get_fingerprints()) == before
+
+
+# DEV-366 AC-3: exact restoration after a failure, with parser invalidation.
+def test_restored_bytes_clear_failure_after_parser_upgrade(tmp_path, monkeypatch):
+    path = tmp_path / "m.py"
+    original = "def good(): pass\n"
+    path.write_text(original)
+    store = _index(tmp_path, tmp_path / "g.db")
+    path.write_text("def broken(\n")
+    ParserEngine().index_workspace(tmp_path, store)
+    assert json.loads(store.get_metadata("parse_failures")) == ["m.py"]
+    path.write_text(original)
+    monkeypatch.setattr(ParserEngine, "PARSER_VERSION", ParserEngine.PARSER_VERSION + 1)
+    ParserEngine().index_workspace(tmp_path, store)
+    assert json.loads(store.get_metadata("parse_failures")) == []
+    assert store.get_node("func:m.py:good")
 
 
 def test_failed_extraction_retains_old_function_and_is_not_marked_current(tmp_path, monkeypatch):

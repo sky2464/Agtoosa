@@ -269,6 +269,16 @@ class ScanReport:
         }
 
 
+def complete_scan_files(report: ScanReport) -> List[Path]:
+    """Only a complete discovery is authoritative for detecting deletions."""
+    if report.truncated:
+        raise RuntimeError(f"Workspace scan truncated: {report.truncated}; graph not updated")
+    return report.files
+
+
+__benchmark_args__ = {"complete_scan_files": (ScanReport(files=[Path("src/main.py")]),)}
+
+
 def _looks_binary(path: Path) -> bool:
     """A NUL byte in the first block marks a blob. Opens read-only, never follows into other tools."""
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)

@@ -15,7 +15,7 @@ from agtoosa.parser.doc_parser import MarkdownDocParser
 from agtoosa.parser.polyglot_parser import PolyglotParser
 from agtoosa.parser.frameworks import PrismaParser
 from agtoosa.parser.swift_parser import SwiftParser
-from agtoosa.parser.scanner import scan_workspace
+from agtoosa.parser.scanner import complete_scan_files, scan_workspace_report
 
 
 class ParserEngine:
@@ -55,6 +55,11 @@ class ParserEngine:
                 raise TimeoutError("graph refresh exceeded its time limit")
 
         _check_deadline()
+        if files is None:
+            _tell("scan")
+            files = complete_scan_files(scan_workspace_report(
+                workspace_root, on_found=lambda found: _tell("scan", found)
+            ))
         if clean:
             store.clear()
 
@@ -65,9 +70,6 @@ class ParserEngine:
         stored_fingerprints = existing_fingerprints
         if existing_fingerprints and store.get_metadata("parser_signature") != signature:
             existing_fingerprints = {}
-        if files is None:
-            _tell("scan")
-            files = scan_workspace(workspace_root, on_found=lambda found: _tell("scan", found))
         current_rel_paths = set()
 
         scanned = {}
@@ -204,5 +206,4 @@ class ParserEngine:
         from agtoosa.parser.resolver import SymbolResolver
         resolver = SymbolResolver(store, workspace_root=workspace_root)
         resolver.resolve_all_symbols()
-
 
