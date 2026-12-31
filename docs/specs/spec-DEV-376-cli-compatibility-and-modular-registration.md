@@ -1,7 +1,7 @@
 # DEV-376: CLI compatibility and modular registration
 
 > **Cycle:** DEV-376  
-> **Status:** Amended, needs re-approval  
+> **Status:** Build-ready  
 > **Target version:** 0.0.9  
 > **Change:** fix  
 > **Type:** story  
@@ -37,9 +37,9 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Do: Capture CLI parsing, JSON, exit code and installed wheel behavior for representative commands. Change only: `tests/test_cli_contracts.py`, `tests/test_installed_contracts.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_cli_contracts.py tests/test_installed_contracts.py -q` passes (AC-1).
-- [ ] **Task 1.2**: Do: Isolate feature-lens tests in disposable workspaces without touching the developer database. Change only: `tests/test_feature_lens.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_feature_lens.py -q` passes (AC-2).
-- [ ] **Task 1.3**: Do: Extract command registration and dispatch by domain without changing public behavior or adding dependencies. Change only: `agtoosa/cli/main.py`, `agtoosa/cli/registry.py`, `agtoosa/cli/commands/`, `agtoosa/cli/graph_cmd.py`, `agtoosa/cli/lifecycle_cmd.py`, `tests/test_cli_contracts.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_cli_contracts.py -q` passes (AC-3).
+- [x] **Task 1.1**: Do: Capture CLI parsing, JSON, exit code and installed wheel behavior for representative commands. Change only: `tests/test_cli_contracts.py`, `tests/test_installed_contracts.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_cli_contracts.py tests/test_installed_contracts.py -q` passes (AC-1).
+- [x] **Task 1.2**: Do: Isolate feature-lens tests in disposable workspaces without touching the developer database. Change only: `tests/test_feature_lens.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_feature_lens.py -q` passes (AC-2).
+- [x] **Task 1.3**: Do: Extract command registration and dispatch by domain without changing public behavior or adding dependencies. Change only: `agtoosa/cli/main.py`, `agtoosa/cli/registry.py`, `agtoosa/cli/commands/`, `agtoosa/cli/graph_cmd.py`, `agtoosa/cli/lifecycle_cmd.py`, `tests/test_cli_contracts.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_cli_contracts.py -q` passes (AC-3).
 
 ## 4. Dependencies
 
@@ -56,7 +56,14 @@
 ## Approval
 
 - 2026-12-31: approved by Perplexity (spec 66d4623fd72c), recorded by an agent
+- 2026-12-31: approved by Perplexity (spec d714531e50ea), recorded by an agent
 
 ## Amendments
 
 - 2026-12-31: Queue now; reapprove in the isolated build branch together with regression tests for all three criteria. (after approval; needs re-approval)
+
+## Evidence
+
+- 2026-12-31 Task 1.1: `python -m pytest tests/test_cli_contracts.py tests/test_installed_contracts.py -q` passed (exit 0)
+- 2026-12-31 Task 1.2: `python -m pytest tests/test_feature_lens.py -q` passed (exit 0)
+- 2026-12-31 Task 1.3: `python -m pytest tests/test_cli_contracts.py -q` passed (exit 0)

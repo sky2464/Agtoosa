@@ -3,6 +3,7 @@
 import contextlib
 import io
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 
@@ -14,23 +15,36 @@ from agtoosa.graph.visualizer import VisualizerEngine
 class TestFeatureSliceLens(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        # Other tests can leave a stub .agtoosa/graph.db in the repo root, so
-        # always index the real repository before checking slices.
+        # DEV-376 AC-2: index only disposable inputs, never the checkout or its graph.
         from agtoosa.cli.main import main
 
-        repo_root = Path(__file__).resolve().parent.parent
+        fixture = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(fixture.cleanup)
+        cls.repo_root = Path(fixture.name).resolve()
+        cls.db_path = cls.repo_root / ".agtoosa" / "graph.db"
+        source = Path(__file__).resolve().parents[1]
+        for name in ("docs/specs/spec-DEV-001-native-graph.md",
+                     "docs/specs/spec-DEV-063-horizontal-pipeline-swimlane-dag.md",
+                     "agtoosa/core/model.py", "tests/test_swimlane_layout.py"):
+            target = cls.repo_root / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source / name, target)
+        # Keep the slice-size assertion meaningful without indexing the whole repository.
+        (cls.repo_root / "unrelated.py").write_text(
+            "".join(f"def unrelated_{i}(): return {i}\n" for i in range(1500)), encoding="utf-8")
         with contextlib.redirect_stdout(io.StringIO()):
-            main(["build", str(repo_root)])
+            code = main(["-C", str(cls.repo_root), "graph", "build"])
+        if code != 0 or not cls.db_path.is_file():
+            raise AssertionError("Failed to index the feature-lens fixture")
 
-    def setUp(self):
-        self.repo_root = Path(__file__).resolve().parent.parent
-        self.db_path = self.repo_root / ".agtoosa" / "graph.db"
+    def test_missing_story_in_isolated_graph(self):
+        # DEV-376 AC-2
+        store = GraphStore(self.db_path)
+        self.assertIsNone(store.extract_feature_slice("DEV-999", workspace_root=self.repo_root))
+        self.assertIsNone(store.get_node("file:agtoosa/cli/main.py"))
 
     def test_feature_slice_extraction_dev_001(self):
         """Verify vertical slice extraction for DEV-001 isolates story, criteria, code, and tests."""
-        if not self.db_path.exists():
-            self.skipTest(".agtoosa/graph.db not found for slice test")
-
         store = GraphStore(self.db_path)
         extractor = FeatureSliceExtractor(store, workspace_root=self.repo_root)
         sl = extractor.extract_slice("DEV-001")
@@ -47,11 +61,8 @@ class TestFeatureSliceLens(unittest.TestCase):
         total_graph_nodes = store.get_stats().total_nodes
         self.assertLess(len(sl["nodes"]), total_graph_nodes * 0.1, "Slice must isolate < 10% of total nodes")
 
-    def test_feature_slice_extraction_dev_061(self):
+    def test_feature_slice_extraction_dev_063(self):
         """Verify vertical slice extraction for DEV-063 includes swimlane assets and tests."""
-        if not self.db_path.exists():
-            self.skipTest(".agtoosa/graph.db not found for slice test")
-
         store = GraphStore(self.db_path)
         sl = store.extract_feature_slice("DEV-063", workspace_root=self.repo_root)
 
@@ -71,9 +82,6 @@ class TestFeatureSliceLens(unittest.TestCase):
 
     def test_context_pack_generation(self):
         """Verify Markdown context pack formatting for Cursor / Claude prompt injection."""
-        if not self.db_path.exists():
-            self.skipTest(".agtoosa/graph.db not found for slice test")
-
         store = GraphStore(self.db_path)
         extractor = FeatureSliceExtractor(store, workspace_root=self.repo_root)
         sl = extractor.extract_slice("DEV-001")
@@ -87,9 +95,6 @@ class TestFeatureSliceLens(unittest.TestCase):
 
     def test_shared_kernel_detection(self):
         """Verify detection of shared kernel hubs across multiple stories."""
-        if not self.db_path.exists():
-            self.skipTest(".agtoosa/graph.db not found for slice test")
-
         store = GraphStore(self.db_path)
         extractor = FeatureSliceExtractor(store, workspace_root=self.repo_root)
         shared = extractor.detect_shared_kernels(["DEV-001", "DEV-063"])
