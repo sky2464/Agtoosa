@@ -153,7 +153,7 @@ class ReleaseTransaction:
         try:
             # Journal only the next attempted change, not untouched destinations.
             for path, new in self.after.items():
-                name = str(path.relative_to(self.root))
+                name = path.relative_to(self.root).as_posix()
                 old, mode = self.before[path], self.modes[path]
                 with self.db:
                     self.db.execute("INSERT INTO pending VALUES (?, ?, ?, ?)", (name, old, new, mode))
