@@ -48,6 +48,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | 0.0.9 | Released | 2026-12-31 | 4 of 4 stories done | DEV-374, DEV-375, DEV-376, DEV-377 |
 | 0.0.10 | Released | 2026-12-31 | 1 of 1 stories done | DEV-379 |
 | 0.0.11 | Planned | — | 1 of 1 stories done | DEV-380 |
+| 0.1.0 | Planned | — | 0 of 10 stories done | DEV-381, DEV-382, DEV-383, DEV-384, DEV-385, DEV-386, DEV-387, DEV-388, DEV-389, DEV-390 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -138,10 +139,22 @@ DEV-342 first: it is small and unblocks Rust and Swift projects. Then the legacy
 
 Eight 0.0.8 stories addressed indexing, benchmarks, impact analysis, queue execution, shipping, plan merges, MCP errors and editor behavior. The four 0.0.9 stories followed with graph batching, release checks and modular CLI and MCP interfaces. See the Delivered rows for the individual specifications and the release table for status.
 
-The proposed 0.1.0 product features are not part of this queue.
+### Wave 15: Trusted engineering and autonomous delivery, 0.1.0
+
+Start independent foundations together. Client work follows the trust contract; dispatch follows provider and routing work. The delivery loop needs the verdict, dispatch and controls. Qualify the combined product last. Each spec contains its file boundaries and verification command.
 
 | # | Story | Title | Issue | Spec | Parallel |
 |---|---|---|---|---|---|
+| 1 | DEV-381 | Explain graph confidence and freshness in one result | — | [spec](specs/spec-DEV-381-explain-graph-confidence-and-freshness-in-one-result.md) | n/a |
+| 2 | DEV-382 | Measure graph performance at multiple scales | — | [spec](specs/spec-DEV-382-measure-graph-performance-at-multiple-scales.md) | n/a |
+| 3 | DEV-383 | Verify AI delivery from evidence | — | [spec](specs/spec-DEV-383-verify-ai-delivery-from-evidence.md) | n/a |
+| 4 | DEV-384 | Run command and native providers under one privacy policy | — | [spec](specs/spec-DEV-384-run-command-and-native-providers-under-one-privacy-policy.md) | n/a |
+| 5 | DEV-385 | Choose eligible agents within hard limits | — | [spec](specs/spec-DEV-385-choose-eligible-agents-within-hard-limits.md) | n/a |
+| 6 | DEV-386 | Show graph trust across developer tools | — | [spec](specs/spec-DEV-386-show-graph-trust-across-developer-tools.md) | n/a |
+| 7 | DEV-387 | Connect policy routing to isolated agent runs | — | [spec](specs/spec-DEV-387-connect-policy-routing-to-isolated-agent-runs.md) | n/a |
+| 8 | DEV-388 | Control automation scope and checkpoints | — | [spec](specs/spec-DEV-388-control-automation-scope-and-checkpoints.md) | n/a |
+| 9 | DEV-389 | Run approved work until release or backlog completion | — | [spec](specs/spec-DEV-389-run-approved-work-until-release-or-backlog-completion.md) | n/a |
+| 10 | DEV-390 | Qualify the verified delivery release | — | [spec](specs/spec-DEV-390-qualify-the-verified-delivery-release.md) | n/a |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
