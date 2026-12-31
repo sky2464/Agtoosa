@@ -4,7 +4,7 @@ You need [Python 3.11 or newer](https://www.python.org/downloads/) and [Git](htt
 
 ## The newest version
 
-This installs the current `main` branch.
+This installs the newest [release](https://github.com/sky2464/Agtoosa/releases) after checking its SHA-256. To try unreleased changes from the `main` branch, add `--main` (Windows: `-Main`).
 
 **macOS / Linux**
 
@@ -43,6 +43,7 @@ The checked wheel is kept in `~/.agtoosa/releases/`, because `uv` and `pipx` rem
 | macOS / Linux | Windows | What it does |
 |---|---|---|
 | `--ref v0.0.6` | `-Ref v0.0.6` | Install that release |
+| `--main` | `-Main` | Install the current `main` branch, which can hold unreleased changes |
 | `--dry-run` | `-DryRun` | Check the release, show what would be installed, and change nothing |
 | `--onboard` | `-Onboard` | Also set up the project in the current folder |
 

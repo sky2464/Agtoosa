@@ -12,6 +12,7 @@ from agtoosa.cli.graph_cmd import get_default_db_path
 from agtoosa.core.context_compiler import DEFAULT_PACK_BUDGET, ContextCompiler
 from agtoosa.core.lifecycle import LifecycleEngine
 from agtoosa.core.schema_check import SchemaError
+from agtoosa.core.story_ids import story_order
 
 
 def cmd_context_compile(args: Any, workspace_root: Path) -> int:
@@ -403,11 +404,16 @@ def cmd_lifecycle_ship(args: Any, workspace_root: Path) -> int:
         return 1
 
 
-def _print_not_checked(findings: List[Any]) -> None:
-    """Say it on the terminal too, so a passing build never hides a change nobody saw."""
-    for f in findings:
-        if f.category == "CHECK_FAILED":
-            print(f"   ⚠️  {f.message}")
+MAX_SHOWN_FINDINGS = 10
+
+
+def _print_findings(findings: List[Any]) -> None:
+    """Name each finding on the terminal, so a warning always says what it is about (DEV-379)."""
+    shown = [f for f in findings if f.severity != "INFO" or f.category == "CHECK_FAILED"]
+    for f in shown[:MAX_SHOWN_FINDINGS]:
+        print(f"   {'🚫' if f.severity == 'ERROR' else '⚠️ '} {f.category}: {f.message}")
+    if len(shown) > MAX_SHOWN_FINDINGS:
+        print(f"   … and {len(shown) - MAX_SHOWN_FINDINGS} more. Save them all with --output-comment <file>")
 
 
 def cmd_ci_review(args: Any, workspace_root: Path) -> int:
@@ -445,7 +451,7 @@ def cmd_ci_review(args: Any, workspace_root: Path) -> int:
     print(f"   • Base Git Ref: {base_ref}")
     print(f"   • Modified Files: {len(report.modified_files)}")
     print(f"   • Invariant Findings: {sum(f.severity != 'INFO' for f in report.findings)}")
-    _print_not_checked(report.findings)
+    _print_findings(report.findings)
 
     if output_comment:
         print(f"   • PR Comment Written: {output_comment}")
@@ -489,7 +495,7 @@ def cmd_ci_check(args: Any, workspace_root: Path) -> int:
         base_ref=base_ref,
         strict=strict
     )
-    _print_not_checked(report.findings)
+    _print_findings(report.findings)
     return exit_code
 
 
@@ -994,8 +1000,7 @@ def cmd_lifecycle_spec(args: Any, workspace_root: Path) -> int:
             num_part = sid.split("-")[1]
             return (0, int(num_part) if num_part.isdigit() else 0)
         elif sid.startswith("DEV-"):
-            num_part = sid.split("-")[1]
-            return (1, int(num_part) if num_part.isdigit() else 999)
+            return (1, *story_order(sid))
         return (2, sid)
 
     stories_data.sort(key=_sort_key)

@@ -41,7 +41,7 @@ STATE = RUNS / "state.json"
 OWNER = "owner.json"
 HEARTBEAT_SECONDS = 5.0
 STOP_WAIT_SECONDS = 10.0
-RUN_ID = re.compile(r"^DEV-\d+-[A-Za-z0-9._-]+$")
+RUN_ID = re.compile(r"^DEV-\d+[a-z]?-[A-Za-z0-9._-]+$")
 
 
 class RecoveryError(ValueError):
@@ -365,7 +365,7 @@ class Recovery:
             raise RecoveryError(f"{STATE.as_posix()} is tracked by git; a repository may not direct recovery")
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
-            if not re.fullmatch(r"DEV-\d+", data["story"]) or not isinstance(data["git_settings"], dict):
+            if not re.fullmatch(r"DEV-\d+[a-z]?", data["story"]) or not isinstance(data["git_settings"], dict):
                 raise ValueError("bad story or settings")
             for entry in data["units"].values():
                 if not RUN_ID.match(entry["run_id"]) or not self._is_lane(entry["lane"]) or not isinstance(entry["groups"], list):

@@ -9,12 +9,13 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Set
 
+from agtoosa.core.story_ids import story_order
 from agtoosa.workflow import next_router, plan_sync, release_plan
 from agtoosa.workflow.scan_report import is_test_path
 
 QUEUE_HEADING = re.compile(r"^##\s+Next Development Queue", re.IGNORECASE)
 SECTION_HEADING = re.compile(r"^###\s+(Wave\s+\d+.*)$", re.IGNORECASE)
-SHIPPED_ROW = re.compile(r"^\|\s*(DEV-\d+)\s*\|\s*([^|]+?)\s*\|\s*Shipped\s+(\d{4}-\d{2}-\d{2})", re.MULTILINE)
+SHIPPED_ROW = re.compile(r"^\|\s*(DEV-\d+[a-z]?)\s*\|\s*([^|]+?)\s*\|\s*Shipped\s+(\d{4}-\d{2}-\d{2})", re.MULTILINE)
 EPIC_TITLE = re.compile(r"^#\s+(?:Epic\s+)?(EPIC-\d+)[:\s—-]+(.+)$", re.MULTILINE)
 CHECKBOX = re.compile(r"^\s*-\s+\[([ xX])\]", re.MULTILINE)
 BUILD_COMMAND = "agtoosa graph build"
@@ -26,7 +27,11 @@ RECENT = 3
 
 def _story_view(story: next_router.Story, links: Optional[Mapping[str, Mapping[str, Any]]]) -> Dict[str, Any]:
     done = len(story.tasks) - len(story.open_tasks)
-    if not story.has_spec:
+    if story.old_plan:
+        state = f"listed in the older plan layout: {story.old_plan['status']}"
+        if story.old_plan["total"]:
+            state += f", {story.old_plan['done']}/{story.old_plan['total']} tasks done"
+    elif not story.has_spec:
         state = "needs a spec"
     elif story.backlogged:
         state = "parked"
@@ -102,7 +107,7 @@ def overview(root: Path, links: Optional[Mapping[str, Mapping[str, Any]]] = None
     queued = sorted((s for s in stories.values() if s.queue_rank is not None), key=lambda s: s.queue_rank or 0)
     listed = queued + [s for s in open_ones.values() if s.queue_rank is None]
     shipped = {m.group(1): {"id": m.group(1), "title": m.group(2), "date": m.group(3)} for m in SHIPPED_ROW.finditer(text)}
-    recent = sorted(shipped.values(), key=lambda s: (s["date"], int(s["id"].split("-")[1])), reverse=True)[:RECENT]
+    recent = sorted(shipped.values(), key=lambda s: (s["date"], story_order(s["id"])), reverse=True)[:RECENT]
     done = sum(1 for s in plan_sync.collect(root).values() if s["status"] == "done")
     return {"present": bool(text), "releases": _releases(root), "parts": _waves(text, stories) + _epics(root), "open": [_story_view(s, links) for s in listed],
             "delivered": done, "recent": recent, "graph": links is not None}

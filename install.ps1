@@ -5,13 +5,15 @@
 #   irm https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.ps1 | iex
 #   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.ps1))) -Onboard
 #   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/sky2464/Agtoosa/main/install.ps1))) -Ref v0.0.6
-#   OR inside repo: .\install.ps1 [-Onboard] [-Ref vX.Y.Z] [-DryRun]
+#   OR inside repo: .\install.ps1 [-Onboard] [-Ref vX.Y.Z | -Main] [-DryRun]
 # ==============================================================================
 
 param(
     [switch]$Onboard,
-    # Install this release after checking its SHA-256 (default: the newest main).
+    # Install this release after checking its SHA-256 (default: the newest release).
     [string]$Ref,
+    # Install the current main branch, which can hold unreleased changes.
+    [switch]$Main,
     # Show what would be installed and change nothing.
     [switch]$DryRun
 )
@@ -21,6 +23,7 @@ $ErrorActionPreference = "Stop"
 if ($env:AGTOOSA_ONBOARD -eq "1") { $Onboard = $true }
 
 $RepoUrl = "git+https://github.com/sky2464/Agtoosa.git"
+$LatestUrl = "https://api.github.com/repos/sky2464/Agtoosa/releases/latest"
 $ReleasesUrl = "https://github.com/sky2464/Agtoosa/releases/download"
 $InstallDir = Join-Path $HOME ".local\bin"
 
@@ -58,7 +61,7 @@ if (-not $PythonCmd) {
     exit 1
 }
 
-Write-Host "   • Found Python: $PythonCmd ($PythonVer)" -ForegroundColor Green
+Write-Host "   • Found Python: $PythonCmd ($PythonVer) (uv or pipx may run Agtoosa with another version)" -ForegroundColor Green
 
 # Errors are thrown, not 'exit': exit would close the window of a one-line install.
 function Get-ReleaseAsset($Url, $File, $MissingMessage) {
@@ -74,12 +77,21 @@ function Get-ReleaseAsset($Url, $File, $MissingMessage) {
     }
 }
 
-# Determine package target (pinned release, local repo or GitHub)
+# Without -Ref or -Main, outside a checkout: install the newest release (DEV-379).
+$InCheckout = (Test-Path "pyproject.toml") -and ((Get-Content "pyproject.toml" -Raw) -match 'name\s*=\s*"agtoosa"')
+if ($Pinned -and $Main) { throw "Use -Ref or -Main, not both. Nothing was installed or changed." }
+if (-not $Pinned -and -not $Main -and -not $InCheckout) {
+    try { $Ref = (Invoke-RestMethod -Uri $LatestUrl).tag_name } catch { $Ref = "" }
+    if (-not $Ref) { throw "Could not find the newest release. Try again, or name one with -Ref vX.Y.Z. Nothing was installed or changed." }
+    $Pinned = $true
+}
+
+# Determine package target (release, local repo or main)
 $PkgSpec = $RepoUrl
 if ($Pinned) {
     $Version = $Ref -replace "^v", ""
     if ($Version -notmatch "^[0-9]+\.[0-9]+\.[0-9]+((a|b|rc)[0-9]+)?$") {
-        throw "'$Ref' is not a release. Use -Ref vX.Y.Z, or leave -Ref out to install the newest main. Nothing was installed or changed."
+        throw "'$Ref' is not a release. Use -Ref vX.Y.Z, or leave -Ref out to install the newest release. Nothing was installed or changed."
     }
     $Wheel = "agtoosa-$Version-py3-none-any.whl"
     $DownloadDir = Join-Path ([System.IO.Path]::GetTempPath()) ("agtoosa-" + [guid]::NewGuid())
@@ -105,14 +117,11 @@ if ($Pinned) {
     } finally {
         Remove-Item -Path $DownloadDir -Recurse -Force -ErrorAction SilentlyContinue
     }
-} elseif (Test-Path "pyproject.toml") {
-    $tomlContent = Get-Content "pyproject.toml" -Raw
-    if ($tomlContent -match 'name\s*=\s*"agtoosa"') {
-        $PkgSpec = (Get-Location).Path
-        Write-Host "   • Detected local repository: $PkgSpec" -ForegroundColor Green
-    }
+} elseif ($InCheckout -and -not $Main) {
+    $PkgSpec = (Get-Location).Path
+    Write-Host "   • Detected local repository: $PkgSpec" -ForegroundColor Green
 } else {
-    Write-Host "   • Package source: $PkgSpec" -ForegroundColor Green
+    Write-Host "   • Package source: $PkgSpec (main, may hold unreleased changes)" -ForegroundColor Green
 }
 
 if ($DryRun) {

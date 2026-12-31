@@ -117,13 +117,9 @@ def dispatch(args, workspace_root):
         from agtoosa.workflow import onboard as _ob
         _ob._CLI_ACCEPT = getattr(args, "dispatch_preset", None)
         try:
-            code = cmd_onboard(args, workspace_root)
+            return cmd_onboard(args, workspace_root)
         finally:
             _ob._CLI_ACCEPT = None
-        if code == 0 and not getattr(args, "json", False) and _ob.LAST_DISPATCH.get("offers"):
-            for offer in _ob.LAST_DISPATCH["offers"]:
-                print(f"   Dispatch preset:         {offer['tool']} detected; run `agtoosa onboard --dispatch-preset {offer['tool']}` to accept")
-        return code
     elif args.command == "offboard":
         from agtoosa.cli.offboard_cmd import cmd_offboard
         return cmd_offboard(args, workspace_root)

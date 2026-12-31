@@ -229,7 +229,7 @@ def test_cmd_revert_34(monkeypatch, ws, capsys):
 def test_cmd_plan_35(monkeypatch, ws, capsys):
     args, root = capture_args(monkeypatch, plan_cmds, 'cmd_plan', ['plan', 'check'], ws)
     assert plan_cmds.cmd_plan(args, root) == 0
-    assert 'Plan is valid' in capsys.readouterr().out
+    assert 'Nothing was checked' in capsys.readouterr().out  # an empty plan, DEV-379 AC-3
 
 
 def test_cmd_adapters_36(monkeypatch, ws, capsys):

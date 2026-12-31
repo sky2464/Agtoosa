@@ -19,7 +19,7 @@ from agtoosa.core import agent_rules as ar
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser.scanner import scan_workspace
 from agtoosa.security import policy as pol
-from agtoosa.workflow import adapters, command_log, hook_guard, instruction_audit, setup_transactions
+from agtoosa.workflow import adapters, command_log, hook_guard, instruction_audit, project_layout, setup_transactions
 
 SCHEMA = 1
 GUARD_STALE_SECONDS = 24 * 3600
@@ -251,6 +251,21 @@ def check_instructions(root: Path) -> Dict[str, str]:
     return _c("instructions", "warn", f"{len(problems)} problem(s): {shown}{more}", "edit the named instruction files; doctor never changes them")
 
 
+def check_docs_case(root: Path) -> Dict[str, str]:
+    renames = project_layout.wrong_case(root)
+    if renames:
+        return _c("docs_case", "warn", project_layout.case_problem(renames), project_layout.case_fix(renames))
+    return _c("docs_case", "ok", "git tracks docs/ in the case Agtoosa uses")
+
+
+def check_old_hooks(root: Path) -> Dict[str, str]:
+    old = project_layout.old_claude_hooks(root)
+    if old:
+        return _c("old_hooks", "warn", f"{len(old)} hook command(s) from an older AgToosa in .claude/settings.json: {'; '.join(old)}",
+                  "remove those entries by hand if you no longer want them; Agtoosa never deletes them")
+    return _c("old_hooks", "ok", "no hook commands from an older AgToosa")
+
+
 def check_commands(root: Path) -> Dict[str, str]:
     failed = command_log.failed_commands(root)
     if not failed:
@@ -261,7 +276,8 @@ def check_commands(root: Path) -> Dict[str, str]:
 
 CHECKS: List[Callable[[Path], Dict[str, str]]] = [
     check_python, check_install, check_hooks, check_git_hooks, check_guard, check_graph, check_adapters,
-    check_dispatch, check_state, check_writable, check_key, check_instructions, check_commands, check_setup,
+    check_dispatch, check_state, check_writable, check_key, check_instructions, check_docs_case, check_old_hooks,
+    check_commands, check_setup,
 ]
 
 

@@ -19,6 +19,7 @@ from typing import Any, Dict, List, Optional, Sequence
 
 from agtoosa.core import safe_write
 from agtoosa.core import versioning as vr
+from agtoosa.core.story_ids import story_order
 from agtoosa.core.versioning import Version, VersionError
 from agtoosa.workflow import constitution, plan_sync
 from agtoosa.workflow.release_transaction import ReleaseTransaction, shipping
@@ -32,10 +33,10 @@ QUEUE = re.compile(r"^## Next Development Queue", re.MULTILINE)
 TARGET_LINE = re.compile(r"^>[ \t]*\*\*Target version:\*\*[ \t]*([^\n]*?)[ \t]*$", re.MULTILINE)
 CHANGE_LINE = re.compile(r"^>[ \t]*\*\*Change:\*\*[ \t]*(\w+)", re.MULTILINE)
 STATUS_LINE = re.compile(r"^>[ \t]*\*\*Status:\*\*[^\n]*$", re.MULTILINE)
-TITLE = re.compile(r"^# DEV-\d+: (.+)$", re.MULTILINE)
+TITLE = re.compile(r"^# DEV-\d+[a-z]?: (.+)$", re.MULTILINE)
 TASK = re.compile(r"^- \[([ xX])\] ", re.MULTILINE)
 DATED = re.compile(r"^## \[?v?(\d[^\s\]]*)\]? - (\d{4}-\d{2}-\d{2})", re.MULTILINE)
-SPEC_NAME = re.compile(r"^spec-(DEV-\d+)\b")
+SPEC_NAME = re.compile(r"^spec-(DEV-\d+[a-z]?)\b")
 FIX = re.compile(r"\b(?:fix(?:es|ed)?|bugs?|typos?|crash(?:es)?|regression|hotfix|patch)\b", re.IGNORECASE)
 BREAKING = re.compile(r"\b(?:breaking change|backwards?[- ]incompatible|not backwards?[- ]compatible|breaks existing)\b", re.IGNORECASE)
 NEGATED = re.compile(r"\b(?:no|not a|without(?: a)?|never a|isn't a|non-?)\s*$", re.IGNORECASE)
@@ -73,7 +74,7 @@ def _tagged(root: Path) -> List[Version]:
 def _archived_ids(listing: str) -> set[str]:
     """Only archived specs, not planned work or mentions in the changelog, prove delivery."""
     return {m.group(1) for name in listing.splitlines()
-            if (m := re.fullmatch(r"spec-(DEV-\d+)-.+\.md", name))}
+            if (m := re.fullmatch(r"spec-(DEV-\d+[a-z]?)(?:-.+)?\.md", name))}
 
 
 def early_deliveries(root: Path, everything: Dict[str, Dict[str, Any]]) -> List[Dict[str, str]]:
@@ -247,7 +248,7 @@ def stories(root: Path) -> Dict[str, Dict[str, Any]]:
 
 
 def _in_version(all_stories: Dict[str, Dict[str, Any]], version: Version) -> List[Dict[str, Any]]:
-    return sorted((s for s in all_stories.values() if s["target"] == version), key=lambda s: int(s["id"].split("-")[1]))
+    return sorted((s for s in all_stories.values() if s["target"] == version), key=lambda s: story_order(s["id"]))
 
 
 def set_header(text: str, label: str, value: str) -> str:
@@ -280,7 +281,7 @@ def _released_members(text: str) -> Dict[str, List[str]]:
         row = ROW.match(line)
         if row and row.group(2) == "Released" and vr.looks_like_version(row.group(1)):
             version = str(vr.read_version(row.group(1)))
-            members.setdefault(version, []).extend(re.findall(r"\bDEV-\d+\b", line))
+            members.setdefault(version, []).extend(re.findall(r"\bDEV-\d+[a-z]?\b", line))
     return members
 
 
@@ -509,7 +510,7 @@ def record_problems(root: Path, everything: Dict[str, Dict[str, Any]]) -> List[D
                 out.append({"story": sid, "item": f"{sid} has a missing or mismatched spec link",
                             "fix": f"link to {expected}"})
     for sid, row in master.items():
-        if sid not in everything and re.search(r"(?:^|/)spec-DEV-\d+", row.get("spec_link", "")):
+        if sid not in everything and re.search(r"(?:^|/)spec-DEV-\d+[a-z]?", row.get("spec_link", "")):
             out.append({"story": sid, "item": f"{sid} links to a missing spec",
                         "fix": "restore the spec or repair its link without dropping the story ID"})
     return out

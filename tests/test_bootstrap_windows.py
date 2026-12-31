@@ -57,6 +57,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 case "$url" in
+  */releases/latest) printf 'https://github.com/sky2464/Agtoosa/releases/tag/v9.0.1'; exit 0 ;;
   */main/install.sh) cat "{REPO_ROOT}/install.sh"; exit 0 ;;
 esac
 file="{releases}/${{url#https://github.com/sky2464/Agtoosa/releases/download/}}"
@@ -118,7 +119,26 @@ def test_bootstrap_sh_passes_the_ref_on_and_ignores_legacy_flags(shell):  # DEV-
     assert pinned.returncode == 0 and "from wheel 9.0.1" in pinned.stdout
     newest = shell("bootstrap.sh", "--", "--claude")
     assert newest.returncode == 0
-    assert newest.calls[-1] == "tool install --force git+https://github.com/sky2464/Agtoosa.git"
+    assert newest.calls[-1].endswith(WHEEL.format("9.0.1"))
+
+
+@posix_only
+def test_install_sh_installs_the_newest_release_unless_main_is_asked_for(shell):  # DEV-379 AC-6
+    newest = shell("install.sh")
+    assert newest.returncode == 0 and "Checksum matches" in newest.stdout
+    assert newest.calls == [f"tool install --force --reinstall {shell.home / '.agtoosa' / 'releases' / WHEEL.format('9.0.1')}"]
+    main = shell("install.sh", "--main")
+    assert main.calls[-1] == "tool install --force git+https://github.com/sky2464/Agtoosa.git"
+    both = shell("install.sh", "--main", "--ref", "v9.0.1")
+    assert both.returncode != 0 and "not both" in both.stderr
+
+
+@posix_only
+def test_install_sh_changes_nothing_when_the_newest_release_is_unknown(shell, tmp_path):  # DEV-379 AC-6
+    _script(tmp_path / "tools" / "curl", "exit 6\n")
+    done = shell("install.sh")
+    assert done.returncode != 0 and "Could not find the newest release" in done.stderr
+    assert done.kept and not done.calls
 
 
 @pytest.fixture
@@ -151,7 +171,7 @@ function Invoke-WebRequest($Uri, $OutFile, [switch]$UseBasicParsing, $TimeoutSec
     $local = $Uri -replace "^https://github.com/sky2464/Agtoosa/releases/download", "http://127.0.0.1:{server.server_port}"
     Microsoft.PowerShell.Utility\\Invoke-WebRequest -Uri $local -OutFile $OutFile -UseBasicParsing
 }}
-function Invoke-RestMethod($Uri) {{ Get-Content -Raw -Encoding UTF8 "{REPO_ROOT / 'install.ps1'}" }}
+function Invoke-RestMethod($Uri) {{ if ($Uri -like "*/releases/latest") {{ return @{{ tag_name = "v9.0.1" }} }}; Get-Content -Raw -Encoding UTF8 "{REPO_ROOT / 'install.ps1'}" }}
 function uv {{
     Add-Content -Path "{calls}" -Value ($args -join " ")
     Set-Content -Path "{installed}" -Value "{wrapper}"
@@ -213,7 +233,16 @@ def test_install_ps1_dry_run_checks_the_release_and_installs_nothing(powershell)
 def test_bootstrap_ps1_without_a_ref_ignores_legacy_parameters(powershell):  # DEV-325 AC-3
     done = powershell("bootstrap.ps1", "legacy arguments")
     assert done.returncode == 0, done.text
+    assert len(done.calls) == 1 and done.calls[0].endswith(WHEEL.format("9.0.1"))
+
+
+@needs_powershell
+def test_install_ps1_installs_main_only_when_asked(powershell):  # DEV-379 AC-6
+    done = powershell("install.ps1", "-Main")
+    assert done.returncode == 0, done.text
     assert done.calls == ["tool install --force git+https://github.com/sky2464/Agtoosa.git"]
+    both = powershell("install.ps1", "-Main -Ref v9.0.1")
+    assert both.returncode != 0 and "not both" in both.text
 
 
 def test_the_windows_job_runs_the_whole_suite():  # DEV-325 AC-4

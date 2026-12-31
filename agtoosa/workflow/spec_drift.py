@@ -50,9 +50,9 @@ DEFAULT_ALLOWLIST = (
 APPROVED_WORDS = ("build-ready", "in progress", "done", "delivered", "shipped", "completed", "complete",
                   "implemented", "verified", "closed")
 UNAPPROVED_WORDS = ("planned", "draft", "backlog", "proposed", "amended", "needs re-approval")
-STORY_ID = re.compile(r"\bDEV-\d+\b")
+STORY_ID = re.compile(r"\bDEV-\d+[a-z]?\b")
 CRITERION_ID = re.compile(r"\bAC-\d+\b")
-HEADING = re.compile(r"^# (DEV-\d+): (.+)$", re.MULTILINE)
+HEADING = re.compile(r"^# (DEV-\d+[a-z]?): (.+)$", re.MULTILINE)
 STATUS = re.compile(r"\*\*Status:\*\*\s*(.+)")
 CRITERION_LINE = re.compile(r"^- (?:\[[ xX]\] )?\*{0,2}(AC-\d+)\*{0,2}[:\s]\s*(.+)$", re.MULTILINE)
 BACKTICK = re.compile(r"`([^`\n]+)`")

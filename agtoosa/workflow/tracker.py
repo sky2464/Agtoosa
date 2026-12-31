@@ -20,7 +20,7 @@ class TrackerError(ValueError):
 def stories(root: Path) -> List[Dict[str, Any]]:
     out = []
     for f in sorted((root / "docs" / "specs").glob("spec-DEV-*.md")):
-        m = re.match(r"spec-(DEV-\d+)", f.name)
+        m = re.match(r"spec-(DEV-\d+[a-z]?)", f.name)
         if not m:
             continue
         s = sm.read(root, m.group(1))

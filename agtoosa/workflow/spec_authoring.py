@@ -15,11 +15,12 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from agtoosa.core import safe_write
 from agtoosa.core.model import NodeType
+from agtoosa.core.story_ids import story_number
 from agtoosa.security import approvals
 from agtoosa.parser.doc_parser import MarkdownDocParser
 
-STORY_ID = re.compile(r"^DEV-\d+$")
-ANY_DEV_ID = re.compile(r"\bDEV-(\d+)\b")
+STORY_ID = re.compile(r"^DEV-\d+[a-z]?$")
+ANY_DEV_ID = re.compile(r"\bDEV-(\d+)[a-z]?\b")
 # Exercise real, read-only allocation against the checkout containing this module.
 __benchmark_args__ = {"next_id": (Path(__file__).resolve().parents[2],)}
 PLACEHOLDER = re.compile(r"\[TODO[^\]]*\]|\{\{[^}\n]*\}\}|\bTBD\b")
@@ -46,23 +47,23 @@ def _allocated_ids(root: Path) -> set[int]:
         for path in folder.glob("*.md"):
             if not path.is_file() or path.is_symlink():
                 continue
-            filename = re.match(r"^(?:spec-)?DEV-(\d+)\b", path.stem)
+            filename = re.match(r"^(?:spec-)?DEV-(\d+)[a-z]?\b", path.stem)
             if filename:
                 ids.add(int(filename[1]))
             header = MarkdownDocParser.STORY_HEADER_REGEX.search(path.read_text(encoding="utf-8", errors="replace"))
             if header and header[1].startswith("DEV-"):
-                ids.add(int(header[1][4:]))
+                ids.add(story_number(header[1]))
     plan = root / "docs/Master-Plan.md"
     if plan.is_file() and not plan.is_symlink():
         for line in plan.read_text(encoding="utf-8", errors="replace").splitlines():
             if line.lstrip().startswith("|"):
                 for cell in line.split("|"):
                     value = cell.strip(" *`")
-                    if re.fullmatch(r"DEV-\d+(?:,\s*DEV-\d+)*", value):
+                    if re.fullmatch(r"DEV-\d+[a-z]?(?:,\s*DEV-\d+[a-z]?)*", value):
                         ids.update(map(int, ANY_DEV_ID.findall(value)))
-                    ids.update(map(int, re.findall(r"\((?:archive/)?specs/spec-DEV-(\d+)\b", cell)))
+                    ids.update(map(int, re.findall(r"\((?:archive/)?specs/spec-DEV-(\d+)[a-z]?\b", cell)))
             else:
-                declaration = re.match(r"^\s*(?:queued\s+|#{1,6}\s+)?DEV-(\d+)\s*(?::|$)", line)
+                declaration = re.match(r"^\s*(?:queued\s+|#{1,6}\s+)?DEV-(\d+)[a-z]?\s*(?::|$)", line)
                 if declaration:
                     ids.add(int(declaration[1]))
     return ids
@@ -167,7 +168,7 @@ def create(
     except FileExistsError as exc:
         raise SpecError(f"{story_id} is being created; retry allocation") from exc
     try:
-        if int(story_id[4:]) in _allocated_ids(root):
+        if story_number(story_id) in _allocated_ids(root):
             raise SpecError(f"{story_id} is already allocated; retry allocation")
         with path.open("x", encoding="utf-8") as fh:  # never overwrite
             fh.write(body)

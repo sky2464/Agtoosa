@@ -336,7 +336,7 @@ def auto(root: Path, story: Optional[str] = None, adapter: Any = None, settings:
     else:
         readiness_items = ship_phase.readiness(root, story)
     title = story
-    m = re.search(r"^# DEV-\d+: (.+)$", path.read_text(encoding="utf-8"), re.MULTILINE)
+    m = re.search(r"^# DEV-\d+[a-z]?: (.+)$", path.read_text(encoding="utf-8"), re.MULTILINE)
     if m:
         title = m.group(1).strip()
     draft_text = _draft_pr_text(root, story, title, result, readiness_items)

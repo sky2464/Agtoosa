@@ -19,7 +19,7 @@ from agtoosa.core.security import redact_secrets
 RATIONALE_MARKERS = ["WHY:", "NOTE:", "HACK:", "ASSUMPTION:"]
 
 # ADR / Story citation regex: e.g. "ADR-001", "DEV-040", "STORY-12"
-CITATION_REGEX = re.compile(r'\b(ADR-\d+|DEV-\d+|STORY-[A-Za-z0-9_-]+|RFC-\d+)\b', re.IGNORECASE)
+CITATION_REGEX = re.compile(r'\b(ADR-\d+|DEV-\d+[a-z]?|STORY-[A-Za-z0-9_-]+|RFC-\d+)\b', re.IGNORECASE)
 
 
 @dataclass

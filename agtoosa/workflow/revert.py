@@ -12,7 +12,7 @@ import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-STORY = re.compile(r"^(DEV-\d+)(?::(.+))?$")
+STORY = re.compile(r"^(DEV-\d+[a-z]?)(?::(.+))?$")
 TASK_LINE = re.compile(r"^- \[[xX]\] +\*\*(Task +[\d.]+)\*\*", re.MULTILINE)
 
 

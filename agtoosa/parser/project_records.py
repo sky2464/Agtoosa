@@ -16,12 +16,12 @@ from agtoosa.core.model import Edge, EdgeType, Node, NodeType
 
 INGEST_PROVENANCE = "project-ingest"
 
-STORY_REF = re.compile(r"\bDEV-\d+\b")
-CRITERION_REF = re.compile(r"\b(DEV-\d+):(AC-\d+)\b")
+STORY_REF = re.compile(r"\bDEV-\d+[a-z]?\b")
+CRITERION_REF = re.compile(r"\b(DEV-\d+[a-z]?):(AC-\d+)\b")
 PATH_REF = re.compile(r"`([A-Za-z0-9_./-]+\.[A-Za-z0-9]+)`")
 ADR_TITLE = re.compile(r"^#\s+(?:\[(ADR-\d+)\]|(ADR-\d+):?)\s*(.*)$", re.MULTILINE)
 STATUS_LINE = re.compile(r"^\*{0,2}Status\*{0,2}:?\*{0,2}\s*(.+)$", re.MULTILINE | re.IGNORECASE)
-PLAN_ROW = re.compile(r"^\|\s*(\d+)\s*\|\s*(DEV-\d+)\s*\|\s*([^|]+?)\s*\|(.*)\|\s*$", re.MULTILINE)
+PLAN_ROW = re.compile(r"^\|\s*(\d+)\s*\|\s*(DEV-\d+[a-z]?)\s*\|\s*([^|]+?)\s*\|(.*)\|\s*$", re.MULTILINE)
 WAVE_HEADING = re.compile(r"^###?\s+(Wave\s+\d+[^\n]*)$", re.MULTILINE)
 
 

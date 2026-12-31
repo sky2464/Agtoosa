@@ -7,7 +7,7 @@ from typing import Any, Dict, List
 
 from agtoosa.workflow import planning as pl
 
-STORY = re.compile(r"\bDEV-\d{3,}\b")
+STORY = re.compile(r"\bDEV-\d{3,}[a-z]?\b")
 REF = re.compile(r"^[\w./~^@{}-]{1,100}$")
 
 

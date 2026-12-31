@@ -9,11 +9,17 @@ from agtoosa.core.model import Node, Edge, NodeType, EdgeType
 from agtoosa.parser.base import BaseParser
 
 
+def is_example_path(rel_path: str) -> bool:
+    """Old framework docs and test fixtures show example specs; those are not this project's stories (DEV-379)."""
+    folders = [part.lower() for part in rel_path.split("/")[:-1]]
+    return "fixtures" in folders or folders[:2] == ["docs", "legacy"]
+
+
 class MarkdownDocParser(BaseParser):
     """Extracts Story, Criterion, Task, and ADR entities from documentation."""
 
     STORY_HEADER_REGEX = re.compile(
-        r"^#\s+(?:(?:Spec(?:ification)?|Story|Epic):\s*|(?:DEV-\d+):\s*|(?:EPIC-\d+):\s*|Epic\s+)?(DEV-\d+|EPIC-\d+)(?:[:\s—\-]+)(.+)$",
+        r"^#\s+(?:(?:Spec(?:ification)?|Story|Epic)\s*[:—–-]\s*|(?:DEV-\d+[a-z]?):\s*|(?:EPIC-\d+):\s*|Epic\s+)?(DEV-\d+[a-z]?|EPIC-\d+)(?:[:\s—–\-]+)(.+)$",
         re.MULTILINE
     )
     CRITERION_REGEX = re.compile(r"^-\s+\*\*(AC-?[\d.]+)\s*(?:\([^)]+\))?\*\*:\s*(.+)$", re.MULTILINE)
@@ -21,7 +27,7 @@ class MarkdownDocParser(BaseParser):
     TASK_REGEX = re.compile(r"^-\s+\[([ xX])\]\s+(?:(?:\*\*(Task\s+[\d.]+)\*\*:\s*(.+))|([^\n]+))$", re.MULTILINE)
     ADR_HEADER_REGEX = re.compile(r"^#\s+\[(ADR-\d+)\]\s+(.+)$", re.MULTILINE)
     STATUS_REGEX = re.compile(
-        r"(?:(?:^>|\n>|\n|^)\s*\*\*Status:\*\*\s*([^\n]+)|(?:^##\s*Status\s*\n+([^\n]+)))",
+        r"(?:(?:^>|\n>|\n|^)\s*(?:[-*]\s+)?\*\*Status:\*\*\s*([^\n]+)|(?:^##\s*Status\s*\n+([^\n]+)))",
         re.IGNORECASE | re.MULTILINE
     )
     TARGET_VERSION_REGEX = re.compile(r"^>[ \t]*\*\*Target version:\*\*[ \t]*(\S+)", re.IGNORECASE | re.MULTILINE)
@@ -102,7 +108,7 @@ class MarkdownDocParser(BaseParser):
         )
 
         # 1. Check for Story Spec (docs/specs/spec-DEV-*.md)
-        story_match = self.STORY_HEADER_REGEX.search(content)
+        story_match = None if is_example_path(rel_path) else self.STORY_HEADER_REGEX.search(content)
         if story_match:
             story_id_num = story_match.group(1)  # e.g. DEV-001
             story_title = story_match.group(2).strip()

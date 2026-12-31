@@ -22,9 +22,9 @@ from agtoosa.workflow.release_transaction import ReleaseTransaction, shipping
 from agtoosa.workflow import spec_authoring as sa
 from agtoosa.workflow import verify as vf
 
-STORY_ID = re.compile(r"^DEV-\d+$")
+STORY_ID = re.compile(r"^DEV-\d+[a-z]?$")
 OPEN_TASK = re.compile(r"^- \[ \] ", re.MULTILINE)
-TITLE = re.compile(r"^# (DEV-\d+): (.+)$", re.MULTILINE)
+TITLE = re.compile(r"^# (DEV-\d+[a-z]?): (.+)$", re.MULTILINE)
 QUEUE_HEADING = re.compile(r"^##\s+Next Development Queue\b", re.IGNORECASE)
 MAX_PROPOSALS = 5
 __benchmark_args__ = {"_drop_queue_rows": ("## Next Development Queue\n\n| 1 | DEV-012 | Fix parser |\n", "DEV-012")}

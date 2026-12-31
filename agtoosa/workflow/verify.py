@@ -37,7 +37,7 @@ DEFAULT_PROFILE: Dict[str, Any] = {
 SPEC_LINK = re.compile(r"\]\((specs/[^)\s]+\.md)\)")
 STATUS = re.compile(r"^>?\s*\*\*Status:\*\*\s*([^\n]*)$", re.MULTILINE)
 ASSURANCE = re.compile(r"^>?\s*\*\*Assurance:\*\*\s*(\w+)", re.MULTILINE)
-STORY_FROM_NAME = re.compile(r"spec-(DEV-\d+)")
+STORY_FROM_NAME = re.compile(r"spec-(DEV-\d+[a-z]?)")
 
 
 def load_profile(root: Path) -> Dict[str, Any]:

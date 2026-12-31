@@ -151,7 +151,7 @@ You do not need any of this to get started.
 <details>
 <summary><b>Other ways to install</b></summary>
 
-Install only the command, without setting up a project:
+Install only the command, without setting up a project. This installs the newest release; add `--main` (Windows: `-Main`) for unreleased changes:
 
 ```bash
 # macOS / Linux

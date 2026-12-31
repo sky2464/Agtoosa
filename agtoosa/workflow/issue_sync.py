@@ -18,11 +18,11 @@ START = "<!-- agtoosa-sync:start -->"
 END = "<!-- agtoosa-sync:end -->"
 BLOCK = re.compile(re.escape(START) + r".*?" + re.escape(END), re.DOTALL)
 RECORD = re.compile(r"<!-- agtoosa-sync-state (\{.*?\}) -->")
-MARKER = re.compile(r"<!-- agtoosa-story-id: (DEV-\d+) -->")
-LABEL = re.compile(r"^agtoosa:(DEV-\d+)$", re.IGNORECASE)
+MARKER = re.compile(r"<!-- agtoosa-story-id: (DEV-\d+[a-z]?) -->")
+LABEL = re.compile(r"^agtoosa:(DEV-\d+[a-z]?)$", re.IGNORECASE)
 TYPE_PREFIX = re.compile(r"^[a-z]+(\([^)]*\))?!?:\s*")
-ID_PREFIX = re.compile(r"^DEV-\d+\s*:\s*")
-ID_RANGE = re.compile(r"DEV-\d+(?:\s*(?:–|—|-|\bto\b)\s*(?:DEV-)?\d+)?")
+ID_PREFIX = re.compile(r"^DEV-\d+[a-z]?\s*:\s*")
+ID_RANGE = re.compile(r"DEV-\d+[a-z]?(?:\s*(?:–|—|-|\bto\b)\s*(?:DEV-)?\d+)?")
 SIMILAR = 0.3
 OPEN = ("open", "in_progress")
 
@@ -46,7 +46,7 @@ def plan_stories(root: Path) -> Dict[str, Dict[str, Any]]:
     master_path = root / "docs" / "Master-Plan.md"
     master = ps.parse_master_plan(master_path)
     text = master_path.read_text(encoding="utf-8", errors="replace") if master_path.is_file() else ""
-    ticked = set(re.findall(r"^\|[^\n]*?[✅✔]\s*\**(DEV-\d+)\**\s*\|", text, re.MULTILINE))
+    ticked = set(re.findall(r"^\|[^\n]*?[✅✔]\s*\**(DEV-\d+[a-z]?)\**\s*\|", text, re.MULTILINE))
     specs: Dict[str, Dict[str, Any]] = {}
     for path in ps._spec_paths(root):
         parsed = ps.parse_spec(path)

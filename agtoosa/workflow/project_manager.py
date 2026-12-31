@@ -23,7 +23,7 @@ from agtoosa.core import evidence as ev
 from agtoosa.workflow import planning as pl
 from agtoosa.workflow import tracker as trk
 
-STORY = re.compile(r"\bDEV-\d{3,}\b")
+STORY = re.compile(r"\bDEV-\d{3,}[a-z]?\b")
 PM_DIR = Path(".agtoosa") / "project-manager"
 LEDGER_STORY = "PROJECT-MANAGER"
 AUTOMATIC_ACTIONS = ("propose_next", "draft_spec", "draft_issue", "draft_pr_description")

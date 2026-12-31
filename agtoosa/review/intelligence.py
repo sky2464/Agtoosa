@@ -258,6 +258,10 @@ class ReviewIntelligenceEngine:
             ):
                 continue
 
+            on_disk = self.workspace_root / fpath
+            if on_disk.is_file() and on_disk.stat().st_size == 0:
+                continue  # the indexer skips empty files, so no build could clear this warning (DEV-379)
+
             file_node = self.store.get_node(f"file:{fpath}")
             if not file_node:
                 findings.append(DriftFinding(
@@ -297,7 +301,7 @@ class ReviewIntelligenceEngine:
             ends = (nodes.get(edge["source_id"]), nodes.get(edge["target_id"]))
             for spec_end, code_end in (ends, ends[::-1]):
                 if spec_end and code_end and spec_end.get("node_type") in ("story", "criterion", "task") and code_end.get("path"):
-                    story = re.search(r"DEV-\d+", f"{spec_end['id']} {spec_end.get('path', '')}")
+                    story = re.search(r"DEV-\d+[a-z]?", f"{spec_end['id']} {spec_end.get('path', '')}")
                     if story:
                         links.setdefault(story.group(0), set()).add(code_end["path"])
         return links

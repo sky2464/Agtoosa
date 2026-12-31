@@ -26,7 +26,7 @@ RUNS = Path(".agtoosa") / "runs"
 JOURNAL = Path(".agtoosa") / "runs.jsonl"
 NOTE_LIMIT = 8000
 MAX_NOTE_FILES = 50
-_RUN_ID = re.compile(r"DEV-\d+-[A-Za-z0-9._-]+")
+_RUN_ID = re.compile(r"DEV-\d+[a-z]?-[A-Za-z0-9._-]+")
 
 
 class HandoffError(ValueError):
