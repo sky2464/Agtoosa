@@ -4122,6 +4122,24 @@
         "title": "Refuse unsafe file names in a capsule result"
       },
       "title": "Refuse unsafe file names in a capsule result"
+    },
+    "DEV-363": {
+      "actual": 1.0,
+      "depends_on": [],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "The benchmark check passes when no measurable code changed"
+      },
+      "title": "The benchmark check passes when no measurable code changed"
     }
   },
   "version": 1
