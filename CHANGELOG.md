@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.0.9 - 2026-12-31
+
+- DEV-374: Batch symbol, dependency and telemetry queries while keeping each read on a single graph snapshot. (`docs/archive/specs/spec-DEV-374-batch-graph-and-telemetry-lookups.md`)
+- DEV-375: Check plugin versions, release assets and successful main CI on the exact tagged commit. Report work delivered earlier than its target version. (`docs/archive/specs/spec-DEV-375-release-evidence-and-distribution-consistency.md`)
+- DEV-376: Split CLI registration into domain modules without changing command names, help or argument contracts. Test the installed wheel and isolate graph fixtures. (`docs/archive/specs/spec-DEV-376-cli-compatibility-and-modular-registration.md`)
+- DEV-377: Separate MCP transport, registry and domain handlers while preserving tool schemas, response conventions and error signaling. (`docs/archive/specs/spec-DEV-377-modular-mcp-and-interface-parity.md`)
+
 ## 0.0.8 - 2026-12-31
 
 - DEV-359: Release accounting only. Bounded queue workers, iteration validation and deterministic graph paths already shipped in v0.0.7 (3212a7a). The original plan targeted 0.0.8.
