@@ -38,7 +38,7 @@
 ## 3. Tasks
 
 - [x] **Task 1.1**: Do: Fail strict CI when the base is missing or changed code has no eligible target even with unrelated runnable functions; keep irrelevant changes not applicable. Change only: `agtoosa/benchmark/harness.py`, `tests/test_benchmark_discovery.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_benchmark_discovery.py -q` passes (AC-1).
-- [ ] **Task 1.2**: Do: Reject nonfinite thresholds, invalid timings and unusable baselines; distinguish estimated telemetry from measured percentiles. Change only: `agtoosa/benchmark/analyzer.py`, `agtoosa/benchmark/models.py`, `agtoosa/benchmark/baseline.py`, `tests/test_benchmark_baseline.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_benchmark_baseline.py -q` passes (AC-2).
+- [x] **Task 1.2**: Do: Reject nonfinite thresholds, invalid timings and unusable baselines; distinguish estimated telemetry from measured percentiles. Change only: `agtoosa/benchmark/analyzer.py`, `agtoosa/benchmark/models.py`, `agtoosa/benchmark/baseline.py`, `tests/test_benchmark_baseline.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_benchmark_baseline.py -q` passes (AC-2).
 - [ ] **Task 1.3**: Do: Compare eligible changes against real base revision measurements in CI and report coverage; no comparison must not claim a regression pass. Change only: `agtoosa/cli/lifecycle_cmd.py`, `agtoosa/benchmark/harness.py`, `agtoosa/benchmark/analyzer.py`, `agtoosa/benchmark/models.py`, `agtoosa/benchmark/baseline.py`, `.github/workflows/agtoosa-benchmark.yml`, `tests/test_benchmark.py`, `tests/test_benchmark_baseline.py`, `tests/test_benchmark_discovery.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_benchmark.py tests/test_benchmark_baseline.py tests/test_benchmark_discovery.py -q` passes (AC-3).
 
 ## 4. Dependencies
@@ -65,3 +65,4 @@
 ## Evidence
 
 - 2026-12-31 Task 1.1: `python -m pytest tests/test_benchmark_discovery.py -q` passed (exit 0)
+- 2026-12-31 Task 1.2: `python -m pytest tests/test_benchmark_baseline.py -q` passed (exit 0)

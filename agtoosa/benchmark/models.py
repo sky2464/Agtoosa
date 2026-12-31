@@ -7,8 +7,13 @@ regression comparisons, and comprehensive CI benchmark reports.
 from __future__ import annotations
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
-import json
+import sys
 from typing import Any, Dict, List, Optional
+
+
+def positive_number(value: Any) -> bool:
+    """A finite positive measurement, not a JSON boolean or numeric string."""
+    return type(value) in (float, int) and 0 < value <= sys.float_info.max
 
 
 @dataclass
@@ -32,7 +37,15 @@ class BenchmarkResult:
 
     @property
     def is_valid(self) -> bool:
-        return self.status == "completed" and self.iterations > 0
+        timings = (self.min_ms, self.p50_ms, self.p95_ms, self.p99_ms, self.max_ms)
+        return (
+            self.status == "completed" and type(self.iterations) is int and self.iterations > 0
+            and all(map(positive_number, timings)) and tuple(sorted(timings)) == timings
+            and positive_number(self.avg_ms) and self.min_ms <= self.avg_ms <= self.max_ms
+            and positive_number(self.throughput_ops_sec)
+            and type(self.peak_memory_bytes) is int and self.peak_memory_bytes >= 0
+            and not self.metadata.get("failed_invocations") and not self.metadata.get("warmup_failures")
+        )
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -79,16 +92,19 @@ class BenchmarkReport:
     failed_count: int = 0
     unsupported_count: int = 0
     skipped_count: int = 0
+    unpaired_count: int = 0
 
     @property
     def valid_count(self) -> int:
-        return len(self.comparisons)
+        return len(self.comparisons) + self.unpaired_count
 
     def to_dict(self) -> Dict[str, Any]:
         return {
             "verdict": self.verdict,
             "total_benchmarked": self.total_benchmarked,
             "valid_count": self.valid_count,
+            "compared_count": len(self.comparisons),
+            "unpaired_count": self.unpaired_count,
             "failed_count": self.failed_count,
             "unsupported_count": self.unsupported_count,
             "skipped_count": self.skipped_count,
@@ -112,13 +128,14 @@ class BenchmarkReport:
             "## ⚡ Agtoosa Performance Regression Benchmark",
             f"**Verdict**: {verdict_badge} | **Threshold**: +{self.threshold_pct:.1f}% | **Targets**: {self.total_benchmarked}",
             f"Valid: {self.valid_count} | Failed: {self.failed_count} | Unsupported: {self.unsupported_count} | Skipped: {self.skipped_count}",
+            f"Compared: {len(self.comparisons)} | Without measured baseline: {self.unpaired_count}",
             "",
             "| Symbol | Path | Baseline p95 | Current p95 | $\\Delta\\%$ | Status |",
             "|---|---|---|---|---|---|"
         ]
 
         if not self.comparisons:
-            lines.append("| _No symbols benchmarked_ | - | - | - | - | - |")
+            lines.append("| _No comparable measurements_ | - | - | - | - | - |")
         else:
             for c in self.comparisons:
                 status_icon = {
@@ -137,7 +154,7 @@ class BenchmarkReport:
         if self.regressions_count > 0:
             lines.append(f"> ⚠️ **{self.regressions_count} performance regression(s) exceed the +{self.threshold_pct:.1f}% threshold.**")
         elif self.verdict == "PASSED":
-            lines.append("> All valid measurements meet runtime latency SLAs.")
+            lines.append("> All compared measurements meet runtime latency SLAs.")
         elif self.verdict == "NOT_APPLICABLE":
             lines.append("> No measurable Python source changed, so nothing was timed.")
 

@@ -6,13 +6,14 @@ calculates p50 and p95 latency shift percentages, and enforces SLA thresholds.
 
 from __future__ import annotations
 from datetime import datetime, timezone
-import json
+import math
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from agtoosa.graph.store import GraphStore
 from agtoosa.benchmark.models import BenchmarkResult, RegressionComparison, BenchmarkReport
-from agtoosa.benchmark.baseline import BenchmarkBaselineStore
+from agtoosa.benchmark.baseline import BenchmarkBaselineStore, usable_baseline
+from agtoosa.benchmark.models import positive_number
 
 
 class RegressionAnalyzer:
@@ -44,51 +45,30 @@ class RegressionAnalyzer:
         Returns:
             BenchmarkReport with detailed comparisons and regression verdicts.
         """
+        if not positive_number(threshold_pct) and not (type(threshold_pct) in (int, float) and threshold_pct == 0):
+            raise ValueError("threshold must be finite and non-negative")
         valid = [r for r in current_results if r.is_valid]
-        failed = sum(r.status == "failed" for r in current_results)
+        failed = sum(r.status in ("failed", "completed") and not r.is_valid for r in current_results)
         unsupported = sum(r.status == "unsupported" for r in current_results)
         skipped = len(current_results) - len(valid) - failed - unsupported
         baseline = baseline_override if baseline_override is not None else self.baseline_store.load_baseline()
-
-        # If baseline is empty and store has runtime telemetry, fallback to telemetry
-        if valid and not baseline and self.store:
-            self.baseline_store.seed_from_telemetry(self.store)
-            baseline = self.baseline_store.load_baseline()
 
         comparisons: List[RegressionComparison] = []
         regressions_count = 0
 
         for cur in valid:
-            base_info = baseline.get(cur.node_id)
-            if not base_info:
-                # No prior baseline: new symbol passed by default
-                comparisons.append(
-                    RegressionComparison(
-                        node_id=cur.node_id,
-                        name=cur.name,
-                        path=cur.path,
-                        baseline_p95_ms=cur.p95_ms,
-                        current_p95_ms=cur.p95_ms,
-                        baseline_p50_ms=cur.p50_ms,
-                        current_p50_ms=cur.p50_ms,
-                        delta_pct=0.0,
-                        diff_ms=0.0,
-                        verdict="PASSED",
-                        severity="INFO",
-                        details="New symbol: baseline established"
-                    )
-                )
+            base_info = baseline.get(cur.node_id) if isinstance(baseline, dict) else None
+            if not usable_baseline(base_info) or base_info.get("node_id", cur.node_id) != cur.node_id:
                 continue
 
-            base_p95 = float(base_info.get("p95_ms", cur.p95_ms))
-            base_p50 = float(base_info.get("p50_ms", cur.p50_ms))
+            base_p95 = float(base_info["p95_ms"])
+            base_p50 = float(base_info["p50_ms"])
             diff_ms = cur.p95_ms - base_p95
 
             # Compute percentage delta
-            if base_p95 > 0.0001:
-                delta_pct = (diff_ms / base_p95) * 100.0
-            else:
-                delta_pct = 0.0
+            delta_pct = (diff_ms / base_p95) * 100.0
+            if not math.isfinite(delta_pct):
+                continue
 
             # Determine verdict and severity
             if delta_pct > threshold_pct:
@@ -128,7 +108,7 @@ class RegressionAnalyzer:
 
         if failed:
             overall_verdict = "FAILED"
-        elif not valid:
+        elif not comparisons:
             overall_verdict = "INCONCLUSIVE"
         elif regressions_count:
             overall_verdict = "REGRESSION_DETECTED"
@@ -141,6 +121,7 @@ class RegressionAnalyzer:
             failed_count=failed,
             unsupported_count=unsupported,
             skipped_count=skipped,
+            unpaired_count=len(valid) - len(comparisons),
             regressions_count=regressions_count,
             threshold_pct=threshold_pct,
             comparisons=comparisons,

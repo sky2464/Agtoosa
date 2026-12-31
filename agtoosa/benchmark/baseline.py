@@ -11,7 +11,24 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from agtoosa.graph.store import GraphStore
-from agtoosa.benchmark.models import BenchmarkResult
+from agtoosa.benchmark.models import BenchmarkResult, positive_number
+
+
+def usable_baseline(row: Any) -> bool:
+    """Only measured, ordered percentiles can stand in for a prior run."""
+    if not isinstance(row, dict) or row.get("tag") == "telemetry_seed" or row.get("p95_estimated"):
+        return False
+    if row.get("status", "completed") != "completed":
+        return False
+    iterations = row.get("iterations", 1)
+    if type(iterations) is not int or iterations < 1:
+        return False
+    if not all(positive_number(row.get(k)) for k in ("p50_ms", "p95_ms")):
+        return False
+    p50, p95 = row["p50_ms"], row["p95_ms"]
+    p99 = row.get("p99_ms", p95)
+    return (positive_number(p99) and p50 <= p95 <= p99
+            and all(positive_number(row[k]) for k in ("avg_ms", "throughput_ops_sec") if k in row))
 
 
 class BenchmarkBaselineStore:
@@ -28,8 +45,13 @@ class BenchmarkBaselineStore:
             return {}
         try:
             data = json.loads(self.baseline_file.read_text(encoding="utf-8"))
-            return data.get("symbols", {})
-        except (OSError, json.JSONDecodeError):
+            rows = data.get("symbols") if isinstance(data, dict) else None
+            if not isinstance(rows, dict):
+                return {}
+            return {key: row for key, row in rows.items() if isinstance(row, dict)
+                    and row.get("node_id", key) == key
+                    and (usable_baseline(row) or row.get("tag") == "telemetry_seed")}
+        except (OSError, ValueError):
             return {}
 
     def save_baseline(
@@ -103,20 +125,28 @@ class BenchmarkBaselineStore:
 
         for node_id, tel in telemetry.items():
             node = store.get_node(node_id) or {}
-            p95 = float(tel.get("p95_duration_ms") or tel.get("avg_duration_ms", 0.0) * 1.5)
-            avg = float(tel.get("avg_duration_ms", 0.0))
-            calls = int(tel.get("call_count", 1))
+            if usable_baseline(existing.get(node_id)):
+                continue
+            avg = tel.get("avg_duration_ms")
+            calls = tel.get("call_count", 1)
+            if not positive_number(avg) or type(calls) is not int or calls < 1:
+                continue
+            supplied = tel.get("p95_duration_ms")
+            p95 = supplied if supplied is not None else avg * 1.5
+            if not positive_number(p95):
+                continue
 
             existing[node_id] = {
                 "node_id": node_id,
                 "name": node.get("name", node_id.split(":")[-1]),
                 "path": node.get("path", ""),
                 "iterations": calls,
-                "p50_ms": avg,
+                # Aggregate telemetry may itself contain an imputed p95. It is
+                # informational only; neither a median nor a p99 was recorded.
+                "p95_estimated": True if supplied is None else None,
+                "percentile_source": "aggregate_telemetry",
                 "p95_ms": p95,
-                "p99_ms": p95 * 1.2,
                 "avg_ms": avg,
-                "throughput_ops_sec": float(calls / max(1.0, tel.get("total_duration_ms", 1000.0) / 1000.0)),
                 "peak_memory_bytes": 0,
                 "updated_at": now_iso,
                 "tag": "telemetry_seed"
