@@ -183,8 +183,18 @@
     }
 
     // Two-Way Interactive Studio Actions (Stage 23)
+    function studioRecovery(target, status) {
+      if (status === 401) {
+        showToast(`${target}: ${STUDIO_TOKEN_NOTICE}`);
+      } else {
+        // The server may have written the change before the reply was lost.
+        showToast(`${target}: change not confirmed. Check the workspace diff and refresh Studio before retrying this selection.`);
+      }
+    }
+
     window.triggerStudioPrune = async function(nodeId, path, name, startLine, endLine) {
-      if (!confirm(`Execute safe dead-code pruning for '${name}' in ${path}:L${startLine}-${endLine}?`)) return;
+      const target = `'${name}' in ${path}:L${startLine}-${endLine}`;
+      if (!confirm(`Execute safe dead-code pruning for ${target}?`)) return;
       showToast(`Checking '${name}' and running your tests if a command is saved. This can take minutes.`);
       try {
         const res = await studioFetch('/api/refactor/prune', {
@@ -194,6 +204,7 @@
         });
         if (res.ok) {
           const data = await res.json();
+          if (data?.status !== 'applied' || !data.backup_id) return studioRecovery(target);
           const tests = data.tests === 'passed' ? 'Your tests pass.' : 'Tests were not run.';
           showToast(`✂️ Successfully pruned '${name}'! ${tests} Backup saved: ${data.backup_id}`);
           const row = document.getElementById(`dead-row-${nodeId}`);
@@ -201,22 +212,20 @@
             row.style.opacity = '0.35';
             row.style.textDecoration = 'line-through';
           }
-        } else if (res.status === 401) {
-          showToast(STUDIO_TOKEN_NOTICE);
         } else if (res.status === 409) {
           const data = await res.json();
-          showToast(`⚠️ '${name}' was not deleted: ${data.error}`);
+          showToast(`${target}: ${data.error || 'Prune refused.'} Check the workspace diff before retrying.`);
         } else {
-          showToast(`Run: agtoosa refactor dead-code --apply`);
+          studioRecovery(target, res.status);
         }
       } catch (err) {
-        showToast(`Offline mode: run 'agtoosa refactor dead-code --apply' in terminal.`);
+        studioRecovery(target);
       }
     };
 
     window.triggerStudioDecouple = async function(interfaceName, codeStubEncoded) {
-      const codeStub = decodeURIComponent(codeStubEncoded);
       try {
+        const codeStub = decodeURIComponent(codeStubEncoded);
         const res = await studioFetch('/api/refactor/decouple', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -224,14 +233,12 @@
         });
         if (res.ok) {
           const data = await res.json();
+          if (data?.status !== 'applied' || !data.backup_id) return studioRecovery(interfaceName);
           showToast(`💡 Generated interface '${interfaceName}'! Backup: ${data.backup_id}`);
-        } else if (res.status === 401) {
-          showToast(STUDIO_TOKEN_NOTICE);
         } else {
-          showToast(`Run: agtoosa refactor decouple --apply`);
+          studioRecovery(interfaceName, res.status);
         }
       } catch (err) {
-        showToast(`Offline mode: run 'agtoosa refactor decouple --apply' in terminal.`);
+        studioRecovery(interfaceName);
       }
     };
-

@@ -38,7 +38,7 @@
 ## 3. Tasks
 
 - [x] **Task 1.1**: Do: Invoke telemetry heatmap with explicit coverage and verify hotspot decorations and failure behavior. Change only: `extension/extension.js`, `tests/test_extension.py`, `tests/extension_stub.js`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_extension.py -q` passes (AC-1).
-- [ ] **Task 1.2**: Do: Preserve the chosen symbol or strategy after offline, failed or uncertain operations; never recommend a broader apply. Change only: `agtoosa/graph/web/js/radar_view.js`, `tests/test_studio_recovery.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_studio_recovery.py -q` passes (AC-2).
+- [x] **Task 1.2**: Do: Preserve the chosen symbol or strategy after offline, failed or uncertain operations; never recommend a broader apply. Change only: `agtoosa/graph/web/js/radar_view.js`, `tests/test_studio_recovery.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_studio_recovery.py -q` passes (AC-2).
 - [ ] **Task 1.3**: Do: Exercise integrated argument parsing, lost responses and successful recovery in editor and Studio fixtures. Change only: `extension/extension.js`, `agtoosa/graph/web/js/radar_view.js`, `tests/test_extension.py`, `tests/test_studio_scripts.py`, `tests/test_studio_recovery.py`, `tests/extension_stub.js`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_extension.py tests/test_studio_scripts.py tests/test_studio_recovery.py -q` passes (AC-3).
 
 ## 4. Dependencies
@@ -65,3 +65,4 @@
 ## Evidence
 
 - 2026-12-31 Task 1.1: `python -m pytest tests/test_extension.py -q` passed (exit 0)
+- 2026-12-31 Task 1.2: `python -m pytest tests/test_studio_recovery.py -q` passed (exit 0)
