@@ -137,12 +137,15 @@ def test_changed_windows_archive_fails_its_original_checksum(tmp_path):
     archive = assets / "agtoosa-v1.0.0-windows-x86_64.zip"
     checksum = Path(str(archive) + ".sha256")
     assert checksum.read_bytes().split()[0] == hashlib.sha256(archive.read_bytes()).hexdigest().encode()
+    # Match build_standalone's LF sidecars even when the fixture generator runs on Windows.
+    for sidecar in assets.glob("*.sha256"):
+        sidecar.write_bytes(sidecar.read_bytes().replace(b"\r\n", b"\n"))
     archive.write_bytes(archive.read_bytes() + b"changed")
     check = subprocess.run(
         [sys.executable, "-"], input=heredoc(step_run(WF, "Verify release archives and checksums")),
         text=True, cwd=tmp_path, env={**os.environ, "GITHUB_REF_NAME": "v1.0.0"}, capture_output=True,
     )
-    assert check.returncode != 0 and "checksum mismatch" in (check.stdout + check.stderr)
+    assert check.returncode != 0 and f"checksum mismatch for {archive.name}" in check.stderr
 
 
 def test_release_asset_list_and_checksums(tmp_path):
