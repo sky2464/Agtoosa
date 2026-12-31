@@ -8,13 +8,13 @@ The hashes show that something changed, not who changed it. Someone who can edit
 
 `pack` builds the same capsule as `agtoosa handoff` and saves it in `.agtoosa/handoffs/`. `--format markdown` also writes a readable work order with the exact capsule and an empty result inside. `-o` chooses where the export goes. A capsule that would contain a credential is refused.
 
-`return DEV-n RESULT.json` takes the result back. It is refused when the saved capsule changed since it was packed, the result names another capsule, or the import gate finds a problem: files outside the owned ones, too many files, a criterion without evidence, a verify command that failed or did not run, or a credential. Nothing is written then. An accepted result is kept with its SHA-256.
+`return DEV-n RESULT.json` takes the result back. It is refused when the saved capsule changed since it was packed, the result names another capsule, or the import gate finds a problem: files outside the owned ones, a file name that is not a plain path inside the project (such as `src/../x`), too many files, a criterion without evidence, a verify command that failed or did not run, or a credential. It is also refused when the story's tasks, criteria, owned files or verify commands changed after packing; pack it again. Nothing is written then. An accepted result is kept with its SHA-256.
 
 `verify DEV-n` recomputes the hashes of every saved capsule and of the accepted result, and runs the gate on that result again.
 
 ## `agtoosa scenario run|verify`
 
-`run` runs the scenario corpus against the workspace and writes `.agtoosa/scenarios/run.json`. `--corpus FILE` uses another corpus. `verify` runs the corpus again and fails when the outcome, the corpus or the Agtoosa version differs from the saved run.
+`run` runs the scenario corpus against the workspace and writes `.agtoosa/scenarios/run.json`. `--corpus FILE` uses another corpus. `verify` runs the corpus again and fails when the outcome, the corpus or the Agtoosa version differs from the saved run. Both need at least one check that passed and none that failed, so a corpus where everything was skipped exits 1.
 
 | Check | Passes when |
 |---|---|
@@ -29,7 +29,7 @@ A corpus can only name these checks, so running one from elsewhere executes noth
 
 ## `agtoosa proof verify DEV-n`
 
-Rebuilds the proof graph from the evidence ledger: the story, its criteria, the newest run of each and the files those runs cited with `--cite`. It fails when a cited file changed or is gone, the spec changed after a run, a newest run failed, or nothing was recorded. Criteria without a run are listed but do not fail it; `agtoosa evidence check` does that. The graph goes to `.agtoosa/proof/DEV-n.json`.
+Rebuilds the proof graph from the evidence ledger: the story, its criteria, the newest run of each and the files those runs cited with `--cite`. It fails when a cited file changed or is gone, the spec changed after a run, a newest run failed, or nothing was recorded. The result shows file integrity, run results and criterion coverage separately. Criteria without a run are listed but do not fail it unless you add `--strict`, which needs a current passing run for every criterion. The graph goes to `.agtoosa/proof/DEV-n.json`.
 
 ## `agtoosa drift assess --provider git-inventory`
 

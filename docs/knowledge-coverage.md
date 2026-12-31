@@ -4,9 +4,9 @@
 `PYTHONPATH=. python scripts/evaluate_graph_quality.py [--json]` scores extraction against the hand-labelled
 manifest `tests/fixtures/trusted_graph/gold.json`. Precision and recall come from real TP/FP/FN counts for
 symbol nodes and directed typed edges, per family, with the gold totals as denominators. Empty or incomplete
-manifests fail. All eleven current families (python, typescript, go, shell, rust, jvm, cpp, csharp, sql, dockerfile, prisma) have a labelled fixture, but each fixture is tiny and there is no separate development/held-out split, so this is a smoke corpus and not parity evidence (see "Full-scope gold corpora" below for the DEV-276 development and held-out partitions).
-Known gaps are reported, not hidden. Comment and string ghosts are extracted by TypeScript and SQL; Rust, Java, C++ and C# methods are not qualified by their class (precision and recall both drop); Prisma enums and relations are missed. Also: TypeScript extracts symbols from a string and a comment, TS methods and Go
-receiver methods are missed, and the `GetStatus` query resolves to one candidate instead of three. Floors in the
+manifests fail. Fourteen families (python, typescript, go, shell, rust, jvm, cpp, csharp, sql, dockerfile, prisma, ruby, php, scala) have a labelled fixture, but each fixture is tiny, so this is a smoke corpus and not parity evidence (see "Full-scope gold corpora" below for the DEV-276 development and held-out partitions).
+With `agtoosa[grammars]` every family scores 1.0 on this corpus. Without it, pattern matching misses or misnames some
+methods and can read symbols from comments and strings, so scores are lower. Floors in the
 manifest fail the run if a measured value regresses.
 
 ## Index retention (DEV-066)
@@ -21,7 +21,8 @@ parser set, `ParserEngine.PARSER_VERSION` or path-alias configuration re-indexes
 ## Content readers (DEV-067)
 `agtoosa content FILE [--json]` reads Markdown/text (line citations, repeated headings get distinct ids) and
 docx, xlsx and pptx (paragraph, cell and slide citations) with the standard library. DOCTYPE/entity XML, oversized
-archives and bad zips are errors. PDF, image and audio return `unsupported`; nothing is sent over the network.
+archives and bad zips are errors. PDF, images, audio and video need an [optional extra](#optional-adapters-pdf-ocr-audio)
+and return `unsupported` without it; nothing is sent over the network.
 Exit code 0 only for a complete read.
 
 ## Cited investigation (DEV-068)
@@ -43,15 +44,14 @@ latest snapshot. Ambiguous names, unresolved links, unexamined files and missing
 - `agtoosa/parser/multimodal/url_fetch.py` allows only http(s) without credentials, local or private hosts, re-validates every redirect (max 3), caps bodies at 500 KB and reports truncation. Nodes carry `content_status` (`fetched`, `metadata_only`, `error`) and `complete`; error placeholders never count as content. `agtoosa ingest` refuses paths outside the workspace.
 - Tests prove a full offline run (build, content on every format, investigate, ledger) opens no socket, and that error, unsupported and truncated reads are never complete.
 - `agtoosa/graph/migration.py` backs the old database up first, then carries manual records and `user.`/`config.` metadata into a new one. Clean rebuilds keep manual records already (DEV-042).
-- Not verified: the OCR and audio adapters against real tesseract or Whisper runs (tests use fakes); video is unsupported.
+- Not verified: the OCR and audio adapters against real tesseract or Whisper runs (tests use fakes). Video support came later with DEV-321.
 
 ## Capability ledger (DEV-069)
 `agtoosa ledger [--json]` lists each language and content format as implementation-present, limited, planned or
-measured, with scored numbers where a gold corpus exists. The paired comparison with another tool is `pending`
-until a run is recorded, and a full-scope parity claim is reported as not allowed.
+measured, with scored numbers where a gold corpus exists. Node and edge comparison runs are recorded, and a full-scope parity claim is reported as not allowed.
 
 ## Not done
-OCR/audio verification on real files, larger and independently authored corpora, held-out gold for the other eight families, learned semantic retrieval and paired retrieval, answer and citation runs (node and edge runs are recorded in `docs/evidence/paired-runs.json`). No published tree-sitter Prisma grammar is available, so Prisma uses its dedicated specialized parser, declared as `specialized / specialized`.
+OCR, audio and video verification on real files, larger and independently authored corpora, held-out gold for Swift, Ruby, PHP and Scala, learned semantic retrieval and paired retrieval, answer and citation runs (node and edge runs are recorded in `docs/evidence/paired-runs.json`). No published tree-sitter Prisma grammar is available, so Prisma uses its dedicated specialized parser, declared as `specialized / specialized`.
 
 ## Optional adapters (PDF, OCR, audio)
 
@@ -76,7 +76,7 @@ accuracy claim. They are skipped when the grammar is not installed.
 `tests/fixtures/heldout_graph/` holds fixtures and gold labels (python, typescript, go) written after the development corpus, with a content pin in `heldout.lock`. Parsers are never to be tuned against them; run `python scripts/evaluate_graph_quality.py --heldout`. Measured: python nodes 1.0/1.0, python edges P 0.87; TypeScript class methods are missed (recall 0.5); Go receiver methods are unqualified (P/R 0.6). These match the gaps found on the development corpus, which is the point of a held-out check. The same author wrote both splits, so independence is limited, and three families with 17 gold nodes is small. `agtoosa ledger` shows held-out numbers beside the development numbers.
 
 ## Grammar-backed Go (DEV-065, first adapter)
-With `agtoosa[grammars]` Go is parsed by tree-sitter: receiver methods become `Type.Method`, owned by their type. Measured with the grammar installed: Go nodes and edges P/R 1.0 on both the development and held-out fixtures (regex fallback: 0.6). Without the grammar the regex parser runs and the numbers stay at 0.6, so the committed floors are the regex floors. `agtoosa ledger` reports `tree_sitter / grammar_backed` only when the grammar is importable. CI runs the suite twice, with and without the grammar. Other languages still use regex or stdlib parsers.
+With `agtoosa[grammars]` Go is parsed by tree-sitter: receiver methods become `Type.Method`, owned by their type. Measured with the grammar installed: Go nodes and edges P/R 1.0 on both the development and held-out fixtures (regex fallback: 0.6). Without the grammar the regex parser runs and the numbers stay at 0.6, so the committed floors are the regex floors. `agtoosa ledger` reports `tree_sitter / grammar_backed` only when the grammar is importable. CI runs the suite with and without the grammar. The other languages are covered in the sections below.
 
 ## Grammar-backed JavaScript and TypeScript
 With `agtoosa[grammars]` classes, methods (`Class.method`, owned by the class), functions and function-valued consts come from tree-sitter, so comments and string literals can no longer create symbols and nested functions are owned by their enclosing function. Measured with grammars installed: TypeScript nodes and edges P/R 1.0 on the development corpus (6 nodes, 6 edges) and the held-out corpus (4/4). Regex fallback: dev precision 0.66, held-out recall 0.5. A nested-function edge was added to the development gold after the fact, so the dev number is tuned and the held-out number is the one to trust. Imports, Express/NestJS framework semantics and call edges still use the regex extractors in both modes.
@@ -148,7 +148,7 @@ exercise the identity check.
 
 ## DEV-320 to DEV-324 (2026-12-25)
 
-- Grammars: `grammar_adapters.parse_declarations` extracts functions, classes and imports for Go, Rust, Java, Kotlin, C, C++, C#, Ruby, PHP and Scala when the grammar imports, and `grammar_availability()` reports `unavailable` otherwise. Tested on one small sample per language; no held-out gold rows exist for C, Ruby, PHP or Scala, so they are not measured.
+- Grammars: `grammar_adapters.parse_declarations` extracts functions, classes and imports for Go, Rust, Java, Kotlin, C, C++, C#, Ruby, PHP and Scala when the grammar imports, and `grammar_availability()` reports `unavailable` otherwise. Tested on one small sample per language; Ruby, PHP and Scala have a small development fixture; no held-out gold rows exist for C, Ruby, PHP or Scala.
 - Indexing (DEV-345): `.rb`, `.php` and `.scala` files go through that extraction during `agtoosa graph build`. Without the grammar Ruby falls back to regex, and PHP and Scala record only the file and report `unavailable`. Calls are not linked in these three languages.
 - Mixins: `mixes_in` edges for Python `*Mixin` bases, Ruby `include`/`extend`/`prepend` and JS `Object.assign(X.prototype, ...)`. Not scored in the gold corpus.
 - Retrieval benchmark (stdlib BM25, seed 42): LoCoMo recall@10 0.4986 (n=300, turn level), LongMemEval-S recall@10 0.965 (n=50, session level). See BENCHMARKS.md. QA accuracy is not measured, and no comparison with other tools is claimed.
