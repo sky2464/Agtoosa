@@ -1,7 +1,7 @@
 # DEV-374: Batch graph and telemetry lookups
 
 > **Cycle:** DEV-374  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.9  
 > **Change:** fix  
 > **Type:** story  
