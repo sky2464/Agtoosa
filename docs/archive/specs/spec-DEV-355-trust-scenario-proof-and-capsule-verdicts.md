@@ -1,7 +1,7 @@
 # DEV-355: Trust scenario, proof and capsule verdicts
 
 > **Cycle:** DEV-355  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Change:** fix  
 > **Type:** story  
