@@ -165,6 +165,34 @@ def test_tampering_with_cited_evidence_fails_the_fingerprint_gate(proj, capsys):
     assert "is missing" in verify(capsys, root, "fingerprints")[1]["findings"][0]["message"]
 
 
+def test_no_local_history_is_not_recovery(proj, capsys):
+    # DEV-358 AC-2
+    root, story = proj
+    assert verify(capsys, root, "fingerprints")[0] == 0
+    assert not ev.ledger_path(root, story).exists()
+    assert ev.status(root, story)["counts"][ev.MISSING] == 1
+
+
+def test_matching_hashes_after_failed_run_do_not_prove_acceptance(proj, capsys):
+    # DEV-358 AC-2
+    root, story = proj
+    report = root / "report.txt"
+    report.write_text("old", encoding="utf-8")
+    ev.run(root, story, "AC-1", OK, cite=[report.name])
+    ledger = ev.ledger_path(root, story)
+    history = ledger.read_bytes()
+    report.write_text("new", encoding="utf-8")
+    assert verify(capsys, root, "fingerprints")[0] == 1
+    failed = ev.run(root, story, "AC-1", f'{sys.executable} -c "raise SystemExit(1)"', cite=[report.name])
+    assert failed["exit_code"] == 1
+    assert verify(capsys, root, "fingerprints")[0] == 0
+    assert ev.status(root, story)["counts"][ev.CONTRADICTED] == 1
+    assert ev.run(root, story, "AC-1", OK, cite=[report.name])["exit_code"] == 0
+    assert ledger.read_bytes().startswith(history)
+    assert ev.status(root, story)["complete"]
+    assert verify(capsys, root, "fingerprints")[0] == 0
+
+
 def test_gates_are_individually_runnable_and_unknown_is_a_tool_error(proj, capsys):
     root, _ = proj
     assert verify(capsys, root, "plan", "fingerprints")[0] == 0
