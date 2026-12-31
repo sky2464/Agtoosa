@@ -165,12 +165,18 @@ def test_the_saved_command_is_used_unless_the_repository_brought_it(ten):
     assert [k["name"] for k in pr.run_prune(root, store)["kept"]] == ["_part_06"]
 
 
-def test_a_dry_run_never_runs_the_tests(ten):
+@pytest.mark.parametrize("ending", [b"\n", b"\r\n"])
+def test_a_dry_run_never_runs_the_tests(ten, ending):
+    # DEV-351 AC-4
     # DEV-312 AC-6
     root, store = ten
     (root / "check.py").write_text("open('ran', 'w')\n", encoding="utf-8")
-    assert pr.run_prune(root, store, dry_run=True, test_command=CHECK)["status"] == "dry_run"
-    assert not (root / "ran").exists() and (root / "parts.py").read_text(encoding="utf-8") == functions(10)
+    (root / "parts.py").write_bytes(functions(10).encode().replace(b"\n", ending))
+    before = {p.name: p.read_bytes() for p in root.iterdir() if p.is_file()}
+    preview = pr.run_prune(root, store, dry_run=True, test_command=CHECK)
+    assert preview["status"] == "dry_run" and preview["diffs"]
+    assert {p.name: p.read_bytes() for p in root.iterdir() if p.is_file()} == before
+    assert not (root / "ran").exists()
 
 
 def second_run(monkeypatch, act):
