@@ -4448,6 +4448,24 @@
         "title": "Trustworthy onboarding and story parsing on existing projects"
       },
       "title": "Trustworthy onboarding and story parsing on existing projects"
+    },
+    "DEV-380": {
+      "actual": 1.0,
+      "depends_on": [],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "Confirm a slowdown before the performance check fails"
+      },
+      "title": "Confirm a slowdown before the performance check fails"
     }
   },
   "version": 1

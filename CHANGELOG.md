@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.11 (unreleased)
+
+- DEV-380: The performance check measures a slower function up to four more times and fails only when it is over the threshold every time, so timing noise no longer turns a pull request red. The threshold itself is unchanged (`docs/archive/specs/spec-DEV-380-confirm-a-slowdown-before-the-performance-check-fails.md`)
+
 ## Unreleased
 
 ## 0.0.10 - 2026-12-31

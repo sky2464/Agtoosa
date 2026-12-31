@@ -22,8 +22,11 @@ import tracemalloc
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
 from agtoosa.graph.store import GraphStore
+from agtoosa.benchmark.baseline import usable_baseline
 from agtoosa.benchmark.models import BenchmarkResult
 
+# A target over the threshold is measured this many more times; it is slower only if every round agrees (DEV-380).
+CONFIRM_ROUNDS = 4
 # Folders whose Python files are never timed: they run arbitrary code on import, or re-enter the command line.
 UNTIMED_FOLDERS = ("tests/", "docs/", "scripts/", "agtoosa/cli/")
 __benchmark_args__ = {"is_measurable_source": ("agtoosa/benchmark/harness.py",)}
@@ -164,8 +167,11 @@ class BenchmarkHarness:
             return False
         return name != "main" and not name.startswith("cmd_")
 
-    def measure_revisions(self, targets: List[Dict[str, Any]]) -> Tuple[List[BenchmarkResult], Dict[str, Any], Dict[str, str]]:
-        """Measure the pinned Git tree and checkout without switching branches or touching the real index."""
+    def measure_revisions(self, targets: List[Dict[str, Any]], threshold_pct: Optional[float] = None,
+                          ) -> Tuple[List[BenchmarkResult], Dict[str, Any], Dict[str, str]]:
+        """Measure the pinned Git tree and checkout without switching branches or touching the real index.
+
+        With ``threshold_pct``, a target over it is measured again before it counts as slower (DEV-380)."""
         if not self.base_commit:
             raise ValueError("No verified base commit")
         with tempfile.TemporaryDirectory(prefix="agtoosa-benchmark-") as directory:
@@ -193,6 +199,8 @@ class BenchmarkHarness:
                     unmatched[result.node_id] = "base_unsupported" if result.name in symbols else "new"
                 else:
                     unmatched[result.node_id] = "base_failed"
+            if threshold_pct is not None:
+                current = _confirm_slower(self.workspace_root, base, inputs, current, baseline, threshold_pct)
             return current, baseline, unmatched
 
     def _revision_inputs(self, targets: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -461,6 +469,34 @@ def _run_revision(root: Path, targets: List[Dict[str, Any]]) -> List[BenchmarkRe
     if [r.node_id for r in results] != [node["id"] for node in nodes]:
         raise ValueError("Incomplete benchmark results")
     return results
+
+
+def _over(current: float, base: float, threshold_pct: float) -> bool:
+    return (current - base) / base * 100.0 > threshold_pct
+
+
+def _confirm_slower(root: Path, base: Path, inputs: List[Dict[str, Any]], current: List[BenchmarkResult],
+                    baseline: Dict[str, Any], threshold_pct: float) -> List[BenchmarkResult]:
+    """Measure targets over the threshold again, both revisions each time, and keep only slowdowns that repeat.
+
+    One p95 of a microsecond function often differs by more than 10% for identical code. A real slowdown is over
+    the threshold in every round. The revision that runs first alternates, so warm-up favours neither. A target
+    that drops out takes the pair from that round, in ``baseline`` too. A failed new measurement clears nothing."""
+    results = {r.node_id: r for r in current}
+    by_id = {node["id"]: node for node in inputs}
+    suspects = [i for i, row in baseline.items() if usable_baseline(row) and _over(results[i].p95_ms, row["p95_ms"], threshold_pct)]
+    for round_number in range(CONFIRM_ROUNDS):
+        if not suspects:
+            break
+        nodes = [by_id[i] for i in suspects]
+        order = (base, root) if round_number % 2 == 0 else (root, base)
+        measured = {folder: {r.node_id: r for r in _run_revision(folder, nodes)} for folder in order}
+        for node_id in list(suspects):
+            now, before = measured[root][node_id], measured[base][node_id]
+            if now.is_valid and before.is_valid and usable_baseline(before.to_dict()) and not _over(now.p95_ms, before.p95_ms, threshold_pct):
+                results[node_id], baseline[node_id] = now, before.to_dict()
+                suspects.remove(node_id)
+    return [results[r.node_id] for r in current]
 
 
 def _revision_worker(nodes: List[Dict[str, Any]]) -> None:

@@ -47,6 +47,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | 0.0.8 | Released | 2026-12-31 | 9 of 9 stories done | DEV-359, DEV-366, DEV-367, DEV-368, DEV-369, DEV-370, DEV-371, DEV-372, DEV-373 |
 | 0.0.9 | Released | 2026-12-31 | 4 of 4 stories done | DEV-374, DEV-375, DEV-376, DEV-377 |
 | 0.0.10 | Released | 2026-12-31 | 1 of 1 stories done | DEV-379 |
+| 0.0.11 | Planned | — | 1 of 1 stories done | DEV-380 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -417,6 +418,7 @@ All previous milestones and foundation gates have been delivered, verified, and 
 | DEV-376 | CLI compatibility and modular registration | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-376-cli-compatibility-and-modular-registration.md) |
 | DEV-377 | Modular MCP and interface parity | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-377-modular-mcp-and-interface-parity.md) |
 | DEV-379 | Trustworthy onboarding and story parsing on existing projects | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-379-trustworthy-onboarding-and-story-parsing-on-existing-project.md) |
+| DEV-380 | Confirm a slowdown before the performance check fails | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-380-confirm-a-slowdown-before-the-performance-check-fails.md) |
 
 ## Tasks
 
