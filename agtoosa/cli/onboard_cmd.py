@@ -3,13 +3,14 @@
 import json
 import sys
 from pathlib import Path
-from typing import Any, List
+from typing import Any, Dict, List
 
 from agtoosa.cli import release_cmd
 from agtoosa.cli.progress import IndexProgress
 from agtoosa.watcher.hooks import BLOCKING_HOOKS, new_blocking_hooks
 from agtoosa.workflow import offboard
 from agtoosa.workflow import onboard as ob
+from agtoosa.workflow.workflow_skills import REMOVED
 
 
 ADD_HOOKS = "agtoosa guard --install-hooks"
@@ -33,6 +34,19 @@ def want_blocking_hooks(args: Any, root: Path, interactive: bool) -> bool:
     except EOFError:
         return False
     return answer.strip().lower() in ("y", "yes")
+
+
+def _with_replacement(rel: str) -> str:
+    name = Path(rel).parent.name if rel.endswith("SKILL.md") else Path(rel).name.split(".")[0]
+    return f"{rel} (now /{REMOVED[name]})" if name in REMOVED else rel
+
+
+def _dispatch_note(dispatch: Dict[str, Any]) -> str:
+    if dispatch["status"] == "created":
+        return f"written to {dispatch['path']}"
+    if dispatch["status"] == "kept":
+        return f"{dispatch['path']} already exists and was kept; delete it first to choose another tool"
+    return f"not written: {dispatch.get('error', dispatch['status'])}"
 
 
 def cmd_onboard(args: Any, workspace_root: Path) -> int:
@@ -102,6 +116,15 @@ def cmd_onboard(args: Any, workspace_root: Path) -> int:
         print(f"   Slash commands:          {len(agents['slash_commands'])} file(s)")
     if agents["skipped_user_files"]:
         print("   User files kept:         " + ", ".join(agents["skipped_user_files"]))
+    changes = report["changes"]
+    print(f"   Setup files:             {len(changes['new'])} new, {len(changes['changed'])} changed, "
+          f"{changes['unchanged']} unchanged, {len(changes['removed'])} removed")
+    if changes["changed"]:
+        print("   Changed:                 " + ", ".join(changes["changed"]))
+    if changes["removed"]:
+        print("   Removed (retired):       " + ", ".join(_with_replacement(rel) for rel in changes["removed"]))
+    if changes["new"] or changes["changed"] or changes["removed"]:
+        print(f"   To take this back:       agtoosa setup transaction recover {report['transaction']}")
     if agents["git_hooks"]:
         ok = [h for h, installed in agents["git_hooks"].items() if installed]
         print("   Git hooks:               " + (", ".join(ok) if ok else "none installed"))
@@ -132,6 +155,19 @@ def cmd_onboard(args: Any, workspace_root: Path) -> int:
         for item in report["placeholders"]:
             print(f"     - {item['file']} ({item['count']})")
 
+    if report["dispatch"]["status"] == "offered":
+        print(f"   Dispatch preset:         {', '.join(report['dispatch']['detected'])} found. Pick one (only one is kept): "
+              "agtoosa onboard --dispatch-preset <name>")
+    elif report["dispatch"]["accepted"]:
+        print(f"   Dispatch preset:         {_dispatch_note(report['dispatch'])}")
+
+    if report["attention"]:
+        print("─" * 70)
+        print("   Needs your attention:")
+        for item in report["attention"]:
+            print(f"   ⚠️  {item['message']}")
+            print(f"      Fix: {item['fix']}")
+
     print("─" * 70)
     print("   Next steps:")
     if report["old_layout"]:
@@ -143,7 +179,8 @@ def cmd_onboard(args: Any, workspace_root: Path) -> int:
     else:
         print("   • Build the graph:  agtoosa graph build")
     print("   • Check readiness:  agtoosa status readiness")
-    print("   • Review the repo:  agtoosa review")
+    print("   • Check the setup:  agtoosa doctor")
+    print("   • Review changes:   agtoosa review  (uncommitted files; whole branch: agtoosa ci review)")
     print("   • Ask an agent:     use the agtoosa MCP server or /ag plan, build, ship")
     print("   • Take it back out: agtoosa offboard  (lists everything first and keeps a backup)")
     print("═" * 70 + "\n")

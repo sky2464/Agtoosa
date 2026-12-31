@@ -12,7 +12,7 @@ import re
 import shutil
 import sys
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from agtoosa.core.agent_rules import AgentWorkflowEnforcer
 from agtoosa.core.safe_write import same_newlines
@@ -22,6 +22,7 @@ from agtoosa.watcher.hooks import install_git_hooks, new_blocking_hooks
 from agtoosa.workflow import hook_guard
 from agtoosa.workflow import intake
 from agtoosa.workflow import workflow_skills as ws
+from agtoosa.workflow import project_layout
 from agtoosa.workflow.old_plan import has_old_layout
 
 MCP_FILE = ".mcp.json"
@@ -139,6 +140,44 @@ def write_mcp_config(root: Path, entry: Optional[Dict[str, Any]] = None) -> str:
     return "created"
 
 
+def _install_agent_files(root: Path, target: str, targets: List[str], workflow_target: Optional[str],
+                         with_git_hooks: bool, blocking_hooks: bool) -> Tuple[Dict[str, Any], Dict[str, Any], Dict[str, bool], bool]:
+    """Write the rules, git hooks, Claude Code hook, skills and slash commands."""
+    agents = AgentWorkflowEnforcer(root).install_all(targets=targets, with_git_hooks=with_git_hooks)
+    git_hooks = install_git_hooks(root, blocking=blocking_hooks) if with_git_hooks else {}
+    claude_hook = False
+    if target in ("all", "claude"):
+        claude_hook = hook_guard.install_claude_hooks(root)
+        if claude_hook:
+            agents["installed_files"].append(".claude/settings.json")
+
+    workflows = (
+        ws.install_workflows(root, target=workflow_target)
+        if workflow_target
+        else {"installed_files": [], "installed_commands": [], "skipped_user_files": []}
+    )
+    return agents, workflows, git_hooks, claude_hook
+
+
+def _attention(root: Path) -> List[Dict[str, str]]:
+    """Checks that need a person after setup, each with its fix."""
+    from agtoosa.workflow import doctor
+    found = [check(root) for check in (doctor.check_docs_case, doctor.check_old_hooks, doctor.check_instructions)]
+    unread = project_layout.unread_specs(root)
+    if unread:
+        found.append({"id": "specs", "status": "warn", "message": f"no story could be read from {', '.join(unread[:3])}",
+                      "fix": "start each spec with a heading like '# DEV-012: Title'"})
+    return [f for f in found if f["status"] == "warn"]
+
+
+def file_changes(files: Dict[str, Dict[str, Any]], written: List[str]) -> Dict[str, Any]:
+    """What a setup run did to each file, from the digests its transaction kept."""
+    new = sorted(rel for rel, e in files.items() if e["before"] is None and e["after"])
+    removed = sorted(rel for rel, e in files.items() if e["before"] and e["after"] is None)
+    changed = sorted(set(files) - set(new) - set(removed))
+    return {"new": new, "changed": changed, "removed": removed, "unchanged": len(set(written) - set(files))}
+
+
 def onboard(
     root: Path,
     *,
@@ -167,23 +206,14 @@ def onboard(
 
     # Agent guardrails (same contract as `agtoosa setup` / `agtoosa agent-init`).
     targets = ["agents"] if target == "opencode" else [target]
-    enforcer = AgentWorkflowEnforcer(root)
-    agents = enforcer.install_all(targets=targets, with_git_hooks=with_git_hooks)
-    git_hooks = install_git_hooks(root, blocking=blocking_hooks) if with_git_hooks else {}
-    claude_hook = False
-    if target in ("all", "claude"):
-        claude_hook = hook_guard.install_claude_hooks(root)
-        if claude_hook:
-            agents["installed_files"].append(".claude/settings.json")
-
     workflow_target = target if target in ("agents", "opencode", "claude", "cursor", "windsurf", "copilot", "gemini") else (
         "all" if target == "all" else None
     )
-    workflows = (
-        ws.install_workflows(root, target=workflow_target)
-        if workflow_target
-        else {"installed_files": [], "installed_commands": [], "skipped_user_files": []}
-    )
+    # Setup files are written inside a transaction, so a removed file is reported and can be put back (DEV-379).
+    from agtoosa.workflow import setup_transactions as stx
+    with stx.recording(root) as tx:
+        agents, workflows, git_hooks, claude_hook = _install_agent_files(
+            root, target, targets, workflow_target, with_git_hooks, blocking_hooks)
 
     mcp_status = write_mcp_config(root) if with_mcp else "skipped"
 
@@ -227,6 +257,8 @@ def onboard(
             "files_indexed": stats.files_indexed,
         }
 
+    written = [Path(p).resolve().relative_to(root).as_posix() if Path(p).is_absolute() else p
+               for p in [*agents["installed_files"], *workflows["installed_files"], *workflows["installed_commands"]]]
     return {
         "workspace": str(root),
         "mode": init_result["mode"],
@@ -243,6 +275,9 @@ def onboard(
             "hooks_not_added": new_blocking_hooks(root) if with_git_hooks else [],
             "claude_hook": claude_hook,
         },
+        "changes": file_changes(tx.files, written),
+        "transaction": tx.id,
+        "attention": _attention(root),
         "mcp": {"file": MCP_FILE, "status": mcp_status},
         "dispatch": dispatch,
         "graph": graph,
