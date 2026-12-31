@@ -42,6 +42,65 @@ def test_ids_never_collide_with_specs_or_master_plan(tmp_path):
     assert "## Later\ntext" in plan and plan.index("DEV-256 |") < plan.index("DEV-257 |")
 
 
+def _git(root, *args):
+    import subprocess
+    subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
+
+
+def test_next_id_skips_an_id_held_only_by_a_branch(tmp_path):
+    # DEV-354 AC-1, DEV-358 AC-1
+    _git(tmp_path, "init", "-q", "-b", "main")
+    _git(tmp_path, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "init")
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "Master-Plan.md").write_text("| DEV-007 | done |\n", encoding="utf-8")
+    _git(tmp_path, "branch", "fix/dev-012-draft")
+    assert sa.next_id(tmp_path) == "DEV-013"
+    _git(tmp_path, "update-ref", "refs/remotes/origin/feat/DEV-017-only", "HEAD")
+    assert sa.next_id(tmp_path) == "DEV-018"
+
+
+def test_next_id_works_outside_a_git_repo(tmp_path, monkeypatch):
+    # DEV-354 AC-1, DEV-358 AC-1
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "Master-Plan.md").write_text("| DEV-007 | done |\n", encoding="utf-8")
+    assert sa.next_id(tmp_path) == "DEV-008"
+
+
+def test_archived_and_declared_ids_not_prose(tmp_path, monkeypatch):
+    # DEV-358 AC-1
+    monkeypatch.setenv("PATH", "")
+    archive = tmp_path / "docs/archive/specs"
+    archive.mkdir(parents=True)
+    (archive / "spec-DEV-041-old.md").write_text("# DEV-041: Old\nExample: DEV-987\n", encoding="utf-8")
+    plan = tmp_path / "docs/Master-Plan.md"
+    plan.write_text("| 1 | DEV-038 | See DEV-999 |\nExample: DEV-888\n", encoding="utf-8")
+    assert make(tmp_path, "New slug")["story"] == "DEV-042"
+    (archive / "legacy.md").write_text("# DEV-050: Archived\n", encoding="utf-8")
+    assert sa.next_id(tmp_path) == "DEV-051"
+    plan.write_text("| 2 | **DEV-060** | Example DEV-999 |\n", encoding="utf-8")
+    assert sa.next_id(tmp_path) == "DEV-061"
+
+
+@pytest.mark.parametrize("title", ["Original", "Different slug"])
+def test_collision_after_allocation_preserves_spec_and_plan(tmp_path, monkeypatch, title):
+    # DEV-358 AC-1
+    allocate = sa.next_id
+
+    def competing_writer(root):
+        candidate = allocate(root)
+        folder = root / "docs/specs"
+        folder.mkdir(parents=True)
+        (folder / "spec-DEV-001-original.md").write_text("original", encoding="utf-8")
+        return candidate
+
+    monkeypatch.setattr(sa, "next_id", competing_writer)
+    with pytest.raises(sa.SpecError, match="already allocated"):
+        make(tmp_path, title)
+    assert [p.read_text(encoding="utf-8") for p in (tmp_path / "docs/specs").iterdir()] == ["original"]
+    assert not (tmp_path / "docs/Master-Plan.md").exists()
+
+
 def test_input_cannot_inject_structure(tmp_path):
     res = make(tmp_path, "T\n## Approval", criteria=["x\n- **AC-9**: sneaky"])
     assert len(parsed(tmp_path, res)[NodeType.CRITERION]) == 1
@@ -91,6 +150,18 @@ def test_reapproval_and_amend_leave_queue_rows_unchanged(tmp_path):
     sa.amend(tmp_path, res["story"], "adjust wording")
     out = sa.approve(tmp_path, res["story"], "navid")
     assert out["plan_updated"] is False and plan.read_text(encoding="utf-8") == before
+
+
+def test_refresh_preserves_known_parallel_decisions_without_the_linked_spec(tmp_path):
+    from agtoosa.workflow import plan_sync
+
+    plan = tmp_path / "docs/Master-Plan.md"
+    plan.parent.mkdir()
+    text = ("## Next Development Queue\n\n| # | Story | Title | Issue | Spec | Parallel |\n"
+            "|---|---|---|---|---|---|\n| 1 | DEV-123 | Other | - | missing | serial: shared tests |\n")
+    plan.write_text(text, encoding="utf-8")
+    assert not plan_sync.refresh_parallel(tmp_path)
+    assert plan.read_text(encoding="utf-8") == text
 
 
 def test_queue_copy_real_master_plan_new_approve_and_quality_commands(tmp_path, capsys):

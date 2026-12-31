@@ -3,6 +3,7 @@
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -172,6 +173,25 @@ def launchable(ws):
     git(ws, "add", ".")
     git(ws, "commit", "-qm", "docs")
     return ws
+
+
+def test_recovery_uses_full_inventory_not_three_item_launch_preview(ws, capsys):
+    # DEV-358 AC-2
+    files = [f"result-{i}.txt" for i in range(4)]
+    for name in files:
+        (ws / name).write_text("old", encoding="utf-8")
+    command = f'{sys.executable} -c "raise SystemExit(0)"'
+    ev.run(ws, "DEV-001", "AC-1", command, cite=files)
+    for name in files:
+        (ws / name).write_text("new", encoding="utf-8")
+    preview = launch_readiness._records(ws)
+    assert not preview.ok and preview.message.count("DEV-001 AC-1") == 3
+    code, output = cli(capsys, ws, "verify", "fingerprints", "--format", "json")
+    assert code == 1
+    assert {item["path"] for item in json.loads(output.out)["findings"]} == set(files)
+    fresh = ev.run(ws, "DEV-001", "AC-1", command, cite=files)
+    assert fresh["exit_code"] == 0 and set(fresh["files"]) == set(files)
+    assert launch_readiness._records(ws).ok
 
 
 def test_unmet_should_haves_only_warn(launchable, capsys):

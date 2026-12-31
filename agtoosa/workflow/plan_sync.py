@@ -402,6 +402,9 @@ def refresh_parallel(root: Path) -> bool:
         try:
             packages = spec_model.read(root, match.group(1).upper())["packages"]
         except (ValueError, OSError):
+            # A partial checkout cannot disprove an existing scheduling decision.
+            if len(cells) == columns and cells[-1]:
+                continue
             packages = []
         if len(packages) > 1 and not loaded:
             snapshot, loaded = work_packages.graph_snapshot(root), True

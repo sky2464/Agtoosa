@@ -7,6 +7,7 @@ nanosecond statistical distributions (p50, p95, p99, throughput).
 
 from __future__ import annotations
 import importlib.util
+import inspect
 import math
 from pathlib import Path
 import subprocess
@@ -250,9 +251,17 @@ class BenchmarkHarness:
                         spec.loader.exec_module(mod)
                         if hasattr(mod, name):
                             attr = getattr(mod, name)
-                            if callable(attr):
-                                # Test zero-arg invocation
-                                return lambda: attr()
+                            if (inspect.isfunction(attr) and attr.__module__ == mod.__name__
+                                    and not inspect.iscoroutinefunction(attr)
+                                    and not inspect.isgeneratorfunction(attr)
+                                    and not inspect.isasyncgenfunction(attr)):
+                                # Validate inputs without invoking the target. An exception
+                                # raised by the body must still count as a failed measurement.
+                                args = getattr(mod, "__benchmark_args__", {}).get(name, ())
+                                if not isinstance(args, tuple):
+                                    return None
+                                inspect.signature(attr).bind(*args)
+                                return lambda: attr(*args)
                 except Exception:
                     pass
 

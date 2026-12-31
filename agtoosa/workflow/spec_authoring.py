@@ -20,6 +20,8 @@ from agtoosa.parser.doc_parser import MarkdownDocParser
 
 STORY_ID = re.compile(r"^DEV-\d+$")
 ANY_DEV_ID = re.compile(r"\bDEV-(\d+)\b")
+# Exercise real, read-only allocation against the checkout containing this module.
+__benchmark_args__ = {"next_id": (Path(__file__).resolve().parents[2],)}
 PLACEHOLDER = re.compile(r"\[TODO[^\]]*\]|\{\{[^}\n]*\}\}|\bTBD\b")
 STATUS_LINE = re.compile(r"^(>?\s*\*\*Status:\*\*)[^\n]*$", re.MULTILINE)
 
@@ -37,17 +39,50 @@ def _specs_dir(root: Path) -> Path:
     return root / "docs" / "specs"
 
 
+def _allocated_ids(root: Path) -> set[int]:
+    """Read story declarations, not incidental examples in titles or narrative."""
+    ids = {int(n) for n in ANY_DEV_ID.findall(_branch_names(root))}
+    for folder in (_specs_dir(root), root / "docs/archive/specs"):
+        for path in folder.glob("*.md"):
+            if not path.is_file() or path.is_symlink():
+                continue
+            filename = re.match(r"^(?:spec-)?DEV-(\d+)\b", path.stem)
+            if filename:
+                ids.add(int(filename[1]))
+            header = MarkdownDocParser.STORY_HEADER_REGEX.search(path.read_text(encoding="utf-8", errors="replace"))
+            if header and header[1].startswith("DEV-"):
+                ids.add(int(header[1][4:]))
+    plan = root / "docs/Master-Plan.md"
+    if plan.is_file() and not plan.is_symlink():
+        for line in plan.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.lstrip().startswith("|"):
+                for cell in line.split("|"):
+                    value = cell.strip(" *`")
+                    if re.fullmatch(r"DEV-\d+(?:,\s*DEV-\d+)*", value):
+                        ids.update(map(int, ANY_DEV_ID.findall(value)))
+                    ids.update(map(int, re.findall(r"\((?:archive/)?specs/spec-DEV-(\d+)\b", cell)))
+            else:
+                declaration = re.match(r"^\s*(?:queued\s+|#{1,6}\s+)?DEV-(\d+)\s*(?::|$)", line)
+                if declaration:
+                    ids.add(int(declaration[1]))
+    return ids
+
+
 def next_id(root: Path) -> str:
-    """One past the highest DEV number mentioned in any spec or the Master-Plan."""
-    highest = 0
-    sources = list(_specs_dir(root).glob("*.md")) + [root / "docs" / "Master-Plan.md"]
-    for path in sources:
-        if not path.is_file():
-            continue
-        text = path.name + "\n" + path.read_text(encoding="utf-8", errors="replace")
-        for match in ANY_DEV_ID.finditer(text):
-            highest = max(highest, int(match.group(1)))
-    return f"DEV-{highest + 1:03d}"
+    """One past all allocated stories, including archived and branch-only work."""
+    return f"DEV-{max(_allocated_ids(root), default=0) + 1:03d}"
+
+
+def _branch_names(root: Path) -> str:
+    """Local and remote branch names, so a new story never takes an id an open branch holds (DEV-354)."""
+    try:
+        done = subprocess.run(["git", "for-each-ref", "--format=%(refname:short)", "refs/heads", "refs/remotes"],
+                              cwd=str(root), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    if done.returncode != 0:
+        return ""
+    return re.sub(r"(?i)\bdev-", "DEV-", done.stdout)
 
 
 def find_spec(root: Path, story_id: str) -> Path:
@@ -125,8 +160,19 @@ def create(
     if release["version"]:
         body = release_plan.set_header(body, "Target version", release["version"])
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("x", encoding="utf-8") as fh:  # never overwrite
-        fh.write(body)
+    # Different titles yield different paths, so serialize creation by ID, not slug.
+    reservation = path.parent / f".{story_id}.lock"
+    try:
+        reservation.mkdir()
+    except FileExistsError as exc:
+        raise SpecError(f"{story_id} is being created; retry allocation") from exc
+    try:
+        if int(story_id[4:]) in _allocated_ids(root):
+            raise SpecError(f"{story_id} is already allocated; retry allocation")
+        with path.open("x", encoding="utf-8") as fh:  # never overwrite
+            fh.write(body)
+    finally:
+        reservation.rmdir()
     _add_plan_row(root, story_id, title, path.name)
     if release["version"]:
         release_plan.register(root, release["version"])
