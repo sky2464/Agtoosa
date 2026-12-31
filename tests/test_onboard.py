@@ -15,6 +15,27 @@ def _git(root, *args):
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
 
 
+def test_onboard_paths_resolve_in_workspace_with_spaces(tmp_path, capsys):
+    # DEV-351 AC-1
+    from agtoosa.graph.store import GraphStore
+
+    root = tmp_path / "my project"
+    rel = "service code/src/main.py"
+    source = root / rel
+    source.parent.mkdir(parents=True)
+    source.write_text("def start(): return 1\n", encoding="utf-8")
+    assert main(["-C", str(root), "onboard", "--json", "--name", "Demo", "--goal", "Run"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["graph"]["db"] == ".agtoosa/graph.db"
+    assert report["agents"]["claude_hook"]
+    assert ".claude/settings.json" in report["agents"]["installed_files"]
+    for path in report["init"]["created"] + report["agents"]["installed_files"]:
+        assert "\\" not in path and not Path(path).is_absolute() and (root / path).is_file()
+    store = GraphStore(root / report["graph"]["db"])
+    assert rel in store.get_fingerprints()
+    assert store.get_node("file:" + rel)["path"] == rel
+
+
 def test_onboard_sets_up_a_new_repo_in_one_command(tmp_path, capsys):
     (tmp_path / "app.py").write_text("def hello():\n    return 1\n", encoding="utf-8")
     (tmp_path / "requirements.txt").write_text("fastapi\n", encoding="utf-8")

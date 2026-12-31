@@ -113,6 +113,23 @@ def _manifest(tmp_path: Path, extra: str = "") -> Path:
     return path
 
 
+def test_fleet_keeps_relative_caller_path_in_graph_and_reports(tmp_path):
+    # DEV-351 AC-1
+    manifest = _manifest(tmp_path)
+    rel = "client code/src/client.py"
+    nested = tmp_path / "web" / rel
+    nested.parent.mkdir(parents=True)
+    (tmp_path / "web/client.py").rename(nested)
+    out = tmp_path / "fleet output"
+    summary = sf.run_fleet(manifest, out_dir=out)
+    link, = summary["cross_repo"]
+    assert link["from_path"] == rel
+    assert rel in (out / sf.FLEET_MD).read_text(encoding="utf-8")
+    store = GraphStore(Path(summary["graph_db"]))
+    caller, = [n for n in store.get_all_nodes() if n["name"] == "load_users" and n["id"].startswith("repo:web:func:")]
+    assert caller["path"] == rel and caller["id"] == f"repo:web:func:{rel}:load_users"
+
+
 def test_fleet_finds_cross_repo_call_through_federation(tmp_path):
     summary = sf.run_fleet(_manifest(tmp_path), out_dir=tmp_path / "fleet")
     assert summary["totals"] == {"repos": 2, "ok": 2, "failed": 0, "cross_repo_links": 1}

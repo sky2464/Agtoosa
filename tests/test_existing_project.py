@@ -70,6 +70,31 @@ def test_old_plan_rows_keep_their_status_and_leave_epics_out(tmp_path):  # DEV-3
     assert [s.id for s in next_router.backlog(stories)] == ["DEV-005a", "DEV-005b"]
 
 
+def test_nested_test_links_to_existing_spec_by_portable_id(tmp_path):
+    # DEV-351 AC-1
+    from agtoosa.parser import ParserEngine
+
+    root = tmp_path / "existing workspace"
+    spec = root / "docs/specs/spec-DEV-901-demo.md"
+    spec.parent.mkdir(parents=True)
+    spec.write_text("# DEV-901: Demo\n\n> **Status:** Build-ready\n\n## Acceptance Criteria\n\n"
+                    "- **AC-1**: works\n\n## Tasks\n\n- [ ] **Task 1.1**: Update `src/pkg/demo.py`\n",
+                    encoding="utf-8")
+    code = root / "src/pkg/demo.py"
+    code.parent.mkdir(parents=True)
+    code.write_text("def demo(): return 1\n", encoding="utf-8")
+    test = root / "tests/demo cases/test_demo.py"
+    test.parent.mkdir(parents=True)
+    test.write_text("from src.pkg.demo import demo\n\ndef test_demo():\n    # DEV-901 AC-1\n    assert demo() == 1\n",
+                    encoding="utf-8")
+    store = GraphStore(root / ".agtoosa/graph.db")
+    ParserEngine().index_workspace(root, store)
+    links = {(e["source_id"], e["edge_type"], e["target_id"]) for e in store.get_all_edges()
+             if e["provenance"] == "spec-link"}
+    assert ("file:src/pkg/demo.py", "implements", "story:DEV-901") in links
+    assert ("file:tests/demo cases/test_demo.py", "verifies", "criterion:DEV-901:AC-1") in links
+
+
 def test_a_written_spec_wins_over_the_old_plan_row(tmp_path):  # DEV-309 AC-1
     old_plan(tmp_path, OLD_PLAN.replace("DEV-005a", "DEV-007"))
     (tmp_path / "docs" / "specs").mkdir()
@@ -218,6 +243,28 @@ def test_studio_shows_the_real_version_and_no_fixed_readiness_claim(tmp_path):  
 
 
 # -- migrating after onboarding ------------------------------------------------------------------
+
+@pytest.mark.parametrize("ending", [b"\n", b"\r\n"], ids=["lf", "crlf"])
+def test_legacy_revert_restores_moved_and_modified_bytes(tmp_path, ending):
+    # DEV-351 AC-2
+    command = tmp_path / ".claude/commands/agtoosa-build.md"
+    command.parent.mkdir(parents=True)
+    rules = tmp_path / "AGENTS.md"
+    original = {
+        command: ending.join([b"# Build", "Café".encode("utf-8"), b""]),
+        rules: ending.join([b"# Rules", "東京".encode("utf-8"), b""]),
+    }
+    for path, data in original.items():
+        path.write_bytes(data)
+    result = legacy_migrate.apply(tmp_path)
+    assert not result["data_lost"] and not command.exists()
+    assert rules.read_bytes() != original[rules]
+    backup = tmp_path / result["backup"]
+    for path, data in original.items():
+        assert (backup / path.relative_to(tmp_path)).read_bytes() == data
+    legacy_migrate.revert(tmp_path, result["id"])
+    assert {path: path.read_bytes() for path in original} == original
+
 
 def test_migration_leaves_the_current_skills_in_place(tmp_path):  # DEV-309 AC-7
     old_plan(tmp_path)

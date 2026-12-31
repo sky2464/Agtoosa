@@ -132,6 +132,28 @@ class TestStudioServer(unittest.TestCase):
         ParserEngine().index_workspace(self.workspace, self.store)
         self.target_file.write_text(text, encoding="utf-8")
 
+    def test_prune_rechecks_a_preview_against_the_current_source(self):
+        # DEV-351 AC-4
+        original = b"def zombie():\r\n    return 'dead'\r\n\r\ndef keep():\r\n    return 1\r\n"
+        self.target_file.write_bytes(original)
+        ParserEngine().index_workspace(self.workspace, self.store)
+        status, preview = self._prune(dry_run=True)
+        self.assertEqual((status, preview["status"]), (200, "dry_run"))
+        self.assertEqual(self.target_file.read_bytes(), original)
+
+        changed = original + b"\r\nprint(zombie())\r\n"
+        self.target_file.write_bytes(changed)
+        status, refused = self._prune()
+        self.assertEqual(status, 409)
+        self.assertIn("in use", refused["error"])
+        self.assertEqual(self.target_file.read_bytes(), changed)
+
+        self.target_file.write_bytes(original)
+        status, applied = self._prune()
+        self.assertEqual((status, applied["status"]), (200, "applied"))
+        self.assertNotIn(b"def zombie", self.target_file.read_bytes())
+        self.assertIn(b"def keep", self.target_file.read_bytes())
+
     def test_prune_finds_the_function_where_it_is_now(self):
         # DEV-312 AC-11
         self._index("import os\n\n\ndef keep():\n    return os\n\n\ndef zombie():\n    return 'dead'\n")

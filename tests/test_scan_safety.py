@@ -1,5 +1,6 @@
 """DEV-284: scanning a hostile repository cannot execute code, escape the root, leak secrets or steer an agent."""
 
+import errno
 import os
 import sqlite3
 import subprocess
@@ -19,6 +20,19 @@ SECRET = "AKIA" + "ABCDEFGHIJKLMNOP"
 PRIVATE = "10.0.0.5"
 
 
+def _optional_entry(create, *args, **kwargs):
+    """A missing filesystem capability is not a reason to skip the rest of a scan."""
+    try:
+        create(*args, **kwargs)
+    except NotImplementedError:
+        return False
+    except OSError as exc:
+        if exc.errno in (errno.EPERM, errno.EACCES, errno.ENOSYS, errno.ENOTSUP) or getattr(exc, "winerror", None) == 1314:
+            return False
+        raise
+    return True
+
+
 def _hostile(tmp_path: Path) -> Path:
     root = tmp_path / "repo"
     root.mkdir()
@@ -26,11 +40,11 @@ def _hostile(tmp_path: Path) -> Path:
     outside = tmp_path / "outside"
     outside.mkdir()
     (outside / "stolen.py").write_text("def stolen():\n    return 1\n")
-    (root / "link.py").symlink_to(outside / "stolen.py")
-    (root / "linkdir").symlink_to(outside, target_is_directory=True)
-    (root / "loop").symlink_to(root, target_is_directory=True)
-    if hasattr(os, "mkfifo"):  # Windows has no named pipes in folders
-        os.mkfifo(root / "pipe.py")
+    _optional_entry((root / "link.py").symlink_to, outside / "stolen.py")
+    _optional_entry((root / "linkdir").symlink_to, outside, target_is_directory=True)
+    _optional_entry((root / "loop").symlink_to, root, target_is_directory=True)
+    if hasattr(os, "mkfifo"):
+        _optional_entry(os.mkfifo, root / "pipe.py")
     (root / "big.py").write_text("x = 1\n" * 100)
     (root / "blob.py").write_bytes(b"\x00\x01\x02" * 100)
     (root / "setup.py").write_text("open('PWNED', 'w').write('x')\n")
@@ -39,24 +53,49 @@ def _hostile(tmp_path: Path) -> Path:
     return root
 
 
-def test_hostile_tree_is_skipped_with_counted_reasons(tmp_path):
+@pytest.mark.parametrize("restricted", [False, True], ids=["native", "no-fifo-or-symlink-privilege"])
+def test_hostile_tree_is_skipped_with_counted_reasons(tmp_path, monkeypatch, restricted):
+    # DEV-351 AC-3
+    if restricted:
+        def denied(*args, **kwargs):
+            raise PermissionError(errno.EPERM, "symlinks unavailable")
+
+        monkeypatch.delattr(os, "mkfifo", raising=False)
+        monkeypatch.setattr(Path, "symlink_to", denied)
     root = _hostile(tmp_path)
+    links = sum((root / name).is_symlink() for name in ("link.py", "linkdir", "loop"))
+    pipe = (root / "pipe.py").exists()
+    if restricted:
+        assert links == 0 and not pipe
     report = scan_mod.scan_workspace_report(root, ScanLimits(max_file_bytes=500))
     names = {p.name for p in report.files}
     assert "stolen.py" not in names and "link.py" not in names and "pipe.py" not in names
     assert "blob.py" not in names and "big.py" not in names
-    assert report.skipped["symlink"] >= 3  # file link, dir link, loop
-    assert report.skipped.get("special_file", 0) == hasattr(os, "mkfifo")
+    assert "ok.py" in names
+    assert report.skipped["symlink"] >= links
+    assert report.skipped.get("special_file", 0) == int(pipe)
     assert report.skipped["oversized"] >= 1
     assert report.skipped["binary"] == 1
     assert not (root / "PWNED").exists()
+
+
+def test_optional_entries_do_not_hide_unexpected_errors():
+    # DEV-351 AC-3
+    def fail(code):
+        raise OSError(code, "fixture failure")
+
+    assert not _optional_entry(fail, errno.ENOTSUP)
+    with pytest.raises(OSError) as error:
+        _optional_entry(fail, errno.EIO)
+    assert error.value.errno == errno.EIO
 
 
 def test_symlink_loop_terminates(tmp_path):
     root = tmp_path / "r"
     root.mkdir()
     (root / "a.py").write_text("x = 1\n")
-    (root / "self").symlink_to(root, target_is_directory=True)
+    if not _optional_entry((root / "self").symlink_to, root, target_is_directory=True):
+        pytest.skip("directory symlinks unavailable in this filesystem")
     start = time.monotonic()
     report = scan_mod.scan_workspace_report(root)
     assert time.monotonic() - start < 5
@@ -154,7 +193,7 @@ def test_safe_git_env_drops_inherited_git_variables():
     assert "GIT_DIR" not in env and "GIT_EXEC_PATH" not in env and env["PATH"] == "/bin"
 
 
-def test_federation_refuses_private_url_and_symlinked_schema(tmp_path, monkeypatch):
+def test_federation_refuses_private_url(tmp_path, monkeypatch):
     calls = []
     monkeypatch.setattr(safe_git.subprocess, "run", lambda *a, **k: calls.append(a))
     store = GraphStore(tmp_path / "g.db")
@@ -163,11 +202,16 @@ def test_federation_refuses_private_url_and_symlinked_schema(tmp_path, monkeypat
     manager._fetch_or_update_git_repo("https://169.254.169.254/r.git", target)
     assert not calls
 
+
+def test_federation_refuses_symlinked_schema(tmp_path):
+    store = GraphStore(tmp_path / "g.db")
+    manager = FederationManager(store, tmp_path)
     secret = tmp_path / "secret.json"
     secret.write_text('{"openapi": "3.0.0", "paths": {"/leak": {"get": {}}}}')
     local = tmp_path / "local"
     local.mkdir()
-    (local / "openapi.json").symlink_to(secret)
+    if not _optional_entry((local / "openapi.json").symlink_to, secret):
+        pytest.skip("file symlinks unavailable in this filesystem")
     manager.add_repository("evil", str(local))
     res = manager.sync_repository("evil")
     assert not any("leak" in n["name"] for n in _node_rows(tmp_path / "g.db"))

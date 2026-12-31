@@ -25,6 +25,19 @@ def test_greenfield_run_populates_context_files(tmp_path):
     assert (tmp_path / "docs/specs").is_dir()
 
 
+def test_nested_entry_point_is_portable_in_facts_and_context(tmp_path):
+    # DEV-351 AC-1
+    rel = "sample app/src/main.py"
+    entry = tmp_path / rel
+    entry.parent.mkdir(parents=True)
+    entry.write_text("print('hello')\n", encoding="utf-8")
+    assert intake.detect(tmp_path).entry_points == [rel]
+    first = intake.init(tmp_path, {**ANSWERS, "stack": None})
+    assert "docs/context/tech-stack.md" in first["created"]
+    assert rel in (tmp_path / "docs/context/tech-stack.md").read_text(encoding="utf-8")
+    assert intake.init(tmp_path, ANSWERS)["kept"] == first["created"]
+
+
 def test_brownfield_run_prefills_the_stack(tmp_path):
     (tmp_path / "main.py").write_text("print(1)\n", encoding="utf-8")
     (tmp_path / "pyproject.toml").write_text('[project]\ndependencies = ["fastapi>=0.1"]\n', encoding="utf-8")

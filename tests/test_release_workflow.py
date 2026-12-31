@@ -102,14 +102,14 @@ def test_only_tags_publish_and_version_is_checked_first():
     assert "startsWith(github.ref, 'refs/tags/v')" in job("publish-release")
     assert "needs: verify-version" in job("build-dist") and "needs: verify-version" in job("build-binaries")
     assert "contents: read" in WF.split("jobs:")[0]
-    # AC-3: workflow_dispatch must not reach the publishing job.
+    # DEV-170 AC-3: workflow_dispatch must not reach the publishing job.
     condition = re.search(r"^    if: (.*)$", job("publish-release"), re.M)
     assert condition and "github.event_name == 'push'" in condition.group(1)
     assert "workflow_dispatch" not in condition.group(1)
 
 
 def test_version_mismatch_fails_and_publishes_nothing(tmp_path):
-    # AC-1: matching tag passes; tag or package mismatch exits non-zero.
+    # DEV-170 AC-1: matching tag passes; tag or package mismatch exits non-zero.
     assert run_verify_version(tmp_path, "v1.0.0").returncode == 0
     mismatch = run_verify_version(tmp_path, "v1.0.1")
     assert mismatch.returncode != 0 and "version mismatch" in (mismatch.stdout + mismatch.stderr)
@@ -130,8 +130,26 @@ def test_github_release_attaches_all_four_binaries_and_vsix():
     assert "publish-release" not in job("build-vsix")
 
 
+def test_changed_windows_archive_fails_its_original_checksum(tmp_path):
+    # DEV-351 AC-4
+    result, assets = run_release_asset_check(tmp_path, release_assets())
+    assert result.returncode == 0, result.stderr
+    archive = assets / "agtoosa-v1.0.0-windows-x86_64.zip"
+    checksum = Path(str(archive) + ".sha256")
+    assert checksum.read_bytes().split()[0] == hashlib.sha256(archive.read_bytes()).hexdigest().encode()
+    # Match build_standalone's LF sidecars even when the fixture generator runs on Windows.
+    for sidecar in assets.glob("*.sha256"):
+        sidecar.write_bytes(sidecar.read_bytes().replace(b"\r\n", b"\n"))
+    archive.write_bytes(archive.read_bytes() + b"changed")
+    check = subprocess.run(
+        [sys.executable, "-"], input=heredoc(step_run(WF, "Verify release archives and checksums")),
+        text=True, cwd=tmp_path, env={**os.environ, "GITHUB_REF_NAME": "v1.0.0"}, capture_output=True,
+    )
+    assert check.returncode != 0 and f"checksum mismatch for {archive.name}" in check.stderr
+
+
 def test_release_asset_list_and_checksums(tmp_path):
-    # AC-2: all four binaries plus wheel, sdist and checksums are verified and attached.
+    # DEV-170 AC-2: all four binaries plus wheel, sdist and checksums are verified and attached.
     result, assets = run_release_asset_check(tmp_path, release_assets())
     assert result.returncode == 0, result.stderr
     for name in release_assets():
@@ -197,7 +215,7 @@ def test_readme_and_release_doc_describe_the_no_clone_install():
 
 
 def test_version_strings_are_aligned_across_release_surfaces():
-    # AC-5: pyproject, package, MCP server and extension versions move together.
+    # DEV-170 AC-5: pyproject, package, MCP server and extension versions move together.
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     extension = json.loads((ROOT / "extension" / "package.json").read_text(encoding="utf-8"))
     server = MCPServer(ROOT)

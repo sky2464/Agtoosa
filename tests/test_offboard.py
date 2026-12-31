@@ -88,6 +88,22 @@ def test_offboard_puts_the_project_back(repo, capsys, prepared, flags):  # DEV-3
     assert json.loads((Path(done["backup"]) / "manifest.json").read_text(encoding="utf-8"))["project"] == str(repo)
 
 
+@pytest.mark.parametrize("ending", [b"\n", b"\r\n"], ids=["lf", "crlf"])
+def test_offboard_preserves_user_bytes_and_backs_up_installed_bytes(repo, capsys, ending):
+    # DEV-351 AC-2
+    rules = repo / "CLAUDE.md"
+    original = ending.join([b"# Project", b"", "Keep café and 東京.".encode("utf-8"), b""])
+    rules.write_bytes(original)
+    assert cli(capsys, repo, "onboard", "--no-graph", "--no-git-hooks")[0] == 0
+    installed = rules.read_bytes()
+    assert installed != original
+    code, output = cli(capsys, repo, "offboard", "--yes", "--json")
+    assert code == 0
+    backup = Path(json.loads(output)["files"]) / rules.name
+    assert backup.read_bytes() == installed
+    assert rules.read_bytes() == original
+
+
 def test_listing_changes_nothing_without_a_yes(repo, capsys, monkeypatch):  # DEV-344 AC-1 AC-2
     cli(capsys, repo, "onboard", "--git-hooks")
     before = files(repo)

@@ -1,9 +1,12 @@
 """Agent-host hook guard (DEV-200)."""
 
+import errno
 import io
 import json
 import os
 import re
+import shutil
+import subprocess
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -12,6 +15,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from agtoosa.cli.hook_cmd import cmd_hook
+from agtoosa.watcher import hooks
 from agtoosa.workflow import hook_guard
 
 
@@ -132,10 +136,27 @@ class TestClaudeFolders(unittest.TestCase):
         for reported in (self.config, self.temp / "claude-501" / "-elsewhere" / "s" / "scratchpad"):
             self.assert_denied(reported / "a.txt", scratchpad_dir=str(reported))
 
+    def directory_link(self, link, target):
+        try:
+            link.symlink_to(target, target_is_directory=True)
+        except NotImplementedError:
+            self.skipTest("directory symlinks are not implemented")
+        except OSError as exc:
+            if exc.errno in (errno.EPERM, errno.EACCES, errno.ENOSYS, errno.ENOTSUP) or getattr(exc, "winerror", None) == 1314:
+                self.skipTest(f"directory symlinks unavailable: {exc}")
+            raise
+
+    def test_denied_symlink_creation_does_not_skip_other_path_checks(self):
+        # DEV-351 AC-3
+        with mock.patch.object(Path, "symlink_to", side_effect=PermissionError(errno.EPERM, "denied")):
+            with self.assertRaises(unittest.SkipTest):
+                self.directory_link(self.root / "link", self.config)
+        self.assert_denied(self.config / "settings.json")
+
     def test_symlinks_cannot_escape(self):
-        (self.memory / "out").symlink_to(self.config)
-        (self.scratch / "out").symlink_to(self.config)
-        (self.root / "into").symlink_to(self.memory)
+        self.directory_link(self.memory / "out", self.config)
+        self.directory_link(self.scratch / "out", self.config)
+        self.directory_link(self.root / "into", self.memory)
         self.assert_denied(self.memory / "out" / "settings.json")
         self.assert_denied(self.scratch / "out" / "settings.json")
         # Lexically this is <repo>/x; on disk it is beside the memory folder. Windows itself opens <repo>/x.
@@ -144,7 +165,7 @@ class TestClaudeFolders(unittest.TestCase):
 
     def test_a_memory_folder_that_is_itself_a_link_is_denied(self):
         self.memory.rmdir()
-        self.memory.symlink_to(self.config)
+        self.directory_link(self.memory, self.config)
         self.assert_denied(self.memory / "settings.json")
 
     def test_sensitive_names_and_secrets_stay_blocked(self):  # DEV-298 AC-4
@@ -178,6 +199,32 @@ class TestClaudeFolders(unittest.TestCase):
 
 
 class TestEntrypoint(unittest.TestCase):
+    def test_hook_entrypoint_works_without_sh(self):
+        # DEV-351 AC-3
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"PATH": d}):
+            root = Path(d)
+            self.assertIsNone(shutil.which("sh"))
+            self.assertTrue(hook_guard.install_claude_hooks(root))
+            self.assertTrue(hook_guard.claude_hooks_installed(root))
+            self.assertEqual(self.run_hook(bash("git status"), root)[0], 0)
+            self.assertEqual(self.run_hook(bash("git push --force"), root)[0], 2)
+
+    def test_generated_git_hooks_parse_when_sh_is_available(self):
+        # DEV-351 AC-3
+        shell = shutil.which("sh")
+        if not shell:
+            self.skipTest("no sh interpreter for shell syntax checking")
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / ".git").mkdir()
+            installed = hooks.install_git_hooks(root)
+            self.assertEqual(set(installed), set(hooks.HOOK_SCRIPTS))
+            for name, ok in installed.items():
+                self.assertTrue(ok, name)
+                data = (root / ".git" / "hooks" / name).read_bytes()
+                self.assertTrue(data.startswith(b"#!/bin/sh\n"))
+                subprocess.run([shell, "-n"], input=data, check=True, timeout=10)
+
     def run_hook(self, event, root):
         args = SimpleNamespace(hook_action="pre-tool-use")
         err = io.StringIO()
