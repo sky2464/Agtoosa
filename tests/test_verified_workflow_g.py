@@ -45,7 +45,8 @@ def test_spec_authoring_helpers(tmp_path):
     specs = tmp_path / "docs" / "specs"
     specs.mkdir(parents=True)
     (specs / "spec-DEV-041-x.md").write_text("see DEV-044", encoding="utf-8")
-    assert spec_authoring.next_id(tmp_path) == "DEV-045"
+    # DEV-358 AC-1: the filename allocates 041; a prose reference does not allocate 044.
+    assert spec_authoring.next_id(tmp_path) == "DEV-042"
 
     text = "# T\n\n> **Status:** Planned  \n\n## Tasks\n\n- [ ] a\n"
     assert "Build-ready" in spec_authoring._set_status(text, "Build-ready")

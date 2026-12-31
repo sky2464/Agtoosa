@@ -4000,26 +4000,88 @@
       },
       "title": "Parallel stories merge without plan conflicts"
     },
-    "DEV-361": {
-      "depends_on": [
-        "DEV-336"
-      ],
-      "origins": {
     "DEV-355": {
       "actual": 1.0,
       "depends_on": [
         "DEV-336"
       ],
-    "DEV-357": {
-      "actual": 1.0,
-      "depends_on": [
-        "DEV-249"
-      ],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [
+          "DEV-336"
+        ],
+        "status": "done",
+        "title": "Trust scenario, proof and capsule verdicts"
+      },
+      "title": "Trust scenario, proof and capsule verdicts"
+    },
     "DEV-356": {
       "actual": 1.0,
       "depends_on": [],
       "origins": {
         "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "Keep invalid benchmarks out of CI passes and baselines"
+      },
+      "title": "Keep invalid benchmarks out of CI passes and baselines"
+    },
+    "DEV-357": {
+      "actual": 1.0,
+      "depends_on": [
+        "DEV-249"
+      ],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [
+          "DEV-249"
+        ],
+        "status": "done",
+        "title": "Prevent duplicate queue recovery and honor the workspace"
+      },
+      "title": "Prevent duplicate queue recovery and honor the workspace"
+    },
+    "DEV-358": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "Prevent story ID reuse and restore release evidence"
+      },
+      "title": "Prevent story ID reuse and restore release evidence"
+    },
+    "DEV-361": {
+      "depends_on": [
+        "DEV-336"
+      ],
+      "origins": {
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
@@ -4033,27 +4095,6 @@
         "title": "Refuse unsafe file names in a capsule result"
       },
       "title": "Refuse unsafe file names in a capsule result"
-      "status": "done",
-      "synced": {
-        "actual": 1.0,
-        "depends_on": [
-          "DEV-336"
-        ],
-        "status": "done",
-        "title": "Trust scenario, proof and capsule verdicts"
-      },
-      "title": "Trust scenario, proof and capsule verdicts"
-          "DEV-249"
-        ],
-        "status": "done",
-        "title": "Prevent duplicate queue recovery and honor the workspace"
-      },
-      "title": "Prevent duplicate queue recovery and honor the workspace"
-        "depends_on": [],
-        "status": "done",
-        "title": "Keep invalid benchmarks out of CI passes and baselines"
-      },
-      "title": "Keep invalid benchmarks out of CI passes and baselines"
     }
   },
   "version": 1
