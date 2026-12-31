@@ -10,6 +10,8 @@ import textwrap
 import tomllib
 from pathlib import Path
 
+import pytest
+
 from agtoosa import __version__
 from agtoosa.mcp.server import MCPServer
 
@@ -51,7 +53,11 @@ def heredoc(script: str, marker: str = "PY") -> str:
     return textwrap.dedent(m.group(1)) + "\n"
 
 
-def run_verify_version(tmp_path: Path, tag: str, pyproject: str = "1.0.0", package: str = "1.0.0"):
+SURFACES = ("extension/package.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json",
+            "gemini-extension.json")
+
+
+def run_verify_version(tmp_path: Path, tag: str, pyproject: str = "1.0.0", package: str = "1.0.0", stale=""):
     (tmp_path / "pyproject.toml").write_text(
         f'[project]\nname = "agtoosa"\nversion = "{pyproject}"\n', encoding="utf-8"
     )
@@ -59,11 +65,79 @@ def run_verify_version(tmp_path: Path, tag: str, pyproject: str = "1.0.0", packa
     (tmp_path / "agtoosa" / "__init__.py").write_text(
         f'__version__ = "{package}"\n', encoding="utf-8"
     )
+    for name in SURFACES:
+        path = tmp_path / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(json.dumps({"version": "0.9.9" if name == stale else pyproject}), encoding="utf-8")
+    server = tmp_path / "agtoosa/mcp/server.py"
+    server.parent.mkdir(exist_ok=True)
+    reply = {"result": {"serverInfo": {"version": "0.9.9" if stale == "MCP" else pyproject}}}
+    server.write_text("class MCPServer:\n    def __init__(self, root): pass\n"
+                      f"    def handle_message(self, request): return {reply!r}\n", encoding="utf-8")
     script = heredoc(step_run(WF, "Compare tag, pyproject.toml and agtoosa.__version__"))
     env = {**os.environ, "GITHUB_REF": f"refs/tags/{tag}"}
     return subprocess.run(
-        [sys.executable, "-"], input=script, text=True, cwd=tmp_path, env=env, capture_output=True
+        [sys.executable, "-B", "-"], input=script, text=True, cwd=tmp_path, env=env, capture_output=True
     )
+
+
+@pytest.mark.parametrize("surface", [*SURFACES, "MCP"])
+def test_release_refuses_each_stale_surface(tmp_path, surface):  # DEV-375 AC-2
+    result = run_verify_version(tmp_path, "v1.0.0", stale=surface)
+    assert result.returncode and "version mismatch" in result.stderr and surface in result.stderr
+
+
+def test_ci_evidence_must_be_the_latest_main_push_at_the_tag(monkeypatch):  # DEV-375 AC-2
+    title = "Require successful main CI on the tagged commit"
+    script = heredoc(step_run(WF, title))
+    release = job("publish-release")
+    assert "actions: read" in release and release.index(title) < release.index("softprops/action-gh-release")
+    sha = "a" * 40
+    green = dict(head_sha=sha, event="push", head_branch="main", status="completed",
+                 conclusion="success", run_number=1)
+    monkeypatch.setenv("GITHUB_REPOSITORY", "org/repo")
+    urls = []
+    pages = [{"workflow_runs": []}, {"workflow_runs": [green]}]
+
+    def output(cmd, **kwargs):
+        if cmd[0] == "git":
+            assert cmd[2] == "HEAD^{commit}"
+            return sha
+        assert "--paginate" in cmd and "--slurp" in cmd
+        assert "head_sha=" + sha in cmd[-1]
+        urls.append(cmd[-1])
+        return json.dumps(pages)
+
+    monkeypatch.setattr(subprocess, "check_output", output)
+    exec(script, {})
+    for workflow in ("pytest.yml", "agtoosa-ci-gate.yml", "agtoosa-verify.yml", "ci.yml"):
+        assert any(f"/{workflow}/runs?" in url for url in urls)
+    for runs in ([], [dict(green, head_sha="b" * 40)], [dict(green, event="pull_request")],
+                 [dict(green, head_branch="topic")], [green, dict(green, run_number=2, conclusion="failure")],
+                 [dict(green, status="in_progress")]):
+        pages[:] = [{"workflow_runs": runs}]
+        with pytest.raises(SystemExit, match="missing successful"):
+            exec(script, {})
+
+
+def test_formula_must_point_to_the_exact_archives(tmp_path):  # DEV-375 AC-2
+    result, assets = run_release_asset_check(tmp_path, release_assets())
+    assert result.returncode == 0
+    formula = tmp_path / "Formula/agtoosa.rb"
+    formula.parent.mkdir()
+    subprocess.run([sys.executable, str(ROOT / "scripts/generate_homebrew_formula.py"),
+                    "--version", "1.0.0", "--dist-dir", str(assets), "--output", str(formula)], check=True)
+    title = "Verify generated formula against staged archives"
+    assert WF.index(title) < WF.index("softprops/action-gh-release")
+    script = heredoc(step_run(WF, title))
+    original = formula.read_text(encoding="utf-8")
+    for value, valid in ((original, True), (original.replace("1.0.0", "0.9.0"), False),
+                         (original.replace("darwin-arm64", "darwin-x86_64"), False),
+                         (original.replace('sha256 "', 'sha256 "0', 1), False)):
+        formula.write_text(value, encoding="utf-8")
+        check = subprocess.run([sys.executable, "-"], input=script, cwd=tmp_path, capture_output=True,
+                               text=True, env={**os.environ, "GITHUB_REF_NAME": "v1.0.0"})
+        assert (check.returncode == 0) == valid, check.stderr
 
 
 def release_assets(version: str = "1.0.0") -> list[str]:
@@ -89,6 +163,19 @@ def run_release_asset_check(tmp_path: Path, names: list[str], version: str = "1.
     return subprocess.run(
         [sys.executable, "-"], input=script, text=True, cwd=tmp_path, env=env, capture_output=True
     ), assets
+
+
+@pytest.mark.parametrize("tag, package", [("1.0.0-alpha", "1.0.0a0"), ("1.0.0-beta.2", "1.0.0b2"),
+                                         ("1.0.0-rc.1", "1.0.0rc1")])
+def test_python_only_normalizes_prerelease_filenames(tmp_path, tag, package):  # DEV-375 AC-2
+    names = [name.replace(f"agtoosa-{tag}", f"agtoosa-{package}") for name in release_assets(tag)]
+    result, _ = run_release_asset_check(tmp_path, names, tag)
+    assert result.returncode == 0, result.stderr
+    wrong = tmp_path / "wrong"
+    wrong.mkdir()
+    stale = [name.replace(package, "0.9.0") if name.endswith(".whl") else name for name in names]
+    result, _ = run_release_asset_check(wrong, stale, tag)
+    assert result.returncode != 0 and "missing release assets" in result.stderr
 
 
 def test_nothing_is_published_to_a_package_registry():

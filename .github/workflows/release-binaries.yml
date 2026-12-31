@@ -23,13 +23,22 @@ jobs:
       - name: Compare tag, pyproject.toml and agtoosa.__version__
         run: |
           python - <<'PY'
-          import os, re, sys, tomllib
-          toml = tomllib.load(open("pyproject.toml", "rb"))["project"]["version"]
-          init = re.search(r'__version__ = "([^"]+)"', open("agtoosa/__init__.py").read()).group(1)
+          import json, os, tomllib
+          from pathlib import Path
+          from agtoosa import __version__
+          from agtoosa.mcp.server import MCPServer
+          toml = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
           ref = os.environ["GITHUB_REF"]
           tag = ref.removeprefix("refs/tags/v") if ref.startswith("refs/tags/") else toml
-          print(f"tag={tag} pyproject={toml} package={init}")
-          sys.exit(0 if tag == toml == init else "version mismatch: refusing to release")
+          reply = MCPServer(Path.cwd()).handle_message({"id": 1, "method": "initialize", "params": {}})
+          versions = {"tag": tag, "package": __version__, "MCP": reply["result"]["serverInfo"]["version"]}
+          for name in ("extension/package.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json",
+                       "gemini-extension.json"):
+              versions[name] = json.loads(Path(name).read_text(encoding="utf-8"))["version"]
+          mismatches = [name for name, value in versions.items() if value != toml]
+          if mismatches:
+              raise SystemExit("version mismatch: refusing to release: " + ", ".join(mismatches))
+          print(f"All release surfaces match {toml}")
           PY
 
   build-dist:
@@ -135,6 +144,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -152,9 +162,13 @@ jobs:
       - name: Verify release archives and checksums
         run: |
           python - <<'PY'
-          import hashlib, os
+          import hashlib, os, re
           from pathlib import Path
           version = os.environ["GITHUB_REF_NAME"].lstrip("v")
+          # Python normalizes prereleases to PEP 440. Other assets retain the tag spelling.
+          stages = {"alpha": "a", "beta": "b", "rc": "rc"}
+          python_version = re.sub(r"-(alpha|beta|rc)(?:\.(\d+))?$",
+                                  lambda m: stages[m[1]] + str(int(m[2] or 0)), version)
           assets = Path("final_assets")
           expected = [
               f"agtoosa-v{version}-darwin-arm64.tar.gz",
@@ -166,9 +180,10 @@ jobs:
           wheels = sorted(assets.glob("agtoosa-*.whl"))
           sdists = [p for p in sorted(assets.glob("agtoosa-*.tar.gz")) if not p.name.startswith("agtoosa-v")]
           vsix = sorted(assets.glob("*.vsix"))
-          if not wheels or not sdists:
+          if (len(wheels) != 1 or not wheels[0].name.startswith(f"agtoosa-{python_version}-")
+                  or [p.name for p in sdists] != [f"agtoosa-{python_version}.tar.gz"]):
               missing.extend(["wheel", "sdist"])
-          if not any(p.name == f"agtoosa-vscode-{version}.vsix" for p in vsix):
+          if [p.name for p in vsix] != [f"agtoosa-vscode-{version}.vsix"]:
               missing.append("vsix")
           demo = assets / "agtoosa-explainer.gif"
           if not demo.is_file():
@@ -181,11 +196,11 @@ jobs:
               if checksum.is_file():
                   if b"\r" in checksum.read_bytes():
                       raise SystemExit(f"checksum file for {archive.name} has Windows line endings")
-                  recorded = checksum.read_text(encoding="utf-8").strip().split()[0]
-                  if recorded != digest:
+                  recorded = checksum.read_text(encoding="utf-8").strip().split()
+                  if recorded != [digest, archive.name]:
                       raise SystemExit(f"checksum mismatch for {archive.name}")
               else:
-                  checksum.write_text(f"{digest}  {archive.name}\n", encoding="utf-8")
+                  checksum.write_text(f"{digest}  {archive.name}\n", encoding="utf-8", newline="\n")
           PY
       - name: Generate Homebrew formula with checksums
         run: |
@@ -196,6 +211,46 @@ jobs:
             exit 1
           fi
           cat Formula/agtoosa.rb
+      - name: Verify generated formula against staged archives
+        run: |
+          python - <<'PY'
+          import hashlib, os, re
+          from pathlib import Path
+          tag = os.environ["GITHUB_REF_NAME"]
+          version = tag.removeprefix("v")
+          formula = Path("Formula/agtoosa.rb").read_text(encoding="utf-8")
+          if re.findall(r'^\s*version "([^"]+)"$', formula, re.M) != [version]:
+              raise SystemExit("formula version mismatch")
+          base = f"https://github.com/sky2464/Agtoosa/releases/download/{tag}/"
+          expected = []
+          for platform in ("darwin-arm64", "darwin-x86_64", "linux-x86_64"):
+              name = f"agtoosa-{tag}-{platform}.tar.gz"
+              digest = hashlib.sha256((Path("final_assets") / name).read_bytes()).hexdigest()
+              expected.extend([f'url "{base}{name}"', f'sha256 "{digest}"'])
+          actual = [line.strip() for line in formula.replace("#{version}", version).splitlines()
+                    if re.match(r"^\s*(url|sha256)\b", line)]
+          if actual != expected:
+              raise SystemExit("formula asset URL or checksum mismatch")
+          PY
+      - name: Require successful main CI on the tagged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+          # Peel annotated tags; CI runs on the main push, not the tag push.
+          sha = subprocess.check_output(["git", "rev-parse", "HEAD^{commit}"], text=True).strip()
+          repo = os.environ["GITHUB_REPOSITORY"]
+          for workflow in ("pytest.yml", "agtoosa-ci-gate.yml", "agtoosa-verify.yml", "ci.yml"):
+              url = (f"repos/{repo}/actions/workflows/{workflow}/runs"
+                     f"?branch=main&event=push&head_sha={sha}&per_page=100")
+              pages = json.loads(subprocess.check_output(["gh", "api", "--paginate", "--slurp", url]))
+              runs = [run for page in pages for run in page["workflow_runs"]
+                      if run["head_sha"] == sha and run["event"] == "push" and run["head_branch"] == "main"]
+              latest = max(runs, key=lambda run: run["run_number"], default=None)
+              if not latest or latest["status"] != "completed" or latest["conclusion"] != "success":
+                  raise SystemExit(f"missing successful {workflow} main push for {sha}")
+          PY
       - uses: softprops/action-gh-release@v2
         with:
           files: |

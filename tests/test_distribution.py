@@ -342,6 +342,15 @@ class TestReleaseAndHomebrew(unittest.TestCase):
         self.assertIn("cp docs/assets/agtoosa-explainer.gif final_assets/", text)
         self.assertTrue((REPO_ROOT / "docs/assets/agtoosa-explainer.gif").is_file())
 
+    def test_release_checks_real_manifests_before_build(self):
+        """DEV-375 AC-2: run the release gate on the real MCP handshake and all manifests."""
+        workflow = (REPO_ROOT / ".github/workflows/release-binaries.yml").read_text(encoding="utf-8")
+        block = workflow.split("  verify-version:", 1)[1].split("<<'PY'\n", 1)[1]
+        script = textwrap.dedent(block.split("\n          PY\n", 1)[0])
+        result = subprocess.run([sys.executable, "-"], input=script, cwd=REPO_ROOT, text=True,
+                                capture_output=True, env={**os.environ, "GITHUB_REF": f"refs/tags/v{__version__}"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_ac3_readme_shows_the_workflow_the_demo_and_the_legacy_repo(self):
         """DEV-339 AC-3"""
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")

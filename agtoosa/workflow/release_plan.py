@@ -41,6 +41,7 @@ BREAKING = re.compile(r"\b(?:breaking change|backwards?[- ]incompatible|not back
 NEGATED = re.compile(r"\b(?:no|not a|without(?: a)?|never a|isn't a|non-?)\s*$", re.IGNORECASE)
 UNRELEASED = "## Unreleased"
 DEFAULT_STAGES = vr.STAGES
+__benchmark_args__ = {"_archived_ids": ("spec-DEV-010-fix.md\nspec-DEV-359-queue.md\nREADME.md\n",)}
 
 
 class ReleaseError(ValueError):
@@ -69,6 +70,40 @@ def _tagged(root: Path) -> List[Version]:
     return [vr.read_version(n) for n in names if "." in n and vr.looks_like_version(n)]
 
 
+def _archived_ids(listing: str) -> set[str]:
+    """Only archived specs, not planned work or mentions in the changelog, prove delivery."""
+    return {m.group(1) for name in listing.splitlines()
+            if (m := re.fullmatch(r"spec-(DEV-\d+)-.+\.md", name))}
+
+
+def early_deliveries(root: Path, everything: Dict[str, Dict[str, Any]]) -> List[Dict[str, str]]:
+    """Find the earliest local release tag containing each story before its target."""
+    targets = {sid: story["target"] for sid, story in everything.items() if story["target"]}
+    found = []
+    try:
+        tags = subprocess.run(["git", "-C", str(root), "tag", "--list"], check=True,
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
+        versions = [(vr.read_version(tag), tag) for tag in tags.stdout.splitlines()
+                    if "." in tag and vr.looks_like_version(tag)]
+        for version, tag in sorted(versions, key=lambda pair: pair[0].order):
+            candidates = {sid for sid, target in targets.items() if version.order < target.order}
+            if not candidates:
+                break
+            tree = subprocess.run(["git", "-C", str(root), "ls-tree", "--name-only",
+                                   f"refs/tags/{tag}:docs/archive/specs"], capture_output=True,
+                                  text=True, encoding="utf-8", errors="replace")
+            if tree.returncode:
+                continue  # older projects may not yet have an archive
+            for sid in sorted(candidates & _archived_ids(tree.stdout)):
+                target = targets.pop(sid)
+                found.append({"story": sid, "tag": tag, "target": str(target),
+                              "item": f"{sid} shipped early in {tag}, assigned to {target}",
+                              "fix": "reconcile the release records without moving the tag"})
+    except (OSError, subprocess.CalledProcessError):
+        pass  # a workspace without Git can still display its plan
+    return found
+
+
 def manifests(root: Path) -> Dict[str, Version]:
     """The version each package file at the project root declares."""
     found: Dict[str, Version] = {}
@@ -77,13 +112,19 @@ def manifests(root: Path) -> Dict[str, Version]:
         match = re.search(r'(?m)^version\s*=\s*["\']([^"\']+)["\']', section.group(1)) if section else None
         if match and vr.looks_like_version(match.group(1)):
             found[name] = vr.read_version(match.group(1))
-    try:
-        value = json.loads(_text(root / "package.json") or "{}")
-    except ValueError:
-        value = {}
-    declared = value.get("version") if isinstance(value, dict) else None
-    if isinstance(declared, str) and vr.looks_like_version(declared):
-        found["package.json"] = vr.read_version(declared)
+    for name in ("package.json", "extension/package.json", ".claude-plugin/plugin.json",
+                 ".codex-plugin/plugin.json", "gemini-extension.json"):
+        try:
+            value = json.loads(_text(root / name) or "{}")
+        except ValueError:
+            continue
+        declared = value.get("version") if isinstance(value, dict) else None
+        if isinstance(declared, str) and vr.looks_like_version(declared):
+            found[name] = vr.read_version(declared)
+    package = "agtoosa/__init__.py"
+    match = re.search(r"""(?m)^__version__\s*=\s*["']([^"']+)["']""", _text(root / package))
+    if match and vr.looks_like_version(match.group(1)):
+        found[package] = vr.read_version(match.group(1))
     return found
 
 
@@ -231,17 +272,33 @@ def _assign(root: Path, story: Dict[str, Any], version: Version) -> None:
 
 # ---- the Releases table -------------------------------------------------------------------------
 
+def _released_members(text: str) -> Dict[str, List[str]]:
+    """Preserve historical release IDs even when the source spec predates version metadata."""
+    block = BLOCK.search(text)
+    members: Dict[str, List[str]] = {}
+    for line in block.group().splitlines() if block else []:
+        row = ROW.match(line)
+        if row and row.group(2) == "Released" and vr.looks_like_version(row.group(1)):
+            version = str(vr.read_version(row.group(1)))
+            members.setdefault(version, []).extend(re.findall(r"\bDEV-\d+\b", line))
+    return members
+
+
 def render_table(root: Path, rows: List[Dict[str, Any]], text: str, shipped: str = "") -> str:
     """Render against staged plan text, including the story about to be archived."""
     everything = stories(root)
     if shipped in everything:
         everything[shipped]["done"] = True
+    history = _released_members(text)
     lines = [START, "| Version | Status | Released on | Progress | Stories |", "|---|---|---|---|---|"]
     for row in sorted(rows, key=lambda r: r["version"].order):
         inside = _in_version(everything, row["version"])
-        done = sum(1 for s in inside if s["done"])
+        historical = [sid for sid in history.get(str(row["version"]), [])
+                      if not everything.get(sid, {}).get("target")]
+        ids = sorted({s["id"] for s in inside} | set(historical))
+        done = sum(1 for s in inside if s["done"]) + len(set(historical))
         lines.append(f"| {row['version']} | {'Released' if row['released'] else 'Planned'} | {row['date'] or '—'} | "
-                     f"{f'{done} of {len(inside)} stories done' if inside else '—'} | {', '.join(s['id'] for s in inside) or '—'} |")
+                     f"{f'{done} of {len(ids)} stories done' if ids else '—'} | {', '.join(ids) or '—'} |")
     block = "\n".join(lines + [END])
     if BLOCK.search(text):
         new = BLOCK.sub(lambda _: block, text, count=1)
@@ -430,6 +487,34 @@ def problems(root: Path) -> List[Dict[str, str]]:
     return out
 
 
+def record_problems(root: Path, everything: Dict[str, Dict[str, Any]]) -> List[Dict[str, str]]:
+    """Check managed table membership, progress and links without rewriting the plan."""
+    text = _text(root / PLAN)
+    rows = table(root)
+    versions = {str(row["version"]) for row in rows}
+    out = []
+    if (len(versions) != len(rows) or text.count(START) != 1 or text.count(END) != 1
+            or render_table(root, rows, text) != text):
+        out.append({"story": "", "item": "release table differs from the assigned stories or release dates",
+                    "fix": "review the Releases table and refresh it from the specs"})
+    master = plan_sync.parse_master_plan(root / PLAN)
+    for sid, story in everything.items():
+        target = story["target"]
+        if target and str(target) not in versions:
+            out.append({"story": sid, "item": f"{sid} targets {target} without a release row",
+                        "fix": f"review the assignment and plan {target}"})
+        if sid in master and (target or "spec_link" in master[sid]):
+            expected = story["path"].relative_to(root / "docs").as_posix()
+            if master[sid].get("spec_link") != expected:
+                out.append({"story": sid, "item": f"{sid} has a missing or mismatched spec link",
+                            "fix": f"link to {expected}"})
+    for sid, row in master.items():
+        if sid not in everything and re.search(r"(?:^|/)spec-DEV-\d+", row.get("spec_link", "")):
+            out.append({"story": sid, "item": f"{sid} links to a missing spec",
+                        "fix": "restore the spec or repair its link without dropping the story ID"})
+    return out
+
+
 def roadmap(root: Path) -> Dict[str, Any]:
     """Everything ``agtoosa release`` shows. Read-only."""
     rules, now = rule(root), current(root)
@@ -440,7 +525,8 @@ def roadmap(root: Path) -> Dict[str, Any]:
     for version in planned(root):
         view["versions"].append({"version": str(version), "stories": [
             {k: s[k] for k in ("id", "title", "change", "done", "tasks", "tasks_done")} for s in _in_version(everything, version)]})
-    return {**view, "problems": problems(root), "proposal": propose(root)}
+    issues = problems(root) + early_deliveries(root, everything) + record_problems(root, everything)
+    return {**view, "problems": issues, "proposal": propose(root)}
 
 
 def finished_version(root: Path) -> Optional[str]:
@@ -497,6 +583,10 @@ def readiness(root: Path, wanted: str) -> List[Dict[str, str]]:
         note("critical", f"{version} is not after the released version {now}")
     everything = stories(root)
     inside = _in_version(everything, version)
+    for issue in record_problems(root, everything):
+        note("critical", issue["item"] + "; " + issue["fix"])
+    for issue in early_deliveries(root, {s["id"]: s for s in inside}):
+        note("warning", issue["item"] + "; " + issue["fix"])
     for story in inside:
         if not story["done"]:
             note("critical", f"{story['id']} is not finished ({story['tasks_done']} of {story['tasks']} tasks done); ship it or move it to a later version")
