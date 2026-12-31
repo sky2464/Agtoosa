@@ -44,7 +44,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 |---|---|---|---|---|
 | 0.0.6 | Released | 2026-12-30 | — | — |
 | 0.0.7 | Released | 2026-12-31 | 28 of 28 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346, DEV-347, DEV-348, DEV-349, DEV-350, DEV-351, DEV-353, DEV-355, DEV-356, DEV-357, DEV-358, DEV-361, DEV-363, DEV-364, DEV-365 |
-| 0.0.8 | Planned | — | 1 of 9 stories done | DEV-359, DEV-366, DEV-367, DEV-368, DEV-369, DEV-370, DEV-371, DEV-372, DEV-373 |
+| 0.0.8 | Released | 2026-12-31 | 9 of 9 stories done | DEV-359, DEV-366, DEV-367, DEV-368, DEV-369, DEV-370, DEV-371, DEV-372, DEV-373 |
 | 0.0.9 | Planned | — | 0 of 4 stories done | DEV-374, DEV-375, DEV-376, DEV-377 |
 <!-- AGTOOSA_RELEASES_END -->
 
@@ -140,14 +140,6 @@ Before tagging either release, verify the complete suite, optional grammar and a
 
 | # | Story | Title | Issue | Spec | Parallel |
 |---|---|---|---|---|---|
-| 1 | DEV-366 | Atomic indexing and parser recovery | — | [spec](specs/spec-DEV-366-atomic-indexing-and-parser-recovery.md) | serial: each package waits for another |
-| 2 | DEV-367 | Trustworthy benchmark comparisons | — | [spec](specs/spec-DEV-367-trustworthy-benchmark-comparisons.md) | serial: WP-1 and WP-2 overlap in the graph at agtoosa/benchmark/__init__.py |
-| 3 | DEV-368 | Accurate caller counts and editor risk | — | [spec](specs/spec-DEV-368-accurate-caller-counts-and-editor-risk.md) | serial: each package waits for another |
-| 4 | DEV-369 | Bounded queue retries and fairness | — | [spec](specs/spec-DEV-369-bounded-queue-retries-and-fairness.md) | serial: each package waits for another |
-| 5 | DEV-370 | Recoverable story and version shipping | — | [spec](specs/spec-DEV-370-recoverable-story-and-version-shipping.md) | serial: each package waits for another |
-| 6 | DEV-371 | Three-way release membership merges | — | [spec](specs/spec-DEV-371-three-way-release-membership-merges.md) | serial: each package waits for another |
-| 7 | DEV-372 | Explicit MCP tool failure results | — | [spec](specs/spec-DEV-372-explicit-mcp-tool-failure-results.md) | serial: each package waits for another |
-| 8 | DEV-373 | Editor telemetry and scoped Studio recovery | — | [spec](specs/spec-DEV-373-editor-telemetry-and-scoped-studio-recovery.md) | safe |
 | 9 | DEV-374 | Batch graph and telemetry lookups | — | [spec](specs/spec-DEV-374-batch-graph-and-telemetry-lookups.md) | serial: WP-2 and WP-3 overlap in the graph at agtoosa/cli/observability_cmd.py |
 | 10 | DEV-375 | Release evidence and distribution consistency | — | [spec](specs/spec-DEV-375-release-evidence-and-distribution-consistency.md) | serial: WP-1 and WP-2 may be linked at tests/test_distribution.py (unresolved link) |
 | 11 | DEV-376 | CLI compatibility and modular registration | — | [spec](specs/spec-DEV-376-cli-compatibility-and-modular-registration.md) | safe |
@@ -415,6 +407,14 @@ All previous milestones and foundation gates have been delivered, verified, and 
 | DEV-361 | Refuse unsafe file names in a capsule result | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-361-refuse-unsafe-file-names-in-a-capsule-result.md) |
 | DEV-365 | The plan file merges by story and update merges credit no bot | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-365-the-plan-file-merges-by-story-and-update-merges-credit-no-bo.md) |
 | DEV-351 | Windows: the full suite passes | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-351-windows-the-full-suite-passes.md) |
+| DEV-366 | Atomic indexing and parser recovery | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-366-atomic-indexing-and-parser-recovery.md) |
+| DEV-367 | Trustworthy benchmark comparisons | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-367-trustworthy-benchmark-comparisons.md) |
+| DEV-368 | Accurate caller counts and editor risk | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-368-accurate-caller-counts-and-editor-risk.md) |
+| DEV-369 | Bounded queue retries and fairness | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-369-bounded-queue-retries-and-fairness.md) |
+| DEV-370 | Recoverable story and version shipping | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-370-recoverable-story-and-version-shipping.md) |
+| DEV-371 | Three-way release membership merges | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-371-three-way-release-membership-merges.md) |
+| DEV-372 | Explicit MCP tool failure results | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-372-explicit-mcp-tool-failure-results.md) |
+| DEV-373 | Editor telemetry and scoped Studio recovery | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-373-editor-telemetry-and-scoped-studio-recovery.md) |
 
 ## Tasks
 

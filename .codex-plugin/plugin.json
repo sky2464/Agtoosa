@@ -1,6 +1,6 @@
 {
   "name": "agtoosa",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "description": "Graph-native engineering OS: a local code graph, blast-radius analysis and architecture gates for developers and AI agents",
   "homepage": "https://github.com/sky2464/Agtoosa",
   "license": "MIT",

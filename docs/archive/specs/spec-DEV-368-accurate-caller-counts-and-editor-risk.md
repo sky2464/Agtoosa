@@ -1,7 +1,7 @@
 # DEV-368: Accurate caller counts and editor risk
 
 > **Cycle:** DEV-368  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.8  
 > **Change:** fix  
 > **Type:** story  

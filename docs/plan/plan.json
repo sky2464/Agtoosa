@@ -4184,121 +4184,145 @@
       "title": "The plan file merges by story and update merges credit no bot"
     },
     "DEV-366": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "Atomic indexing and parser recovery"
       },
       "title": "Atomic indexing and parser recovery"
     },
     "DEV-367": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "Trustworthy benchmark comparisons"
       },
       "title": "Trustworthy benchmark comparisons"
     },
     "DEV-368": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "Accurate caller counts and editor risk"
       },
       "title": "Accurate caller counts and editor risk"
     },
     "DEV-369": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "Bounded queue retries and fairness"
       },
       "title": "Bounded queue retries and fairness"
     },
     "DEV-370": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "Recoverable story and version shipping"
       },
       "title": "Recoverable story and version shipping"
     },
     "DEV-371": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "Three-way release membership merges"
       },
       "title": "Three-way release membership merges"
     },
     "DEV-372": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "Explicit MCP tool failure results"
       },
       "title": "Explicit MCP tool failure results"
     },
     "DEV-373": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "Editor telemetry and scoped Studio recovery"
       },
       "title": "Editor telemetry and scoped Studio recovery"

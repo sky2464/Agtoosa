@@ -1,10 +1,18 @@
 # Changelog
 
-## 0.0.8 (unreleased)
-
-- DEV-359: `agtoosa queue run` runs up to the limit set with `queue concurrency` at once (default 1), and exits 1 only when an item used up its retries in this run. `benchmark run --iterations` refuses zero and negative numbers. `agtoosa graph path` returns the same path every time when several are equally short, preferring the one with the stronger links (`docs/archive/specs/spec-DEV-359-bound-queue-execution-and-make-benchmark-and-graph-results-d.md`)
-
 ## Unreleased
+
+## 0.0.8 - 2026-12-31
+
+- DEV-359: Release accounting only. Bounded queue workers, iteration validation and deterministic graph paths already shipped in v0.0.7 (3212a7a). The original plan targeted 0.0.8.
+- DEV-366: Atomic indexing and parser recovery (`docs/archive/specs/spec-DEV-366-atomic-indexing-and-parser-recovery.md`)
+- DEV-367: Trustworthy benchmark comparisons (`docs/archive/specs/spec-DEV-367-trustworthy-benchmark-comparisons.md`)
+- DEV-368: Accurate caller counts and editor risk (`docs/archive/specs/spec-DEV-368-accurate-caller-counts-and-editor-risk.md`)
+- DEV-369: Bounded queue retries and fairness (`docs/archive/specs/spec-DEV-369-bounded-queue-retries-and-fairness.md`)
+- DEV-370: Recoverable story and version shipping (`docs/archive/specs/spec-DEV-370-recoverable-story-and-version-shipping.md`)
+- DEV-371: Three-way release membership merges (`docs/archive/specs/spec-DEV-371-three-way-release-membership-merges.md`)
+- DEV-372: Explicit MCP tool failure results (`docs/archive/specs/spec-DEV-372-explicit-mcp-tool-failure-results.md`)
+- DEV-373: Editor telemetry and scoped Studio recovery (`docs/archive/specs/spec-DEV-373-editor-telemetry-and-scoped-studio-recovery.md`)
 
 ## 0.0.7 - 2026-12-31
 
