@@ -54,10 +54,11 @@ class CycleDecouplerEngine:
     def analyze_cycles(self, raw_cycles: Optional[List[Any]] = None) -> DecouplingReport:
         """Find all cyclic dependency loops and formulate decoupling strategies.
 
+        Only the cycles are computed: the other metrics take minutes on a large graph (DEV-364).
         Callers that already ran MetricsEngine.compute_all can pass its "cycles".
         """
         if raw_cycles is None:
-            raw_cycles = self.metrics_engine.compute_all().get("cycles", [])
+            raw_cycles = [cycle["nodes"] for cycle in self.metrics_engine.detect_cycles()]
 
         strategies: List[DecouplingStrategy] = []
 

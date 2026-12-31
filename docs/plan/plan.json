@@ -4122,6 +4122,21 @@
         "title": "Refuse unsafe file names in a capsule result"
       },
       "title": "Refuse unsafe file names in a capsule result"
+    },
+    "DEV-364": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "Editor refactor actions work and cycle blueprints are fast"
+      },
+      "title": "Editor refactor actions work and cycle blueprints are fast"
     }
   },
   "version": 1
