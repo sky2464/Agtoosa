@@ -789,7 +789,7 @@ def main(argv=None) -> int:
     release_p.add_argument("--json", action="store_true", help="Output as JSON")
 
     # agtoosa merge-driver (DEV-353)
-    md_p = subparsers.add_parser("merge-driver", help="Merge CHANGELOG.md and the Master-Plan without conflicts between parallel stories")
+    md_p = subparsers.add_parser("merge-driver", help="Merge CHANGELOG.md, the Master-Plan and plan.json without conflicts between parallel stories")
     md_p.add_argument("md_action", choices=["install", "run"], help="install: set up .gitattributes and git config; run: called by git")
     md_p.add_argument("md_files", nargs="*", metavar="file", help="run: the base, current and other file, then the path (git's %%O %%A %%B %%P)")
     md_p.add_argument("--json", action="store_true", help="Output as JSON")

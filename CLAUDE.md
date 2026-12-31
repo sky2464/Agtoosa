@@ -9,7 +9,7 @@ Agtoosa: a graph-native engineering OS (Python 3.11+, zero runtime dependencies)
 - Index: `agtoosa graph build`; Studio: `agtoosa graph view --serve --open` (port 8080)
 - Architecture gate (must be green before merge): `agtoosa graph build` then `agtoosa review --strict` (uncommitted files only); whole branch, as CI: `agtoosa ci review --base-ref origin/main`
 - After adding modules: `agtoosa arch-map init --update`
-- Once per clone: `agtoosa merge-driver install`, so `CHANGELOG.md` and the Master-Plan merge by story
+- Once per clone: `agtoosa merge-driver install`, so `CHANGELOG.md`, the Master-Plan and `plan.json` merge by story
 - Build dists: `uv build`
 
 ## Layout

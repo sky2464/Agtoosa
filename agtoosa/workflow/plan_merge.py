@@ -10,17 +10,22 @@ there; this merge knows what those lines mean:
   counted again from the Shipped and Done rows of the merged plan (``agtoosa release`` later recounts from specs);
 * a queue row is dropped when the merged plan lists that story as shipped.
 
+``docs/plan/plan.json`` is merged as data, key by key, because a line merge can mix two stories into one (DEV-365).
+
 Anything else, such as two different edits of the same paragraph, is left as a normal conflict.
 """
 
+import json
 import re
 import subprocess
 import tempfile
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
+
+from agtoosa.workflow import planning
 
 DRIVER = "agtoosa-plan"
-FILES = ("CHANGELOG.md", "docs/Master-Plan.md")
+FILES = ("CHANGELOG.md", "docs/Master-Plan.md", planning.PLAN.as_posix())
 # git runs the driver through sh. The driver exits 0 (merged) or 1 (a conflict is left, with markers). Any other
 # exit, such as agtoosa missing (127) or an older agtoosa without this command (2), falls back to git's own merge,
 # so a missing or old tool never keeps only one side.
@@ -129,8 +134,54 @@ def _tidy_plan(text: str) -> str:
     return "".join(lines)
 
 
+class _Conflict(Exception):
+    """Both sides changed one value differently."""
+
+
+_MISSING = object()
+
+
+def _unique(pairs: List[Tuple[str, Any]]) -> Dict[str, Any]:
+    out = dict(pairs)
+    if len(out) != len(pairs):
+        raise ValueError("a key is repeated")
+    return out
+
+
+def _merge_value(base: Any, ours: Any, theirs: Any, key: str = "") -> Any:
+    if ours == theirs or theirs == base:
+        return ours
+    if ours == base:
+        return theirs
+    if isinstance(ours, dict) and isinstance(theirs, dict):
+        old = base if isinstance(base, dict) else {}
+        merged = {k: _merge_value(old.get(k, _MISSING), ours.get(k, _MISSING), theirs.get(k, _MISSING), k)
+                  for k in {**theirs, **ours}}
+        return {k: v for k, v in merged.items() if v is not _MISSING}
+    if key == "status" and "done" in (ours, theirs):
+        return "done"
+    raise _Conflict(key)
+
+
+def _merge_plan_json(base: str, ours: str, theirs: str) -> Optional[str]:
+    """The plan file merged by key; ``None`` when a person has to decide."""
+    try:
+        old, mine, other = (json.loads(t or "{}", object_pairs_hook=_unique) for t in (base, ours, theirs))
+        if not all(isinstance(p, dict) for p in (old, mine, other)):
+            return None
+        plan = _merge_value(old, mine, other)
+    except (ValueError, _Conflict):
+        return None
+    return planning.dump(plan)
+
+
 def merge_text(base: str, ours: str, theirs: str, path: str = "") -> Tuple[str, bool]:
     """Three-way merge of one file. Returns the text and whether every conflict was resolved."""
+    is_json = path.replace("\\", "/").endswith(planning.PLAN.as_posix())
+    if is_json:
+        plan = _merge_plan_json(base, ours, theirs)
+        if plan is not None:
+            return plan, True
     with tempfile.TemporaryDirectory() as tmp:
         files = []
         for name, text in (("ours", ours), ("base", base), ("theirs", theirs)):
@@ -142,6 +193,8 @@ def merge_text(base: str, ours: str, theirs: str, path: str = "") -> Tuple[str, 
     if done.returncode < 0 or done.returncode > 127:
         raise RuntimeError(f"git merge-file failed: {done.stderr.strip()}")
     text, clean = done.stdout, True
+    if is_json:  # git may join the lines without markers, but the values still disagree
+        return text, False
 
     def fix(m: "re.Match[str]") -> str:
         nonlocal clean
@@ -166,7 +219,7 @@ def run_driver(base: Path, current: Path, other: Path, path: str = "") -> int:
 
 
 def install(root: Path) -> Dict[str, object]:
-    """Point CHANGELOG.md and docs/Master-Plan.md at the driver, in .gitattributes and this clone's git config."""
+    """Point CHANGELOG.md, docs/Master-Plan.md and docs/plan/plan.json at the driver, in .gitattributes and this clone's git config."""
     attrs = root / ".gitattributes"
     text = attrs.read_text(encoding="utf-8") if attrs.is_file() else ""
     wanted = [f"{f} merge={DRIVER}" for f in FILES]
