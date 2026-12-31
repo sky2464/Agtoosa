@@ -34,9 +34,11 @@ jobs:
           agtoosa graph build
 
       - name: Run Continuous Performance Benchmark CI
+        env:
+          BASE_REVISION: ${{ github.event.pull_request.base.sha || 'origin/main' }}
         run: |
           agtoosa ci benchmark \
-            --base origin/${{ github.base_ref || 'main' }} \
+            --base "$BASE_REVISION" \
             --threshold 10.0 \
             --strict \
             --output pr-benchmark.md
