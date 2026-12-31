@@ -4182,6 +4182,218 @@
         "title": "The plan file merges by story and update merges credit no bot"
       },
       "title": "The plan file merges by story and update merges credit no bot"
+    },
+    "DEV-366": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "Atomic indexing and parser recovery"
+      },
+      "title": "Atomic indexing and parser recovery"
+    },
+    "DEV-367": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "Trustworthy benchmark comparisons"
+      },
+      "title": "Trustworthy benchmark comparisons"
+    },
+    "DEV-368": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "Accurate caller counts and editor risk"
+      },
+      "title": "Accurate caller counts and editor risk"
+    },
+    "DEV-369": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "Bounded queue retries and fairness"
+      },
+      "title": "Bounded queue retries and fairness"
+    },
+    "DEV-370": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "Recoverable story and version shipping"
+      },
+      "title": "Recoverable story and version shipping"
+    },
+    "DEV-371": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "Three-way release membership merges"
+      },
+      "title": "Three-way release membership merges"
+    },
+    "DEV-372": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "Explicit MCP tool failure results"
+      },
+      "title": "Explicit MCP tool failure results"
+    },
+    "DEV-373": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [],
+        "status": "backlog",
+        "title": "Editor telemetry and scoped Studio recovery"
+      },
+      "title": "Editor telemetry and scoped Studio recovery"
+    },
+    "DEV-374": {
+      "depends_on": [
+        "DEV-366",
+        "DEV-368"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-366",
+          "DEV-368"
+        ],
+        "status": "backlog",
+        "title": "Batch graph and telemetry lookups"
+      },
+      "title": "Batch graph and telemetry lookups"
+    },
+    "DEV-375": {
+      "depends_on": [
+        "DEV-370",
+        "DEV-371"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-370",
+          "DEV-371"
+        ],
+        "status": "backlog",
+        "title": "Release evidence and distribution consistency"
+      },
+      "title": "Release evidence and distribution consistency"
+    },
+    "DEV-376": {
+      "depends_on": [
+        "DEV-367",
+        "DEV-369",
+        "DEV-373",
+        "DEV-374",
+        "DEV-375"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-367",
+          "DEV-369",
+          "DEV-373",
+          "DEV-374",
+          "DEV-375"
+        ],
+        "status": "backlog",
+        "title": "CLI compatibility and modular registration"
+      },
+      "title": "CLI compatibility and modular registration"
+    },
+    "DEV-377": {
+      "depends_on": [
+        "DEV-368",
+        "DEV-372",
+        "DEV-373"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "backlog",
+      "synced": {
+        "depends_on": [
+          "DEV-368",
+          "DEV-372",
+          "DEV-373"
+        ],
+        "status": "backlog",
+        "title": "Modular MCP and interface parity"
+      },
+      "title": "Modular MCP and interface parity"
     }
   },
   "version": 1
