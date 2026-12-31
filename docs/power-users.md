@@ -85,6 +85,18 @@ A terminal shows the current step, how far it is and, once the pace is measured,
 | Verify a story is ready to ship | `agtoosa ship <STORY_ID>` |
 | Score the Master-Plan | `agtoosa status plan` |
 | Graph health and freshness | `agtoosa graph status` |
+| Check the install and setup | `agtoosa doctor` |
+| See which version each story ships in | `agtoosa release` |
+| Find parts of a story that can be built together | `agtoosa plan check-parallel <STORY_ID>` |
+| Hand a story to another agent and check what comes back | `agtoosa capsule pack <STORY_ID>` |
+
+## Build in parallel and hand work over
+
+A spec can split its work into packages that own different files. `agtoosa plan check-parallel` shows which can run together, `agtoosa lane create` opens one git worktree for each, and `agtoosa lane merge` checks every one before your branch moves. See [delivery tools](delivery.md#work-packages-and-lanes-dev-236).
+
+- **Another agent:** `agtoosa capsule pack|return|verify` packs a story, then refuses a result that touched files outside it, lacks evidence or failed its checks. `agtoosa proof verify <STORY_ID>` finds evidence whose files changed. See [proof commands](proof-commands.md).
+- **Unattended runs:** `agtoosa queue` runs saved commands, pauses at a usage limit and continues when you run it again. See [operations](operations.md#queue).
+- **Several open stories:** `agtoosa merge-driver install` lets git merge `CHANGELOG.md` and `docs/Master-Plan.md` story by story. Run it once in each clone. See [merging parallel stories](merge-driver.md).
 
 ## Remove dead code
 
@@ -145,6 +157,8 @@ agtoosa review --strict
 
 `agtoosa ci review --base-ref origin/main` reviews every file your branch changed since it left the base branch, together with uncommitted files. If the base branch or the shared history is missing, as in a default CI checkout, it is downloaded from the repository's own remote, on your computer too. The download never asks for a login and stops after 120 seconds. If that fails, the report says "Not checked" and why; the build passes with a warning, and fails with `--strict`. Code that many others use is listed and never fails the check. To be warned about it, or blocked with `--strict`, set a limit: `agtoosa guard --max-blast-radius 20`. The pull request bot and `agtoosa guard --base-ref` follow the same rules.
 
+**Performance.** `agtoosa ci benchmark --base origin/main --threshold 10.0 --strict` fails on a slowdown above the threshold, a failed measurement, or no valid measurement. Unsupported targets are listed separately. `--save-baseline` stores valid timings only.
+
 **A second model's opinion.** `agtoosa review --cross-model` prints a review prompt for your change, with known secrets redacted. Add `--diff origin/main` for committed work and `--story DEV-n` for its criteria. Agtoosa sends nothing: you choose the model, then record its reply with `--result FILE`. The reply is kept as untrusted text and never changes the gate.
 
 **Before a public launch.** `agtoosa ship all --readiness` checks the README and its links, license, security contact, changelog, version numbers and committed secret files. More guides: [metrics](guides/metrics-kit.md), [network use](guides/network-matrix.md), [assistant conformance](guides/behavioral-conformance.md), [case studies](guides/case-study-template.md) and [trust for teams](guides/team-trust-roadmap.md).
@@ -190,4 +204,4 @@ flowchart LR
     DB --> M["MCP server"]
 ```
 
-Python is parsed with the standard-library AST. TypeScript, JavaScript, Go, Rust, Java, Kotlin, C/C++, C#, Shell, SQL and Dockerfile use dedicated extractors. Unchanged files are skipped by content hash, so re-indexing is incremental.
+Python is parsed with the standard-library AST and Prisma with its own parser. TypeScript, JavaScript, Go, Rust, Java, Kotlin, C/C++, C#, Ruby, Shell, SQL and Dockerfile work out of the box with simpler pattern matching, and more accurately with the optional `grammars` extra. Swift, PHP and Scala need that extra. `agtoosa graph capabilities` shows what your install uses; limits are in [knowledge coverage](knowledge-coverage.md). Unchanged files are skipped by content hash, so re-indexing is incremental.

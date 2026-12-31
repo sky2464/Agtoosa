@@ -47,7 +47,7 @@ Open the folder in your AI assistant and type `/ag`. It tells you the next step.
 
 Go into your project folder, then run one line. Your files and your own edits are kept.
 
-Setup adds rules to your AI agent files (such as `AGENTS.md` and `CLAUDE.md`) and installs git hooks that can block a commit or push. It also leaves `[TODO]` placeholders in `docs/` for you to fill in, and lists them when it finishes.
+Setup adds rules to your AI agent files (such as `AGENTS.md` and `CLAUDE.md`) and hooks that keep the map current. It asks before adding the git hooks that can block a commit or push. It also leaves `[TODO]` placeholders in `docs/` for you to fill in, and lists them when it finishes.
 
 **macOS / Linux**
 
@@ -189,7 +189,8 @@ Standalone downloads for macOS, Linux and Windows are on the [latest release](ht
 
 </details>
 
-- [Power user guide](docs/power-users.md): all commands, repository scanning, MCP, CI gate and how it works
+- [Power user guide](docs/power-users.md): all commands, repository scanning, parallel builds, MCP, CI gate and how it works
+- [All guides](docs/README.md): every document, sorted by what you want to do
 - [The Simple Flow](docs/simple-flow.md) · [Master Architecture](docs/Master-Architecture.md) · [Capability Matrix](docs/Capability-Matrix.md)
 - [Master Plan](docs/Master-Plan.md) · [Releasing](docs/releasing.md) · [Changelog](CHANGELOG.md)
 

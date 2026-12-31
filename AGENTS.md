@@ -11,7 +11,7 @@
 
 - Setup: `python3 -m venv .venv && source .venv/bin/activate && python -m pip install -e '.[dev]'`
 - All tests: `python -m pytest -n auto --dist loadfile` (run from repo root; `loadfile` keeps each file in one worker). Focused: `python -m pytest tests/test_parser.py -q`.
-- CI runs the suite twice, without and with the tree-sitter grammars. Neither job installs the package (only `pytest`, `pytest-xdist`, `networkx`, plus grammars in the second), so tests must pass from repo-root import paths without relying on installed package metadata.
+- CI runs the suite three times: on Linux without and with the tree-sitter grammars, and on Windows without them. No job installs the package (only test tools, plus grammars in the second), so tests must pass from repo-root import paths without relying on installed package metadata.
 - Full local suite without skips: run `agtoosa graph build` first. Slice tests in `tests/test_feature_lens.py` skip when `.agtoosa/graph.db` is absent.
 - Index workspace: `agtoosa graph build [--clean]`. Launch Studio: `agtoosa graph view --serve --open` (port 8080, auto-port fallback).
 - Architecture gate: `agtoosa graph build` then `agtoosa review --strict`, which checks uncommitted files only; run `agtoosa ci review --base-ref origin/main` to check the whole branch. CI workflows use `agtoosa ci review --base-ref ...` and `agtoosa ci benchmark --base ... --threshold 10.0 --strict`.
@@ -24,14 +24,14 @@
 - Preserve workspace-boundary path checks and secret redaction in `agtoosa/core/security.py` (used by the scanner).
 - Version strings must stay aligned across `pyproject.toml`, `agtoosa/__init__.py`, the MCP server version, and `extension/package.json`; tests assert this.
 - `tests/test_spec_cli.py` requires every `.md` in `docs/specs/` and `docs/archive/specs/` to parse to exactly one story with a unique ID, so do not put other Markdown files there. `tests/test_playbooks.py` verifies concrete `file:agtoosa/...` paths referenced in `graph/web/js/playbooks.js` exist on disk.
-- For a new story, use the next `DEV-` number above the highest one in `docs/specs/`, `docs/archive/specs/` and `docs/Master-Plan.md`; never reuse an ID. Update architecture/spec docs and `docs/Master-Plan.md` when behavior changes.
+- For a new story, use the next `DEV-` number above the highest one in `docs/specs/`, `docs/archive/specs/` and `docs/Master-Plan.md`; never reuse an ID. `agtoosa spec new` picks it and also skips numbers held by branches. Update architecture/spec docs and `docs/Master-Plan.md` when behavior changes.
 - Lint (CI, correctness rules only): `ruff check agtoosa --select E9,F63,F7,F82`. No formatter or typecheck command is configured; do not invent one.
 
 ## Testing, Style & Process
 
 - pytest-style tests and `unittest.TestCase` suites coexist; use temporary workspaces/databases and add regression tests including failure paths.
 - Follow existing style: 4-space Python, `snake_case` modules/functions, `PascalCase` classes, `UPPER_CASE` constants; JS camelCase. Preserve existing type hints and docstrings.
-- Commit subjects use Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`, optional scope like `feat(DEV-004):`). One PR per Epic/Spec; keep CI green.
+- Commit subjects use Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`, optional scope like `feat(DEV-004):`). One PR per Epic/Spec; keep CI green. Run `agtoosa merge-driver install` once per clone so parallel stories merge without plan or changelog conflicts (`docs/merge-driver.md`).
 - Never commit secrets or `.env`, local `.agtoosa/` state, databases, `.venv/`, `build/`, `dist/`, or generated packaging artifacts.
 
 <!-- AGTOOSA_AGENT_RULES_START -->

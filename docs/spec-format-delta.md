@@ -1,6 +1,6 @@
 # Spec format delta from AgToosa-legacy
 
-This records how the current spec format relates to the legacy `docs/SPEC-FORMAT.md` at AgToosa-legacy commit `3f0ea7a` (v0.3.64). The current format is the one `MarkdownDocParser`, `spec_model.read`, and `agtoosa spec new` share. Workflow names in the legacy repository that used `/agtoosa-*` now map to `/ag-*` product skills and `/agi-*` engine-track skills.
+This records how the current spec format relates to the legacy `docs/SPEC-FORMAT.md` at AgToosa-legacy commit `3f0ea7a` (v0.3.64). The current format is the one `MarkdownDocParser`, `spec_model.read`, and `agtoosa spec new` share. Workflow names in the legacy repository that used `/agtoosa-*` now map to the `/ag-*` commands; see [the simple flow](simple-flow.md#commands-that-were-removed).
 
 | Legacy SPEC-FORMAT section | Status | Reason |
 |---|---|---|

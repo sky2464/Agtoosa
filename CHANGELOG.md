@@ -2,7 +2,7 @@
 
 ## 0.0.8 (unreleased)
 
-- DEV-359: Bound queue execution and make benchmark and graph results deterministic (`docs/archive/specs/spec-DEV-359-bound-queue-execution-and-make-benchmark-and-graph-results-d.md`)
+- DEV-359: `agtoosa queue run` runs up to the limit set with `queue concurrency` at once (default 1), and exits 1 only when an item used up its retries in this run. `benchmark run --iterations` refuses zero and negative numbers. `agtoosa graph path` returns the same path every time when several are equally short, preferring the one with the stronger links (`docs/archive/specs/spec-DEV-359-bound-queue-execution-and-make-benchmark-and-graph-results-d.md`)
 
 ## 0.0.7 (unreleased)
 
@@ -24,10 +24,10 @@
 - DEV-338: `agtoosa maintainer` looks after a GitHub repository. `labels` compares its labels with `docs/github-labels.json`, `surface-audit` compares its settings with `docs/github-surface-manifest.json`, `branches` lists merged branches, and `readiness` runs the launch checklist. Nothing is changed without `--apply`, and labels are never deleted (`docs/archive/specs/spec-DEV-338-legacy-parity-repository-maintenance-commands.md`)
 - DEV-350: On Windows, commands queued at the same moment are all kept, packages built side by side can both save their state, and a graph refresh no longer fails because another thread has just used the same lock or file.
 - DEV-349: Setup now installs five slash commands: `/ag`, `/ag-plan`, `/ag-build`, `/ag-ship` and `/ag-status`. `/ag next` replaces `/ag-next`. `agtoosa skill install --workflows --advanced` adds six more, and `agtoosa skill remove --advanced` removes them. `/ag-next`, `/agtoosa-spec` and the `/agi-*` commands are gone; running setup again deletes their old copies but keeps files you wrote. The guides now match the code, and tests keep the command tables right (`docs/archive/specs/spec-DEV-349-five-everyday-slash-commands-and-docs-that-match-the-code.md`)
-- DEV-355: Trust scenario, proof and capsule verdicts (`docs/archive/specs/spec-DEV-355-trust-scenario-proof-and-capsule-verdicts.md`)
-- DEV-357: Prevent duplicate queue recovery and honor the workspace (`docs/archive/specs/spec-DEV-357-prevent-duplicate-queue-recovery-and-honor-the-workspace.md`)
-- DEV-356: Keep invalid benchmarks out of CI passes and baselines (`docs/archive/specs/spec-DEV-356-keep-invalid-benchmarks-out-of-ci-passes-and-baselines.md`)
-- DEV-358: Prevent story ID reuse and restore release evidence (`docs/archive/specs/spec-DEV-358-prevent-story-id-reuse-and-restore-release-evidence.md`)
+- DEV-355: `scenario run` and `scenario verify` fail when every check was skipped. `proof verify` reports file integrity, run results and criterion coverage separately, and `--strict` also needs a passing run for every criterion. `capsule return` refuses a result when the story's requirements changed after packing (`docs/archive/specs/spec-DEV-355-trust-scenario-proof-and-capsule-verdicts.md`)
+- DEV-357: The run queue no longer restarts a long job that is still running, ignores a late result from a replaced worker, and with `agtoosa -C <folder> queue run` runs commands in that folder (`docs/archive/specs/spec-DEV-357-prevent-duplicate-queue-recovery-and-honor-the-workspace.md`)
+- DEV-356: `agtoosa ci benchmark --strict` fails when a measurement failed or none was valid, and reports unsupported targets separately. Failed and unsupported results never replace a saved baseline (`docs/archive/specs/spec-DEV-356-keep-invalid-benchmarks-out-of-ci-passes-and-baselines.md`)
+- DEV-358: `agtoosa spec new` never reuses a story number found in a spec, the archive, the Master-Plan or a branch name. `docs/evidence-recovery.md` explains how to refresh evidence whose files changed (`docs/archive/specs/spec-DEV-358-prevent-story-id-reuse-and-restore-release-evidence.md`)
 
 ## Unreleased
 
