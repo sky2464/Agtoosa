@@ -2,7 +2,8 @@
 
 A file-backed queue (``.agtoosa/queue/queue.json``). Items wait, run (up to a concurrency cap) and finish. When a run ends with
 a usage-limit error the item goes back to *waiting* without spending an attempt and the whole queue pauses until the reset
-time (parsed from the message, else a default). Nothing is dropped, and the queue survives a restart: items left running by a
+time (parsed from the message, else a default). Repeated limits eventually fail the item independently of ordinary attempts.
+Nothing is dropped, and the queue survives a restart: items left running by a
 dead process are reclaimed. The executor is injected, so the queue logic is testable without a model.
 """
 
@@ -22,10 +23,13 @@ from agtoosa.workflow.auto_refresh import _process_start_time
 
 QUEUE = Path(".agtoosa") / "queue" / "queue.json"
 LIMIT = re.compile(r"(?i)(usage limit|rate limit|limit reached|too many requests|\b429\b|quota exceeded|resets? (at|in))")
-RESET_AT = re.compile(r"(?i)resets? at\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?")
-RESET_IN = re.compile(r"(?i)(?:resets?|try again) in\s+(\d+)\s*(second|minute|hour)s?")
+RESET_AT = re.compile(r"(?i)resets? at\s+(\d{1,2})(?::(\d{2}))?(?:\s*(am|pm))?\b(?!:)")
+RESET_IN = re.compile(r"(?i)(?:resets?|try again) in\s+(\d+)\s*(second|minute|hour)s?\b")
 DEFAULT_PAUSE_MINUTES = 30
 MAX_ATTEMPTS = 3
+MAX_LIMIT_HITS = 3
+
+__benchmark_args__ = {"parse_reset": ("Usage limit reached. Your limit resets in 10 minutes",)}
 
 
 class QueueError(ValueError):
@@ -86,6 +90,13 @@ def _save(root: Path, data: Dict[str, Any]) -> None:
     replace_when_free(tmp, path)
 
 
+def _next_position(q: Dict[str, Any]) -> int:
+    """Allocate FIFO positions under the queue lock. Legacy items use their IDs."""
+    position = q.get("next_position", q["next_id"])
+    q["next_position"] = position + 1
+    return position
+
+
 def enqueue(root: Path, argv: List[str], max_seconds: int = 1800, name: str = "") -> Dict[str, Any]:
     if not argv:
         raise QueueError("a command is required")
@@ -93,6 +104,7 @@ def enqueue(root: Path, argv: List[str], max_seconds: int = 1800, name: str = ""
         q = _load(root)
         item = {"id": q["next_id"], "name": name or " ".join(argv)[:60], "argv": argv, "max_seconds": max_seconds, "state": "waiting",
                 "attempts": 0, "limit_hits": 0, "added": _iso(_now()), "exit_code": None}
+        item["position"] = _next_position(q)
         q["next_id"] += 1
         q["items"].append(item)
         _save(root, q)
@@ -143,10 +155,16 @@ def parse_reset(text: str, now: Optional[datetime.datetime] = None) -> Optional[
     m = RESET_IN.search(text)
     if m:
         unit = {"second": 1, "minute": 60, "hour": 3600}[m.group(2).lower()]
-        return now + datetime.timedelta(seconds=int(m.group(1)) * unit)
+        try:
+            seconds = int(m.group(1)) * unit
+            return now + datetime.timedelta(seconds=seconds) if seconds else None
+        except (ValueError, OverflowError):
+            return None
     m = RESET_AT.search(text)
     if m:
         hour, minute, ap = int(m.group(1)), int(m.group(2) or 0), (m.group(3) or "").lower()
+        if ap and not 1 <= hour <= 12:
+            return None
         if ap == "pm" and hour < 12:
             hour += 12
         if ap == "am" and hour == 12:
@@ -174,7 +192,8 @@ def claim(root: Path, now: Optional[datetime.datetime] = None, *, limit: Optiona
         if limit is not None:
             room = min(room, limit)
         claimed = []
-        for it in q["items"]:
+        # Keep status in insertion order, but schedule retries behind waiting peers.
+        for it in sorted(q["items"], key=lambda i: i.get("position", i["id"])):
             if room <= 0:
                 break
             if it["state"] == "waiting":
@@ -204,8 +223,20 @@ def finish(root: Path, item_id: int, exit_code: int, output: str = "", now: Opti
                 raise QueueError(f"stale claim for queue item {item_id}")
             it["claim_id"] = None
         if exit_code != 0 and is_limit_error(output):
-            until = parse_reset(output, now) or now + datetime.timedelta(minutes=pause_minutes)
+            until = parse_reset(output, now)
+            if until is None:
+                try:
+                    until = now + datetime.timedelta(minutes=pause_minutes)
+                except (TypeError, ValueError, OverflowError):
+                    until = now
+                if until <= now:
+                    until = now + datetime.timedelta(minutes=DEFAULT_PAUSE_MINUTES)
             it.update(state="waiting", limit_hits=it["limit_hits"] + 1, last_error="usage limit")
+            if it["limit_hits"] >= MAX_LIMIT_HITS:
+                it.update(state="failed", exit_code=exit_code, last_error="usage limit retry budget exhausted")
+            else:
+                it["position"] = _next_position(q)
+            # Even the last hit signals a provider-wide pause for other jobs.
             if q["paused_until"]:
                 until = max(until, datetime.datetime.fromisoformat(q["paused_until"]))
             q["paused_until"] = _iso(until)

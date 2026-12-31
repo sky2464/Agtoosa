@@ -1,7 +1,7 @@
 # DEV-369: Bounded queue retries and fairness
 
 > **Cycle:** DEV-369  
-> **Status:** Amended, needs re-approval  
+> **Status:** Build-ready  
 > **Target version:** 0.0.8  
 > **Change:** fix  
 > **Type:** story  
@@ -37,9 +37,9 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Do: Treat zero or invalid reset intervals as a positive delay with a fixed clock. Change only: `agtoosa/workflow/run_queue.py`, `tests/test_queue_backoff.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_queue_backoff.py -q` passes (AC-1).
-- [ ] **Task 1.2**: Do: Bound persistent rate limits while preserving attempt accounting, fairness and concurrency. Change only: `agtoosa/workflow/run_queue.py`, `tests/test_queue_backoff.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_queue_backoff.py -q` passes (AC-2).
-- [ ] **Task 1.3**: Do: Exercise paused drains, recovery and bounded retries with deterministic CLI tests. Change only: `agtoosa/cli/ops_cmds.py`, `agtoosa/workflow/run_queue.py`, `tests/test_ops.py`, `tests/test_queue_backoff.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_ops.py tests/test_queue_backoff.py -q` passes (AC-3).
+- [x] **Task 1.1**: Do: Treat zero or invalid reset intervals as a positive delay with a fixed clock. Change only: `agtoosa/workflow/run_queue.py`, `tests/test_queue_backoff.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_queue_backoff.py -q` passes (AC-1).
+- [x] **Task 1.2**: Do: Bound persistent rate limits while preserving attempt accounting, fairness and concurrency. Change only: `agtoosa/workflow/run_queue.py`, `tests/test_queue_backoff.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_queue_backoff.py -q` passes (AC-2).
+- [x] **Task 1.3**: Do: Exercise paused drains, recovery and bounded retries with deterministic CLI tests. Change only: `agtoosa/cli/ops_cmds.py`, `agtoosa/workflow/run_queue.py`, `tests/test_ops.py`, `tests/test_queue_backoff.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_ops.py tests/test_queue_backoff.py -q` passes (AC-3).
 
 ## 4. Dependencies
 
@@ -56,7 +56,14 @@
 ## Approval
 
 - 2026-12-31: approved by Perplexity (spec c92dad78c602), recorded by an agent
+- 2026-12-31: approved by Perplexity (spec b1f6a3aec72e), recorded by an agent
 
 ## Amendments
 
 - 2026-12-31: Queue now; reapprove in the isolated build branch together with regression tests for all three criteria. (after approval; needs re-approval)
+
+## Evidence
+
+- 2026-12-31 Task 1.1: `python -m pytest tests/test_queue_backoff.py -q` passed (exit 0)
+- 2026-12-31 Task 1.2: `python -m pytest tests/test_queue_backoff.py -q` passed (exit 0)
+- 2026-12-31 Task 1.3: `python -m pytest tests/test_ops.py tests/test_queue_backoff.py -q` passed (exit 0)

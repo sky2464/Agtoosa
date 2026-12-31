@@ -344,6 +344,46 @@ def test_queue_cli_drain_outcomes(tmp_path, monkeypatch, capsys, as_json):  # DE
     check(0, 0, 0, 0, 0, True)
 
 
+def test_queue_cli_recovered_job_exhausts_limit_budget(tmp_path, monkeypatch, capsys):  # DEV-369 AC-3
+    from agtoosa.cli import ops_cmds
+
+    now = datetime.datetime(2026, 1, 1, tzinfo=UTC)
+    monkeypatch.setattr(rq, "_now", lambda: now)
+    rq.enqueue(tmp_path, ["limited"])
+    abandoned, = rq.claim(tmp_path)
+    alive = rq._owner_alive
+    monkeypatch.setattr(rq, "_owner_alive", lambda it: it["claim_id"] != abandoned["claim_id"] and alive(it))
+    rq.enqueue(tmp_path, ["peer"])
+    calls = []
+
+    def execute(item, root):
+        calls.append(item["name"])
+        if item["name"] == "peer":
+            return {"exit_code": 0}
+        return {"exit_code": 1, "output": "429 resets in 2 seconds"}
+
+    def run(expected_code):
+        assert main(["-C", str(tmp_path), "queue", "run", "--json"]) == expected_code
+        return json.loads(capsys.readouterr().out)
+
+    monkeypatch.setattr(ops_cmds, "_execute", execute)
+    for hit in range(1, rq.MAX_LIMIT_HITS + 1):
+        last = hit == rq.MAX_LIMIT_HITS
+        result = run(int(last))
+        assert result["done"] == int(hit == 2)
+        assert result["failed"] == int(last) and result["waiting"] == int(not last)
+        assert result["attempts"] == 1 + result["done"]
+        now += datetime.timedelta(seconds=1)
+        paused = run(0)
+        assert paused["paused"] and paused["attempts"] == 0
+        now += datetime.timedelta(seconds=1)
+    assert run(0)["ran"] == 0
+    assert calls == ["limited", "peer"] + ["limited"] * (rq.MAX_LIMIT_HITS - 1)
+    limited, peer = rq.status(tmp_path)["items"]
+    assert limited["state"] == "failed" and limited["attempts"] == 0
+    assert peer["state"] == "done" and peer["attempts"] == 1
+
+
 def test_queue_cli(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     assert main(["queue", "add", "echo", "hi", "--name", "n"]) == 0
