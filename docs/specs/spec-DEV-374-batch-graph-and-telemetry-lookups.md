@@ -39,7 +39,7 @@
 
 - [x] **Task 1.1**: Do: Provide bulk dependencies, neighbors, caller and node retrieval equivalent to individual queries. Change only: `agtoosa/graph/store.py`, `tests/test_graph_batch_queries.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_graph_batch_queries.py -q` passes (AC-1).
 - [x] **Task 1.2**: Do: Batch incremental indexing and symbol lookups and skip unnecessary clean rebuild queries; enforce bounded query counts. Change only: `agtoosa/parser/__init__.py`, `agtoosa/graph/caller_metrics.py`, `agtoosa/cli/graph_cmd.py`, `tests/test_index_performance.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_index_performance.py -q` passes (AC-2).
-- [ ] **Task 1.3**: Do: Batch telemetry lookup while preserving rankings and verify query counts on larger fixtures. Change only: `agtoosa/observability/ingester.py`, `tests/test_telemetry.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_telemetry.py -q` passes (AC-3).
+- [x] **Task 1.3**: Do: Batch telemetry lookup while preserving rankings and verify query counts on larger fixtures. Change only: `agtoosa/observability/ingester.py`, `tests/test_telemetry.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_telemetry.py -q` passes (AC-3).
 
 ## 4. Dependencies
 
@@ -66,3 +66,4 @@
 
 - 2026-12-31 Task 1.1: `python -m pytest tests/test_graph_batch_queries.py -q` passed (exit 0)
 - 2026-12-31 Task 1.2: `python -m pytest tests/test_index_performance.py -q` passed (exit 0)
+- 2026-12-31 Task 1.3: `python -m pytest tests/test_telemetry.py -q` passed (exit 0)
