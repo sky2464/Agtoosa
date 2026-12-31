@@ -39,7 +39,7 @@
 
 - [x] **Task 1.1**: Do: Select distinct incoming calls and distinguish containment and verification in typed fixtures. Change only: `agtoosa/graph/caller_metrics.py`, `tests/test_caller_metrics.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_caller_metrics.py -q` passes (AC-1).
 - [x] **Task 1.2**: Do: Use real caller counts for symbol risk and top callers including zero callers. Change only: `agtoosa/cli/graph_cmd.py`, `agtoosa/graph/caller_metrics.py`, `tests/test_caller_metrics.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_caller_metrics.py -q` passes (AC-2).
-- [ ] **Task 1.3**: Do: Verify stable JSON keys and risk thresholds with duplicate and mixed relationships. Change only: `agtoosa/cli/graph_cmd.py`, `tests/test_graph_symbol_contract.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_graph_symbol_contract.py -q` passes (AC-3).
+- [x] **Task 1.3**: Do: Verify stable JSON keys and risk thresholds with duplicate and mixed relationships. Change only: `agtoosa/cli/graph_cmd.py`, `tests/test_graph_symbol_contract.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_graph_symbol_contract.py -q` passes (AC-3).
 
 ## 4. Dependencies
 
@@ -66,3 +66,4 @@
 
 - 2026-12-31 Task 1.1: `python -m pytest tests/test_caller_metrics.py -q` passed (exit 0)
 - 2026-12-31 Task 1.2: `python -m pytest tests/test_caller_metrics.py -q` passed (exit 0)
+- 2026-12-31 Task 1.3: `python -m pytest tests/test_graph_symbol_contract.py -q` passed (exit 0)
