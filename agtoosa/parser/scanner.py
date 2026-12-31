@@ -276,7 +276,11 @@ def complete_scan_files(report: ScanReport) -> List[Path]:
     return report.files
 
 
-__benchmark_args__ = {"complete_scan_files": (ScanReport(files=[Path("src/main.py")]),)}
+__benchmark_args__ = {
+    "complete_scan_files": (ScanReport(files=[Path("src/main.py")]),),
+    # Revision workers share only JSON-safe inputs across checkouts.
+    "mark_scan_content": ("src/main.py", "def run(items):\n    return [item for item in items if item.active]\n"),
+}
 
 
 def _looks_binary(path: Path) -> bool:

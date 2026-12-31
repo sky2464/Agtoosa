@@ -55,6 +55,19 @@ LOCK = dr.LOCK
 
 GUARDED_DIRS = ("approvals", "overrides", "hooks")
 
+# Compare real dispatch planning on both Git trees without launching an agent.
+__benchmark_args__ = {
+    "settings_from": ({"test_command": "python -m pytest tests/test_orchestration.py -q", "parallel": 2},),
+    "adapter_from": ({"default": "local", "adapters": {"local": {"argv": ["agent", "--stdio"]}}},),
+    "units_of": ({
+        "tasks": [{"id": "1.1", "done": True}, {"id": "1.2", "done": False}, {"id": "1.3", "done": False}],
+        "packages": [
+            {"id": "WP-1", "tasks": ["1.1", "1.2"], "files": ["src/core.py"], "depends": []},
+            {"id": "WP-2", "tasks": ["1.3"], "files": ["tests/test_core.py"], "depends": ["WP-1"]},
+        ],
+    },),
+}
+
 Checks = Callable[[Path, float], Tuple[bool, str]]
 ContextFor = Callable[[str, Dict[str, Any]], str]
 
@@ -160,7 +173,7 @@ def require_lanes(root: Path, story: str, parallel: Optional[int] = None) -> Non
 
 
 def adapter_from(config: Dict[str, Any], name: Optional[str] = None) -> aa.CommandAdapter | rd.RoutedDispatch:
-    if any(key in config for key in ("providers", "routing", "privacy")):
+    if "providers" in config or "routing" in config or "privacy" in config:
         try:
             return rd.RoutedDispatch(config, name)
         except (AttributeError, ValueError, TypeError, KeyError, OverflowError) as exc:
