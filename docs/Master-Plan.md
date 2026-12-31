@@ -43,7 +43,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | Version | Status | Released on | Progress | Stories |
 |---|---|---|---|---|
 | 0.0.6 | Released | 2026-12-30 | — | — |
-| 0.0.7 | Planned | — | 17 of 18 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346, DEV-347, DEV-348, DEV-349, DEV-350 |
+| 0.0.7 | Planned | — | 20 of 21 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346, DEV-347, DEV-348, DEV-349, DEV-350, DEV-351, DEV-353, DEV-356 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -382,6 +382,7 @@ All previous milestones and foundation gates have been delivered, verified, and 
 | DEV-338 | Legacy parity: repository maintenance commands | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-338-legacy-parity-repository-maintenance-commands.md) |
 | DEV-349 | Five everyday slash commands and docs that match the code | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-349-five-everyday-slash-commands-and-docs-that-match-the-code.md) |
 | DEV-350 | The run queue keeps every command on Windows | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-350-the-run-queue-keeps-every-command-on-windows.md) |
+| DEV-356 | Keep invalid benchmarks out of CI passes and baselines | Shipped 2026-12-30 | [spec](archive/specs/spec-DEV-356-keep-invalid-benchmarks-out-of-ci-passes-and-baselines.md) |
 
 ## Tasks
 

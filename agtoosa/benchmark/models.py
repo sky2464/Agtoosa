@@ -30,6 +30,10 @@ class BenchmarkResult:
     skip_reason: Optional[str] = None
     metadata: Dict[str, Any] = field(default_factory=dict)
 
+    @property
+    def is_valid(self) -> bool:
+        return self.status == "completed" and self.iterations > 0
+
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
 
@@ -65,18 +69,29 @@ class RegressionComparison:
 @dataclass
 class BenchmarkReport:
     """Aggregate report evaluating performance across all benchmarked symbols."""
-    verdict: str  # "PASSED", "WARNING", "REGRESSION_DETECTED"
+    verdict: str  # "PASSED", "FAILED", "INCONCLUSIVE", "REGRESSION_DETECTED"
     total_benchmarked: int
     regressions_count: int
     threshold_pct: float
     comparisons: List[RegressionComparison] = field(default_factory=list)
     timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     duration_sec: float = 0.0
+    failed_count: int = 0
+    unsupported_count: int = 0
+    skipped_count: int = 0
+
+    @property
+    def valid_count(self) -> int:
+        return len(self.comparisons)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
             "verdict": self.verdict,
             "total_benchmarked": self.total_benchmarked,
+            "valid_count": self.valid_count,
+            "failed_count": self.failed_count,
+            "unsupported_count": self.unsupported_count,
+            "skipped_count": self.skipped_count,
             "regressions_count": self.regressions_count,
             "threshold_pct": self.threshold_pct,
             "timestamp": self.timestamp,
@@ -94,7 +109,8 @@ class BenchmarkReport:
 
         lines = [
             "## ⚡ Agtoosa Performance Regression Benchmark",
-            f"**Verdict**: {verdict_badge} | **Threshold**: +{self.threshold_pct:.1f}% | **Symbols Tested**: {self.total_benchmarked}",
+            f"**Verdict**: {verdict_badge} | **Threshold**: +{self.threshold_pct:.1f}% | **Targets**: {self.total_benchmarked}",
+            f"Valid: {self.valid_count} | Failed: {self.failed_count} | Unsupported: {self.unsupported_count} | Skipped: {self.skipped_count}",
             "",
             "| Symbol | Path | Baseline p95 | Current p95 | $\\Delta\\%$ | Status |",
             "|---|---|---|---|---|---|"
@@ -119,7 +135,7 @@ class BenchmarkReport:
         lines.append("")
         if self.regressions_count > 0:
             lines.append(f"> ⚠️ **{self.regressions_count} performance regression(s) exceed the +{self.threshold_pct:.1f}% threshold.**")
-        else:
-            lines.append("> ✨ **All symbols meet architectural runtime latency SLAs.**")
+        elif self.verdict == "PASSED":
+            lines.append("> All valid measurements meet runtime latency SLAs.")
 
         return "\n".join(lines)

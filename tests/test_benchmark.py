@@ -1,11 +1,14 @@
 """Automated test suite for DEV-032: Continuous Performance Regression Benchmarking CI."""
 
 import argparse
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 from pathlib import Path
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 from agtoosa.core.model import Node, Edge, NodeType, EdgeType
 from agtoosa.graph.store import GraphStore
@@ -237,6 +240,111 @@ class TestContinuousBenchmarking(unittest.TestCase):
         self.assertEqual(comp_imp.verdict, "IMPROVED")
         self.assertEqual(comp_imp.severity, "INFO")
         self.assertAlmostEqual(comp_imp.delta_pct, -40.0, places=1)
+
+    @staticmethod
+    def _measurement(name, status="completed", p95=10.0):
+        return BenchmarkResult(
+            node_id=name, name=name, path="app/compute.py", status=status,
+            iterations=10, p50_ms=5, p95_ms=p95, p99_ms=p95, avg_ms=6,
+            min_ms=1, max_ms=p95, throughput_ops_sec=100,
+        )
+
+    def _benchmark_cli(self, command, results, **options):
+        args = argparse.Namespace(**{"strict": True, "json": True, **options})
+        output = StringIO()
+        with (
+            patch.object(BenchmarkHarness, "discover_targets", return_value=list(range(len(results)))),
+            patch.object(BenchmarkHarness, "run_benchmark", side_effect=results),
+            redirect_stdout(output),
+        ):
+            rc = command(args, self.workspace)
+        return rc, json.loads(output.getvalue()) if args.json else output.getvalue()
+
+    def test_strict_ci_classifies_measurements_before_comparison(self):
+        # DEV-356 AC-1
+        valid = self._measurement("new")
+        failed = self._measurement("broken", "failed")
+        unsupported = self._measurement("missing", "unsupported")
+        regression = self._measurement("known", p95=15)
+        BenchmarkBaselineStore(self.workspace).save_baseline([self._measurement("known")])
+        for results, verdict, rc in [
+            ([], "INCONCLUSIVE", 1),
+            ([failed], "FAILED", 1),
+            ([unsupported], "INCONCLUSIVE", 1),
+            ([self._measurement("skip", "skipped")], "INCONCLUSIVE", 1),
+            ([valid], "PASSED", 0),
+            ([valid, failed], "FAILED", 1),
+            ([valid, unsupported], "PASSED", 0),
+            ([unsupported, regression], "REGRESSION_DETECTED", 1),
+            ([failed, regression], "FAILED", 1),
+        ]:
+            with self.subTest(verdict=verdict, targets=[r.name for r in results]):
+                code, report = self._benchmark_cli(cmd_ci_benchmark, results)
+                self.assertEqual((code, report["verdict"]), (rc, verdict))
+                expected = [r.name for r in results if r.status == "completed"]
+                self.assertEqual([c["name"] for c in report["comparisons"]], expected)
+                self.assertEqual(report["valid_count"], len(expected))
+                self.assertEqual(report["failed_count"], results.count(failed))
+                self.assertEqual(report["unsupported_count"], results.count(unsupported))
+                self.assertEqual(report["regressions_count"], results.count(regression))
+                if regression in results:
+                    self.assertEqual(report["comparisons"][0]["delta_pct"], 50)
+
+        code, text = self._benchmark_cli(cmd_ci_benchmark, [failed, unsupported], strict=False, json=False)
+        self.assertEqual(code, 0)
+        self.assertIn("FAILED", text)
+        self.assertIn("Failed: 1 | Unsupported: 1", text)
+        self.assertNotIn("meet", text)
+        report = RegressionAnalyzer(self.store, self.workspace).analyze([unsupported])
+        self.assertIn("INCONCLUSIVE", report.to_markdown())
+        self.assertEqual(report.comparisons, [])
+
+    def test_baseline_skips_invalid_results_without_rewriting_snapshots(self):
+        # DEV-356 AC-2
+        store = BenchmarkBaselineStore(self.workspace)
+        invalid = [self._measurement("old", "failed"), self._measurement("absent", "unsupported")]
+        store.save_baseline(invalid, tag="test")
+        self.assertFalse(store.benchmarks_dir.exists())
+        counts = store.save_with_counts([self._measurement("old"), invalid[1]], tag="test")
+        self.assertEqual(counts, {"saved_count": 1, "skipped_count": 1})
+        old = store.load_baseline()["old"]
+        store.save_baseline([*invalid, self._measurement("new")], tag="test")
+        rows = store.load_baseline()
+        self.assertEqual(set(rows), {"old", "new"})
+        self.assertEqual(rows["old"], old)
+        snapshot = store.benchmarks_dir / "baseline_test.json"
+        before = store.baseline_file.read_bytes()
+        self.assertEqual(snapshot.read_bytes(), before)
+        for results in (invalid, []):
+            counts = store.save_with_counts(results, tag="test")
+            self.assertEqual(counts, {"saved_count": 0, "skipped_count": len(results)})
+            self.assertEqual(store.baseline_file.read_bytes(), before)
+            self.assertEqual(snapshot.read_bytes(), before)
+
+    def test_cli_reports_actual_baseline_updates(self):
+        # DEV-356 AC-2
+        invalid = [self._measurement("old", "unsupported"), self._measurement("broken", "failed")]
+        store = BenchmarkBaselineStore(self.workspace)
+        store.save_baseline([self._measurement("old")])
+        for command in (cmd_ci_benchmark, cmd_benchmark_run, cmd_benchmark_snapshot):
+            with self.subTest(command=command.__name__):
+                before = store.baseline_file.read_bytes()
+                _, data = self._benchmark_cli(command, invalid, save_baseline=True)
+                counts = data.get("baseline", data)
+                self.assertEqual((counts["saved_count"], counts["skipped_count"]), (0, 2))
+                if command == cmd_benchmark_snapshot:
+                    self.assertEqual(data["status"], "snapshot_skipped")
+                    self.assertIsNone(data["file"])
+                _, text = self._benchmark_cli(command, invalid, json=False, save_baseline=True)
+                self.assertIn("0 saved, 2 skipped", text)
+                self.assertEqual(store.baseline_file.read_bytes(), before)
+                results = [*invalid, self._measurement(command.__name__)]
+                _, data = self._benchmark_cli(command, results, save_baseline=True)
+                counts = data.get("baseline", data)
+                self.assertEqual((counts["saved_count"], counts["skipped_count"]), (1, 2))
+                self.assertIn(command.__name__, store.load_baseline())
+                self.assertNotIn("broken", store.load_baseline())
+                self.assertEqual(store.load_baseline()["old"]["tag"], "latest")
 
     def test_cli_ci_benchmark_and_run(self):
         """Verify 'agtoosa ci benchmark' and 'agtoosa benchmark run' CLI entrypoints."""
