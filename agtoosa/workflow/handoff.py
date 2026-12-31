@@ -6,7 +6,9 @@ the next agent fenced as untrusted data, because it quotes check output and file
 
 import hashlib
 import json
+import os
 import re
+import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -48,6 +50,11 @@ def _refuse_unsafe(root: Path, owned: List[str]) -> None:
                 raise HandoffError(f"policy does not allow work on {pat}")
 
 
+def _execution_sha(spec: Dict[str, Any]) -> str:
+    """Bind the execution contract, not administrative status or markdown formatting."""
+    return _digest({key: spec[key] for key in ("acs", "tasks", "packages", "verify")})[:16]
+
+
 def build(root: Path, story: str, files: Optional[List[str]] = None, max_files: int = 50, max_minutes: int = 60) -> Dict[str, Any]:
     spec = sm.read(root, story)
     owned = list(files or [])
@@ -57,7 +64,7 @@ def build(root: Path, story: str, files: Optional[List[str]] = None, max_files: 
         raise HandoffError("no owned files: pass --files or add work packages to the spec")
     _refuse_unsafe(root, owned)
     capsule: Dict[str, Any] = {
-        "version": 1, "story": story, "title": spec["title"], "spec_sha": hashlib.sha256((root / spec["path"]).read_bytes()).hexdigest()[:16],
+        "version": 1, "story": story, "title": spec["title"], "spec_sha": _execution_sha(spec),
         "acceptance": spec["acs"], "tasks": [t for t in spec["tasks"] if not t["done"]], "owned_files": owned,
         "budget": {"max_files": max_files, "max_minutes": max_minutes}, "verify": spec["verify"] or ["agtoosa verify"]}
     capsule["capsule_id"] = _id(capsule)
@@ -127,11 +134,22 @@ def accept(root: Path, capsule: Dict[str, Any], envelope: Dict[str, Any], result
         raise HandoffError("not accepted: " + "; ".join(p["detail"] for p in res["problems"][:3]))
     record = {"capsule_id": capsule["capsule_id"], "story": capsule["story"], "changed_files": sorted(envelope.get("changed_files", []))}
     if result_sha256:
+        if result_sha256 != _digest(envelope):
+            raise HandoffError("the result does not match its receipt")
         record["result_sha256"] = result_sha256
+        record["storage"] = "content-addressed"
     schema_check.require_contract("capsule-accepted", record)
     path = root / DIR / f"{capsule['story']}.accepted.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    if result_sha256:
+        # Each revision has its own file, so a failed receipt update leaves the old pair valid.
+        saved = _result_path(path, record)
+        if saved.exists():
+            if _digest(_read_checked(saved, "capsule-return")) != result_sha256:
+                raise HandoffError("an existing result no longer matches its digest")
+        else:
+            _publish(saved, envelope)
+    _publish(path, record)
     return path
 
 
@@ -142,6 +160,26 @@ _CAPSULE_ID = re.compile(r"[0-9a-f]{16}")
 
 def _digest(doc: Any) -> str:
     return hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest()
+
+
+def _result_path(receipt: Path, record: Dict[str, Any]) -> Path:
+    suffix = f"-{record['result_sha256']}" if record.get("storage") else ""
+    return receipt.with_name(f"{record['story']}-{record['capsule_id']}{suffix}.return.json")
+
+
+def _publish(path: Path, doc: Dict[str, Any]) -> None:
+    """Write in the destination directory and publish only the complete document."""
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+        staged = Path(tmp.name)
+    try:
+        with staged.open("w", encoding="utf-8") as fh:
+            json.dump(doc, fh, indent=2, sort_keys=True)
+            fh.write("\n")
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(staged, path)
+    finally:
+        staged.unlink(missing_ok=True)
 
 
 def _read_checked(path: Path, contract: str) -> Dict[str, Any]:
@@ -185,10 +223,15 @@ def take_back(root: Path, story: str, result_file: Path) -> Dict[str, Any]:
         raise HandoffError(f"{result_file.name}: the capsule id is not valid")
     capsule = _open_capsule(root, story, capsule_id)
     found = check(capsule, result)
+    spec = sm.read(root, story)
+    # Legacy capsules bound the entire file. Accept those only on an exact match.
+    if (capsule["spec_sha"] != _execution_sha(spec)
+            and capsule["spec_sha"] != hashlib.sha256((root / spec["path"]).read_bytes()).hexdigest()[:16]):
+        found["ok"] = False
+        found["problems"].append({"kind": "spec-changed", "detail": "requirements changed; pack again", "blocking": "yes"})
     if not found["ok"]:
         return {**found, "capsule_id": capsule_id, "record": None}
     record = accept(root, capsule, result, _digest(result))
-    record.with_name(f"{story}-{capsule_id}.return.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return {**found, "capsule_id": capsule_id, "record": record.relative_to(root).as_posix()}
 
 
@@ -212,8 +255,10 @@ def verify_saved(root: Path, story: str) -> Dict[str, Any]:
     if accepted.is_file():
         try:
             record = _read_checked(accepted, "capsule-accepted")
+            if record["story"] != story or ("storage" in record and "result_sha256" not in record):
+                raise HandoffError("inconsistent capsule acceptance record")
             if "result_sha256" in record:  # `import run` keeps no result to compare with
-                saved = accepted.with_name(f"{story}-{record['capsule_id']}.return.json")
+                saved = _result_path(accepted, record)
                 result = _read_checked(saved, "capsule-return")
                 if _digest(result) != record["result_sha256"]:
                     raise HandoffError(f"{saved.name} was changed after it was accepted")

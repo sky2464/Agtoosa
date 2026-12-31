@@ -4005,6 +4005,11 @@
         "DEV-336"
       ],
       "origins": {
+    "DEV-355": {
+      "actual": 1.0,
+      "depends_on": [
+        "DEV-336"
+      ],
     "DEV-357": {
       "actual": 1.0,
       "depends_on": [
@@ -4032,6 +4037,12 @@
       "synced": {
         "actual": 1.0,
         "depends_on": [
+          "DEV-336"
+        ],
+        "status": "done",
+        "title": "Trust scenario, proof and capsule verdicts"
+      },
+      "title": "Trust scenario, proof and capsule verdicts"
           "DEV-249"
         ],
         "status": "done",

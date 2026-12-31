@@ -524,6 +524,7 @@ def main(argv=None) -> int:
     prf_p = subparsers.add_parser("proof", help="Rebuild a story's proof graph and compare every recorded hash with the files now")
     prf_p.add_argument("proof_action", choices=["verify"])
     prf_p.add_argument("story")
+    prf_p.add_argument("--strict", action="store_true", help="Also require a current passing run for every criterion")
     prf_p.add_argument("--json", action="store_true", help="Output as JSON")
 
     trt_p = subparsers.add_parser("product-truth", help="Check the claims in docs/product-truth.json against the code they name")

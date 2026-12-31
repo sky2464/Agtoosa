@@ -53,11 +53,13 @@ def cmd_scenario(args: Any, root: Path) -> int:
 
 def cmd_proof(args: Any, root: Path) -> int:
     def work() -> Outcome:
-        res = proof_graph.verify(root, args.story)
+        res = proof_graph.verify(root, args.story, strict=getattr(args, "strict", False))
         lines = [f"❌ {p['kind']}: {p['detail']}" for p in res["problems"]]
         if res["unproven"]:
             lines.append(f"⚠️  No recorded run: {', '.join(res['unproven'])}")
-        lines.append(f"{'✅ Every recorded hash matches' if res['ok'] else '❌ The proof does not hold'}; graph in {res['graph']}")
+        lines.append("File integrity: " + ("Every recorded hash matches" if res["integrity_ok"] else "not verified"))
+        lines.append(f"Execution: {'passed' if res['execution_ok'] else 'not passed'}; "
+                     f"coverage: {'complete' if res['coverage_ok'] else 'incomplete'}; graph in {res['graph']}")
         return (0 if res["ok"] else 1), res, lines
 
     return _finish(args, root, "proof verify", args.story, work)

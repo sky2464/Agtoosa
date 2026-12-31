@@ -60,14 +60,21 @@ def rebuild(root: Path, story: str) -> Tuple[Dict[str, Any], List[Dict[str, str]
     return graph, problems, unproven
 
 
-def verify(root: Path, story: str) -> Dict[str, Any]:
+def verify(root: Path, story: str, *, strict: bool = False) -> Dict[str, Any]:
     """Rebuild, save the graph and report. A story with no recorded run at all has nothing to verify and fails."""
     graph, problems, unproven = rebuild(root, story)
     if not any(n["type"] == "command-run" for n in graph["nodes"]):
         problems.append({"kind": "no-evidence", "detail": f"{story} has no recorded run; see `agtoosa evidence run`"})
+    kinds = {p["kind"] for p in problems}
+    integrity_ok = not kinds.intersection({"hash-mismatch", "no-evidence"})
+    execution_ok = not kinds.intersection({"failed-run", "no-evidence"})
+    coverage_ok = not unproven and not kinds.intersection({"spec-changed", "no-evidence"})
+    if strict and unproven:
+        problems.append({"kind": "missing-run", "detail": "No recorded run: " + ", ".join(unproven)})
     schema_check.require_contract("proof-graph", graph)
     path = root / DIR / f"{story}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(graph, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return {"ok": not problems, "story": story, "graph": path.relative_to(root).as_posix(), "problems": problems, "unproven": unproven,
+            "integrity_ok": integrity_ok, "execution_ok": execution_ok, "coverage_ok": coverage_ok,
             "artifacts": sum(n["type"] == "artifact" for n in graph["nodes"])}
