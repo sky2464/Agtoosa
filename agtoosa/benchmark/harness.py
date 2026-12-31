@@ -156,8 +156,9 @@ class BenchmarkHarness:
             for args in (["read-tree", self.base_commit], ["checkout-index", "--all", f"--prefix={base}/"]):
                 subprocess.run(["git", *args], cwd=self.workspace_root, env=env,
                                capture_output=True, check=True, timeout=120)
-            current = _run_revision(self.workspace_root, targets)
-            eligible = [node for node, result in zip(targets, current) if result.is_valid]
+            inputs = self._revision_inputs(targets)
+            current = _run_revision(self.workspace_root, inputs)
+            eligible = [node for node, result in zip(inputs, current) if result.is_valid]
             previous = _run_revision(base, eligible) if eligible else []
             baseline = {}
             unmatched = {}
@@ -174,6 +175,20 @@ class BenchmarkHarness:
                 else:
                     unmatched[result.node_id] = "base_failed"
             return current, baseline, unmatched
+
+    def _revision_inputs(self, targets: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """Pin current literal fixtures once. Never import target modules in the coordinator."""
+        fixtures = {}
+        inputs = []
+        for node in targets:
+            path = (self.workspace_root / node["path"]).resolve()
+            if not path.is_relative_to(self.workspace_root):
+                raise ValueError("Benchmark path outside workspace")
+            if path not in fixtures:
+                fixtures[path] = _literal_fixtures(path)
+            args = fixtures[path].get(node["name"], [])
+            inputs.append({**node, "revision_args": args})
+        return inputs
 
     def run_benchmark(
         self,
@@ -345,7 +360,12 @@ class BenchmarkHarness:
                                     and not inspect.isasyncgenfunction(attr)):
                                 # Validate inputs without invoking the target. An exception
                                 # raised by the body must still count as a failed measurement.
-                                args = getattr(mod, "__benchmark_args__", {}).get(name, ())
+                                if "revision_args" in node:
+                                    if node["revision_args"] is None:
+                                        return None
+                                    args = tuple(node["revision_args"])
+                                else:
+                                    args = getattr(mod, "__benchmark_args__", {}).get(name, ())
                                 if not isinstance(args, tuple):
                                     return None
                                 inspect.signature(attr).bind(*args)
@@ -357,13 +377,41 @@ class BenchmarkHarness:
         return None
 
 
+def _literal_fixtures(path: Path) -> Dict[str, Optional[List[Any]]]:
+    """Allow only tuples whose positional values survive JSON without type changes."""
+    if not path.is_file():
+        return {}
+    fixtures = {}
+    for stmt in ast.parse(path.read_bytes()).body:
+        if not isinstance(stmt, (ast.Assign, ast.AnnAssign)):
+            continue
+        names = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]
+        if not any(isinstance(name, ast.Name) and name.id == "__benchmark_args__" for name in names):
+            continue
+        if not isinstance(stmt.value, ast.Dict):
+            raise ValueError("Benchmark fixtures must be a literal mapping")
+        for key, value in zip(stmt.value.keys, stmt.value.values):
+            if not isinstance(key, ast.Constant) or not isinstance(key.value, str):
+                raise ValueError("Benchmark fixture keys must be literal names")
+            fixtures[key.value] = None
+            try:
+                args = ast.literal_eval(value)
+                if isinstance(args, tuple):
+                    values = list(args)
+                    if json.loads(json.dumps(values, allow_nan=False)) == values:
+                        fixtures[key.value] = values
+            except (TypeError, ValueError, OverflowError):
+                continue
+    return fixtures
+
+
 def _run_revision(root: Path, targets: List[Dict[str, Any]]) -> List[BenchmarkResult]:
     """Use the same runner for both trees, with fresh imports and no editable-install fallback."""
     bootstrap = (
         "import json, sys; sys.path.insert(0, sys.argv[1]); "
         "from agtoosa.benchmark.harness import _revision_worker; _revision_worker(json.load(sys.stdin))"
     )
-    nodes = [{key: node.get(key) for key in ("id", "path", "name", "node_type")} for node in targets]
+    nodes = [{key: node.get(key) for key in ("id", "path", "name", "node_type", "revision_args")} for node in targets]
     proc = subprocess.run(
         [sys.executable, "-I", "-S", "-B", "-c", bootstrap, str(Path(__file__).resolve().parents[2])],
         cwd=root, input=json.dumps(nodes), capture_output=True, text=True, encoding="utf-8",

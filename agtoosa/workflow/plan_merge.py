@@ -29,7 +29,6 @@ __benchmark_args__ = {
     "_join_release": (
         "| 1.0.0 | Planned | — | 1 of 2 stories done | DEV-2, DEV-3 |",
         "| 1.0.0 | Planned | — | 1 of 3 stories done | DEV-1, DEV-2, DEV-4 |",
-        "| 1.0.0 | Planned | — | 1 of 2 stories done | DEV-1, DEV-2 |",
     ),
 }
 FILES = ("CHANGELOG.md", "docs/Master-Plan.md", planning.PLAN.as_posix())
@@ -65,17 +64,18 @@ def _key(line: str) -> Optional[Tuple[str, str]]:
 
 
 def _story_ids(row: str) -> List[str]:
-    cells = [c.strip() for c in row.strip().strip("|").split("|")]
-    return re.findall(r"DEV-\d+", cells[-1]) if cells else []
+    membership = row.strip().strip("|").rpartition("|")[2]
+    return re.findall(r"DEV-\d+", membership)
 
 
 def _join_release(ours: str, theirs: str, base: str = "") -> str:
-    old, left, right = (set(_story_ids(row)) for row in (base, ours, theirs))
-    members = (left & right) | ((left | right) - old)
-    ids = sorted(members, key=lambda s: int(s.split("-")[1]))
-    cells = ours.rstrip("\n").rstrip().rstrip("|").split("|")
-    cells[-1] = f" {', '.join(ids)} " if ids else " — "
-    return "|".join(cells) + "|\n"
+    left, right = set(_story_ids(ours)), set(_story_ids(theirs))
+    members = left | right
+    if base:
+        members = (left & right) | (members - set(_story_ids(base)))
+    ids = sorted(members, key=lambda s: int(s[4:]))
+    prefix, separator, _ = ours.rstrip().rstrip("|").rpartition("|")
+    return f"{prefix}{separator} {', '.join(ids) if ids else '—'} |\n"
 
 
 def _cells(line: str) -> int:

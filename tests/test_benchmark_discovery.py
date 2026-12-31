@@ -2,6 +2,8 @@ import argparse
 import json
 import subprocess
 
+import pytest
+
 from agtoosa.benchmark.harness import BenchmarkHarness
 from agtoosa.cli.lifecycle_cmd import cmd_ci_benchmark
 from agtoosa.core.model import Node, NodeType
@@ -118,3 +120,38 @@ def test_base_dependencies_are_not_imported_from_current_tree(tmp_path, capsys):
     code, report = check(tmp_path, capsys)
     assert (code, report["verdict"], report["valid_count"]) == (1, "FAILED", 1)
     assert report["unmatched"] == {"function:agtoosa/lib.py:work": "base_failed"}
+
+
+@pytest.mark.parametrize("old_fixture", ["", "__benchmark_args__ = {'work': ('wrong', {})}\n"])
+def test_current_literals_drive_both_revisions_and_detect_slowdown(tmp_path, capsys, old_fixture):
+    # DEV-367 AC-3
+    assertion = "    assert name == 'test' and options == {'items': [2, None, True]}\n"
+    lib = init_repo(tmp_path, old_fixture + "def work(name, options):\n" + assertion)
+    lib.write_text("import time\n__benchmark_args__ = {'work': ('test', {'items': [2, None, True]})}\n"
+                   "def work(name, options, extra=None):\n" + assertion + "    time.sleep(0.005)\n")
+    code, report = check(tmp_path, capsys)
+    assert (code, report["verdict"], report["compared_count"]) == (1, "REGRESSION_DETECTED", 1)
+    assert report["comparisons"][0]["current_p95_ms"] > report["comparisons"][0]["baseline_p95_ms"] > 0
+    code, report = check(tmp_path, capsys, base="missing")
+    assert (code, report["verdict"], report["compared_count"]) == (1, "INCONCLUSIVE", 0)
+
+
+def test_incompatible_base_does_not_get_a_substitute_fixture(tmp_path, capsys):
+    # DEV-367 AC-3
+    lib = init_repo(tmp_path, "__benchmark_args__ = {'work': (1,)}\ndef work(a): return a\n")
+    lib.write_text("__benchmark_args__ = {'work': (1, 2)}\ndef work(a, b): return a + b\n")
+    code, report = check(tmp_path, capsys)
+    assert (code, report["verdict"], report["compared_count"]) == (1, "INCONCLUSIVE", 0)
+    assert report["unmatched"] == {"function:agtoosa/lib.py:work": "base_unsupported"}
+
+
+def test_unsafe_or_lossy_literals_are_not_coerced(tmp_path, capsys):
+    # DEV-367 AC-3
+    lib = init_repo(tmp_path, "def work(value): return value\n")
+    lib.write_text("class ScanReport: pass\n"
+                   "__benchmark_args__ = {'work': ((1, 2),), 'fresh': (float('inf'),), 'needs': (ScanReport(),)}\n"
+                   "def work(value): return value\ndef fresh(value): return value\n"
+                   "def needs(value=None): raise AssertionError('typed fixture should not run')\n")
+    code, report = check(tmp_path, capsys)
+    assert (code, report["verdict"], report["valid_count"]) == (1, "INCONCLUSIVE", 0)
+    assert report["unsupported_count"] == 3 and report["failed_count"] == 0

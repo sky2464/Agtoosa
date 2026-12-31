@@ -1,5 +1,6 @@
 """Three-way merge of release destinations."""
 
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -39,9 +40,38 @@ def test_unrelated_prose_conflict_does_not_mask_divergent_moves():
     assert not clean and left in text and right in text
 
 
+@pytest.mark.parametrize("row", [
+    "", "  ", "|||", "| 1.0.0 | DEV-99 | — |", "| DEV-99 |   | ",
+    "| DEV-99 | DEV-1, DEV-2 |   \n", "| DEV-99 | DEV-1, DEV-2  ", "DEV-3", "|| DEV-4 ||",
+])
+def test_final_column_preserves_release_membership(row):
+    # DEV-371 AC-1: equivalence with the original whole-row parser
+    cells = [cell.strip() for cell in row.strip().strip("|").split("|")]
+    assert pm._story_ids(row) == re.findall(r"DEV-\d+", cells[-1])
+
+
+def test_two_row_benchmark_matches_legacy_union(monkeypatch):
+    """DEV-367 AC-3"""
+    ours, theirs = pm.__benchmark_args__["_join_release"]
+    parsed = []
+    story_ids = pm._story_ids
+
+    def record(row):
+        parsed.append(row)
+        return story_ids(row)
+
+    monkeypatch.setattr(pm, "_story_ids", record)
+    assert pm._join_release(ours, theirs).endswith("| DEV-1, DEV-2, DEV-3, DEV-4 |\n")
+    assert parsed == [ours, theirs]
+
+
 def test_representative_release_merge():
     """DEV-371 AC-1"""
-    merged = pm._join_release(*pm.__benchmark_args__["_join_release"])
+    merged = pm._join_release(
+        "| 1.0.0 | Planned | — | 1 of 2 stories done | DEV-2, DEV-3 |",
+        "| 1.0.0 | Planned | — | 1 of 3 stories done | DEV-1, DEV-2, DEV-4 |",
+        "| 1.0.0 | Planned | — | 1 of 2 stories done | DEV-1, DEV-2 |",
+    )
     assert merged.endswith("| DEV-2, DEV-3, DEV-4 |\n")
 
 
