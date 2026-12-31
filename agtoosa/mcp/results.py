@@ -20,3 +20,6 @@ def tool_result(text: str) -> dict[str, Any]:
     if isinstance(text, ToolFailure):
         result["isError"] = True
     return result
+
+
+__benchmark_args__ = {"tool_result": (ToolFailure.error("Unknown tool: example"),)}

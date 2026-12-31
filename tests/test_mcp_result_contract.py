@@ -38,3 +38,27 @@ def test_empty_search_is_a_successful_tool_call(tmp_path):
     assert call(server, "agtoosa_search_graph", query="absent") == {
         "content": [{"type": "text", "text": "[]"}]
     }
+
+
+@pytest.mark.parametrize(("tool", "argument"), [
+    ("caption_request", "path"),
+    ("caption_submit", "request_id"),
+    ("sync_federation", "repo_name"),
+    ("get_symbol", "symbol"),
+    ("query_impact", "target"),
+    ("submodular_context", "target"),
+])
+def test_handled_failures_are_redacted_tool_results(tmp_path, tool, argument):
+    # DEV-372 AC-2
+    secret = "ghp_" + "A" * 36
+    result = call(MCPServer(tmp_path), "agtoosa_" + tool, **{argument: secret})
+    assert result["isError"] is True
+    text = result["content"][0]["text"]
+    assert json.loads(text)["error"] and secret not in text
+
+
+def test_read_only_denial_is_not_a_success(tmp_path):
+    # DEV-372 AC-2
+    result = call(MCPServer(tmp_path, read_only=True), "agtoosa_sync_federation")
+    assert result["isError"] is True
+    assert "read-only" in json.loads(result["content"][0]["text"])["error"]
