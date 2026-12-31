@@ -22,8 +22,8 @@ from agtoosa.workflow.auto_refresh import _process_start_time
 
 QUEUE = Path(".agtoosa") / "queue" / "queue.json"
 LIMIT = re.compile(r"(?i)(usage limit|rate limit|limit reached|too many requests|\b429\b|quota exceeded|resets? (at|in))")
-RESET_AT = re.compile(r"(?i)resets? at\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?")
-RESET_IN = re.compile(r"(?i)(?:resets?|try again) in\s+(\d+)\s*(second|minute|hour)s?")
+RESET_AT = re.compile(r"(?i)resets? at\s+(\d{1,2})(?::(\d{2}))?(?:\s*(am|pm))?\b(?!:)")
+RESET_IN = re.compile(r"(?i)(?:resets?|try again) in\s+(\d+)\s*(second|minute|hour)s?\b")
 DEFAULT_PAUSE_MINUTES = 30
 MAX_ATTEMPTS = 3
 
@@ -143,10 +143,16 @@ def parse_reset(text: str, now: Optional[datetime.datetime] = None) -> Optional[
     m = RESET_IN.search(text)
     if m:
         unit = {"second": 1, "minute": 60, "hour": 3600}[m.group(2).lower()]
-        return now + datetime.timedelta(seconds=int(m.group(1)) * unit)
+        try:
+            seconds = int(m.group(1)) * unit
+            return now + datetime.timedelta(seconds=seconds) if seconds else None
+        except (ValueError, OverflowError):
+            return None
     m = RESET_AT.search(text)
     if m:
         hour, minute, ap = int(m.group(1)), int(m.group(2) or 0), (m.group(3) or "").lower()
+        if ap and not 1 <= hour <= 12:
+            return None
         if ap == "pm" and hour < 12:
             hour += 12
         if ap == "am" and hour == 12:
@@ -204,7 +210,14 @@ def finish(root: Path, item_id: int, exit_code: int, output: str = "", now: Opti
                 raise QueueError(f"stale claim for queue item {item_id}")
             it["claim_id"] = None
         if exit_code != 0 and is_limit_error(output):
-            until = parse_reset(output, now) or now + datetime.timedelta(minutes=pause_minutes)
+            until = parse_reset(output, now)
+            if until is None:
+                try:
+                    until = now + datetime.timedelta(minutes=pause_minutes)
+                except (TypeError, ValueError, OverflowError):
+                    until = now
+                if until <= now:
+                    until = now + datetime.timedelta(minutes=DEFAULT_PAUSE_MINUTES)
             it.update(state="waiting", limit_hits=it["limit_hits"] + 1, last_error="usage limit")
             if q["paused_until"]:
                 until = max(until, datetime.datetime.fromisoformat(q["paused_until"]))
