@@ -77,7 +77,7 @@ def _branch_names(root: Path) -> str:
     """Local and remote branch names, so a new story never takes an id an open branch holds (DEV-354)."""
     try:
         done = subprocess.run(["git", "for-each-ref", "--format=%(refname:short)", "refs/heads", "refs/remotes"],
-                              cwd=str(root), capture_output=True, text=True, timeout=10)
+                              cwd=str(root), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10)
     except (OSError, subprocess.SubprocessError):
         return ""
     if done.returncode != 0:
