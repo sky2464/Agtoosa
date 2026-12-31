@@ -38,7 +38,7 @@
 ## 3. Tasks
 
 - [x] **Task 1.1**: Do: Capture listing, invocation, resource and failure contracts before extraction. Change only: `tests/test_mcp_contracts.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_mcp_contracts.py -q` passes (AC-1).
-- [ ] **Task 1.2**: Do: Separate transport, registry and domain handlers while preserving tool names and response schemas. Change only: `agtoosa/mcp/server.py`, `agtoosa/mcp/transport.py`, `agtoosa/mcp/registry.py`, `agtoosa/mcp/tools/`, `tests/test_mcp_contracts.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_mcp_contracts.py -q` passes (AC-2).
+- [x] **Task 1.2**: Do: Separate transport, registry and domain handlers while preserving tool names and response schemas. Change only: `agtoosa/mcp/server.py`, `agtoosa/mcp/transport.py`, `agtoosa/mcp/registry.py`, `agtoosa/mcp/tools/`, `tests/test_mcp_contracts.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_mcp_contracts.py -q` passes (AC-2).
 - [ ] **Task 1.3**: Do: Verify shared results and error behavior across CLI, MCP, Studio and editor consumers. Change only: `tests/test_interface_parity.py`, `tests/test_mcp_contracts.py`. Leave alone: other domains, shared release records and unrelated edits. Test: cover success and failure in isolation. Done when `python -m pytest tests/test_interface_parity.py tests/test_mcp_contracts.py -q` passes (AC-3).
 
 ## 4. Dependencies
@@ -65,3 +65,4 @@
 ## Evidence
 
 - 2026-12-31 Task 1.1: `python -m pytest tests/test_mcp_contracts.py -q` passed (exit 0)
+- 2026-12-31 Task 1.2: `python -m pytest tests/test_mcp_contracts.py -q` passed (exit 0)

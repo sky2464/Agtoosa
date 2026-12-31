@@ -85,3 +85,33 @@ def test_investigation_without_evidence_is_not_an_invocation_error(tmp_path):
                       arguments={"symbol": "missing_name"})["result"]
     assert failure["isError"] is True
     assert json.loads(failure["content"][0]["text"]) == {"error": "Symbol 'missing_name' not found"}
+
+
+def test_all_advertised_tools_have_distinct_domain_handlers(tmp_path):
+    # DEV-377 AC-2
+    from agtoosa.mcp.registry import HANDLERS
+
+    server = MCPServer(tmp_path)
+    assert set(HANDLERS) == {item["name"] for item in server.get_tool_definitions()}
+    for name, handler in HANDLERS.items():
+        assert handler.__module__.startswith("agtoosa.mcp.tools.")
+        assert name == "agtoosa_" + handler.__name__
+
+
+def test_impact_dispatch_respects_depth_and_flags(tmp_path, monkeypatch):
+    # DEV-377 AC-2
+    from agtoosa.mcp.tools import graph
+
+    server = MCPServer(tmp_path)
+
+    def impact(store, target, **options):
+        assert store is server.store and target == "load_config"
+        return options
+
+    monkeypatch.setattr(graph, "compute_impact", impact)
+    for depth, expected in [(None, 3), ("bad", 3), ("4", 4), (-1, 1), (30, 5)]:
+        args = {"target": "load_config", "depth": depth, "federated": False, "production": True}
+        result = request(server, "tools/call", name="agtoosa_query_impact", arguments=args)["result"]
+        assert json.loads(result["content"][0]["text"]) == {
+            "max_depth": expected, "federated": False, "production": True
+        }

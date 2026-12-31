@@ -114,8 +114,22 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 
 ## agtoosa/mcp
 
+- `agtoosa/mcp/registry.py` — MCP tool catalogue, visibility policy and name-to-handler bindings.
 - `agtoosa/mcp/results.py` — MCP tool outcomes that keep direct handle_tool_call callers string-compatible.
 - `agtoosa/mcp/server.py` — Native Model Context Protocol (MCP) Server for AgToosa.
+
+## agtoosa/mcp/tools
+
+- `agtoosa/mcp/tools/analysis.py` — Graph mathematics, runtime evidence and performance measurement.
+- `agtoosa/mcp/tools/architecture.py` — Architecture queries, diagrams and attestations.
+- `agtoosa/mcp/tools/graph.py` — Graph search, impact and context compilation.
+- `agtoosa/mcp/tools/review.py` — Review, repair and refactoring tools.
+- `agtoosa/mcp/tools/workflow.py` — Story planning, verification and project investigation.
+- `agtoosa/mcp/tools/workspace.py` — Workspace captions, federated repositories and service generation.
+
+## agtoosa/mcp
+
+- `agtoosa/mcp/transport.py` — JSON-RPC framing, MCP requests, subscriptions and stdio error isolation.
 
 ## agtoosa/observability
 
