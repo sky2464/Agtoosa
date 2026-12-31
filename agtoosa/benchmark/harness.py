@@ -37,6 +37,7 @@ class BenchmarkHarness:
         self.workspace_root = (workspace_root or Path.cwd()).resolve()
         # Set by discover_targets: the comparison worked and no changed file can be timed (DEV-363).
         self.nothing_to_measure = False
+        self.base_commit: Optional[str] = None
 
     def discover_targets(
         self,
@@ -44,6 +45,8 @@ class BenchmarkHarness:
         target_path_or_symbol: Optional[str] = None
     ) -> List[Dict[str, Any]]:
         """Discover benchmarkable functions and endpoints from PR diff or target filter."""
+        self.nothing_to_measure = False
+        self.base_commit = None
         all_nodes = self.store.get_all_nodes()
         callable_types = {"function", "method", "endpoint"}
 
@@ -62,42 +65,40 @@ class BenchmarkHarness:
 
         # 2. If base_ref provided, find git changed files
         changed_files: Set[str] = set()
-        self.nothing_to_measure = False
-        compared = False
-        if base_ref:
+        if base_ref is not None:
             try:
+                revision = subprocess.run(
+                    ["git", "rev-parse", "--verify", "--end-of-options", base_ref + "^{commit}"],
+                    cwd=self.workspace_root, capture_output=True, text=True, check=True,
+                ).stdout.strip()
                 res = subprocess.run(
-                    ["git", "-c", "core.quotePath=off", "diff", "--name-only", base_ref],
+                    ["git", "diff", "--name-only", "-z", "--no-renames", revision, "--"],
                     cwd=self.workspace_root,
                     capture_output=True,
                     text=True, encoding="utf-8", errors="replace",
-                    check=False
+                    check=True
                 )
-                if res.returncode == 0:
-                    compared = True
-                    for line in res.stdout.splitlines():
-                        if line.strip():
-                            changed_files.add(line.strip())
-            except Exception:
-                pass
+                changed_files.update(filter(None, res.stdout.split("\0")))
+                self.base_commit = revision
+            except (OSError, subprocess.CalledProcessError):
+                return []
 
         # 3. Also include uncommitted working tree changes
         try:
             res = subprocess.run(
-                ["git", "-c", "core.quotePath=off", "status", "--porcelain", "--untracked-files=all"],
+                ["git", "ls-files", "--others", "--exclude-standard", "-z"] if self.base_commit else
+                ["git", "status", "--porcelain", "-z", "--untracked-files=all", "--no-renames"],
                 cwd=self.workspace_root,
                 capture_output=True,
                 text=True, encoding="utf-8", errors="replace",
-                check=False
+                check=True
             )
-            if res.returncode == 0:
-                for line in res.stdout.splitlines():
-                    parts = line.strip().split(maxsplit=1)
-                    if len(parts) == 2:
-                        # A path with a space is quoted; a rename reads "old -> new".
-                        changed_files.update(name.strip('"') for name in parts[1].split(" -> "))
-        except Exception:
-            pass
+            for entry in filter(None, res.stdout.split("\0")):
+                changed_files.add(entry if self.base_commit else entry[3:])
+        except (OSError, subprocess.CalledProcessError):
+            if self.base_commit:
+                self.base_commit = None
+                return []
 
         # Filter nodes by changed files. Only library code is benchmarked: calling a
         # CLI entry point (main, cmd_*) with no arguments re-parses sys.argv and
@@ -112,9 +113,9 @@ class BenchmarkHarness:
             ]
             if matched_nodes:
                 return matched_nodes
-            if compared and not any(map(is_measurable_source, changed_files)):
-                self.nothing_to_measure = True
-                return []
+        if self.base_commit:
+            self.nothing_to_measure = not any(map(is_measurable_source, changed_files))
+            return []
 
         # Fallback: if no git changes or initial repository setup, return top callable symbols
         return [
