@@ -122,7 +122,13 @@ class BenchmarkHarness:
         warmup: int = 10,
         callable_override: Optional[Callable[..., Any]] = None
     ) -> BenchmarkResult:
-        """Measure latency percentiles and memory allocation for a specific target node."""
+        """Measure latency and peak allocation without disturbing caller traces.
+
+        When tracing is already active, an isolated peak is unavailable:
+        peak_memory_bytes is zero and metadata["peak_memory_available"] is False.
+        """
+        if iterations < 1:
+            raise ValueError("iterations must be at least 1")
         node_id = node.get("id", "unknown")
         name = node.get("name", "unknown")
         path = node.get("path", "")
@@ -150,40 +156,47 @@ class BenchmarkHarness:
 
         durations_ns: List[int] = []
 
-        # Memory tracking
-        tracemalloc.start()
-        start_mem = tracemalloc.get_traced_memory()[0]
+        owns_trace = not tracemalloc.is_tracing()
+        peak_mem = 0
+        if owns_trace:
+            tracemalloc.start()
+        try:
+            if owns_trace:
+                start_mem = tracemalloc.get_traced_memory()[0]
 
-        failures = 0
-        first_error: Optional[str] = None
+            failures = 0
+            first_error: Optional[str] = None
 
-        # Warmup passes (failures are counted, never silently discarded)
-        warmup_runs = max(1, warmup)
-        warmup_failures = 0
-        for _ in range(warmup_runs):
-            try:
-                func()
-            except Exception as exc:
-                warmup_failures += 1
-                if first_error is None:
-                    first_error = f"{type(exc).__name__}: {exc}"
+            # Warmup passes (failures are counted, never silently discarded)
+            warmup_runs = max(1, warmup)
+            warmup_failures = 0
+            for _ in range(warmup_runs):
+                try:
+                    func()
+                except Exception as exc:
+                    warmup_failures += 1
+                    if first_error is None:
+                        first_error = f"{type(exc).__name__}: {exc}"
 
-        # Measurement passes
-        t_total_start = time.perf_counter_ns()
-        for _ in range(iterations):
-            t0 = time.perf_counter_ns()
-            try:
-                func()
-            except Exception as exc:
-                failures += 1
-                if first_error is None:
-                    first_error = f"{type(exc).__name__}: {exc}"
-            t1 = time.perf_counter_ns()
-            durations_ns.append(max(1, t1 - t0))
-        t_total_end = time.perf_counter_ns()
+            # Measurement passes
+            t_total_start = time.perf_counter_ns()
+            for _ in range(iterations):
+                t0 = time.perf_counter_ns()
+                try:
+                    func()
+                except Exception as exc:
+                    failures += 1
+                    if first_error is None:
+                        first_error = f"{type(exc).__name__}: {exc}"
+                t1 = time.perf_counter_ns()
+                durations_ns.append(max(1, t1 - t0))
+            t_total_end = time.perf_counter_ns()
 
-        peak_mem = tracemalloc.get_traced_memory()[1] - start_mem
-        tracemalloc.stop()
+            if owns_trace:
+                peak_mem = tracemalloc.get_traced_memory()[1] - start_mem
+        finally:
+            if owns_trace:
+                tracemalloc.stop()
 
         durations_ns.sort()
         n = len(durations_ns)
@@ -214,6 +227,7 @@ class BenchmarkHarness:
             "node_type": node.get("node_type", "function"),
             "failed_invocations": failures,
             "warmup_failures": warmup_failures,
+            "peak_memory_available": owns_trace,
         }
         if first_error and not all_failed:
             result_metadata["first_error"] = first_error

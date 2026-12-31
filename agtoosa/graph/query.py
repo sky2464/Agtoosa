@@ -107,40 +107,61 @@ def find_path(
     if src_id == tgt_id:
         return _wrap([{"node": source_node, "edge": None}], 1.0, None)
 
-    # Layered BFS; best[n] = (bottleneck, node_path, edge_path) for the best shortest path to n.
-    best: Dict[str, Tuple[float, List[str], List[Dict[str, Any]]]] = {src_id: (1.0, [src_id], [])}
+    # Only the strongest bottleneck matters for finding the winning score.
+    best = {src_id: 1.0}
     frontier = [src_id]
     depth = 0
-    found = False
-    while frontier and depth < max_depth and not found:
+    while frontier and depth < max_depth and tgt_id not in best:
         depth += 1
-        layer: Dict[str, Tuple[float, List[str], List[Dict[str, Any]]]] = {}
-        for curr_id in sorted(frontier):
-            cur_conf, cur_nodes, cur_edges = best[curr_id]
+        layer: Dict[str, float] = {}
+        for curr_id in frontier:
             for neighbor in store.get_neighbors(curr_id, direction="out"):
                 nxt_id = neighbor["id"]
                 if nxt_id in best:
                     continue
                 weight = edge_confidence(neighbor.get("provenance"))
-                edge_info = {
+                score = min(best[curr_id], weight)
+                layer[nxt_id] = max(layer.get(nxt_id, score), score)
+        best.update(layer)
+        frontier = list(layer)
+
+    if tgt_id not in best:
+        return None
+    confidence = best[tgt_id]
+
+    # A weaker prefix can tie after a shared weak hop. At the winning
+    # threshold, preserve parent-path order, then visit children by id.
+    parents: Dict[str, Dict[str, Any]] = {}
+    frontier = [src_id]
+    for _ in range(depth):
+        children = []
+        for curr_id in frontier:
+            neighbors = store.get_neighbors(curr_id, direction="out")
+            for neighbor in sorted(neighbors, key=lambda n: (n["id"], n["edge_type"])):
+                nxt_id = neighbor["id"]
+                weight = edge_confidence(neighbor.get("provenance"))
+                if weight < confidence or nxt_id == src_id or nxt_id in parents:
+                    continue
+                parents[nxt_id] = {
                     "source": curr_id,
                     "target": nxt_id,
                     "edge_type": neighbor["edge_type"],
                     "provenance": neighbor.get("provenance"),
                     "confidence": weight,
                 }
-                cand = (min(cur_conf, weight), cur_nodes + [nxt_id], cur_edges + [edge_info])
-                prev = layer.get(nxt_id)
-                if prev is None or cand[0] > prev[0] or (cand[0] == prev[0] and cand[1] < prev[1]):
-                    layer[nxt_id] = cand
-                if nxt_id == tgt_id:
-                    found = True
-        best.update(layer)
-        frontier = list(layer)
+                children.append(nxt_id)
+        frontier = children
 
-    if tgt_id not in best:
+    if tgt_id not in parents:  # graph changed between passes
         return None
-    confidence, node_ids, edge_path = best[tgt_id]
+    node_ids = [tgt_id]
+    edge_path = []
+    while node_ids[-1] != src_id:
+        edge = parents[node_ids[-1]]
+        edge_path.append(edge)
+        node_ids.append(edge["source"])
+    node_ids.reverse()
+    edge_path.reverse()
     steps = []
     for idx, nid in enumerate(node_ids):
         n_data = store.get_node(nid) or {"id": nid, "name": nid}
@@ -694,6 +715,5 @@ def query_topology(store: GraphStore, service: Optional[str] = None) -> Dict[str
         "total_network_edges": len(edges_list),
         "total_calls": sum(e["call_count"] for e in edges_list)
     }
-
 
 

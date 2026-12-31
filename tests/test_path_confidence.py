@@ -43,6 +43,38 @@ class TestPathConfidence(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def test_converging_paths_tie_on_shared_weak_hop(self):
+        # DEV-359 AC-4
+        from unittest.mock import patch
+        from agtoosa.cli import graph_cmd
+
+        edges = [
+            Edge(source_id=s, target_id=t, edge_type=EdgeType.CALLS, provenance=p)
+            for s, t, p in [
+                ("S", "A", "inferred"), ("A", "C", "extracted"),
+                ("S", "B", "extracted"), ("B", "C", "extracted"),
+                ("C", "S", "extracted"), ("C", "T", "ambiguous"),
+            ]
+        ]
+        for reverse in (False, True):
+            db = Path(self.tmp.name) / f"tie-{reverse}.db"
+            store = GraphStore(db)
+            store.insert_batch([_node(x) for x in "SABCT"], edges[::-1] if reverse else edges)
+            self.assertIsNone(find_path(store, "S", "T", max_depth=2))
+            steps = find_path(store, "S", "T", max_depth=3)
+            self.assertEqual([s["node"]["id"] for s in steps], list("SACT"))
+            buf = io.StringIO()
+            args = SimpleNamespace(source="S", target="T", json=True)
+            with patch.object(graph_cmd, "get_default_db_path", return_value=db), redirect_stdout(buf):
+                self.assertEqual(graph_cmd.cmd_graph_path(args, db.parent), 0)
+            result = json.loads(buf.getvalue())
+            self.assertEqual([s["id"] for s in result["steps"]], list("SACT"))
+            self.assertEqual(result["confidence"], 0.3)
+            self.assertEqual(result["weakest_hop"], steps[-1]["edge"])
+            store.insert_batch([], [Edge(source_id="S", target_id="T", edge_type=EdgeType.CALLS,
+                                         provenance="ambiguous")])
+            self.assertEqual(len(find_path(store, "S", "T")), 2)
+
     def test_weight_table(self):
         self.assertEqual(EDGE_CONFIDENCE_WEIGHTS["extracted"], 1.0)
         self.assertEqual(edge_confidence("INFERRED"), 0.6)

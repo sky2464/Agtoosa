@@ -87,8 +87,15 @@ def cmd_queue(args: Any, root: Path) -> int:
             print(f"✅ Concurrency is now {args.n}")
         elif act == "run":
             rq.recover(root)
-            ran = rq.run_pending(root, lambda item: _execute(item, root))
-            print(f"✅ Ran {ran} item(s)")
+            summary = rq.drain(root, lambda item: _execute(item, root))
+            if args.json:
+                _dump(args, summary)
+            else:
+                print(f"Ran {summary['ran']} item(s) in {summary['attempts']} attempt(s): "
+                      f"done {summary['done']}, failed {summary['failed']}, waiting {summary['waiting']}")
+                if summary["paused"]:
+                    print(f"Paused until {summary['paused_until']}")
+            return 1 if summary["failed"] else 0
         else:
             rq.recover(root)
             st = rq.status(root)

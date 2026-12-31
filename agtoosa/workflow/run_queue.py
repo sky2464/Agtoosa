@@ -12,6 +12,7 @@ import os
 import re
 import time
 import uuid
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterator, List, Optional
@@ -161,7 +162,7 @@ def is_limit_error(text: str) -> bool:
     return bool(LIMIT.search(text or ""))
 
 
-def claim(root: Path, now: Optional[datetime.datetime] = None) -> List[Dict[str, Any]]:
+def claim(root: Path, now: Optional[datetime.datetime] = None, *, limit: Optional[int] = None) -> List[Dict[str, Any]]:
     """Move up to (concurrency - running) waiting items to running. Nothing is claimed while paused."""
     now = now or _now()
     with _locked(root):
@@ -170,6 +171,8 @@ def claim(root: Path, now: Optional[datetime.datetime] = None) -> List[Dict[str,
             return []
         q["paused_until"], q["pause_reason"] = None, ""
         room = q["concurrency"] - sum(1 for i in q["items"] if i["state"] == "running")
+        if limit is not None:
+            room = min(room, limit)
         claimed = []
         for it in q["items"]:
             if room <= 0:
@@ -203,6 +206,8 @@ def finish(root: Path, item_id: int, exit_code: int, output: str = "", now: Opti
         if exit_code != 0 and is_limit_error(output):
             until = parse_reset(output, now) or now + datetime.timedelta(minutes=pause_minutes)
             it.update(state="waiting", limit_hits=it["limit_hits"] + 1, last_error="usage limit")
+            if q["paused_until"]:
+                until = max(until, datetime.datetime.fromisoformat(q["paused_until"]))
             q["paused_until"] = _iso(until)
             q["pause_reason"] = "usage limit reached"
         else:
@@ -226,15 +231,43 @@ def status(root: Path, now: Optional[datetime.datetime] = None) -> Dict[str, Any
             "pause_reason": q["pause_reason"] if paused else "", "items": q["items"]}
 
 
+def drain(root: Path, executor: Callable[[Dict[str, Any]], Dict[str, Any]],
+          now: Optional[Callable[[], datetime.datetime]] = None) -> Dict[str, Any]:
+    """Run available work, counting only outcomes recorded by this drain."""
+    clock = now or _now
+    cap = status(root, clock())["concurrency"]
+    outcomes: Dict[int, str] = {}
+    attempts = 0
+    pending = {}
+    with ThreadPoolExecutor(max_workers=cap) as pool:
+        while True:
+            # The lock in claim also accounts for other drains and cap changes.
+            for item in claim(root, clock(), limit=cap - len(pending)):
+                pending[pool.submit(executor, item)] = item
+            if not pending:
+                break
+            completed, _ = wait(pending, return_when=FIRST_COMPLETED)
+            for future in completed:
+                item = pending.pop(future)
+                try:
+                    result = future.result()
+                    code, output = result.get("exit_code", 1), result.get("output", "")
+                except Exception:
+                    # Never persist arbitrary exception details from the executor.
+                    code, output = 1, "executor failed"
+                saved = finish(root, item["id"], code, output, clock(), claim_id=item["claim_id"])
+                outcomes[item["id"]] = saved["state"]
+                attempts += 1
+    current = status(root, clock())
+    return {
+        "ran": len(outcomes), "attempts": attempts,
+        "done": sum(state == "done" for state in outcomes.values()),
+        "failed": sum(state == "failed" for state in outcomes.values()),
+        "waiting": sum(state == "waiting" for state in outcomes.values()),
+        "paused": current["paused"], "paused_until": current["paused_until"],
+    }
+
+
 def run_pending(root: Path, executor: Callable[[Dict[str, Any]], Dict[str, Any]], now: Optional[Callable[[], datetime.datetime]] = None) -> int:
-    """Drain what can run now, one claim round at a time (the CLI uses threads; tests call this sequentially)."""
-    done = 0
-    while True:
-        batch = claim(root, now() if now else None)
-        if not batch:
-            return done
-        for it in batch:
-            res = executor(it)
-            finish(root, it["id"], res.get("exit_code", 1), res.get("output", ""), now() if now else None,
-                   claim_id=it["claim_id"])
-            done += 1
+    """Preserve the original attempt count, including retries and limit hits."""
+    return drain(root, executor, now)["attempts"]

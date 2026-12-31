@@ -20,6 +20,10 @@ Costs are relative weights (input = 1, cache write = 1.25, cache read = 0.1, out
 ## Queue
 A usage-limit error puts the item back to waiting **without spending an attempt** and pauses the whole queue until the reset time in the message (or 30 minutes). Other failures retry up to 3 times. Items left running by a dead process are recovered on the next `queue run` or `queue status`.
 
+A drain runs commands concurrently up to the shared cap (`agtoosa queue concurrency --n 2`; default 1). When paused, it finishes in-flight commands without claiming more. Run it again after the reset.
+
+`agtoosa queue run --json` reports distinct items attempted by this drain (`ran`), total invocations (`attempts`), and their last outcomes (`done`, `failed`, `waiting`). The queue-wide `paused` and `paused_until` fields distinguish a limit from failure. Exit 1 means at least one item exhausted its retries in this drain. Success, no work and a pause alone exit 0; older failures do not affect the result.
+
 Use `agtoosa -C "project folder" queue run` to run commands with that existing directory as their working directory. Without `-C`, commands run in the caller's directory. Relative paths resolve there without changing the parent's directory. A missing workspace is an error.
 
 The executor enforces each command's `--max-seconds`. Elapsed time alone never requeues a live worker's job. Recovery checks the worker PID and, when available, its process start time to detect PID reuse. A replacement claim rejects late results from the previous worker.
