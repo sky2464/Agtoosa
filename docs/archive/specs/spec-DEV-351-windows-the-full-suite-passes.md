@@ -1,7 +1,7 @@
 # DEV-351: Windows: the full suite passes
 
 > **Cycle:** DEV-351  
-> **Status:** Build-ready
+> **Status:** ✅ Shipped  
 > **Target version:** 0.0.7  
 > **Change:** fix  
 > **Type:** story  
