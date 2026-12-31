@@ -6,7 +6,7 @@ there; this merge knows what those lines mean:
 
 * changelog entries and table rows are keyed by story id (or version), so both sides are kept once each;
 * a story row that says Shipped or Done wins over the same story's older row;
-* two release rows for one version get the union of their stories, and the progress of a planned release is
+* release rows keep additions from either side and respect removals from the base; planned progress is
   counted again from the Shipped and Done rows of the merged plan (``agtoosa release`` later recounts from specs);
 * a queue row is dropped when the merged plan lists that story as shipped.
 
@@ -62,10 +62,12 @@ def _story_ids(row: str) -> List[str]:
     return re.findall(r"DEV-\d+", cells[-1]) if cells else []
 
 
-def _join_release(ours: str, theirs: str) -> str:
-    ids = sorted(set(_story_ids(ours)) | set(_story_ids(theirs)), key=lambda s: int(s.split("-")[1]))
+def _join_release(ours: str, theirs: str, base: str = "") -> str:
+    old, left, right = (set(_story_ids(row)) for row in (base, ours, theirs))
+    members = (left & right) | ((left | right) - old)
+    ids = sorted(members, key=lambda s: int(s.split("-")[1]))
     cells = ours.rstrip("\n").rstrip().rstrip("|").split("|")
-    cells[-1] = f" {', '.join(ids)} " if ids else cells[-1]
+    cells[-1] = f" {', '.join(ids)} " if ids else " — "
     return "|".join(cells) + "|\n"
 
 
@@ -75,8 +77,6 @@ def _cells(line: str) -> int:
 
 def _pick(kind: str, first: str, second: str) -> str:
     """Two lines with one key: the shipped row, else the row with more columns, else the branch's own line."""
-    if kind == "release":
-        return _join_release(first, second)
     if kind in ("story", "queue") and DONE.search(first) != DONE.search(second):
         return first if DONE.search(first) else second
     if _cells(first) != _cells(second):
@@ -84,7 +84,7 @@ def _pick(kind: str, first: str, second: str) -> str:
     return second
 
 
-def resolve_hunk(ours: str, theirs: str) -> Optional[Tuple[str, List[str]]]:
+def resolve_hunk(ours: str, theirs: str, base_rows: Optional[Dict[str, str]] = None) -> Optional[Tuple[str, List[str]]]:
     """Both sides of one conflict, merged by key; ``None`` when a line has no key and the sides differ.
 
     The other side's lines come first: when a branch takes in main, main's older entries stay above the branch's."""
@@ -99,7 +99,9 @@ def resolve_hunk(ours: str, theirs: str) -> Optional[Tuple[str, List[str]]]:
             key = _key(line)
             if key is None:
                 return None
-            if key in merged:
+            if key in merged and key[0] == "release":
+                merged[key] = _join_release(merged[key], line, (base_rows or {}).get(key[1], ""))
+            elif key in merged:
                 merged[key] = _pick(key[0], merged[key], line)
             else:
                 merged[key] = line if line.endswith("\n") else line + "\n"
@@ -196,9 +198,11 @@ def merge_text(base: str, ours: str, theirs: str, path: str = "") -> Tuple[str, 
     if is_json:  # git may join the lines without markers, but the values still disagree
         return text, False
 
+    base_rows = {r.group(1): line for line in base.splitlines() if (r := RELEASE_ROW.match(line))}
+
     def fix(m: "re.Match[str]") -> str:
         nonlocal clean
-        got = resolve_hunk(m.group(1), m.group(2))
+        got = resolve_hunk(m.group(1), m.group(2), base_rows)
         if got is None:
             clean = False
             return m.group(0)
