@@ -34,6 +34,8 @@ def test_public_command_inventory(tmp_path, capsys):
     ("graph build", "graph_cmd.cmd_graph_build"), ("build", "graph_cmd.cmd_graph_build"),
     ("build DEV-123", "build_cmd.cmd_build_story"), ("ship 1.2.3", "release_cmd.cmd_ship_version"),
     ("ship DEV-123", "lifecycle_cmd.cmd_lifecycle_ship"),
+    ("skill check", "hygiene_cmds.cmd_skill_route"), ("skill route inspect", "hygiene_cmds.cmd_skill_route"),
+    ("telemetry heatmap --top 42 --json", "observability_cmd.cmd_telemetry"),
 ])
 def test_route_and_exit_code(tmp_path, command, handler):
     # DEV-376 AC-3
@@ -42,6 +44,16 @@ def test_route_and_exit_code(tmp_path, command, handler):
     args, root = called.call_args.args
     assert root == tmp_path.resolve()
     assert args.command == command.split()[0]
+
+
+def test_recursive_dispatch_preserves_entrypoint_and_namespace(tmp_path):
+    # DEV-376 AC-3: next dispatches another command through the same main callable.
+    with patch("agtoosa.cli.next_cmd.cmd_next", return_value=0) as called:
+        assert main(["-C", str(tmp_path), "next", "dry", "--json"]) == 0
+    assert called.call_args.kwargs["run"] is main
+    args, root = called.call_args.args
+    assert args.json and root == tmp_path.resolve()
+    json.dumps(vars(args))  # no callable registration metadata in the parsed options
 
 
 def test_json_and_errors(tmp_path, capsys):

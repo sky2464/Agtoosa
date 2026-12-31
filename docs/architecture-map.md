@@ -27,6 +27,24 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/cli/attest_cmd.py` — CLI command handler for agtoosa attest (DEV-038 / Stage 38).
 - `agtoosa/cli/build_cmd.py` — ``agtoosa build`` and ``agtoosa task add`` (DEV-228).
 - `agtoosa/cli/c4_cmd.py` — CLI command handlers for C4 Architecture-as-Code & Live Diagram Sync (DEV-028).
+
+## agtoosa/cli/commands
+
+- `agtoosa/cli/commands/agents.py` — Skills, agent setup and hooks.
+- `agtoosa/cli/commands/delivery.py` — Work handoffs, proof, contracts and delivery.
+- `agtoosa/cli/commands/exploration.py` — Knowledge ingestion, documentation and queries.
+- `agtoosa/cli/commands/graph.py` — Graph operations.
+- `agtoosa/cli/commands/onboarding.py` — Adapters, onboarding and release configuration.
+- `agtoosa/cli/commands/operations.py` — Planning, project hygiene and operations.
+- `agtoosa/cli/commands/project.py` — Top-level build, task and status commands.
+- `agtoosa/cli/commands/quality.py` — Context, review, CI and benchmarks.
+- `agtoosa/cli/commands/runtime.py` — Telemetry, refactoring, architecture and server tools.
+- `agtoosa/cli/commands/tooling.py` — Developer tools and integrity checks.
+- `agtoosa/cli/commands/workflow.py` — Policy, verification and the story lifecycle.
+- `agtoosa/cli/commands/workspace.py` — User preferences, knowledge and workspace management.
+
+## agtoosa/cli
+
 - `agtoosa/cli/contracts_cmd.py` — ``agtoosa contracts list|check``: the published file formats and a checker for any file in one of them (DEV-335).
 - `agtoosa/cli/delivery_cmds.py` — handoff, import, lane, registry, catalog, tracker, baseline, drift and interchange commands (DEV-234 to DEV-240).
 - `agtoosa/cli/evidence_cmd.py` — ``agtoosa evidence status|run|claim|check`` (DEV-217).
@@ -54,6 +72,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/cli/progress.py` — Progress display for long index runs (DEV-347).
 - `agtoosa/cli/proof_cmds.py` — ``agtoosa scenario``, ``proof`` and ``product-truth`` (DEV-336). Exit codes: 0 good, 1 a problem was found, 3 unusable input.
 - `agtoosa/cli/refactor_cmd.py` — CLI commands for autonomous architecture refactoring (DEV-019, DEV-020, DEV-022).
+- `agtoosa/cli/registry.py` — Compose the CLI in help order without adding dispatch metadata to parsed arguments.
 - `agtoosa/cli/release_cmd.py` — ``agtoosa release`` and ``agtoosa ship <version>``: tie the Master-Plan to versions (DEV-343).
 - `agtoosa/cli/scan_cmd.py` — ``agtoosa scan``: scan a repository you do not own into a graph and report (DEV-283).
 - `agtoosa/cli/setup_cmds.py` — skills, global and state commands (DEV-209, 211, 216, 222).
