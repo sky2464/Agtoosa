@@ -1,7 +1,7 @@
 # DEV-381: Explain graph confidence and freshness in one result
 
 > **Cycle:** DEV-381  
-> **Status:** Planned  
+> **Status:** Build-ready  
 > **Target version:** 0.1.0  
 > **Change:** feature  
 > **Type:** story  
@@ -36,7 +36,7 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Compute and test a shared trust report in agtoosa/graph/trust_report.py with tests/test_trust_report.py (AC-1, AC-2).
+- [x] **Task 1.1**: Compute and test a shared trust report in agtoosa/graph/trust_report.py with tests/test_trust_report.py (AC-1, AC-2).
 
 ## 4. Dependencies
 
@@ -47,3 +47,11 @@
 | id | title | tasks | depends_on | owned_files | verification | role | tier |
 |---|---|---|---|---|---|---|---|
 | WP-1 | Compute graph trust | 1.1 | — | `agtoosa/graph/trust_report.py`, `tests/test_trust_report.py` | `python -m pytest tests/test_trust_report.py -q` | builder | standard |
+
+## Approval
+
+- 2026-12-31: approved by Perplexity (spec 1b33ad25aec4), recorded by an agent
+
+## Evidence
+
+- 2026-12-31 Task 1.1: `python -m pytest tests/test_trust_report.py -q` passed (exit 0)
