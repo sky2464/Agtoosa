@@ -43,8 +43,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | Version | Status | Released on | Progress | Stories |
 |---|---|---|---|---|
 | 0.0.6 | Released | 2026-12-30 | — | — |
-| 0.0.7 | Planned | — | 24 of 26 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346, DEV-347, DEV-348, DEV-349, DEV-350, DEV-351, DEV-353, DEV-355, DEV-356, DEV-357, DEV-358, DEV-361, DEV-364 |
-| 0.0.7 | Planned | — | 25 of 26 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346, DEV-347, DEV-348, DEV-349, DEV-350, DEV-351, DEV-353, DEV-355, DEV-356, DEV-357, DEV-358, DEV-361, DEV-363 |
+| 0.0.7 | Planned | — | 26 of 27 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346, DEV-347, DEV-348, DEV-349, DEV-350, DEV-351, DEV-353, DEV-355, DEV-356, DEV-357, DEV-358, DEV-361, DEV-363, DEV-364 |
 | 0.0.8 | Planned | — | 1 of 1 stories done | DEV-359 |
 <!-- AGTOOSA_RELEASES_END -->
 
