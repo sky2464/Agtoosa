@@ -20,6 +20,10 @@ Costs are relative weights (input = 1, cache write = 1.25, cache read = 0.1, out
 ## Queue
 A usage-limit error puts the item back to waiting **without spending an attempt** and pauses the whole queue until the reset time in the message (or 30 minutes). Other failures retry up to 3 times. Items left running by a dead process are recovered on the next `queue run` or `queue status`.
 
+Use `agtoosa -C "project folder" queue run` to run commands with that existing directory as their working directory. Without `-C`, commands run in the caller's directory. Relative paths resolve there without changing the parent's directory. A missing workspace is an error.
+
+The executor enforces each command's `--max-seconds`. Elapsed time alone never requeues a live worker's job. Recovery checks the worker PID and, when available, its process start time to detect PID reuse. A replacement claim rejects late results from the previous worker.
+
 ## Live status
 Hook the `record` command to tool events (`agtoosa live-status record` reads the hook JSON on stdin). Only the tool name is read (and for Bash, whether it looks like a test run); file names, commands and content are never stored. Optional webhook: put an `https://` URL in `.agtoosa/live-status.webhook`. A broken sink never breaks the run. `agtoosa live-status --line` prints one line under 120 characters for a shell prompt, and an empty line when no agent runs. `agtoosa next --hint` prints the next command and why, and runs nothing.
 
