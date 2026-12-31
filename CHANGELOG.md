@@ -4,7 +4,9 @@
 
 - DEV-359: `agtoosa queue run` runs up to the limit set with `queue concurrency` at once (default 1), and exits 1 only when an item used up its retries in this run. `benchmark run --iterations` refuses zero and negative numbers. `agtoosa graph path` returns the same path every time when several are equally short, preferring the one with the stronger links (`docs/archive/specs/spec-DEV-359-bound-queue-execution-and-make-benchmark-and-graph-results-d.md`)
 
-## 0.0.7 (unreleased)
+## Unreleased
+
+## 0.0.7 - 2026-12-31
 
 - DEV-342: The spec drift gate treats `.rs` and `.swift` files as code that needs an owning spec, and counts Rust tests (including inline `#[cfg(test)]` modules) and Swift tests (XCTest and `@Test`) as proof. Only citations inside test code count. Failed tests in `cargo nextest` and `swift test` JUnit reports fail the criteria they prove. **Changed behavior:** Rust and Swift projects that use specs now see blocks for files no spec owns; exempt folders in `docs/spec-drift.json`; see `docs/spec-drift.md` (`docs/archive/specs/spec-DEV-342-rust-and-swift-in-the-spec-drift-gate.md`)
 - DEV-343: Every story and its tasks belong to a planned version. Setup asks which version comes first and saves the numbering rule in the constitution, `spec new` picks the version that fits a fix, feature or breaking change, `agtoosa release` shows and changes the plan, and `agtoosa ship <version>` closes a version once its stories are done. Nothing changes until a rule is set; see `docs/release-planning.md` (`docs/archive/specs/spec-DEV-343-every-story-belongs-to-a-release-version.md`)
@@ -34,8 +36,6 @@
 - DEV-361: `agtoosa capsule return` and `agtoosa import check|run` refuse a result whose changed files are absolute, contain `..` or a backslash, or start with a drive letter. Files inside `.git/` or `.agtoosa/` are always out of scope (`docs/archive/specs/spec-DEV-361-refuse-unsafe-file-names-in-a-capsule-result.md`)
 - DEV-365: `agtoosa merge-driver` also merges `docs/plan/plan.json`, so two new stories no longer conflict or get mixed together there. The workflow that takes main into open pull requests authors its merge as the branch author, so a squash adds no bot co-author (`docs/archive/specs/spec-DEV-365-the-plan-file-merges-by-story-and-update-merges-credit-no-bo.md`)
 - DEV-351: Windows: the full suite passes (`docs/archive/specs/spec-DEV-351-windows-the-full-suite-passes.md`)
-
-## Unreleased
 
 ## 0.0.6 - 2026-12-30
 

@@ -1,6 +1,6 @@
 # DEV-323: use from another repository's .pre-commit-config.yaml:
 #   - repo: https://github.com/sky2464/Agtoosa
-#     rev: v0.0.6
+#     rev: v0.0.7
 #     hooks: [{id: agtoosa-review}]
 - id: agtoosa-review
   name: agtoosa review (graph build + strict architecture gate)
