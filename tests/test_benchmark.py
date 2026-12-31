@@ -89,6 +89,59 @@ class TestContinuousBenchmarking(unittest.TestCase):
         self.assertIn("`slow_query`", md)
         self.assertIn("1 performance regression(s) exceed", md)
 
+    def test_positive_iteration_count_before_execution(self):
+        # DEV-359 AC-3
+        from contextlib import redirect_stderr
+        from io import StringIO
+        from unittest.mock import Mock, patch
+        from agtoosa.cli.main import main
+
+        target = Mock()
+        harness = BenchmarkHarness(self.store, self.workspace)
+        for count in (0, -2):
+            with self.assertRaisesRegex(ValueError, "iterations"):
+                harness.run_benchmark({}, count, callable_override=target)
+            with patch("agtoosa.cli.lifecycle_cmd.cmd_benchmark_run") as dispatch, redirect_stderr(StringIO()) as err:
+                with self.assertRaises(SystemExit) as exc:
+                    main(["-C", str(self.workspace), "benchmark", "run", "--iterations", str(count), "--save-baseline"])
+                self.assertEqual(exc.exception.code, 2)
+                self.assertIn("--iterations", err.getvalue())
+                dispatch.assert_not_called()
+        target.assert_not_called()
+        result = harness.run_benchmark({}, 1, warmup=1, callable_override=target)
+        self.assertEqual(target.call_count, 2)
+        self.assertEqual(result.iterations, 1)
+        self.assertEqual(result.p50_ms, result.max_ms)
+
+    def test_tracing_ownership(self):
+        # DEV-359 AC-5
+        import tracemalloc
+        from unittest.mock import patch
+
+        harness = BenchmarkHarness(self.store, self.workspace)
+        was_active = tracemalloc.is_tracing()
+        try:
+            for active in ([True] if was_active else [False, True]):
+                if active and not was_active:
+                    tracemalloc.start()
+                if active:
+                    bytearray(2_000_000)
+                    previous_peak = tracemalloc.get_traced_memory()[1]
+                result = harness.run_benchmark({}, 1, callable_override=lambda: None)
+                self.assertEqual(tracemalloc.is_tracing(), active)
+                self.assertEqual(result.metadata["peak_memory_available"], not active)
+                if active:
+                    self.assertEqual(result.peak_memory_bytes, 0)
+                with patch("agtoosa.benchmark.harness.time.perf_counter_ns", side_effect=RuntimeError("clock")):
+                    with self.assertRaisesRegex(RuntimeError, "clock"):
+                        harness.run_benchmark({}, 1, callable_override=lambda: None)
+                self.assertEqual(tracemalloc.is_tracing(), active)
+                if active:
+                    self.assertGreaterEqual(tracemalloc.get_traced_memory()[1], previous_peak)
+        finally:
+            if not was_active:
+                tracemalloc.stop()
+
     def test_harness_run_benchmark(self):
         """Verify BenchmarkHarness measures execution times and calculates percentiles."""
         harness = BenchmarkHarness(self.store, self.workspace)
