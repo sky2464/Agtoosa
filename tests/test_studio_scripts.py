@@ -84,8 +84,10 @@ def test_graph_data_cannot_close_the_script_element(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("status,reply,said,struck", [
     (409, {"error": "'_old' in a.py is in use"}, "is in use", False),
-    (200, {"backup_id": "b1", "tests": "passed"}, "Your tests pass", True),
-    (200, {"backup_id": "b1", "tests": "not run"}, "Tests were not run", True),
+    # DEV-373 AC-3: only a confirmed apply can mark the row as deleted.
+    (200, {"backup_id": "b1", "tests": "passed"}, "change not confirmed", False),
+    (200, {"status": "applied", "backup_id": "b1", "tests": "passed"}, "Your tests pass", True),
+    (200, {"status": "applied", "backup_id": "b1", "tests": "not run"}, "Tests were not run", True),
 ])
 def test_the_page_reports_what_the_prune_did(tmp_path, monkeypatch, status, reply, said, struck):
     # DEV-312 AC-11

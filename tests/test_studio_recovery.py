@@ -68,4 +68,12 @@ def test_lost_response_then_explicit_recovery(action):
     assert "check" in lost["msg"].lower() and "--apply" not in lost["msg"]
     assert not lost["style"] and "save1" in recovered["msg"]
     assert len(out["calls"]) == 2 and out["calls"][0] == out["calls"][1]
+    url, payload = out["calls"][0]
+    assert url == f"/api/refactor/{action}"
+    if action == "prune":
+        assert payload == {"node_id": "id", "path": "shop.py", "name": "old", "start_line": 3, "end_line": 5}
+        assert "old" in lost["msg"] and "shop.py:L3" in lost["msg"]
+    else:
+        assert payload == {"proposed_interface_name": "ShopInterface", "generated_code_stub": "class ShopInterface"}
+        assert "ShopInterface" in lost["msg"]
     assert bool(recovered["style"]) == (action == "prune")

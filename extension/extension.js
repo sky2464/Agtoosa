@@ -132,6 +132,7 @@ class AgtoosaCodeLensProvider {
 class AgtoosaGutterDecorator {
     constructor(workspaceRoot) {
         this.workspaceRoot = workspaceRoot;
+        this.refreshes = new WeakMap();
         this.hotDecoration = vscode.window.createTextEditorDecorationType({
             gutterIconPath: path.join(__dirname, 'resources', 'hot.svg'),
             gutterIconSize: 'contain',
@@ -154,6 +155,9 @@ class AgtoosaGutterDecorator {
 
     async updateDecorations(editor) {
         if (!editor || !this.workspaceRoot) return;
+        // A newer refresh (including disabling hotspots) supersedes pending CLI replies.
+        const refresh = Symbol();
+        this.refreshes.set(editor, refresh);
         const config = vscode.workspace.getConfiguration('agtoosa');
         const clear = () => {
             editor.setDecorations(this.hotDecoration, []);
@@ -167,8 +171,11 @@ class AgtoosaGutterDecorator {
             const symRaw = await runAgtoosaCli(['graph', 'symbols', filePath, '--json'], this.workspaceRoot);
             const symbols = JSON.parse(symRaw);
 
+            if (this.refreshes.get(editor) !== refresh) return;
             // Bound the workspace-wide response under the CLI buffer. Unranked symbols are unknown, not cold.
             const telemRaw = await runAgtoosaCli(['telemetry', 'heatmap', '--top', '10000', '--json'], this.workspaceRoot);
+            if (this.refreshes.get(editor) !== refresh) return;
+            if (!config.get('enableGutterHotspots', true)) return clear();
             const telemList = JSON.parse(telemRaw);
             const telemMap = new Map(telemList.map(t => [t.node_id, t]));
 
@@ -197,7 +204,7 @@ class AgtoosaGutterDecorator {
             editor.setDecorations(this.errorDecoration, errorRanges);
             editor.setDecorations(this.coldDecoration, coldRanges);
         } catch (e) {
-            clear();
+            if (this.refreshes.get(editor) === refresh) clear();
         }
     }
 }

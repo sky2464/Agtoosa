@@ -142,13 +142,22 @@ class TestExtensionRefactorActions(unittest.TestCase):
         # DEV-373 AC-3
         import io
         from contextlib import redirect_stdout
-        out = self.run_extension([{"match": "graph symbols", "stdout": "[]"}], gutter=True)
+        graph = {"match": "graph symbols", "stdout": json.dumps([{"id": "shop", "start_line": 3}])}
+        out = self.run_extension([graph], gutter=True)
         with tempfile.TemporaryDirectory() as workspace, redirect_stdout(io.StringIO()) as stdout:
             state = Path(workspace) / ".agtoosa"
             state.mkdir()
-            GraphStore(state / "graph.db")
+            store = GraphStore(state / "graph.db")
+            # Put the active symbol below the CLI's default top twenty.
+            store.save_telemetry_batch([{"node_id": str(i), "call_count": 200} for i in range(20)]
+                                       + [{"node_id": "shop", "call_count": 100}])
             self.assertEqual(main(["-C", workspace, *out["calls"][1]["args"][2:]]), 0)
-            self.assertEqual(json.loads(stdout.getvalue()), [])
+            self.assertEqual(json.loads(stdout.getvalue())[20]["node_id"], "shop")
+        heat = {"match": "telemetry", "stdout": stdout.getvalue()}
+        for mode, delayed, expected in (("disable", heat, []), ("refresh", {"code": 1}, [2])):
+            first = {"match": "telemetry", "defer": True, **delayed}
+            out = self.run_extension([graph, first, heat], gutter=True, overlap=mode)
+            self.assertEqual(out["decorations"], {"hot": expected, "error": [], "cold": []})
 
     def test_prune_is_offered_only_where_the_report_says_it_is_safe(self):
         # DEV-364 AC-3
