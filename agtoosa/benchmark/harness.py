@@ -122,7 +122,13 @@ class BenchmarkHarness:
         warmup: int = 10,
         callable_override: Optional[Callable[..., Any]] = None
     ) -> BenchmarkResult:
-        """Measure latency percentiles and memory allocation for a specific target node."""
+        """Measure latency and peak allocation without disturbing caller traces.
+
+        When tracing is already active, an isolated peak is unavailable:
+        peak_memory_bytes is zero and metadata["peak_memory_available"] is False.
+        """
+        if iterations < 1:
+            raise ValueError("iterations must be at least 1")
         node_id = node.get("id", "unknown")
         name = node.get("name", "unknown")
         path = node.get("path", "")

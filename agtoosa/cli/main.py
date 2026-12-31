@@ -121,6 +121,13 @@ def ensure_utf8_stdio() -> None:
                 pass
 
 
+def _positive_iterations(value: str) -> int:
+    count = int(value)
+    if count < 1:
+        raise argparse.ArgumentTypeError("iterations must be at least 1")
+    return count
+
+
 def main(argv=None) -> int:
     if argv is None:
         ensure_utf8_stdio()  # the installed 'agtoosa' command starts here, not in __main__
@@ -1095,7 +1102,7 @@ def main(argv=None) -> int:
 
     bench_run_p = bench_sub.add_parser("run", help="Run micro-benchmarks on specified target symbol or path")
     bench_run_p.add_argument("--target", type=str, help="Target symbol name, node ID, or file path to benchmark")
-    bench_run_p.add_argument("--iterations", type=int, default=100, help="Number of benchmark iterations (default: 100)")
+    bench_run_p.add_argument("--iterations", type=_positive_iterations, default=100, help="Number of benchmark iterations (default: 100)")
     bench_run_p.add_argument("--threshold", type=float, default=10.0, help="Regression threshold percentage (default: 10.0%%)")
     bench_run_p.add_argument("--save-baseline", action="store_true", help="Save current measurements to baseline")
     bench_run_p.add_argument("--json", action="store_true", help="Output benchmark results as JSON")
