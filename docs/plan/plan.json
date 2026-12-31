@@ -3971,12 +3971,12 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "ready",
       "synced": {
         "depends_on": [
           "DEV-325"
         ],
-        "status": "backlog",
+        "status": "ready",
         "title": "Windows: the full suite passes"
       },
       "title": "Windows: the full suite passes"

@@ -10,8 +10,35 @@ import sys
 from pathlib import Path
 
 from agtoosa.core import local_process as processes
+from agtoosa.workflow import dispatch_recovery
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def test_dispatch_guard_preserves_utf8_and_lf_with_cp1252_default(tmp_path, monkeypatch):
+    # DEV-351 AC-2
+    guard = tmp_path / dispatch_recovery.GUARD
+    guard.parent.mkdir(parents=True, exist_ok=True)
+    text = "café 東京\n"
+    guard.write_text(text, encoding="utf-8", newline="\n")
+    original_open = Path.open
+    handles = []
+
+    def open_with_windows_default(path, mode="r", buffering=-1, encoding=None, **kwargs):
+        if path == guard and mode == "a":
+            handle = original_open(path, mode, buffering, encoding or "cp1252", **kwargs)
+            handles.append(handle)
+            return handle
+        return original_open(path, mode, buffering, encoding, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "open", open_with_windows_default)
+        with dispatch_recovery._guarded(tmp_path):
+            handle, = handles
+            assert not handle.closed
+            assert handle.encoding.lower() == "utf-8"
+    assert handle.closed
+    assert guard.read_bytes() == text.encode("utf-8")
 
 
 def test_ac4_windows_job_runs_the_full_suite():
