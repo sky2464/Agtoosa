@@ -76,7 +76,7 @@ class BenchmarkHarness:
             try:
                 revision = subprocess.run(
                     ["git", "rev-parse", "--verify", "--end-of-options", base_ref + "^{commit}"],
-                    cwd=self.workspace_root, capture_output=True, text=True, check=True,
+                    cwd=self.workspace_root, capture_output=True, text=True, encoding="utf-8", check=True,
                 ).stdout.strip()
                 res = subprocess.run(
                     ["git", "diff", "--name-only", "-z", "--no-renames", revision, "--"],
