@@ -29,7 +29,9 @@ def test_offline_installed_entry_points(tmp_path):
         assert result.returncode == code, (result.stdout, result.stderr)
         return result.stdout
 
-    run(sys.executable, "-I", "-c", "from setuptools.build_meta import build_wheel; build_wheel('dist')", cwd=src)
+    # Allow user-site build tools without putting the source directory on sys.path.
+    run(sys.executable, "-P", "-X", "utf8", "-c",
+        "from setuptools.build_meta import build_wheel; build_wheel('dist')", cwd=src)
     wheel, = (src / "dist").glob("*.whl")
     prefix = tmp_path / "env"
     venv.EnvBuilder(with_pip=True).create(prefix)
