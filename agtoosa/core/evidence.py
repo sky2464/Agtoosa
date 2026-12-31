@@ -26,7 +26,7 @@ from agtoosa.core.security import redact_secrets
 PROVEN, CONTRADICTED, CLAIMED, MISSING = "proven", "contradicted", "claimed", "missing"
 STATES = (PROVEN, CONTRADICTED, CLAIMED, MISSING)
 EVIDENCE_DIR = Path(".agtoosa") / "evidence"
-STORY_ID = re.compile(r"^DEV-\d+$")
+STORY_ID = re.compile(r"^DEV-\d+[a-z]?$")
 CRITERION = re.compile(r"^\s*-\s*\*\*(AC-\d+)\*\*\s*:\s*(.+)$", re.MULTILINE)
 VOLATILE_SECTIONS = ("Approval", "Evidence")
 STATUS_LINE = re.compile(r"^>?\s*\*\*Status:\*\*[^\n]*$", re.MULTILINE)

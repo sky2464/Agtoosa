@@ -98,6 +98,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/core/safe_write.py` — Safe, undoable file writes for commands that write files (DEV-190).
 - `agtoosa/core/schema_check.py` — One stdlib JSON-schema checker for every file format Agtoosa publishes (DEV-335).
 - `agtoosa/core/security.py` — Zero-trust security engine: secret redaction, path traversal guards, and gitignore enforcement.
+- `agtoosa/core/story_ids.py` — Story ids: ``DEV-12``, or ``DEV-005a`` when a story was split into lettered parts (DEV-379).
 - `agtoosa/core/submodular.py` — Information-theoretic submodular context optimization for AI coding agents.
 - `agtoosa/core/topology_compiler.py` — Universal Multi-Host Agent Skill & Token-Budgeted Topology Traversal (DEV-037).
 - `agtoosa/core/untrusted.py` — Handling of hostile text from pull requests (DEV-246).
@@ -293,6 +294,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/plan_sync.py` — Maintain the plan from the specs and the Master-Plan (DEV-288 AC-1).
 - `agtoosa/workflow/planning.py` — Plan model: dependencies, scheduling, capacity, views, estimates, what-if (DEV-202, 203, 204, 258, 259).
 - `agtoosa/workflow/product_truth.py` — Claims about the product, each tied to the code it was checked against (DEV-336).
+- `agtoosa/workflow/project_layout.py` — Problems in an existing project's files that would make Agtoosa misread it (DEV-379). Read-only.
 - `agtoosa/workflow/project_manager.py` — Agentic project manager: keep the plan true from git, PR and CI events (DEV-280).
 - `agtoosa/workflow/project_state.py` — One shared project snapshot for the CLI, MCP and Studio (DEV-289).
 - `agtoosa/workflow/proof_graph.py` — Rebuild the proof graph of a story and compare every hash in it with the files now (DEV-336).

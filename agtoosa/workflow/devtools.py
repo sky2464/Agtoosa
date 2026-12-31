@@ -246,9 +246,9 @@ def dropped_stories(root: Path, ref: str) -> List[str]:
     old = ph._git(root, "show", f"{ref}:docs/Master-Plan.md")
     if old is None:
         raise ToolError(f"cannot read docs/Master-Plan.md at {ref}")
-    ids_old = set(re.findall(r"\bDEV-\d{3,}\b", old))
+    ids_old = set(re.findall(r"\bDEV-\d{3,}[a-z]?\b", old))
     cur = root / "docs" / "Master-Plan.md"
-    ids_now = set(re.findall(r"\bDEV-\d{3,}\b", cur.read_text(encoding="utf-8"))) if cur.is_file() else set()
+    ids_now = set(re.findall(r"\bDEV-\d{3,}[a-z]?\b", cur.read_text(encoding="utf-8"))) if cur.is_file() else set()
     gone = ids_old - ids_now
     done = set()
     for sid in gone:

@@ -16,7 +16,7 @@ from typing import Any, Dict, List, Optional
 from agtoosa.core import evidence as ev
 from agtoosa.workflow import plan_sync, planning, release_plan
 
-STORY = re.compile(r"\bDEV-\d+\b")
+STORY = re.compile(r"\bDEV-\d+[a-z]?\b")
 LINK = re.compile(r"\]\(((?:archive/)?specs/[^)\s]+\.md)\)")
 STALE_DAYS = 30
 
@@ -41,7 +41,7 @@ def _git(root: Path, *args: str) -> Optional[str]:
     return res.stdout if res.returncode == 0 else None
 
 
-ID_CELL = re.compile(r"^(?:DEV-\d+(?:\s*(?:,|–|-|to)\s*(?:DEV-)?\d+)*)$")
+ID_CELL = re.compile(r"^(?:DEV-\d+[a-z]?(?:\s*(?:,|–|-|to)\s*(?:DEV-)?\d+[a-z]?)*)$")
 DONE_WORDS = ("shipped", "delivered", "done", "implemented", "verified", "complete")
 STATUS_HEADERS = {"status", "state", "shipped", "delivered", "done"}
 
@@ -58,7 +58,8 @@ def expand_ids(cell: str) -> List[str]:
             lo, hi = int(bounds[0]), int(bounds[1])
             ids += [f"DEV-{n:03d}" for n in range(lo, hi + 1)] if 0 <= hi - lo <= 200 else []
         elif bounds:
-            ids.append(f"DEV-{int(bounds[0]):03d}")
+            letter = re.search(r"\d([a-z])$", part)
+            ids.append(f"DEV-{int(bounds[0]):03d}{letter.group(1) if letter else ''}")
     return ids
 
 

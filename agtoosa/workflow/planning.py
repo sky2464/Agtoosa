@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 PLAN = Path("docs") / "plan" / "plan.json"
 STATUSES = ("backlog", "ready", "in_progress", "blocked", "done")
-ID = re.compile(r"^DEV-\d{3,}$")
+ID = re.compile(r"^DEV-\d{3,}[a-z]?$")
 DEFAULT_DAYS = 1.0
 
 
@@ -319,7 +319,7 @@ def estimate_error(plan: Dict[str, Any]) -> Dict[str, Any]:
 # ---- what-if (DEV-259) --------------------------------------------------------------------------
 
 def parse_change(text: str) -> Dict[str, Any]:
-    m = re.fullmatch(r"(DEV-\d{3,})=(\d+(?:\.\d+)?)d?", text)
+    m = re.fullmatch(r"(DEV-\d{3,}[a-z]?)=(\d+(?:\.\d+)?)d?", text)
     if m:
         return {"kind": "slip", "story": m.group(1), "days": float(m.group(2))}
     raise PlanError(f"cannot read '{text}'; use DEV-123=5d")
@@ -342,7 +342,7 @@ def what_if(plan: Dict[str, Any], start: datetime.date, slips: Optional[List[str
         for s in st.values():
             s["depends_on"] = [d for d in s.get("depends_on", []) if d != sid]
     for text in adds or []:
-        m = re.fullmatch(r"(DEV-\d{3,})=(\d+(?:\.\d+)?)d?(?::(DEV-\d{3,}))?", text)
+        m = re.fullmatch(r"(DEV-\d{3,}[a-z]?)=(\d+(?:\.\d+)?)d?(?::(DEV-\d{3,}[a-z]?))?", text)
         if not m:
             raise PlanError(f"cannot read '{text}'; use DEV-123=3d or DEV-123=3d:DEV-100 (depends on)")
         if m.group(1) in st:

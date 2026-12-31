@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from agtoosa.core import untrusted
+from agtoosa.core.story_ids import story_number
 from agtoosa.security import policy as pol
 from agtoosa.workflow import planning as pl
 
@@ -101,7 +102,7 @@ def build_mapping(columns: List[str], overrides: Optional[Dict[str, str]] = None
 def convert(rows: List[Dict[str, Any]], mapping: Dict[str, str], existing: Dict[str, Any]) -> Dict[str, Any]:
     if len(rows) > MAX_ROWS:
         raise pl.PlanError(f"{len(rows)} rows; the limit is {MAX_ROWS}")
-    nums = [int(i[4:]) for i in existing["stories"]] or [0]
+    nums = [story_number(i) for i in existing["stories"]] or [0]
     nxt = max(nums) + 1
     accepted: Dict[str, Dict[str, Any]] = {}
     invalid: List[Dict[str, Any]] = []

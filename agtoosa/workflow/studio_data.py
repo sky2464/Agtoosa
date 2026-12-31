@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
+from agtoosa.core.story_ids import story_order
 from agtoosa.security import approvals
 from agtoosa.workflow import next_router, plan_forecast, planning, project_state, spec_authoring, spec_drift, spec_model
 from agtoosa.workflow import plan_sync
@@ -103,7 +104,7 @@ class StudioData:
         stories = next_router.load_stories(self.root)
         open_ones = next_router.backlog(stories)
         done = [s for s in stories.values() if s.has_spec and s not in open_ones]
-        done.sort(key=lambda s: int(s.id.split("-")[1]), reverse=True)
+        done.sort(key=lambda s: story_order(s.id), reverse=True)
         collected = spec_drift.collect_inputs(self.root, None)
         inputs = {"proofs": spec_drift.proof_pairs(collected["tests_now"])}
         try:

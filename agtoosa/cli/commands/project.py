@@ -43,7 +43,7 @@ def dispatch(args, workspace_root):
         from agtoosa.cli.build_cmd import cmd_task
         return cmd_task(args, workspace_root)
     elif args.command == "build":
-        if re.fullmatch(r"DEV-\d+", getattr(args, "target", "") or ""):
+        if re.fullmatch(r"DEV-\d+[a-z]?", getattr(args, "target", "") or ""):
             from agtoosa.cli.build_cmd import cmd_build_story
             args.story = args.target
             if args.dispatch:

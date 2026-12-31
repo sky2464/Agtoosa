@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from agtoosa.core.security import redact_secrets
+from agtoosa.core.story_ids import story_order
 from agtoosa.security import approvals
 from agtoosa.workflow import build_loop as bl
 from agtoosa.workflow import dispatch as dp
@@ -23,8 +24,8 @@ from agtoosa.workflow import spec_model as sm
 
 FILE_LIMIT = 200_000  # bytes of a diff, log or note sent to the page
 WAITING_STATUSES = ("planned", "draft", "build-ready", "in progress", "approved")
-_RUN_ID = re.compile(r"DEV-\d+-[A-Za-z0-9._-]+")
-_STORY = re.compile(r"DEV-\d+")
+_RUN_ID = re.compile(r"DEV-\d+[a-z]?-[A-Za-z0-9._-]+")
+_STORY = re.compile(r"DEV-\d+[a-z]?")
 _TARGET = re.compile(r"[A-Za-z0-9._/#-]+")
 
 
@@ -194,7 +195,7 @@ class RunView:
         specs = self.root / "docs" / "specs"
         out = []
         for path in sorted(specs.glob("spec-DEV-*.md")) if specs.is_dir() else []:
-            found = re.match(r"spec-(DEV-\d+)\b", path.name)
+            found = re.match(r"spec-(DEV-\d+[a-z]?)\b", path.name)
             try:
                 status = bl.status_of(path.read_text(encoding="utf-8", errors="replace")).lower()
             except OSError:
@@ -211,7 +212,7 @@ class RunView:
         names = {r["story"] for r in runs} | {c["target"] for c in cards if _STORY.fullmatch(c["target"])}
         names |= set(self._waiting_stories())
         stories = []
-        for story in sorted(names, key=lambda s: int(s.split("-")[1]), reverse=True):
+        for story in sorted(names, key=lambda s: story_order(s), reverse=True):
             spec = self._spec(story)
             mine = [r for r in runs if r["story"] == story]
             entry = {"story": story, "title": spec["title"] if spec else "",

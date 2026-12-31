@@ -17,15 +17,17 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from agtoosa.core import untrusted
+from agtoosa.core.story_ids import canonical
+from agtoosa.parser.doc_parser import MarkdownDocParser
 from agtoosa.workflow import planning as pl
 
 SYNC_FIELDS = ("title", "status", "depends_on")
 LOG = Path(".agtoosa") / "plan-sync.log.jsonl"
-STORY_ID = re.compile(r"\bDEV-(\d+)\b")
-STORY_CELL = re.compile(r"^\**\s*(DEV-\d+)\s*\**$", re.IGNORECASE)
-SPEC_FILE = re.compile(r"^spec-(DEV-\d+)-.*\.md$", re.IGNORECASE)
-HEADING_TITLE = re.compile(r"^#\s+((?:DEV)-\d+:\s*.+)$", re.MULTILINE)
-STATUS_LINE = re.compile(r"^>?\s*\*\*Status:\*\*\s*([^\n]*)$", re.MULTILINE | re.IGNORECASE)
+STORY_ID = re.compile(r"\bDEV-(\d+)[a-z]?\b")
+STORY_CELL = re.compile(r"^\**\s*(DEV-\d+[a-z]?)\s*\**$", re.IGNORECASE)
+SPEC_FILE = re.compile(r"^spec-(DEV-\d+[a-z]?)(?:-.*)?\.md$", re.IGNORECASE)
+HEADING_TITLE = MarkdownDocParser.STORY_HEADER_REGEX
+STATUS_LINE = re.compile(r"^(?:>|[-*]\s)?\s*\*\*Status:\*\*\s*([^\n]*)$", re.MULTILINE | re.IGNORECASE)
 STATUS_HEADING = re.compile(r"^##\s+Status\s*\n+\s*(?:[-*>]\s*)?(?:\*\*Status:\*\*\s*)?([^\n]+)", re.MULTILINE | re.IGNORECASE)
 META_DEPENDENCIES = re.compile(r"\*\*Dependencies:\*\*\s*([^\n]+)", re.IGNORECASE)
 DEPENDENCIES_SECTION = re.compile(
@@ -51,14 +53,14 @@ EVIDENCE_DATE = re.compile(r"^\s*[-*]\s*(\d{4}-\d{2}-\d{2})\b", re.MULTILINE)
 def _extract_ids(text: str) -> List[str]:
     """Story ids mentioned in text, expanding ranges like ``DEV-064-066``."""
     ids: List[str] = []
-    for m in re.finditer(r"DEV-(\d+)(?:\s*(?:–|—|-|\bto\b)\s*(?:DEV-)?(\d+))?", text, re.IGNORECASE):
+    for m in re.finditer(r"DEV-(\d+)([a-z]?)\b(?:\s*(?:–|—|-|\bto\b)\s*(?:DEV-)?(\d+)\b(?![a-z]))?", text, re.IGNORECASE):
         first = int(m.group(1))
-        if m.group(2):
-            last = int(m.group(2))
+        if m.group(3) and not m.group(2):
+            last = int(m.group(3))
             if 0 <= last - first <= 200:
                 ids.extend(f"DEV-{n:03d}" for n in range(first, last + 1))
         else:
-            ids.append(f"DEV-{first:03d}")
+            ids.append(f"DEV-{first:03d}{m.group(2).lower()}")
     return ids
 
 
@@ -119,10 +121,10 @@ def parse_spec(path: Path) -> Optional[Dict[str, Any]]:
     m = SPEC_FILE.match(path.name)
     if not m:
         return None
-    sid = m.group(1).upper()
+    sid = canonical(m.group(1))
     text = path.read_text(encoding="utf-8", errors="replace")
     heading = HEADING_TITLE.search(text)
-    title = heading.group(1).split(":", 1)[1].strip() if heading else ""
+    title = heading.group(2).strip() if heading else ""
     if not title:
         slug = path.stem.split("-", 3)[-1]
         title = slug.replace("-", " ").strip()
@@ -178,7 +180,7 @@ def parse_master_plan(path: Path) -> Dict[str, Dict[str, Any]]:
             match = STORY_CELL.match(cell)
             if not match:
                 continue
-            sid = match.group(1).upper()
+            sid = canonical(match.group(1))
             row: Dict[str, Any] = {"id": sid}
             if title_col is not None and title_col < len(cells):
                 row["title"] = untrusted.sanitize(cells[title_col].replace("**", ""), 200)
@@ -401,7 +403,7 @@ def refresh_parallel(root: Path) -> bool:
         if not match:
             continue
         try:
-            packages = spec_model.read(root, match.group(1).upper())["packages"]
+            packages = spec_model.read(root, canonical(match.group(1)))["packages"]
         except (ValueError, OSError):
             # A partial checkout cannot disprove an existing scheduling decision.
             if len(cells) == columns and cells[-1]:
@@ -411,7 +413,7 @@ def refresh_parallel(root: Path) -> bool:
             snapshot, loaded = work_packages.graph_snapshot(root), True
         if len(packages) > 1 and snapshot is None and len(cells) == columns and cells[-1]:
             continue
-        value = work_packages.check_parallel(root, match.group(1).upper(), packages, snapshot)["parallel"].replace("|", "/")
+        value = work_packages.check_parallel(root, canonical(match.group(1)), packages, snapshot)["parallel"].replace("|", "/")
         if cells[columns - 1:] != [value]:
             lines[i] = "| " + " | ".join(cells[: columns - 1] + [value]) + " |"
     new = "\n".join(lines) + ("\n" if old.endswith("\n") else "")

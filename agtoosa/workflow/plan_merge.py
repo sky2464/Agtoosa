@@ -22,6 +22,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from agtoosa.core.story_ids import story_order
 from agtoosa.workflow import planning
 
 DRIVER = "agtoosa-plan"
@@ -39,9 +40,9 @@ DRIVER_COMMAND = ("agtoosa merge-driver run %O %A %B %P; s=$?; "
                   "if [ $s -gt 1 ]; then git merge-file %A %O %B; else exit $s; fi")
 
 HUNK = re.compile(r"^<<<<<<< [^\n]*\n(.*?)^=======\n(.*?)^>>>>>>> [^\n]*\n", re.S | re.M)
-QUEUE_ROW = re.compile(r"^\|\s*\d+\s*\|\s*\**(DEV-\d+)\**\s*\|")
-STORY_ROW = re.compile(r"^\|\s*\**(DEV-\d+)\**\s*\|")
-ENTRY = re.compile(r"^- \**(DEV-\d+)\**:")
+QUEUE_ROW = re.compile(r"^\|\s*\d+\s*\|\s*\**(DEV-\d+[a-z]?)\**\s*\|")
+STORY_ROW = re.compile(r"^\|\s*\**(DEV-\d+[a-z]?)\**\s*\|")
+ENTRY = re.compile(r"^- \**(DEV-\d+[a-z]?)\**:")
 RELEASE_ROW = re.compile(r"^\|\s*(\d+\.\d+\.\d+[^\s|]*)\s*\|\s*(Planned|Released)\s*\|")
 PROGRESS = re.compile(r"\d+ of \d+ stories done")
 DONE = re.compile(r"\|\s*(?:✅\s*)?(Shipped|Done)\b", re.I)
@@ -65,7 +66,7 @@ def _key(line: str) -> Optional[Tuple[str, str]]:
 
 def _story_ids(row: str) -> List[str]:
     membership = row.strip().strip("|").rpartition("|")[2]
-    return re.findall(r"DEV-\d+", membership)
+    return re.findall(r"DEV-\d+[a-z]?", membership)
 
 
 def _join_release(ours: str, theirs: str, base: str = "") -> str:
@@ -73,7 +74,7 @@ def _join_release(ours: str, theirs: str, base: str = "") -> str:
     members = left | right
     if base:
         members = (left & right) | (members - set(_story_ids(base)))
-    ids = sorted(members, key=lambda s: int(s[4:]))
+    ids = sorted(members, key=story_order)
     prefix, separator, _ = ours.rstrip().rstrip("|").rpartition("|")
     return f"{prefix}{separator} {', '.join(ids) if ids else '—'} |\n"
 

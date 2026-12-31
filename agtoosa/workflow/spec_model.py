@@ -22,7 +22,7 @@ COLUMNS = {"id": "id", "package": "id", "title": "title", "depends_on": "depends
 def read(root: Path, story: str) -> Dict[str, Any]:
     path = sa.find_spec(root, story)
     text = path.read_text(encoding="utf-8")
-    title = re.match(r"# (DEV-\d+): (.+)", text)
+    title = re.match(r"# (DEV-\d+[a-z]?): (.+)", text)
     status = re.search(r"\*\*Status:\*\*\s*(.+)", text)
     spec: Dict[str, Any] = {"story": story, "title": title.group(2).strip() if title else "", "status": status.group(1).strip() if status else "",
                             "path": path.relative_to(root).as_posix(), "acs": [], "tasks": [], "packages": [], "verify": []}

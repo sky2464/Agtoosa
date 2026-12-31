@@ -171,7 +171,7 @@ def _meta(node: Dict[str, Any]) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 ANCHOR_PATTERNS = (
-    (re.compile(r"\bDEV-\d+\b"), lambda m: [f"story:{m}", f"plan_item:{m}"]),
+    (re.compile(r"\bDEV-\d+[a-z]?\b"), lambda m: [f"story:{m}", f"plan_item:{m}"]),
     (re.compile(r"\bADR-\d+\b"), lambda m: [f"decision:{m}", f"adr:{m}"]),
     (re.compile(r"(?:\bPR\s*#?|#)(\d+)\b", re.IGNORECASE), lambda m: [f"pr:{m}"]),
     (re.compile(r"\b[\w./-]+\.(?:py|js|ts|md|sh|html|css|rs|swift)\b"), lambda m: [f"file:{m}"]),

@@ -89,9 +89,9 @@ def analyze(root: Path, story: str) -> List[Dict[str, str]]:
         out.append({"severity": "must-fix", "issue": f"{dup} is defined more than once", "fix": "Renumber the criteria"})
     for ref in sorted(set(re.findall(r"\bAC-\d+\b", "\n".join(t[2] for t in TASK.findall(text)))) - set(acs)):
         out.append({"severity": "must-fix", "issue": f"a task references {ref}, which does not exist", "fix": "Fix the reference"})
-    others = {m.group(1) for p in (root / "docs" / "specs").glob("spec-DEV-*.md") if (m := re.search(r"(DEV-\d+)", p.name))}
-    plan_ids = set(re.findall(r"DEV-\d+", plan_text))
-    for dep in sorted(set(re.findall(r"\bDEV-\d+\b", text)) - {story} - others - plan_ids):
+    others = {m.group(1) for p in (root / "docs" / "specs").glob("spec-DEV-*.md") if (m := re.search(r"(DEV-\d+[a-z]?)", p.name))}
+    plan_ids = set(re.findall(r"DEV-\d+[a-z]?", plan_text))
+    for dep in sorted(set(re.findall(r"\bDEV-\d+[a-z]?\b", text)) - {story} - others - plan_ids):
         out.append({"severity": "should-fix", "issue": f"mentions {dep}, which is in no spec or plan", "fix": "Check the id"})
     out += [{"severity": g["severity"], "issue": g["issue"], "fix": g["fix"]} for g in threat_model(text)]
     status = re.search(r"\*\*Status:\*\*\s*([^\n]*)", text)

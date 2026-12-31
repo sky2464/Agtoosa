@@ -13,9 +13,9 @@
       "synced": {
         "depends_on": [],
         "status": "done",
-        "title": "native graph"
+        "title": "Core Foundation & AST Knowledge Graph"
       },
-      "title": "native graph"
+      "title": "Core Foundation & AST Knowledge Graph"
     },
     "DEV-002": {
       "depends_on": [],
@@ -28,9 +28,9 @@
       "synced": {
         "depends_on": [],
         "status": "done",
-        "title": "updates and investigation"
+        "title": "Reliable Incremental Updates & Investigation"
       },
-      "title": "updates and investigation"
+      "title": "Reliable Incremental Updates & Investigation"
     },
     "DEV-003": {
       "depends_on": [],
@@ -43,9 +43,9 @@
       "synced": {
         "depends_on": [],
         "status": "done",
-        "title": "lifecycle and context rag"
+        "title": "Graph-Driven Lifecycle & Context Compilation v2"
       },
-      "title": "lifecycle and context rag"
+      "title": "Graph-Driven Lifecycle & Context Compilation v2"
     },
     "DEV-004": {
       "depends_on": [],
@@ -58,9 +58,9 @@
       "synced": {
         "depends_on": [],
         "status": "done",
-        "title": "native mcp server"
+        "title": "Native Model Context Protocol (MCP) Server"
       },
-      "title": "native mcp server"
+      "title": "Native Model Context Protocol (MCP) Server"
     },
     "DEV-005": {
       "depends_on": [],
@@ -73,9 +73,9 @@
       "synced": {
         "depends_on": [],
         "status": "done",
-        "title": "visualizer and reports"
+        "title": "Interactive Architecture Exploration & Visualizer"
       },
-      "title": "visualizer and reports"
+      "title": "Interactive Architecture Exploration & Visualizer"
     },
     "DEV-024": {
       "depends_on": [],
@@ -88,9 +88,9 @@
       "synced": {
         "depends_on": [],
         "status": "done",
-        "title": "pre push guard daemon"
+        "title": "Pre-Push Architectural Daemon & Drift Linter"
       },
-      "title": "pre push guard daemon"
+      "title": "Pre-Push Architectural Daemon & Drift Linter"
     },
     "DEV-025": {
       "depends_on": [],
@@ -103,9 +103,9 @@
       "synced": {
         "depends_on": [],
         "status": "done",
-        "title": "framework di and routes"
+        "title": "Framework Dependency Injection & Dynamic Routes"
       },
-      "title": "framework di and routes"
+      "title": "Framework Dependency Injection & Dynamic Routes"
     },
     "DEV-026": {
       "depends_on": [],
@@ -118,9 +118,9 @@
       "synced": {
         "depends_on": [],
         "status": "done",
-        "title": "async event lineage"
+        "title": "Async Message Queue & Event Bus Lineage"
       },
-      "title": "async event lineage"
+      "title": "Async Message Queue & Event Bus Lineage"
     },
     "DEV-027": {
       "depends_on": [],
@@ -133,9 +133,9 @@
       "synced": {
         "depends_on": [],
         "status": "done",
-        "title": "gutter lens and packaging"
+        "title": "In-Editor Gutter Lens, 1-Click Refactoring & Marketplace Packaging"
       },
-      "title": "gutter lens and packaging"
+      "title": "In-Editor Gutter Lens, 1-Click Refactoring & Marketplace Packaging"
     },
     "DEV-028": {
       "depends_on": [],
@@ -148,9 +148,9 @@
       "synced": {
         "depends_on": [],
         "status": "done",
-        "title": "c4 architecture as code"
+        "title": "Automated C4 Architecture-as-Code & Live Diagram Sync"
       },
-      "title": "c4 architecture as code"
+      "title": "Automated C4 Architecture-as-Code & Live Diagram Sync"
     },
     "DEV-029": {
       "depends_on": [],
@@ -163,9 +163,9 @@
       "synced": {
         "depends_on": [],
         "status": "done",
-        "title": "pr review bot"
+        "title": "PR Blast Radius & Breaking Schema Review Bot"
       },
-      "title": "pr review bot"
+      "title": "PR Blast Radius & Breaking Schema Review Bot"
     },
     "DEV-030": {
       "depends_on": [],
@@ -178,9 +178,9 @@
       "synced": {
         "depends_on": [],
         "status": "done",
-        "title": "distributed trace topology"
+        "title": "Distributed OpenTelemetry Trace Ingestion & Dynamic Topology"
       },
-      "title": "distributed trace topology"
+      "title": "Distributed OpenTelemetry Trace Ingestion & Dynamic Topology"
     },
     "DEV-031": {
       "depends_on": [],
@@ -193,9 +193,9 @@
       "synced": {
         "depends_on": [],
         "status": "done",
-        "title": "ai pr repair agent"
+        "title": "AI Automated PR Repair & Code Review Agent"
       },
-      "title": "ai pr repair agent"
+      "title": "AI Automated PR Repair & Code Review Agent"
     },
     "DEV-032": {
       "depends_on": [],
@@ -208,9 +208,9 @@
       "synced": {
         "depends_on": [],
         "status": "done",
-        "title": "continuous performance benchmarking ci"
+        "title": "Continuous Performance Regression Benchmarking CI"
       },
-      "title": "continuous performance benchmarking ci"
+      "title": "Continuous Performance Regression Benchmarking CI"
     },
     "DEV-033": {
       "depends_on": [
@@ -245,9 +245,9 @@
           "DEV-049"
         ],
         "status": "done",
-        "title": "multimodal ingestion and visual drift"
+        "title": "Multimodal Knowledge Ingestion & Visual-to-Code Architecture Drift Verification"
       },
-      "title": "multimodal ingestion and visual drift"
+      "title": "Multimodal Knowledge Ingestion & Visual-to-Code Architecture Drift Verification"
     },
     "DEV-034": {
       "depends_on": [
@@ -266,9 +266,9 @@
           "DEV-048"
         ],
         "status": "done",
-        "title": "hierarchical living c4 wiki"
+        "title": "Hierarchical Living C4 Architecture Wiki & Automated Export Engine"
       },
-      "title": "hierarchical living c4 wiki"
+      "title": "Hierarchical Living C4 Architecture Wiki & Automated Export Engine"
     },
     "DEV-035": {
       "depends_on": [
@@ -392,9 +392,9 @@
       "synced": {
         "depends_on": [],
         "status": "done",
-        "title": "parser coverage and language adapters"
+        "title": "Parser Coverage and Language Adapters"
       },
-      "title": "parser coverage and language adapters"
+      "title": "Parser Coverage and Language Adapters"
     },
     "DEV-041": {
       "depends_on": [
@@ -411,9 +411,9 @@
           "DEV-040"
         ],
         "status": "done",
-        "title": "scoped identity and honest resolution"
+        "title": "Scoped Identity and Honest Resolution"
       },
-      "title": "scoped identity and honest resolution"
+      "title": "Scoped Identity and Honest Resolution"
     },
     "DEV-042": {
       "depends_on": [
@@ -432,9 +432,9 @@
           "DEV-041"
         ],
         "status": "done",
-        "title": "atomic snapshots and preservation"
+        "title": "Atomic Snapshots, Incremental Equivalence, and Manual Record Preservation"
       },
-      "title": "atomic snapshots and preservation"
+      "title": "Atomic Snapshots, Incremental Equivalence, and Manual Record Preservation"
     },
     "DEV-043": {
       "depends_on": [
@@ -455,9 +455,9 @@
           "DEV-042"
         ],
         "status": "done",
-        "title": "versioned explainable interfaces"
+        "title": "Versioned Explainable Interfaces"
       },
-      "title": "versioned explainable interfaces"
+      "title": "Versioned Explainable Interfaces"
     },
     "DEV-044": {
       "depends_on": [
@@ -474,9 +474,9 @@
           "DEV-043"
         ],
         "status": "done",
-        "title": "verified repair and dead code"
+        "title": "Verified Repair and Conservative Dead-Code Actions"
       },
-      "title": "verified repair and dead code"
+      "title": "Verified Repair and Conservative Dead-Code Actions"
     },
     "DEV-045": {
       "depends_on": [
@@ -493,9 +493,9 @@
           "DEV-043"
         ],
         "status": "done",
-        "title": "real benchmark evidence"
+        "title": "Real Benchmark Evidence"
       },
-      "title": "real benchmark evidence"
+      "title": "Real Benchmark Evidence"
     },
     "DEV-046": {
       "depends_on": [
@@ -528,9 +528,9 @@
           "DEV-049"
         ],
         "status": "done",
-        "title": "held out evaluation and parity ledger"
+        "title": "Held-Out Evaluation, Parity Ledger, and Release Gate"
       },
-      "title": "held out evaluation and parity ledger"
+      "title": "Held-Out Evaluation, Parity Ledger, and Release Gate"
     },
     "DEV-047": {
       "depends_on": [],
@@ -543,9 +543,9 @@
       "synced": {
         "depends_on": [],
         "status": "done",
-        "title": "source rationale and decision provenance"
+        "title": "Source Rationale and Decision Provenance"
       },
-      "title": "source rationale and decision provenance"
+      "title": "Source Rationale and Decision Provenance"
     },
     "DEV-048": {
       "depends_on": [],
@@ -558,9 +558,9 @@
       "synced": {
         "depends_on": [],
         "status": "done",
-        "title": "community detection correctness"
+        "title": "Community Detection Correctness Across Install Profiles"
       },
-      "title": "community detection correctness"
+      "title": "Community Detection Correctness Across Install Profiles"
     },
     "DEV-049": {
       "depends_on": [
@@ -577,9 +577,9 @@
           "DEV-043"
         ],
         "status": "done",
-        "title": "semantic provider gateway"
+        "title": "Semantic Provider Gateway and Egress Boundary"
       },
-      "title": "semantic provider gateway"
+      "title": "Semantic Provider Gateway and Egress Boundary"
     },
     "DEV-050": {
       "depends_on": [],
@@ -613,9 +613,9 @@
           "DEV-050"
         ],
         "status": "done",
-        "title": "dead code cli ux"
+        "title": "Human-Centric Dead-Code CLI Formatting & Progressive Dry-Run Preview"
       },
-      "title": "dead code cli ux"
+      "title": "Human-Centric Dead-Code CLI Formatting & Progressive Dry-Run Preview"
     },
     "DEV-052": {
       "depends_on": [],
@@ -4337,13 +4337,13 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "ready",
       "synced": {
         "depends_on": [
           "DEV-366",
           "DEV-368"
         ],
-        "status": "backlog",
+        "status": "ready",
         "title": "Batch graph and telemetry lookups"
       },
       "title": "Batch graph and telemetry lookups"
@@ -4358,13 +4358,13 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "ready",
       "synced": {
         "depends_on": [
           "DEV-370",
           "DEV-371"
         ],
-        "status": "backlog",
+        "status": "ready",
         "title": "Release evidence and distribution consistency"
       },
       "title": "Release evidence and distribution consistency"
@@ -4382,7 +4382,7 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "ready",
       "synced": {
         "depends_on": [
           "DEV-367",
@@ -4391,7 +4391,7 @@
           "DEV-374",
           "DEV-375"
         ],
-        "status": "backlog",
+        "status": "ready",
         "title": "CLI compatibility and modular registration"
       },
       "title": "CLI compatibility and modular registration"
@@ -4407,17 +4407,32 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "ready",
       "synced": {
         "depends_on": [
           "DEV-368",
           "DEV-372",
           "DEV-373"
         ],
-        "status": "backlog",
+        "status": "ready",
         "title": "Modular MCP and interface parity"
       },
       "title": "Modular MCP and interface parity"
+    },
+    "DEV-379": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "Trustworthy onboarding and story parsing on existing projects"
+      },
+      "title": "Trustworthy onboarding and story parsing on existing projects"
     }
   },
   "version": 1

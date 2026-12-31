@@ -17,7 +17,7 @@ from agtoosa.security import approvals
 from agtoosa.core.security import is_sensitive_filename, redact_secrets
 from agtoosa.workflow import run_metrics
 
-STORY_ID = re.compile(r"^DEV-\d+$")
+STORY_ID = re.compile(r"^DEV-\d+[a-z]?$")
 OPEN_TASK = re.compile(r"^- \[ \] +(?:\*\*(Task +[\d.]+)\*\*: *)?(.+)$", re.MULTILINE)
 ANY_TASK = re.compile(r"^- \[[ xX]\] ", re.MULTILINE)
 STATUS_LINE = re.compile(r"^>?\s*\*\*Status:\*\*\s*([^\n]*)$", re.MULTILINE)

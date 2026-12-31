@@ -149,7 +149,7 @@ def render(session: Dict[str, Any]) -> str:
 # --- qa ------------------------------------------------------------------------------------------
 
 def _qa_path(root: Path, story: str) -> Path:
-    if not re.match(r"^DEV-\d+$", story or ""):
+    if not re.match(r"^DEV-\d+[a-z]?$", story or ""):
         raise DebugQAError("expected a story id like DEV-012")
     return root / ".agtoosa" / "qa" / f"{story}.json"
 

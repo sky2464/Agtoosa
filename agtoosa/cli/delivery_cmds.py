@@ -271,7 +271,7 @@ def cmd_tracker(args: Any, root: Path) -> int:
         return 0
     link = {}
     for pair in args.link:
-        m = re.fullmatch(r"(DEV-\d+)=#?(\d+)", pair)
+        m = re.fullmatch(r"(DEV-\d+[a-z]?)=#?(\d+)", pair)
         if not m:
             return _fail("--link takes DEV-n=NUMBER")
         link[m.group(1)] = int(m.group(2))

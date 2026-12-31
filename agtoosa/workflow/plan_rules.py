@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 from typing import Any, Dict, List
 
+from agtoosa.core.story_ids import story_number
 from agtoosa.workflow import planning as pl
 
 RULES = Path("docs") / "plan" / "rules.json"
@@ -86,7 +87,7 @@ def run(root: Path, old: Dict[str, Any], new: Dict[str, Any], today: datetime.da
     plan = copy.deepcopy(new)
     results: List[Dict[str, Any]] = []
     fired = set()
-    nums = [int(i[4:]) for i in plan["stories"]] or [0]
+    nums = [story_number(i) for i in plan["stories"]] or [0]
     next_id = max(nums) + 1
     for ev in events(old, new, today):
         for rule in cfg["rules"]:

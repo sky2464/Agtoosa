@@ -18,6 +18,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 
 from agtoosa.core.model import NodeType
+from agtoosa.core.story_ids import story_number as _number  # noqa: F401  kept for callers of the old name
+from agtoosa.core.story_ids import story_order
 from agtoosa.parser.doc_parser import MarkdownDocParser
 from agtoosa.workflow import release_plan, work_packages
 from agtoosa.workflow.old_plan import has_old_layout, old_plan_rows
@@ -38,7 +40,7 @@ TRIBUTARY_REASONS = {
 PLAN_FILES = ("docs/Master-Plan.md", "docs/plan/plan.json")
 QUEUE_HEADING = re.compile(r"^##\s+Next Development Queue", re.IGNORECASE)
 WAVE_HEADING = re.compile(r"^###\s+Wave\s+(\d+)", re.IGNORECASE)
-QUEUE_ROW = re.compile(r"^\|\s*\d+\s*\|\s*\**((?:DEV|EPIC)-\d+)\**\s*\|\s*([^|]+?)\s*\|")
+QUEUE_ROW = re.compile(r"^\|\s*\d+\s*\|\s*\**((?:DEV|EPIC)-\d+[a-z]?)\**\s*\|\s*([^|]+?)\s*\|")
 
 
 @dataclass
@@ -251,12 +253,7 @@ def run_together(workspace_root: Path, stories: Dict[str, Story], graph: Optiona
 def _sort_key(story: Story):
     in_prog = 0 if story.in_progress else 1
     queued = 0 if story.queue_rank is not None else 1
-    return (in_prog, queued, story.queue_rank or 0, _number(story.id))
-
-
-def _number(story_id: str) -> int:
-    m = re.search(r"(\d+)[a-z]?$", story_id)
-    return int(m.group(1)) if m else 0
+    return (in_prog, queued, story.queue_rank or 0, story_order(story.id))
 
 
 def backlog(stories: Dict[str, Story]) -> List[Story]:
@@ -325,7 +322,7 @@ def _select_story(stories: Dict[str, Story], candidates: List[Story]) -> tuple:
             if dep in open_ids:
                 dependents[dep].append(sid)
     for sid in dependents:
-        dependents[sid].sort(key=lambda x: (_sort_key(stories[x]), _number(x)))
+        dependents[sid].sort(key=lambda x: (_sort_key(stories[x]), story_order(x)))
     memo: Dict[str, List[str]] = {}
 
     def longest(sid: str) -> List[str]:
