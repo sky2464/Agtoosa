@@ -8,6 +8,8 @@ _PARTS = re.compile(r"^DEV-(\d+)([a-z]?)$", re.IGNORECASE)
 
 def story_order(story_id: str) -> Tuple[int, str]:
     """Sort key: DEV-005, DEV-005a, DEV-005b, DEV-006. Anything else sorts last."""
+    if story_id.startswith("DEV-") and story_id[4:].isdecimal():  # the usual form, without the regex cost
+        return int(story_id[4:]), ""
     match = _PARTS.match(story_id)
     return (int(match.group(1)), match.group(2).lower()) if match else (10 ** 9, story_id)
 

@@ -40,7 +40,7 @@
 ## 3. Tasks
 
 - [x] **Task 1.1**: Do: measure a slower target again before it fails the check. Change only: `agtoosa/benchmark/harness.py`, `agtoosa/cli/lifecycle_cmd.py`, `docs/power-users.md`, `tests/test_benchmark_confirmation.py`. Leave alone: the 10% limit and strict mode. Test: `tests/test_benchmark_confirmation.py`. Done when `python -m pytest tests/test_benchmark_confirmation.py -q` passes (AC-1).
-- [ ] **Task 1.2**: Do: sort usual story ids without the regular expression. Change only: `agtoosa/core/story_ids.py`. Leave alone: the sort order. Test: `tests/test_benchmark_confirmation.py`. Done when `python -m pytest tests/test_benchmark_confirmation.py tests/test_existing_project_results.py -q` passes (AC-2).
+- [x] **Task 1.2**: Do: sort usual story ids without the regular expression. Change only: `agtoosa/core/story_ids.py`. Leave alone: the sort order. Test: `tests/test_benchmark_confirmation.py`. Done when `python -m pytest tests/test_benchmark_confirmation.py tests/test_existing_project_results.py -q` passes (AC-2).
 
 ## 4. Dependencies
 
@@ -53,3 +53,4 @@
 ## Evidence
 
 - 2026-12-31 Task 1.1: `python -m pytest tests/test_benchmark_confirmation.py -q` passed (exit 0)
+- 2026-12-31 Task 1.2: `python -m pytest tests/test_benchmark_confirmation.py tests/test_existing_project_results.py -q` passed (exit 0)
