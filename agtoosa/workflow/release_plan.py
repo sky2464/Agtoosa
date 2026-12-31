@@ -41,6 +41,7 @@ BREAKING = re.compile(r"\b(?:breaking change|backwards?[- ]incompatible|not back
 NEGATED = re.compile(r"\b(?:no|not a|without(?: a)?|never a|isn't a|non-?)\s*$", re.IGNORECASE)
 UNRELEASED = "## Unreleased"
 DEFAULT_STAGES = vr.STAGES
+__benchmark_args__ = {"_archived_ids": ("spec-DEV-010-fix.md\nspec-DEV-359-queue.md\nREADME.md\n",)}
 
 
 class ReleaseError(ValueError):
@@ -67,6 +68,40 @@ def _tagged(root: Path) -> List[Version]:
         return []
     names = res.stdout.splitlines() if res.returncode == 0 else []
     return [vr.read_version(n) for n in names if "." in n and vr.looks_like_version(n)]
+
+
+def _archived_ids(listing: str) -> set[str]:
+    """Only archived specs, not planned work or mentions in the changelog, prove delivery."""
+    return {m.group(1) for name in listing.splitlines()
+            if (m := re.fullmatch(r"spec-(DEV-\d+)-.+\.md", name))}
+
+
+def early_deliveries(root: Path, everything: Dict[str, Dict[str, Any]]) -> List[Dict[str, str]]:
+    """Find the earliest local release tag containing each story before its target."""
+    targets = {sid: story["target"] for sid, story in everything.items() if story["target"]}
+    found = []
+    try:
+        tags = subprocess.run(["git", "-C", str(root), "tag", "--list"], check=True,
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
+        versions = [(vr.read_version(tag), tag) for tag in tags.stdout.splitlines()
+                    if "." in tag and vr.looks_like_version(tag)]
+        for version, tag in sorted(versions, key=lambda pair: pair[0].order):
+            candidates = {sid for sid, target in targets.items() if version.order < target.order}
+            if not candidates:
+                break
+            tree = subprocess.run(["git", "-C", str(root), "ls-tree", "--name-only",
+                                   f"refs/tags/{tag}:docs/archive/specs"], capture_output=True,
+                                  text=True, encoding="utf-8", errors="replace")
+            if tree.returncode:
+                continue  # older projects may not yet have an archive
+            for sid in sorted(candidates & _archived_ids(tree.stdout)):
+                target = targets.pop(sid)
+                found.append({"story": sid, "tag": tag, "target": str(target),
+                              "item": f"{sid} shipped early in {tag}, assigned to {target}",
+                              "fix": "reconcile the release records without moving the tag"})
+    except (OSError, subprocess.CalledProcessError):
+        pass  # a workspace without Git can still display its plan
+    return found
 
 
 def manifests(root: Path) -> Dict[str, Version]:
@@ -440,7 +475,7 @@ def roadmap(root: Path) -> Dict[str, Any]:
     for version in planned(root):
         view["versions"].append({"version": str(version), "stories": [
             {k: s[k] for k in ("id", "title", "change", "done", "tasks", "tasks_done")} for s in _in_version(everything, version)]})
-    return {**view, "problems": problems(root), "proposal": propose(root)}
+    return {**view, "problems": problems(root) + early_deliveries(root, everything), "proposal": propose(root)}
 
 
 def finished_version(root: Path) -> Optional[str]:
@@ -497,6 +532,8 @@ def readiness(root: Path, wanted: str) -> List[Dict[str, str]]:
         note("critical", f"{version} is not after the released version {now}")
     everything = stories(root)
     inside = _in_version(everything, version)
+    for issue in early_deliveries(root, {s["id"]: s for s in inside}):
+        note("warning", issue["item"] + "; " + issue["fix"])
     for story in inside:
         if not story["done"]:
             note("critical", f"{story['id']} is not finished ({story['tasks_done']} of {story['tasks']} tasks done); ship it or move it to a later version")

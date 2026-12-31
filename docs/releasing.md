@@ -5,6 +5,15 @@ A release is cut by pushing a version tag `vX.Y.Z`. One workflow runs, and it tr
 Agtoosa is published. It is not published to PyPI, the VS Code Marketplace or Open VSX, and no secrets
 beyond the workflow's built-in token are needed. Pushing a release tag is owner-gated.
 
+## Check delivery history before tagging
+
+Fetch the release tags (`git fetch --tags`) in a clone with history and run `agtoosa release --json`.
+For each assigned story the roadmap reports the earliest older local tag containing its archived
+spec. A planned spec or a changelog mention alone does not establish delivery. A missing local tag
+cannot be checked. The version readiness report also warns about early deliveries in that version.
+For example, `v0.0.7` already contains DEV-359, originally assigned to `0.0.8`. Reconcile the current
+records rather than shipping the work twice or rewriting an existing tag.
+
 ## `.github/workflows/release-binaries.yml`
 
 1. **Version check (`verify-version`):** the `vX.Y.Z` tag must equal both `pyproject.toml` and
