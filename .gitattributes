@@ -2,3 +2,4 @@
 * text=auto eol=lf
 CHANGELOG.md merge=agtoosa-plan
 docs/Master-Plan.md merge=agtoosa-plan
+docs/plan/plan.json merge=agtoosa-plan

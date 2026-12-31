@@ -4161,6 +4161,24 @@
         "title": "Editor refactor actions work and cycle blueprints are fast"
       },
       "title": "Editor refactor actions work and cycle blueprints are fast"
+    },
+    "DEV-365": {
+      "actual": 1.0,
+      "depends_on": [],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "The plan file merges by story and update merges credit no bot"
+      },
+      "title": "The plan file merges by story and update merges credit no bot"
     }
   },
   "version": 1

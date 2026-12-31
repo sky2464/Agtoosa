@@ -43,7 +43,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | Version | Status | Released on | Progress | Stories |
 |---|---|---|---|---|
 | 0.0.6 | Released | 2026-12-30 | — | — |
-| 0.0.7 | Planned | — | 26 of 27 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346, DEV-347, DEV-348, DEV-349, DEV-350, DEV-351, DEV-353, DEV-355, DEV-356, DEV-357, DEV-358, DEV-361, DEV-363, DEV-364 |
+| 0.0.7 | Planned | — | 27 of 28 stories done | DEV-325, DEV-333, DEV-334, DEV-335, DEV-336, DEV-337, DEV-338, DEV-339, DEV-340, DEV-342, DEV-343, DEV-344, DEV-345, DEV-346, DEV-347, DEV-348, DEV-349, DEV-350, DEV-351, DEV-353, DEV-355, DEV-356, DEV-357, DEV-358, DEV-361, DEV-363, DEV-364, DEV-365 |
 | 0.0.8 | Planned | — | 1 of 1 stories done | DEV-359 |
 <!-- AGTOOSA_RELEASES_END -->
 
@@ -392,6 +392,7 @@ All previous milestones and foundation gates have been delivered, verified, and 
 | DEV-363 | The benchmark check passes when no measurable code changed | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-363-the-benchmark-check-passes-when-no-measurable-code-changed.md) |
 | DEV-353 | Parallel stories merge without plan conflicts | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-353-parallel-stories-merge-without-plan-conflicts.md) |
 | DEV-361 | Refuse unsafe file names in a capsule result | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-361-refuse-unsafe-file-names-in-a-capsule-result.md) |
+| DEV-365 | The plan file merges by story and update merges credit no bot | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-365-the-plan-file-merges-by-story-and-update-merges-credit-no-bo.md) |
 
 ## Tasks
 
