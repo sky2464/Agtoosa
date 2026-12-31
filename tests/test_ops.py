@@ -236,6 +236,114 @@ def test_parse_reset_forms():
     assert rq.is_limit_error("HTTP 429 too many requests") and not rq.is_limit_error("syntax error")
 
 
+@pytest.mark.parametrize("cap", [1, 2])
+def test_drain_respects_cap_across_competing_drains(tmp_path, cap):  # DEV-359 AC-1
+    rq.set_concurrency(tmp_path, cap)
+    for argv in ("a", "b", "c"):
+        rq.enqueue(tmp_path, [argv])
+    started = threading.Barrier(cap + 1)
+    release = threading.Event()
+    calls = []
+
+    def execute(item):
+        calls.append(item["id"])
+        if item["id"] <= cap:
+            started.wait(timeout=10)
+            if not release.wait(timeout=10):
+                raise RuntimeError("blocked")
+        return {"exit_code": 0}
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        first = pool.submit(rq.run_pending, tmp_path, execute)
+        try:
+            started.wait(timeout=10)
+            assert rq.run_pending(tmp_path, execute) == 0
+            assert sorted(calls) == list(range(1, cap + 1))
+            assert rq.status(tmp_path)["counts"]["waiting"] == 3 - cap
+        finally:
+            release.set()
+        assert first.result(timeout=10) == 3
+    assert sorted(calls) == [1, 2, 3]
+    assert rq.status(tmp_path)["counts"]["done"] == 3
+
+
+def test_drain_pause_preserves_inflight_completion(tmp_path, monkeypatch):  # DEV-359 AC-1
+    rq.set_concurrency(tmp_path, 2)
+    for argv in ("limited", "running", "waiting"):
+        rq.enqueue(tmp_path, [argv])
+    now = datetime.datetime.now(UTC)
+    paused = threading.Event()
+    finish = rq.finish
+    started = threading.Barrier(2)
+
+    def notify(*args, **kwargs):
+        result = finish(*args, **kwargs)
+        if result["limit_hits"]:
+            paused.set()
+        return result
+
+    def execute(item):
+        started.wait(timeout=10)
+        if item["id"] == 1:
+            return {"exit_code": 1, "output": "rate limit resets in 1 minute"}
+        return {"exit_code": 0 if paused.wait(timeout=10) else 1}
+
+    monkeypatch.setattr(rq, "finish", notify)
+    assert rq.run_pending(tmp_path, execute, lambda: now) == 2
+    assert [it["state"] for it in rq.status(tmp_path)["items"]] == ["waiting", "done", "waiting"]
+    assert rq.run_pending(tmp_path, lambda it: {"exit_code": 0}, lambda: now + datetime.timedelta(minutes=2)) == 2
+    assert rq.status(tmp_path)["counts"]["done"] == 3
+
+
+def test_drain_executor_error_finishes_claim(tmp_path):  # DEV-359 AC-1
+    rq.enqueue(tmp_path, ["broken"])
+
+    def broken(item):
+        raise RuntimeError("private")
+
+    assert rq.run_pending(tmp_path, broken) == rq.MAX_ATTEMPTS
+    item, = rq.status(tmp_path)["items"]
+    assert item["state"] == "failed" and item["claim_id"] is None
+    assert "private" not in item["last_error"]
+
+
+@pytest.mark.parametrize("as_json", [False, True])
+def test_queue_cli_drain_outcomes(tmp_path, monkeypatch, capsys, as_json):  # DEV-359 AC-2
+    from agtoosa.cli import ops_cmds
+
+    def execute(item, root):
+        name = item["name"]
+        if name == "pause":
+            return {"exit_code": 1, "output": "usage limit"}
+        return {"exit_code": int(name == "bad" or (name == "retry" and not item["attempts"]))}
+
+    def check(rc, attempts, done, failed, waiting, paused=False):
+        args = ["-C", str(tmp_path), "queue", "run"] + (["--json"] if as_json else [])
+        assert main(args) == rc
+        output = capsys.readouterr().out
+        ran = done + failed + waiting
+        if as_json:
+            data = json.loads(output)
+            assert [data[k] for k in ("ran", "attempts", "done", "failed", "waiting", "paused")] == [
+                ran, attempts, done, failed, waiting, paused]
+            assert bool(data["paused_until"]) == paused
+        else:
+            assert f"Ran {ran} item(s) in {attempts} attempt(s)" in output
+            assert f"done {done}, failed {failed}, waiting {waiting}" in output
+            assert ("Paused until" in output) == paused
+
+    monkeypatch.setattr(ops_cmds, "_execute", execute)
+    for name in ("bad", "retry", "good"):
+        rq.enqueue(tmp_path, [name])
+    check(1, rq.MAX_ATTEMPTS + 3, 2, 1, 0)
+    rq.enqueue(tmp_path, ["retry"])
+    check(0, 2, 1, 0, 0)
+    check(0, 0, 0, 0, 0)
+    rq.enqueue(tmp_path, ["pause"])
+    check(0, 1, 0, 0, 1, True)
+    check(0, 0, 0, 0, 0, True)
+
+
 def test_queue_cli(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     assert main(["queue", "add", "echo", "hi", "--name", "n"]) == 0
@@ -270,7 +378,7 @@ def test_queue_child_failure_keeps_parent_directory(tmp_path, code):  # DEV-357 
     caller = Path.cwd()
     argv = [sys.executable, "-c", "import time; time.sleep(10)"] if code == 124 else ["no-such-queue-binary"]
     rq.enqueue(tmp_path, argv, max_seconds=0.1)
-    assert main(["-C", str(tmp_path), "queue", "run"]) == 0
+    assert main(["-C", str(tmp_path), "queue", "run"]) == 1
     assert Path.cwd() == caller
     item, = rq.status(tmp_path)["items"]
     assert (item["state"], item["exit_code"], item["attempts"]) == ("failed", code, rq.MAX_ATTEMPTS)
