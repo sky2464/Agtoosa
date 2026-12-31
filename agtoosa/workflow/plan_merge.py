@@ -6,7 +6,7 @@ there; this merge knows what those lines mean:
 
 * changelog entries and table rows are keyed by story id (or version), so both sides are kept once each;
 * a story row that says Shipped or Done wins over the same story's older row;
-* two release rows for one version get the union of their stories, and the progress of a planned release is
+* release rows keep additions from either side and respect removals from the base; planned progress is
   counted again from the Shipped and Done rows of the merged plan (``agtoosa release`` later recounts from specs);
 * a queue row is dropped when the merged plan lists that story as shipped.
 
@@ -25,6 +25,12 @@ from typing import Any, Dict, List, Optional, Tuple
 from agtoosa.workflow import planning
 
 DRIVER = "agtoosa-plan"
+__benchmark_args__ = {
+    "_join_release": (
+        "| 1.0.0 | Planned | — | 1 of 2 stories done | DEV-2, DEV-3 |",
+        "| 1.0.0 | Planned | — | 1 of 3 stories done | DEV-1, DEV-2, DEV-4 |",
+    ),
+}
 FILES = ("CHANGELOG.md", "docs/Master-Plan.md", planning.PLAN.as_posix())
 # git runs the driver through sh. The driver exits 0 (merged) or 1 (a conflict is left, with markers). Any other
 # exit, such as agtoosa missing (127) or an older agtoosa without this command (2), falls back to git's own merge,
@@ -58,15 +64,18 @@ def _key(line: str) -> Optional[Tuple[str, str]]:
 
 
 def _story_ids(row: str) -> List[str]:
-    cells = [c.strip() for c in row.strip().strip("|").split("|")]
-    return re.findall(r"DEV-\d+", cells[-1]) if cells else []
+    membership = row.strip().strip("|").rpartition("|")[2]
+    return re.findall(r"DEV-\d+", membership)
 
 
-def _join_release(ours: str, theirs: str) -> str:
-    ids = sorted(set(_story_ids(ours)) | set(_story_ids(theirs)), key=lambda s: int(s.split("-")[1]))
-    cells = ours.rstrip("\n").rstrip().rstrip("|").split("|")
-    cells[-1] = f" {', '.join(ids)} " if ids else cells[-1]
-    return "|".join(cells) + "|\n"
+def _join_release(ours: str, theirs: str, base: str = "") -> str:
+    left, right = set(_story_ids(ours)), set(_story_ids(theirs))
+    members = left | right
+    if base:
+        members = (left & right) | (members - set(_story_ids(base)))
+    ids = sorted(members, key=lambda s: int(s[4:]))
+    prefix, separator, _ = ours.rstrip().rstrip("|").rpartition("|")
+    return f"{prefix}{separator} {', '.join(ids) if ids else '—'} |\n"
 
 
 def _cells(line: str) -> int:
@@ -75,8 +84,6 @@ def _cells(line: str) -> int:
 
 def _pick(kind: str, first: str, second: str) -> str:
     """Two lines with one key: the shipped row, else the row with more columns, else the branch's own line."""
-    if kind == "release":
-        return _join_release(first, second)
     if kind in ("story", "queue") and DONE.search(first) != DONE.search(second):
         return first if DONE.search(first) else second
     if _cells(first) != _cells(second):
@@ -84,7 +91,7 @@ def _pick(kind: str, first: str, second: str) -> str:
     return second
 
 
-def resolve_hunk(ours: str, theirs: str) -> Optional[Tuple[str, List[str]]]:
+def resolve_hunk(ours: str, theirs: str, base_rows: Optional[Dict[str, str]] = None) -> Optional[Tuple[str, List[str]]]:
     """Both sides of one conflict, merged by key; ``None`` when a line has no key and the sides differ.
 
     The other side's lines come first: when a branch takes in main, main's older entries stay above the branch's."""
@@ -99,7 +106,9 @@ def resolve_hunk(ours: str, theirs: str) -> Optional[Tuple[str, List[str]]]:
             key = _key(line)
             if key is None:
                 return None
-            if key in merged:
+            if key in merged and key[0] == "release":
+                merged[key] = _join_release(merged[key], line, (base_rows or {}).get(key[1], ""))
+            elif key in merged:
                 merged[key] = _pick(key[0], merged[key], line)
             else:
                 merged[key] = line if line.endswith("\n") else line + "\n"
@@ -127,9 +136,13 @@ def _tidy_plan(text: str) -> str:
         if in_queue and q and q.group(1) in shipped:
             continue
         r = RELEASE_ROW.match(line)
-        if r and r.group(2) == "Planned" and PROGRESS.search(line):
+        if r and r.group(2) == "Planned":
             ids = _story_ids(line)
-            line = PROGRESS.sub(f"{sum(1 for i in ids if i in shipped)} of {len(ids)} stories done", line, count=1)
+            cells = line.split("|")
+            if len(cells) >= 6 and (PROGRESS.fullmatch(cells[4].strip()) or cells[4].strip() == "—"):
+                progress = f"{sum(i in shipped for i in ids)} of {len(ids)} stories done" if ids else "—"
+                cells[4] = f" {progress} "
+                line = "|".join(cells)
         lines.append(line)
     return "".join(lines)
 
@@ -161,6 +174,12 @@ def _merge_value(base: Any, ours: Any, theirs: Any, key: str = "") -> Any:
     if key == "status" and "done" in (ours, theirs):
         return "done"
     raise _Conflict(key)
+
+
+def _destinations(text: str) -> Dict[str, str]:
+    """A story has one destination across all release rows, even across unrelated Git hunks."""
+    return _unique([(story, row.group(1)) for line in text.splitlines()
+                    if (row := RELEASE_ROW.match(line)) for story in _story_ids(line)])
 
 
 def _merge_plan_json(base: str, ours: str, theirs: str) -> Optional[str]:
@@ -196,15 +215,27 @@ def merge_text(base: str, ours: str, theirs: str, path: str = "") -> Tuple[str, 
     if is_json:  # git may join the lines without markers, but the values still disagree
         return text, False
 
+    base_rows = {r.group(1): line for line in base.splitlines() if (r := RELEASE_ROW.match(line))}
+
     def fix(m: "re.Match[str]") -> str:
         nonlocal clean
-        got = resolve_hunk(m.group(1), m.group(2))
+        got = resolve_hunk(m.group(1), m.group(2), base_rows)
         if got is None:
             clean = False
             return m.group(0)
         return got[0]
 
     text = HUNK.sub(fix, text)
+    if base_rows or any(RELEASE_ROW.match(line) for line in text.splitlines()):
+        # Git can merge two different moves without a textual conflict. Check the complete
+        # result against one three-way value per story, including deletion as a destination.
+        try:
+            expected = _merge_value(_destinations(base), _destinations(ours), _destinations(theirs))
+            if _destinations(text) != expected:
+                raise _Conflict("release membership")
+        except (ValueError, _Conflict):
+            left, right = ours.rstrip("\n"), theirs.rstrip("\n")
+            return f"<<<<<<< ours\n{left}\n=======\n{right}\n>>>>>>> theirs\n", False
     if path.replace("\\", "/").endswith("Master-Plan.md"):
         text = _tidy_plan(text)
     return text, clean

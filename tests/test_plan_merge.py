@@ -67,6 +67,24 @@ def test_release_rows_join_their_stories_and_count_again():
     assert clean and "| 1 of 5 stories done | DEV-338, DEV-346, DEV-349, DEV-350, DEV-351 |" in text
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+def test_removal_survives_concurrent_addition(reverse):
+    """DEV-371 AC-1"""
+    left = PLAN.replace("DEV-346, ", "")
+    right = PLAN.replace("DEV-349 |\n", "DEV-349, DEV-350 |\n")
+    if reverse:
+        left, right = right, left
+    text, clean = pm.merge_text(PLAN, left, right, "docs/Master-Plan.md")
+    assert clean and "| 0 of 3 stories done | DEV-338, DEV-349, DEV-350 |" in text
+
+
+def test_disjoint_removals_can_empty_a_release():
+    """DEV-371 AC-1"""
+    text, clean = pm.merge_text(PLAN, PLAN.replace("DEV-346, ", ""),
+                                PLAN.replace(", DEV-338, DEV-349", ""), "docs/Master-Plan.md")
+    assert clean and "| 0.0.7 | Planned | — | — | — |" in text
+
+
 def test_different_prose_is_still_a_conflict():
     """DEV-353 AC-2"""
     base = "# Changelog\n\nIntro.\n"
