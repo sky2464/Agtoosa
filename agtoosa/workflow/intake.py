@@ -13,10 +13,11 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from agtoosa.parser.scanner import scan_workspace
+from agtoosa.workflow import project_layout
 
 CONTEXT_FILES = ("product.md", "tech-stack.md", "workflow.md")
 PLACEHOLDER = re.compile(r"\[TODO[^\]]*\]|\{\{[^}\n]*\}\}|<[A-Z][A-Z0-9 _-]{2,}>|\bTBD\b")
-STORY_ID = re.compile(r"^(DEV|EPIC)-\d+$")
+STORY_ID = re.compile(r"^(?:DEV-\d+[a-z]?|EPIC-\d+)$")
 
 LANGUAGES = {
     ".py": "Python", ".js": "JavaScript", ".jsx": "JavaScript", ".ts": "TypeScript", ".tsx": "TypeScript",
@@ -201,6 +202,11 @@ def readiness(workspace_root: Path) -> Dict[str, Any]:
     listed = bool(plan.is_file() and re.search(r"EPIC-\d+", plan.read_text(encoding="utf-8", errors="replace")))
     gate("epic", listed or bool(epic_specs), "no epic recorded", "add an EPIC-001 line under '## Epics' in docs/Master-Plan.md")
     gate("specs-dir", (workspace_root / "docs" / "specs").is_dir(), "docs/specs is missing", "agtoosa onboard")
+    unread = project_layout.unread_specs(workspace_root)
+    gate("specs-read", not unread, f"no story could be read from {', '.join(unread[:3])}" + (f" and {len(unread) - 3} more" if len(unread) > 3 else ""),
+         "start each spec with a heading like '# DEV-012: Title'")
+    renames = project_layout.wrong_case(workspace_root)
+    gate("docs-case", not renames, project_layout.case_problem(renames), project_layout.case_fix(renames))
     gate("guardrails", AgentWorkflowEnforcer(workspace_root).is_enforced(), "agent rules are not installed", "agtoosa onboard")
     state = _graph_state(workspace_root)
     gate("graph", state == "fresh", f"knowledge graph is {state}", "agtoosa graph build")

@@ -66,6 +66,9 @@ def _run(args: Any, root: Path) -> int:
     start = _date(args.start)
     if act == "check":
         pl.order(plan)
+        if not plan["stories"]:
+            print(f"⚠️  Nothing was checked: {pl.PLAN} holds no stories. Fill it from the specs and the Master-Plan with: agtoosa plan sync")
+            return 0
         print(f"✅ Plan is valid: {len(plan['stories'])} stories, no dependency cycles")
         return 0
     if act == "schedule":
