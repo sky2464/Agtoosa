@@ -570,6 +570,28 @@ function activate(context) {
     updateGuardStatus();
 
     // 6. Register Commands
+    context.subscriptions.push(vscode.commands.registerCommand('agtoosa.graphTrust', async () => {
+        let trust;
+        try {
+            trust = JSON.parse(await runAgtoosaCli(['graph', 'trust', '--json'], workspaceRoot));
+        } catch {
+            // Older CLI versions do not support graph trust.
+        }
+        if (trust?.version !== 1 || !trust.status || !trust.freshness?.status ||
+            !trust.coverage || !Array.isArray(trust.reasons)) {
+            return vscode.window.showWarningMessage('Graph trust unavailable. Check the Agtoosa CLI path and version.');
+        }
+        const { coverage, freshness, status, reasons } = trust;
+        const message = [`Graph trust: ${status}`, `Freshness: ${freshness.status}`,
+            `${coverage.covered}/${coverage.eligible} files covered`, ...reasons].join(' · ');
+        if (trust.complete) {
+            return vscode.window.showInformationMessage(message);
+        }
+        if (await vscode.window.showWarningMessage(message, 'Rebuild Graph') === 'Rebuild Graph') {
+            await vscode.commands.executeCommand('agtoosa.rebuildGraph');
+        }
+    }));
+
     context.subscriptions.push(vscode.commands.registerCommand('agtoosa.rebuildGraph', async () => {
         vscode.window.showInformationMessage('Agtoosa: Rebuilding knowledge graph...');
         try {

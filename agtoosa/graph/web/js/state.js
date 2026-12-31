@@ -114,6 +114,17 @@
     if (scoreHubs) scoreHubs.textContent = `${topHubsData.length}`;
 
     // Ground Overview Metrics Dynamically
+    const trustLine = document.getElementById("ov-graph-trust");
+    if (trustLine && DATA.graphTrust?.version === 1) {
+      const { status, freshness, coverage, reasons } = DATA.graphTrust;
+      trustLine.textContent = [
+        `Graph trust at export: ${status}`,
+        `Freshness: ${freshness.status}`,
+        `${coverage.covered}/${coverage.eligible} files covered`,
+        ...reasons
+      ].join(" · ");
+    }
+
     const ovTitle = document.getElementById("ov-workspace-title");
     if (ovTitle && workspaceMetadata.workspaceName) {
       ovTitle.textContent = `${workspaceMetadata.workspaceName} Command Center`;
@@ -196,4 +207,3 @@
         inEdges.get(e.data.target).push(edgeObj);
       }
     });
-

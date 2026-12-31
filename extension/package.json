@@ -72,6 +72,11 @@
     },
     "commands": [
       {
+        "command": "agtoosa.graphTrust",
+        "title": "Check Graph Trust and Freshness",
+        "category": "Agtoosa"
+      },
+      {
         "command": "agtoosa.rebuildGraph",
         "title": "Agtoosa: Rebuild Knowledge Graph",
         "category": "Agtoosa",

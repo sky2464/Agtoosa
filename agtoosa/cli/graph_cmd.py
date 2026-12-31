@@ -74,6 +74,23 @@ def cmd_graph_build(args: Any, workspace_root: Path) -> int:
     return 0
 
 
+def cmd_graph_trust(args: Any, workspace_root: Path) -> int:
+    """Observe the existing index, including missing and stale states."""
+    from agtoosa.graph.trust_report import report
+
+    db_path = get_default_db_path(workspace_root)
+    data = report(workspace_root, GraphStore(db_path) if db_path.is_file() else None)
+    if args.json:
+        print(json.dumps(data, indent=2))
+    else:
+        coverage = data["coverage"]
+        print(f"Graph trust: {data['status']} | Freshness: {data['freshness']['status']}")
+        print(f"Files covered: {coverage['covered']}/{coverage['eligible']}")
+        for reason in data["reasons"]:
+            print(f"- {reason}")
+    return 0
+
+
 def cmd_graph_status(args: Any, workspace_root: Path) -> int:
     """Report graph status and health metrics."""
     db_path = get_default_db_path(workspace_root)
