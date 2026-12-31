@@ -309,8 +309,10 @@ class TelemetryIngester:
 
         heatmap_nodes: List[HeatmapNode] = []
 
+        nodes = self.store.get_nodes_by_ids(all_telem)
+        # Iterate telemetry, not the SQL result, to preserve stable ties and missing nodes.
         for node_id, t in all_telem.items():
-            node = self.store.get_node(node_id) or {
+            node = nodes.get(node_id) or {
                 "name": t.get("metadata", {}).get("target_name", node_id),
                 "node_type": "unknown",
                 "path": ""

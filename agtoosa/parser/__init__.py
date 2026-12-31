@@ -102,11 +102,10 @@ class ParserEngine:
         # not change would lose those edges, so re-parse every file that depended on a
         # changed or deleted file. This keeps incremental equal to a clean rebuild.
         to_reparse = set(changed)
-        if not clean:
-            for rel_path in list(changed) + deleted:
-                for dependent in store.get_dependent_files(rel_path):
-                    if dependent in scanned:
-                        to_reparse.add(dependent)
+        if not clean and (changed or deleted) and len(changed) < len(scanned):
+            dependencies = store.get_dependent_files_batch([*changed, *deleted])
+            for dependents in dependencies.values():
+                to_reparse.update(path for path in dependents if path in scanned)
 
         # Stage extraction before touching the published graph (DEV-066): a file whose parser
         # raises keeps its previous nodes/edges and fingerprint, so it is retried next run and

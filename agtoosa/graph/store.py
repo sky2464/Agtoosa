@@ -7,7 +7,7 @@ import sys
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple, Any, Iterator
+from typing import Dict, List, Optional, Tuple, Any, Iterator, Iterable
 
 # Ensure repository root is on sys.path if run directly as a script
 repo_root = Path(__file__).resolve().parent.parent.parent
@@ -20,6 +20,27 @@ if sys.version_info < (3, 11):
 
 from agtoosa.core.model import Node, Edge, NodeType, EdgeType, GraphStats
 from agtoosa.core.security import redact_secrets
+
+
+def _batches(keys: Iterable[str]) -> Iterator[tuple[list[str], str]]:
+    """Keep even twice-bound batches below SQLite's legacy 999-variable limit."""
+    unique = list(dict.fromkeys(keys))
+    for offset in range(0, len(unique), 400):
+        batch = unique[offset:offset + 400]
+        yield batch, ",".join("?" for _ in batch)
+
+
+@contextmanager
+def _read_snapshot(conn: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
+    """Pin related SELECTs without closing a transaction owned by the caller."""
+    if conn.in_transaction:
+        yield conn
+        return
+    conn.execute("BEGIN")
+    try:
+        yield conn
+    finally:
+        conn.rollback()
 
 
 class GraphStore:
@@ -58,6 +79,12 @@ class GraphStore:
                 yield conn
         finally:
             conn.close()
+
+    @contextmanager
+    def read_snapshot(self) -> Iterator[sqlite3.Connection]:
+        """Read one committed graph version across multiple statements."""
+        with self._get_connection() as conn, _read_snapshot(conn):
+            yield conn
 
     def _init_db(self) -> None:
         with self._get_connection() as conn:
@@ -362,18 +389,23 @@ class GraphStore:
 
     def get_dependent_files(self, rel_path: str) -> List[str]:
         """Return other files whose nodes have outgoing edges into nodes of ``rel_path``."""
-        with self._get_connection() as conn:
-            rows = conn.execute(
-                """
-                SELECT DISTINCT src.path
-                FROM edges e
-                JOIN nodes tgt ON tgt.id = e.target_id
-                JOIN nodes src ON src.id = e.source_id
-                WHERE tgt.path = ? AND src.path IS NOT NULL AND src.path != ?;
-                """,
-                (rel_path, rel_path),
-            ).fetchall()
-            return [r[0] for r in rows]
+        return self.get_dependent_files_batch([rel_path])[rel_path]
+
+    def get_dependent_files_batch(self, paths: Iterable[str]) -> dict[str, list[str]]:
+        """Group distinct dependent paths by target file, excluding same-file edges."""
+        result = {path: [] for path in paths}
+        if not result:
+            return result
+        with self.read_snapshot() as conn:
+            for batch, marks in _batches(result):
+                for target, source in conn.execute(
+                    f"""SELECT DISTINCT tgt.path, src.path FROM edges e
+                        JOIN nodes tgt ON tgt.id = e.target_id
+                        JOIN nodes src ON src.id = e.source_id
+                        WHERE tgt.path IN ({marks}) AND src.path != tgt.path""", batch
+                ):
+                    result[target].append(source)
+        return result
 
     def remove_file(self, rel_path: str) -> None:
         """Remove all nodes and edges belonging to a file path."""
@@ -611,23 +643,26 @@ class GraphStore:
 
     @classmethod
     def _delete_file_rows(cls, conn, rel_path: str) -> None:
-        conn.execute("DELETE FROM file_fingerprints WHERE path = ?;", (rel_path,))
+        cls._delete_files(conn, [rel_path])
+
+    @classmethod
+    def _delete_files(cls, conn, paths: Iterable[str]) -> None:
         # Project records (decisions, plan items, runs, PRs) and evidence are never dropped with their source
         # file: the next ingest pass replaces them only when extraction succeeds (DEV-278).
         keep = cls.KEPT_ON_REPARSE_NODE_TYPES
-        marks = ",".join("?" for _ in keep)
-        node_ids = [r[0] for r in conn.execute(
-            f"SELECT id FROM nodes WHERE path = ? AND node_type NOT IN ({marks});", (rel_path,) + tuple(keep)).fetchall()]
-        if node_ids:
-            placeholders = ",".join("?" for _ in node_ids)
+        kept = ",".join("?" for _ in keep)
+        for batch, marks in _batches(paths):
+            conn.execute(f"DELETE FROM file_fingerprints WHERE path IN ({marks})", batch)
+            doomed = f"SELECT id FROM nodes WHERE path IN ({marks}) AND node_type NOT IN ({kept})"
+            params = batch + list(keep)
             # Edges a person recorded by hand outlive the reparse of either endpoint's file (DEV-278).
             kinds = ",".join("?" for _ in cls.MANUAL_EDGE_TYPES)
             conn.execute(
-                f"DELETE FROM edges WHERE (source_id IN ({placeholders}) OR target_id IN ({placeholders})) "
+                f"DELETE FROM edges WHERE (source_id IN ({doomed}) OR target_id IN ({doomed})) "
                 f"AND NOT (provenance = 'manual' AND edge_type IN ({kinds}));",
-                node_ids + node_ids + list(cls.MANUAL_EDGE_TYPES))
-            conn.execute(f"DELETE FROM node_embeddings WHERE node_id IN ({placeholders});", node_ids)
-            conn.execute(f"DELETE FROM nodes WHERE path = ? AND node_type NOT IN ({marks});", (rel_path,) + tuple(keep))
+                params + params + list(cls.MANUAL_EDGE_TYPES))
+            conn.execute(f"DELETE FROM node_embeddings WHERE node_id IN ({doomed})", params)
+            conn.execute(f"DELETE FROM nodes WHERE path IN ({marks}) AND node_type NOT IN ({kept})", params)
 
     def publish_index_run(
         self,
@@ -652,8 +687,7 @@ class GraphStore:
             if clean:
                 self._reset_derived(conn)
             else:
-                for rel_path in list(replaced_paths) + list(deleted_paths):
-                    self._delete_file_rows(conn, rel_path)
+                self._delete_files(conn, [*replaced_paths, *deleted_paths])
             if nodes or edges:
                 self._insert_rows(conn, nodes, edges)
             if fingerprints:
@@ -836,13 +870,36 @@ class GraphStore:
                 ]
 
     def get_node(self, node_id: str) -> Optional[Dict[str, Any]]:
-        with self._get_connection() as conn:
-            row = conn.execute("SELECT * FROM nodes WHERE id = ?;", (node_id,)).fetchone()
-            if not row:
-                return None
-            d = dict(row)
-            d["metadata"] = json.loads(d.pop("metadata_json", "{}") or "{}")
-            return d
+        return self.get_nodes_by_ids([node_id]).get(node_id)
+
+    def get_nodes_by_ids(self, node_ids: Iterable[str]) -> dict[str, dict[str, Any]]:
+        """Return the requested nodes keyed by ID, omitting missing IDs."""
+        result = {}
+        with self.read_snapshot() as conn:
+            for batch, marks in _batches(node_ids):
+                for row in conn.execute(f"SELECT * FROM nodes WHERE id IN ({marks})", batch):
+                    node = dict(row)
+                    node["metadata"] = json.loads(node.pop("metadata_json") or "{}")
+                    result[node["id"]] = node
+        return result
+
+    @staticmethod
+    def caller_names_by_id(conn: sqlite3.Connection, node_ids: Iterable[str]) -> dict[str, list[str]]:
+        """One name per caller identity, using the symbol query's connection."""
+        result = {key: [] for key in node_ids}
+        if not result:
+            return result
+        with _read_snapshot(conn):
+            for batch, marks in _batches(result):
+                rows = conn.execute(
+                    f"""SELECT DISTINCT e.target_id, n.id, n.name
+                        FROM edges e JOIN nodes n ON n.id = e.source_id
+                        WHERE e.target_id IN ({marks}) AND e.edge_type = ?
+                        ORDER BY e.target_id, n.name, n.id""", [*batch, EdgeType.CALLS.value]
+                )
+                for target, _, name in rows:
+                    result[target].append(name)
+        return result
 
     def find_nodes_by_name(self, name: str, limit: int = 10) -> List[Dict[str, Any]]:
         """Find nodes matching name exactly or case-insensitively."""
@@ -856,41 +913,29 @@ class GraphStore:
             return results
 
     def get_neighbors(self, node_id: str, direction: str = "both") -> List[Dict[str, Any]]:
-        with self._get_connection() as conn:
-            results = []
-            if direction in ("out", "both"):
-                out_rows = conn.execute(
-                    """
-                    SELECT e.edge_type, e.provenance, n.*
-                    FROM edges e
-                    JOIN nodes n ON e.target_id = n.id
-                    WHERE e.source_id = ?;
-                    """,
-                    (node_id,)
-                ).fetchall()
-                for r in out_rows:
-                    d = dict(r)
-                    d["direction"] = "out"
-                    d["metadata"] = json.loads(d.pop("metadata_json", "{}") or "{}")
-                    results.append(d)
+        return self.get_neighbors_batch([node_id], direction)[node_id]
 
-            if direction in ("in", "both"):
-                in_rows = conn.execute(
-                    """
-                    SELECT e.edge_type, e.provenance, n.*
-                    FROM edges e
-                    JOIN nodes n ON e.source_id = n.id
-                    WHERE e.target_id = ?;
-                    """,
-                    (node_id,)
-                ).fetchall()
-                for r in in_rows:
-                    d = dict(r)
-                    d["direction"] = "in"
-                    d["metadata"] = json.loads(d.pop("metadata_json", "{}") or "{}")
-                    results.append(d)
-
+    def get_neighbors_batch(self, node_ids: Iterable[str], direction: str = "both") -> dict[str, list[dict]]:
+        """Keep each edge and its provenance, with outgoing neighbors first."""
+        results = {key: [] for key in node_ids}
+        if not results:
             return results
+        with self.read_snapshot() as conn:
+            for side, key, other in (("out", "source_id", "target_id"), ("in", "target_id", "source_id")):
+                if direction not in (side, "both"):
+                    continue
+                for batch, marks in _batches(results):
+                    rows = conn.execute(
+                        f"""SELECT e.{key} AS owner_id, e.edge_type, e.provenance, n.*
+                            FROM edges e JOIN nodes n ON e.{other} = n.id
+                            WHERE e.{key} IN ({marks}) ORDER BY e.{key}, e.rowid""", batch
+                    )
+                    for row in rows:
+                        node = dict(row)
+                        node["direction"] = side
+                        node["metadata"] = json.loads(node.pop("metadata_json") or "{}")
+                        results[node.pop("owner_id")].append(node)
+        return results
 
     def get_stats(self) -> GraphStats:
         """Compute aggregate graph metrics."""

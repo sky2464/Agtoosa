@@ -1,6 +1,7 @@
 """Automated tests for Stage 17 (DEV-017: Runtime Observability & Dynamic Heatmaps)."""
 
 import argparse
+from contextlib import contextmanager
 import json
 from pathlib import Path
 import pytest
@@ -10,6 +11,37 @@ from agtoosa.core.model import Node, NodeType
 from agtoosa.observability.ingester import TelemetryIngester, HeatmapNode
 from agtoosa.cli.observability_cmd import cmd_telemetry
 from agtoosa.mcp.server import MCPServer
+
+
+def test_heatmap_batch_budget_and_ranking(tmp_path, monkeypatch):
+    # DEV-374 AC-3
+    store = GraphStore(tmp_path / "graph.db")
+    ingester = TelemetryIngester(store)
+    assert ingester.compute_heatmaps() == []
+    store.insert_batch([Node(str(i), f"fn{i}", NodeType.FUNCTION, "app.py")
+                        for i in range(1000)], [])
+    store.save_telemetry_batch([
+        {"node_id": str(i), "call_count": i // 2 + 1, "metadata": {"target_name": "external"}}
+        for i in range(1001)
+    ])
+    queries = []
+    connection = store._get_connection
+
+    @contextmanager
+    def traced():
+        with connection() as conn:
+            conn.set_trace_callback(queries.append)
+            yield conn
+
+    monkeypatch.setattr(store, "_get_connection", traced)
+    ranked = ingester.compute_heatmaps(top_k=1001)
+    assert len(ranked) == 1001
+    assert ranked[0].name == "external" and ranked[0].node_type == "unknown"
+    assert ranked[0].composite_heat == 0.5
+    assert [n.name for n in ranked[1:5]] == ["fn998", "fn999", "fn996", "fn997"]
+    assert ranked[-1].node_id == "1"
+    assert 1 <= sum(q.strip().upper().startswith("SELECT") for q in queries) <= 4
+    assert ingester.compute_heatmaps(top_k=3) == ranked[:3]
 
 
 @pytest.fixture
