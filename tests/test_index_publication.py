@@ -26,7 +26,9 @@ def _state(db: Path):
         conn.close()
 
 
-def test_failure_after_staging_rolls_back_the_whole_publication(tmp_path, monkeypatch):
+# DEV-366 AC-2: resolution failure rolls back the reset and staged writes together.
+@pytest.mark.parametrize("clean", [False, True])
+def test_failure_after_staging_rolls_back_the_whole_publication(tmp_path, monkeypatch, clean):
     _write_pair(tmp_path, "one")
     store = GraphStore(tmp_path / "g.db")
     ParserEngine().index_workspace(tmp_path, store)
@@ -37,14 +39,55 @@ def test_failure_after_staging_rolls_back_the_whole_publication(tmp_path, monkey
     from agtoosa.parser import resolver
 
     def boom(self, conn=None, **_progress):
+        assert _state(tmp_path / "g.db") == before
         raise RuntimeError("injected write failure during resolution")
 
     monkeypatch.setattr(resolver.SymbolResolver, "resolve_all_symbols", boom)
     with pytest.raises(RuntimeError):
-        ParserEngine().index_workspace(tmp_path, store)
+        ParserEngine().index_workspace(tmp_path, store, clean=clean)
 
     assert _state(tmp_path / "g.db") == before, "no partial publication may be visible"
     assert store.get_fingerprints() == old_hash
+
+
+# DEV-366 AC-2
+@pytest.mark.parametrize("failure", ["cancel", "syntax", "extract"])
+def test_failed_clean_preserves_manual_and_derived_data(tmp_path, monkeypatch, failure):
+    from agtoosa.core.model import Node, NodeType
+    from agtoosa.parser.python_parser import PythonASTParser
+
+    _write_pair(tmp_path, "one")
+    store = GraphStore(tmp_path / "g.db")
+    engine = ParserEngine()
+    engine.index_workspace(tmp_path, store)
+    store.insert_batch([Node(id="story:test", name="test", path="s.md", node_type=NodeType.STORY)], [])
+    store.save_embeddings({"func:a.py:fn_one": b"data"}, 1)
+    before = store.get_fingerprints()
+    _write_pair(tmp_path, "two")
+
+    def cancel(step, *_):
+        if failure == "cancel" and step == "link":
+            raise KeyboardInterrupt
+
+    def broken(*_):
+        raise RuntimeError("extraction failed")
+
+    with monkeypatch.context() as patch:
+        if failure == "syntax":
+            (tmp_path / "a.py").write_text("def invalid(\n")
+        elif failure == "extract":
+            patch.setattr(PythonASTParser, "parse", broken)
+        with pytest.raises(KeyboardInterrupt if failure == "cancel" else RuntimeError):
+            engine.index_workspace(tmp_path, store, clean=True, progress=cancel)
+    assert store.get_fingerprints() == before
+    assert store.get_node("story:test") and store.get_node("func:a.py:fn_one")
+    assert store.get_embedding("func:a.py:fn_one") == b"data"
+
+    _write_pair(tmp_path, "two")
+    engine.index_workspace(tmp_path, store, clean=True)
+    assert store.get_node("story:test") and store.get_node("func:a.py:fn_two")
+    assert not store.get_node("func:a.py:fn_one")
+    assert store.get_all_embeddings() == {}
 
 
 def test_concurrent_readers_see_only_complete_snapshots(tmp_path):
