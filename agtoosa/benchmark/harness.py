@@ -6,16 +6,21 @@ nanosecond statistical distributions (p50, p95, p99, throughput).
 """
 
 from __future__ import annotations
+import ast
+from contextlib import redirect_stdout
 import importlib.util
 import inspect
+import json
 import math
+import os
 from pathlib import Path
 import subprocess
+import sys
+import tempfile
 import time
 import tracemalloc
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
-from agtoosa.core.model import Node, NodeType
 from agtoosa.graph.store import GraphStore
 from agtoosa.benchmark.models import BenchmarkResult
 
@@ -32,7 +37,7 @@ def is_measurable_source(path: str) -> bool:
 class BenchmarkHarness:
     """Automated benchmark executor and AST target discovery harness."""
 
-    def __init__(self, store: GraphStore, workspace_root: Optional[Path] = None):
+    def __init__(self, store: Optional[GraphStore], workspace_root: Optional[Path] = None):
         self.store = store
         self.workspace_root = (workspace_root or Path.cwd()).resolve()
         # Set by discover_targets: the comparison worked and no changed file can be timed (DEV-363).
@@ -47,6 +52,8 @@ class BenchmarkHarness:
         """Discover benchmarkable functions and endpoints from PR diff or target filter."""
         self.nothing_to_measure = False
         self.base_commit = None
+        if self.store is None:
+            raise ValueError("A graph store is required for discovery")
         all_nodes = self.store.get_all_nodes()
         callable_types = {"function", "method", "endpoint"}
 
@@ -133,6 +140,36 @@ class BenchmarkHarness:
         if path.endswith("__main__.py"):
             return False
         return name != "main" and not name.startswith("cmd_")
+
+    def measure_revisions(self, targets: List[Dict[str, Any]]) -> Tuple[List[BenchmarkResult], Dict[str, Any], Dict[str, str]]:
+        """Measure the pinned Git tree and checkout without switching branches or touching the real index."""
+        if not self.base_commit:
+            raise ValueError("No verified base commit")
+        with tempfile.TemporaryDirectory(prefix="agtoosa-benchmark-") as directory:
+            base = Path(directory) / "base"
+            base.mkdir()
+            env = dict(os.environ, GIT_INDEX_FILE=str(base.parent / "index"))
+            for args in (["read-tree", self.base_commit], ["checkout-index", "--all", f"--prefix={base}/"]):
+                subprocess.run(["git", *args], cwd=self.workspace_root, env=env,
+                               capture_output=True, check=True, timeout=120)
+            current = _run_revision(self.workspace_root, targets)
+            eligible = [node for node, result in zip(targets, current) if result.is_valid]
+            previous = _run_revision(base, eligible) if eligible else []
+            baseline = {}
+            unmatched = {}
+            for result in previous:
+                if result.is_valid:
+                    baseline[result.node_id] = result.to_dict()
+                elif result.status == "unsupported":
+                    path = (base / result.path).resolve()
+                    if not path.is_relative_to(base.resolve()):
+                        raise ValueError("Benchmark path outside revision")
+                    body = ast.parse(path.read_bytes()).body if path.exists() else []
+                    symbols = {f.name for f in body if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef))}
+                    unmatched[result.node_id] = "base_unsupported" if result.name in symbols else "new"
+                else:
+                    unmatched[result.node_id] = "base_failed"
+            return current, baseline, unmatched
 
     def run_benchmark(
         self,
@@ -275,13 +312,27 @@ class BenchmarkHarness:
         name = node.get("name", "")
 
         if path_str and path_str.endswith(".py"):
-            full_path = self.workspace_root / path_str
+            full_path = (self.workspace_root / path_str).resolve()
+            if not full_path.is_relative_to(self.workspace_root):
+                return None
             if full_path.exists():
                 try:
-                    spec = importlib.util.spec_from_file_location("bench_module", full_path)
+                    package = ".".join(full_path.relative_to(self.workspace_root).parent.parts)
+                    module_name = f"{package}.__bench__" if package else "__bench__"
+                    spec = importlib.util.spec_from_file_location(module_name, full_path)
                     if spec and spec.loader:
                         mod = importlib.util.module_from_spec(spec)
-                        spec.loader.exec_module(mod)
+                        # Dataclasses resolve annotations via sys.modules. Compile
+                        # source directly so stale bytecode cannot mask an edit.
+                        previous = sys.modules.get(module_name)
+                        sys.modules[module_name] = mod
+                        try:
+                            exec(compile(full_path.read_bytes(), str(full_path), "exec", dont_inherit=True), mod.__dict__)
+                        finally:
+                            if previous is None:
+                                sys.modules.pop(module_name, None)
+                            else:
+                                sys.modules[module_name] = previous
                         if hasattr(mod, name):
                             attr = getattr(mod, name)
                             if (inspect.isfunction(attr) and attr.__module__ == mod.__name__
@@ -300,3 +351,33 @@ class BenchmarkHarness:
 
         # Never substitute synthetic probe (R-09 / AC-17)
         return None
+
+
+def _run_revision(root: Path, targets: List[Dict[str, Any]]) -> List[BenchmarkResult]:
+    """Use the same runner for both trees, with fresh imports and no editable-install fallback."""
+    bootstrap = (
+        "import sys; sys.path.insert(0, sys.argv[1]); "
+        "from agtoosa.benchmark.harness import _revision_worker; _revision_worker()"
+    )
+    nodes = [{key: node.get(key) for key in ("id", "path", "name", "node_type")} for node in targets]
+    proc = subprocess.run(
+        [sys.executable, "-I", "-S", "-B", "-c", bootstrap, str(Path(__file__).resolve().parents[2])],
+        cwd=root, input=json.dumps(nodes), capture_output=True, text=True, encoding="utf-8",
+        check=True, timeout=180,
+    )
+    results = [BenchmarkResult.from_dict(row) for row in json.loads(proc.stdout)]
+    if [r.node_id for r in results] != [node["id"] for node in nodes]:
+        raise ValueError("Incomplete benchmark results")
+    return results
+
+
+def _revision_worker() -> None:
+    """Keep the measurement engine but resolve target dependencies only from this checkout."""
+    sys.path[0] = str(Path.cwd())
+    for key in list(sys.modules):
+        if key == "agtoosa" or key.startswith("agtoosa."):
+            del sys.modules[key]
+    harness = BenchmarkHarness(None)
+    with redirect_stdout(sys.stderr):
+        results = [harness.run_benchmark(node, iterations=50, warmup=5).to_dict() for node in json.load(sys.stdin)]
+    print(json.dumps(results, allow_nan=False))

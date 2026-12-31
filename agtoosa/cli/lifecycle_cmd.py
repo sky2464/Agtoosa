@@ -695,6 +695,7 @@ def cmd_ci_repair(args: Any, workspace_root: Path) -> int:
 
 def cmd_ci_benchmark(args: Any, workspace_root: Path) -> int:
     """Run automated CI continuous performance regression benchmark against baseline."""
+    import subprocess
     from agtoosa.benchmark.harness import BenchmarkHarness
     from agtoosa.benchmark.analyzer import RegressionAnalyzer
     from agtoosa.benchmark.baseline import BenchmarkBaselineStore
@@ -716,18 +717,41 @@ def cmd_ci_benchmark(args: Any, workspace_root: Path) -> int:
     baseline_store = BenchmarkBaselineStore(workspace_root)
     analyzer = RegressionAnalyzer(store, workspace_root, baseline_store)
 
+    try:
+        analyzer.validate_threshold(threshold_pct)
+    except ValueError as exc:
+        print(json.dumps({"verdict": "FAILED", "error": str(exc)}) if json_mode else str(exc))
+        return 1
     targets = harness.discover_targets(base_ref=base_ref)
     if not json_mode:
         print(f"⚡ Discovered {len(targets)} benchmarkable symbol(s)")
 
-    results = []
-    for t in targets:
-        res = harness.run_benchmark(t, iterations=50, warmup=5)
-        results.append(res)
+    baseline = None
+    unmatched = {}
+    diagnostic = ""
+    if base_ref is not None:
+        results, baseline = [], {}
+        if not harness.base_commit:
+            diagnostic = "Cannot verify the base revision or enumerate changed files."
+        elif targets:
+            try:
+                results, baseline, unmatched = harness.measure_revisions(targets)
+            except (OSError, subprocess.SubprocessError, ValueError, SyntaxError, TypeError):
+                diagnostic = "Could not collect revision measurements."
+    else:
+        results = [harness.run_benchmark(t, iterations=50, warmup=5) for t in targets]
 
-    report = analyzer.analyze(results, threshold_pct=threshold_pct)
+    report = analyzer.analyze(results, threshold_pct=threshold_pct, baseline_override=baseline)
+    report.base_commit = harness.base_commit
+    report.unmatched.update(unmatched)
+    report.diagnostic = diagnostic
     if harness.nothing_to_measure:
         report.verdict = "NOT_APPLICABLE"
+    elif "base_failed" in unmatched.values():
+        report.verdict = "FAILED"
+    elif report.verdict == "INCONCLUSIVE" and unmatched and set(unmatched.values()) == {"new"}:
+        report.verdict = "NO_BASELINE"
+        report.diagnostic = "Only new symbols were measured. No regression comparison was possible."
 
     payload = report.to_dict()
     if save_baseline:
@@ -746,7 +770,7 @@ def cmd_ci_benchmark(args: Any, workspace_root: Path) -> int:
     else:
         print("\n" + report.to_markdown())
 
-    if strict and report.verdict not in ("PASSED", "NOT_APPLICABLE"):
+    if strict and report.verdict not in ("PASSED", "NOT_APPLICABLE", "NO_BASELINE"):
         return 1
     return 0
 
@@ -773,6 +797,11 @@ def cmd_benchmark_run(args: Any, workspace_root: Path) -> int:
     baseline_store = BenchmarkBaselineStore(workspace_root)
     analyzer = RegressionAnalyzer(store, workspace_root, baseline_store)
 
+    try:
+        analyzer.validate_threshold(threshold_pct)
+    except ValueError as exc:
+        print(json.dumps({"verdict": "FAILED", "error": str(exc)}) if json_mode else str(exc))
+        return 1
     targets = harness.discover_targets(target_path_or_symbol=target)
     if not targets:
         print(f"⚠️ No benchmark targets matching '{target or 'all'}' found.")

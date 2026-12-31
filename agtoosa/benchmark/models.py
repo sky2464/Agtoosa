@@ -93,6 +93,9 @@ class BenchmarkReport:
     unsupported_count: int = 0
     skipped_count: int = 0
     unpaired_count: int = 0
+    base_commit: Optional[str] = None
+    unmatched: Dict[str, str] = field(default_factory=dict)
+    diagnostic: str = ""
 
     @property
     def valid_count(self) -> int:
@@ -105,6 +108,9 @@ class BenchmarkReport:
             "valid_count": self.valid_count,
             "compared_count": len(self.comparisons),
             "unpaired_count": self.unpaired_count,
+            "base_commit": self.base_commit,
+            "unmatched": self.unmatched,
+            "diagnostic": self.diagnostic,
             "failed_count": self.failed_count,
             "unsupported_count": self.unsupported_count,
             "skipped_count": self.skipped_count,
@@ -158,4 +164,10 @@ class BenchmarkReport:
         elif self.verdict == "NOT_APPLICABLE":
             lines.append("> No measurable Python source changed, so nothing was timed.")
 
+        if self.base_commit:
+            lines.append(f"Base revision: `{self.base_commit}`")
+        if self.diagnostic:
+            lines.append(self.diagnostic)
+        for node_id, reason in self.unmatched.items():
+            lines.append(f"- `{node_id}`: {reason}")
         return "\n".join(lines)

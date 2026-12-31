@@ -29,6 +29,11 @@ class RegressionAnalyzer:
         self.workspace_root = (workspace_root or Path.cwd()).resolve()
         self.baseline_store = baseline_store or BenchmarkBaselineStore(self.workspace_root)
 
+    @staticmethod
+    def validate_threshold(value: float) -> None:
+        if not positive_number(value) and not (type(value) in (int, float) and value == 0):
+            raise ValueError("threshold must be finite and non-negative")
+
     def analyze(
         self,
         current_results: List[BenchmarkResult],
@@ -45,8 +50,7 @@ class RegressionAnalyzer:
         Returns:
             BenchmarkReport with detailed comparisons and regression verdicts.
         """
-        if not positive_number(threshold_pct) and not (type(threshold_pct) in (int, float) and threshold_pct == 0):
-            raise ValueError("threshold must be finite and non-negative")
+        self.validate_threshold(threshold_pct)
         valid = [r for r in current_results if r.is_valid]
         failed = sum(r.status in ("failed", "completed") and not r.is_valid for r in current_results)
         unsupported = sum(r.status == "unsupported" for r in current_results)
@@ -115,6 +119,7 @@ class RegressionAnalyzer:
         else:
             overall_verdict = "PASSED"
 
+        compared = {c.node_id for c in comparisons}
         return BenchmarkReport(
             verdict=overall_verdict,
             total_benchmarked=len(current_results),
@@ -122,6 +127,7 @@ class RegressionAnalyzer:
             unsupported_count=unsupported,
             skipped_count=skipped,
             unpaired_count=len(valid) - len(comparisons),
+            unmatched={r.node_id: "no_measured_baseline" for r in valid if r.node_id not in compared},
             regressions_count=regressions_count,
             threshold_pct=threshold_pct,
             comparisons=comparisons,

@@ -27,7 +27,8 @@ def usable_baseline(row: Any) -> bool:
         return False
     p50, p95 = row["p50_ms"], row["p95_ms"]
     p99 = row.get("p99_ms", p95)
-    return (positive_number(p99) and p50 <= p95 <= p99
+    minimum, maximum = row.get("min_ms", p50), row.get("max_ms", p99)
+    return (all(map(positive_number, (minimum, maximum, p99))) and minimum <= p50 <= p95 <= p99 <= maximum
             and all(positive_number(row[k]) for k in ("avg_ms", "throughput_ops_sec") if k in row))
 
 
