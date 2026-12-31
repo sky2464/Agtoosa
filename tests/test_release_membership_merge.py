@@ -12,10 +12,31 @@ PLAN = "docs/Master-Plan.md"
 
 
 def plan(first="DEV-1", second="—", third="—"):
+    def progress(ids):
+        return "—" if ids == "—" else f"0 of {len(ids.split(', '))} stories done"
+
     return "".join(
-        f"| 1.0.{i} | Planned | — | 0 of 0 stories done | {ids} |\n"
+        f"| 1.0.{i} | Planned | — | {progress(ids)} | {ids} |\n"
         for i, ids in enumerate((first, second, third))
     ) + "\n| DEV-1 | Finished | Done |\n"
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_empty_release_and_concurrent_addition(reverse):
+    """DEV-371 AC-1"""
+    left, right = plan("—"), plan("DEV-1, DEV-2")
+    if reverse:
+        left, right = right, left
+    text, clean = pm.merge_text(plan(), left, right, PLAN)
+    assert clean and "| 1.0.0 | Planned | — | 0 of 1 stories done | DEV-2 |" in text
+
+
+def test_unrelated_prose_conflict_does_not_mask_divergent_moves():
+    """DEV-371 AC-2"""
+    left = plan("—", "DEV-1") + "local prose\n"
+    right = plan("—", "—", "DEV-1") + "incoming prose\n"
+    text, clean = pm.merge_text(plan() + "original prose\n", left, right, PLAN)
+    assert not clean and left in text and right in text
 
 
 def test_representative_release_merge():

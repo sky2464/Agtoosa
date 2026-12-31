@@ -82,7 +82,7 @@ def test_disjoint_removals_can_empty_a_release():
     """DEV-371 AC-1"""
     text, clean = pm.merge_text(PLAN, PLAN.replace("DEV-346, ", ""),
                                 PLAN.replace(", DEV-338, DEV-349", ""), "docs/Master-Plan.md")
-    assert clean and "| 0 of 0 stories done | — |" in text
+    assert clean and "| 0.0.7 | Planned | — | — | — |" in text
 
 
 def test_different_prose_is_still_a_conflict():

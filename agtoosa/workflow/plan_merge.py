@@ -136,9 +136,13 @@ def _tidy_plan(text: str) -> str:
         if in_queue and q and q.group(1) in shipped:
             continue
         r = RELEASE_ROW.match(line)
-        if r and r.group(2) == "Planned" and PROGRESS.search(line):
+        if r and r.group(2) == "Planned":
             ids = _story_ids(line)
-            line = PROGRESS.sub(f"{sum(1 for i in ids if i in shipped)} of {len(ids)} stories done", line, count=1)
+            cells = line.split("|")
+            if len(cells) >= 6 and (PROGRESS.fullmatch(cells[4].strip()) or cells[4].strip() == "—"):
+                progress = f"{sum(i in shipped for i in ids)} of {len(ids)} stories done" if ids else "—"
+                cells[4] = f" {progress} "
+                line = "|".join(cells)
         lines.append(line)
     return "".join(lines)
 
@@ -222,7 +226,7 @@ def merge_text(base: str, ours: str, theirs: str, path: str = "") -> Tuple[str, 
         return got[0]
 
     text = HUNK.sub(fix, text)
-    if clean and (base_rows or any(RELEASE_ROW.match(line) for line in text.splitlines())):
+    if base_rows or any(RELEASE_ROW.match(line) for line in text.splitlines()):
         # Git can merge two different moves without a textual conflict. Check the complete
         # result against one three-way value per story, including deletion as a destination.
         try:
