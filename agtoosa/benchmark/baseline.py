@@ -37,13 +37,24 @@ class BenchmarkBaselineStore:
         results: List[BenchmarkResult],
         tag: Optional[str] = None
     ) -> Path:
-        """Persist benchmark results as the new baseline snapshot."""
+        """Keep the path-returning API for existing callers."""
+        self.save_with_counts(results, tag)
+        return self.baseline_file
+
+    def save_with_counts(
+        self, results: List[BenchmarkResult], tag: Optional[str] = None
+    ) -> Dict[str, int]:
+        """Update only measured symbols, leaving both files untouched on a no-op."""
+        valid = [r for r in results if r.is_valid]
+        counts = {"saved_count": len(valid), "skipped_count": len(results) - len(valid)}
+        if not valid:
+            return counts
         self.benchmarks_dir.mkdir(parents=True, exist_ok=True)
 
         existing = self.load_baseline()
 
         now_iso = datetime.now(timezone.utc).isoformat()
-        for r in results:
+        for r in valid:
             existing[r.node_id] = {
                 "node_id": r.node_id,
                 "name": r.name,
@@ -77,7 +88,7 @@ class BenchmarkBaselineStore:
             tagged_file = self.benchmarks_dir / f"baseline_{tag}.json"
             tagged_file.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
-        return self.baseline_file
+        return counts
 
     def seed_from_telemetry(self, store: GraphStore) -> int:
         """Seed benchmark baseline from existing runtime telemetry in GraphStore."""

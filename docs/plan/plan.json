@@ -4005,6 +4005,9 @@
       "depends_on": [
         "DEV-249"
       ],
+    "DEV-356": {
+      "actual": 1.0,
+      "depends_on": [],
       "origins": {
         "actual": "derived",
         "depends_on": "sync",
@@ -4021,6 +4024,11 @@
         "title": "Prevent duplicate queue recovery and honor the workspace"
       },
       "title": "Prevent duplicate queue recovery and honor the workspace"
+        "depends_on": [],
+        "status": "done",
+        "title": "Keep invalid benchmarks out of CI passes and baselines"
+      },
+      "title": "Keep invalid benchmarks out of CI passes and baselines"
     }
   },
   "version": 1

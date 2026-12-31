@@ -44,17 +44,21 @@ class RegressionAnalyzer:
         Returns:
             BenchmarkReport with detailed comparisons and regression verdicts.
         """
+        valid = [r for r in current_results if r.is_valid]
+        failed = sum(r.status == "failed" for r in current_results)
+        unsupported = sum(r.status == "unsupported" for r in current_results)
+        skipped = len(current_results) - len(valid) - failed - unsupported
         baseline = baseline_override if baseline_override is not None else self.baseline_store.load_baseline()
 
         # If baseline is empty and store has runtime telemetry, fallback to telemetry
-        if not baseline and self.store:
+        if valid and not baseline and self.store:
             self.baseline_store.seed_from_telemetry(self.store)
             baseline = self.baseline_store.load_baseline()
 
         comparisons: List[RegressionComparison] = []
         regressions_count = 0
 
-        for cur in current_results:
+        for cur in valid:
             base_info = baseline.get(cur.node_id)
             if not base_info:
                 # No prior baseline: new symbol passed by default
@@ -122,11 +126,21 @@ class RegressionAnalyzer:
                 )
             )
 
-        overall_verdict = "REGRESSION_DETECTED" if regressions_count > 0 else "PASSED"
+        if failed:
+            overall_verdict = "FAILED"
+        elif not valid:
+            overall_verdict = "INCONCLUSIVE"
+        elif regressions_count:
+            overall_verdict = "REGRESSION_DETECTED"
+        else:
+            overall_verdict = "PASSED"
 
         return BenchmarkReport(
             verdict=overall_verdict,
             total_benchmarked=len(current_results),
+            failed_count=failed,
+            unsupported_count=unsupported,
+            skipped_count=skipped,
             regressions_count=regressions_count,
             threshold_pct=threshold_pct,
             comparisons=comparisons,
