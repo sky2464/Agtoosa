@@ -22,7 +22,7 @@
 ## 3. Tasks
 
 - [x] **Task 1.1**: Do: merge the plan file as JSON. Change only: `agtoosa/workflow/plan_merge.py`, `agtoosa/cli/release_cmd.py`, `agtoosa/cli/main.py`, `.gitattributes`, `docs/merge-driver.md`, `docs/power-users.md`, `CLAUDE.md`, `tests/test_plan_json_merge.py`. Leave alone: the changelog and Master-Plan merge. Test: parallel stories, real conflicts, damaged files, a real git merge. Done when: `python -m pytest tests/test_plan_json_merge.py tests/test_plan_merge.py -q` passes. (AC-1, AC-2)
-- [ ] **Task 1.2**: Do: author update merges as the branch author. Change only: `.github/workflows/agtoosa-pr-heal.yml`, `docs/merge-driver.md`, `tests/test_plan_json_merge.py`. Leave alone: which branches are updated. Test: run the workflow script against a local repository. Done when: `python -m pytest tests/test_plan_json_merge.py tests/test_plan_merge.py -q` passes. (AC-3)
+- [x] **Task 1.2**: Do: author update merges as the branch author. Change only: `.github/workflows/agtoosa-pr-heal.yml`, `docs/merge-driver.md`, `tests/test_plan_json_merge.py`. Leave alone: which branches are updated. Test: run the workflow script against a local repository. Done when: `python -m pytest tests/test_plan_json_merge.py tests/test_plan_merge.py -q` passes. (AC-3)
 
 ## 4. Dependencies
 
@@ -55,3 +55,4 @@ Suggested by the project graph from this spec's own words. Treat it as a startin
 ## Evidence
 
 - 2026-12-31 Task 1.1: `python -m pytest tests/test_plan_json_merge.py tests/test_plan_merge.py -q` passed (exit 0)
+- 2026-12-31 Task 1.2: `python -m pytest tests/test_plan_json_merge.py tests/test_plan_merge.py -q` passed (exit 0)
