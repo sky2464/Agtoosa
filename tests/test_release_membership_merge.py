@@ -46,10 +46,11 @@ def test_disjoint_destinations_without_git_markers():
     assert not clean and left in text and right in text
 
 
-def test_git_preserves_move_and_recounts(tmp_path, monkeypatch):
+@pytest.mark.parametrize("conflict", [False, True], ids=["add-and-move", "divergent-moves"])
+def test_git_preserves_move_and_recounts(tmp_path, monkeypatch, conflict):
     """DEV-371 AC-3"""
     def git(*args):
-        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+        return subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True, text=True).stdout
 
     monkeypatch.setenv("PYTHONPATH", str(Path(__file__).resolve().parents[1]))
     git("init", "-q", "-b", "main")
@@ -66,9 +67,20 @@ def test_git_preserves_move_and_recounts(tmp_path, monkeypatch):
     path.write_text(plan("—", "DEV-1"), encoding="utf-8")
     git("commit", "-qam", "move")
     git("checkout", "-q", "main")
-    path.write_text(plan("DEV-1, DEV-2"), encoding="utf-8")
-    git("commit", "-qam", "add")
+    other = plan("—", "—", "DEV-1") if conflict else plan("DEV-1, DEV-2")
+    path.write_text(other, encoding="utf-8")
+    git("commit", "-qam", "independent change")
+    if conflict:
+        with pytest.raises(subprocess.CalledProcessError) as failure:
+            git("merge", "--no-edit", "move")
+        assert failure.value.returncode == 1
+        assert git("diff", "--name-only", "--diff-filter=U").strip() == PLAN
+        marked = path.read_text(encoding="utf-8")
+        assert "<<<<<<< ours" in marked and ">>>>>>> theirs" in marked
+        assert other in marked and plan("—", "DEV-1") in marked
+        return
     git("merge", "--no-edit", "move")
+    assert not git("status", "--porcelain")
     merged = path.read_text(encoding="utf-8")
     assert merged.split("\n\n")[0].count("DEV-1") == 1
     assert "| 0 of 1 stories done | DEV-2 |" in merged
