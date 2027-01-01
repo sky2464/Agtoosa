@@ -66,3 +66,24 @@ Inside the Agtoosa repository the same `/ag` skills serve two kinds of work, and
 - `/ag-plan`, `/ag-build`, `/ag-ship` and `/ag-status` run `agtoosa track --request` with your words first and follow the rules it prints. `/ag` hands the next step to one of them.
 
 Verification: `tests/test_command_surface.py`, `tests/test_docs_truth.py`, `tests/test_next_router.py` and `tests/test_workflow_skills.py`.
+
+## Without slash commands (Autopilot)
+
+Running `agtoosa onboard` in a project turns Autopilot on. Opening a folder never does. The instructions Agtoosa adds
+ask your assistant to check what a plain request allows (`agtoosa skill route "<your words>" --json`) before editing.
+
+| Mode | What happens |
+|---|---|
+| `auto` (default) | Clear requests are built and checked; you are asked only about real decisions |
+| `guided` | Same, and the assistant says why before it acts |
+| `manual` or `off` | Nothing happens unless you type an Agtoosa command |
+
+Switch with `agtoosa onboard --autopilot <mode>`. In a set-up project this changes only the mode.
+
+| Assistant | Plain requests |
+|---|---|
+| Codex and others reading `AGENTS.md`, OpenCode, Claude Code, Cursor, Windsurf, Copilot | Yes, as instructions the assistant follows |
+| Gemini CLI | No project instructions are written; use `/ag` |
+
+Agtoosa does not intercept prompts. A host that ignores its instructions still has every `/ag` command.
+`agtoosa offboard` removes the managed blocks and the setting, and keeps your own text.

@@ -46,7 +46,7 @@ See the [release decisions and user journeys](../architecture/invisible-engineer
 
 - [x] **Task 1.1**: Do: Classify empty, existing and managed roots. On deliberate activation persist Auto by default; support Guided, Manual and disable. Discover conventions before filling missing graph and principle context, treating inferred rules as suggestions. Change only: `agtoosa/workflow/onboard.py`, `agtoosa/workflow/autopilot.py`, `tests/test_onboard.py`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Exercise clean, existing, repeated and failed setup with custom instructions and policy files. Include the AC-5 scenario as a regression fixture. Done when: `python -m pytest -q tests/test_onboard.py` passes with regression cases for AC-1 and AC-2, plus AC-5.
 
-- [ ] **Task 2.1**: Do: Expose reversible mode selection in onboarding and emit a minimal managed host instruction to request intent and context before edits. Keep core free of workflow imports. Document each supported target and explicit-command fallback. Change only: `agtoosa/core/agent_rules.py`, `agtoosa/cli/onboard_cmd.py`, `agtoosa/cli/commands/onboarding.py`, `docs/simple-flow.md`, `tests/test_autopilot_hosts.py`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Render instruction-capable and command-only adapters; simulate a partial install and uninstall. Done when: `python -m pytest -q tests/test_autopilot_hosts.py` passes with regression cases for AC-3 and AC-4.
+- [x] **Task 2.1**: Do: Expose reversible mode selection in onboarding and emit a minimal managed host instruction to request intent and context before edits. Keep core free of workflow imports. Document each supported target and explicit-command fallback. Change only: `agtoosa/core/agent_rules.py`, `agtoosa/cli/onboard_cmd.py`, `agtoosa/cli/commands/onboarding.py`, `docs/simple-flow.md`, `tests/test_autopilot_hosts.py`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Render instruction-capable and command-only adapters; simulate a partial install and uninstall. Done when: `python -m pytest -q tests/test_autopilot_hosts.py` passes with regression cases for AC-3 and AC-4.
 
 ## 4. Dependencies
 
@@ -79,3 +79,4 @@ See the [release decisions and user journeys](../architecture/invisible-engineer
 ## Evidence
 
 - 2027-01-01 Task 1.1: `../Agtoosa/.venv/bin/python -m pytest -q tests/test_onboard.py tests/test_offboard.py` passed (exit 0)
+- 2027-01-01 Task 2.1: `../Agtoosa/.venv/bin/python -m pytest -q tests/test_autopilot_hosts.py tests/test_agent_rules.py` passed (exit 0)
