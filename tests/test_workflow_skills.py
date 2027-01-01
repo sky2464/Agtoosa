@@ -197,6 +197,23 @@ def test_simple_flow_skills_exist_and_install(tmp_path):
     assert "Never include secrets" in handoff.body
 
 
+def test_ship_alias_and_background_release(tmp_path):
+    from agtoosa.workflow import skill_router
+
+    ws.install_workflows(tmp_path)
+    for spelling in ("ag-ship", "ag ship", "/ag-ship", "/ag ship"):
+        assert skill_router.route(tmp_path, spelling)["skill"] == "ag-ship"
+    entry = (tmp_path / ".agents/skills/ag/SKILL.md").read_text()
+    assert entry.index("route `/ag ship` directly") < entry.index("Anything else is a request")
+    assert "/ag ship a new button" in entry
+    for folder, suffix, _ in ws.COMMAND_HOSTS.values():
+        body = (tmp_path / folder / ("ag-ship" + suffix)).read_text()
+        assert "Never create or change tags in this mode" in body
+        assert body.index("push the tag") < body.index("return immediately after the push")
+        assert "pending, not shipped" in body and "/ag ship --finish <tag>" in body
+        assert "With `--wait`" in body and "stop on failure" in body
+
+
 def test_plan_skills_check_quality_before_approval_and_verify_after():
     plan = next(w for w in ws.WORKFLOWS if w.name == "ag-plan")
     assert "spec clarify" in plan.body and "spec checklist" in plan.body and "spec analyze" in plan.body

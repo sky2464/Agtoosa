@@ -95,6 +95,8 @@ Handle tool maintenance first, before onboarding or planning. For `/ag update`, 
 
 For product work use only these six commands: `agtoosa onboard`, `agtoosa spec`, `agtoosa next`, `agtoosa query`, `agtoosa status`, `agtoosa ship`.
 
+Before planning, route `/ag ship` directly to `/ag-ship` and stop here. Accept only the exact command, optionally followed by a DEV-id or `all` and an optional `--wait`, or by `--finish vX.Y.Z`. Preserve those arguments. Other phrases like `/ag ship a new button` remain product requests.
+
 First read the words typed after `/ag` in the same message. No words, or only the word `next`: do the next step. Anything else is a request, even when it starts with "next" (`/ag next to the cart, add a button`).
 
 No `.agtoosa/` folder yet: run `agtoosa onboard` before either one.
@@ -156,6 +158,10 @@ If a test fails twice, stop and say what you tried. Do not edit the spec to pass
         "Check a finished story is ready and merge it; when it completes a version, publish the release too.",
         """# Ship a story
 
+`/ag-ship` and `/ag ship` are equivalent. Default to the current finished story; if ambiguous, ask which story. Only explicit `all` selects all ready stories for the current version. Never pass these skill options to the CLI.
+
+For `--finish vX.Y.Z`, skip steps 0 through 7. Run `gh release view vX.Y.Z --json tagName,isDraft,publishedAt,url`. Unless the tag matches exactly, is not a draft and has a publication date, report status and stop. Otherwise verify the assets and complete only outstanding post-release guide steps, checking for existing PRs and tap updates first. Never create or change tags in this mode.
+
 0. `agtoosa track --request "<request>"` first, with the person's words or the story title: follow the ship rules it prints.
 1. `agtoosa ship <DEV-id> --readiness` lists blockers (open tasks, unproven criteria, a forged approval). Report them and stop if any. `agtoosa next dry --story <DEV-id>` shows the story's linked code, tests and criteria no test cites.
 2. With no blockers, do the rest without asking for approval or showing a preview: running `ag-ship` is the go-ahead.
@@ -168,7 +174,8 @@ If a test fails twice, stop and say what you tried. Do not edit the spec to pass
 7. Publishing the version is part of shipping, not a question to ask. The changelog line goes under the story's target version. In step 4, when `agtoosa release` shows every story of that version done, close the version in the same pull request: `agtoosa ship <version> --readiness`, set the version in the files it names, then `agtoosa ship <version>` dates the changelog and updates the plan. After step 5:
    - Wait once, with one blocking command, for the merge, and once for CI on the merged commit (`gh run watch <run-id>`). This is the one wait a release needs.
    - When that run is green, tag the merged commit as `agtoosa ship <version>` printed and push the tag. Follow the project's release guide if it has one. If pushing a tag does not publish by itself, run `gh release create <tag> --verify-tag --generate-notes`.
-   - Check that `gh release view <tag>` shows the release, then do the steps the guide lists after it.
+   - If the tag triggers automated publication and `--wait` was not requested, return immediately after the push. Give the Actions URL (workflow page if the run is not listed yet), tag and `/ag ship --finish <tag>` for pending verification or Homebrew work. Report publication as pending, not shipped. Do not watch or poll.
+   - With `--wait`, wait once for automated publication and stop on failure. For this path or synchronous publication, check that `gh release view <tag>` shows the release, then do the steps the guide lists after it.
    Stop and report without tagging if that run is not green or the tag exists already. Never move, reuse or delete a tag. If the project's own rules keep publishing for a person, stop before the tag and give the command.
 
 Say what shipped, in which version, and what the follow-ups are in a few lines.

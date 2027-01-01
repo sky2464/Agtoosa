@@ -8,6 +8,8 @@ Handle tool maintenance first, before onboarding or planning. For `/ag update`, 
 
 For product work use only these six commands: `agtoosa onboard`, `agtoosa spec`, `agtoosa next`, `agtoosa query`, `agtoosa status`, `agtoosa ship`.
 
+Before planning, route `/ag ship` directly to `/ag-ship` and stop here. Accept only the exact command, optionally followed by a DEV-id or `all` and an optional `--wait`, or by `--finish vX.Y.Z`. Preserve those arguments. Other phrases like `/ag ship a new button` remain product requests.
+
 First read the words typed after `/ag` in the same message. No words, or only the word `next`: do the next step. Anything else is a request, even when it starts with "next" (`/ag next to the cart, add a button`).
 
 No `.agtoosa/` folder yet: run `agtoosa onboard` before either one.
