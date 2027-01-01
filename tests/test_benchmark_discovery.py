@@ -48,7 +48,7 @@ def test_only_package_version_literal_changed(tmp_path, capsys, newline):
     assert (code, report["verdict"], report["threshold_pct"]) == (0, "NOT_APPLICABLE", 10)
     (tmp_path / "agtoosa/ordinary.py").write_text("CONSTANT = 2\n")
     code, report = check(tmp_path, capsys)
-    assert (code, report["verdict"]) == (1, "INCONCLUSIVE")
+    assert (code, report["verdict"]) == (0, "NOT_MEASURED")  # DEV-404 AC-1
 
 
 @pytest.mark.parametrize("before, after", [
@@ -71,7 +71,7 @@ def test_other_package_changes_are_still_measurable(tmp_path, capsys, before, af
     else:
         marker.write_text(after, encoding="utf-8")
     code, report = check(tmp_path, capsys)
-    assert (code, report["verdict"], report["threshold_pct"]) == (1, "INCONCLUSIVE", 10)
+    assert (code, report["verdict"], report["threshold_pct"]) == (0, "NOT_MEASURED", 10)  # DEV-404 AC-1
 
 
 def test_no_unrelated_fallback(tmp_path, capsys):
@@ -83,7 +83,7 @@ def test_no_unrelated_fallback(tmp_path, capsys):
         assert (code, report["verdict"], report["total_benchmarked"]) == (expected, verdict, 0)
     (tmp_path / "agtoosa/unknown.py").write_text("x = 1")
     code, report = check(tmp_path, capsys)
-    assert (code, report["verdict"], report["total_benchmarked"]) == (1, "INCONCLUSIVE", 0)
+    assert (code, report["verdict"], report["total_benchmarked"]) == (0, "NOT_MEASURED", 0)  # DEV-404 AC-1
 
 
 def test_indexed_javascript_and_docs_are_not_automatic_targets(tmp_path, capsys):
@@ -159,7 +159,7 @@ def test_base_dependencies_are_not_imported_from_current_tree(tmp_path, capsys):
     (lib.parent / "helper.py").write_text("def run(): return 1\n")
     lib.write_text("from .helper import run\ndef work(): return run()\n")
     code, report = check(tmp_path, capsys)
-    assert (code, report["verdict"], report["valid_count"]) == (1, "FAILED", 1)
+    assert (code, report["verdict"], report["valid_count"]) == (1, "FAILED", 1)  # DEV-404 AC-2
     assert report["unmatched"] == {"function:agtoosa/lib.py:work": "base_failed"}
 
 
@@ -171,10 +171,10 @@ def test_current_literals_drive_both_revisions_and_detect_slowdown(tmp_path, cap
     lib.write_text("import time\n__benchmark_args__ = {'work': ('test', {'items': [2, None, True]})}\n"
                    "def work(name, options, extra=None):\n" + assertion + "    time.sleep(0.005)\n")
     code, report = check(tmp_path, capsys)
-    assert (code, report["verdict"], report["compared_count"]) == (1, "REGRESSION_DETECTED", 1)
+    assert (code, report["verdict"], report["compared_count"]) == (1, "REGRESSION_DETECTED", 1)  # DEV-404 AC-2
     assert report["comparisons"][0]["current_p95_ms"] > report["comparisons"][0]["baseline_p95_ms"] > 0
     code, report = check(tmp_path, capsys, base="missing")
-    assert (code, report["verdict"], report["compared_count"]) == (1, "INCONCLUSIVE", 0)
+    assert (code, report["verdict"], report["compared_count"]) == (1, "INCONCLUSIVE", 0)  # DEV-404 AC-2
 
 
 def test_incompatible_base_does_not_get_a_substitute_fixture(tmp_path, capsys):
@@ -182,7 +182,7 @@ def test_incompatible_base_does_not_get_a_substitute_fixture(tmp_path, capsys):
     lib = init_repo(tmp_path, "__benchmark_args__ = {'work': (1,)}\ndef work(a): return a\n")
     lib.write_text("__benchmark_args__ = {'work': (1, 2)}\ndef work(a, b): return a + b\n")
     code, report = check(tmp_path, capsys)
-    assert (code, report["verdict"], report["compared_count"]) == (1, "INCONCLUSIVE", 0)
+    assert (code, report["verdict"], report["compared_count"]) == (0, "NOT_MEASURED", 0)  # DEV-404 AC-1
     assert report["unmatched"] == {"function:agtoosa/lib.py:work": "base_unsupported"}
 
 
@@ -194,5 +194,5 @@ def test_unsafe_or_lossy_literals_are_not_coerced(tmp_path, capsys):
                    "def work(value): return value\ndef fresh(value): return value\n"
                    "def needs(value=None): raise AssertionError('typed fixture should not run')\n")
     code, report = check(tmp_path, capsys)
-    assert (code, report["verdict"], report["valid_count"]) == (1, "INCONCLUSIVE", 0)
+    assert (code, report["verdict"], report["valid_count"]) == (0, "NOT_MEASURED", 0)  # DEV-404 AC-1
     assert report["unsupported_count"] == 3 and report["failed_count"] == 0

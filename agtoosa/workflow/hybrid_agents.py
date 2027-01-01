@@ -108,13 +108,21 @@ def _command(argv, prompt, tokens, timeout):
         inp.seek(0)
         with subprocess.Popen(argv, cwd=cwd, env=env, stdin=inp, stdout=subprocess.PIPE,
                               stderr=subprocess.DEVNULL, start_new_session=True) as proc:
-            timer = threading.Timer(timeout, _kill_group, (proc,))
+            stopped = threading.Event()  # the clock may still read a moment before the deadline, as on Windows
+
+            def stop():
+                stopped.set()
+                _kill_group(proc)
+            timer = threading.Timer(timeout, stop)
             timer.start()
             try:
                 body = proc.stdout.read(MAX_BYTES + 1)
                 if len(body) > MAX_BYTES:
                     raise ValueError
-                if proc.wait(timeout=timeout):
+                code = proc.wait(timeout=timeout)
+                if stopped.is_set():
+                    raise TimeoutError
+                if code:
                     raise ValueError
                 return body.decode(), None
             finally:
