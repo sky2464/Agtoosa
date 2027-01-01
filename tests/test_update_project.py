@@ -44,3 +44,54 @@ def test_failed_install_never_migrates(tmp_path, monkeypatch):  # DEV-395 AC-4
     with pytest.raises(su.UpdateError, match="could not be installed"):
         su.run(tmp_path, "0.1.1")
     assert old.exists()
+
+
+def blocked_project(root, monkeypatch, latest="0.1.2", checksum="digest"):
+    """A project whose migration cannot run, a fake release and a fake installer."""
+    import subprocess
+    old = project(root)
+    (root / "docs/legacy").mkdir()
+    (root / "docs/legacy/AgToosa_Old.md").write_text("in the way")
+    calls = []
+    monkeypatch.setattr(su, "newest_release", lambda opener: su.Release(latest, "a.whl", "https://x/a.whl", checksum))
+    monkeypatch.setattr(su, "_installers", lambda package: [("test", ["install"])])
+    monkeypatch.setattr(su.subprocess, "run", lambda argv, **kw: calls.append(argv) or subprocess.CompletedProcess(argv, 0))
+    return old, calls
+
+
+def test_a_blocked_project_still_gets_the_tool(tmp_path, monkeypatch, capsys):  # DEV-398 AC-4
+    old, calls = blocked_project(tmp_path, monkeypatch)
+    monkeypatch.setattr(su, "download", lambda *args: tmp_path / "a.whl")
+    assert su.run(tmp_path, "0.1.1", folder=tmp_path / "none") == 1
+    output = capsys.readouterr().out
+    assert calls == [["install"]] and "updated to 0.1.2" in output and "destination collision" in output
+    assert old.read_text() == "original" and not (tmp_path / ".agtoosa").exists()
+    assert su.run(tmp_path, "0.1.1", folder=tmp_path / "none", no_migrate=True) == 0
+
+
+def test_a_blocked_project_on_the_newest_version(tmp_path, monkeypatch, capsys):  # DEV-398 AC-4
+    old, calls = blocked_project(tmp_path, monkeypatch)
+    with pytest.raises(su.UpdateError, match="Nothing to install"):
+        su.run(tmp_path, "0.1.2")
+    assert "destination collision" in capsys.readouterr().out and not calls and old.read_text() == "original"
+
+
+def test_blockers_change_no_install_rule(tmp_path, monkeypatch, capsys):  # DEV-398 AC-4
+    old, calls = blocked_project(tmp_path, monkeypatch, "0.2.0", "")
+    with pytest.raises(su.UpdateError, match="accept-breaking"):
+        su.run(tmp_path, "0.1.1")
+    with pytest.raises(su.UpdateError, match="no checksum"):
+        su.run(tmp_path, "0.1.1", accept_breaking=True, folder=tmp_path / "none")
+    capsys.readouterr()
+    seen = []
+    monkeypatch.setattr(up, "consent", lambda: seen.append(capsys.readouterr().out) or False)
+    with pytest.raises(su.UpdateError, match="cancelled"):
+        su.run(tmp_path, "0.1.1", accept_breaking=True, confirm=True)
+    assert "destination collision" in seen[0] and not calls and old.read_text() == "original"
+
+
+def test_an_unreadable_project_does_not_stop_the_tool(tmp_path, monkeypatch, capsys):  # DEV-398 AC-4
+    _, calls = blocked_project(tmp_path, monkeypatch)
+    monkeypatch.setattr(su, "download", lambda *args: tmp_path / "a.whl")
+    monkeypatch.setattr(up.legacy_migrate, "report", lambda *a, **kw: (_ for _ in ()).throw(OSError("disk")))
+    assert su.run(tmp_path, "0.1.1", folder=tmp_path / "none") == 1 and calls and "disk" in capsys.readouterr().out
