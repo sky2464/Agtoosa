@@ -1,7 +1,7 @@
 # DEV-408: Make the legacy migration preview readable and let it fix old paths
 
 > **Cycle:** DEV-408  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.6  
 > **Change:** fix  
 > **Type:** story  

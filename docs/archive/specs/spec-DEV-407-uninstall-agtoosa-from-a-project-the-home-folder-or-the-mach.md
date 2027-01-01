@@ -1,7 +1,7 @@
 # DEV-407: Uninstall AgToosa from a project, the home folder or the machine
 
 > **Cycle:** DEV-407  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.6  
 > **Change:** feature  
 > **Type:** story  
