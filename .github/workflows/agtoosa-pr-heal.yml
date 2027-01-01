@@ -6,7 +6,8 @@ name: Agtoosa keep open PRs mergeable (DEV-352)
 #
 # Pushes made with the default GITHUB_TOKEN do not start other workflows, so the pull request's checks would not
 # run again. Add a fine-grained token with "Contents: read and write" as the secret AGTOOSA_PR_HEAL_TOKEN to have
-# the checks run on the updated branch.
+# the checks run on the updated branch. Without it, a branch that GitHub can already merge is left alone: an update
+# would only remove the checks that main requires (DEV-400).
 
 on:
   push:
@@ -39,8 +40,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          STARTS_CHECKS: ${{ secrets.AGTOOSA_PR_HEAL_TOKEN != '' }}
         run: |
           set -u
+          note=""
+          [ "$STARTS_CHECKS" = "true" ] || note="; push a commit to start its checks"
           export PYTHONPATH="$PWD"
           # the driver runs from this checkout of main, so no install is needed
           git config merge.agtoosa-plan.driver "python -m agtoosa merge-driver run %O %A %B %P"
@@ -58,11 +62,14 @@ jobs:
             mail=$(git log -1 --no-merges --format=%ae origin/main..HEAD)
             if git merge-base --is-ancestor origin/main HEAD; then
               echo "| #$number | already up to date |" >> "$GITHUB_STEP_SUMMARY"
+            elif [ "$STARTS_CHECKS" != "true" ] &&
+                 git -c merge.agtoosa-plan.driver="git merge-file %A %O %B" merge-tree --write-tree origin/main HEAD >/dev/null; then
+              echo "| #$number | merges cleanly, left alone |" >> "$GITHUB_STEP_SUMMARY"
             elif [ -z "$who" ] || [ -z "$mail" ]; then
               echo "| #$number | no commit author found |" >> "$GITHUB_STEP_SUMMARY"
             elif git -c user.name="$who" -c user.email="$mail" merge -q --no-edit -m "chore: merge main into $branch (agtoosa merge driver)" origin/main; then
               if git push -q origin "HEAD:$branch"; then
-                echo "| #$number | took in main |" >> "$GITHUB_STEP_SUMMARY"
+                echo "| #$number | took in main$note |" >> "$GITHUB_STEP_SUMMARY"
               else
                 echo "| #$number | push refused (the branch moved); next run retries |" >> "$GITHUB_STEP_SUMMARY"
               fi
