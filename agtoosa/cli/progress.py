@@ -7,11 +7,14 @@ stderr: stdout keeps only the result.
 """
 
 import os
+import re
 import shutil
 import sys
 import threading
 import time
-from typing import Any, Callable, Optional, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
+
+from agtoosa.core.security import redact_secrets
 
 STEPS = (
     ("scan", "Finding files"),
@@ -149,3 +152,51 @@ class IndexProgress:
         except (OSError, ValueError):
             self.enabled = False
             self._stop.set()
+
+
+# A finished request, said in plain words (DEV-414). Every state stays distinct: only "passed" and "reused" are good news.
+STATE_WORDS = {"passed": "passed", "reused": "already passed on the same code", "skipped": "skipped, not checked",
+               "failed": "failed", "pending": "still pending", "stale": "out of date", "queued": "queued, not published yet"}
+_CONTROL = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|[\x00-\x08\x0b-\x1f\x7f]")
+_PRIVATE = ("prompt", "request", "input", "env")
+
+
+def _say(value: Any) -> str:
+    return redact_secrets(_CONTROL.sub("", " ".join(str(value or "").split())))
+
+
+def outcome(events: Iterable[Dict[str, Any]], detail: bool = False) -> str:
+    """Up to three short parts: what changed, what was checked, and what is still needed.
+
+    ``events`` are ``{"kind": "changed"|"check"|"release"|"decision", "name", "state", "reason", "command"}``.
+    A blocker is always shown; reasons and commands only with ``detail``. Private inputs are never shown."""
+    changed: List[str] = []
+    checks: List[str] = []
+    needed: List[str] = []
+    more: List[str] = []
+    for event in events:
+        kind, name, state = event.get("kind"), _say(event.get("name")), str(event.get("state") or "")
+        if kind == "changed" and name and name not in changed:
+            changed.append(name)
+        elif kind == "check":
+            word = STATE_WORDS.get(state, "unknown")
+            line = f"{name} {word}"
+            if line not in checks:
+                checks.append(line)
+            if state == "failed":
+                needed.append(f"{name} failed: fix it or tell me to leave it")
+        elif kind == "release":
+            checks.append(f"{name} {STATE_WORDS.get(state, 'unknown')}")
+        elif kind == "decision":
+            needed.append(name)
+        if detail:
+            kept = {k: v for k, v in event.items() if k in ("reason", "command") and v and k not in _PRIVATE}
+            more += [f"  {name}: {k} {_say(v)}" for k, v in kept.items()]
+    lines = []
+    if changed:
+        lines.append("Changed: " + ", ".join(changed) + ".")
+    if checks:
+        lines.append("Checked: " + "; ".join(checks) + ".")
+    if needed:
+        lines.append("Needs you: " + "; ".join(dict.fromkeys(needed)) + ".")
+    return "\n".join(lines + (["Details:"] + more if more else [])) or "Nothing changed."

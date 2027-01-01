@@ -207,3 +207,25 @@ def test_a_broken_display_does_not_stop_the_build(ws):
 def test_spoken_time(seconds, text):
     """DEV-347 AC-1"""
     assert pg.spoken_time(seconds) == text
+
+
+EVENTS = [{"kind": "changed", "name": "the search box"}, {"kind": "changed", "name": "the search box"},
+          {"kind": "check", "name": "search tests", "state": "passed", "command": "pytest token=ghp_abcdefghijklmnopqrstuvwxyz0123456789",
+           "request": "private words"}]
+
+
+def test_a_routine_result_is_at_most_three_plain_lines():
+    # DEV-414 AC-1
+    text = pg.outcome(EVENTS)
+    assert text.splitlines() == ["Changed: the search box.", "Checked: search tests passed."]
+    assert len(pg.outcome(EVENTS + [{"kind": "decision", "name": "pick a colour"}]).splitlines()) == 3
+    assert "\x1b" not in pg.outcome([{"kind": "changed", "name": "a\x1b[31mred\x1b[0m\r"}])
+    assert pg.outcome([]) == "Nothing changed."
+
+
+def test_states_stay_distinct_and_detail_is_redacted():
+    # DEV-414 AC-2
+    said = [pg.outcome([{"kind": "check", "name": "t", "state": s}]) for s in ("passed", "reused", "skipped", "failed", "pending", "stale", "queued")]
+    assert len(set(said)) == len(said) and "unknown" in pg.outcome([{"kind": "check", "name": "t"}])
+    detail = pg.outcome(EVENTS, detail=True)
+    assert "command pytest" in detail and "ghp_abc" not in detail and "private words" not in detail
