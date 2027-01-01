@@ -1,7 +1,7 @@
 # DEV-400: Scale CI to the change and let GitHub merge
 
 > **Cycle:** DEV-400  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.3  
 > **Change:** feature  
 > **Type:** story  

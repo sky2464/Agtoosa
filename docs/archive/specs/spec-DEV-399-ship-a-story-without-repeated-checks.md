@@ -1,7 +1,7 @@
 # DEV-399: Ship a story without repeated checks
 
 > **Cycle:** DEV-399  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.3  
 > **Change:** feature  
 > **Type:** story  
