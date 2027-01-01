@@ -49,7 +49,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | 0.0.10 | Released | 2026-12-31 | 1 of 1 stories done | DEV-379 |
 | 0.0.11 | Released | 2026-12-31 | 1 of 1 stories done | DEV-380 |
 | 0.1.0 | Released | 2026-12-31 | 11 of 11 stories done | DEV-381, DEV-382, DEV-383, DEV-384, DEV-385, DEV-386, DEV-387, DEV-388, DEV-389, DEV-390, DEV-391 |
-| 0.1.1 | Planned | — | 4 of 4 stories done | DEV-392, DEV-393, DEV-394, DEV-395 |
+| 0.1.1 | Released | 2026-12-31 | 4 of 4 stories done | DEV-392, DEV-393, DEV-394, DEV-395 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
