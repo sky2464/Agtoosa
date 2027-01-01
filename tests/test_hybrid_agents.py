@@ -113,6 +113,16 @@ def test_command(tmp_path, monkeypatch):
     assert h.HybridAdapter(cli("import time;time.sleep(5)"), external()).run(request(tmp_path, seconds=.1)).timed_out
 
 
+def test_a_stopped_command_is_a_timeout_before_the_clock_says_so(tmp_path, monkeypatch):  # DEV-403 AC-1
+    def cli(code):
+        return h.HybridAdapter(h.Provider("test", "command", argv=(sys.executable, "-c", code)), external())
+    monkeypatch.setattr(h, "time", type("Clock", (), {"monotonic": staticmethod(lambda: 0.0)}))
+    result = cli("import time;time.sleep(5)").run(request(tmp_path, seconds=.1))
+    assert result.timed_out and result.exit_code == 124
+    failed = cli("raise SystemExit(3)").run(request(tmp_path))
+    assert not failed.timed_out and failed.exit_code == 1
+
+
 @pytest.fixture
 def lane(tmp_path):
     def git(*args):

@@ -4948,6 +4948,21 @@
         "title": "Ship with one push and no waiting"
       },
       "title": "Ship with one push and no waiting"
+    },
+    "DEV-403": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "Report a timed-out agent as a timeout on every clock"
+      },
+      "title": "Report a timed-out agent as a timeout on every clock"
     }
   },
   "version": 1
