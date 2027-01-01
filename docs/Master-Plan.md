@@ -50,7 +50,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | 0.0.11 | Released | 2026-12-31 | 1 of 1 stories done | DEV-380 |
 | 0.1.0 | Released | 2026-12-31 | 11 of 11 stories done | DEV-381, DEV-382, DEV-383, DEV-384, DEV-385, DEV-386, DEV-387, DEV-388, DEV-389, DEV-390, DEV-391 |
 | 0.1.1 | Released | 2026-12-31 | 4 of 4 stories done | DEV-392, DEV-393, DEV-394, DEV-395 |
-| 0.1.2 | Planned | — | 3 of 3 stories done | DEV-396, DEV-397, DEV-398 |
+| 0.1.2 | Released | 2026-12-31 | 3 of 3 stories done | DEV-396, DEV-397, DEV-398 |
 | 0.1.3 | Planned | — | 6 of 6 stories done | DEV-399, DEV-400, DEV-401, DEV-402, DEV-403, DEV-404 |
 <!-- AGTOOSA_RELEASES_END -->
 
