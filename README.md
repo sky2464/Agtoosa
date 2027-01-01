@@ -109,7 +109,7 @@ Run `agtoosa` alone to see where you are. Every other command still works: `agto
 | `/ag` | Start here: turn a plain request into a build-ready spec. With no request, or as `/ag next`, do the one next step in the plan. |
 | `/ag-plan` | Turn a request into a build-ready spec with acceptance criteria and tasks. Sets the project up on first use. |
 | `/ag-build` | Build the next task of a build-ready spec, check it, and tick it off. Includes the architecture review. |
-| `/ag-ship` | Check a finished story is ready, then release it: changelog, archive, plan update, short retro. |
+| `/ag-ship` | Check a finished story is ready and merge it; when it completes a version, publish the release too. |
 | `/ag-status` | Show the Master-Plan: what is open and delivered, linked code and tests, plan health with fixes, and the one next step; read-only. |
 <!-- AGTOOSA_COMMANDS_END -->
 

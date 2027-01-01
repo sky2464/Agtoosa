@@ -365,4 +365,4 @@ def test_the_slash_commands_ask_for_and_name_the_version():  # DEV-343 AC-10
     bodies = {w.name: w.body for w in ws.WORKFLOWS}
     assert "Ask which version comes first" in bodies["ag-plan"] and "agtoosa release rule --first" in bodies["ag-plan"]
     assert "target version" in bodies["ag-plan"] and "agtoosa release" in bodies["ag-status"]
-    assert "agtoosa ship <version> --readiness" in bodies["ag-ship"] and "leave tagging and publishing to the person" in bodies["ag-ship"]
+    assert "agtoosa ship <version> --readiness" in bodies["ag-ship"] and "Publishing the version is part of shipping" in bodies["ag-ship"]  # DEV-405 AC-1

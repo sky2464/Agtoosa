@@ -117,7 +117,7 @@ def cmd_ship_version(args: Any, root: Path) -> int:
         return 1
     lines = [f"🚀 {result['version']} is closed: CHANGELOG.md is dated {result['date']} and the Master-Plan says released",
              *[f"   ⚠️ {w}" for w in result["warnings"]],
-             f"   Nothing was tagged or published. After this is merged, a person can run: {result['tag']}"]
+             f"   Nothing is tagged or published yet. Once this is merged and CI on that commit is green, run: {result['tag']}"]
     print(json.dumps(result, indent=2) if args.json else "\n".join(lines))
     return 0
 

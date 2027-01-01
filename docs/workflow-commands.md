@@ -12,7 +12,7 @@
 - `agtoosa ship all --readiness` runs the launch checklist for the whole project. A must-have that is not met exits 1; the rest only
   warns. See [trust for teams](guides/team-trust-roadmap.md).
 - `agtoosa ship <version> [--readiness]` checks or closes a whole planned version: it dates the changelog and marks the version
-  released in the Master-Plan. It never tags or publishes. See [release planning](release-planning.md).
+  released in the Master-Plan. The command never tags or publishes; `/ag-ship` does that next. See [release planning](release-planning.md).
 - `agtoosa ship retro DEV-n` writes `docs/retros/<date>-<story>.md` (Keep / Stop / Start from the evidence ledger,
   amendment count and failed runs) and up to five follow-ups as `[PENDING]` items, also appended to
   `.agtoosa/proposals/pending.jsonl`. Nothing is added to specs or the plan until a person approves it.

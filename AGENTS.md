@@ -31,7 +31,7 @@
 
 - pytest-style tests and `unittest.TestCase` suites coexist; use temporary workspaces/databases and add regression tests including failure paths.
 - Follow existing style: 4-space Python, `snake_case` modules/functions, `PascalCase` classes, `UPPER_CASE` constants; JS camelCase. Preserve existing type hints and docstrings.
-- Commit subjects use Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`, optional scope like `feat(DEV-004):`). One PR per Epic/Spec; keep CI green. Run `agtoosa merge-driver install` once per clone so parallel stories merge without plan or changelog conflicts (`docs/merge-driver.md`).
+- Commit subjects use Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`, optional scope like `feat(DEV-004):`). One PR per Epic/Spec; keep CI green. `/ag-ship` also tags and publishes a version once its last story is merged and CI on that commit is green (`docs/releasing.md`). Run `agtoosa merge-driver install` once per clone so parallel stories merge without plan or changelog conflicts (`docs/merge-driver.md`).
 - Never commit secrets or `.env`, local `.agtoosa/` state, databases, `.venv/`, `build/`, `dist/`, or generated packaging artifacts.
 
 <!-- AGTOOSA_AGENT_RULES_START -->

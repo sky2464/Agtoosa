@@ -1,9 +1,12 @@
 # Releasing Agtoosa
 
+`/ag-ship` does all of the steps under "Cutting a release" when a story completes its version.
+
 A release is cut by pushing a version tag `vX.Y.Z`. One workflow runs, and it treats manual
 `workflow_dispatch` runs as build/verify only: they publish nothing. GitHub Releases is the only place
 Agtoosa is published. It is not published to PyPI, the VS Code Marketplace or Open VSX, and no secrets
-beyond the workflow's built-in token are needed. Pushing a release tag is owner-gated.
+beyond the workflow's built-in token are needed. Pushing a release tag is owner-gated: the owner runs
+`/ag-ship`, and has approved it to push the tag of a finished version.
 
 ## Check delivery history before tagging
 
@@ -46,10 +49,11 @@ Once the relevant release is published, users can run:
 1. Bump the version in `pyproject.toml`, `agtoosa/__init__.py` and `extension/package.json`; the MCP
    server reads `agtoosa.__version__`. `tests/test_release_workflow.py` checks they match. Then run `agtoosa ship X.Y.Z`: it refuses while a story planned for that version is open, dates
    `CHANGELOG.md` and updates the Master-Plan. See [release planning](release-planning.md).
-2. Merge to `main` with green CI, then `git tag vX.Y.Z && git push origin vX.Y.Z`.
+2. Merge to `main`, wait for green CI on the merged commit, then `git tag vX.Y.Z <commit> && git push origin vX.Y.Z`.
+   Publish versions in order, so the newest one ends up marked as latest.
 3. Watch the workflow. If `verify-version` fails, nothing is published.
 4. Verify the GitHub Release assets/checksums, `Formula/agtoosa.rb` and the VSIX for `vX.Y.Z`.
-5. Copy the attached `agtoosa.rb` over `Formula/agtoosa.rb` in this repository. Updating the public
+5. Copy the attached `agtoosa.rb` over `Formula/agtoosa.rb` in this repository and merge that. Updating the public
    tap with it needs the owner's approval.
 
 ## Not covered
