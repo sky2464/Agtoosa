@@ -477,3 +477,46 @@ def test_no_change_overhead_measurement_is_recorded_under_the_limit():
     text = next(docs.rglob("spec-DEV-287-*.md")).read_text(encoding="utf-8")
     recorded = re.search(r"no changed files.*?median ([\d.]+) ms", text)
     assert recorded and float(recorded.group(1)) <= 200
+
+
+def graph_shape(store: GraphStore) -> tuple:
+    nodes = {(n["id"], n["name"], n["path"]) for n in store.get_all_nodes()}
+    edges = {(e["source_id"], e["target_id"], e["edge_type"]) for e in store.get_all_edges()}
+    return nodes, edges
+
+
+def test_one_batch_refreshes_once_and_matches_a_clean_build(tmp_path, monkeypatch):
+    # DEV-413 AC-1
+    monkeypatch.setattr(auto_refresh, "TIME_LIMIT_SECONDS", 60.0)
+    work = tmp_path / "work"
+    store = build(work, {"calc.py": "def total():\n    return 1\n", "use.py": "from calc import total\n\ndef run():\n    return total()\n",
+                         "old.py": "def gone():\n    return 0\n"})
+    (work / "calc.py").write_text("def total():\n    return 2\n\ndef extra():\n    return total()\n", encoding="utf-8")
+    (work / "old.py").unlink()
+    (work / "use.py").rename(work / "caller.py")
+    (work / "new.py").write_text("from calc import extra\n\ndef more():\n    return extra()\n", encoding="utf-8")
+    runs = []
+    original = ParserEngine.index_workspace
+
+    def counted(self, *args, **kwargs):
+        runs.append(1)
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(ParserEngine, "index_workspace", counted)
+    assert auto_refresh.refresh_graph(work, store).fresh and len(runs) == 1
+    assert not auto_refresh.refresh_graph(work, store).refreshed and len(runs) == 1
+    clean = GraphStore(tmp_path / "clean" / "graph.db")
+    original(ParserEngine(), work, clean)
+    assert graph_shape(store) == graph_shape(clean)
+
+
+def test_a_locked_or_late_refresh_is_never_fresh(tmp_path, monkeypatch):
+    # DEV-413 AC-2
+    store = build(tmp_path, {"calc.py": "def total():\n    return 1\n"})
+    (tmp_path / "extra.py").write_text("def added():\n    return 2\n", encoding="utf-8")
+    monkeypatch.setattr(auto_refresh, "_acquire_lock", lambda *a: (None, False))
+    locked = auto_refresh.refresh_graph(tmp_path, store)
+    assert locked.reason == "locked" and locked.stale and not locked.fresh
+    monkeypatch.setattr(auto_refresh, "TIME_LIMIT_SECONDS", -1.0)
+    late = auto_refresh.refresh_graph(tmp_path, store)
+    assert late.reason == "timeout" and not late.fresh

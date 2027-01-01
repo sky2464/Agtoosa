@@ -42,7 +42,7 @@ See the [release decisions and user journeys](../architecture/invisible-engineer
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Do: Coalesce an edit batch into one incremental update, preserving current locking, timeout handling and a bounded rebuild path for unresolved changes. Change only: `agtoosa/workflow/auto_refresh.py`, `tests/test_auto_refresh.py`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Compare incremental and clean snapshots for add, rename, delete and a locked database using deterministic time. Done when: `python -m pytest -q tests/test_auto_refresh.py` passes with regression cases for AC-1 and AC-2.
+- [x] **Task 1.1**: Do: Coalesce an edit batch into one incremental update, preserving current locking, timeout handling and a bounded rebuild path for unresolved changes. Change only: `agtoosa/workflow/auto_refresh.py`, `tests/test_auto_refresh.py`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Compare incremental and clean snapshots for add, rename, delete and a locked database using deterministic time. Done when: `python -m pytest -q tests/test_auto_refresh.py` passes with regression cases for AC-1 and AC-2.
 
 - [ ] **Task 2.1**: Do: Extend the existing pass record with schema, command, inputs including consumed docs, dependency versions, interpreter, platform, policy and graph relevance. Recheck after execution and write atomically. Change only: `agtoosa/workflow/testing_scope.py`, `tests/test_verification_reuse.py`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Vary one field at a time; test mid-run edits, absent Git, malformed records and failed results. Done when: `python -m pytest -q tests/test_verification_reuse.py` passes with regression cases for AC-3 and AC-4.
 
@@ -73,3 +73,7 @@ See the [release decisions and user journeys](../architecture/invisible-engineer
 ## Approval
 
 - 2027-01-01: approved by Perplexity Computer (spec 09034c13f0a0), recorded by an agent
+
+## Evidence
+
+- 2027-01-01 Task 1.1: `../Agtoosa/.venv/bin/python -m pytest -q tests/test_auto_refresh.py` passed (exit 0)
