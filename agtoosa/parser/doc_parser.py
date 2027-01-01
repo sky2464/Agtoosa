@@ -1,6 +1,7 @@
 """Parser for Agtoosa specifications, ADRs, and lifecycle markdown artifacts."""
 
 import re
+from agtoosa.core import criteria as criterion_reader
 from pathlib import Path
 from typing import List, Optional, Tuple
 from urllib.parse import unquote, urlparse
@@ -153,61 +154,12 @@ class MarkdownDocParser(BaseParser):
                 )
             )
 
-            # Extract Acceptance Criteria (Bulleted or Table)
-            crit_seen = set()
-            for crit_match in self.CRITERION_REGEX.finditer(content):
-                crit_code = crit_match.group(1)  # e.g. AC-1
-                crit_text = crit_match.group(2).strip()
-                crit_seen.add(crit_code)
+            for crit_code, crit_text, line_idx in criterion_reader.parse(content)[0]:
                 crit_node_id = f"criterion:{story_id_num}:{crit_code}"
-                line_idx = content[: crit_match.start()].count("\n") + 1
-
-                nodes.append(
-                    Node(
-                        id=crit_node_id,
-                        name=f"{story_id_num} {crit_code}",
-                        node_type=NodeType.CRITERION,
-                        path=rel_path,
-                        start_line=line_idx,
-                        docstring=crit_text,
-                        metadata={"criterion_code": crit_code}
-                    )
-                )
-                edges.append(
-                    Edge(
-                        source_id=story_node_id,
-                        target_id=crit_node_id,
-                        edge_type=EdgeType.DEFINES
-                    )
-                )
-
-            for table_match in self.TABLE_CRITERION_REGEX.finditer(content):
-                crit_code = table_match.group(1)  # e.g. AC-01
-                crit_text = table_match.group(2).strip()
-                if crit_code in crit_seen:
-                    continue
-                crit_seen.add(crit_code)
-                crit_node_id = f"criterion:{story_id_num}:{crit_code}"
-                line_idx = content[: table_match.start()].count("\n") + 1
-
-                nodes.append(
-                    Node(
-                        id=crit_node_id,
-                        name=f"{story_id_num} {crit_code}",
-                        node_type=NodeType.CRITERION,
-                        path=rel_path,
-                        start_line=line_idx,
-                        docstring=crit_text,
-                        metadata={"criterion_code": crit_code}
-                    )
-                )
-                edges.append(
-                    Edge(
-                        source_id=story_node_id,
-                        target_id=crit_node_id,
-                        edge_type=EdgeType.DEFINES
-                    )
-                )
+                nodes.append(Node(id=crit_node_id, name=f"{story_id_num} {crit_code}",
+                                  node_type=NodeType.CRITERION, path=rel_path, start_line=line_idx,
+                                  docstring=crit_text, metadata={"criterion_code": crit_code}))
+                edges.append(Edge(source_id=story_node_id, target_id=crit_node_id, edge_type=EdgeType.DEFINES))
 
             # Extract Tasks
             for idx, task_match in enumerate(self.TASK_REGEX.finditer(content), start=1):

@@ -33,7 +33,7 @@ def parse(text):
             if not columns:
                 labels = [v.casefold() for v in cells]
                 ids = [i for i, v in enumerate(labels) if v in ("id", "ac", "ac id", "criterion id", "ac-id")]
-                desc = [i for i, v in enumerate(labels) if v in ("criterion", "criteria", "description", "acceptance criterion", "acceptance criteria", "requirement", "condition", "gate")]
+                desc = [i for i, v in enumerate(labels) if v in ("criterion", "criteria", "ears", "description", "acceptance criterion", "acceptance criteria", "requirement", "condition", "gate")]
                 if ids and desc:
                     columns = ids[0], desc[0]
                 elif ids:

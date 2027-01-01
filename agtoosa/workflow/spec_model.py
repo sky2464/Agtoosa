@@ -1,6 +1,7 @@
 """Read a spec file into data: acceptance criteria, tasks, work packages and verify commands."""
 
 import re
+from agtoosa.core import criteria as criterion_reader
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -38,9 +39,6 @@ def read(root: Path, story: str) -> Dict[str, Any]:
             elif not all(set(c) <= set(":-") for c in cells):
                 spec["packages"].append(_row_package(header, cells))
             continue
-        m = AC.match(line)
-        if m:
-            spec["acs"].append({"id": m.group(1), "text": m.group(2).strip()})
         m = TASK.match(line)
         if m:
             spec["tasks"].append({"id": m.group(2), "text": m.group(3).strip(), "done": m.group(1).lower() == "x"})
@@ -49,6 +47,7 @@ def read(root: Path, story: str) -> Dict[str, Any]:
             spec["packages"].append(_package(m.group(1), m.group(2)))
         if "verify" in section and line.startswith("- "):
             spec["verify"] += CMD.findall(line)
+    spec["acs"] = [{"id": key, "text": body} for key, body in criterion_reader.pairs(text)]
     return spec
 
 
