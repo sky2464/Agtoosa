@@ -4708,6 +4708,96 @@
         "title": "Accept Windows command patch line endings before checking owned files"
       },
       "title": "Accept Windows command patch line endings before checking owned files"
+    },
+    "DEV-392": {
+      "actual": 1.0,
+      "depends_on": [],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "Make legacy migration repeatable and reversible"
+      },
+      "title": "Make legacy migration repeatable and reversible"
+    },
+    "DEV-393": {
+      "actual": 1.0,
+      "depends_on": [
+        "DEV-392"
+      ],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [
+          "DEV-392"
+        ],
+        "status": "done",
+        "title": "Read legacy criteria and convert IDs without losing evidence"
+      },
+      "title": "Read legacy criteria and convert IDs without losing evidence"
+    },
+    "DEV-394": {
+      "actual": 1.0,
+      "depends_on": [
+        "DEV-392",
+        "DEV-393"
+      ],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [
+          "DEV-392",
+          "DEV-393"
+        ],
+        "status": "done",
+        "title": "Repair tracked docs casing and verified obsolete hooks"
+      },
+      "title": "Repair tracked docs casing and verified obsolete hooks"
+    },
+    "DEV-395": {
+      "actual": 1.0,
+      "depends_on": [
+        "DEV-392",
+        "DEV-393",
+        "DEV-394"
+      ],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [
+          "DEV-392",
+          "DEV-393",
+          "DEV-394"
+        ],
+        "status": "done",
+        "title": "Check updates and migrate projects automatically with opt-outs"
+      },
+      "title": "Check updates and migrate projects automatically with opt-outs"
     }
   },
   "version": 1

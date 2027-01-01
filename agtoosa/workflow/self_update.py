@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Callable, List, Optional, Tuple
 
 from agtoosa.core import install_source
+from agtoosa.workflow import update_project
 
 LATEST = "https://api.github.com/repos/sky2464/Agtoosa/releases/latest"
 DOWNLOADS = "https://github.com/sky2464/Agtoosa/releases/download/"
@@ -149,23 +150,54 @@ def _update_source(root: Path) -> int:
 
 
 def run(root: Path, current: str, allow_unverified: bool = False, accept_breaking: bool = False,
-        opener: Optional[Opener] = None, folder: Optional[Path] = None) -> int:
+        opener: Optional[Opener] = None, folder: Optional[Path] = None, *, check=False, confirm=False,
+        yes=False, no_migrate=False, keep_legacy_ids=False, skip_case_fix=False, keep_legacy_hooks=False) -> int:
     """Update this copy; 0 when it is up to date afterwards."""
     opener = opener or fetch_bytes
     print("🚀 Checking for AgToosa updates...")
-    method = install_source.install_method()
-    own_tool = method in ("uv", "pipx") and shutil.which(method)
-    if not own_tool and _is_source(root):
+    if confirm and yes:
+        raise UpdateError("--yes conflicts with --confirm")
+    source = _is_source(root)
+    if not check and source and install_source.install_method() not in ("uv", "pipx"):
+        print(f"Source checkout ({current}): pull and reinstall; no project migration")
+        if confirm and not update_project.consent():
+            raise UpdateError("cancelled before changes")
         return _update_source(root)
 
     release = newest_release(opener)
-    if version_numbers(release.version) <= version_numbers(current):
-        print(f"✅ Nothing to install: you have {current}, and the newest release is {release.version}")
+    newer = version_numbers(release.version) > version_numbers(current)
+    breaking = newer and is_breaking(current, release.version)
+    print(f"Installed: {current}; latest: {release.version}; breaking: {'yes' if breaking else 'no'}")
+    options = dict(keep_legacy_ids=keep_legacy_ids, skip_case_fix=skip_case_fix,
+                   keep_legacy_hooks=keep_legacy_hooks)
+    skip = no_migrate or source or (newer and allow_unverified)
+    if skip:
+        print("Project migration skipped.")
+    try:
+        pending = [] if skip else update_project.preview(root, options)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        raise UpdateError(f"Project preflight blocked: {exc}. Review or use --no-migrate.") from exc
+    update_project.summary(pending)
+    if check:
+        if breaking:
+            print("Requires --accept-breaking")
+        if newer and not release.checksum_url:
+            print("No published checksum; verified installation blocked")
         return 0
-    if is_breaking(current, release.version) and not accept_breaking:
+    if breaking and not accept_breaking:
         raise UpdateError(f"{release.version} may need changes in your projects (you have {current}), so it was not installed. "
                           f"Read {DOWNLOADS.replace('download/', 'tag/')}v{release.version} and then run: "
                           "agtoosa update --accept-breaking")
+    if confirm and (newer or pending) and not update_project.consent():
+        raise UpdateError("cancelled before changes")
+    if not newer:
+        print(f"✅ Nothing to install: you have {current}, and the newest release is {release.version}")
+        if pending:
+            try:
+                update_project.apply_checked(root, pending, options)
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                raise UpdateError(f"Tool remains at {current}; {exc}. Run agtoosa update --check.") from exc
+        return 0
     print(f"   • Downloading {release.version} (you have {current})")
     extras = install_source.installed_extras()
     if extras:
@@ -181,6 +213,11 @@ def run(root: Path, current: str, allow_unverified: bool = False, accept_breakin
                 if old != wheel:
                     old.unlink(missing_ok=True)
             print(f"✅ AgToosa updated to {release.version}")
+            if pending:
+                try:
+                    update_project.installed(root, release.version, pending, options)
+                except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                    raise UpdateError(str(exc)) from exc
             return 0
     # No remote-script fallback: piping an unverified script into a shell is unsafe.
     raise UpdateError("the update could not be installed. Review the installer and run it yourself: "

@@ -89,6 +89,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/core/citations.py` — Citations for context packs (DEV-255): where an item came from, why it is there, is it stale.
 - `agtoosa/core/context_compiler.py` — Context Compiler v2: High-signal, token-efficient graph prompt packs for AI coding agents.
 - `agtoosa/core/context_selection.py` — Shared context selection for every pack (DEV-286). Pure functions: callers read the graph and pass data in.
+- `agtoosa/core/criteria.py` — Read acceptance criteria consistently, retaining line numbers for the graph.
 - `agtoosa/core/evidence.py` — Evidence decision core (DEV-217): four-state evidence, obligations and guarded completion.
 - `agtoosa/core/findings.py` — Normalized findings, coverage receipts, SARIF 2.1.0 and the exit-code contract (DEV-244, DEV-245).
 - `agtoosa/core/install_source.py` — How this copy of Agtoosa was installed, and the command that reinstalls it (DEV-346).
@@ -245,12 +246,14 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/build_loop.py` — Build one thin slice at a time, and capture small tasks without a spec (DEV-228).
 - `agtoosa/workflow/capability_ledger.py` — Capability and evidence ledger (DEV-069).
 - `agtoosa/workflow/capsule_export.py` — Render a handoff capsule for the agent that will do the work (DEV-336). The JSON capsule stays the only format.
+- `agtoosa/workflow/case_repair.py` — Plan tracked path casing fixes without relying on the filesystem's case rules.
 - `agtoosa/workflow/change_base.py` — Find the commit a branch started from, and download it when this clone does not have it (DEV-317).
 - `agtoosa/workflow/checkpoints.py` — Human verification checkpoints at the end of a build phase (DEV-261).
 - `agtoosa/workflow/command_log.py` — One structured line per command run, so a failed run stays visible in ``agtoosa doctor`` (DEV-334).
 - `agtoosa/workflow/compliance.py` — Security validation at every stage with a compliance report (DEV-208).
 - `agtoosa/workflow/constitution.py` — Project constitution checked by every spec and plan (DEV-213).
 - `agtoosa/workflow/context_evidence.py` — Context explain, coverage diagnostics and the pack-versus-plain-search rubric (DEV-255).
+- `agtoosa/workflow/criteria_conversion.py` — Build scoped edits without modifying evidence or executing project code.
 - `agtoosa/workflow/cross_review.py` — Second-model review: a redacted prompt to hand to another model, and its answer as evidence (DEV-334).
 - `agtoosa/workflow/debug_qa.py` — Guided debugging and AC-mapped QA (DEV-229).
 - `agtoosa/workflow/decision_step.py` — Decision-focused next step: one decision, at most two options, one recommendation (DEV-219).
@@ -270,6 +273,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/global_install.py` — User-global install and AI CLI detection (DEV-216, DEV-224). The home directory is a parameter, never assumed.
 - `agtoosa/workflow/handoff.py` — Handoff capsules and the result import gate (DEV-235).
 - `agtoosa/workflow/hook_guard.py` — Agent-host hook guard (DEV-200): enforce rules before a tool runs instead of asking in prose.
+- `agtoosa/workflow/hook_repair.py` — Classify legacy settings by identity, never by executing workspace scripts.
 - `agtoosa/workflow/hybrid_agents.py` — Policy-gated, patch-only agent adapters. Provider configuration is operator-owned.
 - `agtoosa/workflow/instruction_audit.py` — Read-only audit of the instruction files agents load (DEV-304).
 - `agtoosa/workflow/intake.py` — Project intake: context files, goal contracts and readiness gates (DEV-226).
@@ -343,6 +347,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/studio_data.py` — Read models and the two actions behind Studio's Home, Specs, Plan and Agents screens (DEV-291).
 - `agtoosa/workflow/testing_scope.py` — Right-sized testing: tests only when needed or asked (DEV-184).
 - `agtoosa/workflow/tracker.py` — Tracker mirror: neutral export, GitHub issue payloads, idempotent sync plan and proposal-only import (DEV-238).
+- `agtoosa/workflow/update_project.py` — Preflight a single workspace and hand its exact plan to the installed tool.
 - `agtoosa/workflow/verified_actions.py` — Verified-action contracts for check and repair suggestions (DEV-273 AC-5).
 - `agtoosa/workflow/verified_loop.py` — Opt-in queue runner. Only trusted operator tooling can attest or publish.
 - `agtoosa/workflow/verify.py` — Deterministic verifier gates (DEV-232): a numbered suite with stable exit codes.

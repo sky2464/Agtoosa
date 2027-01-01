@@ -13,6 +13,7 @@ without a shell and only their exit code and a short redacted tail are kept.
 """
 
 import datetime
+from agtoosa.core import criteria as criterion_reader
 import hashlib
 import json
 import re
@@ -60,7 +61,7 @@ def spec_fingerprint(text: str) -> str:
 
 def obligations(root: Path, story: str) -> List[Dict[str, str]]:
     text = _spec_path(root, story).read_text(encoding="utf-8")
-    return [{"id": m.group(1), "text": m.group(2).strip()} for m in CRITERION.finditer(text)]
+    return [{"id": key, "text": body} for key, body in criterion_reader.pairs(text)]
 
 
 def ledger_path(root: Path, story: str) -> Path:
@@ -148,6 +149,17 @@ def status(root: Path, story: str) -> Dict[str, Any]:
     text = _spec_path(root, story).read_text(encoding="utf-8")
     current = spec_fingerprint(text)
     entries = _read_ledger(root, story)
+    alias = root / ".agtoosa/criterion-aliases" / f"{story}.json"
+    if alias.is_file() and alias.resolve().is_relative_to(root.resolve()):
+        mapping = json.loads(alias.read_text(encoding="utf-8"))
+        if mapping["story"] == story and mapping["after"] == current:
+            inverse = {v: k for k, v in mapping["ids"].items()}
+            original = criterion_reader.REFERENCE.sub(lambda m: inverse.get(m[0], m[0]), text)
+            if spec_fingerprint(original) == mapping["before"]:
+                for entry in entries:
+                    if entry.get("spec") == mapping["before"]:
+                        entry["criterion"] = mapping["ids"].get(entry["criterion"], entry["criterion"])
+                        entry["spec"] = current
     rows = []
     for ob in obligations(root, story):
         mine = [e for e in entries if e.get("criterion") == ob["id"]]

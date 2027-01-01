@@ -6,6 +6,7 @@ in the evidence ledger (DEV-217), so QA output is evidence, and failing criteria
 """
 
 import ast
+from agtoosa.core import criteria as criterion_reader
 import datetime
 import json
 import re
@@ -23,7 +24,7 @@ from agtoosa.workflow import build_loop as bl
 PHASES = ["Build a feedback loop", "Reproduce", "Minimise", "Hypothesise", "Fix", "Regression-test"]
 QUICK_PHASES = 3
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,60}$")
-AC_ID = re.compile(r"\bAC-\d+\b")
+AC_ID = criterion_reader.REFERENCE
 
 
 class DebugQAError(ValueError):

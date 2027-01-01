@@ -8,6 +8,13 @@ from pathlib import Path
 from agtoosa.workflow import workflow_skills as ws
 
 
+def test_maintenance_precedes_product_routing():  # DEV-395 AC-2
+    body = next(w.body for w in ws.WORKFLOWS if w.name == "ag")
+    assert body.index("/ag update --check") < body.index("agtoosa onboard")
+    for phrase in ("/ag upgrade", "/ag update agtoosa", "update the cart", "never add --yes", "Forward explicit"):
+        assert phrase in body
+
+
 def test_catalog_is_valid_and_within_budget():
     assert ws.validate() == []
     assert ws.upfront_cost() <= ws.UPFRONT_BUDGET_CHARS

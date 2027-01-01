@@ -21,6 +21,8 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -43,8 +45,9 @@ def _sha(path: Path) -> str:
 def _legacy_docs_dir(root: Path) -> Optional[Path]:
     for child in root.iterdir():
         if child.is_dir() and child.name.lower() == "docs":
+            _assert_inside(root, child)
             names = {c.name.lower() for c in child.iterdir()}
-            if any(name.startswith("agtoosa_") for name in names) or names & {"master-plan.md", "archived", "context"}:
+            if any(name.startswith(("agtoosa_", "agtoosa-")) for name in names) or names & {"master-plan.md", "archived", "context", "legacy", "specs"}:
                 return child
     return None
 
@@ -61,14 +64,20 @@ def _legacy_command_files(root: Path) -> List[Path]:
         base = root / platform_root
         if not base.is_dir():
             continue
-        for path in sorted(base.rglob("*")):
+        _assert_inside(root, base)
+        folders = [base] if "/" in platform_root else [base / part for part in ("commands", "skills", "prompts")]
+        for folder in folders:
+            _assert_inside(root, folder)
+        for path in sorted(p for folder in folders for p in folder.rglob("*")):
             if not path.is_file():
                 continue
             rel = path.relative_to(base)
             if "legacy-agtoosa" in rel.parts:
                 continue
-            if any(part.startswith("agtoosa-") for part in rel.parts) and not _is_current(path):
-                commands.append(path)
+            if any(part.startswith("agtoosa-") for part in rel.parts) and path.suffix in {".md", ".toml"}:
+                _assert_inside(root, path)
+                if not _is_current(path):
+                    commands.append(path)
     return commands
 
 
@@ -95,6 +104,12 @@ def _assert_inside(root: Path, path: Path) -> None:
         raise MigrateError(f"cannot resolve migration path: {path}") from exc
     if resolved != root_resolved and root_resolved not in resolved.parents:
         raise MigrateError(f"refusing path outside workspace root: {path}")
+    if not path.is_relative_to(root) or ".." in path.relative_to(root).parts:
+        raise MigrateError(f"unsafe migration path: {path}")
+    for part in path.relative_to(root).parts:
+        root = root / part
+        if root.is_symlink() or part.casefold() == ".git":
+            raise MigrateError(f"unsafe migration path: {path}")
 
 
 def _docs_target(rel_from_docs: Path, root: Path, src: Path, dest) -> Optional[str]:
@@ -128,31 +143,44 @@ def _docs_target(rel_from_docs: Path, root: Path, src: Path, dest) -> Optional[s
     if low.startswith("agtoosa-") and low.endswith(".sh"):
         target = "docs/tools/" + name
         return place(target, target)
-    target = "docs/legacy/" + rel_from_docs.as_posix()
-    return place(target, target)
+    if len(parts) == 1 and low.startswith("agtoosa_"):
+        return dest("docs/legacy/" + name)
+    return None
 
 
-def plan(root: Path) -> List[Dict[str, str]]:
+def _plan(root: Path, *, keep_legacy_ids=False, skip_case_fix=False, keep_legacy_hooks=False):
     """Ordered operations: move src -> dst, or modify path (adapter block injection)."""
     found = detect(root)
-    if not found["is_legacy"]:
+    from agtoosa.workflow import case_repair, hook_repair
+    try:
+        pairs, changes = ([], {}) if skip_case_fix else case_repair.plan(root)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        raise MigrateError(f"cannot normalize docs: {exc}") from exc
+    notes, settings = ([], None) if keep_legacy_hooks else hook_repair.inspect(root)
+    if notes and not settings:
+        raise MigrateError("; ".join(notes) + "; use --keep-legacy-hooks")
+    if not found["is_legacy"] and not list_migrations(root) and not pairs and not settings and not (root / ".agtoosa").is_dir():
         raise MigrateError("no AgToosa-legacy files found (Docs/AgToosa_*, Docs/Master-Plan.md, platform agtoosa-* commands)")
     ops: List[Dict[str, str]] = []
     taken = set()
 
     def dest(path: str) -> str:
-        base, n, cand = Path(path), 1, path
-        while cand in taken or (root / cand).exists():
-            n += 1
-            cand = base.with_name(f"{base.stem}-legacy{n}{base.suffix}").as_posix()
-        taken.add(cand)
-        return cand
+        _assert_inside(root, root / path)
+        if path.casefold() in taken or (root / path).exists():
+            raise MigrateError(f"destination collision: {path}")
+        taken.add(path.casefold())
+        return path
 
     if found["legacy_docs"]:
         docs = root / found["legacy_docs"]
         for src in sorted(p for p in docs.rglob("*") if p.is_file()):
             _assert_inside(root, src)
             rel = src.relative_to(root)
+            part = src.relative_to(docs).parts[0].lower()
+            if (pairs or skip_case_fix) and part in {"master-plan.md", "context"}:
+                continue
+            if src.relative_to(docs).parts[0].lower() in {"legacy", "specs", "tools", "archive"}:
+                continue
             target = _docs_target(src.relative_to(docs), root, src, dest)
             if target is None or target == rel.as_posix() or _same_file(src, root / target):
                 continue
@@ -165,11 +193,50 @@ def plan(root: Path) -> List[Dict[str, str]]:
         platform_root = next(r for r in LEGACY_PLATFORM_ROOTS if cmd_path.as_posix().startswith(r + "/"))
         sub = cmd_path.relative_to(platform_root)
         ops.append({"op": "move", "src": cmd, "dst": dest(f"{platform_root}/legacy-agtoosa/{sub.as_posix()}")})
-    for pid in CONTEXT_PLATFORMS:
+    for pid in CONTEXT_PLATFORMS if ops else ():
         f = adapters.PLATFORMS[pid]["file"]
         if not any(o["op"] == "modify" and o["dst"] == f for o in ops):
             ops.append({"op": "modify" if (root / f).exists() else "create", "src": "", "dst": f, "platform": pid})
+    if found["legacy_docs"] and not keep_legacy_ids:
+        from agtoosa.workflow.criteria_conversion import edits
+        try:
+            converted = edits(root, docs, _assert_inside, changes)
+            changes.update(converted)
+        except ValueError as exc:
+            raise MigrateError(str(exc)) from exc
+    if settings:
+        changes[root / ".claude/settings.json"] = settings
+    if changes:
+        for path, content in changes.items():
+            rel = path.relative_to(root).as_posix()
+            op = next((o for o in ops if o.get("src") == rel), None)
+            if not op:
+                op = {"op": "modify" if path.exists() else "create", "dst": rel, "src": ""}
+                ops.append(op)
+            op["content"] = content
+            op["result"] = hashlib.sha256(content.encode()).hexdigest()
+            if rel == ".claude/settings.json":
+                op["actions"] = notes
+            if rel.startswith(".agtoosa/criterion-aliases/"):
+                op["mapping"] = json.loads(content)["ids"]
+    for op in ops:
+        for key in ("src", "dst"):
+            if op.get(key):
+                original = op[key]
+                op[key] = case_repair.translate(original, pairs)
+                if original != op[key] and (key == "src" or not op.get("src")):
+                    op["original"] = original
+    ops = [{"op": "case", "src": old, "dst": new} for old, new in pairs] + ops
+    _check(root, ops)
     return ops
+
+
+def _public(ops):
+    return [{k: v for k, v in op.items() if k != "content"} for op in ops]
+
+
+def plan(root: Path, **options):
+    return _public(_plan(root, **options))
 
 
 def _snapshot(root: Path) -> Dict[str, str]:
@@ -180,64 +247,132 @@ def _snapshot(root: Path) -> Dict[str, str]:
     return out
 
 
-def apply(root: Path) -> Dict[str, Any]:
-    ops = plan(root)
+def _git(root, *args):
+    run = subprocess.run(["git", "--literal-pathspecs", "-C", str(root), *args],
+                         env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"}, capture_output=True, timeout=30)
+    if run.returncode:
+        raise MigrateError(f"Git {args[0]} failed; check the index and working tree")
+    return run.stdout.decode("utf-8")
+
+
+def _index(root, paths, clean=False):
+    if not (root / ".git").exists() or not paths:
+        return ""
+    if clean and _git(root, "status", "--porcelain", "--untracked-files=no", "--", *paths):
+        raise MigrateError("conflicting staged or unstaged edits; commit or stash affected files first")
+    return _git(root, "ls-files", "--stage", "-z", "--", *paths)
+
+
+def _paths(ops):
+    return sorted({op[k] for op in ops for k in ("src", "dst") if op.get(k)})
+
+
+def _check(root, ops):
+    for rel in _paths(ops):
+        _assert_inside(root, root / rel)
+    _assert_inside(root, root / MIGRATIONS)
+    for op in ops:
+        path = root / (op.get("original") or op.get("src") or op["dst"])
+        if path.is_file():
+            op["before"] = _sha(path)
+    return _index(root, _paths(ops), clean=True) if ops else ""
+
+
+def _undo(root, ops, backup, dirs):
+    for op in reversed(ops):
+        src = op.get("src") or op["dst"]
+        dst = root / op["dst"]
+        if op["op"] == "case":
+            from agtoosa.workflow.case_repair import rename
+            rename(root, op["dst"], src)
+            continue
+        if op["op"] in ("move", "create"):
+            dst.unlink(missing_ok=True)
+        if op["op"] != "create":
+            (root / src).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(backup / src, root / src)
+    for d in sorted(dirs, key=lambda x: -x.count("/")):
+        try:
+            (root / d).rmdir()
+        except OSError:
+            pass
+
+
+def apply(root: Path, *, expected=None, **options) -> Dict[str, Any]:
+    ops = _plan(root, **options)
+    index = _check(root, ops)
+    if expected is not None and expected != _public(ops):
+        raise MigrateError("migration plan changed; preview again")
+    if not ops:
+        return {"id": None, "operations": 0, "moved": 0, "data_lost": [], "backup": None}
     mid = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     tx = root / MIGRATIONS / mid
     backup = tx / "backup"
-    before = _snapshot(root)
-    manifest: Dict[str, Any] = {"id": mid, "ops": [], "created_files": [], "created_dirs": []}
-    created_dirs = set()
+    tx.mkdir(mode=0o700, parents=True)
+    completed, dirs = [], set()
+    manifest = {"id": mid, "ops": completed, "created_dirs": [], "index_before": index, "data_lost": []}
 
-    def ensure_dir(path: Path) -> None:
-        missing = []
-        cur = path
-        while not cur.exists():
-            missing.append(cur)
-            cur = cur.parent
-        for d in reversed(missing):
-            d.mkdir()
-            created_dirs.add(d.relative_to(root).as_posix())
+    def persist():
+        manifest["created_dirs"] = sorted(dirs)
+        temp = tx / "manifest.tmp"
+        temp.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        temp.replace(tx / "manifest.json")
 
-    def save_original(rel: str) -> None:
-        target = backup / rel
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(root / rel, target)
-
-    for op in ops:
-        rec = dict(op)
-        if op["op"] == "move":
-            _assert_inside(root, root / op["src"])
-            _assert_inside(root, root / op["dst"])
-            save_original(op["src"])
-            rec["sha"] = _sha(root / op["src"])
-            ensure_dir((root / op["dst"]).parent)
-            shutil.move(str(root / op["src"]), str(root / op["dst"]))
-            manifest["created_files"].append(op["dst"])
-        else:
-            if op["op"] == "modify":
-                save_original(op["dst"])
-                rec["sha_before"] = _sha(root / op["dst"])
-            else:
-                ensure_dir((root / op["dst"]).parent)
-                manifest["created_files"].append(op["dst"])
-            adapters.install(root, [op["platform"]], journal=False)
-            rec["sha_after"] = _sha(root / op["dst"])
-        manifest["ops"].append(rec)
-    manifest["created_dirs"] = sorted(created_dirs, key=lambda d: -d.count("/"))
-    after = _snapshot(root)
-    lost = [rel for rel, sha in before.items()
-            if not any(o["op"] == "move" and o["src"] == rel and after.get(o["dst"]) == sha for o in manifest["ops"])
-            and after.get(rel) != sha and not (backup / rel).is_file()]
-    manifest["data_lost"] = lost
-    tx.mkdir(parents=True, exist_ok=True)
-    (tx / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    return {"id": mid, "operations": len(ops), "moved": sum(o["op"] == "move" for o in ops), "data_lost": lost,
-            "backup": backup.relative_to(root).as_posix()}
+    try:
+        persist()
+        for op in ops:
+            rec = {k: v for k, v in op.items() if k != "content"}
+            rel = op.get("src") or op["dst"]
+            src, dst = root / rel, root / op["dst"]
+            for path in (src, dst):
+                _assert_inside(root, path)
+            if op["op"] == "case":
+                from agtoosa.workflow.case_repair import rename
+                rename(root, rel, op["dst"])
+                completed.append(rec)
+                persist()
+                continue
+            if op["op"] in ("move", "create") and dst.exists():
+                raise MigrateError(f"destination collision: {dst}")
+            if op["op"] != "create":
+                if _sha(src) != op.get("before"):
+                    raise MigrateError(f"changed input: {rel}")
+                target = backup / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src, target)
+            for directory in reversed(dst.parents):
+                if not directory.exists():
+                    directory.mkdir()
+                    dirs.add(directory.relative_to(root).as_posix())
+            completed.append(rec)
+            persist()
+            if op["op"] == "move":
+                src.rename(dst)
+            if "content" in op:
+                dst.write_bytes(op["content"].encode("utf-8"))
+            elif op["op"] != "move":
+                adapters.install(root, [op["platform"]], journal=False)
+            rec["sha_after"] = _sha(dst)
+            rec["mode_after"] = dst.stat().st_mode
+            persist()
+        manifest["index_after"] = _index(root, _paths(ops))
+        persist()
+    except Exception as exc:
+        try:
+            _undo(root, completed, backup, dirs)
+        except Exception as recovery:
+            raise MigrateError(f"incomplete recovery; retain {tx}: {recovery}") from exc
+        shutil.rmtree(tx)
+        raise MigrateError(f"migration rolled back: {exc}") from exc
+    return {"id": mid, "operations": len(ops), "moved": sum(o["op"] == "move" for o in ops),
+            "data_lost": [], "backup": backup.relative_to(root).as_posix()}
 
 
 def _manifest(root: Path, mid: str) -> Dict[str, Any]:
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", mid):
+        raise MigrateError("invalid migration ID")
     path = root / MIGRATIONS / mid / "manifest.json"
+    _assert_inside(root, path)
     if not path.is_file():
         raise MigrateError(f"no migration '{mid}'")
     return json.loads(path.read_text(encoding="utf-8"))
@@ -252,28 +387,26 @@ def revert(root: Path, mid: str, force: bool = False) -> Dict[str, Any]:
     m = _manifest(root, mid)
     backup = root / MIGRATIONS / mid / "backup"
     changed = []
+    for name in _paths(m["ops"]) + m["created_dirs"]:
+        _assert_inside(root, root / name)
+    if "index_after" in m and _index(root, _paths(m["ops"])) != m["index_after"]:
+        raise MigrateError("Git index changed since migration")
     for op in m["ops"]:
+        if op["op"] == "case":
+            continue
         cur = root / op["dst"]
-        expect = op.get("sha") or op.get("sha_after")
-        if not cur.is_file() or _sha(cur) != expect:
+        if op["op"] != "create":
+            source = backup / (op.get("src") or op["dst"])
+            _assert_inside(backup, source)
+            if not source.is_file() or op.get("before", _sha(source)) != _sha(source):
+                raise MigrateError("missing or altered backup")
+        if (not cur.is_file() or _sha(cur) != (op.get("sha_after") or op.get("sha"))
+                or cur.stat().st_mode != op.get("mode_after", cur.stat().st_mode)
+                or (op["op"] == "move" and (root / op["src"]).exists())):
             changed.append(op["dst"])
     if changed and not force:
-        raise MigrateError("these files changed since the migration, so reverting would lose edits: "
-                           + ", ".join(changed) + ". Re-run with --force to restore the originals anyway.")
-    for op in m["ops"]:
-        cur = root / op["dst"]
-        if op["op"] in ("move", "create") and cur.exists():
-            cur.unlink()
-    for op in m["ops"]:
-        rel = op["src"] if op["op"] == "move" else op["dst"]
-        if op["op"] in ("move", "modify"):
-            (root / rel).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(backup / rel, root / rel)
-    for d in m["created_dirs"]:
-        try:
-            (root / d).rmdir()
-        except OSError:
-            pass
+        raise MigrateError("files changed since the migration: " + ", ".join(changed))
+    _undo(root, m["ops"], backup, m["created_dirs"])
     shutil.rmtree(root / MIGRATIONS / mid)
     for leftover in (root / MIGRATIONS, root / ".agtoosa"):
         try:

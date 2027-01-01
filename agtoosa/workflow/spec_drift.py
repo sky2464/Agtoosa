@@ -18,6 +18,7 @@ Overrides reuse the logged human approvals of ``agtoosa override`` under the rul
 from __future__ import annotations
 
 import fnmatch
+from agtoosa.core import criteria as criterion_reader
 import json
 import os
 import re
@@ -51,7 +52,7 @@ APPROVED_WORDS = ("build-ready", "in progress", "done", "delivered", "shipped", 
                   "implemented", "verified", "closed")
 UNAPPROVED_WORDS = ("planned", "draft", "backlog", "proposed", "amended", "needs re-approval")
 STORY_ID = re.compile(r"\bDEV-\d+[a-z]?\b")
-CRITERION_ID = re.compile(r"\bAC-\d+\b")
+CRITERION_ID = criterion_reader.REFERENCE
 HEADING = re.compile(r"^# (DEV-\d+[a-z]?): (.+)$", re.MULTILINE)
 STATUS = re.compile(r"\*\*Status:\*\*\s*(.+)")
 CRITERION_LINE = re.compile(r"^- (?:\[[ xX]\] )?\*{0,2}(AC-\d+)\*{0,2}[:\s]\s*(.+)$", re.MULTILINE)
@@ -84,7 +85,10 @@ def parse_spec(rel_path: str, text: str) -> Dict[str, Any]:
     status = STATUS.search(text)
     spec["status"] = status.group(1).strip() if status else ""
     spec["approved"] = spec_status_approved(spec["status"])
-    spec["criteria"] = [m.group(1) for m in CRITERION_LINE.finditer(text)]
+    rows, issues = criterion_reader.parse(text)
+    spec["criteria"] = [row[0] for row in rows]
+    if issues:
+        spec["malformed"] = "; ".join(issues)
     if not spec["criteria"]:
         spec["malformed"] = "no acceptance criteria (AC-n) found"
     spec["owners"] = owner_patterns(text)
@@ -461,14 +465,14 @@ def collect_inputs(root: Path, base_ref: Optional[str]) -> Dict[str, Any]:
     tests_before: Dict[str, str] = {}
     base_ok = False
     if base_ref:
-        listing = _git(root, "grep", "-l", "-z", "-E", "AC-[0-9]+", base_ref, "--", "tests")
+        listing = _git(root, "grep", "-l", "-z", "-E", "[A-Z]+-[0-9]+", base_ref, "--", "tests")
         base_ok = listing is not None or _git(root, "rev-parse", "--verify", base_ref) is not None
         for line in filter(None, (listing or "").split("\0")):
             rel = line.split(":", 1)[-1]
             body = _git(root, "show", f"{base_ref}:{rel}")
             if body:
                 tests_before[rel] = body[:MAX_TEXT]
-        native = _git(root, "grep", "-l", "-z", "-E", "AC-[0-9]+", base_ref, "--", "*.rs", "*.swift")
+        native = _git(root, "grep", "-l", "-z", "-E", "[A-Z]+-[0-9]+", base_ref, "--", "*.rs", "*.swift")
         for line in filter(None, (native or "").split("\0")):
             rel = line.split(":", 1)[-1]
             if rel in tests_before or _skipped_folder(tuple(rel.split("/")[:-1])):

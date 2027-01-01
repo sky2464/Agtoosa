@@ -6,6 +6,7 @@ must-fix gaps, and any amendment after approval is logged and sends the story ba
 """
 
 import datetime
+from agtoosa.core import criteria as criterion_reader
 import getpass
 import hashlib
 import re
@@ -226,7 +227,7 @@ def quality_problems(root: Path, story_id: str) -> List[str]:
     path = find_spec(root, story_id)
     text = path.read_text(encoding="utf-8")
     nodes, _ = MarkdownDocParser().parse(path, root)
-    problems = []
+    problems = list(criterion_reader.parse(text)[1])
     if not any(n.node_type == NodeType.STORY for n in nodes):
         problems.append("the header does not parse as a story (`# DEV-n: title`)")
     if not any(n.node_type == NodeType.CRITERION for n in nodes):

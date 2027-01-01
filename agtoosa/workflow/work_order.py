@@ -6,6 +6,7 @@ It is data only: it never contains an approval command and never edits files.
 """
 
 import json
+from agtoosa.core import criteria as criterion_reader
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -31,7 +32,7 @@ def _store_for(root: Path, store: Optional[GraphStore]) -> Optional[GraphStore]:
 
 
 def _linked_criteria(spec: Dict[str, Any], task_text: str) -> List[Dict[str, str]]:
-    refs = set(AC_REF.findall(task_text or ""))
+    refs = set(criterion_reader.REFERENCE.findall(task_text or "")) & {ac["id"] for ac in spec["acs"]}
     picked = [ac for ac in spec["acs"] if not refs or ac["id"] in refs]
     return [{"id": ac["id"], "text": untrusted.sanitize(ac["text"], 4000)} for ac in picked]
 

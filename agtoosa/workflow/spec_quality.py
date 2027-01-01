@@ -6,6 +6,7 @@ either *must-fix* (blocks approval) or *should-fix* (advice); nothing here calls
 """
 
 import re
+from agtoosa.core import criteria as criterion_reader
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -39,7 +40,7 @@ def clarify(root: Path, story: str) -> List[Dict[str, str]]:
     for m in MARKER.finditer(text):
         items.append({"severity": "must-fix", "where": "spec", "issue": f"open question: {m.group(0)}",
                       "ask": "Answer it in the spec and delete the marker"})
-    for ac_id, body in AC.findall(text):
+    for ac_id, body in criterion_reader.pairs(text):
         hits = [w for w in VAGUE if re.search(rf"\b{re.escape(w)}\b", body, re.IGNORECASE)]
         if hits:
             items.append({"severity": "should-fix", "where": ac_id, "issue": f"vague wording: {', '.join(hits)}",
@@ -52,14 +53,14 @@ def clarify(root: Path, story: str) -> List[Dict[str, str]]:
 
 def checklist(root: Path, story: str) -> List[Dict[str, Any]]:
     text = _text(root, story)
-    acs, tasks = AC.findall(text), TASK.findall(text)
+    acs, tasks = criterion_reader.pairs(text), TASK.findall(text)
     goal = re.search(r"- (?:\*\*)?Outcome:(?:\*\*)?\s*(\S.*)", text)
     proof = re.search(r"- (?:\*\*)?Success proof:(?:\*\*)?\s*(\S.*)", text)
     checks = [
         ("Goal contract states an outcome", bool(goal), "must-fix"),
         ("Goal contract states how success is proven", bool(proof), "must-fix"),
         ("At least one acceptance criterion", bool(acs), "must-fix"),
-        ("Acceptance criteria are numbered without duplicates", len({a for a, _ in acs}) == len(acs), "must-fix"),
+        ("Acceptance criteria are numbered without duplicates", not criterion_reader.parse(text)[1], "must-fix"),
         ("At least one task", bool(tasks), "must-fix"),
         ("No unfilled placeholders", not sa.PLACEHOLDER.search(text), "must-fix"),
         ("No open clarification markers", not MARKER.search(text), "must-fix"),
@@ -84,9 +85,11 @@ def analyze(root: Path, story: str) -> List[Dict[str, str]]:
         out.append({"severity": "should-fix", "issue": f"{story} has no row in docs/Master-Plan.md", "fix": "Add the row or mark it delivered"})
     elif row and path.name not in row and "tracker only" not in row:
         out.append({"severity": "should-fix", "issue": f"the Master-Plan row for {story} does not link {path.name}", "fix": "Fix the Spec cell"})
-    acs = [a for a, _ in AC.findall(text)]
-    for dup in sorted({a for a in acs if acs.count(a) > 1}):
-        out.append({"severity": "must-fix", "issue": f"{dup} is defined more than once", "fix": "Renumber the criteria"})
+    acs = [a for a, _ in criterion_reader.pairs(text)]
+    for issue in criterion_reader.parse(text)[1]:
+        if issue.startswith("duplicate criterion "):
+            issue = f"{issue.split()[2]} is defined more than once"
+        out.append({"severity": "must-fix", "issue": issue, "fix": "Check the criteria and their IDs"})
     for ref in sorted(set(re.findall(r"\bAC-\d+\b", "\n".join(t[2] for t in TASK.findall(text)))) - set(acs)):
         out.append({"severity": "must-fix", "issue": f"a task references {ref}, which does not exist", "fix": "Fix the reference"})
     others = {m.group(1) for p in (root / "docs" / "specs").glob("spec-DEV-*.md") if (m := re.search(r"(DEV-\d+[a-z]?)", p.name))}

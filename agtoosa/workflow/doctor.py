@@ -254,15 +254,22 @@ def check_instructions(root: Path) -> Dict[str, str]:
 def check_docs_case(root: Path) -> Dict[str, str]:
     renames = project_layout.wrong_case(root)
     if renames:
-        return _c("docs_case", "warn", project_layout.case_problem(renames), project_layout.case_fix(renames))
+        from agtoosa.workflow import case_repair
+        try:
+            _, links = case_repair.plan(root)
+            risk = f"{len(links)} document(s) need link updates"
+        except (ValueError, OSError) as exc:
+            risk = str(exc)
+        return _c("docs_case", "warn", project_layout.case_problem(renames) + "; " + risk, project_layout.case_fix(renames))
     return _c("docs_case", "ok", "git tracks docs/ in the case Agtoosa uses")
 
 
 def check_old_hooks(root: Path) -> Dict[str, str]:
-    old = project_layout.old_claude_hooks(root)
+    from agtoosa.workflow import hook_repair
+    old, _ = hook_repair.inspect(root)
     if old:
         return _c("old_hooks", "warn", f"{len(old)} hook command(s) from an older AgToosa in .claude/settings.json: {'; '.join(old)}",
-                  "remove those entries by hand if you no longer want them; Agtoosa never deletes them")
+                  "Preview with agtoosa migrate legacy; use --keep-legacy-hooks for manual review")
     return _c("old_hooks", "ok", "no hook commands from an older AgToosa")
 
 
@@ -311,4 +318,3 @@ def migrate_state(root: Path) -> List[str]:
             policy_file.write_text(pol.dump_yaml(migrated), encoding="utf-8")
             actions.append(f"policy.yml migrated from version {steps[0]} to {pol.CURRENT_VERSION}")
     return actions
-
