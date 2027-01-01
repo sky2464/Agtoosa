@@ -20,6 +20,8 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from agtoosa.workflow import change_risk
+
 DOC_SUFFIX = {".md", ".rst", ".txt", ".adoc"}
 CONFIG_SUFFIX = {".yml", ".yaml", ".json", ".toml", ".ini", ".cfg", ".lock"}
 DOC_DIRS = ("docs/",)
@@ -79,6 +81,18 @@ def graph_tests(root: Path, files: List[str], since: str) -> "tuple[Optional[Dic
     return rt.choose(root, store, files, since, [f for f in files if classify(f) == "code"])
 
 
+def _with_risk(result: Dict[str, Any], files: List[str], kinds: Dict[str, List[str]], linked: bool) -> Dict[str, Any]:
+    """Classify again from the files as they are now, and never let "no linked test" read as a pass (DEV-411)."""
+    changed = kinds["code"] + kinds["config"]
+    covered = bool(result["tests"])
+    result["coverage"] = "not applicable" if not kinds["code"] else "linked" if covered else "missing"
+    if result["coverage"] == "missing":
+        result["reason"] += "; no linked test covers this, so it is not a pass"
+    result["risk"] = change_risk.assess(files=changed or files, consumers=len(result["tests"]) if linked else None,
+                                        graph_current=linked, covered=covered or not kinds["code"]).to_dict()
+    return result
+
+
 def decide(root: Path, files: Optional[List[str]] = None, ask: bool = False, skip: bool = False,
            base_ref: Optional[str] = None) -> Dict[str, Any]:
     from_git = files is None
@@ -114,15 +128,17 @@ def decide(root: Path, files: Optional[List[str]] = None, ask: bool = False, ski
         chosen, note = graph_tests(root, files, since)
         if chosen is not None:
             reason = f"the graph links {len(chosen)} test(s) to this change" if chosen else "the graph links no test to this change"
-            return {"verdict": "required" if chosen else "not needed", "reason": reason, "chosen_by": "graph", "why": chosen,
-                    "files": {k: v for k, v in kinds.items() if v}, "tests": list(chosen),
-                    "run": "pytest " + " ".join(chosen) if chosen else ""}
+            return _with_risk({"verdict": "required" if chosen else "not needed", "reason": reason, "chosen_by": "graph",
+                               "why": chosen, "files": {k: v for k, v in kinds.items() if v}, "tests": list(chosen),
+                               "run": "pytest " + " ".join(chosen) if chosen else ""}, files, kinds, True)
     tests = kinds["test"] + related_tests(root, kinds["code"]) if verdict == "required" else []
     if from_git:  # a deleted test, a fixture or a helper cannot be run
         tests = [t for t in tests if (root / t).is_file() and re.match(r"^(test_.*|.*_test)\.py$", Path(t).name)]
     run = "pytest " + " ".join(dict.fromkeys(tests)) if tests else ("run the full suite (no related tests found)" if verdict == "required" else "")
-    return {"verdict": verdict, "reason": reason, "files": {k: v for k, v in kinds.items() if v},
-            "tests": list(dict.fromkeys(tests)), "run": run, "chosen_by": "names", "note": note}
+    if note:
+        reason += f"; chosen by file name because {note}"
+    return _with_risk({"verdict": verdict, "reason": reason, "files": {k: v for k, v in kinds.items() if v},
+                       "tests": list(dict.fromkeys(tests)), "run": run, "chosen_by": "names", "note": note}, files, kinds, False)
 
 
 def _python(root: Path) -> str:

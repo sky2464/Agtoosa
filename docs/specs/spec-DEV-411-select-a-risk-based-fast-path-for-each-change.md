@@ -48,7 +48,7 @@ See the [release decisions and user journeys](../architecture/invisible-engineer
 
 - [x] **Task 1.1**: Do: Map intent, change type, affected consumers, graph completeness, reversibility and policy to Quick, Standard, Advanced or Critical with reason codes and mandatory checks. Classify planning intent and policy requirements before scoring complexity. Compare a precise migration request with a bounded copy edit for AC-5. Change only: `agtoosa/workflow/change_risk.py`, `tests/test_change_risk.py`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Use a label edit, isolated feature, shared interface, schema migration and one-line permission change. Done when: `python -m pytest -q tests/test_change_risk.py` passes with regression cases for AC-1 and AC-2.
 
-- [ ] **Task 2.1**: Do: Connect risk to scoped verification, expanding after newly discovered paths and retaining critical guards. Distinguish missing coverage from a pass. Change only: `agtoosa/workflow/testing_scope.py`, `agtoosa/workflow/related_tests.py`, `tests/test_branch_test_scope.py`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Compare scoped and fallback selections for empty mappings, broader edits and mandatory checks. Done when: `python -m pytest -q tests/test_branch_test_scope.py` passes with regression cases for AC-3 and AC-4.
+- [x] **Task 2.1**: Do: Connect risk to scoped verification, expanding after newly discovered paths and retaining critical guards. Distinguish missing coverage from a pass. Change only: `agtoosa/workflow/testing_scope.py`, `agtoosa/workflow/related_tests.py`, `tests/test_branch_test_scope.py`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Compare scoped and fallback selections for empty mappings, broader edits and mandatory checks. Done when: `python -m pytest -q tests/test_branch_test_scope.py` passes with regression cases for AC-3 and AC-4.
 
 ## 4. Dependencies
 
@@ -87,3 +87,4 @@ See the [release decisions and user journeys](../architecture/invisible-engineer
 ## Evidence
 
 - 2027-01-01 Task 1.1: `../Agtoosa/.venv/bin/python -m pytest -q tests/test_change_risk.py` passed (exit 0)
+- 2027-01-01 Task 2.1: `../Agtoosa/.venv/bin/python -m pytest -q tests/test_branch_test_scope.py tests/test_related_tests.py` passed (exit 0)
