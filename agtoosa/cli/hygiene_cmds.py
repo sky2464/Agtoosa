@@ -117,7 +117,8 @@ def cmd_test_scope(args: Any, root: Path) -> int:
     from agtoosa.workflow import testing_scope as ts
     res = ts.decide(root, args.files or None, ask=args.ask, skip=args.skip, base_ref=args.base_ref)
     if not args.json:
-        print(f"Tests: {res['verdict']}. {res['reason']}" + (f"\n  {res['run']}" if res["run"] else ""), flush=True)
+        run = res["run"] if len(res["run"]) < 2000 else f"{len(res['tests'])} tests; list them with --json"
+        print(f"Tests: {res['verdict']}. {res['reason']}" + (f"\n  {run}" if run else ""), flush=True)
     code = 0
     if args.run and res["verdict"] == "unknown":
         code = 2
