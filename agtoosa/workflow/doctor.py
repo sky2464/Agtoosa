@@ -266,11 +266,14 @@ def check_docs_case(root: Path) -> Dict[str, str]:
 
 def check_old_hooks(root: Path) -> Dict[str, str]:
     from agtoosa.workflow import hook_repair
-    old, _ = hook_repair.inspect(root)
-    if old:
-        return _c("old_hooks", "warn", f"{len(old)} hook command(s) from an older AgToosa in .claude/settings.json: {'; '.join(old)}",
-                  "Preview with agtoosa migrate legacy; use --keep-legacy-hooks for manual review")
-    return _c("old_hooks", "ok", "no hook commands from an older AgToosa")
+    removed, kept, _ = hook_repair.inspect(root)
+    kept = kept + hook_repair.codex(root)
+    if not removed and not kept:
+        return _c("old_hooks", "ok", "no hook commands from an older AgToosa")
+    shown = [f"can be removed: {note}" for note in removed] + [f"stays: {note}" for note in kept]
+    fix = ["`agtoosa migrate legacy` previews the removal"] if removed else []
+    fix += ["check the ones that stay by hand; they never block the migration"] if kept else []
+    return _c("old_hooks", "warn", f"{len(shown)} finding(s) about hooks from an older AgToosa in .claude/settings.json or .codex/hooks.json: {'; '.join(shown)}", "; ".join(fix))
 
 
 def check_commands(root: Path) -> Dict[str, str]:

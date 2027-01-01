@@ -148,17 +148,17 @@ def _docs_target(rel_from_docs: Path, root: Path, src: Path, dest) -> Optional[s
     return None
 
 
-def _plan(root: Path, *, keep_legacy_ids=False, skip_case_fix=False, keep_legacy_hooks=False):
-    """Ordered operations: move src -> dst, or modify path (adapter block injection)."""
+def _build(root: Path, *, keep_legacy_ids=False, skip_case_fix=False, keep_legacy_hooks=False):
+    """Ordered operations (move src -> dst, or modify a path) and the hooks that stay, with the reason."""
     found = detect(root)
     from agtoosa.workflow import case_repair, hook_repair
     try:
         pairs, changes = ([], {}) if skip_case_fix else case_repair.plan(root)
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         raise MigrateError(f"cannot normalize docs: {exc}") from exc
-    notes, settings = ([], None) if keep_legacy_hooks else hook_repair.inspect(root)
-    if notes and not settings:
-        raise MigrateError("; ".join(notes) + "; use --keep-legacy-hooks")
+    removed, kept, settings = ([], [], None) if keep_legacy_hooks else hook_repair.inspect(root)
+    if not keep_legacy_hooks:
+        kept = kept + hook_repair.codex(root)
     if not found["is_legacy"] and not list_migrations(root) and not pairs and not settings and not (root / ".agtoosa").is_dir():
         raise MigrateError("no AgToosa-legacy files found (Docs/AgToosa_*, Docs/Master-Plan.md, platform agtoosa-* commands)")
     ops: List[Dict[str, str]] = []
@@ -216,7 +216,7 @@ def _plan(root: Path, *, keep_legacy_ids=False, skip_case_fix=False, keep_legacy
             op["content"] = content
             op["result"] = hashlib.sha256(content.encode()).hexdigest()
             if rel == ".claude/settings.json":
-                op["actions"] = notes
+                op["actions"] = removed
             if rel.startswith(".agtoosa/criterion-aliases/"):
                 op["mapping"] = json.loads(content)["ids"]
     for op in ops:
@@ -228,7 +228,7 @@ def _plan(root: Path, *, keep_legacy_ids=False, skip_case_fix=False, keep_legacy
                     op["original"] = original
     ops = [{"op": "case", "src": old, "dst": new} for old, new in pairs] + ops
     _check(root, ops)
-    return ops
+    return ops, kept
 
 
 def _public(ops):
@@ -236,7 +236,13 @@ def _public(ops):
 
 
 def plan(root: Path, **options):
-    return _public(_plan(root, **options))
+    return _public(_build(root, **options)[0])
+
+
+def report(root: Path, **options) -> Dict[str, Any]:
+    """Everything a preview shows. Read-only."""
+    ops, kept = _build(root, **options)
+    return {"operations": _public(ops), "kept": kept}
 
 
 def _snapshot(root: Path) -> Dict[str, str]:
@@ -299,12 +305,12 @@ def _undo(root, ops, backup, dirs):
 
 
 def apply(root: Path, *, expected=None, **options) -> Dict[str, Any]:
-    ops = _plan(root, **options)
+    ops, kept = _build(root, **options)
     index = _check(root, ops)
     if expected is not None and expected != _public(ops):
         raise MigrateError("migration plan changed; preview again")
     if not ops:
-        return {"id": None, "operations": 0, "moved": 0, "data_lost": [], "backup": None}
+        return {"id": None, "operations": 0, "moved": 0, "data_lost": [], "backup": None, "kept": kept}
     mid = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     tx = root / MIGRATIONS / mid
     backup = tx / "backup"
@@ -365,7 +371,7 @@ def apply(root: Path, *, expected=None, **options) -> Dict[str, Any]:
         shutil.rmtree(tx)
         raise MigrateError(f"migration rolled back: {exc}") from exc
     return {"id": mid, "operations": len(ops), "moved": sum(o["op"] == "move" for o in ops),
-            "data_lost": [], "backup": backup.relative_to(root).as_posix()}
+            "data_lost": [], "backup": backup.relative_to(root).as_posix(), "kept": kept}
 
 
 def _manifest(root: Path, mid: str) -> Dict[str, Any]:

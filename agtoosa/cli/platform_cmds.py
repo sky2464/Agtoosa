@@ -68,21 +68,26 @@ def _adapters_doc(matrix: dict) -> str:
             + ad.matrix_markdown(matrix) + "\n\n## Scenarios\n\n" + scen + "\n")
 
 
+def _kept(found: dict) -> str:
+    return "".join(["\nKept as they are:"] + [f"\n  {note}" for note in found["kept"]]) if found["kept"] else ""
+
+
 def cmd_migrate(args: Any, root: Path) -> int:
     try:
         if args.migrate_action == "legacy":
             options = {key: getattr(args, key, False) for key in ("keep_legacy_ids", "skip_case_fix", "keep_legacy_hooks")}
             if not args.apply:
-                ops = lm.plan(root, **options)
-                _emit(args, {"dry_run": True, "operations": ops},
+                found = lm.report(root, **options)
+                _emit(args, {"dry_run": True, **found},
                       "Dry run (nothing changed). Re-run with --apply:\n" + "\n".join(
-                          f"  {o['op']}: {o.get('src', '')} -> {o['dst']} {o.get('mapping', o.get('actions', ''))}" for o in ops))
+                          f"  {o['op']}: {o.get('src', '')} -> {o['dst']} {o.get('mapping', o.get('actions', ''))}"
+                          for o in found["operations"]) + _kept(found))
                 return 0
             res = lm.apply(root, **options)
             if not res["operations"]:
-                _emit(args, res, "Already migrated; nothing to do.")
+                _emit(args, res, "Already migrated; nothing to do." + _kept(res))
                 return 0
-            _emit(args, res, f"✅ Migrated {res['operations']} item(s). Undo with: agtoosa migrate revert {res['id']}")
+            _emit(args, res, f"✅ Migrated {res['operations']} item(s). Undo with: agtoosa migrate revert {res['id']}" + _kept(res))
             return 1 if res["data_lost"] else 0
         if args.migrate_action == "revert":
             res = lm.revert(root, args.id, force=args.force)

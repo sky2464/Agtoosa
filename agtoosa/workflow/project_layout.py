@@ -10,7 +10,7 @@ from agtoosa.parser.doc_parser import MarkdownDocParser
 
 FOLDERS = ("context", "specs", "archive", "plan")
 OWN_HOOK = "agtoosa hook "
-OLD_HOOK_MARKS = ("AgToosa", ".claude/hooks/block-dangerous-git.sh")
+OLD_HOOK_MARKS = ("AgToosa", "hooks/block-dangerous-git.sh")
 
 
 def unread_specs(root: Path) -> List[str]:

@@ -4798,6 +4798,61 @@
         "title": "Check updates and migrate projects automatically with opt-outs"
       },
       "title": "Check updates and migrate projects automatically with opt-outs"
+    },
+    "DEV-396": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "Recognise every original AgToosa hook and keep custom ones without blocking migration"
+      },
+      "title": "Recognise every original AgToosa hook and keep custom ones without blocking migration"
+    },
+    "DEV-397": {
+      "depends_on": [
+        "DEV-396"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [
+          "DEV-396"
+        ],
+        "status": "ready",
+        "title": "Keep criterion IDs by default and make conversion an explicit complete choice"
+      },
+      "title": "Keep criterion IDs by default and make conversion an explicit complete choice"
+    },
+    "DEV-398": {
+      "depends_on": [
+        "DEV-396",
+        "DEV-397"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [
+          "DEV-396",
+          "DEV-397"
+        ],
+        "status": "ready",
+        "title": "Show every migration blocker at once and never let a project block the tool update"
+      },
+      "title": "Show every migration blocker at once and never let a project block the tool update"
     }
   },
   "version": 1
