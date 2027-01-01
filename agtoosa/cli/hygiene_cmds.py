@@ -106,6 +106,8 @@ def cmd_skill_route(args: Any, root: Path) -> int:
         print(json.dumps(res, indent=2))
     else:
         print(f"➡️  {res['skill']} ({res['via']}). {res['why']}" + (f"\n   {res['note']}" if res["note"] else ""))
+        found = res["intent"]
+        print(f"   Reads as {found['kind']}; allows {', '.join(found['effects'])}. {found['question']}".rstrip())
         if res["install"]:
             print(f"   /{res['skill']} is not installed here. Add the advanced commands: {res['install']}")
         for c in res["candidates"]:

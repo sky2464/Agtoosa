@@ -110,3 +110,27 @@ def test_an_opt_in_command_that_is_missing_names_its_install_command(tmp_path, c
     assert main(["-C", str(tmp_path), "skill", "install", "--workflows", "--advanced"]) == 0
     capsys.readouterr()
     assert main(ask) == 0 and "not installed" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("text, skill", [("/ag-ship", "ag-ship"), ("/ag ship", "ag-ship"), ("/ag-plan add a release page", "ag-plan"),
+                                         ("/ag-build", "ag-build"), ("/ag next", "ag"), ("/ag shipping page is broken", "ag"),
+                                         ("/ag-next", "ag")])
+def test_typed_commands_and_aliases_resolve_first(tmp_path, text, skill):
+    # DEV-409 AC-3
+    assert sk.route(tmp_path, text)["skill"] == skill
+
+
+def test_a_switched_off_command_stays_unavailable_and_allows_nothing(tmp_path):
+    # DEV-409 AC-3 AC-4
+    cfg(tmp_path, "skills:\n  ag-ship:\n    status: off\n")
+    res = sk.route(tmp_path, "/ag-ship")
+    assert res["skill"] != "ag-ship" and res["intent"]["effects"] == ["read"]
+
+
+def test_a_skill_match_alone_grants_nothing(tmp_path):
+    # DEV-409 AC-4
+    before = list(tmp_path.rglob("*"))
+    res = sk.route(tmp_path, "how does the release work?")
+    assert res["skill"] == "ag-ship" and res["intent"]["effects"] == ["read"]
+    assert sk.route(tmp_path, "/ag-ship --status")["intent"]["effects"] == ["read"]
+    assert list(tmp_path.rglob("*")) == before
