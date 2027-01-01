@@ -210,7 +210,9 @@ If an existing graph was built before table support, run `agtoosa graph build --
 
 ### Updating the tool and current project
 
-Run `agtoosa update --check` for read-only inspection. Both `update` and `upgrade` install checked releases and apply verified repairs in the current project by default. Use `--confirm` for one combined prompt, `--yes` for unattended execution, or `--no-migrate` for tool-only installation. The migration options above also work here. Breaking versions require `--accept-breaking`; allowing an unverified download disables automatic repair. Source checkouts use the separate pull/reinstall path. If project repair fails, check the reported installed version and recovery status before retrying.
+Run `agtoosa update --check` for read-only inspection. Both `update` and `upgrade` install checked releases and apply verified repairs in the current project by default. Use `--confirm` for one combined prompt, `--yes` for unattended execution, or `--no-migrate` for tool-only installation. The migration options above also work here. Breaking versions require `--accept-breaking`; allowing an unverified download disables automatic repair. Source checkouts use the separate pull/reinstall path. `update --check` lists everything that blocks the project repair and exits 1 when anything does. A blocked project still gets the new tool version: its files stay as they are and `update` exits 1. Lines in config or source that still name a renamed folder, such as `Docs/Master-Plan.md` in a YAML file, are listed for you to change. If project repair fails, check the reported installed version and recovery status before retrying.
+
+**Blocked on 0.1.1?** That version checks the project before it installs, so run `agtoosa update --no-migrate` once, then `agtoosa migrate legacy` to preview the repair.
 
 From this checkout use `bin/ag update --check`. To enable `ag update` or `ag upgrade` for an installed CLI, source `. ./scripts/ag_shell_alias.sh` in a POSIX shell. Existing commands named `ag` take priority. In an assistant use `/ag update`, `/ag upgrade` or `/ag update --check` with the same options.
 
