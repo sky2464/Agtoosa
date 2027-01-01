@@ -4950,31 +4950,37 @@
       "title": "Ship with one push and no waiting"
     },
     "DEV-403": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "ready",
+        "status": "done",
         "title": "Report a timed-out agent as a timeout on every clock"
       },
       "title": "Report a timed-out agent as a timeout on every clock"
     },
     "DEV-404": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "ready",
+        "status": "done",
         "title": "Show code the benchmark cannot time as a notice"
       },
       "title": "Show code the benchmark cannot time as a notice"

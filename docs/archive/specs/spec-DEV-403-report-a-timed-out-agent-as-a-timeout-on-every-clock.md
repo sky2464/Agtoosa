@@ -1,7 +1,7 @@
 # DEV-403: Report a timed-out agent as a timeout on every clock
 
 > **Cycle:** DEV-403  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.3  
 > **Change:** fix  
 > **Type:** quick

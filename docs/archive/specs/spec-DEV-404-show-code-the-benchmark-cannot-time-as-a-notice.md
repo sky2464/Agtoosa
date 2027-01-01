@@ -1,7 +1,7 @@
 # DEV-404: Show code the benchmark cannot time as a notice
 
 > **Cycle:** DEV-404  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.3  
 > **Change:** fix  
 > **Type:** quick

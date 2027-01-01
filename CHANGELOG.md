@@ -6,6 +6,8 @@
 - DEV-400: Scale CI to the change and let GitHub merge (`docs/archive/specs/spec-DEV-400-scale-ci-to-the-change-and-let-github-merge.md`)
 - DEV-402: Ship with one push and no waiting (`docs/archive/specs/spec-DEV-402-ship-with-one-push-and-no-waiting.md`)
 - DEV-401: Run only the tests a change can break (`docs/archive/specs/spec-DEV-401-run-only-the-tests-a-change-can-break.md`)
+- DEV-403: Report a timed-out agent as a timeout on every clock (`docs/archive/specs/spec-DEV-403-report-a-timed-out-agent-as-a-timeout-on-every-clock.md`)
+- DEV-404: Show code the benchmark cannot time as a notice (`docs/archive/specs/spec-DEV-404-show-code-the-benchmark-cannot-time-as-a-notice.md`)
 
 ## 0.1.2 (unreleased)
 
