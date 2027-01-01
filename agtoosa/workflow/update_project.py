@@ -6,7 +6,11 @@ import sys
 from agtoosa.workflow import legacy_migrate
 
 
-def preview(root, options):
+NOTHING = {"operations": [], "kept": [], "old_ids": [], "blockers": [], "references": [], "skipped_files": 0}
+
+
+def inspect(root, options):
+    """What the migration would do and everything that blocks it. Read-only."""
     if not root.is_dir():
         raise ValueError("workspace does not exist")
     docs = next((d for d in root.iterdir() if d.name.lower() == "docs" and d.is_dir()), None)
@@ -15,16 +19,30 @@ def preview(root, options):
         known = any(p.name.lower() == "master-plan.md" or p.name.lower().startswith("agtoosa_")
                     for p in docs.iterdir()) or any((docs / "specs").glob("spec-DEV-*.md"))
     if not known:
-        return []
-    return legacy_migrate.plan(root, **options)
+        return NOTHING
+    return legacy_migrate.report(root, **options)
 
 
-def summary(ops):
+def preview(root, options):
+    """The exact plan, or an error naming every blocker."""
+    found = inspect(root, options)
+    if found["blockers"]:
+        raise ValueError(legacy_migrate.blocked(found["blockers"]))
+    return found["operations"]
+
+
+def summary(found):
+    ops = found["operations"]
     print(f"Pending project operations: {len(ops)}")
     for op in ops:
         print(f"  {op['op']} {op.get('src', '')} -> {op['dst']} {op.get('mapping', op.get('actions', ''))}")
     if ops:
         print("Backup: .agtoosa/migrations/<id>/backup")
+    notes = legacy_migrate.notes(found, limit=10)
+    if notes:
+        print(notes.lstrip("\n"))
+    if found["blockers"]:
+        print("❌ Project " + legacy_migrate.blocked(found["blockers"]))
 
 
 def consent():

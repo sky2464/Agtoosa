@@ -72,7 +72,9 @@ def build_parser(*, run, version, update):
         consent.add_argument("--confirm", action="store_true", help="Ask once before installation and migration")
         consent.add_argument("--yes", action="store_true", help="Run unattended without bypassing safety checks")
         update_p.add_argument("--no-migrate", action="store_true", help="Update only the tool")
-        update_p.add_argument("--keep-legacy-ids", action="store_true", help="Do not convert criterion IDs")
+        ids = update_p.add_mutually_exclusive_group()
+        ids.add_argument("--convert-ids", action="store_true", help="Convert custom criterion IDs to AC-n")
+        ids.add_argument("--keep-legacy-ids", action="store_true", help="Keep criterion IDs (the default)")
         update_p.add_argument("--skip-case-fix", action="store_true", help="Preserve tracked path casing")
         update_p.add_argument("--keep-legacy-hooks", action="store_true", help="Leave hook settings unchanged")
 

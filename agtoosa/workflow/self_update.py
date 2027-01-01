@@ -151,8 +151,9 @@ def _update_source(root: Path) -> int:
 
 def run(root: Path, current: str, allow_unverified: bool = False, accept_breaking: bool = False,
         opener: Optional[Opener] = None, folder: Optional[Path] = None, *, check=False, confirm=False,
-        yes=False, no_migrate=False, keep_legacy_ids=False, skip_case_fix=False, keep_legacy_hooks=False) -> int:
-    """Update this copy; 0 when it is up to date afterwards."""
+        yes=False, no_migrate=False, convert_ids=False, keep_legacy_ids=False, skip_case_fix=False,
+        keep_legacy_hooks=False) -> int:
+    """Update this copy; 0 when it is up to date afterwards. A blocked project never stops the tool itself (then 1)."""
     opener = opener or fetch_bytes
     print("🚀 Checking for AgToosa updates...")
     if confirm and yes:
@@ -168,26 +169,31 @@ def run(root: Path, current: str, allow_unverified: bool = False, accept_breakin
     newer = version_numbers(release.version) > version_numbers(current)
     breaking = newer and is_breaking(current, release.version)
     print(f"Installed: {current}; latest: {release.version}; breaking: {'yes' if breaking else 'no'}")
-    options = dict(keep_legacy_ids=keep_legacy_ids, skip_case_fix=skip_case_fix,
-                   keep_legacy_hooks=keep_legacy_hooks)
+    options = dict(convert_ids=convert_ids, keep_legacy_ids=keep_legacy_ids,
+                   skip_case_fix=skip_case_fix, keep_legacy_hooks=keep_legacy_hooks)
     skip = no_migrate or source or (newer and allow_unverified)
     if skip:
         print("Project migration skipped.")
     try:
-        pending = [] if skip else update_project.preview(root, options)
+        found = update_project.NOTHING if skip else update_project.inspect(root, options)
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
-        raise UpdateError(f"Project preflight blocked: {exc}. Review or use --no-migrate.") from exc
-    update_project.summary(pending)
+        found = {**update_project.NOTHING, "blockers": [{"path": "", "problem": str(exc), "fix": "review it, or use --no-migrate"}]}
+    blocked = bool(found["blockers"])
+    pending = [] if blocked else found["operations"]
+    update_project.summary(found)
     if check:
         if breaking:
             print("Requires --accept-breaking")
         if newer and not release.checksum_url:
             print("No published checksum; verified installation blocked")
-        return 0
+        return 1 if blocked else 0
     if breaking and not accept_breaking:
         raise UpdateError(f"{release.version} may need changes in your projects (you have {current}), so it was not installed. "
                           f"Read {DOWNLOADS.replace('download/', 'tag/')}v{release.version} and then run: "
                           "agtoosa update --accept-breaking")
+    if blocked and not newer:
+        raise UpdateError(f"Nothing to install: you have {current}. The project is unchanged until the blockers above are fixed; "
+                          "--no-migrate leaves it alone")
     if confirm and (newer or pending) and not update_project.consent():
         raise UpdateError("cancelled before changes")
     if not newer:
@@ -218,7 +224,10 @@ def run(root: Path, current: str, allow_unverified: bool = False, accept_breakin
                     update_project.installed(root, release.version, pending, options)
                 except (OSError, ValueError, subprocess.SubprocessError) as exc:
                     raise UpdateError(str(exc)) from exc
-            return 0
+            if blocked:
+                print("❌ The project was not migrated and none of its files changed. "
+                      f"Run agtoosa migrate legacy with {release.version} to see what blocks it now.")
+            return 1 if blocked else 0
     # No remote-script fallback: piping an unverified script into a shell is unsafe.
     raise UpdateError("the update could not be installed. Review the installer and run it yourself: "
                       "https://github.com/sky2464/Agtoosa/blob/main/install.sh (or install.ps1 on Windows)")

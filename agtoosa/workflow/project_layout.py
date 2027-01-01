@@ -3,14 +3,14 @@
 import json
 import subprocess
 from pathlib import Path
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 from agtoosa.core.model import NodeType
 from agtoosa.parser.doc_parser import MarkdownDocParser
 
 FOLDERS = ("context", "specs", "archive", "plan")
 OWN_HOOK = "agtoosa hook "
-OLD_HOOK_MARKS = ("AgToosa", ".claude/hooks/block-dangerous-git.sh")
+OLD_HOOK_MARKS = ("AgToosa", "hooks/block-dangerous-git.sh")
 
 
 def unread_specs(root: Path) -> List[str]:
@@ -65,3 +65,40 @@ def old_claude_hooks(root: Path) -> List[str]:
         return []
     return [f"{event}: {command[:60]}" for event, command in commands
             if not command.startswith(OWN_HOOK) and any(mark in command for mark in OLD_HOOK_MARKS)]
+
+
+SKIPPED = {"legacy", "legacy-agtoosa", "archive", "fixtures", ".agtoosa", ".git", "node_modules", ".venv"}
+MAX_TEXT = 1024 * 1024
+
+
+def text_files(root: Path) -> Tuple[List[Path], int]:
+    """Tracked files that may hold text (every file without Git), and how many were too big to read."""
+    root = Path(root)
+    names = []
+    if (root / ".git").exists():
+        done = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True, timeout=30)
+        if done.returncode:
+            raise ValueError("git ls-files failed")
+        names = [root / name for name in done.stdout.decode("utf-8", "surrogateescape").split("\0") if name]
+    else:
+        names = sorted(root.rglob("*"))
+    found, skipped = [], 0
+    for path in names:
+        if SKIPPED & {part.lower() for part in path.relative_to(root).parts[:-1]} or path.is_symlink() or not path.is_file():
+            continue
+        if not path.resolve().is_relative_to(root.resolve()):
+            continue
+        if path.stat().st_size > MAX_TEXT:
+            skipped += 1
+        else:
+            found.append(path)
+    return found, skipped
+
+
+def read_text(path: Path) -> Optional[str]:
+    """The exact text, or None for a binary file."""
+    data = path.read_bytes()
+    try:
+        return None if b"\0" in data else data.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
