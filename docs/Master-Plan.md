@@ -49,6 +49,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | 0.0.10 | Released | 2026-12-31 | 1 of 1 stories done | DEV-379 |
 | 0.0.11 | Released | 2026-12-31 | 1 of 1 stories done | DEV-380 |
 | 0.1.0 | Released | 2026-12-31 | 11 of 11 stories done | DEV-381, DEV-382, DEV-383, DEV-384, DEV-385, DEV-386, DEV-387, DEV-388, DEV-389, DEV-390, DEV-391 |
+| 0.1.1 | Planned | — | 0 of 4 stories done | DEV-392, DEV-393, DEV-394, DEV-395 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -143,8 +144,16 @@ Eight 0.0.8 stories addressed indexing, benchmarks, impact analysis, queue execu
 
 Start independent foundations together. Client work follows the trust contract; dispatch follows provider and routing work. The delivery loop needs the verdict, dispatch and controls. Qualify the combined product last. Each spec contains its file boundaries and verification command.
 
+### Wave 16: Safe upgrades and legacy compatibility, 0.1.1
+
+Build in queue order. Establish repeatable migration and rollback first, then preserve criterion evidence, repair tracked paths and verified hooks, and finally enable automatic updates with a single optional confirmation. The stories share migration wiring; parallelize only within validated work packages.
+
 | # | Story | Title | Issue | Spec | Parallel |
 |---|---|---|---|---|---|
+| 1 | DEV-392 | Make legacy migration repeatable and reversible | — | [spec](specs/spec-DEV-392-make-legacy-migration-repeatable-and-reversible.md) | serial: each package waits for another |
+| 2 | DEV-393 | Read legacy criteria and convert IDs without losing evidence | — | [spec](specs/spec-DEV-393-read-legacy-criteria-and-convert-ids-without-losing-evidence.md) | safe |
+| 3 | DEV-394 | Repair tracked docs casing and verified obsolete hooks | — | [spec](specs/spec-DEV-394-repair-tracked-docs-casing-and-verified-obsolete-hooks.md) | safe |
+| 4 | DEV-395 | Check updates and migrate projects automatically with opt-outs | — | [spec](specs/spec-DEV-395-check-updates-and-migrate-projects-automatically-with-opt-ou.md) | serial: WP-1 and WP-2 may be linked at agtoosa/workflow/self_update.py (unresolved link) |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 

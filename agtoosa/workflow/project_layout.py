@@ -24,12 +24,19 @@ def unread_specs(root: Path) -> List[str]:
 def wrong_case(root: Path) -> List[Tuple[str, str]]:
     """Folders git tracks as ``Docs`` or ``docs/Context``. macOS and Windows hide it; Linux and CI do not find them."""
     try:
-        done = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--", ":(icase)docs/"],
-                              capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
+        with subprocess.Popen(["git", "-C", str(root), "ls-files", "-z", "--", ":(icase)docs/"],
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8",
+                              errors="replace") as proc:
+            try:
+                output, _ = proc.communicate(timeout=30)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.communicate()
+                raise
     except (OSError, subprocess.SubprocessError):
         return []
     found = {}
-    for path in done.stdout.split("\0") if done.returncode == 0 else []:
+    for path in output.split("\0") if proc.returncode == 0 else []:
         parts = path.split("/")
         if len(parts) > 1 and parts[0] != "docs":
             found[parts[0]] = "docs"
