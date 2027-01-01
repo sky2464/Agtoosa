@@ -45,7 +45,7 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Do: Write the script that decides between a light and a full run and splits test files into shards. Change only: `scripts/ci_scope.py`, `tests/test_ci_scope.py`. Leave alone: the package. Test: each path kind, deletion and rename out of the package, earlier green commit, failed lookup, and shards that cover every file once. Done when: `python -m pytest -q tests/test_ci_scope.py` passes. Criteria: AC-1, AC-2, AC-3.
+- [x] **Task 1.1**: Do: Write the script that decides between a light and a full run and splits test files into shards. Change only: `scripts/ci_scope.py`, `tests/test_ci_scope.py`. Leave alone: the package. Test: each path kind, deletion and rename out of the package, earlier green commit, failed lookup, and shards that cover every file once. Done when: `python -m pytest -q tests/test_ci_scope.py` passes. Criteria: AC-1, AC-2, AC-3.
 - [ ] **Task 2.1**: Do: Use it in the test workflow, add the `Tests passed` job and cancel superseded runs. Change only: `.github/workflows/pytest.yml`, `tests/test_ci_scope.py`, `tests/test_bootstrap_windows.py`, `tests/test_windows_portability.py`. Leave alone: the release gate. Test: the workflow text and the verdict for each job result. Done when: `python -m pytest -q tests/test_ci_scope.py tests/test_bootstrap_windows.py tests/test_windows_portability.py tests/test_release_workflow.py` passes. Criteria: AC-1, AC-3, AC-4.
 - [ ] **Task 3.1**: Do: Keep the refresh workflow from removing checks, document the required checks, then switch on branch protection and auto-merge. Change only: `.github/workflows/agtoosa-pr-heal.yml`, `docs/merge-driver.md`, `AGENTS.md`, `tests/test_ci_scope.py`. Leave alone: the merge driver. Test: the workflow text; the repository settings read back from GitHub. Done when: `python -m pytest -q tests/test_ci_scope.py tests/test_plan_merge.py` passes. Criteria: AC-5.
 
@@ -65,3 +65,7 @@
 ## Approval
 
 - 2026-12-31: approved by Navid (spec 4f4e8c3a6ed3), recorded by an agent
+
+## Evidence
+
+- 2026-12-31 Task 1.1: `python -m pytest -q tests/test_ci_scope.py` passed (exit 0)
