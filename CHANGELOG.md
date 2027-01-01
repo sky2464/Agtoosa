@@ -1,12 +1,12 @@
 # Changelog
 
-## Unreleased
-
 ## 0.1.2 (unreleased)
 
-- DEV-396: Migration removes all four original AgToosa hooks. Changed or custom hooks stay, are listed with the reason and no longer stop the other repairs (`docs/specs/spec-DEV-396-recognise-every-original-agtoosa-hook-and-keep-custom-ones-w.md`)
-- DEV-397: **Changed default:** criterion IDs such as `TRI-A-001` stay as they are. Add `--convert-ids` to convert them in specs, Markdown and tests; old IDs in source code are listed, not edited (`docs/specs/spec-DEV-397-keep-criterion-ids-by-default-and-make-conversion-an-explici.md`)
-- DEV-398: One preview lists every blocker and every line that still names a renamed `Docs/` folder, and a blocked project no longer stops the tool update. **On 0.1.1 with a blocked project?** Run `agtoosa update --no-migrate` once, then `agtoosa migrate legacy` (`docs/specs/spec-DEV-398-show-every-migration-blocker-at-once-and-never-let-a-project.md`)
+- DEV-396: Migration removes all four original AgToosa hooks. Changed or custom hooks stay, are listed with the reason and no longer stop the other repairs (`docs/archive/specs/spec-DEV-396-recognise-every-original-agtoosa-hook-and-keep-custom-ones-w.md`)
+- DEV-397: **Changed default:** criterion IDs such as `TRI-A-001` stay as they are. Add `--convert-ids` to convert them in specs, Markdown and tests; old IDs in source code are listed, not edited (`docs/archive/specs/spec-DEV-397-keep-criterion-ids-by-default-and-make-conversion-an-explici.md`)
+- DEV-398: One preview lists every blocker and every line that still names a renamed `Docs/` folder, and a blocked project no longer stops the tool update. **On 0.1.1 with a blocked project?** Run `agtoosa update --no-migrate` once, then `agtoosa migrate legacy` (`docs/archive/specs/spec-DEV-398-show-every-migration-blocker-at-once-and-never-let-a-project.md`)
+
+## Unreleased
 
 ## 0.1.1 - 2026-12-31
 

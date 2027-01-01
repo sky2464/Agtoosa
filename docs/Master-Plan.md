@@ -50,7 +50,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | 0.0.11 | Released | 2026-12-31 | 1 of 1 stories done | DEV-380 |
 | 0.1.0 | Released | 2026-12-31 | 11 of 11 stories done | DEV-381, DEV-382, DEV-383, DEV-384, DEV-385, DEV-386, DEV-387, DEV-388, DEV-389, DEV-390, DEV-391 |
 | 0.1.1 | Released | 2026-12-31 | 4 of 4 stories done | DEV-392, DEV-393, DEV-394, DEV-395 |
-| 0.1.2 | Planned | — | 0 of 3 stories done | DEV-396, DEV-397, DEV-398 |
+| 0.1.2 | Planned | — | 3 of 3 stories done | DEV-396, DEV-397, DEV-398 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -158,9 +158,6 @@ Build in queue order, one story at a time: all three change the migration planne
 
 | # | Story | Title | Issue | Spec | Parallel |
 |---|---|---|---|---|---|
-| 1 | DEV-396 | Recognise every original AgToosa hook and keep custom ones without blocking migration | — | [spec](specs/spec-DEV-396-recognise-every-original-agtoosa-hook-and-keep-custom-ones-w.md) | n/a |
-| 2 | DEV-397 | Keep criterion IDs by default and make conversion an explicit complete choice | — | [spec](specs/spec-DEV-397-keep-criterion-ids-by-default-and-make-conversion-an-explici.md) | n/a |
-| 3 | DEV-398 | Show every migration blocker at once and never let a project block the tool update | — | [spec](specs/spec-DEV-398-show-every-migration-blocker-at-once-and-never-let-a-project.md) | n/a |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
@@ -453,6 +450,9 @@ All previous milestones and foundation gates have been delivered, verified, and 
 | DEV-393 | Read legacy criteria and convert IDs without losing evidence | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-393-read-legacy-criteria-and-convert-ids-without-losing-evidence.md) |
 | DEV-394 | Repair tracked docs casing and verified obsolete hooks | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-394-repair-tracked-docs-casing-and-verified-obsolete-hooks.md) |
 | DEV-395 | Check updates and migrate projects automatically with opt-outs | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-395-check-updates-and-migrate-projects-automatically-with-opt-ou.md) |
+| DEV-396 | Recognise every original AgToosa hook and keep custom ones without blocking migration | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-396-recognise-every-original-agtoosa-hook-and-keep-custom-ones-w.md) |
+| DEV-397 | Keep criterion IDs by default and make conversion an explicit complete choice | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-397-keep-criterion-ids-by-default-and-make-conversion-an-explici.md) |
+| DEV-398 | Show every migration blocker at once and never let a project block the tool update | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-398-show-every-migration-blocker-at-once-and-never-let-a-project.md) |
 
 ## Tasks
 

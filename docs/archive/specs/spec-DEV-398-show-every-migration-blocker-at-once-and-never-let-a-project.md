@@ -1,7 +1,7 @@
 # DEV-398: Show every migration blocker at once and never let a project block the tool update
 
 > **Cycle:** DEV-398  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.2  
 > **Change:** feature  
 > **Type:** story  

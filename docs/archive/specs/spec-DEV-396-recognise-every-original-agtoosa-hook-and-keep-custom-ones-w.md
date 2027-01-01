@@ -1,7 +1,7 @@
 # DEV-396: Recognise every original AgToosa hook and keep custom ones without blocking migration
 
 > **Cycle:** DEV-396  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.2  
 > **Change:** fix  
 > **Type:** story  

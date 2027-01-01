@@ -1,7 +1,7 @@
 # DEV-397: Keep criterion IDs by default and make conversion an explicit complete choice
 
 > **Cycle:** DEV-397  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.2  
 > **Change:** fix  
 > **Type:** story  
