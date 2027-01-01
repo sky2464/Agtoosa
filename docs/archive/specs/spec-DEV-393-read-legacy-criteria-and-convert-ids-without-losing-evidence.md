@@ -1,7 +1,7 @@
 # DEV-393: Read legacy criteria and convert IDs without losing evidence
 
 > **Cycle:** DEV-393  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.1  
 > **Change:** fix  
 > **Type:** story  

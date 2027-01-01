@@ -1,7 +1,7 @@
 # DEV-395: Check updates and migrate projects automatically with opt-outs
 
 > **Cycle:** DEV-395  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.1  
 > **Change:** feature  
 > **Type:** story  

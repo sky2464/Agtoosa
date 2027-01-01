@@ -1,7 +1,7 @@
 # DEV-394: Repair tracked docs casing and verified obsolete hooks
 
 > **Cycle:** DEV-394  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.1  
 > **Change:** feature  
 > **Type:** story  

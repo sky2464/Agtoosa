@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 (unreleased)
+
+- DEV-392: Make legacy migration repeatable and reversible (`docs/archive/specs/spec-DEV-392-make-legacy-migration-repeatable-and-reversible.md`)
+- DEV-393: Read legacy criteria and convert IDs without losing evidence (`docs/archive/specs/spec-DEV-393-read-legacy-criteria-and-convert-ids-without-losing-evidence.md`)
+- DEV-394: Repair tracked docs casing and verified obsolete hooks (`docs/archive/specs/spec-DEV-394-repair-tracked-docs-casing-and-verified-obsolete-hooks.md`)
+- DEV-395: Check updates and migrate projects automatically with opt-outs (`docs/archive/specs/spec-DEV-395-check-updates-and-migrate-projects-automatically-with-opt-ou.md`)
+
 ## Unreleased
 
 ## 0.1.0 - 2026-12-31
