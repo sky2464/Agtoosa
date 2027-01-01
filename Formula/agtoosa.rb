@@ -4,7 +4,7 @@
 class Agtoosa < Formula
   desc "Unified Graph-Native Engineering Operating System"
   homepage "https://github.com/sky2464/Agtoosa"
-  version "0.1.4"
+  version "0.1.5"
   license "MIT"
   # Copies from the old 1.0.0 formula count as outdated, so 'brew upgrade' replaces them.
   version_scheme 1
@@ -12,17 +12,17 @@ class Agtoosa < Formula
   on_macos do
     if Hardware::CPU.arm?
       url "https://github.com/sky2464/Agtoosa/releases/download/v#{version}/agtoosa-v#{version}-darwin-arm64.tar.gz"
-      sha256 "c1f8338b2994ac4b9345af02fe948a0804bde78a6bf17328b2ca340869154594"
+      sha256 "10da8be7c74a2707bea9f0fd2c4761bc06a703cd7fd5fdd0997a5f357bc2543b"
     else
       url "https://github.com/sky2464/Agtoosa/releases/download/v#{version}/agtoosa-v#{version}-darwin-x86_64.tar.gz"
-      sha256 "99e200dbeba23d6802dc85b68698def0f30500709a32527d9df3c3a45a06b535"
+      sha256 "381c3247cd6f6b5e47257e441aeb879c043876e26d87e0571f8f075e8c91e7db"
     end
   end
 
   on_linux do
     if Hardware::CPU.intel?
       url "https://github.com/sky2464/Agtoosa/releases/download/v#{version}/agtoosa-v#{version}-linux-x86_64.tar.gz"
-      sha256 "fa3bd0eb0069040494e9b624a865ef38cb6721a4c6110950b0d48ddfd9b9a8ce"
+      sha256 "d4b1a70fefe33742c1130267b48c7845cf3f0e928f5a2d4a7ffa0684aab8b676"
     end
   end
 
