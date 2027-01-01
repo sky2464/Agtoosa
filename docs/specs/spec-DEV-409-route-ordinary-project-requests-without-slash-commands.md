@@ -44,7 +44,7 @@ See the [release decisions and user journeys](../architecture/invisible-engineer
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Do: Define a deterministic host intent record with kind, target, allowed effects, reason and uncertainty. Separate an idea, an explicit save, a plan, an edit, a status request, resume and shipping. Change only: `agtoosa/workflow/intent.py`, `tests/test_intent.py`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Contrast ‘add payments’, ‘save payments for later’, ‘how hard is it?’, ‘do not build’ and quoted release instructions. Include the AC-5 scenario as a regression fixture. Done when: `python -m pytest -q tests/test_intent.py` passes with regression cases for AC-1 and AC-2, plus AC-5.
+- [x] **Task 1.1**: Do: Define a deterministic host intent record with kind, target, allowed effects, reason and uncertainty. Separate an idea, an explicit save, a plan, an edit, a status request, resume and shipping. Change only: `agtoosa/workflow/intent.py`, `tests/test_intent.py`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Contrast ‘add payments’, ‘save payments for later’, ‘how hard is it?’, ‘do not build’ and quoted release instructions. Include the AC-5 scenario as a regression fixture. Done when: `python -m pytest -q tests/test_intent.py` passes with regression cases for AC-1 and AC-2, plus AC-5.
 
 - [ ] **Task 2.1**: Do: Expose the intent decision alongside existing route results for host consumers; resolve explicit commands first, preserving catalog overrides, disabled entries and legacy aliases. Change only: `agtoosa/workflow/skill_router.py`, `agtoosa/cli/hygiene_cmds.py`, `tests/test_skill_router.py`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Compare old route fields and new effect limits on explicit commands, conflicting requests and empty input. Done when: `python -m pytest -q tests/test_skill_router.py` passes with regression cases for AC-3 and AC-4.
 
@@ -75,3 +75,7 @@ See the [release decisions and user journeys](../architecture/invisible-engineer
 ## Approval
 
 - 2027-01-01: approved by Perplexity Computer (spec e96063313e74), recorded by an agent
+
+## Evidence
+
+- 2027-01-01 Task 1.1: `../Agtoosa/.venv/bin/python -m pytest -q tests/test_intent.py` passed (exit 0)
