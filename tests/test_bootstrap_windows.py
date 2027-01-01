@@ -251,9 +251,9 @@ def test_the_windows_job_runs_the_whole_suite():  # DEV-325 AC-4
     job = text.split("\n  windows:\n", 1)[1].split("\n  grammars:\n", 1)[0]
     lines = [line.strip() for line in job.splitlines() if not line.lstrip().startswith("#")]
     assert "runs-on: windows-latest" in lines
-    # DEV-400 AC-3: in shards that together hold every file (tests/test_ci_scope.py), and only a light run skips them
-    assert 'run: python -m pytest -q -n auto --dist loadfile -rs "@shard.txt"' in lines and "shard: [1, 2, 3, 4]" in lines
-    assert [line for line in lines if line.startswith("if:")] == ["if: needs.scope.outputs.mode == 'full'"]
+    # DEV-400 AC-3: in shards that together hold every file (tests/test_ci_scope.py), and only a change that Windows cannot break skips them (DEV-401)
+    assert 'run: python -m pytest -q -n auto --dist loadfile -rs "@tests.txt"' in lines and "shard: ${{ fromJSON(needs.scope.outputs.shards) }}" in lines
+    assert [line for line in lines if line.startswith("if:")] == ["if: needs.scope.outputs.windows == 'true'"]
     assert any(re.fullmatch(r"run: \./install\.ps1 -Ref v\d+\.\d+\.\d+ -DryRun", line) for line in lines)
     assert not any(line.startswith(("- if:", "continue-on-error:", "PYTEST_ADDOPTS:")) for line in lines)
     assert "--ignore" not in job

@@ -42,7 +42,7 @@
 ## 3. Tasks
 
 - [x] **Task 1.1**: Do: Choose tests from the graph and use it in `agtoosa test scope`. Change only: `agtoosa/workflow/related_tests.py`, `agtoosa/workflow/testing_scope.py`, `agtoosa/cli/hygiene_cmds.py`, `docs/framework-safety.md`, `tests/test_related_tests.py`. Leave alone: the choice by name. Test: each link, no link, and no answer. Done when: `python -m pytest -q tests/test_related_tests.py tests/test_branch_test_scope.py` passes. Criteria: AC-1, AC-2.
-- [ ] **Task 2.1**: Do: Use the choice in CI. Change only: `scripts/ci_scope.py`, `.github/workflows/pytest.yml`, `docs/merge-driver.md`, `AGENTS.md`, `tests/test_ci_scope.py`. Leave alone: the names of the required checks. Test: each kind of change, a red `main`, and errors. Done when: `python -m pytest -q tests/test_ci_scope.py` passes. Criteria: AC-3, AC-4.
+- [x] **Task 2.1**: Do: Use the choice in CI. Change only: `scripts/ci_scope.py`, `.github/workflows/pytest.yml`, `docs/merge-driver.md`, `AGENTS.md`, `tests/test_ci_scope.py`. Leave alone: the names of the required checks. Test: each kind of change, a red `main`, and errors. Done when: `python -m pytest -q tests/test_ci_scope.py` passes. Criteria: AC-3, AC-4.
 
 ## 4. Dependencies
 
@@ -55,3 +55,4 @@
 ## Evidence
 
 - 2026-12-31 Task 1.1: `python -m pytest -q tests/test_related_tests.py tests/test_branch_test_scope.py` passed (exit 0)
+- 2026-12-31 Task 2.1: `python -m pytest -q tests/test_ci_scope.py` passed (exit 0)

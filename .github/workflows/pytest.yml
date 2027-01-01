@@ -16,27 +16,54 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # DEV-400: a change that only touches documents or the formula needs the whole suite once, on Linux.
+  # The Agtoosa graph names the tests this change can break (DEV-401). main runs everything after the merge.
   scope:
     runs-on: ubuntu-latest
     outputs:
       mode: ${{ steps.scope.outputs.mode }}
+      any: ${{ steps.scope.outputs.any }}
       pythons: ${{ steps.scope.outputs.pythons }}
+      windows: ${{ steps.scope.outputs.windows }}
+      shards: ${{ steps.scope.outputs.shards }}
+      grammars: ${{ steps.scope.outputs.grammars }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: actions/cache/restore@v4
+        with:
+          path: .agtoosa/graph.db
+          key: graph-${{ github.sha }}
+          restore-keys: graph-
+      - name: Update the graph
+        run: python3 -m agtoosa graph build
       - id: scope
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
-        run: python3 scripts/ci_scope.py scope | tee -a "$GITHUB_OUTPUT"
+        run: |
+          set -o pipefail
+          python3 scripts/ci_scope.py scope tests.txt | tee -a "$GITHUB_OUTPUT"
+          wc -l tests.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tests
+          path: tests.txt
+          overwrite: true
+      - if: github.event_name == 'push'
+        run: python3 -c "import sqlite3; sqlite3.connect('.agtoosa/graph.db').execute('pragma wal_checkpoint(truncate)')"
+      - if: github.event_name == 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: .agtoosa/graph.db
+          key: graph-${{ github.sha }}
 
   pytest:
     needs: scope
+    if: needs.scope.outputs.any == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -49,18 +76,21 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install (not pip-installing the package, to catch import-path bugs)
         run: python -m pip install pytest pytest-xdist setuptools networkx
+      - uses: actions/download-artifact@v4
+        with:
+          name: tests
       - name: Run pytest
-        run: python -m pytest -q -n auto --dist loadfile
+        run: python -m pytest -q -n auto --dist loadfile "@tests.txt"
 
   windows:
-    name: Windows (full suite, no grammars, ${{ matrix.shard }}/4)
+    name: Windows (no grammars, part ${{ matrix.shard }})
     needs: scope
-    if: needs.scope.outputs.mode == 'full'
+    if: needs.scope.outputs.windows == 'true'
     runs-on: windows-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: ${{ fromJSON(needs.scope.outputs.shards) }}
     env:
       # The tests write their own fixture files as UTF-8. tests/test_bootstrap_windows.py checks
       # that the package itself never relies on this setting.
@@ -72,20 +102,25 @@ jobs:
           python-version: "3.12"
       - name: Install (not pip-installing the package, to catch import-path bugs)
         run: python -m pip install pytest pytest-xdist setuptools networkx
-      - name: Choose this shard's test files
+      - uses: actions/download-artifact@v4
+        with:
+          name: tests
+      - name: Take this part of a full run
         shell: bash
+        env:
+          MODE: ${{ needs.scope.outputs.mode }}
         run: |
-          python scripts/ci_scope.py shard ${{ matrix.shard }}/4 > shard.txt
-          test -s shard.txt
+          [ "$MODE" != "full" ] || python scripts/ci_scope.py shard ${{ matrix.shard }}/4 > tests.txt
+          test -s tests.txt
       - name: Run pytest
-        run: python -m pytest -q -n auto --dist loadfile -rs "@shard.txt"
+        run: python -m pytest -q -n auto --dist loadfile -rs "@tests.txt"
       - name: Check a pinned release without installing it
         shell: pwsh
         run: ./install.ps1 -Ref v0.0.6 -DryRun
 
   grammars:
     needs: scope
-    if: needs.scope.outputs.mode == 'full'
+    if: needs.scope.outputs.grammars == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -94,8 +129,11 @@ jobs:
           python-version: "3.12"
       - name: Install with optional grammar extras
         run: python -m pip install pytest pytest-xdist setuptools networkx tree-sitter tree-sitter-go tree-sitter-javascript tree-sitter-typescript tree-sitter-rust tree-sitter-java tree-sitter-c-sharp tree-sitter-cpp tree-sitter-bash tree-sitter-kotlin tree-sitter-sql tree-sitter-dockerfile tree-sitter-swift tree-sitter-c tree-sitter-ruby tree-sitter-php tree-sitter-scala
+      - uses: actions/download-artifact@v4
+        with:
+          name: tests
       - name: Run pytest with tree-sitter grammars installed
-        run: python -m pytest -q -n auto --dist loadfile
+        run: python -m pytest -q -n auto --dist loadfile "@tests.txt"
 
   lint:
     runs-on: ubuntu-latest
@@ -119,5 +157,4 @@ jobs:
       - uses: actions/checkout@v4
       - env:
           NEEDS: ${{ toJSON(needs) }}
-          MODE: ${{ needs.scope.outputs.mode }}
         run: python3 scripts/ci_scope.py verdict
