@@ -5,7 +5,8 @@
 A release is cut by pushing a version tag `vX.Y.Z`. One workflow runs, and it treats manual
 `workflow_dispatch` runs as build/verify only: they publish nothing. GitHub Releases is the only place
 Agtoosa is published. It is not published to PyPI, the VS Code Marketplace or Open VSX, and no secrets
-beyond the workflow's built-in token are needed. The owner has approved `/ag-ship` to push the tag of a finished version.
+beyond the workflow's built-in token are needed. Pushing a release tag is owner-gated: the owner runs
+`/ag-ship`, and has approved it to push the tag of a finished version.
 
 ## Check delivery history before tagging
 
