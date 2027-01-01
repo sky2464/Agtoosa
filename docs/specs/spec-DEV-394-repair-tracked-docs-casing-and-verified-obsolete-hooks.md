@@ -42,7 +42,7 @@
 
 - [x] **Task 1.1**: Do: Plan tracked renames and link edits against final paths. Change only: `agtoosa/workflow/project_layout.py`, `agtoosa/workflow/case_repair.py`, `tests/test_case_repair.py`, `tests/test_existing_project_results.py`. Leave alone: external targets. Test: nested renames, collisions and fragments on macOS and Linux. Done when: `python -m pytest -q tests/test_case_repair.py tests/test_existing_project_results.py` passes. Criteria: AC-1.
 - [x] **Task 2.1**: Do: Classify full hook identity and plan guarded replacements without running legacy scripts. Change only: `agtoosa/workflow/hook_guard.py`, `agtoosa/workflow/hook_repair.py`, `tests/test_hook_repair.py`. Leave alone: custom commands. Test: synthetic stdin fixtures for eight reported guard cases, missing guard and custom matchers. Done when: `python -m pytest -q tests/test_hook_repair.py` passes. Criteria: AC-2.
-- [ ] **Task 3.1**: Do: Expose both planners through doctor with redacted diagnostics. Change only: `agtoosa/workflow/doctor.py`, `tests/test_existing_project_results.py`, `tests/test_repair_diagnostics.py`. Leave alone: project state. Test: mixed, clean and malformed fixtures. Done when: `python -m pytest -q tests/test_existing_project_results.py tests/test_repair_diagnostics.py` passes. Criteria: AC-3.
+- [x] **Task 3.1**: Do: Expose both planners through doctor with redacted diagnostics. Change only: `agtoosa/workflow/doctor.py`, `tests/test_existing_project_results.py`, `tests/test_repair_diagnostics.py`. Leave alone: project state. Test: mixed, clean and malformed fixtures. Done when: `python -m pytest -q tests/test_existing_project_results.py tests/test_repair_diagnostics.py` passes. Criteria: AC-3.
 - [ ] **Task 4.1**: Do: Join both repair plans to the shared journal and document CLI opt-outs. Change only: `agtoosa/workflow/legacy_migrate.py`, `agtoosa/cli/commands/onboarding.py`, `agtoosa/cli/platform_cmds.py`, `README.md`, `tests/test_repair_migration.py`, `tests/test_platform_tools.py`. Leave alone: unrelated Git state. Test: combined conversion, each opt-out, interrupted apply and revert. Done when: `python -m pytest -q tests/test_repair_migration.py tests/test_platform_tools.py` passes. Criteria: AC-1, AC-2, AC-3, AC-4.
 
 ## Work Packages
@@ -74,3 +74,4 @@
 
 - 2026-12-31 Task 1.1: `python -m pytest -q tests/test_case_repair.py tests/test_existing_project_results.py` passed (exit 0)
 - 2026-12-31 Task 2.1: `python -m pytest -q tests/test_hook_repair.py` passed (exit 0)
+- 2026-12-31 Task 3.1: `python -m pytest -q tests/test_existing_project_results.py tests/test_repair_diagnostics.py` passed (exit 0)
