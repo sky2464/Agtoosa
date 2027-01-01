@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.1.3 (unreleased)
+## Unreleased
+
+## 0.1.3 - 2026-12-31
 
 - DEV-399: Ship a story without repeated checks (`docs/archive/specs/spec-DEV-399-ship-a-story-without-repeated-checks.md`)
 - DEV-400: Scale CI to the change and let GitHub merge (`docs/archive/specs/spec-DEV-400-scale-ci-to-the-change-and-let-github-merge.md`)
@@ -8,8 +10,6 @@
 - DEV-401: Run only the tests a change can break (`docs/archive/specs/spec-DEV-401-run-only-the-tests-a-change-can-break.md`)
 - DEV-403: Report a timed-out agent as a timeout on every clock (`docs/archive/specs/spec-DEV-403-report-a-timed-out-agent-as-a-timeout-on-every-clock.md`)
 - DEV-404: Show code the benchmark cannot time as a notice (`docs/archive/specs/spec-DEV-404-show-code-the-benchmark-cannot-time-as-a-notice.md`)
-
-## Unreleased
 
 ## 0.1.2 - 2026-12-31
 
