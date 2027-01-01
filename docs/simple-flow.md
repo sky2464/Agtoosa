@@ -87,3 +87,8 @@ Switch with `agtoosa onboard --autopilot <mode>`. In a set-up project this chang
 
 Agtoosa does not intercept prompts. A host that ignores its instructions still has every `/ag` command.
 `agtoosa offboard` removes the managed blocks and the setting, and keeps your own text.
+
+### What you see
+
+A routine change ends with what changed and what was checked. A blocker and the decision it needs are shown at once,
+a queued release is never called published, and commands and reasons are there when you ask (or up front in `guided` mode).

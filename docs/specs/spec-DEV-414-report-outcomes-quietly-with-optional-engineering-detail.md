@@ -44,7 +44,7 @@ See the [release decisions and user journeys](../architecture/invisible-engineer
 
 - [x] **Task 1.1**: Do: Render a short outcome, evidence summary and outstanding decision from structured events. Coalesce routine progress and provide optional detail without changing machine-readable output. Change only: `agtoosa/cli/progress.py`, `tests/test_index_progress.py`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Capture terminal, non-terminal and JSON outputs for success, reused, skipped, stale, failed and queued results. Done when: `python -m pytest -q tests/test_index_progress.py` passes with regression cases for AC-1 and AC-2.
 
-- [ ] **Task 2.1**: Do: Teach managed entry instructions to summarize results, show actionable blockers immediately and explain engineering detail on request or in Guided mode. Change only: `agtoosa/workflow/workflow_skills.py`, `docs/simple-flow.md`, `tests/test_quiet_workflow.py`, `.agents/skills/ag/SKILL.md`, `.claude/skills/ag/SKILL.md`, `.opencode/skills/ag/SKILL.md`, `.cursor/commands/ag.md`, `.opencode/commands/ag.md`, `.gemini/commands/ag.toml`, `.github/prompts/ag.prompt.md`, `.windsurf/workflows/ag.md`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Snapshot beginner, Guided and detail-on-request responses, including a blocked permission and queued release. Done when: `python -m pytest -q tests/test_quiet_workflow.py` passes with regression cases for AC-3 and AC-4.
+- [x] **Task 2.1**: Do: Teach managed entry instructions to summarize results, show actionable blockers immediately and explain engineering detail on request or in Guided mode. Change only: `agtoosa/workflow/workflow_skills.py`, `docs/simple-flow.md`, `tests/test_quiet_workflow.py`, `.agents/skills/ag/SKILL.md`, `.claude/skills/ag/SKILL.md`, `.opencode/skills/ag/SKILL.md`, `.cursor/commands/ag.md`, `.opencode/commands/ag.md`, `.gemini/commands/ag.toml`, `.github/prompts/ag.prompt.md`, `.windsurf/workflows/ag.md`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Snapshot beginner, Guided and detail-on-request responses, including a blocked permission and queued release. Done when: `python -m pytest -q tests/test_quiet_workflow.py` passes with regression cases for AC-3 and AC-4.
 
 ## 4. Dependencies
 
@@ -77,3 +77,4 @@ See the [release decisions and user journeys](../architecture/invisible-engineer
 ## Evidence
 
 - 2027-01-01 Task 1.1: `../Agtoosa/.venv/bin/python -m pytest -q tests/test_index_progress.py` passed (exit 0)
+- 2027-01-01 Task 2.1: `../Agtoosa/.venv/bin/python -m pytest -q tests/test_quiet_workflow.py tests/test_workflow_skills.py` passed (exit 0)

@@ -31,6 +31,10 @@ No `.agtoosa/` folder yet: run `agtoosa onboard` before either one.
 
 Do one step per turn.
 
+## How to talk
+
+Keep Agtoosa's own steps quiet: no command names, story administration or internal terms unless asked. For a routine edit say what changed and what was checked, in at most three short lines. Say skipped, reused, failed or pending as such; never call them passed. Show a blocker and the one decision you need right away. A queued release is not delivered. Give reasons and commands when the person asks, or before acting in `guided` mode.
+
 ## The interview
 
 Run it before anything is written: no spec, plan row or task until it ends. A detailed request is input; it does not replace the interview of a full spec.

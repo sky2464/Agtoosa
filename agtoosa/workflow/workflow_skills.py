@@ -113,6 +113,10 @@ No `.agtoosa/` folder yet: run `agtoosa onboard` before either one.
 3. Offer `agtoosa next auto`, which builds the story on a branch ready for review. Run it only if they accept.
 
 Do one step per turn.
+
+## How to talk
+
+Keep Agtoosa's own steps quiet: no command names, story administration or internal terms unless asked. For a routine edit say what changed and what was checked, in at most three short lines. Say skipped, reused, failed or pending as such; never call them passed. Show a blocker and the one decision you need right away. A queued release is not delivered. Give reasons and commands when the person asks, or before acting in `guided` mode.
 """ + SMART_INTERVIEW,
     ),
     WorkflowSkill(
