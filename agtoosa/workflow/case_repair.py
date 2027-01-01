@@ -27,7 +27,13 @@ def rename(root, old, new):
         raise
 
 
-def plan(root):
+def plan(root, problems=None):
+    """``(renames, new text per file)``. Problems go to ``problems`` as ``(path, problem)``; without a list, the first one raises."""
+    def fail(path, text):
+        if problems is None:
+            raise ValueError(f"{path}: {text}")
+        problems.append((path, text))
+
     pairs = project_layout.wrong_case(root) if (root / ".git").exists() else []
     if not pairs:
         return [], {}
@@ -36,7 +42,8 @@ def plan(root):
     for name in names:
         target = translate(name, pairs)
         if target.casefold() in final and target.lower().startswith("docs/"):
-            raise ValueError(f"case collision: {target}")
+            fail(name, f"case collision: {final[target.casefold()]} is already in Git")
+            continue
         final[target.casefold()] = target
     for i, (old, new) in enumerate(pairs):
         prior = [(b, a) for a, b in reversed(pairs[:i])]
@@ -45,14 +52,15 @@ def plan(root):
         if (original.is_symlink() or target.is_symlink() or not original.is_dir()
                 or (target.exists() and not original.samefile(target))
                 or (target.parent / (target.name + "-rename")).exists()):
-            raise ValueError(f"case collision or unavailable folder: {old}")
+            fail(old, f"case collision or unavailable folder; {new} or {new}-rename is in the way")
     edits = {}
     for name in names:
         path = root / name
         if path.suffix.lower() != ".md" or not path.is_file() or "legacy" in path.parts:
             continue
         if path.is_symlink() or not path.resolve().is_relative_to(root.resolve()):
-            raise ValueError(f"unsafe link source: {name}")
+            fail(name, "unsafe link source: it leaves the workspace or is itself a link")
+            continue
         text = path.read_bytes().decode("utf-8")
         def link(match):
             url = match[1]
@@ -65,7 +73,7 @@ def plan(root):
             target = final.get(joined.casefold())
             if not target:
                 if translate(joined, pairs) != joined:
-                    raise ValueError(f"unresolved local link in {name}: {ref}")
+                    fail(name, f"unresolved local link: {ref}")
                 return match[0]
             base = posixpath.dirname(translate(name, pairs)) or "."
             result = posixpath.relpath(target, base)
@@ -80,3 +88,31 @@ def plan(root):
         if "".join(output) != text:
             edits[path] = "".join(output)
     return pairs, edits
+
+
+def references(root, pairs, edits=None, ignored=()):
+    """``(found, skipped)``: lines that still name a renamed folder after ``edits``: config and source first, then documents,
+    and files outside docs/ before those inside.
+
+    ``skipped`` counts files that are binary or too big to read. Nothing here is ever edited.
+    """
+    if not pairs:
+        return [], 0
+    olds = "|".join(re.escape(old) for old, _ in pairs)
+    # A path starts at a word edge, after ./ or ../, after a variable, or after the branch in a GitHub address.
+    named = re.compile(rf"(?:(?<![\w./$}}-])(?:\$\{{?\w+\}}?/|/|(?:\.\.?/)+)?|/(?:blob|tree|raw)/[^/\s]+/)((?:{olds})/[\w./-]*)")
+    files, skipped = project_layout.text_files(root)
+    found = []
+    for path in files:
+        name = path.relative_to(root).as_posix()
+        if name in ignored:
+            continue
+        text = (edits or {}).get(path)
+        if text is None:
+            text = project_layout.read_text(path)
+        if text is None:
+            skipped += 1
+            continue
+        for number, line in enumerate(text.splitlines(), 1):
+            found += [{"path": name, "line": number, "old": old.rstrip(".")} for old in dict.fromkeys(named.findall(line))]
+    return sorted(found, key=lambda ref: (ref["path"].lower().endswith(".md"), ref["path"].lower().startswith("docs/"), ref["path"], ref["line"])), skipped

@@ -34,6 +34,9 @@ CONTEXT_PLATFORMS = ["claude-code", "codex"]
 LEGACY_PLATFORM_ROOTS = (".claude", ".cursor", ".gemini", ".github/prompts", ".windsurf/workflows", ".codex")
 
 
+UNSAFE_FIX = "replace the link with a real file or folder inside the project"
+
+
 class MigrateError(ValueError):
     pass
 
@@ -149,37 +152,62 @@ def _docs_target(rel_from_docs: Path, root: Path, src: Path, dest) -> Optional[s
 
 
 def _build(root: Path, *, convert_ids=False, keep_legacy_ids=False, skip_case_fix=False, keep_legacy_hooks=False):
-    """Ordered operations (move src -> dst, or modify a path) and the hooks that stay, with the reason.
+    """Ordered operations (move src -> dst, or modify a path) and what a preview reports beside them.
+
+    ``blockers`` holds every independent reason not to apply, as path, problem and fix.
 
     ``keep_legacy_ids`` is the default now; 0.1.1 still sends it when it hands a plan to a newer version.
     """
     if convert_ids and keep_legacy_ids:
         raise MigrateError("--convert-ids conflicts with --keep-legacy-ids")
-    found = detect(root)
     from agtoosa.workflow import case_repair, hook_repair
+    blockers: List[Dict[str, str]] = []
+
+    def block(path, problem, fix):
+        item = {"path": str(path), "problem": str(problem), "fix": fix}
+        if item not in blockers:
+            blockers.append(item)
+
+    def safe(path: Path) -> bool:
+        try:
+            _assert_inside(root, path)
+            return True
+        except MigrateError as exc:
+            block(path.relative_to(root).as_posix(), exc, UNSAFE_FIX)
+            return False
+
     try:
-        pairs, changes = ([], {}) if skip_case_fix else case_repair.plan(root)
-    except (OSError, ValueError, subprocess.SubprocessError) as exc:
-        raise MigrateError(f"cannot normalize docs: {exc}") from exc
+        found = detect(root)
+    except MigrateError as exc:
+        block("", exc, UNSAFE_FIX)
+        found = {"legacy_docs": None, "legacy_commands": [], "is_legacy": False}
+    pairs, changes, problems = [], {}, []
+    if not skip_case_fix:
+        try:
+            pairs, changes = case_repair.plan(root, problems)
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            problems.append(("", f"cannot normalize docs: {exc}"))
+    for path, text in problems:
+        block(path, text, "fix it there, or use --skip-case-fix")
     removed, kept, settings = ([], [], None) if keep_legacy_hooks else hook_repair.inspect(root)
     if not keep_legacy_hooks:
         kept = kept + hook_repair.codex(root)
-    if not found["is_legacy"] and not list_migrations(root) and not pairs and not settings and not (root / ".agtoosa").is_dir():
+    if not found["is_legacy"] and not list_migrations(root) and not pairs and not settings and not blockers and not (root / ".agtoosa").is_dir():
         raise MigrateError("no AgToosa-legacy files found (Docs/AgToosa_*, Docs/Master-Plan.md, platform agtoosa-* commands)")
     ops: List[Dict[str, str]] = []
     taken = set()
 
     def dest(path: str) -> str:
-        _assert_inside(root, root / path)
-        if path.casefold() in taken or (root / path).exists():
-            raise MigrateError(f"destination collision: {path}")
+        if safe(root / path) and (path.casefold() in taken or (root / path).exists()):
+            block(path, "destination collision: something is already there", "move or rename one of the two files")
         taken.add(path.casefold())
         return path
 
     if found["legacy_docs"]:
         docs = root / found["legacy_docs"]
         for src in sorted(p for p in docs.rglob("*") if p.is_file()):
-            _assert_inside(root, src)
+            if not safe(src):
+                continue
             rel = src.relative_to(root)
             part = src.relative_to(docs).parts[0].lower()
             if (pairs or skip_case_fix) and part in {"master-plan.md", "context"}:
@@ -194,7 +222,8 @@ def _build(root: Path, *, convert_ids=False, keep_legacy_ids=False, skip_case_fi
             ops.append({"op": "move", "src": rel.as_posix(), "dst": target})
     for cmd in found["legacy_commands"]:
         cmd_path = Path(cmd)
-        _assert_inside(root, root / cmd_path)
+        if not safe(root / cmd_path):
+            continue
         platform_root = next(r for r in LEGACY_PLATFORM_ROOTS if cmd_path.as_posix().startswith(r + "/"))
         sub = cmd_path.relative_to(platform_root)
         ops.append({"op": "move", "src": cmd, "dst": dest(f"{platform_root}/legacy-agtoosa/{sub.as_posix()}")})
@@ -204,12 +233,13 @@ def _build(root: Path, *, convert_ids=False, keep_legacy_ids=False, skip_case_fi
             ops.append({"op": "modify" if (root / f).exists() else "create", "src": "", "dst": f, "platform": pid})
     left = []
     if found["legacy_docs"] and convert_ids:
-        from agtoosa.workflow.criteria_conversion import edits
+        from agtoosa.workflow.criteria_conversion import ConversionError, edits
         try:
             converted, left = edits(root, docs, _assert_inside, changes)
             changes.update(converted)
-        except ValueError as exc:
-            raise MigrateError(str(exc)) from exc
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            for path, text in exc.problems if isinstance(exc, ConversionError) else [("", exc)]:
+                block(path, text, "fix it there, or leave out --convert-ids")
     if settings:
         changes[root / ".claude/settings.json"] = settings
     if changes:
@@ -233,8 +263,50 @@ def _build(root: Path, *, convert_ids=False, keep_legacy_ids=False, skip_case_fi
                 if original != op[key] and (key == "src" or not op.get("src")):
                     op["original"] = original
     ops = [{"op": "case", "src": old, "dst": new} for old, new in pairs] + ops
-    _check(root, ops)
-    return ops, {"kept": kept, "old_ids": left}
+    try:
+        _check(root, ops)
+    except (MigrateError, OSError, subprocess.SubprocessError) as exc:
+        fix = UNSAFE_FIX if "path" in str(exc) else "check that Git and the file can be read"
+        block("", exc, "commit or stash your edits, then run it again" if "staged" in str(exc) else fix)
+    retired = {op.get("original") or op["src"] for op in ops if op["op"] == "move" and {"legacy", "legacy-agtoosa"} & set(Path(op["dst"]).parts)}
+    references, skipped = [], 0
+    try:
+        references, skipped = case_repair.references(root, pairs, changes, retired)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        block("", f"cannot look for old paths: {exc}", "check the files Git tracks, or use --skip-case-fix")
+    return ops, {"kept": kept, "old_ids": left, "blockers": blockers, "references": references, "skipped_files": skipped}
+
+
+def blocked(blockers) -> str:
+    return "\n".join(["migration blocked; no project file was changed:"] + [
+        f"  {item['path'] + ': ' if item['path'] else ''}{item['problem']} ({item['fix']})" for item in blockers])
+
+
+def notes(found: Dict[str, Any], limit: Optional[int] = None) -> str:
+    """What a migration leaves alone, for a preview or a result. ``limit`` shortens each list."""
+    old = [f"{ref['path']}:{ref['line']} {ref['id']}" for ref in found["old_ids"]]
+    code, docs = [], []
+    for ref in found["references"]:
+        (docs if ref["path"].lower().endswith(".md") else code).append(f"{ref['path']}:{ref['line']} {ref['old']}")
+    if (code or docs) and found["skipped_files"]:
+        (code or docs).append(f"({found['skipped_files']} binary or large file(s) not checked)")
+    out = ""
+    for title, lines in (("Kept as they are:", found["kept"]), ("Old IDs left in source files (not edited):", old),
+                         ("Files that still use the old folder name; change these in the same commit:", code),
+                         ("Documents that still mention the old folder name; change the ones that matter:", docs)):
+        shown = lines[:limit]
+        if len(shown) < len(lines):
+            shown = shown + [f"and {len(lines) - len(shown)} more; see agtoosa migrate legacy"]
+        out += f"\n{title}" + "".join(f"\n  {line}" for line in shown) if lines else ""
+    return out
+
+
+def _ready(root, options):
+    """The plan, or every blocker as one error."""
+    ops, found = _build(root, **options)
+    if found["blockers"]:
+        raise MigrateError(blocked(found["blockers"]))
+    return ops, found
 
 
 def _public(ops):
@@ -242,13 +314,13 @@ def _public(ops):
 
 
 def plan(root: Path, **options):
-    return _public(_build(root, **options)[0])
+    return _public(_ready(root, options)[0])
 
 
 def report(root: Path, **options) -> Dict[str, Any]:
-    """Everything a preview shows. Read-only."""
-    ops, notes = _build(root, **options)
-    return {"operations": _public(ops), **notes}
+    """Everything a preview shows, including what blocks it. Read-only."""
+    ops, found = _build(root, **options)
+    return {"operations": _public(ops), **found}
 
 
 def _snapshot(root: Path) -> Dict[str, str]:
@@ -270,8 +342,9 @@ def _git(root, *args):
 def _index(root, paths, clean=False):
     if not (root / ".git").exists() or not paths:
         return ""
-    if clean and _git(root, "status", "--porcelain", "--untracked-files=no", "--", *paths):
-        raise MigrateError("conflicting staged or unstaged edits; commit or stash affected files first")
+    dirty = _git(root, "status", "--porcelain", "--untracked-files=no", "--", *paths) if clean else ""
+    if dirty:
+        raise MigrateError("conflicting staged or unstaged edits in " + ", ".join(line[3:] for line in dirty.splitlines()))
     return _git(root, "ls-files", "--stage", "-z", "--", *paths)
 
 
@@ -311,12 +384,12 @@ def _undo(root, ops, backup, dirs):
 
 
 def apply(root: Path, *, expected=None, **options) -> Dict[str, Any]:
-    ops, notes = _build(root, **options)
+    ops, found = _ready(root, options)
     index = _check(root, ops)
     if expected is not None and expected != _public(ops):
         raise MigrateError("migration plan changed; preview again")
     if not ops:
-        return {"id": None, "operations": 0, "moved": 0, "data_lost": [], "backup": None, **notes}
+        return {"id": None, "operations": 0, "moved": 0, "data_lost": [], "backup": None, **found}
     mid = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     tx = root / MIGRATIONS / mid
     backup = tx / "backup"
@@ -377,7 +450,7 @@ def apply(root: Path, *, expected=None, **options) -> Dict[str, Any]:
         shutil.rmtree(tx)
         raise MigrateError(f"migration rolled back: {exc}") from exc
     return {"id": mid, "operations": len(ops), "moved": sum(o["op"] == "move" for o in ops),
-            "data_lost": [], "backup": backup.relative_to(root).as_posix(), **notes}
+            "data_lost": [], "backup": backup.relative_to(root).as_posix(), **found}
 
 
 def _manifest(root: Path, mid: str) -> Dict[str, Any]:

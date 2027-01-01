@@ -256,8 +256,9 @@ def check_docs_case(root: Path) -> Dict[str, str]:
     if renames:
         from agtoosa.workflow import case_repair
         try:
-            _, links = case_repair.plan(root)
-            risk = f"{len(links)} document(s) need link updates"
+            pairs, links = case_repair.plan(root)
+            stale = case_repair.references(root, pairs, links)[0]
+            risk = f"{len(links)} document(s) need link updates, {len(stale)} line(s) name the old folder (agtoosa migrate legacy lists them)"
         except (ValueError, OSError) as exc:
             risk = str(exc)
         return _c("docs_case", "warn", project_layout.case_problem(renames) + "; " + risk, project_layout.case_fix(renames))
