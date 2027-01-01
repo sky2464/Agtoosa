@@ -12,6 +12,7 @@ without one, whole test files are chosen by name. The same code is not tested tw
 import hashlib
 import importlib.util
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -133,43 +134,100 @@ def _python(root: Path) -> str:
     return shutil.which("python3") or shutil.which("python") or sys.executable
 
 
+ENVIRONMENT = ("import json, platform, sys\nfrom importlib import metadata\n"
+               "print(json.dumps([sys.version, sys.implementation.name, platform.system(), platform.machine(), "
+               "sorted(f\"{d.metadata['Name']}=={d.version}\" for d in metadata.distributions())]))")
+POLICY_FILES = (".agtoosa/policy.yml", ".agtoosa/policy.yaml", ".agtoosa/roles.json")
+PASS_SCHEMA = 2
+
+
+def _environment(python: str) -> str:
+    """The interpreter that runs the tests, its platform and its installed packages. Empty when it cannot say."""
+    try:
+        return subprocess.run([python, "-c", ENVIRONMENT], capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=60, check=True).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
 def fingerprint(root: Path, argv: List[str]) -> str:
-    """Identify the command and the content of every file that is not documentation. Empty outside Git."""
+    """Identify one verification: command, environment, policy and every file that can change its answer.
+
+    A document counts when a selected test or a conftest names it or its folder, so a changelog edit does not
+    repeat unrelated tests. Empty (never reusable) outside Git or when the environment cannot be read."""
     try:
         listing = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=root,
                                  capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30, check=True).stdout
     except (OSError, subprocess.SubprocessError):
         return ""
-    digest = hashlib.sha256(json.dumps(argv).encode("utf-8"))
-    for rel in sorted(set(filter(None, listing.split("\0")))):
+    environment = _environment(argv[0])
+    if not environment:
+        return ""
+    files = sorted(set(filter(None, listing.split("\0"))))
+    selected = {a.split("::")[0] for a in argv[1:] if a.split("::")[0].endswith(".py")}
+    readers = "".join((root / rel).read_text(encoding="utf-8", errors="ignore") for rel in files
+                      if (rel in selected or Path(rel).name == "conftest.py") and (root / rel).is_file())
+    digest = hashlib.sha256(json.dumps([PASS_SCHEMA, argv, environment]).encode("utf-8"))
+
+    def add(rel: str) -> None:
         path = root / rel
-        if classify(rel) != "docs" and path.is_file():
+        if path.is_file():
             digest.update(rel.encode("utf-8", "replace") + b"\0" + hashlib.sha256(path.read_bytes()).digest())
+
+    for rel in files:
+        parent = Path(rel).parent.as_posix()
+        if classify(rel) != "docs" or Path(rel).name in readers or (parent != "." and parent in readers):
+            add(rel)
+    for rel in POLICY_FILES:
+        add(rel)
     return digest.hexdigest()
 
 
+def _clean(report: Path) -> bool:
+    """True when pytest's report shows at least one test and none skipped. A skipped check proves nothing."""
+    try:
+        text = report.read_text(encoding="utf-8")
+    except OSError:
+        return False
+    counts = [(re.search(rf'\btests="(\d+)"', suite), re.search(r'\bskipped="(\d+)"', suite))
+              for suite in re.findall(r"<testsuite\b[^>]*>", text)]
+    return bool(counts) and all(t and k and int(k[1]) == 0 for t, k in counts) and any(int(t[1]) for t, _ in counts)
+
+
+def _remember(record: Path, passed: str) -> None:
+    record.parent.mkdir(parents=True, exist_ok=True)
+    partial = record.with_name(record.name + f".{os.getpid()}.tmp")
+    partial.write_text(json.dumps({"schema": PASS_SCHEMA, "scope": "local", "passed": passed}) + "\n", encoding="utf-8")
+    os.replace(partial, record)
+
+
 def run_tests(root: Path, tests: List[str], quiet: bool = False) -> Dict[str, Any]:
-    """Run these test files unless they already passed on exactly this code. Only a pass is remembered."""
+    """Run these test files unless they already passed on exactly these inputs. Only a complete pass is remembered.
+
+    The record is local evidence: it saves a repeat run on this machine and never stands in for CI or a release gate."""
     argv = [_python(root), "-m", "pytest", "-q", *tests]
     asked = argv
     record = root / ".agtoosa" / "test-scope.json"
     before = fingerprint(root, argv)
     try:
-        passed = json.loads(record.read_text(encoding="utf-8")).get("passed")
+        saved = json.loads(record.read_text(encoding="utf-8"))
+        passed = saved.get("passed") if saved.get("schema") == PASS_SCHEMA else None
     except (OSError, ValueError, AttributeError):
         passed = None
     if before and passed == before:
-        return {"ran": False, "exit_code": 0}
+        return {"ran": False, "reused": True, "exit_code": 0}
+    record.parent.mkdir(parents=True, exist_ok=True)
     if sum(map(len, tests)) > 20_000:  # Windows limits the length of a command; pytest 8.2 reads arguments from a file
         listing = record.with_name("test-scope.txt")
-        listing.parent.mkdir(parents=True, exist_ok=True)
         listing.write_text("\n".join(tests) + "\n", encoding="utf-8")
         argv = [*argv[:-len(tests)], f"@{listing}"]
+    report = record.with_name("test-scope.xml")
+    report.unlink(missing_ok=True)
+    argv = [*argv[:4], f"--junitxml={report}", *argv[4:]]
     done = subprocess.run(argv, cwd=root, stdout=subprocess.PIPE if quiet else None, text=True, encoding="utf-8", errors="replace")
     code = done.returncode
     if quiet:
         print(done.stdout, file=sys.stderr)
-    if code == 0 and before and fingerprint(root, asked) == before:  # an edit during the run was not tested
-        record.parent.mkdir(parents=True, exist_ok=True)
-        record.write_text(json.dumps({"passed": before}) + "\n", encoding="utf-8")
+    if code == 0 and before and _clean(report) and fingerprint(root, asked) == before:  # an edit mid-run was not tested
+        _remember(record, before)
     return {"ran": True, "exit_code": code}
