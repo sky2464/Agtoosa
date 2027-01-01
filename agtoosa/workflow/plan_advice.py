@@ -75,3 +75,35 @@ def decide(root: Path, plan: Dict[str, Any], start: datetime.date, ident: str, v
 def pending(root: Path, plan: Dict[str, Any], start: datetime.date) -> List[Dict[str, Any]]:
     done = decisions(root)
     return [dict(i, decision=done.get(i["id"])) for i in suggest(plan, start) if i["id"] not in done]
+
+
+def next_unblocked(wanted: str, confirmed: Dict[str, List[str]], done: Any = (), suggested: Any = None,
+                   priorities: Any = None, previous: str = "") -> Dict[str, Any]:
+    """Whether ``wanted`` must wait, why, and what can be built now (DEV-417).
+
+    Only ``confirmed`` prerequisites block; ``suggested`` ones are mentioned. A cycle, or two items both put
+    first, is a question for the person and changes nothing. ``previous`` is the recommendation it replaces."""
+    finished, chain, seen = set(done), [], []
+
+    def walk(item: str, path: tuple) -> bool:
+        if item in path:
+            seen.extend(path[path.index(item):])
+            return False
+        for need in confirmed.get(item, []):
+            if need not in finished:
+                if not walk(need, path + (item,)):
+                    return False
+                if need not in chain:
+                    chain.append(need)
+        return True
+
+    first = sorted(k for k, v in (priorities or {}).items() if v == 1 and k not in finished)
+    hints = [f"{n} may help {wanted} (not confirmed)" for n in (suggested or {}).get(wanted, []) if n not in finished]
+    base = {"wanted": wanted, "previous": previous, "suggestions": hints, "decision": ""}
+    if not walk(wanted, ()):
+        return {**base, "blocked": True, "next": "", "because": "", "decision": f"these wait on each other: {', '.join(seen)}; which comes first?"}
+    if len(first) > 1:
+        return {**base, "blocked": False, "next": "", "because": "", "decision": f"{' and '.join(first)} are both first; which one leads?"}
+    if chain:
+        return {**base, "blocked": True, "next": chain[0], "because": f"{wanted} needs {', then '.join(chain)} first"}
+    return {**base, "blocked": False, "next": wanted, "because": f"{wanted} does not wait on anything"}

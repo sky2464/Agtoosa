@@ -198,7 +198,9 @@ def cmd_request_step(args: Any, workspace_root: Path) -> int:
             authorized=args.authorized, edited=args.edited, verification=args.verification or "", attempts=args.attempts,
             reconciled=args.reconciled)
         if autopilot.mode(workspace_root) is not None:
-            if step.action in request_checkpoint.NEXT:
+            if step.action == "save":
+                step = request_flow.save_idea(workspace_root, request)
+            elif step.action in request_checkpoint.NEXT:
                 request_checkpoint.save(workspace_root, step.action, task=args.story or "")
             elif step.action == "done":
                 (workspace_root / request_checkpoint.PATH).unlink(missing_ok=True)

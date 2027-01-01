@@ -49,3 +49,6 @@ Sessions live in `.agtoosa/debug/<name>.json` with a rendered `.md`.
 testing and reports back with `--edited`, `--verification passed|failed` and `--reconciled`. The command changes no project file;
 in a project with Autopilot it keeps a local checkpoint, so `next step continue` works in a later session.
 A commit, push, spend, deployment or publication is only allowed after `--authorized <effect>` records the person's yes.
+
+A "save it for later" request is recorded as a proposed idea (`IDEA-…`) under `## Ideas` in the Master-Plan, or in
+`.agtoosa/ideas.md` until there is a plan. An idea has no story number, version or task until you decide to plan it.

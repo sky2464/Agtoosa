@@ -11,6 +11,8 @@ from typing import Any, Dict, Iterable, Optional
 from agtoosa.workflow import autopilot
 from agtoosa.workflow import build_loop
 from agtoosa.workflow import change_risk
+from agtoosa.workflow import ideas
+from agtoosa.workflow import plan_advice
 from agtoosa.workflow import intent as it
 from agtoosa.workflow import next_router
 from agtoosa.workflow import request_checkpoint as checkpoint
@@ -153,3 +155,20 @@ def resume(root: Path, request: str = "continue", authorized: Iterable[str] = ()
             return Step("authorize", "publishing needs your go-ahead again", needs="publish")
         return Step("plan", "follow the ship instructions")
     return Step(saved["next"], f"continue {saved['task'] or 'the change'}")
+
+
+def save_idea(root: Path, request: str) -> Step:
+    """Keep a save-for-later request as a proposed idea; no code, story or version changes (DEV-417)."""
+    found = it.classify(request)
+    if it.BACKLOG not in found.effects:
+        return Step("answer", "nothing was saved: that was not a clear request to keep it")
+    kept = ideas.capture(root, request)
+    return Step("done", f"{'saved' if kept['created'] else 'already saved'} for later as {kept['id']}")
+
+
+def prerequisite_step(wanted: str, confirmed: Dict[str, Any], **known: Any) -> Step:
+    """Say what has to come first, in plain words, or that ``wanted`` can start now (DEV-417)."""
+    advice = plan_advice.next_unblocked(wanted, confirmed, **known)
+    if advice["decision"]:
+        return Step("ask", "the order needs your decision", question=advice["decision"])
+    return Step("plan" if advice["blocked"] else "edit", advice["because"], needs=advice["next"])
