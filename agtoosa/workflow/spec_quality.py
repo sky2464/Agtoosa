@@ -60,7 +60,7 @@ def checklist(root: Path, story: str) -> List[Dict[str, Any]]:
         ("Goal contract states an outcome", bool(goal), "must-fix"),
         ("Goal contract states how success is proven", bool(proof), "must-fix"),
         ("At least one acceptance criterion", bool(acs), "must-fix"),
-        ("Acceptance criteria are numbered without duplicates", len({a for a, _ in acs}) == len(acs), "must-fix"),
+        ("Acceptance criteria are numbered without duplicates", not criterion_reader.parse(text)[1], "must-fix"),
         ("At least one task", bool(tasks), "must-fix"),
         ("No unfilled placeholders", not sa.PLACEHOLDER.search(text), "must-fix"),
         ("No open clarification markers", not MARKER.search(text), "must-fix"),
@@ -86,8 +86,10 @@ def analyze(root: Path, story: str) -> List[Dict[str, str]]:
     elif row and path.name not in row and "tracker only" not in row:
         out.append({"severity": "should-fix", "issue": f"the Master-Plan row for {story} does not link {path.name}", "fix": "Fix the Spec cell"})
     acs = [a for a, _ in criterion_reader.pairs(text)]
-    for dup in sorted({a for a in acs if acs.count(a) > 1}):
-        out.append({"severity": "must-fix", "issue": f"{dup} is defined more than once", "fix": "Renumber the criteria"})
+    for issue in criterion_reader.parse(text)[1]:
+        if issue.startswith("duplicate criterion "):
+            issue = f"{issue.split()[2]} is defined more than once"
+        out.append({"severity": "must-fix", "issue": issue, "fix": "Check the criteria and their IDs"})
     for ref in sorted(set(re.findall(r"\bAC-\d+\b", "\n".join(t[2] for t in TASK.findall(text)))) - set(acs)):
         out.append({"severity": "must-fix", "issue": f"a task references {ref}, which does not exist", "fix": "Fix the reference"})
     others = {m.group(1) for p in (root / "docs" / "specs").glob("spec-DEV-*.md") if (m := re.search(r"(DEV-\d+[a-z]?)", p.name))}

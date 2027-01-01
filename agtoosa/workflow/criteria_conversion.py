@@ -35,12 +35,16 @@ def _rewrite(text, maps, owner=None, test=False):
             result.append(line)
             continue
         local = set(STORY.findall(line))
-        scope = local or ({owner} if owner else stories)
+        # A definition or Requirements list belongs to the enclosing spec, even
+        # when its prose refers to several downstream stories.
+        scope = {owner} if owner else local or stories
         def replace(match):
             key = match[0]
             if not any(key in maps.get(sid, {}) for sid in scope):
                 return key
-            if len(scope) != 1:
+            if len(scope) != 1 or (owner and any(
+                    key in maps.get(sid, {}) for sid in local if sid != owner)
+                    and not line.lstrip().startswith("|") and "Requirements:" not in line):
                 raise ValueError(f"ambiguous criterion reference {key}")
             return maps[next(iter(scope))].get(key, key)
         result.append(criteria.REFERENCE.sub(replace, line))

@@ -20,7 +20,7 @@ def parse(text):
         if fence:
             continue
         if line.startswith("#"):
-            section = bool(re.search(r"\bacceptance (?:criteria|gates|tests)\b", line, re.I))
+            section = bool(re.search(r"\bacceptance (?:criteria|gates|tests|and evidence map)\b", line, re.I))
             columns = None
             continue
         bullet = BULLET.match(line)
@@ -34,7 +34,9 @@ def parse(text):
                 labels = [v.casefold() for v in cells]
                 ids = [i for i, v in enumerate(labels) if v in ("id", "ac", "ac id", "criterion id", "ac-id")]
                 desc = [i for i, v in enumerate(labels) if v in ("criterion", "criteria", "ears", "description", "acceptance criterion", "acceptance criteria", "requirement", "condition", "gate")]
-                if ids and desc:
+                if not ids and "criterion" in labels and "required behavior" in labels:
+                    columns = labels.index("criterion"), labels.index("required behavior")
+                elif ids and desc:
                     columns = ids[0], desc[0]
                 elif ids:
                     issues.append(f"unrecognised acceptance table at line {number}")
