@@ -103,7 +103,7 @@ class PRReviewEngine:
                 overlaps = any(not (s_end < r_start or s_start > r_end) for r_start, r_end in ranges)
                 if overlaps and n["id"] not in modified_symbol_ids:
                     modified_symbol_ids.add(n["id"])
-                    impact_data = compute_impact(self.store, n["id"], max_depth=3) or {}
+                    impact_data = compute_impact(self.store, n["id"], max_depth=3, spectral=False) or {}
                     impacts[n["id"]] = impact_data
                     impacted_list = impact_data.get("impacted", [])
                     direct_callers = [i for i in impacted_list if i.get("depth") == 1]

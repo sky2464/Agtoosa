@@ -277,8 +277,9 @@ class ReviewIntelligenceEngine:
         """Spec-to-code drift gate (DEV-279): unowned code and lost criterion proof block the change."""
         from agtoosa.workflow import spec_drift
 
+        archived_since = spec_drift.archive_base(self.workspace_root, diff_base or "HEAD")
         if not any(self.workspace_root.glob(spec_drift.SPEC_GLOB)) and \
-                not spec_drift.newly_archived_specs(self.workspace_root, diff_base or "HEAD"):
+                not spec_drift.newly_archived_specs(self.workspace_root, archived_since):
             return [], None
         try:
             result = spec_drift.run(self.workspace_root, base_ref=diff_base or "HEAD", junit_path=self.junit_path,
@@ -402,7 +403,7 @@ class ReviewIntelligenceEngine:
                         if s_start and any(s_start <= lnum <= s_end for lnum in lines):
                             # Symbol was directly modified
                             sym_id = r["id"]
-                            impact = self.known_impacts.get(sym_id) or compute_impact(self.store, sym_id, max_depth=3)
+                            impact = self.known_impacts.get(sym_id) or compute_impact(self.store, sym_id, max_depth=3, spectral=False)
                             impacted_cnt: int = int(impact["impacted_count"]) if (impact and "impacted_count" in impact) else 0
                             symbol_impacts.append({
                                 "id": sym_id,

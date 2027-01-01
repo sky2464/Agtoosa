@@ -50,6 +50,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | 0.0.11 | Released | 2026-12-31 | 1 of 1 stories done | DEV-380 |
 | 0.1.0 | Released | 2026-12-31 | 11 of 11 stories done | DEV-381, DEV-382, DEV-383, DEV-384, DEV-385, DEV-386, DEV-387, DEV-388, DEV-389, DEV-390, DEV-391 |
 | 0.1.1 | Released | 2026-12-31 | 4 of 4 stories done | DEV-392, DEV-393, DEV-394, DEV-395 |
+| 0.1.3 | Planned | — | 0 of 2 stories done | DEV-399, DEV-400 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -150,6 +151,8 @@ Build in queue order. Establish repeatable migration and rollback first, then pr
 
 | # | Story | Title | Issue | Spec | Parallel |
 |---|---|---|---|---|---|
+| 1 | DEV-399 | Ship a story without repeated checks | — | [spec](specs/spec-DEV-399-ship-a-story-without-repeated-checks.md) | n/a |
+| 2 | DEV-400 | Scale CI to the change and let GitHub merge | — | [spec](specs/spec-DEV-400-scale-ci-to-the-change-and-let-github-merge.md) | n/a |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
