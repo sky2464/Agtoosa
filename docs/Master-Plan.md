@@ -53,6 +53,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | 0.1.2 | Released | 2026-12-31 | 3 of 3 stories done | DEV-396, DEV-397, DEV-398 |
 | 0.1.3 | Released | 2026-12-31 | 6 of 6 stories done | DEV-399, DEV-400, DEV-401, DEV-402, DEV-403, DEV-404 |
 | 0.1.4 | Released | 2026-12-31 | 1 of 1 stories done | DEV-405 |
+| 0.1.5 | Planned | — | 0 of 1 stories done | DEV-406 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -160,6 +161,7 @@ Build in queue order, one story at a time: all three change the migration planne
 
 | # | Story | Title | Issue | Spec | Parallel |
 |---|---|---|---|---|---|
+| 1 | DEV-406 | Update the public Homebrew tap with each release | — | [spec](specs/spec-DEV-406-update-the-public-homebrew-tap-with-each-release.md) | n/a |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
