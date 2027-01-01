@@ -40,7 +40,7 @@
 ## 3. Tasks
 
 - [x] **Task 1.1**: Do: Filter previous outputs without hiding newly added legacy inputs. Change only: `agtoosa/workflow/legacy_migrate.py`, `tests/test_migration_repeat.py`, `tests/test_platform_tools.py`, `tests/test_existing_project.py`. Leave alone: current files. Test: mixed, completed and unrelated trees. Done when: `python -m pytest -q tests/test_migration_repeat.py tests/test_platform_tools.py tests/test_existing_project.py` passes. Criteria: AC-1.
-- [ ] **Task 2.1**: Do: Extend the existing manifest and preflight for reversible operations. Change only: `agtoosa/workflow/legacy_migrate.py`, `tests/test_migration_transaction.py`, `tests/test_platform_tools.py`. Leave alone: unrelated index entries. Test: path escapes, stale plans, failures after each operation. Done when: `python -m pytest -q tests/test_migration_transaction.py tests/test_platform_tools.py` passes. Criteria: AC-2.
+- [x] **Task 2.1**: Do: Extend the existing manifest and preflight for reversible operations. Change only: `agtoosa/workflow/legacy_migrate.py`, `tests/test_migration_transaction.py`, `tests/test_platform_tools.py`. Leave alone: unrelated index entries. Test: path escapes, stale plans, failures after each operation. Done when: `python -m pytest -q tests/test_migration_transaction.py tests/test_platform_tools.py` passes. Criteria: AC-2.
 - [ ] **Task 3.1**: Do: Expose no-op text and JSON results and document recovery. Change only: `agtoosa/workflow/legacy_migrate.py`, `agtoosa/cli/platform_cmds.py`, `README.md`, `tests/test_migration_repeat.py`, `tests/test_platform_tools.py`. Leave alone: update policy. Test: two CLI applies, edited files and old manifests. Done when: `python -m pytest -q tests/test_migration_repeat.py tests/test_platform_tools.py` passes. Criteria: AC-1, AC-2, AC-3.
 
 ## Work Packages
@@ -70,3 +70,4 @@
 ## Evidence
 
 - 2026-12-31 Task 1.1: `python -m pytest -q tests/test_migration_repeat.py tests/test_platform_tools.py tests/test_existing_project.py` passed (exit 0)
+- 2026-12-31 Task 2.1: `python -m pytest -q tests/test_migration_transaction.py tests/test_platform_tools.py` passed (exit 0)
