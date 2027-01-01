@@ -45,6 +45,6 @@ Moving a story does not void its signed approval. A version too small for a stor
 
 1. `agtoosa ship DEV-n --release` writes the changelog line under `## <version> (unreleased)`. It refuses a story whose version is missing, too small or already released. `--release-version` is refused here, because the plan decides.
 2. When every story of the lowest planned version is finished, `agtoosa next` points to `agtoosa ship <version> --readiness`. It lists unfinished stories and package files that still name another version.
-3. `agtoosa ship <version>` dates the changelog section, moves `## Unreleased` entries into it and marks the version released in the plan. It never tags, pushes or publishes; it prints the tag command for a person.
+3. `agtoosa ship <version>` dates the changelog section, moves `## Unreleased` entries into it and marks the version released in the plan. The command never tags, pushes or publishes; it prints the tag command. `/ag-ship` runs that command once CI on the merged commit is green, then checks the release is published.
 
 `agtoosa status plan` adds a check, "stories have a release", to the plan health score.

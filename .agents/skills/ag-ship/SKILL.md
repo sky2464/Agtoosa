@@ -1,6 +1,6 @@
 ---
 name: ag-ship
-description: "Check a finished story is ready, then release it: changelog, archive, plan update, short retro."
+description: "Check a finished story is ready and merge it; when it completes a version, publish the release too."
 ---
 
 <!-- agtoosa-managed-skill -->
@@ -11,10 +11,14 @@ description: "Check a finished story is ready, then release it: changelog, archi
 2. With no blockers, do the rest without asking for approval or showing a preview: running `ag-ship` is the go-ahead.
 3. Commit the story's changes on a branch (create one if on `main`). `agtoosa graph build`, then `agtoosa ci review --base-ref origin/main` checks the whole branch as CI does, and `agtoosa test scope --base-ref origin/main --run` runs only the related tests, once per version of the code. Do not run the full test suite locally: CI runs it, on more systems than this one.
 4. `agtoosa ship <DEV-id> --release`, then `agtoosa ship retro <DEV-id>`, and commit these documents. Retro follow-ups stay proposals until a person approves them. Several stories for one version share one pull request and one such commit.
-5. Push once, open a pull request if there is none, and run `gh pr merge --auto`: GitHub merges into `main` when green. Then stop and report. Never watch, poll or loop on CI; its result changes nothing you do now.
+5. Push once, open a pull request if there is none, and run `gh pr merge --auto`: GitHub merges into `main` when green. Then stop and report, unless this completes a version (step 7). Never watch, poll or loop on CI; its result changes nothing you do now.
    If a check fails later, fix it on the same branch and push again; the archived story still owns the fix. Only if auto-merge is off or there are no required checks: wait for CI once with `gh pr checks --watch`, and merge when green.
    Stop and report instead of merging if there is a conflict or the merge is refused. Never force-push or bypass branch protection.
 6. Deploying (`--deploy`) is only for a person at a terminal. Never run it yourself.
-7. The changelog line goes under the story's target version. When `agtoosa release` shows every story of that version done, say so and offer to release it. After a yes: `agtoosa ship <version> --readiness`, set the version in the files it names, then `agtoosa ship <version>` dates the changelog and updates the plan. Merge that, then leave tagging and publishing to the person unless they asked for it.
+7. Publishing the version is part of shipping, not a question to ask. The changelog line goes under the story's target version. In step 4, when `agtoosa release` shows every story of that version done, close the version in the same pull request: `agtoosa ship <version> --readiness`, set the version in the files it names, then `agtoosa ship <version>` dates the changelog and updates the plan. After step 5:
+   - Wait once, with one blocking command, for the merge, and once for CI on the merged commit (`gh run watch <run-id>`). This is the one wait a release needs.
+   - When that run is green, tag the merged commit as `agtoosa ship <version>` printed and push the tag. Follow the project's release guide if it has one. If pushing a tag does not publish by itself, run `gh release create <tag> --verify-tag --generate-notes`.
+   - Check that `gh release view <tag>` shows the release, then do the steps the guide lists after it.
+   Stop and report without tagging if that run is not green or the tag exists already. Never move, reuse or delete a tag. If the project's own rules keep publishing for a person, stop before the tag and give the command.
 
 Say what shipped, in which version, and what the follow-ups are in a few lines.

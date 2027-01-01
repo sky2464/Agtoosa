@@ -183,6 +183,13 @@ def test_simple_flow_skills_exist_and_install(tmp_path):
     order = ("--readiness", "ci review --base-ref", "test scope --base-ref origin/main --run", "--release", "Push once",
              "gh pr merge --auto", "Never watch, poll or loop on CI", "If a check fails later", "no required checks: wait for CI once")
     assert [ship.body.index(step) for step in order] == sorted(ship.body.index(step) for step in order)
+    # DEV-405 AC-1
+    order = ("gh pr merge --auto", "in the same pull request", "CI on the merged commit", "push the tag", "gh release view <tag>")
+    assert [ship.body.index(step) for step in order] == sorted(ship.body.index(step) for step in order)
+    assert "offer to release" not in ship.body and "After a yes" not in ship.body
+    # DEV-405 AC-2
+    assert "without tagging if that run is not green or the tag exists" in ship.body
+    assert "Never move, reuse or delete a tag" in ship.body and "keep publishing for a person" in ship.body
     plan = next(w for w in ws.WORKFLOWS if w.name == "ag-plan")
     assert "spec approve" in plan.body and "never by you" not in plan.body
     handoff = next(w for w in ws.OPTIONAL_WORKFLOWS if w.name == "ag-handoff")
