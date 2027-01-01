@@ -19,6 +19,7 @@ from agtoosa.core.safe_write import same_newlines
 from agtoosa.graph.store import GraphStore
 from agtoosa.parser import ParserEngine
 from agtoosa.watcher.hooks import install_git_hooks, new_blocking_hooks
+from agtoosa.workflow import autopilot
 from agtoosa.workflow import hook_guard
 from agtoosa.workflow import intake
 from agtoosa.workflow import workflow_skills as ws
@@ -191,6 +192,7 @@ def onboard(
     accept_dispatch: Optional[str] = None,
     prompt: bool = True,
     progress: Optional[Callable[..., Any]] = None,
+    mode: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Set up AgToosa in ``root`` in one idempotent pass and return a JSON-friendly report.
 
@@ -202,6 +204,11 @@ def onboard(
     if accept_dispatch is None:
         accept_dispatch = _CLI_ACCEPT
         _CLI_ACCEPT = None
+    if mode is not None and mode not in autopilot.MODES:
+        raise autopilot.AutopilotError(f"mode must be one of: {', '.join(autopilot.MODES)}")
+    kind = autopilot.project_kind(root)
+    missing = autopilot.missing_foundations(root, "agents" if target in ("all", "opencode") else target)
+    known = autopilot.principles(root)  # read before setup writes, so existing principles stay the requirement
     init_result = intake.init(root, dict(answers or {}))
 
     # Agent guardrails (same contract as `agtoosa setup` / `agtoosa agent-init`).
@@ -211,9 +218,16 @@ def onboard(
     )
     # Setup files are written inside a transaction, so a removed file is reported and can be put back (DEV-379).
     from agtoosa.workflow import setup_transactions as stx
-    with stx.recording(root) as tx:
-        agents, workflows, git_hooks, claude_hook = _install_agent_files(
-            root, target, targets, workflow_target, with_git_hooks, blocking_hooks)
+    tx = None
+    try:
+        with stx.recording(root) as tx:
+            agents, workflows, git_hooks, claude_hook = _install_agent_files(
+                root, target, targets, workflow_target, with_git_hooks, blocking_hooks)
+    except Exception:
+        if tx is not None:  # a failed install puts the managed files back (DEV-410)
+            stx.recover(root, tx.id, force=True)
+        raise
+    activation = autopilot.set_mode(root, mode)  # only after the install succeeded
 
     mcp_status = write_mcp_config(root) if with_mcp else "skipped"
 
@@ -281,4 +295,5 @@ def onboard(
         "mcp": {"file": MCP_FILE, "status": mcp_status},
         "dispatch": dispatch,
         "graph": graph,
+        "autopilot": {**activation, "project": kind, "was_missing": missing, "principles": known},
     }
