@@ -5,6 +5,7 @@
 - DEV-399: Ship a story without repeated checks (`docs/archive/specs/spec-DEV-399-ship-a-story-without-repeated-checks.md`)
 - DEV-400: Scale CI to the change and let GitHub merge (`docs/archive/specs/spec-DEV-400-scale-ci-to-the-change-and-let-github-merge.md`)
 - DEV-402: Ship with one push and no waiting (`docs/archive/specs/spec-DEV-402-ship-with-one-push-and-no-waiting.md`)
+- DEV-401: Run only the tests a change can break (`docs/archive/specs/spec-DEV-401-run-only-the-tests-a-change-can-break.md`)
 
 ## 0.1.2 (unreleased)
 

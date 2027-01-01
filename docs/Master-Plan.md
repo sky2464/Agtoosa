@@ -51,7 +51,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | 0.1.0 | Released | 2026-12-31 | 11 of 11 stories done | DEV-381, DEV-382, DEV-383, DEV-384, DEV-385, DEV-386, DEV-387, DEV-388, DEV-389, DEV-390, DEV-391 |
 | 0.1.1 | Released | 2026-12-31 | 4 of 4 stories done | DEV-392, DEV-393, DEV-394, DEV-395 |
 | 0.1.2 | Planned | — | 3 of 3 stories done | DEV-396, DEV-397, DEV-398 |
-| 0.1.3 | Planned | — | 3 of 4 stories done | DEV-399, DEV-400, DEV-402, DEV-401 |
+| 0.1.3 | Planned | — | 4 of 4 stories done | DEV-399, DEV-400, DEV-401, DEV-402 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -159,7 +159,6 @@ Build in queue order, one story at a time: all three change the migration planne
 
 | # | Story | Title | Issue | Spec | Parallel |
 |---|---|---|---|---|---|
-| 1 | DEV-401 | Run only the tests a change can break | — | [spec](specs/spec-DEV-401-run-only-the-tests-a-change-can-break.md) | n/a |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
@@ -458,6 +457,7 @@ All previous milestones and foundation gates have been delivered, verified, and 
 | DEV-397 | Keep criterion IDs by default and make conversion an explicit complete choice | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-397-keep-criterion-ids-by-default-and-make-conversion-an-explici.md) |
 | DEV-398 | Show every migration blocker at once and never let a project block the tool update | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-398-show-every-migration-blocker-at-once-and-never-let-a-project.md) |
 | DEV-402 | Ship with one push and no waiting | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-402-ship-with-one-push-and-no-waiting.md) |
+| DEV-401 | Run only the tests a change can break | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-401-run-only-the-tests-a-change-can-break.md) |
 
 ## Tasks
 

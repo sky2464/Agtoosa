@@ -1,7 +1,7 @@
 # DEV-401: Run only the tests a change can break
 
 > **Cycle:** DEV-401  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.3  
 > **Change:** feature  
 > **Type:** story  
