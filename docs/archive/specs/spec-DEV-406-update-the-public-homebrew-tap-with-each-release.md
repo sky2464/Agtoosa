@@ -1,7 +1,7 @@
 # DEV-406: Update the public Homebrew tap with each release
 
 > **Cycle:** DEV-406  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.5  
 > **Change:** fix  
 > **Type:** quick
