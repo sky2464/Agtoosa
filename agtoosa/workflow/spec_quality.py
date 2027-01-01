@@ -23,11 +23,10 @@ VERIFIABLE = re.compile(r"\b(is|are|returns?|exits?|refuses?|rejects?|shows?|lis
                         r"creates?|contains?|equals?|does not|never|only|must|can|cannot|parses?|blocks?|produces?|"
                         r"restores?|prints?|marks?|runs?|reverts?|resolves?|renders?)\b", re.IGNORECASE)
 
-INTERVIEW_REQUIRED = re.compile(r"^> \*\*Interview:\*\* required\s*$", re.MULTILINE)
+INTERVIEW_REQUIRED = re.compile(r"^> \*\*Interview:\*\* (required|decisions)\s*$", re.MULTILINE)
 INTERVIEW_SECTION = re.compile(r"^## Interview[ \t]*\n(.*?)(?=^## |\Z)", re.MULTILINE | re.DOTALL)
 ANSWERED = re.compile(r"^- \*\*(Q\d+)\*\*: \S.*?\*\*Answer:\*\*[ \t]*\S", re.MULTILINE)
 ACCEPTED = re.compile(r"^- \*\*Assumptions accepted by the person:\*\*[ \t]*\S", re.MULTILINE)
-MIN_ANSWERS = 2
 
 
 def _text(root: Path, story: str) -> str:
@@ -138,19 +137,51 @@ def threat_model(text: str) -> List[Dict[str, str]]:
     return out
 
 
-def interview_gaps(text: str) -> List[str]:
-    """What the interview record of a new full spec lacks (DEV-316). Specs without the header line are exempt.
+DECISIONS = ("Scope", "Excluded", "Constraints", "Proof", "Risks")
+NOTHING = {"", "-", "—", "tbd", "todo", "unknown", "nothing recorded yet."}
+CLEARED = NOTHING | {"none", "none.", "resolved"}
 
-    This proves that answers were recorded, not that the questions were good."""
-    if not INTERVIEW_REQUIRED.search(text):
+
+def _decision(body: str, name: str) -> str:
+    found = re.search(rf"^- \*\*{name}\*\*:[ \t]*(.*)$", body, re.MULTILINE)
+    return found.group(1).strip() if found else ""
+
+
+def open_blockers(text: str) -> List[str]:
+    """Decisions the interview record still holds open (`- **Open**: ...`)."""
+    section = INTERVIEW_SECTION.search(text)
+    return [v.strip() for v in re.findall(r"^- \*\*Open\*\*:[ \t]*(.*)$", section.group(1) if section else "", re.MULTILINE)
+            if v.strip().lower() not in CLEARED]
+
+
+def interview_gaps(text: str) -> List[str]:
+    """What still stops a full spec from being built (DEV-316, DEV-412). Specs without the header line are exempt.
+
+    Readiness is decision coverage, not a number of answers: scope, exclusions, constraints, proof and risks are
+    recorded, nothing is left open, and the person either answered a scope check or accepted the assumptions.
+    A record written before 0.1.7 (`required`) also passes with its two answers or accepted assumptions.
+    This proves that decisions were recorded, not that the questions were good."""
+    header = INTERVIEW_REQUIRED.search(text)
+    if not header:
         return []
     section = INTERVIEW_SECTION.search(text)
     body = section.group(1) if section else ""
-    answers = len(set(ANSWERED.findall(body)))
-    if answers >= MIN_ANSWERS or ACCEPTED.search(body):
+    held = open_blockers(text)
+    if held:
+        return [f"interview: still open: {'; '.join(held)}; answer it, then mark the `- **Open**:` line resolved"]
+    confirmed = bool(ACCEPTED.search(body)) or len(set(ANSWERED.findall(body)))
+    missing = [name for name in DECISIONS if _decision(body, name).lower() in NOTHING]
+    if confirmed and not missing:
         return []
-    return [f"interview: {answers} of {MIN_ANSWERS} answers recorded; add `- **Q1**: question — **Answer:** answer` lines "
-            "under `## Interview`, or the person's words after `- **Assumptions accepted by the person:**`"]
+    if header.group(1) == "required" and (bool(ACCEPTED.search(body)) or len(set(ANSWERED.findall(body))) >= 2):
+        return []
+    if header.group(1) == "required":
+        return [f"interview: {len(set(ANSWERED.findall(body)))} of 2 answers recorded; add `- **Q1**: question — **Answer:** answer` lines "
+                "under `## Interview`, or the person's words after `- **Assumptions accepted by the person:**`"]
+    need = [f"`- **{name}**: ...`" for name in missing]
+    if not confirmed:
+        need.append("the person's answer `- **Q1**: question — **Answer:** answer` or `- **Assumptions accepted by the person:**`")
+    return [f"interview: record under `## Interview`: {', '.join(need)}"]
 
 
 def must_fix(root: Path, story: str) -> List[str]:

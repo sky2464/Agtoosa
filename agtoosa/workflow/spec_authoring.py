@@ -100,12 +100,14 @@ def _slug(title: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:60] or "story"
 
 
-def _interview_section(pairs: Sequence[Tuple[str, str]]) -> str:
+def _interview_section(pairs: Sequence[Tuple[str, str]], decisions: Optional[Dict[str, str]] = None) -> str:
     """The record that ``spec approve`` checks (DEV-316). Empty parts say so instead of holding a placeholder."""
     asked = [(_line(q), _line(a)) for q, a in pairs if _line(a)]
     lines = "\n".join(f"- **Q{i}**: {q} — **Answer:** {a}" for i, (q, a) in enumerate(asked, 1)) or "- Nothing recorded yet."
+    decided = "\n".join(f"- **{name}**: {_line((decisions or {}).get(name, ''))}".rstrip()
+                        for name in ("Scope", "Excluded", "Constraints", "Proof", "Risks", "Open"))
     return ("## Interview\n\n### Found without asking\n\n- Nothing recorded yet.\n\n"
-            f"### Asked and answered\n\n{lines}\n\n### Assumptions\n\n- None recorded.\n\n")
+            f"### Asked and answered\n\n{lines}\n\n### Decisions\n\n{decided}\n\n### Assumptions\n\n- None recorded.\n\n")
 
 
 def create(
@@ -120,6 +122,7 @@ def create(
     interview: Optional[Sequence[Tuple[str, str]]] = None,
     change: str = "",
     target_version: str = "",
+    decisions: Optional[Dict[str, str]] = None,
 ) -> Dict[str, Any]:
     """Write a new spec and its plan row. ``extra_sections`` are ready-made markdown sections added at the end.
 
@@ -144,9 +147,9 @@ def create(
         f"> **Cycle:** {story_id}  \n"
         f"> **Status:** Planned  \n"
         f"> **Type:** {'quick' if quick else 'story'}{'' if quick else '  '}\n"
-        + ("" if quick else "> **Interview:** required\n")
+        + ("" if quick else "> **Interview:** decisions\n")
         + "\n---\n\n"
-        + ("" if quick else _interview_section(interview or []))
+        + ("" if quick else _interview_section(interview or [], decisions))
         +
         f"## 1. Goal Contract\n\n- Outcome: {_line(goal) or '[TODO: what will be true when done]'}\n"
         f"- Success proof: {_line(proof) or '[TODO: how it will be shown]'}\n\n"

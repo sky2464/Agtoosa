@@ -91,6 +91,22 @@ def is_ready(status: str) -> bool:
     return status.lower().startswith(READY)
 
 
+def readiness_problem(root: Path, story_id: str) -> str:
+    """Why work on a story may not start: not ready, no valid signature, or a decision still open. Empty when it may."""
+    from agtoosa.workflow import spec_quality
+    try:
+        path = find_spec(root, story_id)
+    except BuildError as exc:
+        return str(exc)
+    text = path.read_text(encoding="utf-8")
+    held = spec_quality.open_blockers(text)
+    if held:
+        return f"{story_id} has an open decision: {held[0]}"
+    if not is_ready(status_of(text)):
+        return f"{story_id} is not build-ready"
+    return approvals.spec_signature(root, story_id, path).problem or ""
+
+
 def complete_task(root: Path, story_id: str, test_command: str, expedite: bool = False,
                   timeout: int = 900) -> Dict[str, Any]:
     """Run the test; only on success tick the next task and commit it with the staged slice."""
@@ -105,6 +121,10 @@ def complete_task(root: Path, story_id: str, test_command: str, expedite: bool =
         problem = approvals.spec_signature(root, story_id, path).problem
         if problem:
             raise BuildError(f"{problem}, or pass --expedite")
+    from agtoosa.workflow import spec_quality
+    held = spec_quality.open_blockers(path.read_text(encoding="utf-8"))
+    if held:
+        raise BuildError(f"{story_id} has an open decision: {held[0]}")
     argv = command_argv(test_command)
     if not argv:
         raise BuildError("a test command is required: a task is never done without a recorded result")

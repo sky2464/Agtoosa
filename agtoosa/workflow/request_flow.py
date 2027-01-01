@@ -1,0 +1,99 @@
+"""The next bounded action for one request, from intent to a reconciled result (DEV-412).
+
+Agtoosa decides what may happen next; the host assistant does the editing and the checking and reports real
+results back. Nothing here writes, runs, commits or publishes.
+"""
+
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any, Dict, Iterable, Optional
+
+from agtoosa.workflow import autopilot
+from agtoosa.workflow import build_loop
+from agtoosa.workflow import change_risk
+from agtoosa.workflow import intent as it
+
+MAX_ATTEMPTS = 2
+# Highest impact first: a wrong scope wastes the most work.
+DECISION_ORDER = (("Scope", "What should be included in the first version?"),
+                  ("Risks", "What must never go wrong here?"),
+                  ("Constraints", "Is there anything it has to stay compatible with or respect?"),
+                  ("Excluded", "What should I deliberately leave out?"),
+                  ("Proof", "How will you know it works?"))
+EXTERNAL = ("commit", "push", "spend", "deploy", "publish", "destructive")
+
+
+@dataclass(frozen=True)
+class Step:
+    action: str  # answer, save, ask, interview, plan, authorize, edit, verify, reconcile, done, paused, blocked, wait
+    reason: str
+    question: str = ""
+    needs: str = ""  # the authorization or decision that is missing
+    level: str = ""
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+def interview_turn(decisions: Dict[str, str], blockers: Iterable[str] = (), asked: str = "", stalled: bool = False) -> Step:
+    """One question for the most important open decision, or ``plan`` when none is left.
+
+    ``decisions`` holds what the request, the project and every reply have settled. ``asked`` is the decision of
+    the last question; ``stalled`` says the reply did not move it."""
+    open_items = [(f"blocker:{b}", f"I still need a decision on {b}. What should it be?") for b in blockers]
+    open_items += [(name, question) for name, question in DECISION_ORDER if not str(decisions.get(name, "")).strip()]
+    if not open_items:
+        return Step("plan", "scope, exclusions, constraints, proof and risks are settled")
+    name, question = open_items[0]
+    if stalled and name == asked:
+        return Step("paused", f"still undecided: {name.removeprefix('blocker:')}; nothing was written", needs=name)
+    return Step("interview", f"{name.removeprefix('blocker:')} is undecided", question=question, needs=name)
+
+
+def next_step(root: Path, request: str, *, story: str = "", files: Iterable[str] = (), evidence: Optional[Dict[str, Any]] = None,
+              needs: Iterable[str] = (), authorized: Iterable[str] = (), decisions: Optional[Dict[str, str]] = None,
+              edited: bool = False, verification: str = "", attempts: int = 0, reconciled: bool = False) -> Step:
+    """What the host may do now. ``needs`` names external effects the work would have; ``verification`` is
+    ``passed``, ``failed`` or empty when nothing has run."""
+    found = it.classify(request)
+    command = request.lstrip().startswith(("/ag", "$ag"))
+    if found.kind == "stop":
+        return Step("paused", "you asked to stop; unfinished work is kept")
+    if not command and not autopilot.acts_unasked(root):
+        return Step("wait", "Autopilot is not on here; type an /ag command")
+    if found.kind in ("question", "status", "idea"):
+        return Step("answer", "read-only: nothing is changed")
+    if found.kind == "save":
+        return Step("save", "record it for later; no code changes")
+    if found.uncertain:
+        return Step("ask", found.reason, question=found.question)
+    wanted = list(needs) + (["publish"] if it.RELEASE in found.effects else [])
+    if change_risk.DESTRUCTIVE.search(request):
+        wanted.append("destructive")
+    missing = [n for n in dict.fromkeys(wanted) if n in EXTERNAL and n not in set(authorized)]
+    risk = change_risk.assess(request, files=files, intent_kind=found.kind, **(evidence or {}))
+    if found.kind == "plan":
+        turn = interview_turn(decisions or {})
+        return Step(turn.action, turn.reason, turn.question, turn.needs, risk.level)
+    if story:
+        problem = build_loop.readiness_problem(root, story)
+        if problem:
+            return Step("blocked", problem, needs="approval", level=risk.level)
+    elif risk.level in ("advanced", "critical") or not risk.direct_edit:
+        turn = interview_turn(decisions or {})
+        return Step(turn.action, f"{risk.level} change: plan before editing; {turn.reason}", turn.question, turn.needs, risk.level)
+    if missing:
+        return Step("authorize", f"this needs your go-ahead: {missing[0]}", needs=missing[0], level=risk.level)
+    if it.RELEASE in found.effects:
+        return Step("plan", "follow the ship instructions", level=risk.level)
+    if not edited:
+        return Step("edit", "; ".join(risk.reasons), level=risk.level)
+    if verification == "failed":
+        if attempts >= MAX_ATTEMPTS:
+            return Step("blocked", f"checks failed {attempts} times; the work is kept as it is", needs="person", level=risk.level)
+        return Step("edit", "checks failed; fix the cause", level=risk.level)
+    if verification != "passed":
+        return Step("verify", "run: " + ", ".join(risk.checks), level=risk.level)
+    if not reconciled:
+        return Step("reconcile", "refresh the graph and record the result", level=risk.level)
+    return Step("done", "changed and verified", level=risk.level)

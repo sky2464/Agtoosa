@@ -20,7 +20,7 @@ from agtoosa.workflow import ship_phase as sp
 from agtoosa.workflow import spec_authoring as sa
 from agtoosa.workflow import workflow_skills as ws
 
-from interview_record import ANSWERS
+from interview_record import INTERVIEW
 
 OK = f'{sys.executable} -c "raise SystemExit(0)"'
 
@@ -35,7 +35,7 @@ def cli(capsys, root, *argv):
 
 
 def spec(root, title, **extra):
-    return sa.create(root, title, goal="g", proof="p", criteria=["a file is written"], tasks=["write it"], interview=ANSWERS, **extra)
+    return sa.create(root, title, goal="g", proof="p", criteria=["a file is written"], tasks=["write it"], **INTERVIEW, **extra)
 
 
 def finish(root, story):
