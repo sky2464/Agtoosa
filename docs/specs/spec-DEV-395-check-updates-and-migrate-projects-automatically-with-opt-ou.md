@@ -42,7 +42,7 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Do: Separate read-only release discovery from installers for source and packaged clients. Change only: `agtoosa/workflow/self_update.py`, `tests/test_update_check.py`, `tests/test_install_source.py`. Leave alone: project state. Test: mocked current, newer, offline and invalid releases with write spies. Done when: `python -m pytest -q tests/test_update_check.py tests/test_install_source.py` passes. Criteria: AC-1.
+- [x] **Task 1.1**: Do: Separate read-only release discovery from installers for source and packaged clients. Change only: `agtoosa/workflow/self_update.py`, `tests/test_update_check.py`, `tests/test_install_source.py`. Leave alone: project state. Test: mocked current, newer, offline and invalid releases with write spies. Done when: `python -m pytest -q tests/test_update_check.py tests/test_install_source.py` passes. Criteria: AC-1.
 - [ ] **Task 2.1**: Do: Add tool intents before planning in the managed template and synchronize tracked copies. Change only: `agtoosa/workflow/workflow_skills.py`, `.agents/skills/ag/SKILL.md`, `.claude/skills/ag/SKILL.md`, `.opencode/skills/ag/SKILL.md`, `tests/test_workflow_skills.py`, `tests/test_simple_surface.py`. Leave alone: unrelated intents. Test: bare /ag, /ag update, /ag upgrade, natural language, unrelated requests and every flag without implicit consent. Done when: `python -m pytest -q tests/test_workflow_skills.py tests/test_simple_surface.py` passes. Criteria: AC-2.
 - [ ] **Task 3.1**: Do: Preflight one combined plan and gate installer execution while preserving extras and source protections. Change only: `agtoosa/workflow/self_update.py`, `agtoosa/workflow/update_project.py`, `tests/test_update_project.py`, `tests/test_install_source.py`. Leave alone: breaking policy. Test: decline, no TTY, conflicting flags, checksum and breaking refusals. Done when: `python -m pytest -q tests/test_update_project.py tests/test_install_source.py` passes. Criteria: AC-3.
 - [ ] **Task 4.1**: Do: Run installed-version migration once without recursive update and revalidate scope. Change only: `agtoosa/workflow/update_project.py`, `agtoosa/workflow/self_update.py`, `tests/test_update_project.py`. Leave alone: other workspaces. Test: failed installation, current tool, changed plan and recovery. Done when: `python -m pytest -q tests/test_update_project.py` passes. Criteria: AC-4.
@@ -78,3 +78,7 @@
 ## Amendments
 
 - 2026-12-31: Support terminal ag and managed /ag for update, upgrade and checks with identical flags and safeguards; preserve existing ag commands. (after approval; needs re-approval)
+
+## Evidence
+
+- 2026-12-31 Task 1.1: `python -m pytest -q tests/test_update_check.py tests/test_install_source.py` passed (exit 0)
