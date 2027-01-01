@@ -151,8 +151,8 @@ Build in queue order. Establish repeatable migration and rollback first, then pr
 | # | Story | Title | Issue | Spec | Parallel |
 |---|---|---|---|---|---|
 | 1 | DEV-392 | Make legacy migration repeatable and reversible | — | [spec](specs/spec-DEV-392-make-legacy-migration-repeatable-and-reversible.md) | serial: each package waits for another |
-| 2 | DEV-393 | Read legacy criteria and convert IDs without losing evidence | — | [spec](specs/spec-DEV-393-read-legacy-criteria-and-convert-ids-without-losing-evidence.md) | safe |
-| 3 | DEV-394 | Repair tracked docs casing and verified obsolete hooks | — | [spec](specs/spec-DEV-394-repair-tracked-docs-casing-and-verified-obsolete-hooks.md) | safe |
+| 2 | DEV-393 | Read legacy criteria and convert IDs without losing evidence | — | [spec](specs/spec-DEV-393-read-legacy-criteria-and-convert-ids-without-losing-evidence.md) | serial: WP-1 and WP-4 overlap in the graph at tests/test_legacy_criteria_flow.py |
+| 3 | DEV-394 | Repair tracked docs casing and verified obsolete hooks | — | [spec](specs/spec-DEV-394-repair-tracked-docs-casing-and-verified-obsolete-hooks.md) | serial: WP-1 and WP-2 overlap in the graph at agtoosa/workflow/hook_repair.py |
 | 4 | DEV-395 | Check updates and migrate projects automatically with opt-outs | — | [spec](specs/spec-DEV-395-check-updates-and-migrate-projects-automatically-with-opt-ou.md) | serial: WP-1 and WP-2 may be linked at agtoosa/workflow/self_update.py (unresolved link) |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).

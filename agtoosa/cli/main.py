@@ -98,11 +98,13 @@ def cmd_version(args, workspace_root: Path) -> int:
 
 def cmd_update(args: Any, workspace_root: Path) -> int:
     """Install the newest checked release, or pull when this folder is Agtoosa's own source (DEV-337)."""
-    from agtoosa.workflow import command_log, self_update
+    from agtoosa.workflow import self_update
 
-    flags = {name: bool(getattr(args, name, False)) for name in ("allow_unverified", "accept_breaking")}
+    flags = {name: bool(getattr(args, name, False)) for name in (
+        "allow_unverified", "accept_breaking", "check", "confirm", "yes", "no_migrate",
+        "keep_legacy_ids", "skip_case_fix", "keep_legacy_hooks") if getattr(args, name, False)}
     try:
-        return command_log.run_noted(workspace_root, "update", "", flags, lambda: self_update.run(workspace_root, __version__, **flags))
+        return self_update.run(workspace_root, __version__, **flags)
     except (self_update.UpdateError, OSError) as exc:
         print(f"❌ {exc}", file=sys.stderr)
         return 1

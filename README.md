@@ -202,6 +202,18 @@ Standalone downloads for macOS, Linux and Windows are on the [latest release](ht
 
 **Coming from the older AgToosa?** The Bash and PowerShell generator lives on in [AgToosa-legacy](https://github.com/sky2464/AgToosa-legacy). To move a project over, run `agtoosa migrate legacy`; see the [migration guide](docs/legacy-migration.md).
 
+Preview legacy project changes with `agtoosa migrate legacy`. Use `agtoosa migrate legacy --apply` to apply the plan, then `agtoosa migrate revert ID` to restore the private backup. A repeat run with no pending changes creates no backup. Commit or stash affected edits first.
+
+Migration converts custom acceptance table IDs to unused `AC-n` values by default and saves story-specific mappings under `.agtoosa/criterion-aliases/`. Use `--keep-legacy-ids` for native table support without conversion. Use `--skip-case-fix` to keep tracked folder casing and `--keep-legacy-hooks` to defer hook repair. Unknown hooks and conflicting paths require review; `agtoosa doctor` reports them without applying repairs.
+
+If an existing graph was built before table support, run `agtoosa graph build --clean` once after upgrading to refresh unchanged specs, especially when keeping legacy IDs. Ordinary workflow reads do not rewrite the documents.
+
+### Updating the tool and current project
+
+Run `agtoosa update --check` for read-only inspection. Both `update` and `upgrade` install checked releases and apply verified repairs in the current project by default. Use `--confirm` for one combined prompt, `--yes` for unattended execution, or `--no-migrate` for tool-only installation. The three migration opt-outs above also work here. Breaking versions require `--accept-breaking`; allowing an unverified download disables automatic repair. Source checkouts use the separate pull/reinstall path. If project repair fails, check the reported installed version and recovery status before retrying.
+
+From this checkout use `bin/ag update --check`. To enable `ag update` or `ag upgrade` for an installed CLI, source `. ./scripts/ag_shell_alias.sh` in a POSIX shell. Existing commands named `ag` take priority. In an assistant use `/ag update`, `/ag upgrade` or `/ag update --check` with the same options.
+
 ## 🤝 Contributing
 
 See [AGENTS.md](AGENTS.md). [MIT license](LICENSE).
