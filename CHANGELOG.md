@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.5 - 2027-01-01
+
+- DEV-406: Update the public Homebrew tap with each release (`docs/archive/specs/spec-DEV-406-update-the-public-homebrew-tap-with-each-release.md`)
+
 ## 0.1.4 - 2026-12-31
 
 - DEV-405: Publish the version as part of ship (`docs/archive/specs/spec-DEV-405-publish-the-version-as-part-of-ship.md`)

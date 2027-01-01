@@ -6,7 +6,7 @@ A release is cut by pushing a version tag `vX.Y.Z`. One workflow runs, and it tr
 `workflow_dispatch` runs as build/verify only: they publish nothing. GitHub Releases is the only place
 Agtoosa is published. It is not published to PyPI, the VS Code Marketplace or Open VSX, and no secrets
 beyond the workflow's built-in token are needed. Pushing a release tag is owner-gated: the owner runs
-`/ag-ship`, and has approved it to push the tag of a finished version.
+`/ag-ship`, and has approved it to push the tag of a finished version and to update the public Homebrew tap.
 
 ## Check delivery history before tagging
 
@@ -53,14 +53,18 @@ Once the relevant release is published, users can run:
    Publish versions in order, so the newest one ends up marked as latest.
 3. Watch the workflow. If `verify-version` fails, nothing is published.
 4. Verify the GitHub Release assets/checksums, `Formula/agtoosa.rb` and the VSIX for `vX.Y.Z`.
-5. Copy the attached `agtoosa.rb` over `Formula/agtoosa.rb` in this repository and merge that. Updating the public
-   tap with it needs the owner's approval.
+5. Copy the attached `agtoosa.rb` over `Formula/agtoosa.rb` in this repository and merge that. This pull
+   request also installs the formula on macOS.
+6. From the updated `main`, run `python scripts/update_homebrew_tap.py X.Y.Z`. It downloads each archive, compares it
+   with its checksum and pushes the formula to the public tap,
+   [homebrew-agtoosa](https://github.com/sky2464/homebrew-agtoosa). It pushes nothing on a mismatch or for a version
+   older than the tap has. If it fails, report it and do not edit the tap by hand.
 
 ## Not covered
 
 - Package registries: Python packages are distributed only as wheel/sdist assets on GitHub Releases.
-- A Homebrew tap: `.github/workflows/homebrew.yml` installs the committed formula on macOS whenever it changes. The formula is attached to each release, but `brew install agtoosa` needs a separate
-  `homebrew-agtoosa` repository that these workflows do not update.
+- Updating the Homebrew tap from a workflow: that needs a token for the separate `homebrew-agtoosa` repository, so
+  `/ag-ship` does it in step 6 instead.
 - The Windows binary has no package-manager entry.
 - Binaries are unsigned, so macOS and Windows may show a warning on first run.
 - Extension marketplaces: the VSIX is only a GitHub Release asset, so editors do not update it on their own.

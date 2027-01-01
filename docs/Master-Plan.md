@@ -53,6 +53,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | 0.1.2 | Released | 2026-12-31 | 3 of 3 stories done | DEV-396, DEV-397, DEV-398 |
 | 0.1.3 | Released | 2026-12-31 | 6 of 6 stories done | DEV-399, DEV-400, DEV-401, DEV-402, DEV-403, DEV-404 |
 | 0.1.4 | Released | 2026-12-31 | 1 of 1 stories done | DEV-405 |
+| 0.1.5 | Released | 2027-01-01 | 1 of 1 stories done | DEV-406 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -462,6 +463,7 @@ All previous milestones and foundation gates have been delivered, verified, and 
 | DEV-403 | Report a timed-out agent as a timeout on every clock | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-403-report-a-timed-out-agent-as-a-timeout-on-every-clock.md) |
 | DEV-404 | Show code the benchmark cannot time as a notice | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-404-show-code-the-benchmark-cannot-time-as-a-notice.md) |
 | DEV-405 | Publish the version as part of ship | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-405-publish-the-version-as-part-of-ship.md) |
+| DEV-406 | Update the public Homebrew tap with each release | Shipped 2027-01-01 | [spec](archive/specs/spec-DEV-406-update-the-public-homebrew-tap-with-each-release.md) |
 
 ## Tasks
 
