@@ -312,6 +312,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/proof_regions.py` — Test code of a Rust or Swift file, found from the text alone (DEV-342).
 - `agtoosa/workflow/receipts.py` — Coverage receipts (DEV-245): requested scope, analyzed set and what was not examined.
 - `agtoosa/workflow/registry.py` — Registry, catalog and verified install of packs (DEV-234). Offline by default.
+- `agtoosa/workflow/related_tests.py` — Choose the single tests a change can break, from the project graph (DEV-401).
 - `agtoosa/workflow/release_plan.py` — Tie the Master-Plan to release versions (DEV-343).
 - `agtoosa/workflow/release_transaction.py` — Recoverable multi-file publication for story and version shipping.
 - `agtoosa/workflow/repo_upkeep.py` — GitHub upkeep for one repository: labels, settings and merged branches (DEV-338).

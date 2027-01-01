@@ -4903,6 +4903,25 @@
       },
       "title": "Scale CI to the change and let GitHub merge"
     },
+    "DEV-401": {
+      "depends_on": [
+        "DEV-400"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [
+          "DEV-400"
+        ],
+        "status": "ready",
+        "title": "Run only the tests a change can break"
+      },
+      "title": "Run only the tests a change can break"
+    },
     "DEV-402": {
       "actual": 1.0,
       "depends_on": [

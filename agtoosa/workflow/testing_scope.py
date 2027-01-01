@@ -5,7 +5,8 @@ Docs, config and test-only changes do not need the suite; source changes do; an 
 The decision names its reason so it can be checked, and unknown file types count as code (the safe side).
 
 With a base ref the whole branch counts, and ``run`` starts the chosen tests and remembers a pass by a
-fingerprint of the code, so the same code is not tested twice on one machine (DEV-399). CI runs every test.
+fingerprint of the code. When the project has a graph, it names the single tests the change can reach (DEV-401);
+without one, whole test files are chosen by name. The same code is not tested twice on one machine (DEV-399).
 """
 
 import hashlib
@@ -64,13 +65,28 @@ def related_tests(root: Path, code_files: List[str]) -> List[str]:
     return sorted(found)
 
 
+def graph_tests(root: Path, files: List[str], since: str) -> "tuple[Optional[Dict[str, str]], str]":
+    """Single tests chosen by the project graph, brought up to date first. ``None`` and the reason without an answer."""
+    from agtoosa.graph.store import GraphStore
+    from agtoosa.parser import ParserEngine
+    from agtoosa.workflow import related_tests as rt
+    db = root / ".agtoosa" / "graph.db"
+    if not db.exists():
+        return None, "no project graph; run `agtoosa graph build` for a smaller selection"
+    store = GraphStore(db)
+    ParserEngine().index_workspace(root, store)
+    return rt.choose(root, store, files, since, [f for f in files if classify(f) == "code"])
+
+
 def decide(root: Path, files: Optional[List[str]] = None, ask: bool = False, skip: bool = False,
            base_ref: Optional[str] = None) -> Dict[str, Any]:
     from_git = files is None
+    since = "HEAD"
     why = "not a git repository and no files given; cannot tell what changed"
     if files is None and base_ref:
         from agtoosa.workflow.change_base import find_change_base
         base = find_change_base(root, base_ref)
+        since = base.commit
         files = changed_files(root, base.commit) if base.commit else None
         why = base.reason or why
     elif files is None:
@@ -92,12 +108,20 @@ def decide(root: Path, files: Optional[List[str]] = None, ask: bool = False, ski
         verdict, reason = "not needed", "only docs/config changed"
     else:
         verdict, reason = "not needed", "nothing changed"
+    note = ""
+    if from_git and files and not ask and not skip:
+        chosen, note = graph_tests(root, files, since)
+        if chosen is not None:
+            reason = f"the graph links {len(chosen)} test(s) to this change" if chosen else "the graph links no test to this change"
+            return {"verdict": "required" if chosen else "not needed", "reason": reason, "chosen_by": "graph", "why": chosen,
+                    "files": {k: v for k, v in kinds.items() if v}, "tests": list(chosen),
+                    "run": "pytest " + " ".join(chosen) if chosen else ""}
     tests = kinds["test"] + related_tests(root, kinds["code"]) if verdict == "required" else []
     if from_git:  # a deleted test, a fixture or a helper cannot be run
         tests = [t for t in tests if (root / t).is_file() and re.match(r"^(test_.*|.*_test)\.py$", Path(t).name)]
     run = "pytest " + " ".join(dict.fromkeys(tests)) if tests else ("run the full suite (no related tests found)" if verdict == "required" else "")
     return {"verdict": verdict, "reason": reason, "files": {k: v for k, v in kinds.items() if v},
-            "tests": list(dict.fromkeys(tests)), "run": run}
+            "tests": list(dict.fromkeys(tests)), "run": run, "chosen_by": "names", "note": note}
 
 
 def _python(root: Path) -> str:
@@ -127,6 +151,7 @@ def fingerprint(root: Path, argv: List[str]) -> str:
 def run_tests(root: Path, tests: List[str], quiet: bool = False) -> Dict[str, Any]:
     """Run these test files unless they already passed on exactly this code. Only a pass is remembered."""
     argv = [_python(root), "-m", "pytest", "-q", *tests]
+    asked = argv
     record = root / ".agtoosa" / "test-scope.json"
     before = fingerprint(root, argv)
     try:
@@ -135,11 +160,16 @@ def run_tests(root: Path, tests: List[str], quiet: bool = False) -> Dict[str, An
         passed = None
     if before and passed == before:
         return {"ran": False, "exit_code": 0}
+    if sum(map(len, tests)) > 20_000:  # Windows limits the length of a command; pytest 8.2 reads arguments from a file
+        listing = record.with_name("test-scope.txt")
+        listing.parent.mkdir(parents=True, exist_ok=True)
+        listing.write_text("\n".join(tests) + "\n", encoding="utf-8")
+        argv = [*argv[:-len(tests)], f"@{listing}"]
     done = subprocess.run(argv, cwd=root, stdout=subprocess.PIPE if quiet else None, text=True, encoding="utf-8", errors="replace")
     code = done.returncode
     if quiet:
         print(done.stdout, file=sys.stderr)
-    if code == 0 and before and fingerprint(root, argv) == before:  # an edit during the run was not tested
+    if code == 0 and before and fingerprint(root, asked) == before:  # an edit during the run was not tested
         record.parent.mkdir(parents=True, exist_ok=True)
         record.write_text(json.dumps({"passed": before}) + "\n", encoding="utf-8")
     return {"ran": True, "exit_code": code}

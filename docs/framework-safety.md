@@ -7,7 +7,12 @@ requires; `--skip` is explicit. If the change set cannot be determined the verdi
 
 `--base-ref origin/main` counts every file the branch changed, committed or not. `--run` starts the chosen tests and returns their
 result; after a pass it does not repeat them until code, tests or configuration change. The pass is stored in
-`.agtoosa/test-scope.json` and only saves time on this machine: related tests are a quick check, and CI still runs them all.
+`.agtoosa/test-scope.json` and only saves time on this machine: related tests are a quick check, and CI runs them all after the merge.
+
+With a project graph (`agtoosa graph build`), the selection is single tests: those the graph links to the changed functions through
+their callers, tests that run the changed command, tests that use a changed constant or read a changed file, and tests that scan
+the repository itself. Comments, and files no test reads, need none. `--json` gives the reason for each test. Without a graph, or for
+code in a language the tests do not reach, whole test files are chosen by name as above.
 
 ## `agtoosa maintenance on|off|status`
 Framework files (workflow skills, adapter rule files, `.claude/settings*.json`, `.agtoosa/hooks`, `structure.yml`, `skills.yml`,
