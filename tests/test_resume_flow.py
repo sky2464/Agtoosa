@@ -59,3 +59,23 @@ def test_shipment_status_needs_matching_evidence(repo, remote, said):
     # DEV-416 AC-5
     assert rf.shipment_status("v1", remote) == said
     assert not (repo / cp.PATH).exists()
+
+
+def test_the_step_command_leaves_a_checkpoint_another_session_follows(repo, capsys):
+    # DEV-416 AC-1 AC-3
+    import json
+
+    from agtoosa.cli.main import main
+    from agtoosa.workflow import autopilot
+
+    autopilot.set_mode(repo)
+
+    def step(*words):
+        assert main(["-C", str(repo), "next", "step", *words, "--json"]) == 0
+        return json.loads(capsys.readouterr().out)["action"]
+
+    assert step("add a footer") == "edit" and step("continue") == "edit"
+    (repo / "footer.py").write_text("x = 1\n", encoding="utf-8")
+    assert step("continue") == "verify"
+    assert step("add a footer", "--edited", "--verification", "passed", "--reconciled") == "done"
+    assert not (repo / cp.PATH).exists()

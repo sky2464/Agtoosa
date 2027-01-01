@@ -46,5 +46,6 @@ Sessions live in `.agtoosa/debug/<name>.json` with a rendered `.md`.
 
 `agtoosa next step "<request>" [--json]` answers with one action: `answer`, `save`, `ask`, `interview`, `plan`,
 `authorize`, `edit`, `verify`, `reconcile`, `done`, `paused`, `blocked` or `wait`. The assistant does the editing and
-testing and reports back with `--edited`, `--verification passed|failed` and `--reconciled`. The command changes nothing.
+testing and reports back with `--edited`, `--verification passed|failed` and `--reconciled`. The command changes no project file;
+in a project with Autopilot it keeps a local checkpoint, so `next step continue` works in a later session.
 A commit, push, spend, deployment or publication is only allowed after `--authorized <effect>` records the person's yes.
