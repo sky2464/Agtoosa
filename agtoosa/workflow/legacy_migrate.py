@@ -148,8 +148,13 @@ def _docs_target(rel_from_docs: Path, root: Path, src: Path, dest) -> Optional[s
     return None
 
 
-def _build(root: Path, *, keep_legacy_ids=False, skip_case_fix=False, keep_legacy_hooks=False):
-    """Ordered operations (move src -> dst, or modify a path) and the hooks that stay, with the reason."""
+def _build(root: Path, *, convert_ids=False, keep_legacy_ids=False, skip_case_fix=False, keep_legacy_hooks=False):
+    """Ordered operations (move src -> dst, or modify a path) and the hooks that stay, with the reason.
+
+    ``keep_legacy_ids`` is the default now; 0.1.1 still sends it when it hands a plan to a newer version.
+    """
+    if convert_ids and keep_legacy_ids:
+        raise MigrateError("--convert-ids conflicts with --keep-legacy-ids")
     found = detect(root)
     from agtoosa.workflow import case_repair, hook_repair
     try:
@@ -197,10 +202,11 @@ def _build(root: Path, *, keep_legacy_ids=False, skip_case_fix=False, keep_legac
         f = adapters.PLATFORMS[pid]["file"]
         if not any(o["op"] == "modify" and o["dst"] == f for o in ops):
             ops.append({"op": "modify" if (root / f).exists() else "create", "src": "", "dst": f, "platform": pid})
-    if found["legacy_docs"] and not keep_legacy_ids:
+    left = []
+    if found["legacy_docs"] and convert_ids:
         from agtoosa.workflow.criteria_conversion import edits
         try:
-            converted = edits(root, docs, _assert_inside, changes)
+            converted, left = edits(root, docs, _assert_inside, changes)
             changes.update(converted)
         except ValueError as exc:
             raise MigrateError(str(exc)) from exc
@@ -228,7 +234,7 @@ def _build(root: Path, *, keep_legacy_ids=False, skip_case_fix=False, keep_legac
                     op["original"] = original
     ops = [{"op": "case", "src": old, "dst": new} for old, new in pairs] + ops
     _check(root, ops)
-    return ops, kept
+    return ops, {"kept": kept, "old_ids": left}
 
 
 def _public(ops):
@@ -241,8 +247,8 @@ def plan(root: Path, **options):
 
 def report(root: Path, **options) -> Dict[str, Any]:
     """Everything a preview shows. Read-only."""
-    ops, kept = _build(root, **options)
-    return {"operations": _public(ops), "kept": kept}
+    ops, notes = _build(root, **options)
+    return {"operations": _public(ops), **notes}
 
 
 def _snapshot(root: Path) -> Dict[str, str]:
@@ -305,12 +311,12 @@ def _undo(root, ops, backup, dirs):
 
 
 def apply(root: Path, *, expected=None, **options) -> Dict[str, Any]:
-    ops, kept = _build(root, **options)
+    ops, notes = _build(root, **options)
     index = _check(root, ops)
     if expected is not None and expected != _public(ops):
         raise MigrateError("migration plan changed; preview again")
     if not ops:
-        return {"id": None, "operations": 0, "moved": 0, "data_lost": [], "backup": None, "kept": kept}
+        return {"id": None, "operations": 0, "moved": 0, "data_lost": [], "backup": None, **notes}
     mid = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     tx = root / MIGRATIONS / mid
     backup = tx / "backup"
@@ -371,7 +377,7 @@ def apply(root: Path, *, expected=None, **options) -> Dict[str, Any]:
         shutil.rmtree(tx)
         raise MigrateError(f"migration rolled back: {exc}") from exc
     return {"id": mid, "operations": len(ops), "moved": sum(o["op"] == "move" for o in ops),
-            "data_lost": [], "backup": backup.relative_to(root).as_posix(), "kept": kept}
+            "data_lost": [], "backup": backup.relative_to(root).as_posix(), **notes}
 
 
 def _manifest(root: Path, mid: str) -> Dict[str, Any]:

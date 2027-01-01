@@ -151,7 +151,8 @@ def _update_source(root: Path) -> int:
 
 def run(root: Path, current: str, allow_unverified: bool = False, accept_breaking: bool = False,
         opener: Optional[Opener] = None, folder: Optional[Path] = None, *, check=False, confirm=False,
-        yes=False, no_migrate=False, keep_legacy_ids=False, skip_case_fix=False, keep_legacy_hooks=False) -> int:
+        yes=False, no_migrate=False, convert_ids=False, keep_legacy_ids=False, skip_case_fix=False,
+        keep_legacy_hooks=False) -> int:
     """Update this copy; 0 when it is up to date afterwards."""
     opener = opener or fetch_bytes
     print("🚀 Checking for AgToosa updates...")
@@ -168,8 +169,8 @@ def run(root: Path, current: str, allow_unverified: bool = False, accept_breakin
     newer = version_numbers(release.version) > version_numbers(current)
     breaking = newer and is_breaking(current, release.version)
     print(f"Installed: {current}; latest: {release.version}; breaking: {'yes' if breaking else 'no'}")
-    options = dict(keep_legacy_ids=keep_legacy_ids, skip_case_fix=skip_case_fix,
-                   keep_legacy_hooks=keep_legacy_hooks)
+    options = dict(convert_ids=convert_ids, keep_legacy_ids=keep_legacy_ids,
+                   skip_case_fix=skip_case_fix, keep_legacy_hooks=keep_legacy_hooks)
     skip = no_migrate or source or (newer and allow_unverified)
     if skip:
         print("Project migration skipped.")

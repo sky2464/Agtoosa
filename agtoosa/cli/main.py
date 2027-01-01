@@ -102,7 +102,7 @@ def cmd_update(args: Any, workspace_root: Path) -> int:
 
     flags = {name: bool(getattr(args, name, False)) for name in (
         "allow_unverified", "accept_breaking", "check", "confirm", "yes", "no_migrate",
-        "keep_legacy_ids", "skip_case_fix", "keep_legacy_hooks") if getattr(args, name, False)}
+        "convert_ids", "keep_legacy_ids", "skip_case_fix", "keep_legacy_hooks") if getattr(args, name, False)}
     try:
         return self_update.run(workspace_root, __version__, **flags)
     except (self_update.UpdateError, OSError) as exc:

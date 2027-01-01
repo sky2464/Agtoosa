@@ -44,7 +44,7 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Do: Resolve each reference by its defining spec, qualify it in files that name several stories, and collect all ambiguous lines before failing. Change only: `agtoosa/workflow/criteria_conversion.py`, `tests/test_criteria_conversion.py`. Leave alone: the shared criteria reader. Test: unique IDs in shared tests, an ID defined twice, fenced text and a repeat run. Done when: `python -m pytest -q tests/test_criteria_conversion.py` passes. Criteria: AC-2, AC-3.
+- [x] **Task 1.1**: Do: Resolve each reference by its defining spec, qualify it in files that name several stories, and collect all ambiguous lines before failing. Change only: `agtoosa/workflow/criteria_conversion.py`, `tests/test_criteria_conversion.py`. Leave alone: the shared criteria reader. Test: unique IDs in shared tests, an ID defined twice, fenced text and a repeat run. Done when: `python -m pytest -q tests/test_criteria_conversion.py` passes. Criteria: AC-2, AC-3.
 - [ ] **Task 2.1**: Do: Extend the scan to tracked Markdown and return leftover source references without editing them. Change only: `agtoosa/workflow/criteria_conversion.py`, `agtoosa/workflow/legacy_migrate.py`, `agtoosa/workflow/project_layout.py`, `agtoosa/core/evidence.py`, `tests/test_criteria_conversion.py`, `tests/test_criteria_migration.py`. Leave alone: source files, archives and fixtures. Test: changelog edits, source leftovers, evidence after conversion, revert and a project converted by 0.1.1. Done when: `python -m pytest -q tests/test_criteria_conversion.py tests/test_criteria_migration.py` passes. Criteria: AC-3, AC-4, AC-5.
 - [ ] **Task 3.1**: Do: Add `--convert-ids` to migrate, update and upgrade, make keeping IDs the default and document it. Change only: `agtoosa/cli/commands/onboarding.py`, `agtoosa/cli/registry.py`, `agtoosa/cli/main.py`, `agtoosa/cli/platform_cmds.py`, `agtoosa/workflow/self_update.py`, `agtoosa/workflow/legacy_migrate.py`, `README.md`, `tests/test_update_cli.py`, `tests/test_criteria_migration.py`. Leave alone: the other opt-outs. Test: default, opt-in, the old flag and both flags together on each command. Done when: `python -m pytest -q tests/test_update_cli.py tests/test_criteria_migration.py tests/test_ag_shorthand.py` passes. Criteria: AC-1.
 
@@ -89,3 +89,7 @@ This list may be out of date: The knowledge graph was built by a different parse
 ## Amendments
 
 - 2026-12-31: AC-3: a spec's own references stay bare so tasks and evidence still find them; task 2.1 also changes core/evidence.py and project_layout.py (after approval; needs re-approval)
+
+## Evidence
+
+- 2026-12-31 Task 1.1: `python -m pytest -q tests/test_criteria_conversion.py` passed (exit 0)

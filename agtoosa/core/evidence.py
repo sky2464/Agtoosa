@@ -59,6 +59,11 @@ def spec_fingerprint(text: str) -> str:
     return hashlib.sha256("\n".join(l.rstrip() for l in text.strip().splitlines()).encode("utf-8")).hexdigest()[:16]
 
 
+def open_task(line: str) -> str:
+    """A spec line as the fingerprint sees it: a ticked task reads like an open one."""
+    return re.sub(r"^- \[[xX]\] ", "- [ ] ", line.rstrip())
+
+
 def obligations(root: Path, story: str) -> List[Dict[str, str]]:
     text = _spec_path(root, story).read_text(encoding="utf-8")
     return [{"id": key, "text": body} for key, body in criterion_reader.pairs(text)]
@@ -154,7 +159,9 @@ def status(root: Path, story: str) -> Dict[str, Any]:
         mapping = json.loads(alias.read_text(encoding="utf-8"))
         if mapping["story"] == story and mapping["after"] == current:
             inverse = {v: k for k, v in mapping["ids"].items()}
-            original = criterion_reader.REFERENCE.sub(lambda m: inverse.get(m[0], m[0]), text)
+            lines = mapping.get("lines", {})  # absent in maps written by 0.1.1
+            original = "\n".join(lines.get(open_task(line)) or criterion_reader.REFERENCE.sub(
+                lambda m: inverse.get(m[0], m[0]), line) for line in text.splitlines())
             if spec_fingerprint(original) == mapping["before"]:
                 for entry in entries:
                     if entry.get("spec") == mapping["before"]:
