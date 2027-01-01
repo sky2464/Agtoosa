@@ -196,9 +196,11 @@ def _build(root: Path, *, convert_ids=False, keep_legacy_ids=False, skip_case_fi
         raise MigrateError("no AgToosa-legacy files found (Docs/AgToosa_*, Docs/Master-Plan.md, platform agtoosa-* commands)")
     ops: List[Dict[str, str]] = []
     taken = set()
+    before_rename = [(new, old) for old, new in reversed(pairs)]
 
     def dest(path: str) -> str:
-        if safe(root / path) and (path.casefold() in taken or (root / path).exists()):
+        now = case_repair.translate(path, before_rename)  # a case-sensitive system still has the old folder name
+        if safe(root / path) and (path.casefold() in taken or (root / path).exists() or (root / now).exists()):
             block(path, "destination collision: something is already there", "move or rename one of the two files")
         taken.add(path.casefold())
         return path
