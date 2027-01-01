@@ -16,6 +16,7 @@ from agtoosa.core.security import redact_secrets
 from agtoosa.graph.store import GraphStore
 from agtoosa.workflow import dogfood
 from agtoosa.workflow import next_router
+from agtoosa.workflow import request_checkpoint
 
 DIR = Path("docs") / "handoffs"
 PATH = DIR / "SESSION.md"
@@ -105,6 +106,10 @@ def render(root: Path, notes: Optional[List[str]] = None, story: Optional[str] =
     if open_stories:
         head_items = [f"{item.id} ({item.title})" for item in open_stories[:3]]
         lines.append("- **Queue head:** " + "; ".join(head_items))
+
+    saved, _why = request_checkpoint.load(root)
+    if saved:
+        lines.append(f"- **Last checkpoint:** {saved['task'] or 'a small change'}, next: {saved['next']}")
 
     lines += ["", "## Recently done", ""]
     lines += [f"- {_clean(c)}" for c in commits] if commits else ["- (no git commits recorded)"]

@@ -44,7 +44,7 @@ See the [release decisions and user journeys](../architecture/invisible-engineer
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Do: Persist a versioned atomic local checkpoint after verified transitions with worktree identity, branch, commit, changed-input fingerprint, task, evidence references and next action. Keep raw conversation out. Change only: `agtoosa/workflow/session_handoff.py`, `agtoosa/workflow/request_checkpoint.py`, `tests/test_session_handoff.py`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Interrupt a write and reopen in a second process, another worktree and a malformed legacy fixture. Done when: `python -m pytest -q tests/test_session_handoff.py` passes with regression cases for AC-1 and AC-2.
+- [x] **Task 1.1**: Do: Persist a versioned atomic local checkpoint after verified transitions with worktree identity, branch, commit, changed-input fingerprint, task, evidence references and next action. Keep raw conversation out. Change only: `agtoosa/workflow/session_handoff.py`, `agtoosa/workflow/request_checkpoint.py`, `tests/test_session_handoff.py`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Interrupt a write and reopen in a second process, another worktree and a malformed legacy fixture. Done when: `python -m pytest -q tests/test_session_handoff.py` passes with regression cases for AC-1 and AC-2.
 
 - [ ] **Task 2.1**: Do: Resolve continue and status against the live graph, evidence and plan before selecting an action. Reconfirm remote effects from live state; return a choice if multiple candidates conflict. Change only: `agtoosa/workflow/next_router.py`, `agtoosa/workflow/request_flow.py`, `tests/test_resume_flow.py`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Replay interruptions before and after a write, switch branch, modify a test and resume from another host. Include the AC-5 scenario as a regression fixture. Done when: `python -m pytest -q tests/test_resume_flow.py` passes with regression cases for AC-3 and AC-4, plus AC-5.
 
@@ -75,3 +75,7 @@ See the [release decisions and user journeys](../architecture/invisible-engineer
 ## Approval
 
 - 2027-01-01: approved by Perplexity Computer (spec 931c1e648450), recorded by an agent
+
+## Evidence
+
+- 2027-01-01 Task 1.1: `../Agtoosa/.venv/bin/python -m pytest -q tests/test_session_handoff.py` passed (exit 0)
