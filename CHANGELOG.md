@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.1.6 - 2027-01-01
+
+- DEV-407: Uninstall AgToosa from a project, the home folder or the machine (`docs/archive/specs/spec-DEV-407-uninstall-agtoosa-from-a-project-the-home-folder-or-the-mach.md`)
+- DEV-408: Make the legacy migration preview readable and let it fix old paths (`docs/archive/specs/spec-DEV-408-make-the-legacy-migration-preview-readable-and-let-it-fix-ol.md`)
+
 ## 0.1.5 - 2027-01-01
 
 - DEV-406: Update the public Homebrew tap with each release (`docs/archive/specs/spec-DEV-406-update-the-public-homebrew-tap-with-each-release.md`)

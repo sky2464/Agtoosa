@@ -90,18 +90,69 @@ def plan(root, problems=None):
     return pairs, edits
 
 
+HISTORY = ("reports/", "docs/archive/", "docs/legacy/", "docs/archived/")
+_VERSION_HEADING = re.compile(r"^##\s+\[?v?\d")
+CODE, DOCUMENT, HISTORY_KIND, BROKEN, FALLBACK = "code", "document", "history", "broken", "fallback"
+
+
+def spellings(pairs):
+    """Every way a renamed folder may be written: its name when the rename ran, and each earlier one (DEV-408 AC-3)."""
+    out = []
+    for i, (old, _) in enumerate(pairs):
+        prior = [(b, a) for a, b in reversed(pairs[:i])]
+        for name in (old, translate(old, prior)):
+            if name not in out:
+                out.append(name)
+    return sorted(out, key=len, reverse=True)
+
+
+def _history_lines(name, text):
+    """Lines of ``text`` that are history: every line of an archive or report, and old CHANGELOG sections."""
+    if translate(name, []).lower().startswith(HISTORY):
+        return None  # the whole file
+    if posixpath.basename(name).lower() != "changelog.md":
+        return set()
+    seen, out = 0, set()
+    for number, line in enumerate(text.splitlines(), 1):
+        if _VERSION_HEADING.match(line):
+            seen += 1
+        if seen >= 2:
+            out.add(number)
+    return out
+
+
+def _resolve(new, finals, by_name):
+    """``(path, moved)``: ``new`` when something tracked is there, the one tracked file with that name, or None."""
+    bare = new.rstrip("/")
+    if not bare or any(f == bare or f.startswith(bare) for f in finals):
+        return new, False
+    base = posixpath.basename(bare)
+    if "." not in base:  # a name the code completes, such as Docs/AgToosa_TestPlan-: its folder must exist
+        folder = posixpath.dirname(bare)
+        return (new, False) if folder and any(f.startswith(folder + "/") for f in finals) else (None, False)
+    found = by_name.get(base, [])
+    return (found[0], True) if len(found) == 1 else (None, False)
+
+
 def references(root, pairs, edits=None, ignored=()):
     """``(found, skipped)``: lines that still name a renamed folder after ``edits``: config and source first, then documents,
     and files outside docs/ before those inside.
 
-    ``skipped`` counts files that are binary or too big to read. Nothing here is ever edited.
+    Each entry has the final path ``new`` and a ``kind`` (DEV-408): ``code`` and ``document`` can be rewritten, ``history``
+    is a record of the past, ``fallback`` is a line that names the old and the new spelling on purpose, and ``broken``
+    already pointed to a file that is not there. ``skipped`` counts files that are binary or too big to read.
+    Nothing here is ever edited; ``rewrite`` returns new texts.
     """
     if not pairs:
         return [], 0
-    olds = "|".join(re.escape(old) for old, _ in pairs)
+    olds = "|".join(re.escape(old) for old in spellings(pairs))
     # A path starts at a word edge, after ./ or ../, after a variable, or after the branch in a GitHub address.
     named = re.compile(rf"(?:(?<![\w./$}}-])(?:\$\{{?\w+\}}?/|/|(?:\.\.?/)+)?|/(?:blob|tree|raw)/[^/\s]+/)((?:{olds})/[\w./-]*)")
     files, skipped = project_layout.text_files(root)
+    finals = {translate(p.relative_to(root).as_posix(), pairs) for p in files}
+    by_name = {}
+    for final in finals:
+        by_name.setdefault(posixpath.basename(final), []).append(final)
     found = []
     for path in files:
         name = path.relative_to(root).as_posix()
@@ -113,6 +164,59 @@ def references(root, pairs, edits=None, ignored=()):
         if text is None:
             skipped += 1
             continue
+        history = _history_lines(translate(name, pairs), text)
+        document = name.lower().endswith(".md")
         for number, line in enumerate(text.splitlines(), 1):
-            found += [{"path": name, "line": number, "old": old.rstrip(".")} for old in dict.fromkeys(named.findall(line))]
+            hits = list(dict.fromkeys(old.rstrip(".") for old in named.findall(line)))
+            if not hits:
+                continue
+            finals_here = {}
+            for old in hits:
+                finals_here.setdefault(translate(old, pairs), []).append(old)
+            reported = set()
+            for old in hits:
+                new = translate(old, pairs)
+                entry = {"path": name, "line": number, "old": old, "new": new}
+                if history is None or number in history:
+                    entry["kind"] = HISTORY_KIND
+                elif len(finals_here[new]) > 1 or new in line:
+                    if new in reported:
+                        continue  # a fallback is listed once
+                    reported.add(new)
+                    entry["kind"] = FALLBACK
+                else:
+                    target, moved = _resolve(new, finals, by_name)
+                    if target is None:
+                        entry["kind"] = BROKEN
+                    else:
+                        entry["kind"] = DOCUMENT if document else CODE
+                        if moved:
+                            entry["new"], entry["moved"] = target, True
+                found.append(entry)
     return sorted(found, key=lambda ref: (ref["path"].lower().endswith(".md"), ref["path"].lower().startswith("docs/"), ref["path"], ref["line"])), skipped
+
+
+def rewrite(root, refs, edits=None):
+    """New text for each non-Markdown file whose ``code`` references can be rewritten. Changes nothing (DEV-408 AC-5)."""
+    by_file = {}
+    for ref in refs:
+        if ref["kind"] == CODE:
+            by_file.setdefault(ref["path"], {}).setdefault(ref["line"], []).append(ref)
+    out = {}
+    for name, lines in by_file.items():
+        path = root / name
+        text = (edits or {}).get(path)
+        if text is None:
+            text = project_layout.read_text(path)
+        if text is None:
+            continue
+        parts = text.splitlines(keepends=True)
+        for number, refs_here in lines.items():
+            line = parts[number - 1]
+            for ref in sorted(refs_here, key=lambda r: len(r["old"]), reverse=True):
+                line = re.sub(rf"(?<![\w-]){re.escape(ref['old'])}(?![\w-])", lambda _m, n=ref["new"]: n, line)
+            parts[number - 1] = line
+        new = "".join(parts)
+        if new != text:
+            out[path] = new
+    return out

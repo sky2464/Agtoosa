@@ -76,7 +76,19 @@ agtoosa update     # get the newest checked release
 agtoosa onboard    # run inside each project to refresh its setup
 ```
 
-To take Agtoosa out of a project, run `agtoosa offboard`. It lists everything setup added, removes it only after your yes, and keeps a backup.
+To take Agtoosa out of a project, run `agtoosa uninstall` (or `agtoosa offboard`, which does the same). It lists everything setup added, removes it only after your yes, and keeps a backup.
+
+`agtoosa uninstall` touches only the current project unless you add a flag:
+
+```bash
+agtoosa uninstall --dry-run   # list what would go; change nothing
+agtoosa uninstall             # this project only, after your yes
+agtoosa uninstall --global    # also the managed blocks in your home folder
+agtoosa uninstall --tool      # also uninstall the tool itself, as the last step
+agtoosa uninstall --all       # same as --global --tool
+```
+
+`--tool` runs `brew`, `uv tool` or `pipx uninstall agtoosa` for you; for any other install, and on Windows, it prints the command to run.
 
 ---
 

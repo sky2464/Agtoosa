@@ -35,14 +35,16 @@ def summary(found):
     ops = found["operations"]
     print(f"Pending project operations: {len(ops)}")
     for op in ops:
-        print(f"  {op['op']} {op.get('src', '')} -> {op['dst']} {op.get('mapping', op.get('actions', ''))}")
+        print(f"  {legacy_migrate.step_line(op)}")  # DEV-408 AC-1
+    if any(op["op"] == "case" for op in ops):
+        print(legacy_migrate.CASE_NOTE)
     if ops:
         print("Backup: .agtoosa/migrations/<id>/backup")
     notes = legacy_migrate.notes(found, limit=10)
     if notes:
         print(notes.lstrip("\n"))
     if found["blockers"]:
-        print("❌ Project " + legacy_migrate.blocked(found["blockers"]))
+        print("Project " + legacy_migrate.blocked(found["blockers"]))
 
 
 def consent():

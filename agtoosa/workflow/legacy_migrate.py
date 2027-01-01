@@ -151,7 +151,8 @@ def _docs_target(rel_from_docs: Path, root: Path, src: Path, dest) -> Optional[s
     return None
 
 
-def _build(root: Path, *, convert_ids=False, keep_legacy_ids=False, skip_case_fix=False, keep_legacy_hooks=False):
+def _build(root: Path, *, convert_ids=False, keep_legacy_ids=False, skip_case_fix=False, keep_legacy_hooks=False,
+           rewrite_refs=False, include_history=False):
     """Ordered operations (move src -> dst, or modify a path) and what a preview reports beside them.
 
     ``blockers`` holds every independent reason not to apply, as path, problem and fix.
@@ -190,9 +191,15 @@ def _build(root: Path, *, convert_ids=False, keep_legacy_ids=False, skip_case_fi
     for path, text in problems:
         block(path, text, "fix it there, or use --skip-case-fix")
     removed, kept, settings = ([], [], None) if keep_legacy_hooks else hook_repair.inspect(root)
-    if not keep_legacy_hooks:
-        kept = kept + hook_repair.codex(root)
-    if not found["is_legacy"] and not list_migrations(root) and not pairs and not settings and not blockers and not (root / ".agtoosa").is_dir():
+    codex_removed, codex_settings = [], None
+    if not keep_legacy_hooks:  # DEV-408 AC-8: Codex hooks are repaired like Claude's
+        codex_removed, codex_kept, codex_settings = hook_repair.inspect_codex(root)
+        for note in codex_kept:
+            if "malformed or unreadable" in note:
+                block(hook_repair.CODEX, "malformed or unreadable", "fix it there, or use --keep-legacy-hooks")
+            else:
+                kept.append(note)
+    if not found["is_legacy"] and not list_migrations(root) and not pairs and not settings and not codex_settings and not blockers and not (root / ".agtoosa").is_dir():
         raise MigrateError("no AgToosa-legacy files found (Docs/AgToosa_*, Docs/Master-Plan.md, platform agtoosa-* commands)")
     ops: List[Dict[str, str]] = []
     taken = set()
@@ -244,6 +251,8 @@ def _build(root: Path, *, convert_ids=False, keep_legacy_ids=False, skip_case_fi
                 block(path, text, "fix it there, or leave out --convert-ids")
     if settings:
         changes[root / ".claude/settings.json"] = settings
+    if codex_settings:
+        changes[root / hook_repair.CODEX] = codex_settings
     if changes:
         for path, content in changes.items():
             rel = path.relative_to(root).as_posix()
@@ -255,6 +264,8 @@ def _build(root: Path, *, convert_ids=False, keep_legacy_ids=False, skip_case_fi
             op["result"] = hashlib.sha256(content.encode()).hexdigest()
             if rel == ".claude/settings.json":
                 op["actions"] = removed
+            if rel == hook_repair.CODEX:
+                op["actions"] = codex_removed
             if rel.startswith(".agtoosa/criterion-aliases/"):
                 op["mapping"] = json.loads(content)["ids"]
     for op in ops:
@@ -276,7 +287,28 @@ def _build(root: Path, *, convert_ids=False, keep_legacy_ids=False, skip_case_fi
         references, skipped = case_repair.references(root, pairs, changes, retired)
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         block("", f"cannot look for old paths: {exc}", "check the files Git tracks, or use --skip-case-fix")
-    return ops, {"kept": kept, "old_ids": left, "blockers": blockers, "references": references, "skipped_files": skipped}
+    if rewrite_refs and references:  # DEV-408 AC-5: code and config only; backed up and undone like every other edit
+        for path, content in case_repair.rewrite(root, references, changes).items():
+            rel = path.relative_to(root).as_posix()
+            final = case_repair.translate(rel, pairs)
+            op = next((o for o in ops if o["dst"] == final and o["op"] in ("modify", "create")), None)
+            if op is None:
+                op = {"op": "modify", "src": "", "dst": final}
+                if final != rel:
+                    op["original"] = rel
+                ops.append(op)
+            op["content"] = content
+            op["result"] = hashlib.sha256(content.encode()).hexdigest()
+            op["rewrites"] = sum(1 for r in references if r["path"] == rel and r["kind"] == case_repair.CODE)
+        for ref in references:
+            if ref["kind"] == case_repair.CODE:
+                ref["rewritten"] = True
+        try:
+            _check(root, ops)
+        except (MigrateError, OSError, subprocess.SubprocessError) as exc:
+            block("", exc, "commit or stash your edits, then run it again")
+    return ops, {"kept": kept, "old_ids": left, "blockers": blockers, "references": references, "skipped_files": skipped,
+                 "include_history": include_history}
 
 
 def blocked(blockers) -> str:
@@ -284,22 +316,89 @@ def blocked(blockers) -> str:
         f"  {item['path'] + ': ' if item['path'] else ''}{item['problem']} ({item['fix']})" for item in blockers])
 
 
-def notes(found: Dict[str, Any], limit: Optional[int] = None) -> str:
-    """What a migration leaves alone, for a preview or a result. ``limit`` shortens each list."""
+def _grouped(refs, verbose):
+    if verbose:
+        return [f"{r['path']}:{r['line']} {r['old']}" + (f" -> {r['new']}" if r.get("rewritten") or r.get("moved") else "")
+                for r in refs]
+    counts: Dict[str, int] = {}
+    for r in refs:
+        counts[r["path"]] = counts.get(r["path"], 0) + 1
+    return [f"{path} — {n} ref{'s' if n > 1 else ''}" for path, n in counts.items()]
+
+
+CASE_NOTE = "Case renames run as two Git moves through a temporary name, so case-insensitive disks (macOS, Windows) record them."
+
+
+def step_line(op: Dict[str, Any]) -> str:
+    """One readable line per step: ``move A -> B`` or ``modify FILE (what changes)`` (DEV-408 AC-1)."""
+    if op["op"] in ("case", "move"):
+        return f"{'rename' if op['op'] == 'case' else 'move'} {op['src']} -> {op['dst']}"
+    detail = []
+    if op.get("actions"):
+        n = len(op["actions"])
+        detail.append(f"removes {n} old hook{'s' if n != 1 else ''}")
+    if op.get("mapping"):
+        detail.append(f"{len(op['mapping'])} criterion IDs")
+    if op.get("rewrites"):
+        detail.append(f"{op['rewrites']} path{'s' if op['rewrites'] != 1 else ''}")
+    if op.get("platform") and not op.get("result"):
+        detail.append("adds the AgToosa rules block")
+    elif op.get("result") and not detail:
+        detail.append("fixes links")
+    return f"{op['op']} {op['dst']}" + (f" ({', '.join(detail)})" if detail else "")
+
+
+def apply_command(found: Dict[str, Any], options: Dict[str, Any]) -> str:
+    """The exact command that applies this preview (DEV-408 AC-9)."""
+    flags = [f"--{k.replace('_', '-')}" for k, on in options.items() if on and k != "verbose"]
+    if not options.get("rewrite_refs") and any(r.get("kind") == "code" for r in found.get("references", [])):
+        flags.append("--rewrite-refs")
+    return " ".join(["agtoosa migrate legacy --apply", *flags])
+
+
+def summary(found: Dict[str, Any], steps: int) -> str:
+    """One line with the size of the plan and what is left (DEV-408 AC-9)."""
+    refs = found.get("references", [])
+    count = lambda kind, **extra: sum(1 for r in refs if r.get("kind") == kind and all(r.get(k) == v for k, v in extra.items()))
+    parts = [f"{steps} step{'s' if steps != 1 else ''}"]
+    rewritten = sum(1 for r in refs if r.get("rewritten"))
+    if rewritten:
+        parts.append(f"{rewritten} code refs rewritten")
+    parts += [f"{count('code', rewritten=None)} code refs to change", f"{count('document')} in documents",
+              f"{count('broken')} already broken", f"{count('history')} history " + ("listed" if found.get("include_history") else "skipped")]
+    return "Summary: " + ", ".join(parts)
+
+
+def notes(found: Dict[str, Any], limit: Optional[int] = None, verbose: bool = False) -> str:
+    """What a migration leaves alone, for a preview or a result. ``limit`` shortens each list (DEV-408 AC-9)."""
     old = [f"{ref['path']}:{ref['line']} {ref['id']}" for ref in found["old_ids"]]
-    code, docs = [], []
-    for ref in found["references"]:
-        (docs if ref["path"].lower().endswith(".md") else code).append(f"{ref['path']}:{ref['line']} {ref['old']}")
-    if (code or docs) and found["skipped_files"]:
-        (code or docs).append(f"({found['skipped_files']} binary or large file(s) not checked)")
+    refs = found["references"]
+    kind = lambda name: [r for r in refs if r.get("kind", "document" if r["path"].lower().endswith(".md") else "code") == name]
+    code = [r for r in kind("code") if not r.get("rewritten")]
+    rewritten = [r for r in kind("code") if r.get("rewritten")]
+    history = kind("history")
+    sections = [("Kept as they are:", found["kept"]), ("Old IDs left in source files (not edited):", old),
+                ("Code and config that still use the old folder name; change these in the same commit, or add --rewrite-refs:",
+                 _grouped(code, verbose)),
+                ("Rewritten by --rewrite-refs:", _grouped(rewritten, verbose)),
+                ("Documents that still mention the old folder name; change the ones that matter:", _grouped(kind("document"), verbose)),
+                ("Already broken before this migration; fix by hand:",
+                 [f"{r['path']}:{r['line']} {r['old']}" for r in kind("broken")]),
+                ("Fallbacks kept (they name the old and the new spelling on purpose):",
+                 [f"{r['path']}:{r['line']} {r['old']}" for r in kind("fallback")])]
+    if history and found.get("include_history"):
+        sections.append(("History, left as it is:", _grouped(history, verbose)))
+    if (code or kind("document")) and found["skipped_files"]:
+        sections.append(("Not checked:", [f"{found['skipped_files']} binary or large file(s)"]))
     out = ""
-    for title, lines in (("Kept as they are:", found["kept"]), ("Old IDs left in source files (not edited):", old),
-                         ("Files that still use the old folder name; change these in the same commit:", code),
-                         ("Documents that still mention the old folder name; change the ones that matter:", docs)):
+    for title, lines in sections:
         shown = lines[:limit]
         if len(shown) < len(lines):
             shown = shown + [f"and {len(lines) - len(shown)} more; see agtoosa migrate legacy"]
         out += f"\n{title}" + "".join(f"\n  {line}" for line in shown) if lines else ""
+    if history and not found.get("include_history"):
+        files = len({r["path"] for r in history})
+        out += f"\nHistory left out: {len(history)} refs in {files} file(s) (reports, archives, old changelog entries); show them with --include-history"
     return out
 
 

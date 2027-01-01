@@ -62,7 +62,8 @@ def test_ac1_cli_user_install_twice_then_uninstall(tmp_path, capsys):
     for pid in ("cline", "roo-code", "continue", "amp", "codebuddy"):
         assert ar.RULES_START_TAG in (home / gi.GLOBAL_FILES[pid]).read_text(encoding="utf-8")
     (home / "notes.md").write_text("mine", encoding="utf-8")
-    assert main(["uninstall", "--home", str(home)]) == 0
+    (tmp_path / "proj").mkdir()
+    assert main(["-C", str(tmp_path / "proj"), "uninstall", "--global", "--home", str(home), "--yes"]) == 0  # DEV-407: wider scope is explicit
     assert (home / "notes.md").read_text(encoding="utf-8") == "mine"
     for pid in ("cline", "amp"):
         assert ar.RULES_START_TAG not in (home / gi.GLOBAL_FILES[pid]).read_text(encoding="utf-8")

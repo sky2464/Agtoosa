@@ -54,7 +54,7 @@ def test_the_whole_flow(tmp_path, monkeypatch, capsys):  # DEV-398 AC-5
         evidence.run(tmp_path, "DEV-005a", "TRI-A-001", f'"{sys.executable}" -c "pass"')
     assert su.run(tmp_path, "0.1.2", check=True) == 0 and main(["migrate", "legacy"]) == 0
     output = capsys.readouterr().out
-    assert "dream/repos.yml:2 Docs/Master-Plan.md" in output and ".codex/hooks.json" in output and "blocked" not in output
+    assert "dream/repos.yml — 1 ref" in output and ".codex/hooks.json" in output and "blocked" not in output
     assert tree(tmp_path) == before and git(tmp_path, "ls-files", "-s") == index
     assert su.run(tmp_path, "0.1.2") == 0
     names = git(tmp_path, "ls-files").decode().splitlines()

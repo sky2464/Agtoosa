@@ -1,5 +1,7 @@
 """User preferences, knowledge and workspace management."""
 
+import argparse
+
 from agtoosa.cli.output import add_format_args
 
 
@@ -15,12 +17,25 @@ def register(add) -> None:
     gl_p.add_argument("--home", type=str, help="Home directory to use (default: your home)")
     gl_p.add_argument("--detected", action="store_true", help="Only AI CLIs found on PATH")
 
-    for _verb, _help in (("install", "Install the rules for AI assistants, per user (default) or per project"),
-                         ("uninstall", "Remove only the managed rules blocks (whole setup: agtoosa offboard)")):
-        _p = add(_verb, help=_help)
-        _p.add_argument("--platform", action="append", help="Assistant id (repeatable); default: all with a file")
-        _p.add_argument("--project", action="store_true", help="Write project-scoped files in this repository")
-        _p.add_argument("--home", type=str, help="Home directory to use (default: your home)")
+    _p = add("install", help="Install the rules for AI assistants, per user (default) or per project")
+    _p.add_argument("--platform", action="append", help="Assistant id (repeatable); default: all with a file")
+    _p.add_argument("--project", action="store_true", help="Write project-scoped files in this repository")
+    _p.add_argument("--home", type=str, help="Home directory to use (default: your home)")
+    # DEV-407: the project by default; anything wider only with a flag.
+    un_p = add("uninstall", help="Remove AgToosa from this project (default); --global, --tool or --all for more",
+               description="Removes AgToosa's setup from the current project only, the same as agtoosa offboard. "
+                           "--global also removes the managed blocks in your home folder, --tool also uninstalls "
+                           "the tool itself as the last step, and --all does both. Lists everything and asks first.")
+    un_p.add_argument("--global", dest="global_", action="store_true", help="Also remove the managed blocks in your home folder")
+    un_p.add_argument("--tool", action="store_true", help="Also uninstall the tool itself, last (brew, uv tool or pipx)")
+    un_p.add_argument("--all", action="store_true", help="Same as --global --tool")
+    un_p.add_argument("-y", "--yes", action="store_true", help="Remove without asking")
+    un_p.add_argument("--dry-run", action="store_true", help="Only list; never ask")
+    un_p.add_argument("--json", action="store_true", help="Output as JSON; removes only with --yes")
+    un_p.add_argument("--backup-dir", type=str, help="Folder outside the project for the backup (default: ~/.agtoosa/removed)")
+    un_p.add_argument("--home", type=str, help="Home directory for --global (implies --global)")
+    un_p.add_argument("--project", action="store_true", help=argparse.SUPPRESS)
+    un_p.add_argument("--platform", action="append", help=argparse.SUPPRESS)
 
     st_p = add("state", help="Where AgToosa keeps its state: in the repo or outside it")
     st_p.add_argument("state_action", choices=["status", "externalize", "internalize"])

@@ -54,6 +54,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | 0.1.3 | Released | 2026-12-31 | 6 of 6 stories done | DEV-399, DEV-400, DEV-401, DEV-402, DEV-403, DEV-404 |
 | 0.1.4 | Released | 2026-12-31 | 1 of 1 stories done | DEV-405 |
 | 0.1.5 | Released | 2027-01-01 | 1 of 1 stories done | DEV-406 |
+| 0.1.6 | Released | 2027-01-01 | 2 of 2 stories done | DEV-407, DEV-408 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -464,6 +465,8 @@ All previous milestones and foundation gates have been delivered, verified, and 
 | DEV-404 | Show code the benchmark cannot time as a notice | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-404-show-code-the-benchmark-cannot-time-as-a-notice.md) |
 | DEV-405 | Publish the version as part of ship | Shipped 2026-12-31 | [spec](archive/specs/spec-DEV-405-publish-the-version-as-part-of-ship.md) |
 | DEV-406 | Update the public Homebrew tap with each release | Shipped 2027-01-01 | [spec](archive/specs/spec-DEV-406-update-the-public-homebrew-tap-with-each-release.md) |
+| DEV-407 | Uninstall AgToosa from a project, the home folder or the machine | Shipped 2027-01-01 | [spec](archive/specs/spec-DEV-407-uninstall-agtoosa-from-a-project-the-home-folder-or-the-mach.md) |
+| DEV-408 | Make the legacy migration preview readable and let it fix old paths | Shipped 2027-01-01 | [spec](archive/specs/spec-DEV-408-make-the-legacy-migration-preview-readable-and-let-it-fix-ol.md) |
 
 ## Tasks
 

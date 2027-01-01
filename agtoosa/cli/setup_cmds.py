@@ -96,16 +96,63 @@ def cmd_install(args: Any, root: Path) -> int:
     return 0
 
 
+def _uninstall_preview(shown) -> list:
+    from agtoosa.cli.offboard_cmd import _listing
+    lines = [f"This project ({shown.root}):"]
+    lines += _listing(shown.project) if shown.project.items else ["  nothing from AgToosa here"]
+    if "global" in shown.scope:
+        lines += ["", f"Home folder ({shown.home}), managed blocks only:"]
+        lines += [f"  edit {rel}" for rel in shown.global_files] or ["  nothing from AgToosa here"]
+    if shown.tool:
+        how = "run last" if shown.tool_runs else "printed for you to run"
+        lines += ["", f"The tool itself ({how}):", f"  {shown.tool}"]
+    return lines
+
+
 def cmd_uninstall(args: Any, root: Path) -> int:
-    """`agtoosa uninstall [--platform P ...] [--project]`: remove only the managed blocks (DEV-323)."""
+    """`agtoosa uninstall`: this project by default; `--global`, `--tool` or `--all` for more (DEV-407)."""
+    import json
+    from agtoosa.workflow import uninstall as un
+    if getattr(args, "project", False) and not args.json:
+        print("Note: --project is the default now; it is no longer needed.")
+    if args.platform and not args.json:
+        print("Note: --platform is ignored; the whole AgToosa setup is removed.")
+    scope = un.scope_of(args.global_ or bool(args.home), args.tool, args.all)
     try:
-        if args.project:
-            removed = ad.uninstall(root, list(args.platform or []) or None)
-        else:
-            removed = gi.uninstall(Path(args.home) if args.home else Path.home())
-    except ad.AdapterError as exc:
-        return _fail(str(exc))
-    print("Removed the managed block from: " + (", ".join(removed) or "nothing"))
-    if args.project:
-        print("To remove the whole setup (skills, hooks, MCP server, state): agtoosa offboard")
+        shown = un.plan(root, Path(args.home) if args.home else Path.home(), scope)
+        if shown.empty:
+            if args.json:
+                print(json.dumps({"removed": False, **shown.to_dict()}))
+            else:
+                print(f"No AgToosa setup found in {shown.root}" + ("" if scope else
+                      ". For the home folder or the tool itself: agtoosa uninstall --global, --tool or --all"))
+            return 0
+        go = args.yes and not args.dry_run
+        if not args.json:
+            print("\n".join(_uninstall_preview(shown)) + "\n")
+            if not go and not args.dry_run and sys.stdin.isatty() and sys.stdout.isatty():
+                try:
+                    go = input("Remove all of this? A backup is kept. [y/N]\n> ").strip().lower() in ("y", "yes")
+                except EOFError:
+                    go = False
+        if not go:
+            print(json.dumps({"removed": False, **shown.to_dict()}, indent=2) if args.json
+                  else "Nothing was changed. To remove it, a person can run: agtoosa uninstall --yes"
+                  + "".join(f" --{s}" for s in sorted(scope)))
+            return 0
+        done = un.run(shown, Path(args.backup_dir) if args.backup_dir else None)
+    except (un.UninstallError, OSError) as exc:
+        print(json.dumps({"removed": False, "error": str(exc)}) if args.json else f"❌ {exc}",
+              file=sys.stdout if args.json else sys.stderr)
+        return 1
+    if args.json:
+        print(json.dumps({"removed": True, **shown.to_dict(), "result": done}, indent=2))
+        return 0
+    if done["project"]:
+        print(f"Project backup: {done['project']['backup']}")
+    if done["global"]:
+        print(f"Home folder backup: {done['global']['backup']}")
+    if done["tool"] and not done["tool"]["ran"]:
+        print(f"To remove the tool, run: {done['tool']['command']}")
+    print("✅ Removed" + (" and uninstalled the tool" if done["tool"] and done["tool"]["ran"] else ""))
     return 0
