@@ -178,9 +178,13 @@ def compute_impact(
     target_query: str,
     max_depth: int = 3,
     federated: bool = True,
-    production: bool = False
+    production: bool = False,
+    spectral: bool = True
 ) -> Optional[Dict[str, Any]]:
-    """Compute the upstream blast radius across local and federated repositories with optional runtime traffic weighting."""
+    """Compute the upstream blast radius across local and federated repositories with optional runtime traffic weighting.
+
+    ``spectral=False`` leaves out the shockwave intensity, which loads the whole graph on every call. Callers that
+    ask about many symbols and only need the dependents should pass it (DEV-399)."""
     import json
     target_node = resolve_node(store, target_query)
     if not target_node:
@@ -296,8 +300,8 @@ def compute_impact(
     spectral_impact = None
     try:
         from agtoosa.graph.spectral import SpectralEngine
-        all_nodes = store.get_all_nodes()
-        all_edges = store.get_all_edges()
+        all_nodes = store.get_all_nodes() if spectral else []
+        all_edges = store.get_all_edges() if spectral else []
         if len(all_nodes) > 1 and len(all_edges) > 0:
             spectral_eng = SpectralEngine(all_nodes, all_edges)
             resolvent_res = spectral_eng.compute_resolvent_impact(target_id)

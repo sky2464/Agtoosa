@@ -1,9 +1,13 @@
 # Right-sized tests, maintenance mode and undo
 
-## `agtoosa test scope [files] [--ask] [--skip]`
+## `agtoosa test scope [files] [--base-ref REF] [--run] [--ask] [--skip]`
 Decides whether tests are needed from the changed files (git, or the files you list). Docs and config changes: not needed. Source
 changes: required, with the tests named for the module (`tests/test_<module>.py`), or if none, tests that import it. `--ask` always
 requires; `--skip` is explicit. If the change set cannot be determined the verdict is `unknown`, never "not needed".
+
+`--base-ref origin/main` counts every file the branch changed, committed or not. `--run` starts the chosen tests and returns their
+result; after a pass it does not repeat them until code, tests or configuration change. The pass is stored in
+`.agtoosa/test-scope.json` and only saves time on this machine: related tests are a quick check, and CI still runs them all.
 
 ## `agtoosa maintenance on|off|status`
 Framework files (workflow skills, adapter rule files, `.claude/settings*.json`, `.agtoosa/hooks`, `structure.yml`, `skills.yml`,

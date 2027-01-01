@@ -44,7 +44,7 @@ def test_dispatch_guard_preserves_utf8_and_lf_with_cp1252_default(tmp_path, monk
 def test_ac4_windows_job_runs_the_full_suite():
     # DEV-325 AC-4
     text = (ROOT / ".github/workflows/pytest.yml").read_text(encoding="utf-8")
-    assert "runs-on: windows-latest" in text and "python -m pytest -q -n auto --dist loadfile" in text
+    assert "runs-on: windows-latest" in text and "python -m pytest -q -n auto --dist loadfile -rs \"@shard.txt\"" in text
 
 
 def test_ac4_pid_alive_never_signals_the_process():

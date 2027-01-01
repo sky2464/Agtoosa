@@ -4798,6 +4798,46 @@
         "title": "Check updates and migrate projects automatically with opt-outs"
       },
       "title": "Check updates and migrate projects automatically with opt-outs"
+    },
+    "DEV-399": {
+      "actual": 1.0,
+      "depends_on": [],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "Ship a story without repeated checks"
+      },
+      "title": "Ship a story without repeated checks"
+    },
+    "DEV-400": {
+      "actual": 1.0,
+      "depends_on": [
+        "DEV-399"
+      ],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [
+          "DEV-399"
+        ],
+        "status": "done",
+        "title": "Scale CI to the change and let GitHub merge"
+      },
+      "title": "Scale CI to the change and let GitHub merge"
     }
   },
   "version": 1
