@@ -29,3 +29,5 @@ Pushes made with the default `GITHUB_TOKEN` do not start other workflows. To hav
 ## What `main` requires
 
 `main` accepts a pull request when `Tests passed`, `Verify Architectural Invariants` and `verify` are green, and auto-merge is on, so `gh pr merge --squash --auto` leaves the merge to GitHub. `Tests passed` sums up every job of `pytest.yml`. Changes only in `docs/`, `Formula/` or top-level Markdown run the whole suite once on Linux; anything else also runs the second Python version, the grammars and four Windows shards. A commit added after a green run is compared with that run, so archiving a story does not start Windows again. Pushes to `main` always run everything. `scripts/ci_scope.py` makes that choice.
+
+To see the settings: `gh api repos/sky2464/Agtoosa/branches/main/protection`. Branches do not have to be up to date with `main`, no review is required, and force-pushes to `main` are refused. If a required job is renamed, change the setting too, or every pull request waits for a check that never reports.
