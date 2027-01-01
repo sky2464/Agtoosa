@@ -91,7 +91,9 @@ WORKFLOWS: Tuple[WorkflowSkill, ...] = (
         "Start here: turn a plain request into a build-ready spec. With no request, or as `/ag next`, do the one next step in the plan.",
         """# Agtoosa
 
-Use only these six commands: `agtoosa onboard`, `agtoosa spec`, `agtoosa next`, `agtoosa query`, `agtoosa status`, `agtoosa ship`.
+Handle tool maintenance first, before onboarding or planning. For `/ag update`, `/ag upgrade`, `/ag update agtoosa` or “update agtoosa”, run the `agtoosa` executable with the matching `update` or `upgrade` subcommand. For `/ag update --check` or “check for Agtoosa updates”, use `update --check` (read-only). Forward explicit supported flags unchanged as separate arguments; never add --yes, --accept-breaking or --allow-unverified. Report the result and stop. Requests like “update the cart” remain product work.
+
+For product work use only these six commands: `agtoosa onboard`, `agtoosa spec`, `agtoosa next`, `agtoosa query`, `agtoosa status`, `agtoosa ship`.
 
 First read the words typed after `/ag` in the same message. No words, or only the word `next`: do the next step. Anything else is a request, even when it starts with "next" (`/ag next to the cart, add a button`).
 
