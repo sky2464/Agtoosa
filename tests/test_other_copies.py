@@ -176,8 +176,11 @@ def test_formula_names_a_released_version_with_real_checksums():  # DEV-300 AC-3
     assert len(set(checksums)) == 3
 
 
-def test_nothing_in_the_repo_publishes_to_the_public_tap():  # DEV-300 AC-4
+def test_only_the_release_script_publishes_to_the_public_tap():  # DEV-300 AC-4, DEV-406 AC-3
     files = [*(REPO_ROOT / ".github" / "workflows").glob("*.yml"), *(REPO_ROOT / "scripts").glob("*.py"),
              REPO_ROOT / "install.sh", REPO_ROOT / "install.ps1"]
     assert files
-    assert not [f.name for f in files if "homebrew-agtoosa" in f.read_text(encoding="utf-8")]
+    # The owner approved the release step that runs this script; nothing automatic may do it.
+    script = "update_homebrew_tap"
+    assert not [f.name for f in files if f.stem != script
+                and any(name in f.read_text(encoding="utf-8") for name in ("homebrew-agtoosa", script))]
