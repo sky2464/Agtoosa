@@ -133,3 +133,48 @@ def test_the_guard_covers_what_the_old_blocker_did(tmp_path):  # DEV-394 AC-2
                     "clean -fd", "branch -D x", "checkout .", "restore ."):
         event = {"tool_name": "Bash", "tool_input": {"command": "git " + command}}
         assert not hook_guard.evaluate(event, tmp_path).allow
+
+
+def codex_project(root, extra=None, text=None):
+    guard = f"echo \"$CLAUDE_TOOL_INPUT\" | bash '{root.resolve()}/.codex/hooks/block-dangerous-git.sh' 2>&1"
+    hooks = {"PreToolUse": [{"matcher": "Bash", "hooks": [hook(COMMIT), hook(guard)] + (extra or [])}],
+             "PostToolUse": [{"matcher": "Write", "hooks": [hook(SIZE)]}],
+             "Stop": [{"hooks": [hook(STOP)]}]}
+    path = root / hook_repair.CODEX
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text if text is not None else json.dumps({"hooks": hooks}, indent=2) + "\n", encoding="utf-8")
+    return path, guard
+
+
+def test_codex_notices_go_and_the_git_guard_and_custom_hooks_stay(tmp_path):  # DEV-408 AC-8
+    mine = hook("echo 'my AgToosa note'")
+    path, guard = codex_project(tmp_path, extra=[mine])
+    before = path.read_bytes()
+    removed, kept, content = hook_repair.inspect_codex(tmp_path)
+    assert path.read_bytes() == before  # inspecting changes nothing
+    assert removed == ["PreToolUse #1: original AgToosa hook", "PostToolUse #1: original AgToosa hook",
+                       "Stop #1: original AgToosa hook"]
+    assert any("git guard kept" in note for note in kept) and any("changed or custom" in note for note in kept)
+    data = json.loads(content)
+    assert data["hooks"] == {"PreToolUse": [{"matcher": "Bash", "hooks": [hook(guard), mine]}]}
+    assert content.endswith("\n") and "  " in content  # the file's own style
+
+
+def test_codex_guard_of_another_folder_is_custom(tmp_path):  # DEV-408 AC-8
+    path, guard = codex_project(tmp_path)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["hooks"]["PreToolUse"][0]["hooks"][1]["command"] = guard.replace(str(tmp_path.resolve()), "/elsewhere")
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    kept = hook_repair.inspect_codex(tmp_path)[1]
+    assert any("changed or custom" in note for note in kept)
+
+
+@pytest.mark.parametrize("text", ["{not json", json.dumps({"hooks": []})])
+def test_malformed_codex_file_blocks_without_rewriting(tmp_path, text):  # DEV-408 AC-8
+    path, _ = codex_project(tmp_path, text=text)
+    assert hook_repair.inspect_codex(tmp_path) == ([], [f"{hook_repair.CODEX}: malformed or unreadable; check it by hand"], None)
+    assert path.read_text(encoding="utf-8") == text
+
+
+def test_no_codex_file_is_nothing(tmp_path):  # DEV-408 AC-8
+    assert hook_repair.inspect_codex(tmp_path) == ([], [], None)

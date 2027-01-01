@@ -5020,6 +5020,21 @@
         "title": "Update the public Homebrew tap with each release"
       },
       "title": "Update the public Homebrew tap with each release"
+    },
+    "DEV-407": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "Uninstall AgToosa from a project, the home folder or the machine"
+      },
+      "title": "Uninstall AgToosa from a project, the home folder or the machine"
     }
   },
   "version": 1

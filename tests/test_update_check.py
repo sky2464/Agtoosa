@@ -24,7 +24,7 @@ def test_check_exit_code_follows_the_blockers(tmp_path, capsys, monkeypatch):  #
     before = tree(tmp_path), git(tmp_path, "ls-files", "-s")
     assert su.run(tmp_path, "0.1.1", check=True) == 0
     output = capsys.readouterr().out
-    assert "repos.yml:1 Docs/Master-Plan.md" in output and ".codex/hooks.json" in output
+    assert "repos.yml — 1 ref" in output and ".codex/hooks.json" in output
     write(tmp_path, "README.md", "[gone](Docs/Context/gone.md) [also](Docs/Context/also.md)\n")
     commit(tmp_path)
     assert su.run(tmp_path, "0.1.1", check=True) == 1

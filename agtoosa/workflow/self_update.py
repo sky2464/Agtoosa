@@ -155,7 +155,7 @@ def run(root: Path, current: str, allow_unverified: bool = False, accept_breakin
         keep_legacy_hooks=False) -> int:
     """Update this copy; 0 when it is up to date afterwards. A blocked project never stops the tool itself (then 1)."""
     opener = opener or fetch_bytes
-    print("🚀 Checking for AgToosa updates...")
+    print("Checking for AgToosa updates...")
     if confirm and yes:
         raise UpdateError("--yes conflicts with --confirm")
     source = _is_source(root)
@@ -168,19 +168,22 @@ def run(root: Path, current: str, allow_unverified: bool = False, accept_breakin
     release = newest_release(opener)
     newer = version_numbers(release.version) > version_numbers(current)
     breaking = newer and is_breaking(current, release.version)
-    print(f"Installed: {current}; latest: {release.version}; breaking: {'yes' if breaking else 'no'}")
+    if newer or check:  # DEV-408 AC-2: an up-to-date copy is reported once, at the end
+        print(f"Installed: {current}; latest: {release.version}; breaking: {'yes' if breaking else 'no'}")
     options = dict(convert_ids=convert_ids, keep_legacy_ids=keep_legacy_ids,
                    skip_case_fix=skip_case_fix, keep_legacy_hooks=keep_legacy_hooks)
     skip = no_migrate or source or (newer and allow_unverified)
     if skip:
-        print("Project migration skipped.")
+        why = "--no-migrate" if no_migrate else "source checkout" if source else "unverified install"
+        print(f"Project not checked ({why}).")
     try:
         found = update_project.NOTHING if skip else update_project.inspect(root, options)
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         found = {**update_project.NOTHING, "blockers": [{"path": "", "problem": str(exc), "fix": "review it, or use --no-migrate"}]}
     blocked = bool(found["blockers"])
     pending = [] if blocked else found["operations"]
-    update_project.summary(found)
+    if not skip:
+        update_project.summary(found)
     if check:
         if breaking:
             print("Requires --accept-breaking")

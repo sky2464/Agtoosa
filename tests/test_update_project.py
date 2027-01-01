@@ -1,5 +1,6 @@
 import pytest
 
+from agtoosa.workflow import legacy_migrate as lm
 from agtoosa.workflow import self_update as su, update_project as up
 
 
@@ -95,3 +96,33 @@ def test_an_unreadable_project_does_not_stop_the_tool(tmp_path, monkeypatch, cap
     monkeypatch.setattr(su, "download", lambda *args: tmp_path / "a.whl")
     monkeypatch.setattr(up.legacy_migrate, "report", lambda *a, **kw: (_ for _ in ()).throw(OSError("disk")))
     assert su.run(tmp_path, "0.1.1", folder=tmp_path / "none") == 1 and calls and "disk" in capsys.readouterr().out
+
+
+def _release(monkeypatch, version):
+    monkeypatch.setattr(su, "newest_release", lambda opener: su.Release(version, "a.whl", "", "digest"))
+
+
+def test_no_migrate_says_not_checked_and_prints_no_count(tmp_path, capsys, monkeypatch):  # DEV-408 AC-2
+    _release(monkeypatch, "0.1.4")
+    (tmp_path / "Docs").mkdir()
+    (tmp_path / "Docs/Master-Plan.md").write_text("plan\n", encoding="utf-8")
+    assert su.run(tmp_path, "0.1.4", no_migrate=True) == 0
+    out = capsys.readouterr().out
+    assert "Project not checked (--no-migrate)." in out and "Pending project operations" not in out
+    assert out.count("0.1.4") == 2 and "Installed: " not in out  # the version status once: the last line
+    assert out.rstrip().splitlines()[-1].startswith("✅ Nothing to install")
+    assert sum("✅" in line or "🚀" in line for line in out.splitlines()) == 1
+
+
+def test_the_count_equals_the_listed_steps(tmp_path, capsys, monkeypatch):  # DEV-408 AC-1 AC-2
+    from test_migration_report import dream
+    _release(monkeypatch, "0.1.4")
+    dream(tmp_path)
+    assert su.run(tmp_path, "0.1.4", check=True) == 0
+    lines = capsys.readouterr().out.splitlines()
+    head = next(i for i, line in enumerate(lines) if line.startswith("Pending project operations: "))
+    count = int(lines[head].split(": ")[1])
+    steps = [line for line in lines[head + 1: head + 1 + count]]
+    assert count and all(line.startswith("  ") and not line.rstrip().endswith("->") and " ->  " not in line
+                         and "modify  ->" not in line for line in steps)
+    assert lines[head + 1 + count] == lm.CASE_NOTE

@@ -138,3 +138,67 @@ def codex(root):
         return found
     except (ValueError, TypeError, AttributeError, OSError):
         return [f"{CODEX}: malformed or unreadable; check it by hand"]
+
+
+def _codex_guard(root, item):
+    """The template git guard as the legacy generator wrote it for Codex: this project's own absolute path."""
+    wanted = f"echo \"$CLAUDE_TOOL_INPUT\" | bash '{root.resolve()}/.codex/hooks/block-dangerous-git.sh' 2>&1"
+    return item.get("command") == wanted
+
+
+def inspect_codex(root):
+    """``(removed, kept, content)`` for ``.codex/hooks.json``, like ``inspect`` (DEV-408 AC-8).
+
+    Only the three template notices go. The git guard stays: no AgToosa Codex guard replaces it.
+    """
+    path = root / CODEX
+    if not path.exists() and not path.is_symlink():
+        return [], [], None
+    if path.is_symlink() or path.parent.is_symlink():
+        return [], [f"{CODEX}: linked settings are never edited"], None
+    try:
+        text = path.read_bytes().decode("utf-8")
+        settings = json.loads(text)
+        groups = settings.get("hooks", {})
+        if not isinstance(groups, dict):
+            raise TypeError
+    except (ValueError, TypeError, AttributeError, OSError):
+        return [], [f"{CODEX}: malformed or unreadable; check it by hand"], None
+    write = _writer(text, settings)
+    removed, kept = [], []
+    for event, entries in list(groups.items()):
+        if not isinstance(entries, list):
+            kept.append(f"{CODEX} {event}: unreadable hook entry")
+            continue
+        number = 0
+        for entry in entries[:]:
+            commands = entry.get("hooks") if isinstance(entry, dict) else None
+            if not isinstance(commands, list):
+                kept.append(f"{CODEX} {event}: unreadable hook entry")
+                continue
+            gone = []
+            for item in commands:
+                number += 1
+                if not _is_old(item):
+                    continue
+                label = f"{CODEX} {event} #{number}"
+                digest = _original(event, entry, item)
+                if _codex_guard(root, item):
+                    kept.append(f"{label}: git guard kept; it still blocks dangerous git commands in Codex")
+                elif not digest or digest == COMMAND:
+                    kept.append(f"{label}: changed or custom hook")
+                else:
+                    gone.append(item)
+                    removed.append(f"{event} #{number}: original AgToosa hook")
+            commands[:] = [item for item in commands if not any(item is old for old in gone)]
+            if gone and not commands:
+                entries.remove(entry)
+        if not entries and number:
+            del groups[event]
+    if removed and kept and not write:
+        kept = [f"{CODEX} {note}; not removed, because the file's own formatting would change" for note in removed] + kept
+        removed = []
+    if not removed:
+        return [], kept, None
+    content = write(settings) if write else json.dumps(settings, indent=2, ensure_ascii=False) + "\n"
+    return removed, kept, content
