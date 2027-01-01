@@ -1,7 +1,7 @@
 # DEV-405: Publish the version as part of ship
 
 > **Cycle:** DEV-405  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.4  
 > **Change:** fix  
 > **Type:** quick

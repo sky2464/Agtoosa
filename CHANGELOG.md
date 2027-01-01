@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.4 - 2026-12-31
+
+- DEV-405: Publish the version as part of ship (`docs/archive/specs/spec-DEV-405-publish-the-version-as-part-of-ship.md`)
+
 ## 0.1.3 - 2026-12-31
 
 - DEV-399: Ship a story without repeated checks (`docs/archive/specs/spec-DEV-399-ship-a-story-without-repeated-checks.md`)
