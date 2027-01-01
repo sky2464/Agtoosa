@@ -115,12 +115,20 @@ def cmd_skill_route(args: Any, root: Path) -> int:
 
 def cmd_test_scope(args: Any, root: Path) -> int:
     from agtoosa.workflow import testing_scope as ts
-    res = ts.decide(root, args.files or None, ask=args.ask, skip=args.skip)
+    res = ts.decide(root, args.files or None, ask=args.ask, skip=args.skip, base_ref=args.base_ref)
+    if not args.json:
+        print(f"Tests: {res['verdict']}. {res['reason']}" + (f"\n  {res['run']}" if res["run"] else ""), flush=True)
+    code = 0
+    if args.run and res["verdict"] == "unknown":
+        code = 2
+    elif args.run and res["tests"]:
+        res["result"] = ts.run_tests(root, res["tests"], quiet=args.json)
+        code = res["result"]["exit_code"]
+        if not args.json and not res["result"]["ran"]:
+            print("✅ These tests already passed on exactly this code. Nothing was run.")
     if args.json:
         print(json.dumps(res, indent=2))
-    else:
-        print(f"Tests: {res['verdict']}. {res['reason']}" + (f"\n  {res['run']}" if res["run"] else ""))
-    return 0
+    return code
 
 
 def cmd_maintenance(args: Any, root: Path) -> int:

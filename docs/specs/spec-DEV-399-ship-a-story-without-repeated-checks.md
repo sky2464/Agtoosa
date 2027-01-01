@@ -45,7 +45,7 @@
 ## 3. Tasks
 
 - [x] **Task 1.1**: Do: Let callers of `compute_impact` leave out the spectral part, and do so in the branch review and the pull request bot. Change only: `agtoosa/graph/query.py`, `agtoosa/review/intelligence.py`, `agtoosa/review/pr_bot.py`, `tests/test_branch_review_speed.py`. Leave alone: the output of `agtoosa graph impact`. Test: same dependents with and without it, and a review that never builds a spectral engine. Done when: `python -m pytest -q tests/test_branch_review_speed.py` passes. Criteria: AC-1.
-- [ ] **Task 2.1**: Do: Add `--base-ref` and `--run` to `agtoosa test scope` and remember a pass by a fingerprint of the code. Change only: `agtoosa/workflow/testing_scope.py`, `agtoosa/cli/hygiene_cmds.py`, `agtoosa/cli/commands/operations.py`, `docs/framework-safety.md`, `tests/test_branch_test_scope.py`. Leave alone: the rules that classify files. Test: committed and uncommitted changes, unknown base, pass, repeat, failure and edit. Done when: `python -m pytest -q tests/test_branch_test_scope.py tests/test_framework_safety.py` passes. Criteria: AC-2, AC-3.
+- [x] **Task 2.1**: Do: Add `--base-ref` and `--run` to `agtoosa test scope` and remember a pass by a fingerprint of the code. Change only: `agtoosa/workflow/testing_scope.py`, `agtoosa/cli/hygiene_cmds.py`, `agtoosa/cli/commands/operations.py`, `docs/framework-safety.md`, `tests/test_branch_test_scope.py`. Leave alone: the rules that classify files. Test: committed and uncommitted changes, unknown base, pass, repeat, failure and edit. Done when: `python -m pytest -q tests/test_branch_test_scope.py tests/test_framework_safety.py` passes. Criteria: AC-2, AC-3.
 - [ ] **Task 3.1**: Do: Count specs archived on this branch when the review has no base. Change only: `agtoosa/workflow/spec_drift.py`, `agtoosa/review/intelligence.py`, `docs/spec-drift.md`, `tests/test_spec_drift.py`. Leave alone: the rule for older archived specs. Test: late fix after an archive commit, older archive, no remote. Done when: `python -m pytest -q tests/test_spec_drift.py` passes. Criteria: AC-4.
 - [ ] **Task 4.1**: Do: Reorder the `ag-ship` steps and refresh the tracked copies. Change only: `agtoosa/workflow/workflow_skills.py`, `.agents/skills/ag-ship/SKILL.md`, `docs/how-it-works.md`, `tests/test_workflow_skills.py`. Leave alone: the other skills. Test: the order of the steps and the ban on a local full run. Done when: `python -m pytest -q tests/test_workflow_skills.py tests/test_docs_truth.py` passes. Criteria: AC-5.
 
@@ -68,3 +68,4 @@
 ## Evidence
 
 - 2026-12-31 Task 1.1: `python -m pytest -q tests/test_branch_review_speed.py` passed (exit 0)
+- 2026-12-31 Task 2.1: `python -m pytest -q tests/test_branch_test_scope.py tests/test_framework_safety.py` passed (exit 0)

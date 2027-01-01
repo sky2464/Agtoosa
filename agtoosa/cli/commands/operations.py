@@ -23,6 +23,8 @@ def register(add) -> None:
     tscope_p.add_argument("files", nargs="*", help="Changed files (default: from git)")
     tscope_p.add_argument("--ask", action="store_true", help="Tests were asked for: always required")
     tscope_p.add_argument("--skip", action="store_true", help="Explicitly skip tests for this change")
+    tscope_p.add_argument("--base-ref", help="Count every file the branch changed since it left this ref, e.g. origin/main")
+    tscope_p.add_argument("--run", action="store_true", help="Run the chosen tests, unless they already passed on this code")
     tscope_p.add_argument("--json", action="store_true", help="Output as JSON")
 
     maint_p = add("maintenance", help="Open or close a window for editing protected framework files (people only)")
