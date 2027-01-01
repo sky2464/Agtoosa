@@ -12,6 +12,8 @@ from agtoosa.workflow import autopilot
 from agtoosa.workflow import build_loop
 from agtoosa.workflow import change_risk
 from agtoosa.workflow import intent as it
+from agtoosa.workflow import next_router
+from agtoosa.workflow import request_checkpoint as checkpoint
 
 MAX_ATTEMPTS = 2
 # Highest impact first: a wrong scope wastes the most work.
@@ -101,3 +103,53 @@ def next_step(root: Path, request: str, *, story: str = "", files: Iterable[str]
     if not reconciled:
         return Step("reconcile", "refresh the graph and record the result", level=risk.level)
     return Step("done", "changed and verified", level=risk.level)
+
+
+def shipment_status(tag: str, remote: Optional[Dict[str, Any]]) -> str:
+    """``queued``, ``failed``, ``published``, ``distribution pending`` or ``unknown``, only from evidence for this tag.
+
+    ``remote`` is what the host read just now: ``{"tag", "run", "release": {"tagName", "isDraft", "publishedAt"},
+    "distribution_done"}``. Reading a status never starts or changes a shipment."""
+    if not remote or remote.get("tag") != tag:
+        return "unknown"
+    release = remote.get("release") or {}
+    if release.get("tagName") == tag and release.get("isDraft") is False and release.get("publishedAt"):
+        return "published" if remote.get("distribution_done") else "distribution pending"
+    run = remote.get("run")
+    if run in ("failure", "cancelled", "timed_out"):
+        return "failed"
+    return "queued" if run in ("queued", "in_progress", "waiting", "pending") else "unknown"
+
+
+def resume(root: Path, request: str = "continue", authorized: Iterable[str] = ()) -> Step:
+    """Where to pick up. ``status`` only reads; ``continue`` checks the saved step against the live folder first."""
+    found = it.classify(request)
+    saved, problem = checkpoint.load(root)
+    if found.kind == "stop":
+        return Step("paused", "you asked to stop; unfinished work is kept")
+    if found.kind != "resume":
+        where = f"{saved['task'] or 'a small change'}, next: {saved['next']}" if saved else problem
+        return Step("answer", f"read-only: {where}")
+    if saved is None:
+        if problem != "no checkpoint":
+            return Step("ask", problem, question="I cannot trust the saved step. Which work should I continue?")
+        stories = next_router.load_stories(root)
+        open_ids = [s.id for s in next_router.backlog(stories) if s.has_spec and s.open_tasks]
+        if len(open_ids) == 1:
+            return Step("edit", f"continue {open_ids[0]}")
+        return Step("ask", "several stories are open" if open_ids else "nothing is open",
+                    question=f"Which should I continue: {', '.join(open_ids[:3])}?" if open_ids else "What should we work on?")
+    live = checkpoint.state_of(root)
+    if live["branch"] != saved["branch"]:
+        return Step("blocked", f"the saved work is on branch {saved['branch']}, this is {live['branch']}", needs="branch")
+    unsure = [f"{o['kind']} {o['key']}" for o in saved["operations"] if o["state"] == "unknown"]
+    if unsure:
+        return Step("blocked", f"it is not known whether {unsure[0]} happened; check it before anything is repeated",
+                    needs="remote state")
+    if live["commit"] != saved["commit"] or live["inputs"] != saved["inputs"]:
+        return Step("verify", "files changed since the last check, so it is checked again")
+    if saved["next"] == "ship":
+        if "publish" not in set(authorized):
+            return Step("authorize", "publishing needs your go-ahead again", needs="publish")
+        return Step("plan", "follow the ship instructions")
+    return Step(saved["next"], f"continue {saved['task'] or 'the change'}")
