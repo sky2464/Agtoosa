@@ -82,7 +82,7 @@ class RegressionComparison:
 @dataclass
 class BenchmarkReport:
     """Aggregate report evaluating performance across all benchmarked symbols."""
-    verdict: str  # "PASSED", "FAILED", "INCONCLUSIVE", "NOT_APPLICABLE", "REGRESSION_DETECTED"
+    verdict: str  # "PASSED", "FAILED", "INCONCLUSIVE", "NOT_APPLICABLE", "NOT_MEASURED", "REGRESSION_DETECTED"
     total_benchmarked: int
     regressions_count: int
     threshold_pct: float
@@ -127,6 +127,7 @@ class BenchmarkReport:
             "PASSED": "✅ **PASSED**",
             "WARNING": "⚠️ **WARNING**",
             "NOT_APPLICABLE": "➖ **NOT APPLICABLE**",
+            "NOT_MEASURED": "➖ **NOT MEASURED**",
             "REGRESSION_DETECTED": "🚨 **REGRESSION DETECTED**"
         }.get(self.verdict, self.verdict)
 
@@ -163,6 +164,8 @@ class BenchmarkReport:
             lines.append("> All compared measurements meet runtime latency SLAs.")
         elif self.verdict == "NOT_APPLICABLE":
             lines.append("> No measurable Python source changed, so nothing was timed.")
+        elif self.verdict == "NOT_MEASURED":
+            lines.append("> None of the changed code could be timed and compared, so a slowdown was neither found nor ruled out.")
 
         if self.base_commit:
             lines.append(f"Base revision: `{self.base_commit}`")

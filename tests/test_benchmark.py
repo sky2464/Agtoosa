@@ -376,22 +376,30 @@ class TestContinuousBenchmarking(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("No measurable Python source changed, so nothing was timed.", text)
 
-    def test_changed_source_without_a_valid_measurement_still_fails(self):
-        # DEV-363 AC-2: known to the graph, unknown to it, and in a project of its own.
+    def test_changed_source_that_cannot_be_timed_is_a_notice(self):
+        # DEV-404 AC-1: known to the graph, unknown to it, and in a project of its own.
         for name in ("agtoosa/lib.py", "agtoosa/unindexed.py", "app/compute.py"):
             with self.subTest(name):
                 self.tearDown()
                 self.setUp()
                 code, report = self._ci_on_branch({name: "def needs(value):\n    return 2\n", "README.md": "# Hi\n"})
-                self.assertEqual((code, report["verdict"]), (1, "INCONCLUSIVE"))
+                self.assertEqual((code, report["verdict"]), (0, "NOT_MEASURED"))
+
+    def test_the_notice_does_not_claim_the_change_is_fast(self):
+        # DEV-404 AC-1
+        code, text = self._ci_on_branch({"agtoosa/lib.py": "def needs(value):\n    return 2\n"}, json=False)
+        self.assertEqual(code, 0)
+        self.assertIn("NOT MEASURED", text)
+        self.assertIn("neither found nor ruled out", text)
+        self.assertNotIn("PASSED", text)
 
     def test_uncommitted_source_in_a_new_folder_still_counts(self):
-        # DEV-363 AC-2
+        # DEV-363 AC-2, DEV-404 AC-1
         code, report = self._ci_on_branch({"agtoosa/fresh/new part.py": "x = 1\n"}, commit=False)
-        self.assertEqual((code, report["verdict"]), (1, "INCONCLUSIVE"))
+        self.assertEqual((code, report["verdict"]), (0, "NOT_MEASURED"))
 
     def test_a_base_that_cannot_be_compared_still_fails(self):
-        # DEV-363 AC-2
+        # DEV-363 AC-2, DEV-404 AC-2
         code, report = self._ci_on_branch({"README.md": "# Hi\n"}, base="origin/missing", commit=False)
         self.assertEqual((code, report["verdict"]), (1, "INCONCLUSIVE"))
 

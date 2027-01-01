@@ -4963,6 +4963,21 @@
         "title": "Report a timed-out agent as a timeout on every clock"
       },
       "title": "Report a timed-out agent as a timeout on every clock"
+    },
+    "DEV-404": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "Show code the benchmark cannot time as a notice"
+      },
+      "title": "Show code the benchmark cannot time as a notice"
     }
   },
   "version": 1

@@ -758,6 +758,9 @@ def cmd_ci_benchmark(args: Any, workspace_root: Path) -> int:
     elif report.verdict == "INCONCLUSIVE" and unmatched and set(unmatched.values()) == {"new"}:
         report.verdict = "NO_BASELINE"
         report.diagnostic = "Only new symbols were measured. No regression comparison was possible."
+    elif (report.verdict == "INCONCLUSIVE" and base_ref is not None and harness.base_commit and not diagnostic
+          and set(report.unmatched.values()) <= {"new", "base_unsupported"}):
+        report.verdict = "NOT_MEASURED"  # DEV-404: a limit of the tool, not a fault in the change
 
     payload = report.to_dict()
     if save_baseline:
@@ -776,7 +779,7 @@ def cmd_ci_benchmark(args: Any, workspace_root: Path) -> int:
     else:
         print("\n" + report.to_markdown())
 
-    if strict and report.verdict not in ("PASSED", "NOT_APPLICABLE", "NO_BASELINE"):
+    if strict and report.verdict not in ("PASSED", "NOT_APPLICABLE", "NO_BASELINE", "NOT_MEASURED"):
         return 1
     return 0
 
