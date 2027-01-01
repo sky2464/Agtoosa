@@ -57,7 +57,7 @@ Scanning is local code analysis: files are parsed, not run, and no AI model read
 
 ## Where the AI comes in
 
-Your AI assistant is the one that writes the spec text and the code. Agtoosa does not replace it. It gives it three things: the map (step 3, over the MCP server or `agtoosa query`), the rules (the approved spec and the architecture gate), and a way to prove the result (step 5). A project can also require a signed approval on every spec ([policy.md](policy.md)). `/ag-ship` merges a finished story into `main` once CI is green, because running it is the go-ahead. It runs only the related tests on your machine, leaves the full suite to CI, and archives the story after CI is green, so a failed check can still be fixed inside the story. Publishing a version and deploying stay with a person.
+Your AI assistant is the one that writes the spec text and the code. Agtoosa does not replace it. It gives it three things: the map (step 3, over the MCP server or `agtoosa query`), the rules (the approved spec and the architecture gate), and a way to prove the result (step 5). A project can also require a signed approval on every spec ([policy.md](policy.md)). `/ag-ship` merges a finished story into `main` once CI is green, because running it is the go-ahead. It runs only the related tests on your machine, leaves the full suite to CI, pushes once and ends; GitHub merges when the checks pass. If one fails, the fix goes on the same branch and still belongs to the story. Publishing a version and deploying stay with a person.
 
 ## Keeping it honest
 
