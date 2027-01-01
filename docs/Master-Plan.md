@@ -37,6 +37,8 @@ Release numbering follows acceptance. Accuracy before breadth, all current langu
 
 ## Releases
 
+`/ag ship` is an alias for `/ag-ship`. Both return after triggering automated publication unless `--wait` is requested. See [release follow-up](releasing.md).
+
 Written by `agtoosa release` from the specs' target versions. The numbering rule is in [the constitution](constitution.md).
 
 <!-- AGTOOSA_RELEASES_START -->
@@ -55,6 +57,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | 0.1.4 | Released | 2026-12-31 | 1 of 1 stories done | DEV-405 |
 | 0.1.5 | Released | 2027-01-01 | 1 of 1 stories done | DEV-406 |
 | 0.1.6 | Released | 2027-01-01 | 2 of 2 stories done | DEV-407, DEV-408 |
+| 0.1.7 | Planned | — | 0 of 10 stories done | DEV-409, DEV-410, DEV-411, DEV-412, DEV-413, DEV-414, DEV-415, DEV-416, DEV-417, DEV-418 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -160,8 +163,28 @@ Build in queue order. Establish repeatable migration and rollback first, then pr
 
 Build in queue order, one story at a time: all three change the migration planner. Keep custom hooks without blocking, make ID conversion opt-in, then report every blocker at once and let the tool update past a blocked project. The last story holds the release test on a DreamToosa-shaped project.
 
+### Wave 18: Invisible Engineering, 0.1.7
+
+**Planning safeguard:** Full plans and specs retain the smart interview, even for detailed requests. Ask one short question per turn, based on the original goal, current project evidence and previous answers. Stop when scope and success are clear, not at a question count. Pause rather than loop on unresolved blockers. See DEV-411, DEV-412 and DEV-418.
+**Planning safeguard:** Full plans and specs retain the smart interview, even for detailed requests. Ask one short question per turn, based on the original goal, current project evidence and previous answers. Stop when scope and success are clear, not at a question count. Pause rather than loop on unresolved blockers. See DEV-411, DEV-412 and DEV-418.
+See the [session decisions, end-to-end journeys and follow-up backlog](architecture/invisible-engineering.md) for the release contract and proposed project intelligence, delivery and Studio milestones.
+
+After project activation, ordinary requests should reach a verified outcome without a slash command. Questions stay read-only. Use the smallest safe workflow and preserve user authorization for external effects. The first two independent stories are routing and evidence reuse.
+
+Build order: 409 + 413, then 410 + 411, then 412, then 414 + 416, then 415 + 417, then 418. The final benchmark checks quality as well as latency. These are dependency groups, not permission to bypass file or graph conflict checks.
+
 | # | Story | Title | Issue | Spec | Parallel |
 |---|---|---|---|---|---|
+| 1 | DEV-409 | Route ordinary project requests without slash commands | — | [spec](specs/spec-DEV-409-route-ordinary-project-requests-without-slash-commands.md) | serial: each package waits for another |
+| 2 | DEV-410 | Activate reversible Autopilot in new and existing projects | — | [spec](specs/spec-DEV-410-activate-reversible-autopilot-in-new-and-existing-projects.md) | serial: each package waits for another |
+| 3 | DEV-411 | Select a risk-based fast path for each change | — | [spec](specs/spec-DEV-411-select-a-risk-based-fast-path-for-each-change.md) | serial: each package waits for another |
+| 4 | DEV-412 | Complete a requested change in one conversation | — | [spec](specs/spec-DEV-412-complete-a-requested-change-in-one-conversation.md) | serial: each package waits for another |
+| 5 | DEV-413 | Refresh changed graph slices and reuse valid verification evidence | — | [spec](specs/spec-DEV-413-refresh-changed-graph-slices-and-reuse-valid-verification-ev.md) | serial: WP-1 and WP-2 may be linked at agtoosa/workflow/testing_scope.py (unresolved link) |
+| 6 | DEV-414 | Report outcomes quietly with optional engineering detail | — | [spec](specs/spec-DEV-414-report-outcomes-quietly-with-optional-engineering-detail.md) | serial: each package waits for another |
+| 7 | DEV-415 | Hand off release builds after a verified tag push | — | [spec](specs/spec-DEV-415-hand-off-release-builds-after-a-verified-tag-push.md) | serial: each package waits for another |
+| 8 | DEV-416 | Resume interrupted work across assistant sessions | — | [spec](specs/spec-DEV-416-resume-interrupted-work-across-assistant-sessions.md) | serial: each package waits for another |
+| 9 | DEV-417 | Capture requested ideas and explain real prerequisites | — | [spec](specs/spec-DEV-417-capture-requested-ideas-and-explain-real-prerequisites.md) | serial: each package waits for another |
+| 10 | DEV-418 | Benchmark workflow friction and guard against regressions | — | [spec](specs/spec-DEV-418-benchmark-workflow-friction-and-guard-against-regressions.md) | serial: each package waits for another |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
