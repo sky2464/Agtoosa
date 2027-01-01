@@ -11,6 +11,7 @@ APPROVED, and a review that reported findings routes to ``fix``.
 """
 
 import json
+from agtoosa.core import criteria as criterion_reader
 import re
 import shlex
 from dataclasses import dataclass, field
@@ -406,6 +407,10 @@ def decide(workspace_root: Path, store: Any = None, story_id: Optional[str] = No
     if not story.has_spec:
         return decision("spec", "Queued but tracker-only: write its spec "
                         f"(docs/specs/spec-{story.id}-<slug>.md) with acceptance criteria and tasks.")
+    if story.path and (workspace_root / story.path).is_file():
+        issues = criterion_reader.parse((workspace_root / story.path).read_text(encoding="utf-8"))[1]
+        if issues:
+            return decision("spec", "Check the existing criteria format: " + "; ".join(issues))
     if story.criteria == 0:
         return decision("spec", "The spec has no acceptance criteria (`- **AC-1**: ...`). Add them first.")
     if story.open_tasks:
