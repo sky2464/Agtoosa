@@ -54,6 +54,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | 0.1.3 | Released | 2026-12-31 | 6 of 6 stories done | DEV-399, DEV-400, DEV-401, DEV-402, DEV-403, DEV-404 |
 | 0.1.4 | Released | 2026-12-31 | 1 of 1 stories done | DEV-405 |
 | 0.1.5 | Released | 2027-01-01 | 1 of 1 stories done | DEV-406 |
+| 0.1.6 | Planned | — | 0 of 2 stories done | DEV-407, DEV-408 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)

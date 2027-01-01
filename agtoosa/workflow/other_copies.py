@@ -86,6 +86,32 @@ def _removal_command(command: Path, windows: bool) -> str:
     return f'{delete} "{command}"'
 
 
+# Package managers that remove their own copy cleanly; anything else is only printed (DEV-407).
+RUNNABLE_REMOVALS = frozenset({"brew uninstall agtoosa", "uv tool uninstall agtoosa", "pipx uninstall agtoosa"})
+
+
+def removal_command(command: Path, windows: Optional[bool] = None) -> str:
+    """The command that removes the copy behind ``command`` (DEV-407)."""
+    return _removal_command(Path(command), os.name == "nt" if windows is None else windows)
+
+
+def runnable(command: str, windows: Optional[bool] = None) -> bool:
+    """Whether AgToosa may run ``command`` itself: a known package manager, and never on Windows,
+    where the running program is locked (DEV-407)."""
+    windows = os.name == "nt" if windows is None else windows
+    return not windows and command in RUNNABLE_REMOVALS
+
+
+def running_command(argv0: Optional[str] = None) -> Path:
+    """The ``agtoosa`` command this process was started from."""
+    argv0 = argv0 or (sys.executable if getattr(sys, "frozen", False) else sys.argv[0])
+    found = Path(argv0)
+    if found.name == "agtoosa" and found.is_file():
+        return found
+    candidate = Path(sys.prefix) / ("Scripts" if os.name == "nt" else "bin") / ("agtoosa.exe" if os.name == "nt" else "agtoosa")
+    return candidate
+
+
 def _pipx_homes(env: Mapping[str, str], home: Path) -> List[Path]:
     homes = [Path(env["PIPX_HOME"])] if env.get("PIPX_HOME") else []
     homes += [home / ".local" / "pipx", home / ".local" / "share" / "pipx",

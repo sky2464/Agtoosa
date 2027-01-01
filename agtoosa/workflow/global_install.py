@@ -48,6 +48,16 @@ def status(home: Path) -> Dict[str, Any]:
     return out
 
 
+def managed_files(home: Path) -> List[str]:
+    """Home-relative files that hold an AgToosa block, the ones ``uninstall`` would edit. Reads only (DEV-407)."""
+    found = []
+    for rel in sorted(set(GLOBAL_FILES.values())):
+        f = home / rel
+        if f.is_file() and BLOCK.search(f.read_text(encoding="utf-8", errors="replace")):
+            found.append(rel)
+    return found
+
+
 def uninstall(home: Path) -> List[str]:
     """Remove only the managed block, keeping the user's own text."""
     removed = []
