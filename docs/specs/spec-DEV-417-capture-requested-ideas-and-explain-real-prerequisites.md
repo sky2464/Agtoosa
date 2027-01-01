@@ -44,7 +44,7 @@ See the [release decisions and user journeys](../architecture/invisible-engineer
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Do: Use a dedicated managed ideas section in the project plan, or local notes until a plan exists. Keep stable IDs, normalized duplicates, provenance, deferral and explicit promotion separate from DEV allocation. Change only: `agtoosa/workflow/ideas.py`, `agtoosa/workflow/project_manager.py`, `tests/test_ideas.py`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Contrast brainstorming, save for later, repeated save, rejection, promotion and a concurrent manual plan edit. Include the AC-5 scenario as a regression fixture. Done when: `python -m pytest -q tests/test_ideas.py` passes with regression cases for AC-1 and AC-2, plus AC-5.
+- [x] **Task 1.1**: Do: Use a dedicated managed ideas section in the project plan, or local notes until a plan exists. Keep stable IDs, normalized duplicates, provenance, deferral and explicit promotion separate from DEV allocation. Change only: `agtoosa/workflow/ideas.py`, `agtoosa/workflow/project_manager.py`, `tests/test_ideas.py`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Contrast brainstorming, save for later, repeated save, rejection, promotion and a concurrent manual plan edit. Include the AC-5 scenario as a regression fixture. Done when: `python -m pytest -q tests/test_ideas.py` passes with regression cases for AC-1 and AC-2, plus AC-5.
 
 - [ ] **Task 2.1**: Do: Wire save-only intent to idea capture without entering editing or delivery. Surface evidence-backed prerequisites and an unblocked next action to the request flow. Distinguish suggestions from confirmed dependencies; preserve the active task unless redirected. Change only: `agtoosa/workflow/request_flow.py`, `agtoosa/workflow/plan_advice.py`, `agtoosa/workflow/plan_sync.py`, `tests/test_idea_advice.py`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Exercise scheduling before payments, independent styling, a missing prerequisite and conflicting edges. Done when: `python -m pytest -q tests/test_idea_advice.py` passes with regression cases for AC-3 and AC-4.
 
@@ -76,3 +76,7 @@ See the [release decisions and user journeys](../architecture/invisible-engineer
 ## Approval
 
 - 2027-01-01: approved by Perplexity Computer (spec 3ff0ccfdeabe), recorded by an agent
+
+## Evidence
+
+- 2027-01-01 Task 1.1: `../Agtoosa/.venv/bin/python -m pytest -q tests/test_ideas.py` passed (exit 0)
