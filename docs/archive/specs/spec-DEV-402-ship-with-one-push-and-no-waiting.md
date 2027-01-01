@@ -1,7 +1,7 @@
 # DEV-402: Ship with one push and no waiting
 
 > **Cycle:** DEV-402  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.3  
 > **Change:** fix  
 > **Type:** story  

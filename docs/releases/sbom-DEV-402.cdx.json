@@ -1,0 +1,394 @@
+{
+  "bomFormat": "CycloneDX",
+  "components": [
+    {
+      "bom-ref": "pkg:pypi/anyio@4.17.0",
+      "name": "anyio",
+      "purl": "pkg:pypi/anyio@4.17.0",
+      "type": "library",
+      "version": "4.17.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/av@18.1.1",
+      "name": "av",
+      "purl": "pkg:pypi/av@18.1.1",
+      "type": "library",
+      "version": "18.1.1"
+    },
+    {
+      "bom-ref": "pkg:pypi/click@8.5.1",
+      "name": "click",
+      "purl": "pkg:pypi/click@8.5.1",
+      "type": "library",
+      "version": "8.5.1"
+    },
+    {
+      "bom-ref": "pkg:pypi/colorama@0.4.6",
+      "name": "colorama",
+      "purl": "pkg:pypi/colorama@0.4.6",
+      "type": "library",
+      "version": "0.4.6"
+    },
+    {
+      "bom-ref": "pkg:pypi/ctranslate2@4.9.5",
+      "name": "ctranslate2",
+      "purl": "pkg:pypi/ctranslate2@4.9.5",
+      "type": "library",
+      "version": "4.9.5"
+    },
+    {
+      "bom-ref": "pkg:pypi/execnet@2.1.2",
+      "name": "execnet",
+      "purl": "pkg:pypi/execnet@2.1.2",
+      "type": "library",
+      "version": "2.1.2"
+    },
+    {
+      "bom-ref": "pkg:pypi/faster-whisper@1.2.1",
+      "name": "faster-whisper",
+      "purl": "pkg:pypi/faster-whisper@1.2.1",
+      "type": "library",
+      "version": "1.2.1"
+    },
+    {
+      "bom-ref": "pkg:pypi/filelock@4.7.0",
+      "name": "filelock",
+      "purl": "pkg:pypi/filelock@4.7.0",
+      "type": "library",
+      "version": "4.7.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/flatbuffers@26.12.11",
+      "name": "flatbuffers",
+      "purl": "pkg:pypi/flatbuffers@26.12.11",
+      "type": "library",
+      "version": "26.12.11"
+    },
+    {
+      "bom-ref": "pkg:pypi/fsspec@2026.9.0",
+      "name": "fsspec",
+      "purl": "pkg:pypi/fsspec@2026.9.0",
+      "type": "library",
+      "version": "2026.9.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/h11@0.16.0",
+      "name": "h11",
+      "purl": "pkg:pypi/h11@0.16.0",
+      "type": "library",
+      "version": "0.16.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/hf-xet@1.8.2",
+      "name": "hf-xet",
+      "purl": "pkg:pypi/hf-xet@1.8.2",
+      "type": "library",
+      "version": "1.8.2"
+    },
+    {
+      "bom-ref": "pkg:pypi/httpcore2@2.18.4",
+      "name": "httpcore2",
+      "purl": "pkg:pypi/httpcore2@2.18.4",
+      "type": "library",
+      "version": "2.18.4"
+    },
+    {
+      "bom-ref": "pkg:pypi/httpx2@2.18.4",
+      "name": "httpx2",
+      "purl": "pkg:pypi/httpx2@2.18.4",
+      "type": "library",
+      "version": "2.18.4"
+    },
+    {
+      "bom-ref": "pkg:pypi/httpx2-jsfetch@1.0",
+      "name": "httpx2-jsfetch",
+      "purl": "pkg:pypi/httpx2-jsfetch@1.0",
+      "type": "library",
+      "version": "1.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/huggingface-hub@2.9.0",
+      "name": "huggingface-hub",
+      "purl": "pkg:pypi/huggingface-hub@2.9.0",
+      "type": "library",
+      "version": "2.9.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/idna@3.22",
+      "name": "idna",
+      "purl": "pkg:pypi/idna@3.22",
+      "type": "library",
+      "version": "3.22"
+    },
+    {
+      "bom-ref": "pkg:pypi/iniconfig@2.3.0",
+      "name": "iniconfig",
+      "purl": "pkg:pypi/iniconfig@2.3.0",
+      "type": "library",
+      "version": "2.3.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/networkx@3.6.1",
+      "name": "networkx",
+      "purl": "pkg:pypi/networkx@3.6.1",
+      "type": "library",
+      "version": "3.6.1"
+    },
+    {
+      "bom-ref": "pkg:pypi/numpy@2.6.0",
+      "name": "numpy",
+      "purl": "pkg:pypi/numpy@2.6.0",
+      "type": "library",
+      "version": "2.6.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/onnxruntime@1.32.0",
+      "name": "onnxruntime",
+      "purl": "pkg:pypi/onnxruntime@1.32.0",
+      "type": "library",
+      "version": "1.32.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/packaging@26.3",
+      "name": "packaging",
+      "purl": "pkg:pypi/packaging@26.3",
+      "type": "library",
+      "version": "26.3"
+    },
+    {
+      "bom-ref": "pkg:pypi/pillow@13.0.0",
+      "name": "pillow",
+      "purl": "pkg:pypi/pillow@13.0.0",
+      "type": "library",
+      "version": "13.0.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/pluggy@1.6.0",
+      "name": "pluggy",
+      "purl": "pkg:pypi/pluggy@1.6.0",
+      "type": "library",
+      "version": "1.6.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/protobuf@7.37.1",
+      "name": "protobuf",
+      "purl": "pkg:pypi/protobuf@7.37.1",
+      "type": "library",
+      "version": "7.37.1"
+    },
+    {
+      "bom-ref": "pkg:pypi/pygments@2.21.0",
+      "name": "pygments",
+      "purl": "pkg:pypi/pygments@2.21.0",
+      "type": "library",
+      "version": "2.21.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/pypdf@7.4.2",
+      "name": "pypdf",
+      "purl": "pkg:pypi/pypdf@7.4.2",
+      "type": "library",
+      "version": "7.4.2"
+    },
+    {
+      "bom-ref": "pkg:pypi/pytesseract@0.3.13",
+      "name": "pytesseract",
+      "purl": "pkg:pypi/pytesseract@0.3.13",
+      "type": "library",
+      "version": "0.3.13"
+    },
+    {
+      "bom-ref": "pkg:pypi/pytest@9.1.1",
+      "name": "pytest",
+      "purl": "pkg:pypi/pytest@9.1.1",
+      "type": "library",
+      "version": "9.1.1"
+    },
+    {
+      "bom-ref": "pkg:pypi/pytest-xdist@3.9.0",
+      "name": "pytest-xdist",
+      "purl": "pkg:pypi/pytest-xdist@3.9.0",
+      "type": "library",
+      "version": "3.9.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/pyyaml@6.0.5",
+      "name": "pyyaml",
+      "purl": "pkg:pypi/pyyaml@6.0.5",
+      "type": "library",
+      "version": "6.0.5"
+    },
+    {
+      "bom-ref": "pkg:pypi/setuptools@84.2.1",
+      "name": "setuptools",
+      "purl": "pkg:pypi/setuptools@84.2.1",
+      "type": "library",
+      "version": "84.2.1"
+    },
+    {
+      "bom-ref": "pkg:pypi/tokenizers@0.23.3",
+      "name": "tokenizers",
+      "purl": "pkg:pypi/tokenizers@0.23.3",
+      "type": "library",
+      "version": "0.23.3"
+    },
+    {
+      "bom-ref": "pkg:pypi/tqdm@4.70.2",
+      "name": "tqdm",
+      "purl": "pkg:pypi/tqdm@4.70.2",
+      "type": "library",
+      "version": "4.70.2"
+    },
+    {
+      "bom-ref": "pkg:pypi/tree-sitter@0.27.0",
+      "name": "tree-sitter",
+      "purl": "pkg:pypi/tree-sitter@0.27.0",
+      "type": "library",
+      "version": "0.27.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/tree-sitter-bash@0.25.1",
+      "name": "tree-sitter-bash",
+      "purl": "pkg:pypi/tree-sitter-bash@0.25.1",
+      "type": "library",
+      "version": "0.25.1"
+    },
+    {
+      "bom-ref": "pkg:pypi/tree-sitter-c@0.24.2",
+      "name": "tree-sitter-c",
+      "purl": "pkg:pypi/tree-sitter-c@0.24.2",
+      "type": "library",
+      "version": "0.24.2"
+    },
+    {
+      "bom-ref": "pkg:pypi/tree-sitter-c-sharp@0.25.2",
+      "name": "tree-sitter-c-sharp",
+      "purl": "pkg:pypi/tree-sitter-c-sharp@0.25.2",
+      "type": "library",
+      "version": "0.25.2"
+    },
+    {
+      "bom-ref": "pkg:pypi/tree-sitter-cpp@0.23.4",
+      "name": "tree-sitter-cpp",
+      "purl": "pkg:pypi/tree-sitter-cpp@0.23.4",
+      "type": "library",
+      "version": "0.23.4"
+    },
+    {
+      "bom-ref": "pkg:pypi/tree-sitter-dockerfile@0.2.0",
+      "name": "tree-sitter-dockerfile",
+      "purl": "pkg:pypi/tree-sitter-dockerfile@0.2.0",
+      "type": "library",
+      "version": "0.2.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/tree-sitter-go@0.25.0",
+      "name": "tree-sitter-go",
+      "purl": "pkg:pypi/tree-sitter-go@0.25.0",
+      "type": "library",
+      "version": "0.25.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/tree-sitter-java@0.23.5",
+      "name": "tree-sitter-java",
+      "purl": "pkg:pypi/tree-sitter-java@0.23.5",
+      "type": "library",
+      "version": "0.23.5"
+    },
+    {
+      "bom-ref": "pkg:pypi/tree-sitter-javascript@0.25.0",
+      "name": "tree-sitter-javascript",
+      "purl": "pkg:pypi/tree-sitter-javascript@0.25.0",
+      "type": "library",
+      "version": "0.25.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/tree-sitter-kotlin@1.2.0",
+      "name": "tree-sitter-kotlin",
+      "purl": "pkg:pypi/tree-sitter-kotlin@1.2.0",
+      "type": "library",
+      "version": "1.2.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/tree-sitter-php@0.26.0",
+      "name": "tree-sitter-php",
+      "purl": "pkg:pypi/tree-sitter-php@0.26.0",
+      "type": "library",
+      "version": "0.26.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/tree-sitter-python@0.25.0",
+      "name": "tree-sitter-python",
+      "purl": "pkg:pypi/tree-sitter-python@0.25.0",
+      "type": "library",
+      "version": "0.25.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/tree-sitter-ruby@0.23.1",
+      "name": "tree-sitter-ruby",
+      "purl": "pkg:pypi/tree-sitter-ruby@0.23.1",
+      "type": "library",
+      "version": "0.23.1"
+    },
+    {
+      "bom-ref": "pkg:pypi/tree-sitter-rust@0.24.2",
+      "name": "tree-sitter-rust",
+      "purl": "pkg:pypi/tree-sitter-rust@0.24.2",
+      "type": "library",
+      "version": "0.24.2"
+    },
+    {
+      "bom-ref": "pkg:pypi/tree-sitter-scala@0.26.15",
+      "name": "tree-sitter-scala",
+      "purl": "pkg:pypi/tree-sitter-scala@0.26.15",
+      "type": "library",
+      "version": "0.26.15"
+    },
+    {
+      "bom-ref": "pkg:pypi/tree-sitter-sql@0.3.13",
+      "name": "tree-sitter-sql",
+      "purl": "pkg:pypi/tree-sitter-sql@0.3.13",
+      "type": "library",
+      "version": "0.3.13"
+    },
+    {
+      "bom-ref": "pkg:pypi/tree-sitter-swift@0.7.8",
+      "name": "tree-sitter-swift",
+      "purl": "pkg:pypi/tree-sitter-swift@0.7.8",
+      "type": "library",
+      "version": "0.7.8"
+    },
+    {
+      "bom-ref": "pkg:pypi/tree-sitter-typescript@0.23.2",
+      "name": "tree-sitter-typescript",
+      "purl": "pkg:pypi/tree-sitter-typescript@0.23.2",
+      "type": "library",
+      "version": "0.23.2"
+    },
+    {
+      "bom-ref": "pkg:pypi/truststore@0.10.5",
+      "name": "truststore",
+      "purl": "pkg:pypi/truststore@0.10.5",
+      "type": "library",
+      "version": "0.10.5"
+    },
+    {
+      "bom-ref": "pkg:pypi/typing-extensions@4.16.0",
+      "name": "typing-extensions",
+      "purl": "pkg:pypi/typing-extensions@4.16.0",
+      "type": "library",
+      "version": "4.16.0"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "bom-ref": "root",
+      "name": "Agtoosa-ship-faster",
+      "type": "application"
+    },
+    "properties": []
+  },
+  "serialNumber": "urn:uuid:b209d86d-636c-ee13-7c29-900adc786800",
+  "specVersion": "1.5",
+  "version": 1
+}
