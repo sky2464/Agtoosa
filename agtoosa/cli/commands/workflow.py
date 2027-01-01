@@ -124,6 +124,7 @@ def register_stories(add) -> None:
     next_p.add_argument("mode", nargs="?", choices=["dry", "pick", "fix", "test", "docs", "auto", "step"],
                         help="dry: show the decision without running it; pick: list backlog candidates; fix, test, docs: tributary routing; auto: dispatch the approved story to a review-ready branch; step: say what one plain request allows next")
     next_p.add_argument("words", nargs="*", help="step: the person's request")
+    next_p.add_argument("--release-facts", help="step: a JSON file of what you read from the remote; says whether the tag may be pushed")
     next_p.add_argument("--file", action="append", default=[], help="step: a file the change touches; repeat")
     next_p.add_argument("--need", action="append", default=[], help="step: an external effect the work needs (commit, push, spend, deploy, publish); repeat")
     next_p.add_argument("--authorized", action="append", default=[], help="step: an effect the person has said yes to; repeat")

@@ -68,3 +68,10 @@ Once the relevant release is published, users can run:
 - The Windows binary has no package-manager entry.
 - Binaries are unsigned, so macOS and Windows may show a warning on first run.
 - Extension marketplaces: the VSIX is only a GitHub Release asset, so editors do not update it on their own.
+
+## Before the tag is pushed
+
+`agtoosa next step "release it" --release-facts facts.json` reads the facts you collected (merged commit, required
+checks, existing remote tag, staged work, version numbers, open stories, evidence) and answers `ready to tag`,
+`already tagged`, `manual follow-up` or `blocked` with reasons. It pushes nothing. After an automated tag push the
+release is pending until `gh release view` shows a published release with every asset; it is not called shipped before.

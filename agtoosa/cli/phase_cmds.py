@@ -181,6 +181,15 @@ def cmd_request_step(args: Any, workspace_root: Path) -> int:
     The only thing written is the local checkpoint, so that "continue" works in another session (DEV-416)."""
     from agtoosa.workflow import autopilot, intent, request_checkpoint, request_flow
     request = " ".join(args.words)
+    if getattr(args, "release_facts", None):  # read-only: whether the tag may be pushed, from what the host saw (DEV-415)
+        from agtoosa.workflow import ship_phase
+        try:
+            facts = json.loads(Path(args.release_facts).read_text(encoding="utf-8"))
+            decision = ship_phase.release_decision(facts if isinstance(facts, dict) else {})
+        except (OSError, ValueError, TypeError, AttributeError) as exc:
+            decision = {"outcome": "blocked", "push": False, "reasons": [f"the release facts cannot be read: {type(exc).__name__}"]}
+        _out(args, decision, f"➡️  {decision['outcome']}" + "".join(f"\n   {r}" for r in decision["reasons"]))
+        return 1 if decision["outcome"] == "blocked" else 0
     if intent.classify(request).kind == "resume":
         step = request_flow.resume(workspace_root, request, authorized=args.authorized)
     else:

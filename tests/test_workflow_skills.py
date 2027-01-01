@@ -342,3 +342,24 @@ def test_a_small_request_is_built_and_a_plan_is_only_planned(tmp_path, capsys):
     assert main(["-C", str(tmp_path), "next", "dry", "stray"]) == 2
     installed = ws.install_workflows(tmp_path)
     assert installed and "There is no minimum or maximum" in (tmp_path / ".gemini/commands/ag-plan.toml").read_text(encoding="utf-8")
+
+
+def test_both_ship_spellings_check_the_facts_before_a_tag(tmp_path, capsys):
+    # DEV-415 AC-3 AC-4
+    import json as _json
+    from agtoosa.cli.main import main
+    from agtoosa.workflow import intent, skill_router
+
+    ship = next(w for w in ws.WORKFLOWS if w.name == "ag-ship").body
+    assert "`/ag-ship` and `/ag ship` are equivalent" in ship and "Only explicit `all`" in ship
+    assert ship.index("--release-facts") < ship.index("push the tag") and "ready to tag" in ship
+    assert "is not a draft" in ship and "checking for existing PRs and tap updates first" in ship
+    assert "Never create or change tags in this mode" in ship and "stop on failure" in ship
+    assert {skill_router.route(tmp_path, c)["skill"] for c in ("/ag-ship", "/ag ship")} == {"ag-ship"}
+    assert intent.RELEASE not in intent.classify("ship a new button").effects
+
+    facts = tmp_path / "facts.json"
+    facts.write_text(_json.dumps({"tag": "v1.0.0"}), encoding="utf-8")
+    assert main(["-C", str(tmp_path), "next", "step", "release it", "--release-facts", str(facts), "--json"]) == 1
+    assert _json.loads(capsys.readouterr().out)["outcome"] == "blocked"
+    assert main(["-C", str(tmp_path), "next", "step", "x", "--release-facts", str(tmp_path / "none"), "--json"]) == 1
