@@ -177,6 +177,11 @@ def test_simple_flow_skills_exist_and_install(tmp_path):
     # DEV-293 AC-1
     assert "go-ahead:" not in ship.body and "without asking for approval" in ship.body and "when green" in ship.body
     assert "--readiness" in ship.body and "bypass branch protection" in ship.body
+    # DEV-399 AC-5
+    assert "Do not run the full test suite locally" in ship.body
+    order = ("--readiness", "ci review --base-ref", "test scope --base-ref origin/main --run", "open a pull request",
+             "When CI is green", "--release", "gh pr merge --auto")
+    assert [ship.body.index(step) for step in order] == sorted(ship.body.index(step) for step in order)
     plan = next(w for w in ws.WORKFLOWS if w.name == "ag-plan")
     assert "spec approve" in plan.body and "never by you" not in plan.body
     handoff = next(w for w in ws.OPTIONAL_WORKFLOWS if w.name == "ag-handoff")
