@@ -8,14 +8,40 @@ on:
 
 permissions:
   contents: read
+  actions: read  # scope reads which earlier commits of the pull request passed
+
+# A newer commit replaces the older run of the same pull request. Runs on main are never cancelled: a release needs them.
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
+  # DEV-400: a change that only touches documents or the formula needs the whole suite once, on Linux.
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.scope.outputs.mode }}
+      pythons: ${{ steps.scope.outputs.pythons }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: python3 scripts/ci_scope.py scope | tee -a "$GITHUB_OUTPUT"
+
   pytest:
+    needs: scope
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.13"]
+        python-version: ${{ fromJSON(needs.scope.outputs.pythons) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,8 +53,14 @@ jobs:
         run: python -m pytest -q -n auto --dist loadfile
 
   windows:
-    name: Windows (full suite, no grammars)
+    name: Windows (full suite, no grammars, ${{ matrix.shard }}/4)
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     env:
       # The tests write their own fixture files as UTF-8. tests/test_bootstrap_windows.py checks
       # that the package itself never relies on this setting.
@@ -40,13 +72,20 @@ jobs:
           python-version: "3.12"
       - name: Install (not pip-installing the package, to catch import-path bugs)
         run: python -m pip install pytest pytest-xdist setuptools networkx
+      - name: Choose this shard's test files
+        shell: bash
+        run: |
+          python scripts/ci_scope.py shard ${{ matrix.shard }}/4 > shard.txt
+          test -s shard.txt
       - name: Run pytest
-        run: python -m pytest -q -n auto --dist loadfile -rs
+        run: python -m pytest -q -n auto --dist loadfile -rs "@shard.txt"
       - name: Check a pinned release without installing it
         shell: pwsh
         run: ./install.ps1 -Ref v0.0.6 -DryRun
 
   grammars:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -69,3 +108,16 @@ jobs:
         run: |
           python -m pip install ruff
           ruff check agtoosa --select E9,F63,F7,F82
+
+  # The one check main requires, so the jobs above can change without touching the repository settings.
+  passed:
+    name: Tests passed
+    if: always()
+    needs: [scope, pytest, windows, grammars, lint]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+          MODE: ${{ needs.scope.outputs.mode }}
+        run: python3 scripts/ci_scope.py verdict

@@ -10,6 +10,7 @@ Proof map (one line cites the story and the criterion, which is what the gate re
 - DEV-308 AC-3: test_archived_specs_do_not_count_without_a_readable_base
 - DEV-308 AC-4: test_archived_spec_keeps_the_other_checks, test_archiving_the_last_spec_keeps_the_gate_on
 - DEV-308 AC-5: test_drift_never_proposes_amending_an_archived_spec
+- DEV-399 AC-4: test_a_fix_after_the_archive_commit_still_has_its_owner, test_only_this_branch_s_archive_counts_for_a_late_fix
 - DEV-308 AC-6: test_local_review_notes_committed_files_it_did_not_check
 """
 
@@ -329,6 +330,36 @@ def test_editing_or_renaming_an_older_archived_spec_does_not_revive_it(tmp_path,
     assert _blocked(root)["unspecified"] == ["pkg/old.py"]
     _commit(root, "touch the archive")
     assert _blocked(root, base="trunk")["unspecified"] == ["pkg/old.py"]
+
+
+def test_a_fix_after_the_archive_commit_still_has_its_owner(tmp_path, capsys):
+    root = _archive_workspace(tmp_path)
+    _git(root, "branch", "-M", "main")
+    _git(root, "switch", "-q", "-c", "feat")
+    _ship_demo(root)
+    _commit(root, "ship, then CI fails")
+    (root / "pkg" / "calc.py").write_text("def add(a, b):\n    return a + b + 0\n", encoding="utf-8")
+    result = _blocked(root)
+    assert not result["blocked"], drift.summary_lines(result)
+    assert [s["story"] for s in result["affected"]] == ["DEV-901"]
+    assert main(["-C", str(root), "graph", "build"]) == 0
+    assert main(["-C", str(root), "review", "--strict"]) == 0
+    capsys.readouterr()
+
+
+def test_only_this_branch_s_archive_counts_for_a_late_fix(tmp_path, monkeypatch):
+    root = _archive_workspace(tmp_path)
+    _git(root, "branch", "-M", "main")
+    _ship_demo(root)
+    _commit(root, "shipped on main")
+    _git(root, "switch", "-q", "-c", "next")
+    (root / "pkg" / "calc.py").write_text("x = 3\n", encoding="utf-8")
+    (root / "pkg" / "old.py").write_text("x = 3\n", encoding="utf-8")
+    from agtoosa.workflow import change_base
+    monkeypatch.setattr(change_base, "_fetch", lambda *_a: pytest.fail("a local review downloads nothing"))
+    assert _blocked(root)["unspecified"] == ["pkg/calc.py", "pkg/old.py"]
+    _git(root, "branch", "-M", "main", "other")  # no known default branch: the old rule applies
+    assert _blocked(root)["unspecified"] == ["pkg/calc.py", "pkg/old.py"]
 
 
 def test_archived_specs_do_not_count_without_a_readable_base(tmp_path):

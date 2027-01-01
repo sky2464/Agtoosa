@@ -17,6 +17,8 @@ A spec owns the paths and directories it names in backticks inside its **Tasks**
 
 `agtoosa ship <DEV-id> --release` moves the spec to `docs/archive/specs/`. An archived spec owns code only in the change that archived it, so a story can ship in the same PR as its code. That includes a spec written and shipped in one branch. It still needs an approved status and a test for each criterion.
 
+A review of uncommitted files (`agtoosa review`, the commit hook) also accepts a spec that this branch archived in an earlier commit, so a fix made after the release commit keeps its owner. The branch starts where it left `origin/HEAD`, `origin/main` or a local `main`; nothing is downloaded to find out.
+
 A story that was already in the archive at the base ref owns nothing, even if the change edits or renames its file: new work on that code needs a spec in `docs/specs/`. Stories are matched by id. If git cannot read the base ref, no archived spec counts.
 
 Code units are `.py .js .ts .tsx .sh .css .html .rs .swift` files. These never need an owner: `tests/`, `docs/`, `build/`, `dist/`, `vendor/`, `node_modules/`, `.venv/`, `.github/`, `*.egg-info/`, generated files (`*_pb2.py`, `*.min.js`, `*.generated.*`). Add more globs in `docs/spec-drift.json`:

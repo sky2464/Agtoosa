@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3 (unreleased)
+
+- DEV-399: Ship a story without repeated checks (`docs/archive/specs/spec-DEV-399-ship-a-story-without-repeated-checks.md`)
+- DEV-400: Scale CI to the change and let GitHub merge (`docs/archive/specs/spec-DEV-400-scale-ci-to-the-change-and-let-github-merge.md`)
+
 ## 0.1.2 (unreleased)
 
 - DEV-396: Migration removes all four original AgToosa hooks. Changed or custom hooks stay, are listed with the reason and no longer stop the other repairs (`docs/archive/specs/spec-DEV-396-recognise-every-original-agtoosa-hook-and-keep-custom-ones-w.md`)

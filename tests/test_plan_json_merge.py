@@ -95,8 +95,18 @@ def test_git_merges_the_plan_file(repo):
 
 
 @pytest.mark.skipif(os.name == "nt" or not shutil.which("bash"), reason="runs the Linux workflow's bash script")
-def test_the_update_merge_is_authored_by_the_branch_author(repo, tmp_path):
+@pytest.mark.parametrize("token,clean", [("true", False), ("", False), ("true", True), ("", True)])
+def test_the_update_merge_is_authored_by_the_branch_author(repo, tmp_path, token, clean):
     # DEV-365 AC-3
+    # DEV-400 AC-5: without a token that starts checks, a branch GitHub can already merge keeps its commit
+    if clean:
+        git(repo, "checkout", "-q", "work")
+        (repo / PATH).write_text(BASE, encoding="utf-8", newline="\n")
+        (repo / "other.txt").write_text("x\n", encoding="utf-8")
+        git(repo, "add", "-A")
+        git(repo, "commit", "-qm", "no plan change")
+        git(repo, "checkout", "-q", "main")
+    before = git(repo, "rev-parse", "work")
     flow = (ROOT / ".github/workflows/agtoosa-pr-heal.yml").read_text(encoding="utf-8")
     assert "agtoosa-bot" not in flow
     lines = flow.split("run: |\n")[-1].splitlines()
@@ -111,11 +121,16 @@ def test_the_update_merge_is_authored_by_the_branch_author(repo, tmp_path):
     (bin_dir / "gh").write_text("#!/bin/sh\necho '7 work'\n", encoding="utf-8")
     (bin_dir / "gh").chmod(0o755)
     summary = tmp_path / "summary.md"
-    env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "GITHUB_STEP_SUMMARY": str(summary), "REPO": "o/r",
+    env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "GITHUB_STEP_SUMMARY": str(summary), "REPO": "o/r", "STARTS_CHECKS": token,
            "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull}
     done = subprocess.run(["bash", "-c", script], cwd=repo, env=env, capture_output=True, text=True, encoding="utf-8")
     assert done.returncode == 0, done.stderr
-    assert "| #7 | took in main |" in summary.read_text(encoding="utf-8"), done.stderr
+    text = summary.read_text(encoding="utf-8")
+    if clean:
+        kept = git(origin, "rev-parse", "work") == before
+        assert ("merges cleanly, left alone" in text, kept) == ((True, True) if not token else (False, False)), text + done.stderr
+        return
+    assert ("| #7 | took in main |" if token else "| #7 | took in main; push a commit to start its checks |") in text, done.stderr
     assert git(origin, "log", "-1", "--format=%an <%ae> %cn %p", "work").startswith(
         "Branch Author <author@example.com> Branch Author ")
     authors = git(origin, "log", "--format=%an", "main..work").splitlines()

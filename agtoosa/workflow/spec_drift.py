@@ -416,6 +416,19 @@ def _read_text(path: Path) -> str:
         return ""
 
 
+def archive_base(root: Path, base_ref: Optional[str]) -> Optional[str]:
+    """Where "archived on this branch" starts. A review of uncommitted files compares with HEAD, but a fix made
+    after the commit that archived the story still belongs to it (DEV-399). Reads local refs only."""
+    if base_ref != "HEAD":
+        return base_ref
+    default = (_git(root, "symbolic-ref", "--short", "refs/remotes/origin/HEAD") or "").strip()
+    for name in filter(None, (default, "origin/main", "origin/master", "main", "master")):
+        start = (_git(root, "merge-base", name, "HEAD") or "").strip()
+        if start:
+            return start
+    return base_ref
+
+
 def newly_archived_specs(root: Path, base_ref: Optional[str]) -> List[Path]:
     """Archived specs whose story was not in the archive at ``base_ref``. None when git cannot say.
 
@@ -457,7 +470,7 @@ def native_test_texts(root: Path, citing_only: bool = True) -> Dict[str, str]:
 def collect_inputs(root: Path, base_ref: Optional[str]) -> Dict[str, Any]:
     """Spec records, current and base-ref test texts, and the allowlist."""
     specs = []
-    for path in sorted(root.glob(SPEC_GLOB)) + newly_archived_specs(root, base_ref):
+    for path in sorted(root.glob(SPEC_GLOB)) + newly_archived_specs(root, archive_base(root, base_ref)):
         specs.append(parse_spec(path.relative_to(root).as_posix(), _read_text(path)))
     tests_now = {p.relative_to(root).as_posix(): _read_text(p) for p in sorted((root / "tests").rglob("*.py"))} \
         if (root / "tests").is_dir() else {}
