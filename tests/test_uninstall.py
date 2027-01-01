@@ -73,7 +73,7 @@ def test_global_reads_only_while_planning(setup):  # DEV-407 AC-2
     (UV, "uv tool uninstall agtoosa", True),
     (Path("/Users/me/.local/pipx/venvs/agtoosa/bin/agtoosa"), "pipx uninstall agtoosa", True),
     (Path("/opt/homebrew/Cellar/agtoosa/0.1.5/bin/agtoosa"), "brew uninstall agtoosa", True),
-    (Path("/usr/local/bin/agtoosa"), 'rm "/usr/local/bin/agtoosa"', False),
+    (Path("/usr/local/bin/agtoosa"), f'rm "{Path("/usr/local/bin/agtoosa")}"', False),  # the system's own separators
 ])
 def test_tool_runs_only_known_package_managers(setup, path, command, runs):  # DEV-407 AC-3
     root, home = setup
