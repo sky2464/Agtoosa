@@ -4902,6 +4902,27 @@
         "title": "Scale CI to the change and let GitHub merge"
       },
       "title": "Scale CI to the change and let GitHub merge"
+    },
+    "DEV-402": {
+      "depends_on": [
+        "DEV-399",
+        "DEV-400"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [
+          "DEV-399",
+          "DEV-400"
+        ],
+        "status": "ready",
+        "title": "Ship with one push and no waiting"
+      },
+      "title": "Ship with one push and no waiting"
     }
   },
   "version": 1
