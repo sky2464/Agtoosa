@@ -44,7 +44,7 @@
 
 - [x] **Task 1.1**: Do: Store the four template identities and classify each hook on its own, returning removals and kept entries separately. Add a read-only check of Codex hooks. Change only: `agtoosa/workflow/hook_repair.py`, `agtoosa/workflow/project_layout.py`, `tests/test_hook_repair.py`. Leave alone: the active guard in `hook_guard` and every custom command. Test: all four originals, one edited command, a changed matcher, an extra key, a missing guard, malformed JSON and a Codex file. Done when: `python -m pytest -q tests/test_hook_repair.py` passes. Criteria: AC-1, AC-2, AC-3.
 - [x] **Task 2.1**: Do: Stop raising on kept hooks, add `report()` and show kept entries in the preview and after apply. Change only: `agtoosa/workflow/legacy_migrate.py`, `agtoosa/cli/platform_cmds.py`, `tests/test_repair_migration.py`. Leave alone: the journal, backup and revert format. Test: a custom hook together with a folder rename through preview, apply, repeat and revert. Done when: `python -m pytest -q tests/test_repair_migration.py` passes. Criteria: AC-2, AC-4.
-- [ ] **Task 3.1**: Do: Report Claude and Codex hooks in doctor with the action each one needs. Change only: `agtoosa/workflow/doctor.py`, `tests/test_repair_diagnostics.py`, `README.md`. Leave alone: project files; doctor stays read-only. Test: original, custom, Codex and malformed settings. Done when: `python -m pytest -q tests/test_repair_diagnostics.py` passes. Criteria: AC-3.
+- [x] **Task 3.1**: Do: Report Claude and Codex hooks in doctor with the action each one needs. Change only: `agtoosa/workflow/doctor.py`, `tests/test_repair_diagnostics.py`, `README.md`. Leave alone: project files; doctor stays read-only. Test: original, custom, Codex and malformed settings. Done when: `python -m pytest -q tests/test_repair_diagnostics.py` passes. Criteria: AC-3.
 
 ## Threat model (STRIDE)
 
@@ -87,3 +87,4 @@ This list may be out of date: The knowledge graph was built by a different parse
 
 - 2026-12-31 Task 1.1: `python -m pytest -q tests/test_hook_repair.py` passed (exit 0)
 - 2026-12-31 Task 2.1: `python -m pytest -q tests/test_repair_migration.py` passed (exit 0)
+- 2026-12-31 Task 3.1: `python -m pytest -q tests/test_repair_diagnostics.py` passed (exit 0)

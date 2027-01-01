@@ -204,7 +204,7 @@ Standalone downloads for macOS, Linux and Windows are on the [latest release](ht
 
 Preview legacy project changes with `agtoosa migrate legacy`. Use `agtoosa migrate legacy --apply` to apply the plan, then `agtoosa migrate revert ID` to restore the private backup. A repeat run with no pending changes creates no backup. Commit or stash affected edits first.
 
-Migration converts custom acceptance table IDs to unused `AC-n` values by default and saves story-specific mappings under `.agtoosa/criterion-aliases/`. Use `--keep-legacy-ids` for native table support without conversion. Use `--skip-case-fix` to keep tracked folder casing and `--keep-legacy-hooks` to defer hook repair. Unknown hooks and conflicting paths require review; `agtoosa doctor` reports them without applying repairs.
+Migration converts custom acceptance table IDs to unused `AC-n` values by default and saves story-specific mappings under `.agtoosa/criterion-aliases/`. Use `--keep-legacy-ids` for native table support without conversion. Use `--skip-case-fix` to keep tracked folder casing and `--keep-legacy-hooks` to defer hook repair. Original AgToosa hooks are removed. A changed or custom hook stays, is listed in the preview and never stops the other repairs; old hooks in `.codex/hooks.json` are listed too, for you to remove. Conflicting paths require review. `agtoosa doctor` reports all of this without applying repairs.
 
 If an existing graph was built before table support, run `agtoosa graph build --clean` once after upgrading to refresh unchanged specs, especially when keeping legacy IDs. Ordinary workflow reads do not rewrite the documents.
 
