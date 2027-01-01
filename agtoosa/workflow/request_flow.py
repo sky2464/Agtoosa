@@ -55,8 +55,10 @@ def next_step(root: Path, request: str, *, story: str = "", files: Iterable[str]
               edited: bool = False, verification: str = "", attempts: int = 0, reconciled: bool = False) -> Step:
     """What the host may do now. ``needs`` names external effects the work would have; ``verification`` is
     ``passed``, ``failed`` or empty when nothing has run."""
-    found = it.classify(request)
     command = request.lstrip().startswith(("/ag", "$ag"))
+    if command:  # the words after the command are the request
+        request = request.lstrip().partition(" ")[2]
+    found = it.classify(request)
     if found.kind == "stop":
         return Step("paused", "you asked to stop; unfinished work is kept")
     if not command and not autopilot.acts_unasked(root):
@@ -65,6 +67,8 @@ def next_step(root: Path, request: str, *, story: str = "", files: Iterable[str]
         return Step("answer", "read-only: nothing is changed")
     if found.kind == "save":
         return Step("save", "record it for later; no code changes")
+    if command and not request:
+        return Step("plan", "follow the command's own instructions")
     if found.uncertain:
         return Step("ask", found.reason, question=found.question)
     wanted = list(needs) + (["publish"] if it.RELEASE in found.effects else [])

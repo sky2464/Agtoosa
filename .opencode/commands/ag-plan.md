@@ -22,22 +22,19 @@ Do not start building before the spec is marked Build-ready.
 Run it before anything is written: no spec, plan row or task until it ends. A detailed request is input; it does not replace the interview of a full spec.
 
 1. **Research first.** Read the code, the plan and the specs. State what you are at least 80% sure of as a finding, and do not ask about it.
-2. **Ask one question at a time**, then end your turn and wait for the answer. Offer 2 or 3 options taken from what you found, mark one as recommended, and always accept the person's own words.
-3. **Build each question on the last answer.** Say what in that answer led to this question. Never work through a fixed list of questions. An answer in the person's own words can open new questions; follow them.
-4. **Stop** when these are known or found: goal and proof, smallest useful scope, what is out of scope, who is affected, what could fail, security, how it is tested, how it is rolled out.
-
-| Request | Questions |
-|---|---|
-| Full spec | at least 2, normally up to 8; then offer to continue or to go ahead with written assumptions |
-| Small task | 0 to 3; ask only what is unclear |
-| Setup, existing project | up to 12 |
-| Setup, empty project | 2 |
+2. **Ask one question at a time**, one short decision, then end your turn and wait for the answer. Offer 2 or 3 options taken from what you found when they help, mark one as recommended, and always accept the person's own words.
+3. **Build each question on the last answer** and on everything already known. Say what in that answer led to this question. Never work through a fixed list of questions. An answer in the person's own words can open new questions; follow them.
+4. **Pick the decision that would change the work most.** Drop questions an answer has settled on the way. There is no minimum or maximum number of questions.
+5. **Stop** when scope, what is out of scope, constraints, success proof and material risks are settled, and another answer would change neither the work nor its proof. One answer can be enough. A clear request still gets one focused scope check unless that is already confirmed.
+6. **No progress:** if a needed decision stays open after a reply, say what is blocked once and pause. Do not repeat the question, guess, or write the plan. Silence is never a yes.
 
 If the person says to go ahead with your assumptions, stop asking and write down each assumption.
 
+Before drafting, state the outcome, proof, smallest scope, exclusions, constraints and open trade-offs. A later conflicting answer reopens only that decision; changed approved scope needs `agtoosa spec amend` and approval again.
+
 **Then rewrite the request as a work order, even when it was clear.** Whoever builds it sees only the task's line and the criteria it names, so each task says: **Do**, **Change only** (files in backticks), **Leave alone**, **Test**, **Done when** (a command), and its criteria (AC-n).
 
-- Small task: show the work order and add it in the same turn.
-- Full spec: record the interview in the spec's `## Interview` section: what you found without asking, each question as `- **Q1**: question — **Answer:** answer`, and the assumptions. If the person accepted assumptions instead of answering, put their words after `- **Assumptions accepted by the person:**`. Show the spec, mark it ready, and do not wait for a reply.
+- Small task: ask only if something is unclear, show the work order and add it in the same turn.
+- Full spec: record the interview in the spec's `## Interview` section: what you found without asking, each question as `- **Q1**: question — **Answer:** answer`, the `- **Scope**:`, `- **Excluded**:`, `- **Constraints**:`, `- **Proof**:` and `- **Risks**:` decisions, and `- **Open**:` for anything still undecided. If the person accepted assumptions instead of answering, put their words after `- **Assumptions accepted by the person:**`. Show the spec, mark it ready, and do not wait for a reply.
 
 Words typed after the command: $ARGUMENTS

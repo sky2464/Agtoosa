@@ -173,3 +173,14 @@ def cmd_qa(args: Any, workspace_root: Path) -> int:
                         + "\n".join(f"   {t}" for t in res["tests"]))
         return 0
     return _guard(args, go, (dq.DebugQAError,))
+
+
+def cmd_request_step(args: Any, workspace_root: Path) -> int:
+    """``next step "<request>"``: the next bounded action for the host; nothing is changed (DEV-412)."""
+    from agtoosa.workflow import request_flow
+    step = request_flow.next_step(
+        workspace_root, " ".join(args.words), story=args.story or "", files=args.file, needs=args.need,
+        authorized=args.authorized, edited=args.edited, verification=args.verification or "", attempts=args.attempts,
+        reconciled=args.reconciled)
+    _out(args, step.to_dict(), f"➡️  {step.action}: {step.reason}" + (f"\n   {step.question}" if step.question else ""))
+    return 0
