@@ -71,13 +71,17 @@ def _adapters_doc(matrix: dict) -> str:
 def cmd_migrate(args: Any, root: Path) -> int:
     try:
         if args.migrate_action == "legacy":
+            options = {key: getattr(args, key, False) for key in ("keep_legacy_ids", "skip_case_fix", "keep_legacy_hooks")}
             if not args.apply:
-                ops = lm.plan(root)
+                ops = lm.plan(root, **options)
                 _emit(args, {"dry_run": True, "operations": ops},
                       "Dry run (nothing changed). Re-run with --apply:\n" + "\n".join(
-                          f"  {o['op']}: {o.get('src', '')} -> {o['dst']}" for o in ops))
+                          f"  {o['op']}: {o.get('src', '')} -> {o['dst']} {o.get('mapping', o.get('actions', ''))}" for o in ops))
                 return 0
-            res = lm.apply(root)
+            res = lm.apply(root, **options)
+            if not res["operations"]:
+                _emit(args, res, "Already migrated; nothing to do.")
+                return 0
             _emit(args, res, f"✅ Migrated {res['operations']} item(s). Undo with: agtoosa migrate revert {res['id']}")
             return 1 if res["data_lost"] else 0
         if args.migrate_action == "revert":
