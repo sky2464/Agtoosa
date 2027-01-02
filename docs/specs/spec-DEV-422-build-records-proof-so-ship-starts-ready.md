@@ -1,0 +1,48 @@
+# DEV-422: Build records proof so ship starts ready
+
+> **Cycle:** DEV-422  
+> **Status:** Build-ready  
+> **Target version:** 0.1.8  
+> **Change:** feature  
+> **Type:** story  
+> **Interview:** required
+
+---
+
+## Interview
+
+### Found without asking
+
+- Nothing recorded yet.
+
+### Asked and answered
+
+- Nothing recorded yet.
+
+### Assumptions
+
+- **Assumptions accepted by the person:** "Approve DEV-403 through DEV-422 and move them to next release" (Navid, 2027-01-01), after reviewing the root-cause brainstorm for slow ag-ship.
+
+## 1. Goal Contract
+
+- Outcome: Build records acceptance-criteria test results as it goes and ship runs only scoped tests locally
+- Success proof: test shows ship readiness passes right after build without rerunning proof
+
+## 2. Acceptance Criteria
+
+- **AC-1**: Build records passing results against each acceptance criterion
+- **AC-2**: Ship readiness passes without extra proof runs after a build
+- **AC-3**: Ship runs only agtoosa test scope locally, not the full related suite
+
+## 3. Tasks
+
+- [ ] **Task 1.1**: Record proof in build loop
+- [ ] **Task 1.2**: Limit ship local tests to scope
+
+## 4. Dependencies
+
+- None recorded.
+
+## Approval
+
+- 2027-01-01: approved by Navid (spec 3db0c5024fa2), recorded by an agent
