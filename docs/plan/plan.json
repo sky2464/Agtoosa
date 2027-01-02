@@ -5280,6 +5280,84 @@
         "title": "Benchmark workflow friction and guard against regressions"
       },
       "title": "Benchmark workflow friction and guard against regressions"
+    },
+    "DEV-419": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "Ship returns once auto-merge is on"
+      },
+      "title": "Ship returns once auto-merge is on"
+    },
+    "DEV-420": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "Tag releases after merge in CI"
+      },
+      "title": "Tag releases after merge in CI"
+    },
+    "DEV-421": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "Only fast checks block merging"
+      },
+      "title": "Only fast checks block merging"
+    },
+    "DEV-422": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "Build records proof so ship starts ready"
+      },
+      "title": "Build records proof so ship starts ready"
+    },
+    "DEV-423": {
+      "actual": 1.0,
+      "depends_on": [],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [],
+        "status": "done",
+        "title": "Moving a story to another release is not spec drift"
+      },
+      "title": "Moving a story to another release is not spec drift"
     }
   },
   "version": 1

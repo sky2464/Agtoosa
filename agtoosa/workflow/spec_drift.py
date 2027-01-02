@@ -236,6 +236,7 @@ def evaluate(
     failing: Optional[Set[str]] = None,
     linked: Optional[Dict[str, Set[str]]] = None,
     active_overrides: Optional[List[Dict[str, Any]]] = None,
+    retargeted: Optional[Set[str]] = None,
 ) -> Dict[str, Any]:
     """Decide the drift verdict from data. ``linked`` is story -> paths from graph edges."""
     failing, linked = failing or set(), linked or {}
@@ -262,7 +263,7 @@ def evaluate(
         if not spec["approved"]:
             continue
         touches = sorted(p for p in changed_set if _owning(spec, p, linked) and is_code_unit(p, allowlist))
-        edited = spec["path"] in changed_set
+        edited = spec["path"] in changed_set and spec["path"] not in (retargeted or ())
         proving = {c: proof_now.get((spec["story"], c), set()) for c in spec["criteria"]}
         proving_files = set().union(*proving.values()) if proving else set()
         tests_changed = sorted(proving_files & changed_set)
@@ -467,6 +468,21 @@ def native_test_texts(root: Path, citing_only: bool = True) -> Dict[str, str]:
     return out
 
 
+RETARGET = re.compile(r"^>[ \t]*\*\*Target version:\*\*.*$", re.MULTILINE)
+
+
+def retargeted_specs(root: Path, base_ref: Optional[str]) -> Set[str]:
+    """Specs where only the target version line differs from ``base_ref``. Moving a story to another release
+    plans it; it changes nothing that a test could prove."""
+    found: Set[str] = set()
+    for path in sorted(root.glob(SPEC_GLOB)) if base_ref else []:
+        rel = path.relative_to(root).as_posix()
+        before, now = _git(root, "show", f"{base_ref}:{rel}"), _read_text(path)
+        if before and before != now and RETARGET.sub("", before) == RETARGET.sub("", now):
+            found.add(rel)
+    return found
+
+
 def collect_inputs(root: Path, base_ref: Optional[str]) -> Dict[str, Any]:
     """Spec records, current and base-ref test texts, and the allowlist."""
     specs = []
@@ -494,6 +510,7 @@ def collect_inputs(root: Path, base_ref: Optional[str]) -> Dict[str, Any]:
             if body:
                 tests_before[rel] = body[:MAX_TEXT]
     return {"specs": specs, "tests_now": tests_now, "tests_before": tests_before, "base_ok": base_ok,
+            "retargeted": retargeted_specs(root, base_ref),
             "allowlist": load_allowlist(root)}
 
 
@@ -515,7 +532,7 @@ def run(root: Path, base_ref: Optional[str] = None, junit_path: Optional[str] = 
         active = []
     result = evaluate(files if files is not None else changed_files(root, base_ref), inputs["specs"],
                       proof_pairs(inputs["tests_now"]), proof_pairs(inputs["tests_before"]),
-                      inputs["allowlist"], failing, linked, active)
+                      inputs["allowlist"], failing, linked, active, inputs["retargeted"])
     result["unmatched_failures"] = unmatched
     result["base_ref"] = base_ref
     result["base_found"] = inputs["base_ok"] if base_ref else None
