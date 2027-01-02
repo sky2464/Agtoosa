@@ -1,7 +1,7 @@
 # DEV-430: Suggest shipping only when the review is current
 
 > **Cycle:** DEV-430  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.11  
 > **Change:** fix  
 > **Type:** story  

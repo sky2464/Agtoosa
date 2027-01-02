@@ -82,7 +82,9 @@ A terminal shows the current step, how far it is and, once the pace is measured,
 | Check architecture rules | `agtoosa review [--diff main] [--strict]` |
 | Store an architecture rule | `agtoosa review remember "<rule>"` |
 | Find and remove dead code | `agtoosa refactor dead-code --dry-run` |
+| Finish a task: review, test, tick and commit | `agtoosa build <STORY_ID> --done --test "<command>"` |
 | Verify a story is ready to ship | `agtoosa ship <STORY_ID>` |
+| See failed checks and unfinished releases | `agtoosa ship follow-up` |
 | Score the Master-Plan | `agtoosa status plan` |
 | Graph health and freshness | `agtoosa graph status` |
 | Check the install and setup | `agtoosa doctor` |

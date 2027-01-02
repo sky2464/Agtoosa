@@ -5474,60 +5474,69 @@
       "title": "Studio says what to do in plain words"
     },
     "DEV-429": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-430"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-430"
         ],
-        "status": "ready",
+        "status": "done",
         "title": "Finish a task with one command"
       },
       "title": "Finish a task with one command"
     },
     "DEV-430": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-426"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-426"
         ],
-        "status": "ready",
+        "status": "done",
         "title": "Suggest shipping only when the review is current"
       },
       "title": "Suggest shipping only when the review is current"
     },
     "DEV-431": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-419",
         "DEV-420"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-419",
           "DEV-420"
         ],
-        "status": "ready",
+        "status": "done",
         "title": "Show failed checks and unfinished releases after shipping"
       },
       "title": "Show failed checks and unfinished releases after shipping"

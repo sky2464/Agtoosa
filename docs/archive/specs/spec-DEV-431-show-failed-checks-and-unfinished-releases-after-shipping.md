@@ -1,7 +1,7 @@
 # DEV-431: Show failed checks and unfinished releases after shipping
 
 > **Cycle:** DEV-431  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.11  
 > **Change:** feature  
 > **Type:** story  

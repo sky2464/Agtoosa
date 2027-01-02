@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.1.11 - 2027-01-02
+
+- `agtoosa next` suggests shipping only when the last review covers the current code. Otherwise it asks for a new review and says why, the same as Studio.
+- `agtoosa build DEV-n --done --test "<command>"` now finishes a whole task: it refreshes the graph, runs the strict review and the test, and commits the files the task names. It stops at the first failure with nothing ticked or committed, and lists changed files it left out. A review warning now stops it too.
+- New: `agtoosa ship follow-up` shows failed checks, a version that is not published yet and an outdated Homebrew formula, each with its next step. `/ag` and `/ag-status` run it when they start.
+- DEV-430: Suggest shipping only when the review is current (`docs/archive/specs/spec-DEV-430-suggest-shipping-only-when-the-review-is-current.md`)
+- DEV-429: Finish a task with one command (`docs/archive/specs/spec-DEV-429-finish-a-task-with-one-command.md`)
+- DEV-431: Show failed checks and unfinished releases after shipping (`docs/archive/specs/spec-DEV-431-show-failed-checks-and-unfinished-releases-after-shipping.md`)
+
 ## 0.1.10 - 2027-01-02
 
 - Studio has a new look: a left sidebar, one set of Graph tabs, plain words, and layouts that fit desktop, tablet and phone widths. The Simple and Advanced switch and the top metrics strip are gone. The design is in `docs/design/studio/DESIGN.md`.

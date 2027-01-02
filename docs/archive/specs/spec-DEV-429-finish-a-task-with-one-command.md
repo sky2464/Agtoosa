@@ -1,7 +1,7 @@
 # DEV-429: Finish a task with one command
 
 > **Cycle:** DEV-429  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.11  
 > **Change:** feature  
 > **Type:** story  
