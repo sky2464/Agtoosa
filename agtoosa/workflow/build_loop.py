@@ -10,7 +10,7 @@ import re
 import subprocess
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from agtoosa.core.local_process import command_argv
 from agtoosa.security import approvals
@@ -22,6 +22,7 @@ OPEN_TASK = re.compile(r"^- \[ \] +(?:\*\*(Task +[\d.]+)\*\*: *)?(.+)$", re.MULT
 ANY_TASK = re.compile(r"^- \[[ xX]\] ", re.MULTILINE)
 STATUS_LINE = re.compile(r"^>?\s*\*\*Status:\*\*\s*([^\n]*)$", re.MULTILINE)
 TASK_ID = re.compile(r"\bTASK-(\d+)\b")
+LEAVE_ALONE = re.compile(r"\bLeave alone:.*?(?=\b(?:Test|Done when|Criteria):|$)", re.IGNORECASE)
 TASK_TYPES = ("bug", "chore", "follow-up")
 READY = ("build-ready", "in progress", "approved")
 
@@ -134,10 +135,8 @@ def _record_proof(root: Path, story_id: str, task_text: str, argv: List[str], co
     return recorded
 
 
-def complete_task(root: Path, story_id: str, test_command: str, expedite: bool = False,
-                  timeout: int = 900) -> Dict[str, Any]:
-    """Run the test; only on success tick the next task and commit it with the staged slice."""
-    started = time.monotonic()
+def _may_complete(root: Path, story_id: str, test_command: str, expedite: bool) -> Tuple[Path, Dict[str, Any], List[str]]:
+    """The spec, its next task and the test to run, or the reason the task cannot be finished now."""
     path = find_spec(root, story_id)
     info = next_task(root, story_id)
     if info["task"] is None:
@@ -157,6 +156,14 @@ def complete_task(root: Path, story_id: str, test_command: str, expedite: bool =
         raise BuildError("a test command is required: a task is never done without a recorded result")
     if _git(root, "rev-parse", "--is-inside-work-tree").returncode != 0:
         raise BuildError("not a git repository")
+    return path, info, argv
+
+
+def complete_task(root: Path, story_id: str, test_command: str, expedite: bool = False,
+                  timeout: int = 900) -> Dict[str, Any]:
+    """Run the test; only on success tick the next task and commit it with the staged slice."""
+    started = time.monotonic()
+    path, info, argv = _may_complete(root, story_id, test_command, expedite)
     staged = [f for f in _git(root, "diff", "--cached", "--name-only").stdout.splitlines() if f]
     if not staged:
         raise BuildError("stage the files for this slice first (git add <files>)")
@@ -210,6 +217,74 @@ def complete_task(root: Path, story_id: str, test_command: str, expedite: bool =
     proven = _record_proof(root, story_id, info.get("description") or "", argv, command, tail)
     return {"story": story_id, "task": info["task"], "commit": sha, "done": done, "total": info["total"],
             "proven": proven}
+
+
+def _changed_paths(root: Path, *args: str) -> List[str]:
+    listing = _git(root, *args)
+    if listing.returncode != 0:
+        raise BuildError("could not read the changed files: " + (listing.stderr or "git failed").strip()[-200:])
+    return [p for p in listing.stdout.split("\0") if p and not p.startswith(".agtoosa/")]
+
+
+def _strict_review(root: Path, store: Any) -> None:
+    """Refresh the graph and run the strict architecture review; any warning or error stops the task."""
+    from agtoosa.parser import ParserEngine
+    from agtoosa.review.intelligence import ReviewIntelligenceEngine
+    from agtoosa.workflow import review_record
+    try:
+        ParserEngine().index_workspace(root, store)
+    except Exception as exc:
+        raise BuildError(f"the graph refresh failed ({type(exc).__name__}: {redact_secrets(str(exc))[:200]}); "
+                         "nothing was ticked or committed") from exc
+    report = ReviewIntelligenceEngine(store, root).review()
+    review_record.record_review(store, root, report)
+    if report.verdict != "APPROVED":
+        problems = [f"  [{f.category}] {redact_secrets(f.message)}" for f in report.findings if f.severity != "INFO"]
+        more = [f"  and {len(problems) - 10} more; see them with: agtoosa review --strict"] if len(problems) > 10 else []
+        raise BuildError("\n".join([f"the architecture review is {report.verdict}; nothing was ticked or committed",
+                                    *problems[:10], *more]))
+
+
+def finish_task(root: Path, story_id: str, test_command: str, store: Any, expedite: bool = False) -> Dict[str, Any]:
+    """Refresh the graph, review, test, stage the task's own files, then tick and commit (DEV-429).
+
+    It stops at the first failure and leaves the spec, the plan and the staged files as they were. Dispatched and
+    lane work has its own gate and does not come through here.
+    """
+    from agtoosa.workflow import plan_sync, review_record, spec_drift, work_packages
+    path, info, _ = _may_complete(root, story_id, test_command, expedite)
+    own = LEAVE_ALONE.sub("", info["description"])
+    named = spec_drift.owner_patterns(f"## Tasks\n\n- {own}\n")
+    bookkeeping = {path.relative_to(root).as_posix(), "docs/Master-Plan.md", "docs/plan/plan.json"}
+    staged = _changed_paths(root, "diff", "--cached", "--no-renames", "--name-only", "-z")
+    loose = sorted({*_changed_paths(root, "diff", "--relative", "--no-renames", "--name-only", "-z"),
+                    *_changed_paths(root, "ls-files", "--others", "--exclude-standard", "-z")})
+    mine = [p for p in loose if any(work_packages.owns(n, p) for n in named)]
+    if not staged and not mine:
+        raise BuildError("none of the files this task names has changed; stage the files for this slice first (git add <files>)")
+    index = _git(root, "write-tree")
+    if index.returncode != 0:
+        raise BuildError("the staged files cannot be saved; finish the merge or rebase first")
+
+    _strict_review(root, store)
+    reviewed = review_record.index_digest(store, bookkeeping)
+    try:
+        if mine and _git(root, "add", "-A", "--", *(f":(literal){p}" for p in mine)).returncode != 0:
+            raise BuildError("could not stage the task's files; nothing was ticked or committed")
+        result = complete_task(root, story_id, test_command, expedite=expedite)
+    except BaseException:
+        _git(root, "read-tree", index.stdout.strip())
+        _git(root, "update-index", "-q", "--refresh")
+        raise
+    plan_sync.sync_safely(root, "build")
+    result["left_out"] = [p for p in loose if p not in mine and p not in bookkeeping]
+    try:
+        from agtoosa.parser import ParserEngine
+        ParserEngine().index_workspace(root, store)
+        result["review_current"] = review_record.carry_over(store, root, reviewed, bookkeeping)
+    except Exception:  # the task is committed; the next step then asks for a new review
+        result["review_current"] = False
+    return result
 
 
 def add_task(root: Path, title: str, kind: str = "chore", now: bool = False) -> Dict[str, Any]:

@@ -107,7 +107,7 @@ def _note_unchecked_commits(workspace_root: Path) -> None:
 
 
 def _save_review(store: GraphStore, workspace_root: Path, report: Any) -> None:
-    from agtoosa.workflow.project_state import record_review
+    from agtoosa.workflow.review_record import record_review
     try:
         record_review(store, workspace_root, report)
     except Exception:

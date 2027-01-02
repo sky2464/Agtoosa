@@ -10,6 +10,7 @@ from agtoosa.workflow import cross_review as xr
 from agtoosa.workflow import debug_qa as dq
 from agtoosa.workflow import launch_readiness as lr
 from agtoosa.workflow import revert as rv
+from agtoosa.workflow import ship_followup as sf
 from agtoosa.workflow import ship_phase as sp
 
 
@@ -100,6 +101,13 @@ def cmd_ship_readiness(args: Any, workspace_root: Path) -> int:
                        + [f"   {'❌' if i['severity'] == 'critical' else '⚠️'} {i['message']}" for i in items]))
         return 1 if critical else 0
     return _guard(args, go, (sp.ShipError,))
+
+
+def cmd_ship_follow_up(args: Any, workspace_root: Path) -> int:
+    """What failed or is unfinished after shipping. Reads once and exits 0, also when GitHub cannot be asked."""
+    facts = sf.follow_up(workspace_root)
+    _out(args, facts, sf.follow_up_text(facts))
+    return 0
 
 
 def cmd_revert(args: Any, workspace_root: Path) -> int:

@@ -6,8 +6,8 @@ pure function of the files and the graph metadata, so ``next dry`` is trivially 
 
 Phases: spec, build, review, fix, ship, graph, idle. Tributary phases fix, test and docs route
 small work outside the main lifecycle.
-A phase never chains into the next: ship is only offered after a review the graph recorded as
-APPROVED, and a review that reported findings routes to ``fix``.
+A phase never chains into the next: ship is only offered after an APPROVED review of the
+current code, a review that reported findings routes to ``fix``, and an outdated one to ``review``.
 """
 
 import json
@@ -22,7 +22,7 @@ from agtoosa.core.model import NodeType
 from agtoosa.core.story_ids import story_number as _number  # noqa: F401  kept for callers of the old name
 from agtoosa.core.story_ids import story_order
 from agtoosa.parser.doc_parser import MarkdownDocParser
-from agtoosa.workflow import release_plan, work_packages
+from agtoosa.workflow import release_plan, review_record, work_packages
 from agtoosa.workflow.old_plan import has_old_layout, old_plan_rows
 from agtoosa.workflow.spec_drift import spec_status_approved
 
@@ -389,17 +389,6 @@ def _select_story(stories: Dict[str, Story], candidates: List[Story]) -> tuple:
     return best_story, note
 
 
-def _review_state(store: Any) -> Dict[str, Any]:
-    if store is None:
-        return {}
-    try:
-        verdict = store.get_metadata("last_review_verdict")
-        findings = store.get_metadata("last_review_findings_count")
-    except Exception:
-        return {}
-    return {"verdict": verdict, "findings": int(findings) if findings and findings.isdigit() else None}
-
-
 def decide(workspace_root: Path, store: Any = None, story_id: Optional[str] = None,
            tributary: Optional[str] = None) -> Decision:
     """Pick the active story and the one phase it needs next."""
@@ -466,16 +455,21 @@ def decide(workspace_root: Path, store: Any = None, story_id: Optional[str] = No
     if store is None:
         return decision("graph", "All tasks are done but there is no knowledge graph yet. Index first.",
                         ["graph", "build"])
-    review = _review_state(store)
-    verdict = review.get("verdict")
-    if not verdict:
+    review = review_record.review_state(store, workspace_root)
+    state = review["state"]
+    if state == "missing":
         return decision("review", "All tasks are done and no review has been recorded.", ["review"])
-    if verdict != "APPROVED":
-        count = review.get("findings")
+    if state == "outdated":
+        return decision("review", "All tasks are done, but the code changed after the last review. Review it again.", ["review"])
+    if state == "unknown":
+        return decision("review", "All tasks are done, but the last review cannot be checked against the current code. "
+                        "Review it again.", ["review"])
+    if state != "passed":
+        count = review["findings"]
         detail = f"{count} finding(s)" if count is not None else "findings"
         return decision(
             "fix",
-            f"The last review verdict was {verdict} with {detail}. Fix them, then rerun `agtoosa review`. "
+            f"The last review verdict was {review['verdict']} with {detail}. Fix them, then rerun `agtoosa review`. "
             "Shipping stays blocked until a review is APPROVED.",
         )
     return decision("ship", "All tasks are done and the last review was APPROVED.", ["ship", story.id])

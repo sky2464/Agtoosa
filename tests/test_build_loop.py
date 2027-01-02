@@ -112,7 +112,7 @@ def test_task_add_writes_well_formed_rows(repo, capsys):
 def test_cli_story_loop_and_graph_build_alias(repo, capsys):
     assert main(["-C", str(repo), "build", "DEV-001"]) == 0
     assert "Task 1.1" in capsys.readouterr().out
-    stage(repo)
+    stage(repo, "notes.txt")
     assert main(["-C", str(repo), "build", "DEV-001", "--done", "--test", GREEN, "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["done"] == 1
     assert main(["-C", str(repo), "build"]) == 0
@@ -167,3 +167,133 @@ def test_ship_runs_only_the_scoped_tests_locally():
     ship = next(w for w in ws.WORKFLOWS if w.name == "ag-ship").body
     assert "`agtoosa test scope --base-ref origin/main --run` runs only the related tests" in ship
     assert "Run no other test command here, and do not record proof again" in ship
+
+
+# ---- one command finishes a task (DEV-429) ---------------------------------------------------------
+
+def _named(root, files="`a.py`", extra=""):
+    path = root / "docs/specs/spec-DEV-001-x.md"
+    path.write_text("# DEV-001: X\n\n> **Status:** Build-ready\n\n## 2. Acceptance Criteria\n\n- **AC-1**: first\n\n## Tasks\n\n"
+                    f"- [ ] **Task 1.1**: Do: add it. Change only: {files}.{extra} Test: one. Done when: `true` passes.\n", encoding="utf-8")
+    approvals.create(root, "DEV-001", "spec", path, "tester")
+    (root / ".gitignore").write_text(".agtoosa/\n", encoding="utf-8")
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "named")
+
+
+def _store(root):
+    from agtoosa.graph.store import GraphStore
+    return GraphStore(root / ".agtoosa/graph.db")
+
+
+def _state(root):
+    return (git(root, "rev-parse", "HEAD"), git(root, "diff", "--cached", "--name-only"), spec_text(root),
+            (root / "docs/Master-Plan.md").read_text(encoding="utf-8"))
+
+
+def _verdict(monkeypatch, verdict, category="CYCLE"):
+    from agtoosa.review.intelligence import DriftFinding, DriftReport, ReviewIntelligenceEngine
+    found = [] if verdict == "APPROVED" else [DriftFinding("ERROR" if verdict == "BLOCKED" else "WARNING", category, "a loop", "a.py")]
+    monkeypatch.setattr(ReviewIntelligenceEngine, "review", lambda self, **_: DriftReport(verdict, found))
+
+
+@pytest.mark.parametrize("verdict", ["BLOCKED", "WARNING"])
+def test_a_failed_review_stops_before_the_test_and_changes_nothing(repo, monkeypatch, verdict):
+    # DEV-429 AC-1 AC-2
+    _named(repo)
+    stage(repo, "staged.py")
+    (repo / "a.py").write_text("x = 1\n", encoding="utf-8")
+    before = _state(repo)
+    _verdict(monkeypatch, verdict)
+    marker = f"{sys.executable} -c \"open('ran', 'w')\""
+    with pytest.raises(bl.BuildError, match=f"review is {verdict}.*\\n.*CYCLE.*a loop"):
+        bl.finish_task(repo, "DEV-001", marker, _store(repo))
+    assert _state(repo) == before and not (repo / "ran").exists()
+
+
+def test_a_failed_refresh_or_test_changes_nothing(repo, monkeypatch):
+    # DEV-429 AC-1 AC-2
+    from agtoosa.parser import ParserEngine
+    _verdict(monkeypatch, "APPROVED")
+    _named(repo)
+    stage(repo, "staged.py")
+    (repo / "a.py").write_text("x = 1\n", encoding="utf-8")
+    before = _state(repo)
+    with pytest.raises(bl.BuildError, match="tests are red"):
+        bl.finish_task(repo, "DEV-001", RED, _store(repo))
+    assert _state(repo) == before
+
+    def broken(*_, **__):
+        raise OSError("disk full")
+    monkeypatch.setattr(ParserEngine, "index_workspace", broken)
+    with pytest.raises(bl.BuildError, match="graph refresh failed.*disk full"):
+        bl.finish_task(repo, "DEV-001", GREEN, _store(repo))
+    assert _state(repo) == before
+
+
+def test_only_named_and_staged_files_are_committed(repo, monkeypatch):
+    # DEV-429 AC-3
+    _verdict(monkeypatch, "APPROVED")  # the real review also refuses code no spec names
+    _named(repo, "`a.py`, `pkg/`", extra=" Leave alone: `other.py`.")
+    stage(repo, "staged.py")
+    (repo / "pkg").mkdir()
+    for name in ("a.py", "pkg/b.py", "other.py", "notes.txt"):
+        (repo / name).write_text("x = 1\n", encoding="utf-8")
+    result = bl.finish_task(repo, "DEV-001", GREEN, _store(repo))
+    committed = set(git(repo, "show", "--name-only", "--format=", "HEAD").split())
+    assert {"a.py", "pkg/b.py", "staged.py"} <= committed and not committed & {"other.py", "notes.txt"}
+    assert result["left_out"] == ["notes.txt", "other.py"]
+
+
+def test_nothing_to_commit_is_said_before_the_review(repo, monkeypatch):
+    # DEV-429 AC-2
+    _named(repo)
+    (repo / "other.py").write_text("x = 1\n", encoding="utf-8")
+    monkeypatch.setattr(bl, "_strict_review", lambda *_: pytest.fail("the review ran"))
+    with pytest.raises(bl.BuildError, match="stage the files"):
+        bl.finish_task(repo, "DEV-001", GREEN, _store(repo))
+
+
+def test_the_review_still_holds_after_a_clean_finish(repo):
+    # DEV-429 AC-4
+    from agtoosa.workflow import next_router
+    _named(repo)
+    (repo / "a.py").write_text("x = 1\n", encoding="utf-8")
+    assert bl.finish_task(repo, "DEV-001", GREEN, _store(repo))["review_current"] is True
+    assert next_router.decide(repo, _store(repo), "DEV-001").phase == "ship"
+
+
+def test_code_the_test_command_changed_needs_a_new_review(repo):
+    # DEV-429 AC-4
+    from agtoosa.workflow import next_router
+    _named(repo)
+    (repo / "a.py").write_text("x = 1\n", encoding="utf-8")
+    edits = f"{sys.executable} -c \"open('late.py', 'w').write('y = 2')\""
+    assert bl.finish_task(repo, "DEV-001", edits, _store(repo))["review_current"] is False
+    assert next_router.decide(repo, _store(repo), "DEV-001").phase == "review"
+
+
+def test_dispatched_work_does_not_review_twice(repo, monkeypatch):
+    # DEV-429 AC-5
+    import inspect
+    from agtoosa.workflow import dispatch, lane_gate
+    monkeypatch.setattr(bl, "_strict_review", lambda *_: pytest.fail("a second review ran"))
+    stage(repo)
+    assert bl.complete_task(repo, "DEV-001", GREEN)["done"] == 1
+    assert "finish_task" not in inspect.getsource(dispatch) + inspect.getsource(lane_gate)
+
+
+def test_the_command_reports_left_out_files_and_a_blocked_review(repo, capsys, monkeypatch):
+    # DEV-429 AC-2 AC-3
+    _named(repo)
+    for name in ("a.py", "notes.txt"):
+        (repo / name).write_text("x = 1\n", encoding="utf-8")
+    command = ["-C", str(repo), "build", "DEV-001", "--done", "--test", GREEN]
+    with monkeypatch.context() as patched:
+        _verdict(patched, "BLOCKED")
+        assert main([*command, "--json"]) == 1
+        assert "review is BLOCKED" in json.loads(capsys.readouterr().out)["error"]
+        assert main(command) == 1
+        assert "a loop" in capsys.readouterr().out
+    assert main(command) == 0
+    assert "Not in this commit: notes.txt" in capsys.readouterr().out

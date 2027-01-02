@@ -17,7 +17,7 @@ from typing import Any, Callable, Dict, List, Optional
 from agtoosa.core import criteria
 from agtoosa.core.story_ids import story_order
 from agtoosa.security import approvals
-from agtoosa.workflow import next_router, plan_forecast, planning, project_state, spec_authoring, spec_drift, spec_model
+from agtoosa.workflow import next_router, plan_forecast, planning, project_state, review_record, spec_authoring, spec_drift, spec_model
 from agtoosa.workflow import plan_sync
 from agtoosa.workflow.build_loop import is_ready
 from agtoosa.workflow.old_plan import has_old_layout
@@ -78,7 +78,7 @@ class StudioData:
 
     def review(self) -> Dict[str, Any]:
         """The last review, its reasons and whether it still describes the current code (DEV-426)."""
-        return self._cached("review", lambda: project_state.review_state(
+        return self._cached("review", lambda: review_record.review_state(
             self.store or project_state.open_store(self.root), self.root))
 
     def home(self, private: bool = False) -> Dict[str, Any]:
