@@ -35,7 +35,7 @@
 
 ## 3. Tasks
 
-- [x] **Task 1.1**: Remove the CI wait from the ship steps
+- [x] **Task 1.1**: Remove the CI wait from the ship steps Change only: `agtoosa/workflow/workflow_skills.py`, `tests/test_workflow_skills.py` and the installed ag-ship copies. Criteria: AC-1, AC-2.
 
 ## 4. Dependencies
 
@@ -44,7 +44,12 @@
 ## Approval
 
 - 2027-01-01: approved by Navid (spec 6190d39a6d45), recorded by an agent
+- 2027-01-02: approved by Navid (spec 67e7b652028b), recorded by an agent
 
 ## Evidence
 
 - 2027-01-02 Task 1.1: `python -m pytest -q tests/test_workflow_skills.py` passed (exit 0)
+
+## Amendments
+
+- 2027-01-02: Name the files each task changed and the criteria it proves (after approval; needs re-approval)
