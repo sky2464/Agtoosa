@@ -50,7 +50,10 @@ def test_ac1_uninstall_keeps_user_text(tmp_path):
     assert "Keep this line." in f.read_text(encoding="utf-8") and ar.RULES_START_TAG not in f.read_text(encoding="utf-8")
 
 
-def test_ac1_cli_user_install_twice_then_uninstall(tmp_path, capsys):
+def test_ac1_cli_user_install_twice_then_uninstall(tmp_path, capsys, monkeypatch):
+    # The uninstall backup goes under the user's home; on Windows the temporary folders live there too, so a
+    # real `~/.agtoosa` makes every later test look as if it sat inside one project.
+    monkeypatch.setattr(Path, "home", lambda: tmp_path / "user")
     """DEV-323 AC-1"""
     home = tmp_path / "home"
     args = ["install", "--home", str(home)] + sum((["--platform", p] for p in NEW), [])
