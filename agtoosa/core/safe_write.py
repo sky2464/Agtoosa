@@ -27,8 +27,16 @@ class SafeWriteError(ValueError):
 
 
 def find_root(path: Path) -> Path:
+    """Nearest folder above ``path`` with ``.git`` or ``.agtoosa``. ``~/.agtoosa`` holds user state,
+    so it never makes the home folder a project (DEV-424)."""
+    try:
+        home = Path.home().resolve()
+    except (RuntimeError, OSError):
+        home = None
     for parent in [path.parent, *path.parent.parents]:
-        if (parent / ".git").exists() or (parent / ".agtoosa").is_dir():
+        if (parent / ".git").exists():
+            return parent
+        if (parent / ".agtoosa").is_dir() and (home is None or parent.resolve() != home):
             return parent
     return path.parent
 

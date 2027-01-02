@@ -5358,6 +5358,21 @@
         "title": "Moving a story to another release is not spec drift"
       },
       "title": "Moving a story to another release is not spec drift"
+    },
+    "DEV-424": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "Faster releases without the Intel Mac build"
+      },
+      "title": "Faster releases without the Intel Mac build"
     }
   },
   "version": 1

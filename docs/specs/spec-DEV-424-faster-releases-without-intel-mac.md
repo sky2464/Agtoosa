@@ -1,7 +1,7 @@
-# DEV-423: Faster releases without the Intel Mac build
+# DEV-424: Faster releases without the Intel Mac build
 
-> **Cycle:** DEV-423  
-> **Status:** Draft  
+> **Cycle:** DEV-424  
+> **Status:** Build-ready  
 > **Target version:** 0.1.9  
 > **Change:** fix  
 > **Type:** story  
@@ -19,10 +19,12 @@
 
 ### Asked and answered
 
-- "no need for mac intel" (Navid, 2027-01-01): Intel Mac binaries are dropped, not made optional.
+- **Q1**: Keep the Intel Mac build? — **Answer:** "no need for mac intel" (Navid, 2027-01-01)
+- **Q2**: Approve DEV-424 and build all tasks? — **Answer:** "Approve DEV-424 as written and build all tasks" (Navid, 2027-01-01)
 
 ### Assumptions
 
+- **Assumptions accepted by the person:** "Approve DEV-424 as written and build all tasks" (Navid, 2027-01-01)
 - Intel Mac users install the Python package; Homebrew on Intel Macs is no longer supported.
 - The Homebrew install check may run on Linux (Linuxbrew) with the `linux-x86_64` archive.
 
@@ -42,13 +44,12 @@
 ## 3. Tasks
 
 - [x] **Task 1.1**: Do: Drop the Intel Mac target. Change only: `.github/workflows/release-binaries.yml`, `scripts/generate_homebrew_formula.py`, `Formula/agtoosa.rb`, `agtoosa/workflow/ship_phase.py`, `docs/releasing.md`, `tests/test_release_workflow.py`, `tests/test_distribution.py`, `tests/test_other_copies.py`, `tests/test_update_homebrew_tap.py`. Test: release, formula and ship tests pass. Done when: `python -m pytest -q tests/test_release_workflow.py tests/test_distribution.py tests/test_other_copies.py tests/test_update_homebrew_tap.py` passes. Criteria: AC-1, AC-2, AC-5.
-- [ ] **Task 1.2**: Do: Run the Homebrew install check on Linux. Change only: `.github/workflows/homebrew.yml`, `tests/test_distribution.py`. Test: a workflow test asserts `runs-on: ubuntu-latest` and that Linuxbrew is set up. Done when: `python -m pytest -q tests/test_distribution.py` passes. Criteria: AC-3.
-- [ ] **Task 1.3**: Do: Skip the home folder in `find_root`. Change only: `agtoosa/core/safe_write.py`, `tests/test_verified_core_a.py`. Test: with a fake home holding `.agtoosa/`, a file in a subfolder resolves to that subfolder; a real project root is still found. Done when: `python -m pytest -q tests/test_verified_core_a.py` passes. Criteria: AC-4.
+- [x] **Task 1.2**: Do: Run the Homebrew install check on Linux. Change only: `.github/workflows/homebrew.yml`, `tests/test_distribution.py`. Test: a workflow test asserts `runs-on: ubuntu-latest` and that Linuxbrew is set up. Done when: `python -m pytest -q tests/test_distribution.py` passes. Criteria: AC-3.
+- [x] **Task 1.3**: Do: Skip the home folder in `find_root`. Change only: `agtoosa/core/safe_write.py`, `tests/test_verified_core_a.py`. Test: with a fake home holding `.agtoosa/`, a file in a subfolder resolves to that subfolder; a real project root is still found. Done when: `python -m pytest -q tests/test_verified_core_a.py` passes. Criteria: AC-4.
 
 ## 4. Dependencies
 
 - None recorded. Independent of DEV-419 to DEV-422.
 
 ## Approval
-
-- Pending: Navid
+- 2027-01-01: approved by Navid (spec b7338b6d1fb5), recorded by an agent

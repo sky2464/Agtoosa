@@ -466,7 +466,7 @@ def test_lost_proof_is_seen_when_the_base_had_to_be_downloaded(tmp_path):
 
 
 def test_moving_an_unbuilt_story_to_another_release_is_not_drift(tmp_path):
-    # DEV-423 AC-1
+    # DEV-424 AC-1
     import subprocess
 
     from agtoosa.workflow import spec_drift

@@ -13,9 +13,6 @@ class Agtoosa < Formula
     if Hardware::CPU.arm?
       url "https://github.com/sky2464/Agtoosa/releases/download/v#{version}/agtoosa-v#{version}-darwin-arm64.tar.gz"
       sha256 "f52bbe8e1256b28a171324214c478968a0056a07c5ba9d4a1aa1605a536b19a3"
-    else
-      url "https://github.com/sky2464/Agtoosa/releases/download/v#{version}/agtoosa-v#{version}-darwin-x86_64.tar.gz"
-      sha256 "640adf098d307c61714f8f354e3f584fbd1789ef1abb2f590209cb5a58dc557e"
     end
   end
 
