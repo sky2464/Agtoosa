@@ -82,7 +82,11 @@ def test_each_turn_asks_one_question_and_uses_every_answer(project):
     assert first.action == "interview" and first.needs == "Scope" and first.question.count("?") == 1
     after = rf.interview_turn({"Scope": "bookings", "Risks": "double booking", "Constraints": "weekdays only"})
     assert after.needs == "Excluded"
-    assert rf.interview_turn(SETTLED).action == "plan"
+    check = rf.interview_turn(SETTLED)  # DEV-412 AC-6: a clear request still gets one scope check
+    assert check.needs == "Scope check" and check.question.count("?") == 1
+    assert rf.interview_turn(SETTLED, confirmed=True).action == "plan"
+    assert rf.interview_turn(SETTLED, asked="Scope check").action == "plan"
+    assert rf.interview_turn(SETTLED, asked="Scope check", stalled=True).action == "paused"
     changed = rf.interview_turn(SETTLED, blockers=["weekend opening"])
     assert changed.action == "interview" and "weekend opening" in changed.question
 

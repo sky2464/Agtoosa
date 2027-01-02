@@ -39,15 +39,19 @@ class Step:
         return asdict(self)
 
 
-def interview_turn(decisions: Dict[str, str], blockers: Iterable[str] = (), asked: str = "", stalled: bool = False) -> Step:
+def interview_turn(decisions: Dict[str, str], blockers: Iterable[str] = (), asked: str = "", stalled: bool = False,
+                   confirmed: bool = False) -> Step:
     """One question for the most important open decision, or ``plan`` when none is left.
 
     ``decisions`` holds what the request, the project and every reply have settled. ``asked`` is the decision of
-    the last question; ``stalled`` says the reply did not move it."""
+    the last question; ``stalled`` says the reply did not move it. A clear request still gets one scope check:
+    ``plan`` needs ``confirmed`` (confirmed earlier, or assumptions accepted) or a reply to an earlier question."""
     open_items = [(f"blocker:{b}", f"I still need a decision on {b}. What should it be?") for b in blockers]
     open_items += [(name, question) for name, question in DECISION_ORDER if not str(decisions.get(name, "")).strip()]
     if not open_items:
-        return Step("plan", "scope, exclusions, constraints, proof and risks are settled")
+        if confirmed or (asked and not stalled):
+            return Step("plan", "scope, exclusions, constraints, proof and risks are settled")
+        open_items = [("Scope check", f"The scope as I read it is: {str(decisions.get('Scope', '')).strip().rstrip('.?!')}. Is that right?")]
     name, question = open_items[0]
     if stalled and name == asked:
         return Step("paused", f"still undecided: {name.removeprefix('blocker:')}; nothing was written", needs=name)
@@ -56,7 +60,7 @@ def interview_turn(decisions: Dict[str, str], blockers: Iterable[str] = (), aske
 
 def next_step(root: Path, request: str, *, story: str = "", files: Iterable[str] = (), evidence: Optional[Dict[str, Any]] = None,
               needs: Iterable[str] = (), authorized: Iterable[str] = (), decisions: Optional[Dict[str, str]] = None,
-              edited: bool = False, verification: str = "", attempts: int = 0, reconciled: bool = False) -> Step:
+              confirmed: bool = False, edited: bool = False, verification: str = "", attempts: int = 0, reconciled: bool = False) -> Step:
     """What the host may do now. ``needs`` names external effects the work would have; ``verification`` is
     ``passed``, ``failed`` or empty when nothing has run."""
     command = request.lstrip().startswith(("/ag", "$ag"))
@@ -81,14 +85,14 @@ def next_step(root: Path, request: str, *, story: str = "", files: Iterable[str]
     missing = [n for n in dict.fromkeys(wanted) if n in EXTERNAL and n not in set(authorized)]
     risk = change_risk.assess(request, files=files, intent_kind=found.kind, **(evidence or {}))
     if found.kind == "plan":
-        turn = interview_turn(decisions or {})
+        turn = interview_turn(decisions or {}, confirmed=confirmed)
         return Step(turn.action, turn.reason, turn.question, turn.needs, risk.level)
     if story:
         problem = build_loop.readiness_problem(root, story)
         if problem:
             return Step("blocked", problem, needs="approval", level=risk.level)
     elif risk.level in ("advanced", "critical") or not risk.direct_edit:
-        turn = interview_turn(decisions or {})
+        turn = interview_turn(decisions or {}, confirmed=confirmed)
         return Step(turn.action, f"{risk.level} change: plan before editing; {turn.reason}", turn.question, turn.needs, risk.level)
     if missing:
         return Step("authorize", f"this needs your go-ahead: {missing[0]}", needs=missing[0], level=risk.level)
