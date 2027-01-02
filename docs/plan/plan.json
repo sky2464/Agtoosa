@@ -5410,6 +5410,59 @@
         "title": "Clear Intel Mac brew error and quieter self-index tip"
       },
       "title": "Clear Intel Mac brew error and quieter self-index tip"
+    },
+    "DEV-426": {
+      "depends_on": [],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [],
+        "status": "ready",
+        "title": "Studio never shows a wrong status"
+      },
+      "title": "Studio never shows a wrong status"
+    },
+    "DEV-427": {
+      "depends_on": [
+        "DEV-426"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [
+          "DEV-426"
+        ],
+        "status": "ready",
+        "title": "Studio's calm new look and layout"
+      },
+      "title": "Studio's calm new look and layout"
+    },
+    "DEV-428": {
+      "depends_on": [
+        "DEV-427"
+      ],
+      "origins": {
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "ready",
+      "synced": {
+        "depends_on": [
+          "DEV-427"
+        ],
+        "status": "ready",
+        "title": "Studio says what to do in plain words"
+      },
+      "title": "Studio says what to do in plain words"
     }
   },
   "version": 1
