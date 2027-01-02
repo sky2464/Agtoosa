@@ -111,7 +111,7 @@
       }
       if (e.key === "Escape") {
         searchDropdown.classList.remove("show");
-        sidebar.classList.remove("active");
+        closeDetails();
         closeHelp();
       }
       // Rows and cards that open something work with Enter and Space, like buttons.
@@ -272,7 +272,7 @@
 
     function criteriaText() {
       const { criteriaTotal: total, criteriaTested: tested } = workspaceMetadata;
-      return total ? `${tested || 0} of ${total}` : "No criteria yet";
+      return total ? `${(tested || 0).toLocaleString()} of ${total.toLocaleString()}` : "No criteria yet";
     }
 
     function factRow(list, label, value, view, help) {
@@ -286,6 +286,25 @@
       runsNode(row, "span", value, "fact-value");
     }
 
+    // Why the grade is not 100: each reason and its points. They add up to the difference.
+    function renderGrade(card) {
+      const lost = healthData.deductions || [];
+      if (!healthData.grade || !lost.length) return;
+      runsNode(card, "h3", "What lowered the grade");
+      lost.forEach(item => {
+        const row = runsNode(card, "div", null, "finding-row");
+        const text = runsNode(row, "div");
+        runsNode(text, "div", `${item.reason}: ${item.points} ${item.points === 1 ? "point" : "points"}`);
+        if (item.fix) runsNode(text, "div", item.fix, "runs-meta");
+      });
+    }
+
+    function unmatchedText(unmatched) {
+      if (!unmatched) return "How many are library calls is not known.";
+      return `${unmatched.outside.toLocaleString()} are names this project does not define, such as library calls. `
+        + `${unmatched.unclear.toLocaleString()} share a name with project code but could not be linked.`;
+    }
+
     function renderOverview() {
       const box = document.getElementById("overview-content");
       if (!box) return;
@@ -295,12 +314,17 @@
       const health = studioCard(box, "Code health");
       runsNode(health, "p", gradeText(), "studio-headline");
       if (gradeChangeText()) runsNode(health, "p", gradeChangeText(), "runs-meta");
+      renderGrade(health);
 
       const facts = runsNode(box, "div", null, "fact-list");
       factRow(facts, "Circular imports", String(cycleData.length), "radar");
-      factRow(facts, "Most connected code", `${topHubsData.length} items`, "radar");
+      factRow(facts, "Most connected code", topHubsData.slice(0, 3).map(h => h.name).join(", ") || "None", "radar");
       factRow(facts, "Stories", String(workspaceMetadata.storyCount || 0), "pipeline");
       factRow(facts, "Criteria with a test", criteriaText(), "pipeline");
+      const unresolved = DATA.graphTrust?.unresolved;
+      if (unresolved) {
+        factRow(facts, "References not matched to project code", unresolved.toLocaleString(), "", unmatchedText(workspaceMetadata.unmatched));
+      }
       factRow(facts, "Code index", indexText());
       renderFindings("overview-content", plainEnglishFindings);
     }

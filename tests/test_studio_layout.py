@@ -68,7 +68,7 @@ def test_the_metrics_strip_is_gone_and_its_facts_are_on_the_graph_overview():
     scripts = "".join(p.read_text(encoding="utf-8") for p in (WEB / "js").glob("*.js"))
     assert "kpi-" not in PAGE + CSS + scripts
     overview = scripts.split("function renderOverview()")[1].split("\n    }\n")[0]
-    for fact in ("gradeText()", "gradeChangeText()", "cycleData.length", "topHubsData.length"):
+    for fact in ("gradeText()", "gradeChangeText()", "cycleData.length", "topHubsData.slice"):
         assert fact in overview, fact
 
 
@@ -90,3 +90,88 @@ def test_every_element_the_scripts_look_up_is_on_the_page():
             if f'id="{name}"' not in PAGE and name not in made:
                 missing.append(f"{path.name}: {name}")
     assert missing == []
+
+
+def test_every_section_has_one_page_title():
+    # DEV-427 AC-5
+    for view in ("home", "specs", "plan", "runs"):
+        panel = PAGE.split(f'id="view-{view}"')[1].split('class="view-panel')[0]
+        assert panel.count("<h1") == 1, view
+    assert PAGE.split('class="graph-head"')[1].split("<main")[0].count("<h1>Graph</h1>") == 1
+    assert PAGE.count("<h1") == 5
+
+
+def test_cards_are_not_stretched_to_match_their_neighbours():
+    # DEV-427 AC-5
+    for name in ("spec-columns", "tier-grid", "runs-layout", "blast-flow-canvas"):
+        assert re.search(rf"\.{name} {{[^}}]*align-items: start", CSS), name
+
+
+def test_the_page_has_no_emoji_of_its_own():
+    # DEV-427 AC-2
+    scripts = "".join(p.read_text(encoding="utf-8") for p in (WEB / "js").glob("*.js") if p.name != "playbooks.js")
+    assert not re.findall("[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]", PAGE + scripts)
+
+
+def test_a_copied_summary_has_real_line_breaks():
+    # DEV-427 AC-6
+    copy = (WEB / "js" / "drawer.js").read_text(encoding="utf-8").split("window.copyAiContext")[1]
+    assert r"\\n" not in copy and r'")\n\n"' in copy
+
+
+# Runs inside the page: opens every view and reports text that is cut off or runs off the side.
+MEASURE = """
+<script>
+window.addEventListener("load", () => {
+  const found = [];
+  const review = { state: "blocked", at: "2027-01-02T10:00:00", reasons: [{ severity: "ERROR", category: "SPEC_DRIFT",
+    message: "a_very_long_file_name_".repeat(8), path: "agtoosa/" + "deep_folder/".repeat(12) + "file.py" }] };
+  const open = [{ story: "DEV-001", title: "A story with quite a long title that has to wrap on a phone", done: 1, total: 3, depends_on: [] }];
+  const fill = {
+    home: box => renderHome(box, { graph: { built: true, review }, next: { story: "DEV-001", title: "T", skill: "/ag-build", reason: "R" }, open, decisions: [] }),
+    plan: box => renderPlan(box, { rows: [{ ...open[0], after: [], unestimated: true }], forecast: {} }),
+    specs: box => renderSpecs(box, { stories: [{ ...open[0], open: true, status: "Build-ready", drift: [], approval: null,
+      criteria: [{ id: "AC-1", text: "`agtoosa/" + "long_path/".repeat(14) + "`", proof: [] }] }] })
+  };
+  workspaceMetadata.review = review;
+  renderOverview();
+  ["home", "overview", "specs", "plan", "runs", "c4", "network", "radar", "pipeline", "blast"].forEach(view => {
+    switchView(view);
+    if (fill[view]) { const box = document.getElementById(view + "-content"); box.textContent = ""; fill[view](box); }
+    if (document.documentElement.scrollWidth > innerWidth) found.push(view + ": page scrolls sideways");
+    document.querySelectorAll(".view-panel.active *, .side-nav *, .topbar *, .graph-head *").forEach(el => {
+      const box = el.getBoundingClientRect();
+      if (!box.width || el.closest(".table-scroll, pre, select, canvas")) return;
+      const cut = el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== "visible" && getComputedStyle(el).display !== "inline";
+      if (box.right > innerWidth + 1 || cut) found.push(view + ": " + el.tagName + "." + el.className);
+    });
+  });
+  const canvas = document.getElementById("network-container");
+  switchView("network");
+  resizeNetwork();
+  if (document.getElementById("network-canvas").width !== Math.floor(canvas.clientWidth * devicePixelRatio)) found.push("the drawing does not fill its area");
+  parent.postMessage({ width: innerWidth, found }, "*");
+});
+</script>
+"""
+
+
+@pytest.mark.skipif(CHROME is None, reason="needs Chrome")
+def test_nothing_is_cut_off_at_desktop_tablet_or_phone_width(tmp_path):
+    # DEV-427 AC-3 AC-6
+    store = GraphStore(tmp_path / "graph.db")
+    store.insert_batch([Node(id=f"func:a{i}", node_type=NodeType.FUNCTION, name=f"a_long_function_name_{i}", path="src/" + "folder/" * 9 + "a.py") for i in range(6)],
+                       [Edge(source_id="func:a1", target_id="func:a2", edge_type=EdgeType.CALLS)])
+    page = VisualizerEngine(store, workspace_root=tmp_path).generate_html().replace("</body>", MEASURE + "</body>")
+    page = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', "", page)
+    widths = (1440, 1024, 390)
+    frames = "".join(f'<iframe style="width:{w}px;height:900px;border:0" srcdoc="{markup.escape(page)}"></iframe>' for w in widths)
+    outer = tmp_path / "outer.html"
+    outer.write_text("<body><pre id=out></pre><script>const all = []; addEventListener('message', e => { all.push(e.data);"
+                     " document.getElementById('out').textContent = 'RESULT' + JSON.stringify(all) + 'END'; });</script>" + frames, encoding="utf-8")
+    run = subprocess.run([CHROME, "--headless=new", "--no-sandbox", "--disable-gpu", f"--user-data-dir={tmp_path / 'chrome'}",
+                          "--virtual-time-budget=8000", "--dump-dom", outer.as_uri()], capture_output=True, text=True, timeout=120)
+    result = re.search(r"RESULT(.*?)END", run.stdout, re.S)
+    assert result, run.stderr[-1500:]
+    shown = {r["width"]: r["found"] for r in json.loads(markup.unescape(result.group(1)))}
+    assert shown == {w: [] for w in widths}

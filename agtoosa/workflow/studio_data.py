@@ -6,6 +6,7 @@ so Studio, ``agtoosa next`` and the MCP work-order tool agree on the next step.
 
 import datetime
 import json
+import re
 import subprocess
 import sys
 import threading
@@ -26,6 +27,8 @@ CACHE_SECONDS = 2.0
 ACTION_LOG = Path(".agtoosa") / "studio-actions.jsonl"
 RUN_LOG = Path(".agtoosa") / "studio-run.log"
 SHOWN_DONE = 5
+SHOWN_SHIPPED = 3
+SHIPPED_ROW = re.compile(r"^\|\s*\**(DEV-\d+[a-z]?)\**\s*\|([^|\n]+)\|\s*Shipped (\d{4}-\d\d-\d\d)[^|\n]*\|", re.MULTILINE)
 
 
 class StudioActionError(ValueError):
@@ -84,6 +87,7 @@ class StudioData:
         data = {"next": snap["next"], "forecast": self._cached("forecast", self._forecast), "graph": dict(snap["graph"], review=self.review()),
                 "running": len(snap["runs"]["active"]), "waiting": len(snap["waiting"]), "decisions": []}
         data["open"] = self._open_work()
+        data["recent"] = self._cached("recent", self._recently_shipped)
         if private:
             data["decisions"] = [str(card.get("question", "")) for card in snap["waiting"]]
         return data
@@ -94,6 +98,16 @@ class StudioData:
             {"story": s.id, "title": s.title, "status": s.plan_status or s.status, "needs_spec": not s.has_spec and not s.old_plan,
              "done": len(s.tasks) - len(s.open_tasks), "total": len(s.tasks), "depends_on": list(s.depends_on)}
             for s in next_router.open_work(self.root)])
+
+    def _recently_shipped(self) -> List[Dict[str, str]]:
+        """The newest rows the Master-Plan marks as shipped, with their dates."""
+        try:
+            text = (self.root / "docs" / "Master-Plan.md").read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return []
+        rows = [{"story": m.group(1), "title": m.group(2).replace("**", "").strip(), "day": m.group(3)}
+                for m in SHIPPED_ROW.finditer(text)]
+        return sorted(rows, key=lambda r: (r["day"], story_order(r["story"])), reverse=True)[:SHOWN_SHIPPED]
 
     def _archived(self) -> List[Dict[str, Any]]:
         """Stories whose spec was moved to the archive. Each file is read again only when it changes."""
@@ -136,7 +150,7 @@ class StudioData:
 
     def _specs(self, private: bool) -> Dict[str, Any]:
         stories = next_router.load_stories(self.root)
-        open_ones = next_router.backlog(stories)
+        open_ones = next_router.open_work(self.root, stories)
         done = [s for s in stories.values() if s.has_spec and s not in open_ones]
         done.sort(key=lambda s: story_order(s.id), reverse=True)
         collected = spec_drift.collect_inputs(self.root, None)
@@ -272,7 +286,7 @@ class StudioData:
             if not is_ready(spec_model.read(self.root, story)["status"]):
                 raise StudioActionError(f"{story} is not build-ready; approve it first")
             if self.running():
-                raise StudioActionError("A dispatch is already running.")
+                raise StudioActionError("Agents are already running.")
             log = self.root / RUN_LOG
             log.parent.mkdir(parents=True, exist_ok=True)
             with log.open("ab") as handle:

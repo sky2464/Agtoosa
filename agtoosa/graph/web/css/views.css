@@ -100,6 +100,7 @@ tr[tabindex] { cursor: pointer; }
 tr[tabindex]:hover td { background: var(--surface-hover); }
 .symbol { font-family: var(--mono); font-size: var(--size-small); color: var(--primary); overflow-wrap: anywhere; }
 .symbol.out { color: var(--text); }
+td .symbol { display: block; min-width: 140px; }
 .note { display: flex; align-items: flex-start; gap: 12px; }
 .decoupler-card { border: 1px solid var(--surface-border); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-wrap: anywhere; }
 .decoupler-card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
@@ -132,7 +133,7 @@ tr[tabindex]:hover td { background: var(--surface-hover); }
 .pb-mode-btn.active { background: var(--surface-hover); color: var(--text); }
 .playbook-scenario-selector, .feature-lens-selector, .graph-filter-group, .playbook-stepper-controls, .graph-btn-group, #slice-info-bar, #slice-stats-badges, #swimlane-info-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 #view-network label { color: var(--text-muted); font-size: var(--size-small); }
-#view-network select { max-width: min(280px, 100%); min-width: 0; }
+#view-network select { width: 220px; max-width: 100%; }
 .pb-step-counter { color: var(--text-muted); font-size: var(--size-small); }
 .playbook-step-pills { display: flex; flex-wrap: wrap; gap: 4px; }
 .pb-step-pill, .graph-btn, .pb-step-btn { font-size: var(--size-small); padding: 5px 10px; }
@@ -175,4 +176,5 @@ tr[tabindex]:hover td { background: var(--surface-hover); }
   .playbook-top-ribbon, .graph-toolbar, .lod-breadcrumb-bar { padding-left: 16px; padding-right: 16px; }
   .network-canvas-container { flex: 1 0 420px; }
   .canvas-help-hint { display: none; }
+  .playbook-step-pills { display: none !important; }
 }

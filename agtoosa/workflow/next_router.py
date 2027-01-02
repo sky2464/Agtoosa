@@ -287,7 +287,15 @@ def open_work(workspace_root: Path, stories: Optional[Dict[str, Story]] = None) 
     Studio's Home and Plan both show this list, so they cannot disagree about what is left.
     """
     stories = load_stories(workspace_root) if stories is None else stories
-    return backlog(stories) + _planned_only(workspace_root, stories)
+    left = backlog(stories) + _planned_only(workspace_root, stories)
+    ordered: List[Story] = []
+    while left:
+        waiting = {s.id for s in left}
+        # A story comes after the open ones it depends on. In a dependency cycle the queue order decides.
+        ready = next((s for s in left if not waiting.intersection(s.depends_on)), left[0])
+        ordered.append(ready)
+        left.remove(ready)
+    return ordered
 
 
 def finished_in_queue(stories: Dict[str, Story]) -> List[Story]:
