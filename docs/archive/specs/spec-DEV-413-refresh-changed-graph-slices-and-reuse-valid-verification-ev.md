@@ -1,7 +1,7 @@
 # DEV-413: Refresh changed graph slices and reuse valid verification evidence
 
 > **Cycle:** DEV-413  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.7  
 > **Change:** feature  
 > **Type:** story  

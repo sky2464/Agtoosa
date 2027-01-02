@@ -5058,195 +5058,225 @@
       "title": "Make the legacy migration preview readable and let it fix old paths"
     },
     "DEV-409": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "ready",
+        "status": "done",
         "title": "Route ordinary project requests without slash commands"
       },
       "title": "Route ordinary project requests without slash commands"
     },
     "DEV-410": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-409"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-409"
         ],
-        "status": "ready",
+        "status": "done",
         "title": "Activate reversible Autopilot in new and existing projects"
       },
       "title": "Activate reversible Autopilot in new and existing projects"
     },
     "DEV-411": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-409",
         "DEV-413"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-409",
           "DEV-413"
         ],
-        "status": "ready",
+        "status": "done",
         "title": "Select a risk-based fast path for each change"
       },
       "title": "Select a risk-based fast path for each change"
     },
     "DEV-412": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-410",
         "DEV-411",
         "DEV-413"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-410",
           "DEV-411",
           "DEV-413"
         ],
-        "status": "ready",
+        "status": "done",
         "title": "Complete a requested change in one conversation"
       },
       "title": "Complete a requested change in one conversation"
     },
     "DEV-413": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "ready",
+        "status": "done",
         "title": "Refresh changed graph slices and reuse valid verification evidence"
       },
       "title": "Refresh changed graph slices and reuse valid verification evidence"
     },
     "DEV-414": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-412"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-412"
         ],
-        "status": "ready",
+        "status": "done",
         "title": "Report outcomes quietly with optional engineering detail"
       },
       "title": "Report outcomes quietly with optional engineering detail"
     },
     "DEV-415": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-414"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-414"
         ],
-        "status": "ready",
+        "status": "done",
         "title": "Hand off release builds after a verified tag push"
       },
       "title": "Hand off release builds after a verified tag push"
     },
     "DEV-416": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-412"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-412"
         ],
-        "status": "ready",
+        "status": "done",
         "title": "Resume interrupted work across assistant sessions"
       },
       "title": "Resume interrupted work across assistant sessions"
     },
     "DEV-417": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-412",
         "DEV-416"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-412",
           "DEV-416"
         ],
-        "status": "ready",
+        "status": "done",
         "title": "Capture requested ideas and explain real prerequisites"
       },
       "title": "Capture requested ideas and explain real prerequisites"
     },
     "DEV-418": {
+      "actual": 1.0,
       "depends_on": [
         "DEV-415",
         "DEV-416",
         "DEV-417"
       ],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [
           "DEV-415",
           "DEV-416",
           "DEV-417"
         ],
-        "status": "ready",
+        "status": "done",
         "title": "Benchmark workflow friction and guard against regressions"
       },
       "title": "Benchmark workflow friction and guard against regressions"

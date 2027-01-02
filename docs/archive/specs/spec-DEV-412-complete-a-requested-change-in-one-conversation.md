@@ -1,7 +1,7 @@
 # DEV-412: Complete a requested change in one conversation
 
 > **Cycle:** DEV-412  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.7  
 > **Change:** feature  
 > **Type:** story  

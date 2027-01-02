@@ -1,7 +1,7 @@
 # DEV-414: Report outcomes quietly with optional engineering detail
 
 > **Cycle:** DEV-414  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.7  
 > **Change:** feature  
 > **Type:** story  

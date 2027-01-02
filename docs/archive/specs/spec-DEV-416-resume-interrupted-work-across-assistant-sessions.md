@@ -1,7 +1,7 @@
 # DEV-416: Resume interrupted work across assistant sessions
 
 > **Cycle:** DEV-416  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.7  
 > **Change:** feature  
 > **Type:** story  

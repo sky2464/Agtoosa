@@ -1,6 +1,6 @@
 {
   "name": "agtoosa",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Graph-native engineering OS: a local code graph, blast-radius analysis and architecture gates for developers and AI agents",
   "author": {
     "name": "Navid"

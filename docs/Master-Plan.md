@@ -57,7 +57,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | 0.1.4 | Released | 2026-12-31 | 1 of 1 stories done | DEV-405 |
 | 0.1.5 | Released | 2027-01-01 | 1 of 1 stories done | DEV-406 |
 | 0.1.6 | Released | 2027-01-01 | 2 of 2 stories done | DEV-407, DEV-408 |
-| 0.1.7 | Planned | — | 0 of 10 stories done | DEV-409, DEV-410, DEV-411, DEV-412, DEV-413, DEV-414, DEV-415, DEV-416, DEV-417, DEV-418 |
+| 0.1.7 | Released | 2027-01-01 | 10 of 10 stories done | DEV-409, DEV-410, DEV-411, DEV-412, DEV-413, DEV-414, DEV-415, DEV-416, DEV-417, DEV-418 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -175,16 +175,6 @@ Build order: 409 + 413, then 410 + 411, then 412, then 414 + 416, then 415 + 417
 
 | # | Story | Title | Issue | Spec | Parallel |
 |---|---|---|---|---|---|
-| 1 | DEV-409 | Route ordinary project requests without slash commands | — | [spec](specs/spec-DEV-409-route-ordinary-project-requests-without-slash-commands.md) | serial: each package waits for another |
-| 2 | DEV-410 | Activate reversible Autopilot in new and existing projects | — | [spec](specs/spec-DEV-410-activate-reversible-autopilot-in-new-and-existing-projects.md) | serial: each package waits for another |
-| 3 | DEV-411 | Select a risk-based fast path for each change | — | [spec](specs/spec-DEV-411-select-a-risk-based-fast-path-for-each-change.md) | serial: each package waits for another |
-| 4 | DEV-412 | Complete a requested change in one conversation | — | [spec](specs/spec-DEV-412-complete-a-requested-change-in-one-conversation.md) | serial: each package waits for another |
-| 5 | DEV-413 | Refresh changed graph slices and reuse valid verification evidence | — | [spec](specs/spec-DEV-413-refresh-changed-graph-slices-and-reuse-valid-verification-ev.md) | serial: WP-1 and WP-2 may be linked at agtoosa/workflow/auto_refresh.py (unresolved link) |
-| 6 | DEV-414 | Report outcomes quietly with optional engineering detail | — | [spec](specs/spec-DEV-414-report-outcomes-quietly-with-optional-engineering-detail.md) | serial: each package waits for another |
-| 7 | DEV-415 | Hand off release builds after a verified tag push | — | [spec](specs/spec-DEV-415-hand-off-release-builds-after-a-verified-tag-push.md) | serial: each package waits for another |
-| 8 | DEV-416 | Resume interrupted work across assistant sessions | — | [spec](specs/spec-DEV-416-resume-interrupted-work-across-assistant-sessions.md) | serial: each package waits for another |
-| 9 | DEV-417 | Capture requested ideas and explain real prerequisites | — | [spec](specs/spec-DEV-417-capture-requested-ideas-and-explain-real-prerequisites.md) | serial: each package waits for another |
-| 10 | DEV-418 | Benchmark workflow friction and guard against regressions | — | [spec](specs/spec-DEV-418-benchmark-workflow-friction-and-guard-against-regressions.md) | serial: each package waits for another |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
@@ -490,6 +480,16 @@ All previous milestones and foundation gates have been delivered, verified, and 
 | DEV-406 | Update the public Homebrew tap with each release | Shipped 2027-01-01 | [spec](archive/specs/spec-DEV-406-update-the-public-homebrew-tap-with-each-release.md) |
 | DEV-407 | Uninstall AgToosa from a project, the home folder or the machine | Shipped 2027-01-01 | [spec](archive/specs/spec-DEV-407-uninstall-agtoosa-from-a-project-the-home-folder-or-the-mach.md) |
 | DEV-408 | Make the legacy migration preview readable and let it fix old paths | Shipped 2027-01-01 | [spec](archive/specs/spec-DEV-408-make-the-legacy-migration-preview-readable-and-let-it-fix-ol.md) |
+| DEV-409 | Route ordinary project requests without slash commands | Shipped 2027-01-01 | [spec](archive/specs/spec-DEV-409-route-ordinary-project-requests-without-slash-commands.md) |
+| DEV-410 | Activate reversible Autopilot in new and existing projects | Shipped 2027-01-01 | [spec](archive/specs/spec-DEV-410-activate-reversible-autopilot-in-new-and-existing-projects.md) |
+| DEV-411 | Select a risk-based fast path for each change | Shipped 2027-01-01 | [spec](archive/specs/spec-DEV-411-select-a-risk-based-fast-path-for-each-change.md) |
+| DEV-412 | Complete a requested change in one conversation | Shipped 2027-01-01 | [spec](archive/specs/spec-DEV-412-complete-a-requested-change-in-one-conversation.md) |
+| DEV-413 | Refresh changed graph slices and reuse valid verification evidence | Shipped 2027-01-01 | [spec](archive/specs/spec-DEV-413-refresh-changed-graph-slices-and-reuse-valid-verification-ev.md) |
+| DEV-414 | Report outcomes quietly with optional engineering detail | Shipped 2027-01-01 | [spec](archive/specs/spec-DEV-414-report-outcomes-quietly-with-optional-engineering-detail.md) |
+| DEV-415 | Hand off release builds after a verified tag push | Shipped 2027-01-01 | [spec](archive/specs/spec-DEV-415-hand-off-release-builds-after-a-verified-tag-push.md) |
+| DEV-416 | Resume interrupted work across assistant sessions | Shipped 2027-01-01 | [spec](archive/specs/spec-DEV-416-resume-interrupted-work-across-assistant-sessions.md) |
+| DEV-417 | Capture requested ideas and explain real prerequisites | Shipped 2027-01-01 | [spec](archive/specs/spec-DEV-417-capture-requested-ideas-and-explain-real-prerequisites.md) |
+| DEV-418 | Benchmark workflow friction and guard against regressions | Shipped 2027-01-01 | [spec](archive/specs/spec-DEV-418-benchmark-workflow-friction-and-guard-against-regressions.md) |
 
 ## Tasks
 

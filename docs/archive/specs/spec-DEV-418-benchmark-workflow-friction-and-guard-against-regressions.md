@@ -1,7 +1,7 @@
 # DEV-418: Benchmark workflow friction and guard against regressions
 
 > **Cycle:** DEV-418  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.7  
 > **Change:** feature  
 > **Type:** story  

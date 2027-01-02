@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## 0.1.7 - 2027-01-01
+
+- DEV-409: Route ordinary project requests without slash commands (`docs/archive/specs/spec-DEV-409-route-ordinary-project-requests-without-slash-commands.md`)
+- DEV-410: Activate reversible Autopilot in new and existing projects (`docs/archive/specs/spec-DEV-410-activate-reversible-autopilot-in-new-and-existing-projects.md`)
+- DEV-411: Select a risk-based fast path for each change (`docs/archive/specs/spec-DEV-411-select-a-risk-based-fast-path-for-each-change.md`)
+- DEV-412: Complete a requested change in one conversation (`docs/archive/specs/spec-DEV-412-complete-a-requested-change-in-one-conversation.md`)
+- DEV-413: Refresh changed graph slices and reuse valid verification evidence (`docs/archive/specs/spec-DEV-413-refresh-changed-graph-slices-and-reuse-valid-verification-ev.md`)
+- DEV-414: Report outcomes quietly with optional engineering detail (`docs/archive/specs/spec-DEV-414-report-outcomes-quietly-with-optional-engineering-detail.md`)
+- DEV-415: Hand off release builds after a verified tag push (`docs/archive/specs/spec-DEV-415-hand-off-release-builds-after-a-verified-tag-push.md`)
+- DEV-416: Resume interrupted work across assistant sessions (`docs/archive/specs/spec-DEV-416-resume-interrupted-work-across-assistant-sessions.md`)
+- DEV-417: Capture requested ideas and explain real prerequisites (`docs/archive/specs/spec-DEV-417-capture-requested-ideas-and-explain-real-prerequisites.md`)
+- DEV-418: Benchmark workflow friction and guard against regressions (`docs/archive/specs/spec-DEV-418-benchmark-workflow-friction-and-guard-against-regressions.md`)
+
 ## 0.1.6 - 2027-01-01
 
 - DEV-407: Uninstall AgToosa from a project, the home folder or the machine (`docs/archive/specs/spec-DEV-407-uninstall-agtoosa-from-a-project-the-home-folder-or-the-mach.md`)

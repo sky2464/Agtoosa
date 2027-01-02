@@ -1,7 +1,7 @@
 # DEV-410: Activate reversible Autopilot in new and existing projects
 
 > **Cycle:** DEV-410  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.7  
 > **Change:** feature  
 > **Type:** story  

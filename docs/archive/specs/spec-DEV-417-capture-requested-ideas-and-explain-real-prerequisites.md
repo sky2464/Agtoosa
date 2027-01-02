@@ -1,7 +1,7 @@
 # DEV-417: Capture requested ideas and explain real prerequisites
 
 > **Cycle:** DEV-417  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.7  
 > **Change:** feature  
 > **Type:** story  

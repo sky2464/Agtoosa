@@ -1,7 +1,7 @@
 # DEV-411: Select a risk-based fast path for each change
 
 > **Cycle:** DEV-411  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.7  
 > **Change:** feature  
 > **Type:** story  
