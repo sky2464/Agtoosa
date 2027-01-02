@@ -1,0 +1,27 @@
+# Weekly updates, one grouped pull request per ecosystem. Security fixes do not wait for this schedule.
+# See docs/dependency-security.md.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /
+    schedule: {interval: weekly}
+    cooldown: {default-days: 3}
+    commit-message: {prefix: "fix(deps)"}
+    groups:
+      python: {patterns: ["*"]}
+
+  - package-ecosystem: npm
+    directory: /video
+    schedule: {interval: weekly}
+    cooldown: {default-days: 3}
+    commit-message: {prefix: "fix(deps)"}
+    groups:
+      video: {patterns: ["*"]}
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}
+    cooldown: {default-days: 3}
+    commit-message: {prefix: "fix(deps)"}
+    groups:
+      actions: {patterns: ["*"]}

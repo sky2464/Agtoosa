@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The `ocr` extra now needs Pillow 13.1.0 or newer, which fixes CVE-2026-137940. Agtoosa never ran the affected code.
+- Pull requests to Agtoosa fail when they add a dependency version with a known vulnerability, and Dependabot proposes updates every week (`docs/dependency-security.md`).
+
 ## 0.1.11 - 2027-01-02
 
 - `agtoosa next` suggests shipping only when the last review covers the current code. Otherwise it asks for a new review and says why, the same as Studio.

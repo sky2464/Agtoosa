@@ -11,6 +11,7 @@
 
 import importlib.util
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -174,10 +175,30 @@ def test_the_workflow_uses_the_scope_and_one_verdict():
     text = (ROOT / ".github/workflows/pytest.yml").read_text(encoding="utf-8")
     last = text.split("\n  passed:\n", 1)[1]
     assert "name: Tests passed" in last and "if: always()" in last and "ci_scope.py verdict" in last
-    assert "needs: [scope, pytest, windows, grammars, lint]" in last
+    assert "needs: [scope, pytest, windows, grammars, lint, dependencies]" in last
     assert "group: tests-${{ github.event.pull_request.number || github.run_id }}" in text  # main runs never share a group
     assert "write" not in text.split("jobs:", 1)[0]
     assert text.count('pytest -q -n auto --dist loadfile "@tests.txt"') == 2 and "agtoosa graph build" in text  # DEV-401 AC-3
+
+
+def test_a_known_vulnerability_blocks_the_pull_request():
+    text = (ROOT / ".github/workflows/pytest.yml").read_text(encoding="utf-8")
+    job = text[text.index("\n  dependencies:\n"):text.index("\n  passed:\n")]
+    assert "if: github.event_name == 'pull_request'" in job and "actions/dependency-review-action@" in job
+    assert "fail-on-severity: low" in job and "fail-on-scopes: runtime, development, unknown" in job
+    assert "warn-only" not in job and "continue-on-error" not in job
+    needs = {name: {"result": "success"} for name in ("pytest", "windows", "grammars", "lint")}
+    needs["scope"] = {"result": "success", "outputs": {"mode": "full"}}
+    assert set(ci.verdict({**needs, "dependencies": {"result": "failure"}})) == {"dependencies"}
+    assert ci.verdict({**needs, "dependencies": {"result": "skipped"}}) == {}  # main has no pull request to compare
+
+
+def test_every_lockfile_gets_weekly_updates():
+    config = (ROOT / ".github/dependabot.yml").read_text(encoding="utf-8")
+    found = set(re.findall(r"package-ecosystem: (\S+)\n\s+directory: (\S+)", config))
+    assert found == {("uv", "/"), ("npm", "/video"), ("github-actions", "/")}
+    locks = subprocess.run(["git", "ls-files", "*uv.lock", "*package-lock.json"], cwd=ROOT, capture_output=True, text=True, check=True)
+    assert set(locks.stdout.split()) == {"uv.lock", "video/package-lock.json"}
 
 
 def test_open_pull_requests_keep_their_checks():
@@ -213,7 +234,7 @@ def test_windows_and_benchmark_run_on_main_after_merge(pull):
 def test_linux_lint_and_architecture_gate_stay_required():
     # DEV-421 AC-3
     tests = (ROOT / ".github/workflows/pytest.yml").read_text(encoding="utf-8")
-    assert "needs: [scope, pytest, windows, grammars, lint]" in tests and "name: Tests passed" in tests
+    assert "needs: [scope, pytest, windows, grammars, lint, dependencies]" in tests and "name: Tests passed" in tests
     assert {"scope", "pytest", "lint"} <= ci.ALWAYS | {"pytest"}
     gate = (ROOT / ".github/workflows/agtoosa-ci-gate.yml").read_text(encoding="utf-8")
     review = gate[gate.index("  architecture-review:"):gate.index("  action-in-another-repo:")]
