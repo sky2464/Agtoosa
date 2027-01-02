@@ -40,6 +40,10 @@
             box.textContent = "";
             renderAgents(box, data);
           }
+        } else {
+          // The runs list below says what to do when this page may not read agent data.
+          box.textContent = "";
+          agentsScreen.seen = "";
         }
       } catch (err) {
         console.debug("Could not refresh agents", err);

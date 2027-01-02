@@ -319,7 +319,7 @@
       const facts = runsNode(box, "div", null, "fact-list");
       factRow(facts, "Circular imports", String(cycleData.length), "radar");
       factRow(facts, "Most connected code", topHubsData.slice(0, 3).map(h => h.name).join(", ") || "None", "radar");
-      factRow(facts, "Stories", String(workspaceMetadata.storyCount || 0), "pipeline");
+      factRow(facts, "Stories and epics", String(workspaceMetadata.storyCount || 0), "pipeline");
       factRow(facts, "Criteria with a test", criteriaText(), "pipeline");
       const unresolved = DATA.graphTrust?.unresolved;
       if (unresolved) {

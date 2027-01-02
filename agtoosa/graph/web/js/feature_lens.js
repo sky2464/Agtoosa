@@ -49,7 +49,7 @@ class FeatureLensEngine {
 
     const defaultOpt = document.createElement("option");
     defaultOpt.value = "";
-    defaultOpt.textContent = "🔍 Story Slice: None (Full Repository)";
+    defaultOpt.textContent = "All code";
     selectEl.appendChild(defaultOpt);
 
     const entries = Object.entries(this.featureSlices);
@@ -62,9 +62,7 @@ class FeatureLensEngine {
     entries.forEach(([sid, data]) => {
       const opt = document.createElement("option");
       opt.value = sid;
-      const isVer = data.summary && data.summary.all_verified;
-      const badge = isVer ? "✅" : "⚠️";
-      opt.textContent = `${badge} ${sid}: ${data.title}`;
+      opt.textContent = `${sid}: ${data.title}`;
       selectEl.appendChild(opt);
     });
   }
@@ -227,11 +225,11 @@ class FeatureLensEngine {
     if (statsEl) {
       const s = slice.summary;
       statsEl.innerHTML = `
-        <span class="slice-stat-pill criteria">📋 ${s.criteria_count} Criteria</span>
-        <span class="slice-stat-pill impl">⚙️ ${s.impl_count} Impl</span>
-        <span class="slice-stat-pill tests">🛡️ ${s.test_count} Tests</span>
+        <span class="slice-stat-pill criteria">${s.criteria_count} criteria</span>
+        <span class="slice-stat-pill impl">${s.impl_count} code items</span>
+        <span class="slice-stat-pill tests">${s.test_count} tests</span>
         <span class="slice-stat-pill ${s.all_verified ? 'verified' : 'gap'}">
-          ${s.all_verified ? '✅ Fully Verified' : `⚠️ ${s.gap_count} Gaps`}
+          ${s.all_verified ? 'Every criterion has a test' : `${s.gap_count} without a test`}
         </span>
       `;
     }
@@ -243,18 +241,18 @@ class FeatureLensEngine {
   exportContextPack(storyId) {
     const slice = this.featureSlices[storyId];
     if (!slice || !slice.context_pack) {
-      if (window.showToast) window.showToast("No context pack available for this story.");
+      if (window.showToast) window.showToast("There is nothing to copy for this story.");
       return;
     }
 
     navigator.clipboard.writeText(slice.context_pack).then(() => {
       if (window.showToast) {
-        window.showToast(`📦 Feature Context Pack for ${storyId} copied to clipboard! Ready for AI prompt.`);
+        window.showToast(`Copied ${storyId} and its code for your coding agent.`);
       }
     }).catch(err => {
       console.error("Clipboard copy failed:", err);
       // Fallback prompt dialog
-      prompt("Copy Feature Context Pack:", slice.context_pack);
+      prompt("Copy this:", slice.context_pack);
     });
   }
 }

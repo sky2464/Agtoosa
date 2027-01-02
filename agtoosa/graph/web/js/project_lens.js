@@ -21,7 +21,7 @@ class ProjectLensEngine {
     selectEl.textContent = "";
     const none = document.createElement("option");
     none.value = "";
-    none.textContent = "Project chain: none";
+    none.textContent = "Choose a story";
     selectEl.appendChild(none);
     Object.keys(this.chains)
       .sort((a, b) => parseInt((a.match(/\d+/) || [999])[0], 10) - parseInt((b.match(/\d+/) || [999])[0], 10))

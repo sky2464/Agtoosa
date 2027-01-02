@@ -70,9 +70,9 @@
     if (trustLine && DATA.graphTrust?.version === 1) {
       const { status, freshness, coverage, reasons } = DATA.graphTrust;
       trustLine.textContent = [
-        `Graph trust at export: ${status}`,
+        `Graph check when this page opened: ${status}`,
         `Freshness: ${freshness.status}`,
-        `${coverage.covered}/${coverage.eligible} files covered`,
+        `${coverage.covered} of ${coverage.eligible} files indexed`,
         ...reasons
       ].join(" · ");
     }

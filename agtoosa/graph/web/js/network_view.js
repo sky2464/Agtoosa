@@ -2,13 +2,13 @@
     // Interactive Network Graph Engine & Layout Orchestrator (DEV-062, DEV-063, DEV-070)
     // Supports 3 Unified Layouts:
     // 1. Playbook Mode (Step-by-step execution flows & energy pulses)
-    // 2. Pipeline Swimlane Mode (Strict 4-tier left-to-right DAG & inversion detector)
+    // 2. Pipeline Swimlane Mode (four columns, left to right)
     // 3. Free Canvas Mode (Sunflower radial packing for broad exploration)
     //
     // Features Semantic Zoom & Progressive Disclosure (DEV-070):
     // - LOD 1: Macro Architecture (Subsystem cards, conduit super-pipes, suppressed leaf clutter)
     // - LOD 2: Module & File Hierarchy (Containers, primary files, inter-module edges)
-    // - LOD 3: Micro Symbol DAG (Full class/method/function inspection with docstrings)
+    // - LOD 3: Every symbol (Full class/method/function inspection with docstrings)
     // - Interactive Breadcrumb Trail & Double-Click Drilldown
     // ==========================================
     const netCanvas = document.getElementById("network-canvas");
@@ -38,7 +38,7 @@
     const simNodeMap = new Map();
 
     domainNodes.forEach((nodesInDom, domName) => {
-      const domConf = domainConfig[domName] || { cx: 0, cy: 0, color: "#38bdf8" };
+      const domConf = domainConfig[domName] || { cx: 0, cy: 0, color: "#adc6ff" };
       nodesInDom.forEach((n, idx) => {
         const r = 28 + NODE_SPACING * Math.sqrt(idx);
         const theta = idx * GOLDEN_ANGLE;
@@ -104,14 +104,11 @@
       const invBadge = document.getElementById("swimlane-inversion-badge");
       if (invBadge) {
         if (invertedEdges.length === 0) {
-          invBadge.textContent = "0 Inversions (Strict DAG Clean)";
-          invBadge.style.background = "rgba(16, 185, 129, 0.2)";
-          invBadge.style.color = "#34d399";
+          invBadge.textContent = "No wrong-way links";
         } else {
-          invBadge.textContent = `${invertedEdges.length} Inversions (⚠️ Layer Debt)`;
-          invBadge.style.background = "rgba(239, 68, 68, 0.25)";
-          invBadge.style.color = "#fca5a5";
+          invBadge.textContent = `${invertedEdges.length} wrong-way links`;
         }
+        invBadge.classList.toggle("warn", invertedEdges.length > 0);
       }
     }
 
@@ -134,7 +131,7 @@
 
     function updateBreadcrumbBar() {
       const lod = lodEngine ? lodEngine.getLOD(netZoom) : 2;
-      const lodLabel = lodEngine ? lodEngine.getLODLabel(lod) : "LOD 2: Module Level";
+      const lodLabel = lodEngine ? lodEngine.getLODLabel(lod) : "Files and classes";
 
       const badge = document.getElementById("lod-level-badge");
       if (badge) badge.textContent = lodLabel;
@@ -356,7 +353,7 @@
       if (cardToggleBtn && storyCard) {
         cardToggleBtn.addEventListener("click", () => {
           storyCard.classList.toggle("minimized");
-          cardToggleBtn.textContent = storyCard.classList.contains("minimized") ? "+" : "−";
+          cardToggleBtn.textContent = storyCard.classList.contains("minimized") ? "Show" : "Hide";
         });
       }
 
@@ -366,7 +363,7 @@
           if (firstTargetId) {
             inspectEntity(firstTargetId);
           } else {
-            showToast("ℹ️ Inspecting active step subsystem");
+            showToast("This step has no single piece of code to show.");
           }
         });
       }
@@ -401,7 +398,7 @@
         if (pbScenarioWrapper) pbScenarioWrapper.style.display = "flex";
         if (pbStepperControls) pbStepperControls.style.display = "flex";
         if (pbStepPills) pbStepPills.style.display = "flex";
-        if (canvasHelpHint) canvasHelpHint.textContent = "💡 Step through Playbook to see Architecture in Action • Double-Click to Drill Down";
+        if (canvasHelpHint) canvasHelpHint.textContent = "Drag to move, scroll to zoom";
 
         if (prevMode === "swimlane") {
           startNodePositionTransition();
@@ -416,7 +413,7 @@
         if (pbScenarioWrapper) pbScenarioWrapper.style.display = "none";
         if (pbStepperControls) pbStepperControls.style.display = "none";
         if (pbStepPills) pbStepPills.style.display = "none";
-        if (canvasHelpHint) canvasHelpHint.textContent = "💡 4-Tier Pipeline Swimlane: Left-to-Right Flow • Dashed Red Curves = Layer Inversions";
+        if (canvasHelpHint) canvasHelpHint.textContent = "Work flows left to right. A dashed curve goes the wrong way.";
 
         animateCameraTo(netW / 2, netH / 2 + 10, 0.68);
         startNodePositionTransition();
@@ -429,7 +426,7 @@
         if (pbScenarioWrapper) pbScenarioWrapper.style.display = "none";
         if (pbStepperControls) pbStepperControls.style.display = "none";
         if (pbStepPills) pbStepPills.style.display = "none";
-        if (canvasHelpHint) canvasHelpHint.textContent = "💡 Free Canvas: Drag to Pan • Scroll to Zoom • Double-Click Subsystem to Drill Down";
+        if (canvasHelpHint) canvasHelpHint.textContent = "Drag to move, scroll to zoom, double-click a part to open it";
 
         if (prevMode === "swimlane") {
           startNodePositionTransition();
@@ -540,7 +537,7 @@
 
     function startPlaybookAutoPlay() {
       isPlaybookPlaying = true;
-      btnPlaybookPlay.textContent = "⏸ Pause";
+      btnPlaybookPlay.textContent = "Pause";
       btnPlaybookPlay.classList.add("primary");
 
       const curSc = scenarios[currentScenarioIdx];
@@ -565,7 +562,7 @@
         playbookPlayTimer = null;
       }
       if (btnPlaybookPlay) {
-        btnPlaybookPlay.textContent = "▶ Play";
+        btnPlaybookPlay.textContent = "Play";
       }
     }
 
@@ -660,9 +657,9 @@
       if (isSliceActive) {
         // Draw 3-Column Slice Panels (Story & Criteria | Implementation Units | Verification Tests)
         const sliceCols = [
-          { title: "1. Story & Criteria", subtitle: "EARS Requirements", centerX: -340, width: 280, color: "#c084fc" },
-          { title: "2. Concrete Implementation", subtitle: "Classes, Functions & Files", centerX: 40, width: 280, color: "#38bdf8" },
-          { title: "3. Verification & Tests", subtitle: "Automated Test Suites", centerX: 420, width: 280, color: "#10b981" }
+          { title: "Story and criteria", subtitle: "What was asked", centerX: -340, width: 280, color: "#c2c6d6" },
+          { title: "Code", subtitle: "What was built", centerX: 40, width: 280, color: "#adc6ff" },
+          { title: "Tests", subtitle: "What checks it", centerX: 420, width: 280, color: "#adc6ff" }
         ];
         sliceCols.forEach(col => {
           const leftX = col.centerX - col.width / 2;
@@ -687,10 +684,10 @@
 
           netCtx.textAlign = "center";
           netCtx.fillStyle = col.color;
-          netCtx.font = "bold 13px sans-serif";
+          netCtx.font = "bold 13px -apple-system, Segoe UI, Roboto, sans-serif";
           netCtx.fillText(col.title, col.centerX, topY + 28);
-          netCtx.fillStyle = "#94a3b8";
-          netCtx.font = "11px sans-serif";
+          netCtx.fillStyle = "#c2c6d6";
+          netCtx.font = "11px -apple-system, Segoe UI, Roboto, sans-serif";
           netCtx.fillText(col.subtitle, col.centerX, topY + 44);
           netCtx.restore();
         });
@@ -720,11 +717,11 @@
 
           netCtx.textAlign = "center";
           netCtx.fillStyle = tier.color;
-          netCtx.font = "bold 13px sans-serif";
+          netCtx.font = "bold 13px -apple-system, Segoe UI, Roboto, sans-serif";
           netCtx.fillText(tier.title, tier.centerX, topY + 32);
-          netCtx.fillStyle = "#94a3b8";
-          netCtx.font = "11px sans-serif";
-          netCtx.fillText(`${tier.count} entities • ${tier.badge}`, tier.centerX, topY + 48);
+          netCtx.fillStyle = "#c2c6d6";
+          netCtx.font = "11px -apple-system, Segoe UI, Roboto, sans-serif";
+          netCtx.fillText(`${tier.count} items`, tier.centerX, topY + 48);
 
           netCtx.restore();
         });
@@ -760,12 +757,12 @@
           netCtx.setLineDash([]);
 
           netCtx.textAlign = "center";
-          netCtx.fillStyle = (isFocused || (isPlaybook && domName === activeStepSubsystem)) ? "#38bdf8" : "#ffffff";
-          netCtx.font = "bold 13px sans-serif";
-          netCtx.fillText(`${dom.icon} ${domName}`, dom.cx, dom.cy - bubbleR - 16);
-          netCtx.fillStyle = "#94a3b8";
-          netCtx.font = "11px sans-serif";
-          netCtx.fillText(`${count} entities`, dom.cx, dom.cy - bubbleR - 2);
+          netCtx.fillStyle = (isFocused || (isPlaybook && domName === activeStepSubsystem)) ? "#adc6ff" : "#e3e2e6";
+          netCtx.font = "bold 13px -apple-system, Segoe UI, Roboto, sans-serif";
+          netCtx.fillText(domName, dom.cx, dom.cy - bubbleR - 16);
+          netCtx.fillStyle = "#c2c6d6";
+          netCtx.font = "11px -apple-system, Segoe UI, Roboto, sans-serif";
+          netCtx.fillText(`${count} items`, dom.cx, dom.cy - bubbleR - 2);
           netCtx.restore();
         });
 
@@ -777,21 +774,21 @@
             netCtx.beginPath();
             netCtx.moveTo(p.sourceX, p.sourceY);
             netCtx.lineTo(p.targetX, p.targetY);
-            netCtx.strokeStyle = "rgba(56, 189, 248, 0.28)";
+            netCtx.strokeStyle = "rgba(173, 198, 255, 0.28)";
             netCtx.lineWidth = p.strokeWidth;
             netCtx.stroke();
 
             // Midpoint Traffic Badge Pill
             const midX = (p.sourceX + p.targetX) / 2;
             const midY = (p.sourceY + p.targetY) / 2;
-            netCtx.fillStyle = "rgba(15, 23, 42, 0.9)";
+            netCtx.fillStyle = "#1b1b1f";
             netCtx.beginPath();
             netCtx.roundRect ? netCtx.roundRect(midX - 20, midY - 9, 40, 18, 4) : netCtx.rect(midX - 20, midY - 9, 40, 18);
             netCtx.fill();
-            netCtx.strokeStyle = "rgba(56, 189, 248, 0.5)";
+            netCtx.strokeStyle = "rgba(173, 198, 255, 0.5)";
             netCtx.lineWidth = 1;
             netCtx.stroke();
-            netCtx.fillStyle = "#38bdf8";
+            netCtx.fillStyle = "#adc6ff";
             netCtx.font = "bold 10px monospace";
             netCtx.textAlign = "center";
             netCtx.fillText(`${p.count}`, midX, midY + 4);
@@ -811,7 +808,7 @@
             netCtx.beginPath();
             netCtx.moveTo(sDom.cx, sDom.cy);
             netCtx.lineTo(tDom.cx, tDom.cy);
-            netCtx.strokeStyle = "rgba(56, 189, 248, 0.16)";
+            netCtx.strokeStyle = "rgba(173, 198, 255, 0.16)";
             netCtx.lineWidth = Math.min(6, Math.max(1.5, c.count / 8));
             netCtx.stroke();
             netCtx.restore();
@@ -832,7 +829,7 @@
             netCtx.beginPath();
             netCtx.moveTo(e.source.relX, e.source.relY);
             netCtx.quadraticCurveTo(midX, archY, e.target.relX, e.target.relY);
-            netCtx.strokeStyle = "rgba(244, 63, 94, 0.85)";
+            netCtx.strokeStyle = "rgba(255, 180, 171, 0.85)";
             netCtx.lineWidth = 2.2;
             netCtx.setLineDash([5, 4]);
             netCtx.stroke();
@@ -847,14 +844,14 @@
             netCtx.beginPath();
             netCtx.moveTo(e.source.relX, e.source.relY);
             netCtx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, e.target.relX, e.target.relY);
-            netCtx.strokeStyle = "rgba(56, 189, 248, 0.2)";
+            netCtx.strokeStyle = "rgba(173, 198, 255, 0.2)";
             netCtx.lineWidth = 1.6;
             netCtx.stroke();
           } else {
             netCtx.beginPath();
             netCtx.moveTo(e.source.relX, e.source.relY);
             netCtx.lineTo(e.target.relX, e.target.relY);
-            netCtx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+            netCtx.strokeStyle = "rgba(194, 198, 214, 0.16)";
             netCtx.lineWidth = 1.2;
             netCtx.stroke();
           }
@@ -867,22 +864,16 @@
           netCtx.beginPath();
           netCtx.moveTo(e.source.relX, e.source.relY);
           netCtx.lineTo(e.target.relX, e.target.relY);
-          netCtx.strokeStyle = "rgba(56, 189, 248, 0.85)";
-          netCtx.lineWidth = 3;
-          netCtx.shadowColor = "#38bdf8";
-          netCtx.shadowBlur = 8;
+          netCtx.strokeStyle = "rgba(173, 198, 255, 0.35)";
+          netCtx.lineWidth = 1.5;
           netCtx.stroke();
-          netCtx.shadowBlur = 0;
 
           const px = e.source.relX + (e.target.relX - e.source.relX) * pulseT;
           const py = e.source.relY + (e.target.relY - e.source.relY) * pulseT;
           netCtx.beginPath();
           netCtx.arc(px, py, 4.5, 0, Math.PI * 2);
-          netCtx.fillStyle = "#ffffff";
-          netCtx.shadowColor = "#38bdf8";
-          netCtx.shadowBlur = 14;
+          netCtx.fillStyle = "#e3e2e6";
           netCtx.fill();
-          netCtx.shadowBlur = 0;
         });
 
       } else {
@@ -894,7 +885,7 @@
               netCtx.beginPath();
               netCtx.moveTo(e.source.relX, e.source.relY);
               netCtx.lineTo(e.target.relX, e.target.relY);
-              netCtx.strokeStyle = e.source.id === activeNode.id ? "rgba(56, 189, 248, 0.75)" : "rgba(245, 158, 11, 0.75)";
+              netCtx.strokeStyle = e.source.id === activeNode.id ? "rgba(173, 198, 255, 0.75)" : "rgba(255, 183, 134, 0.75)";
               netCtx.lineWidth = 2;
               netCtx.stroke();
             }
@@ -911,7 +902,7 @@
             netCtx.beginPath();
             netCtx.moveTo(e.source.relX, e.source.relY);
             netCtx.lineTo(e.target.relX, e.target.relY);
-            netCtx.strokeStyle = "rgba(244, 63, 94, 0.9)";
+            netCtx.strokeStyle = "rgba(255, 180, 171, 0.9)";
             netCtx.lineWidth = 3.5;
             netCtx.setLineDash([6, 4]);
             netCtx.stroke();
@@ -957,50 +948,36 @@
         netCtx.arc(n.relX, n.relY, drawRadius, 0, Math.PI * 2);
 
         if (n.highlight) {
-          netCtx.fillStyle = "#facc15";
-          netCtx.shadowColor = "#facc15";
-          netCtx.shadowBlur = 14;
+          netCtx.fillStyle = "#ffb786";
         } else if (isStepActive) {
-          netCtx.fillStyle = "#38bdf8";
-          netCtx.shadowColor = "#38bdf8";
-          netCtx.shadowBlur = 16;
+          netCtx.fillStyle = "#adc6ff";
         } else if (!isPlaybook && activeNode && (n.id === activeNode.id || isConnectedTo(n.id, activeNode.id))) {
           netCtx.fillStyle = n.color;
-          netCtx.shadowColor = n.color;
-          netCtx.shadowBlur = 10;
         } else {
           netCtx.fillStyle = n.color;
-          netCtx.shadowBlur = 0;
         }
 
         netCtx.fill();
-        netCtx.shadowBlur = 0;
 
         if (isSliceActive && n.sliceRole) {
           if (n.sliceVerified) {
-            netCtx.strokeStyle = "#10b981";
+            netCtx.strokeStyle = "#adc6ff";
             netCtx.lineWidth = 2.8;
-            netCtx.shadowColor = "#10b981";
-            netCtx.shadowBlur = 10;
           } else if (n.sliceGap) {
-            netCtx.strokeStyle = "#f59e0b";
+            netCtx.strokeStyle = "#ffb786";
             netCtx.lineWidth = 2.4;
             netCtx.setLineDash([4, 3]);
-            netCtx.shadowColor = "#f59e0b";
-            netCtx.shadowBlur = 8;
           } else {
             netCtx.strokeStyle = "rgba(255, 255, 255, 0.4)";
             netCtx.lineWidth = 1.5;
           }
           if (n.isSharedKernel) {
-            netCtx.strokeStyle = "#c084fc";
+            netCtx.strokeStyle = "#c2c6d6";
             netCtx.lineWidth = 3;
-            netCtx.shadowColor = "#c084fc";
-            netCtx.shadowBlur = 12;
           }
         } else {
           netCtx.lineWidth = isStepActive ? 3 : (n.is_hub ? 2.5 : 1);
-          netCtx.strokeStyle = isStepActive ? "#ffffff" : (n.is_hub ? "#ffffff" : "rgba(255, 255, 255, 0.4)");
+          netCtx.strokeStyle = isStepActive ? "#e3e2e6" : (n.is_hub ? "#e3e2e6" : "rgba(255, 255, 255, 0.4)");
         }
 
         netCtx.stroke();
@@ -1015,23 +992,20 @@
 
         if (isSliceActive || isStepActive || isHovered || isSelected || isHighlighted || isProminentHub || isDeepZoomTarget) {
           const fontSize = (isSliceActive || isStepActive) ? 12 : ((isHovered || isSelected) ? 12 : (n.is_hub ? 11 : 10));
-          netCtx.font = `${(isSliceActive || isStepActive || isHovered || isSelected || n.is_hub) ? 'bold ' : ''}${fontSize}px sans-serif`;
+          netCtx.font = `${(isSliceActive || isStepActive || isHovered || isSelected || n.is_hub) ? 'bold ' : ''}${fontSize}px -apple-system, Segoe UI, Roboto, sans-serif`;
           netCtx.textAlign = "center";
 
           let labelText = n.name;
           if (isSliceActive && n.sliceRole) {
-            if (n.isSharedKernel) labelText = `🟣 ${n.name}`;
-            else if (n.sliceVerified) labelText = `✅ ${n.name}`;
-            else if (n.sliceGap) labelText = `⚠️ ${n.name}`;
+            if (n.isSharedKernel) labelText = `${n.name} (shared)`;
+            else if (n.sliceGap) labelText = `${n.name} (no test)`;
           }
 
           netCtx.save();
-          netCtx.shadowColor = "rgba(11, 15, 25, 0.95)";
-          netCtx.shadowBlur = 4;
           netCtx.lineWidth = 3;
-          netCtx.strokeStyle = "rgba(11, 15, 25, 0.9)";
+          netCtx.strokeStyle = "#121316";
           netCtx.strokeText(labelText, n.relX, n.relY + drawRadius + 12);
-          netCtx.fillStyle = isStepActive ? "#38bdf8" : (isHovered ? "#38bdf8" : (isSelected ? "#34d399" : (isSliceActive && n.sliceVerified ? "#6ee7b7" : "#f1f5f9")));
+          netCtx.fillStyle = isStepActive ? "#adc6ff" : (isHovered ? "#adc6ff" : (isSelected ? "#adc6ff" : (isSliceActive && n.sliceVerified ? "#adc6ff" : "#e3e2e6")));
           netCtx.fillText(labelText, n.relX, n.relY + drawRadius + 12);
           netCtx.restore();
         }
@@ -1089,12 +1063,11 @@
       if (found !== hoveredNetNode) {
         hoveredNetNode = found;
         if (found) {
-          const tierTag = found.tier ? ` • Tier ${found.tier}` : '';
+          const tierTag = found.tier ? `, tier ${found.tier}` : '';
           netTooltip.innerHTML = `
-            <div style="font-weight: 800; color: ${found.color}; font-size: 0.88rem;">${escapeHtml(found.name)}</div>
-            <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">${escapeHtml(found.type)} • ${escapeHtml(found.domain)}${tierTag}</div>
-            <div style="font-size: 0.72rem; color: var(--text-dim); font-family: monospace; margin-top: 3px;">${escapeHtml(found.path || '')}</div>
-            <div style="font-size: 0.7rem; color: #a5b4fc; margin-top: 4px;">Click to inspect • Double-click subsystem to drill down &rarr;</div>
+            <strong>${escapeHtml(found.name)}</strong>
+            <div class="runs-meta">${escapeHtml(found.type)} in ${escapeHtml(found.domain)}${tierTag}</div>
+            <div class="symbol out">${escapeHtml(found.path || '')}</div>
           `;
           netTooltip.style.left = `${e.clientX - rect.left}px`;
           netTooltip.style.top = `${e.clientY - rect.top}px`;

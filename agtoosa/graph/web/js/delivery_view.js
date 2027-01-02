@@ -1,28 +1,18 @@
-    // 3. Build Delivery Assurance Board
+    // Delivery: every story with its tasks and how many criteria a test names, newest first.
     const deliveryContainer = document.getElementById("delivery-container");
-    storyData.forEach(s => {
+    const storyNumber = s => parseInt((String(s.name).match(/\d+/) || [0])[0], 10);
+    [...storyData].sort((a, b) => storyNumber(b) - storyNumber(a)).forEach(s => {
       const card = document.createElement("div");
       card.className = "story-card";
       card.innerHTML = `
         <div class="story-card-left">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span class="badge" style="background: rgba(168, 85, 247, 0.2); color: #c084fc;">Story DEV</span>
-            <h3 style="font-size: 1.05rem; font-weight: 800;">${escapeHtml(s.name)}</h3>
-          </div>
-          <p style="font-size: 0.78rem; color: var(--text-muted); font-family: monospace;">${escapeHtml(s.path)}</p>
+          <h2 class="studio-list-title">${escapeHtml(s.name)}</h2>
+          <p class="runs-meta">${escapeHtml(s.path)}</p>
         </div>
         <div class="story-card-right">
-          <div class="stat-badge">
-            <span style="font-weight: 800; color: #38bdf8;">${s.criteria_count}</span>
-            <span style="font-size: 0.68rem; color: var(--text-muted);">Criteria</span>
-          </div>
-          <div class="stat-badge">
-            <span style="font-weight: 800; color: #10b981;">${s.tasks_count}</span>
-            <span style="font-size: 0.68rem; color: var(--text-muted);">Tasks</span>
-          </div>
-          <span class="badge">${s.criteria_count ? `${s.criteria_tested} of ${s.criteria_count} criteria have a test` : "No criteria yet"}</span>
+          <span>${s.tasks_count} ${s.tasks_count === 1 ? "task" : "tasks"}</span>
+          <span>${s.criteria_count ? `${s.criteria_tested} of ${s.criteria_count} criteria have a test` : "No criteria yet"}</span>
         </div>
       `;
       deliveryContainer.appendChild(card);
     });
-

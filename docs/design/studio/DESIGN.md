@@ -17,8 +17,8 @@ Screens: [Home](home.png), [Graph](graph.png), [Specs](specs.png), [Plan](plan.p
 
 | Use | Value |
 |---|---|
-| Page, surface, raised surface | `#121316`, `#1b1b1f`, `#1f1f23` |
-| Text, secondary text | `#e3e2e6`, `#c2c6d6` |
+| Page, surface, raised surface, pointed-at control | `#121316`, `#1b1b1f`, `#1f1f23`, `#292a2e` |
+| Text, secondary text, quiet text | `#e3e2e6`, `#c2c6d6`, `#a5a9b8` |
 | Border, strong border | `#424754`, `#8c909f` |
 | Accent, text on accent | `#adc6ff`, `#002e6a` |
 | Problem, warning | `#ffb4ab`, `#ffb786` |

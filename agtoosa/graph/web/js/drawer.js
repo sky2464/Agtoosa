@@ -1,16 +1,28 @@
     // Slide-Over Drawer Inspection Logic
     const sidebar = document.getElementById("sidebar");
     let currentSelectedEntity = null;
+    let detailsOpener = null;
+
+    // The panel takes the keyboard when it opens, and gives it back when it closes.
+    function openDetails() {
+      if (!sidebar.classList.contains("active")) detailsOpener = document.activeElement;
+      sidebar.classList.add("active");
+      document.getElementById("side-close").focus();
+    }
+
+    function closeDetails() {
+      if (!sidebar.classList.contains("active")) return;
+      sidebar.classList.remove("active");
+      detailsOpener?.focus?.();
+    }
 
     window.inspectEntity = function(nid) {
       const n = nodeMap.get(nid);
       if (!n) return;
       currentSelectedEntity = n;
-      sidebar.classList.add("active");
+      openDetails();
 
       document.getElementById("side-badge").textContent = n.type;
-      document.getElementById("side-badge").style.background = n.color;
-      document.getElementById("side-badge").style.color = "#070a13";
       document.getElementById("side-domain").textContent = n.domain;
       document.getElementById("side-name").textContent = n.name;
       const lineStr = n.start_line ? `:L${n.start_line}` : '';
@@ -29,20 +41,20 @@
       const inList = inEdges.get(n.id) || [];
       document.getElementById("side-in-count").textContent = inList.length;
       document.getElementById("side-in-list").innerHTML = inList.map(e => `
-        <div class="conn-item" onclick="inspectEntity(${jsArg(e.source.id)})">
-          <span style="color: #38bdf8; font-family: monospace;">${escapeHtml(e.source.name)}</span>
-          <span style="color: var(--text-muted); font-size: 0.72rem;">${escapeHtml(e.type)}</span>
+        <div class="conn-item" role="button" tabindex="0" onclick="inspectEntity(${jsArg(e.source.id)})">
+          <span class="symbol">${escapeHtml(e.source.name)}</span>
+          <span class="runs-meta">${escapeHtml(e.type)}</span>
         </div>
-      `).join('') || '<p style="color: var(--text-muted); font-size: 0.8rem;">No incoming callers</p>';
+      `).join('') || '<p class="conn-empty">Nothing uses this</p>';
 
       const outList = outEdges.get(n.id) || [];
       document.getElementById("side-out-count").textContent = outList.length;
       document.getElementById("side-out-list").innerHTML = outList.map(e => `
-        <div class="conn-item" onclick="inspectEntity(${jsArg(e.target.id)})">
-          <span style="color: #f59e0b; font-family: monospace;">${escapeHtml(e.target.name)}</span>
-          <span style="color: var(--text-muted); font-size: 0.72rem;">${escapeHtml(e.type)}</span>
+        <div class="conn-item" role="button" tabindex="0" onclick="inspectEntity(${jsArg(e.target.id)})">
+          <span class="symbol">${escapeHtml(e.target.name)}</span>
+          <span class="runs-meta">${escapeHtml(e.type)}</span>
         </div>
-      `).join('') || '<p style="color: var(--text-muted); font-size: 0.8rem;">No outgoing dependencies</p>';
+      `).join('') || '<p class="conn-empty">Uses nothing else</p>';
     };
 
     window.inspectSubsystem = function(domName) {
@@ -57,13 +69,11 @@
         id: `domain:${sub.name}`
       };
 
-      sidebar.classList.add("active");
-      document.getElementById("side-badge").textContent = "Subsystem";
-      document.getElementById("side-badge").style.background = sub.color;
-      document.getElementById("side-badge").style.color = "#070a13";
+      openDetails();
+      document.getElementById("side-badge").textContent = "Part";
       document.getElementById("side-domain").textContent = sub.tier;
       document.getElementById("side-name").textContent = sub.name;
-      document.getElementById("side-path").textContent = `${sub.total_entities} entities (${sub.files_count} files)`;
+      document.getElementById("side-path").textContent = `${sub.total_entities} items in ${sub.files_count} files`;
 
       document.getElementById("group-doc").style.display = "block";
       document.getElementById("side-doc").textContent = sub.desc;
@@ -74,9 +84,9 @@
       const nodesInDom = domainNodes.get(domName) || [];
       document.getElementById("subsystem-items-count").textContent = nodesInDom.length;
       document.getElementById("subsystem-members-container").innerHTML = nodesInDom.slice(0, 40).map(n => `
-        <div class="conn-item" onclick="inspectEntity(${jsArg(n.id)})">
-          <span style="color: #cbd5e1; font-family: monospace;">${escapeHtml(n.name)}</span>
-          <span class="badge" style="background: rgba(255, 255, 255, 0.06); font-size: 0.68rem;">${escapeHtml(n.type)}</span>
+        <div class="conn-item" role="button" tabindex="0" onclick="inspectEntity(${jsArg(n.id)})">
+          <span class="symbol">${escapeHtml(n.name)}</span>
+          <span class="runs-meta">${escapeHtml(n.type)}</span>
         </div>
       `).join('');
 
@@ -84,25 +94,23 @@
       const inConduits = conduitData.filter(c => c.target === domName);
       document.getElementById("side-in-count").textContent = inConduits.length;
       document.getElementById("side-in-list").innerHTML = inConduits.map(c => `
-        <div class="conn-item" onclick="inspectSubsystem(${jsArg(c.source)})">
-          <span style="color: #38bdf8; font-weight: 700;">${escapeHtml(c.source)}</span>
-          <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">${c.count} calls</span>
+        <div class="conn-item" role="button" tabindex="0" onclick="inspectSubsystem(${jsArg(c.source)})">
+          <span class="symbol">${escapeHtml(c.source)}</span>
+          <span class="runs-meta">${c.count} calls</span>
         </div>
-      `).join('') || '<p style="color: var(--text-muted); font-size: 0.8rem;">No incoming cross-domain calls</p>';
+      `).join('') || '<p class="conn-empty">No other part uses this</p>';
 
       const outConduits = conduitData.filter(c => c.source === domName);
       document.getElementById("side-out-count").textContent = outConduits.length;
       document.getElementById("side-out-list").innerHTML = outConduits.map(c => `
-        <div class="conn-item" onclick="inspectSubsystem(${jsArg(c.target)})">
-          <span style="color: #f59e0b; font-weight: 700;">${escapeHtml(c.target)}</span>
-          <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">${c.count} calls</span>
+        <div class="conn-item" role="button" tabindex="0" onclick="inspectSubsystem(${jsArg(c.target)})">
+          <span class="symbol">${escapeHtml(c.target)}</span>
+          <span class="runs-meta">${c.count} calls</span>
         </div>
-      `).join('') || '<p style="color: var(--text-muted); font-size: 0.8rem;">No outgoing cross-domain calls</p>';
+      `).join('') || '<p class="conn-empty">Uses no other part</p>';
     };
 
-    document.getElementById("side-close").addEventListener("click", () => {
-      sidebar.classList.remove("active");
-    });
+    document.getElementById("side-close").addEventListener("click", closeDetails);
 
     // AI Context Pack Exporter
     function showToast(msg) {
@@ -122,23 +130,23 @@
       const outList = outEdges.get(n.id) || [];
 
       const q = String.fromCharCode(96);
-      let pack = "# Agtoosa Bounded Context Pack: " + n.name + " (" + n.type + ")\\n\\n";
-      pack += "- **File Location**: " + q + n.path + (n.start_line ? ':L' + n.start_line : '') + q + "\\n";
-      pack += "- **Subsystem**: " + n.domain + "\\n";
+      let pack = "# Agtoosa Bounded Context Pack: " + n.name + " (" + n.type + ")\n\n";
+      pack += "- **File Location**: " + q + n.path + (n.start_line ? ':L' + n.start_line : '') + q + "\n";
+      pack += "- **Subsystem**: " + n.domain + "\n";
       if (n.docstring) {
-        pack += "- **Architectural Intent**: " + n.docstring + "\\n";
+        pack += "- **Architectural Intent**: " + n.docstring + "\n";
       }
-      pack += "\\n## Ingress (Incoming Callers - " + inList.length + ")\\n";
+      pack += "\n## Ingress (Incoming Callers - " + inList.length + ")\n";
       inList.slice(0, 10).forEach(e => {
-        pack += "- " + q + e.source.name + q + " (" + e.source.type + " in " + q + e.source.path + q + ") via " + q + e.type + q + "\\n";
+        pack += "- " + q + e.source.name + q + " (" + e.source.type + " in " + q + e.source.path + q + ") via " + q + e.type + q + "\n";
       });
-      pack += "\\n## Egress (Outgoing Dependencies - " + outList.length + ")\\n";
+      pack += "\n## Egress (Outgoing Dependencies - " + outList.length + ")\n";
       outList.slice(0, 10).forEach(e => {
-        pack += "- " + q + e.target.name + q + " (" + e.target.type + " in " + q + e.target.path + q + ") via " + q + e.type + q + "\\n";
+        pack += "- " + q + e.target.name + q + " (" + e.target.type + " in " + q + e.target.path + q + ") via " + q + e.type + q + "\n";
       });
 
       navigator.clipboard.writeText(pack).then(() => {
-        showToast(`📋 Copied bounded AI Context Pack for ${n.name}! Ready for Claude/Cursor.`);
+        showToast(`Copied a summary of ${n.name} for your coding agent.`);
       });
     };
 
@@ -148,6 +156,7 @@
 
     document.getElementById("btn-open-blast").addEventListener("click", () => {
       if (currentSelectedEntity) {
+        closeDetails();
         switchView("blast");
         selectBlastNode(currentSelectedEntity.id);
       }
@@ -156,7 +165,7 @@
     document.getElementById("btn-copy-path").addEventListener("click", () => {
       if (currentSelectedEntity?.path) {
         navigator.clipboard.writeText(currentSelectedEntity.path);
-        showToast(`📋 Copied path: ${currentSelectedEntity.path}`);
+        showToast(`Copied: ${currentSelectedEntity.path}`);
       }
     });
 
