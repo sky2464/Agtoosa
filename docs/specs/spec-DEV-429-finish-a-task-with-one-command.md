@@ -1,7 +1,7 @@
 # DEV-429: Finish a task with one command
 
 > **Cycle:** DEV-429  
-> **Status:** Planned  
+> **Status:** Build-ready  
 > **Target version:** 0.1.11  
 > **Change:** feature  
 > **Type:** story  
@@ -79,3 +79,7 @@ Suggested by the project graph from this spec's own words. Treat it as a startin
 - `agtoosa/cli/proof_cmds.py`: `_finish`
   - Called by: nothing outside this file
   - Tests: none found
+
+## Approval
+
+- 2027-01-02: approved by Navid (spec 97f781b9e568), recorded by an agent

@@ -1,7 +1,7 @@
 # DEV-431: Show failed checks and unfinished releases after shipping
 
 > **Cycle:** DEV-431  
-> **Status:** Planned  
+> **Status:** Build-ready  
 > **Target version:** 0.1.11  
 > **Change:** feature  
 > **Type:** story  
@@ -94,3 +94,7 @@ Suggested by the project graph from this spec's own words. Treat it as a startin
 - `agtoosa/cli/lifecycle_cmd.py`: `cmd_lifecycle_ship`, `cmd_ci_check`
   - Called by: `dispatch` in `agtoosa/cli/commands/quality.py`, `dispatch` in `agtoosa/cli/commands/workflow.py`
   - Tests: `test_ship_single_story_approved` in `tests/test_spec_cli.py`, `test_ship_release_gate_all` in `tests/test_spec_cli.py`, `test_ship_release_gate_json` in `tests/test_spec_cli.py` and 1 more
+
+## Approval
+
+- 2027-01-02: approved by Navid (spec f13382073d33), recorded by an agent

@@ -1,7 +1,7 @@
 # DEV-430: Suggest shipping only when the review is current
 
 > **Cycle:** DEV-430  
-> **Status:** Planned  
+> **Status:** Build-ready  
 > **Target version:** 0.1.11  
 > **Change:** fix  
 > **Type:** story  
@@ -75,3 +75,7 @@ Suggested by the project graph from this spec's own words. Treat it as a startin
 - `agtoosa/workflow/planning.py`: `suggest_estimate`, `next_workday`
   - Called by: `_run` in `agtoosa/cli/plan_cmds.py`, `reconcile` in `agtoosa/workflow/project_manager.py`
   - Tests: `test_estimate_suggestion_names_sources_and_admits_too_few` in `tests/test_plan.py`, `test_planning_dates_and_changes` in `tests/test_verified_workflow_e.py`
+
+## Approval
+
+- 2027-01-02: approved by Navid (spec 4cf1d9b7c9c2), recorded by an agent
