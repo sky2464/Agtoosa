@@ -35,7 +35,7 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Remove the CI wait from the ship steps
+- [x] **Task 1.1**: Remove the CI wait from the ship steps
 
 ## 4. Dependencies
 
@@ -44,3 +44,7 @@
 ## Approval
 
 - 2027-01-01: approved by Navid (spec 6190d39a6d45), recorded by an agent
+
+## Evidence
+
+- 2027-01-02 Task 1.1: `python -m pytest -q tests/test_workflow_skills.py` passed (exit 0)

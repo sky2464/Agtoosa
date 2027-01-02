@@ -181,7 +181,7 @@ def test_simple_flow_skills_exist_and_install(tmp_path):
     assert "Do not run the full test suite locally" in ship.body
     # DEV-402 AC-1 AC-2
     order = ("--readiness", "ci review --base-ref", "test scope --base-ref origin/main --run", "--release", "Push once",
-             "gh pr merge --auto", "Never watch, poll or loop on CI", "If a check fails later", "no required checks: wait for CI once")
+             "gh pr merge --auto", "Never watch, poll or loop on CI", "If a check fails later", "no required checks, do not wait for CI")
     assert [ship.body.index(step) for step in order] == sorted(ship.body.index(step) for step in order)
     # DEV-405 AC-1
     order = ("gh pr merge --auto", "in the same pull request", "CI on the merged commit", "push the tag", "gh release view <tag>")
@@ -195,6 +195,15 @@ def test_simple_flow_skills_exist_and_install(tmp_path):
     handoff = next(w for w in ws.OPTIONAL_WORKFLOWS if w.name == "ag-handoff")
     assert "agtoosa handoff --session" in handoff.body
     assert "Never include secrets" in handoff.body
+
+
+def test_ship_returns_once_auto_merge_is_on():
+    # DEV-419 AC-1 AC-2
+    ship = next(w for w in ws.WORKFLOWS if w.name == "ag-ship").body
+    assert "gh pr checks --watch" not in ship
+    assert ship.index("gh pr merge --auto") < ship.index("Then stop and report")
+    assert "report the pull request link" in ship
+    assert "stop once auto-merge is on: report the pull request link" in ship
 
 
 def test_ship_alias_and_background_release(tmp_path):
