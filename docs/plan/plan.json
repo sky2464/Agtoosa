@@ -5373,6 +5373,28 @@
         "title": "Faster releases without the Intel Mac build"
       },
       "title": "Faster releases without the Intel Mac build"
+    },
+    "DEV-425": {
+      "actual": 1.0,
+      "depends_on": [
+        "DEV-424"
+      ],
+      "origins": {
+        "actual": "derived",
+        "depends_on": "sync",
+        "status": "sync",
+        "title": "sync"
+      },
+      "status": "done",
+      "synced": {
+        "actual": 1.0,
+        "depends_on": [
+          "DEV-424"
+        ],
+        "status": "done",
+        "title": "Clear Intel Mac brew error and quieter self-index tip"
+      },
+      "title": "Clear Intel Mac brew error and quieter self-index tip"
     }
   },
   "version": 1

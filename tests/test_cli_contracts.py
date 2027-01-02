@@ -72,3 +72,27 @@ def test_json_and_errors(tmp_path, capsys):
     assert "iterations must be at least 1" in capsys.readouterr().err
     assert main(["refactor", "rollback", *base]) == 1
     assert "Missing backup snapshot ID" in capsys.readouterr().out
+
+
+def _agtoosa_like(root):
+    (root / "AGENTS.md").write_text("x", encoding="utf-8")
+    (root / "agtoosa" / "core").mkdir(parents=True)
+    (root / "agtoosa" / "core" / "a.py").write_text("x = 1\n", encoding="utf-8")
+
+
+def test_self_index_tip_on_first_or_clean_build(tmp_path, capsys):
+    # DEV-425 AC-3
+    _agtoosa_like(tmp_path)
+    assert main(["-C", str(tmp_path), "graph", "build"]) == 0
+    assert "Self-indexing" in capsys.readouterr().out
+    assert main(["-C", str(tmp_path), "graph", "build", "--clean"]) == 0
+    assert "Self-indexing" in capsys.readouterr().out
+
+
+def test_self_index_tip_hidden_when_graph_exists(tmp_path, capsys):
+    # DEV-425 AC-4
+    _agtoosa_like(tmp_path)
+    assert main(["-C", str(tmp_path), "graph", "build"]) == 0
+    capsys.readouterr()
+    assert main(["-C", str(tmp_path), "graph", "build"]) == 0
+    assert "Self-indexing" not in capsys.readouterr().out

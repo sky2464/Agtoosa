@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.9 (unreleased)
+
+- DEV-425: Clear Intel Mac brew error and quieter self-index tip (`docs/archive/specs/spec-DEV-425-clear-intel-mac-brew-error-and-quieter-self-index-tip.md`)
+
 ## Unreleased
 
 ## 0.1.8 - 2027-01-01

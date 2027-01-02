@@ -23,6 +23,9 @@ class Agtoosa < Formula
       url "https://github.com/sky2464/Agtoosa/releases/download/v#{{version}}/agtoosa-v#{{version}}-darwin-arm64.tar.gz"
       sha256 "{darwin_arm64_sha}"
     end
+    if Hardware::CPU.intel?
+      odie "AgToosa has no Homebrew build for Intel Macs. Install it with: uv tool install agtoosa"
+    end
   end
 
   on_linux do

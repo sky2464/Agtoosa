@@ -86,6 +86,15 @@ class TestHomebrewFormula(unittest.TestCase):
         self.assertNotIn("darwin-x86_64", content)  # DEV-424 AC-2
         self.assertIn("linux-x86_64", content)
 
+    def test_intel_mac_gets_a_clear_message(self):  # DEV-425 AC-1 AC-2
+        msg = "odie \"AgToosa has no Homebrew build for Intel Macs. Install it with: uv tool install agtoosa\""
+        committed = (REPO_ROOT / "Formula" / "agtoosa.rb").read_text(encoding="utf-8")
+        rendered = generate_formula(version="0.2.1", darwin_arm64_sha="a", linux_x86_64_sha="c")
+        for text in (committed, rendered):
+            macos = text[text.index("on_macos do"):text.index("on_linux do")]
+            self.assertIn("Hardware::CPU.intel?", macos)
+            self.assertIn(msg, macos)
+
     def test_generate_formula_output(self):
         rendered = generate_formula(
             version="0.2.1",
