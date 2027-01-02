@@ -172,8 +172,8 @@ def test_formula_names_a_released_version_with_real_checksums():  # DEV-300 AC-3
     assert parts(version) <= parts(agtoosa.__version__)
     assert "version_scheme 1" in formula
     checksums = re.findall(r'sha256 "([^"]*)"', formula)
-    assert len(checksums) == 3 and all(re.fullmatch(r"[0-9a-f]{64}", value) for value in checksums)
-    assert len(set(checksums)) == 3
+    assert len(checksums) == 2 and all(re.fullmatch(r"[0-9a-f]{64}", value) for value in checksums)
+    assert len(set(checksums)) == 2
 
 
 def test_only_the_release_script_publishes_to_the_public_tap():  # DEV-300 AC-4, DEV-406 AC-3

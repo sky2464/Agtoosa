@@ -83,19 +83,17 @@ class TestHomebrewFormula(unittest.TestCase):
         self.assertIn("bin.install \"agtoosa\"", content)
         self.assertIn("assert_match \"AgToosa\", shell_output(\"#{bin}/agtoosa version\")", content)
         self.assertIn("darwin-arm64", content)
-        self.assertIn("darwin-x86_64", content)
+        self.assertNotIn("darwin-x86_64", content)
         self.assertIn("linux-x86_64", content)
 
     def test_generate_formula_output(self):
         rendered = generate_formula(
             version="0.2.1",
             darwin_arm64_sha="aaa111",
-            darwin_x86_64_sha="bbb222",
             linux_x86_64_sha="ccc333"
         )
         self.assertIn("version \"0.2.1\"", rendered)
         self.assertIn("sha256 \"aaa111\"", rendered)
-        self.assertIn("sha256 \"bbb222\"", rendered)
         self.assertIn("sha256 \"ccc333\"", rendered)
         self.assertIn("#{bin}/agtoosa version", rendered)
 
@@ -103,12 +101,10 @@ class TestHomebrewFormula(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             dir_path = Path(td)
             (dir_path / "agtoosa-v0.2.1-darwin-arm64.tar.gz.sha256").write_text("hash_arm64  file.tar.gz\n", encoding="utf-8")
-            (dir_path / "agtoosa-v0.2.1-darwin-x86_64.tar.gz.sha256").write_text("hash_x86  file.tar.gz\n", encoding="utf-8")
             (dir_path / "agtoosa-v0.2.1-linux-x86_64.tar.gz.sha256").write_text("hash_linux  file.tar.gz\n", encoding="utf-8")
 
             checksums = parse_checksums_from_dir(dir_path)
             self.assertEqual(checksums["darwin_arm64"], "hash_arm64")
-            self.assertEqual(checksums["darwin_x86_64"], "hash_x86")
             self.assertEqual(checksums["linux_x86_64"], "hash_linux")
 
 
@@ -286,7 +282,7 @@ class TestContainerImage(unittest.TestCase):
         self.assertIn("--version", ci)
 
 
-SHA = {"darwin-arm64": "a" * 64, "darwin-x86_64": "b" * 64, "linux-x86_64": "c" * 64}
+SHA = {"darwin-arm64": "a" * 64, "linux-x86_64": "c" * 64}
 
 
 class TestReleaseAndHomebrew(unittest.TestCase):

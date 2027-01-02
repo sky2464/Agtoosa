@@ -75,8 +75,6 @@ jobs:
         include:
           - os: macos-latest
             target: darwin-arm64
-          - os: macos-15-intel
-            target: darwin-x86_64
           - os: ubuntu-latest
             target: linux-x86_64
           - os: windows-latest
@@ -172,7 +170,6 @@ jobs:
           assets = Path("final_assets")
           expected = [
               f"agtoosa-v{version}-darwin-arm64.tar.gz",
-              f"agtoosa-v{version}-darwin-x86_64.tar.gz",
               f"agtoosa-v{version}-linux-x86_64.tar.gz",
               f"agtoosa-v{version}-windows-x86_64.zip",
           ]
@@ -223,7 +220,7 @@ jobs:
               raise SystemExit("formula version mismatch")
           base = f"https://github.com/sky2464/Agtoosa/releases/download/{tag}/"
           expected = []
-          for platform in ("darwin-arm64", "darwin-x86_64", "linux-x86_64"):
+          for platform in ("darwin-arm64", "linux-x86_64"):
               name = f"agtoosa-{tag}-{platform}.tar.gz"
               digest = hashlib.sha256((Path("final_assets") / name).read_bytes()).hexdigest()
               expected.extend([f'url "{base}{name}"', f'sha256 "{digest}"'])

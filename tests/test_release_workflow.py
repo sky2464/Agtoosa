@@ -143,7 +143,6 @@ def test_formula_must_point_to_the_exact_archives(tmp_path):  # DEV-375 AC-2
 def release_assets(version: str = "1.0.0") -> list[str]:
     return [
         f"agtoosa-v{version}-darwin-arm64.tar.gz",
-        f"agtoosa-v{version}-darwin-x86_64.tar.gz",
         f"agtoosa-v{version}-linux-x86_64.tar.gz",
         f"agtoosa-v{version}-windows-x86_64.zip",
         f"agtoosa-{version}-py3-none-any.whl",
@@ -210,7 +209,7 @@ def test_version_mismatch_fails_and_publishes_nothing(tmp_path):
 
 def test_github_release_attaches_all_four_binaries_and_vsix():
     release = job("publish-release")
-    for target in ("darwin-arm64", "darwin-x86_64", "linux-x86_64", "windows-x86_64"):
+    for target in ("darwin-arm64", "linux-x86_64", "windows-x86_64"):
         assert target in job("build-binaries")
     vsix = job("build-vsix")
     assert "scripts/build_extension.py" in vsix and "dist/*.vsix" in vsix
