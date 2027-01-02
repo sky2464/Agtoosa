@@ -17,7 +17,7 @@ from agtoosa.mcp.server import MCPServer
 from agtoosa.review.intelligence import DriftFinding, DriftReport
 from agtoosa.security import approvals
 from agtoosa.workflow import spec_authoring as sa
-from agtoosa.workflow.project_state import record_review, review_state
+from agtoosa.workflow.review_record import record_review, review_state
 from agtoosa.workflow.studio_data import StudioData
 
 from interview_record import record_answers

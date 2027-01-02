@@ -501,7 +501,7 @@ class VisualizerEngine:
         trust_root = self.workspace_root or getattr(self.store, "workspace_root", None)
         graph_trust = report(trust_root, self.store) if trust_root else None
 
-        from agtoosa.workflow.project_state import review_state  # here: it imports this package
+        from agtoosa.workflow.review_record import review_state  # here: it imports this package
         last_review_at = self.store.get_metadata("last_review_at")
         last_review_verdict = self.store.get_metadata("last_review_verdict")
         last_indexed_at = self.store.get_metadata("last_indexed_at")

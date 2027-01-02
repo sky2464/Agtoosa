@@ -49,7 +49,7 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Do: move `record_review`, `review_state` and their helpers to a new module, and import them where they are used. Change only: `agtoosa/workflow/review_record.py`, `agtoosa/workflow/project_state.py`, `agtoosa/workflow/studio_data.py`, `agtoosa/cli/lifecycle_cmd.py`, `agtoosa/graph/visualizer.py`, `tests/test_studio_api.py`. Leave alone: the saved fields and what each state means. Test: the existing review state tests pass from the new module. Done when: `python -m pytest -q tests/test_studio_api.py tests/test_playbook_sync.py` passes. Criteria: AC-4.
+- [x] **Task 1.1**: Do: move `record_review`, `review_state` and their helpers to a new module, and import them where they are used. Change only: `agtoosa/workflow/review_record.py`, `agtoosa/workflow/project_state.py`, `agtoosa/workflow/studio_data.py`, `agtoosa/cli/lifecycle_cmd.py`, `agtoosa/graph/visualizer.py`, `tests/test_studio_api.py`. Leave alone: the saved fields and what each state means. Test: the existing review state tests pass from the new module. Done when: `python -m pytest -q tests/test_studio_api.py tests/test_playbook_sync.py` passes. Criteria: AC-4.
 - [ ] **Task 1.2**: Do: use the shared status in `decide` in place of the saved verdict. Change only: `agtoosa/workflow/next_router.py`, `tests/test_next_router.py`, `tests/test_work_order.py`, `tests/test_existing_project.py`, `tests/test_verified_workflow_d.py`. Leave alone: how the story is picked, and the version step that runs when nothing is open. Test: all six states, and a commit made after an approved review. Done when: `python -m pytest -q tests/test_next_router.py tests/test_work_order.py tests/test_existing_project.py tests/test_verified_workflow_d.py` passes. Criteria: AC-1, AC-2, AC-3.
 
 ## 4. Dependencies
@@ -79,3 +79,7 @@ Suggested by the project graph from this spec's own words. Treat it as a startin
 ## Approval
 
 - 2027-01-02: approved by Navid (spec 4cf1d9b7c9c2), recorded by an agent
+
+## Evidence
+
+- 2027-01-02 Task 1.1: `python -m pytest -q -n 4 tests/test_studio_api.py tests/test_playbook_sync.py` passed (exit 0)
