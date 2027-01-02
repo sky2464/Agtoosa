@@ -93,7 +93,7 @@ def run_once(root: Path, name: str, managed: bool, clock: Callable[[], float] = 
             if step.action == "interview":  # a plan is needed first; the scripted person answers once and the run stops
                 sample["questions"] += 1
                 sample["prompts"] += 1
-                turn = timed("orchestration", lambda: request_flow.interview_turn(DECISIONS))
+                turn = timed("orchestration", lambda: request_flow.interview_turn(DECISIONS, confirmed=True))
                 sample["passed"] = turn.action == "plan"
                 break
             if step.action == "edit":

@@ -47,3 +47,16 @@ def test_a_precise_request_cannot_talk_its_way_past_a_decision():
     assert not planned.direct_edit and "interview" in planned.checks and planned.level != "quick"
     assert not cr.assess("change the label", files=["ui/a.js"], open_constraints=["which page?"], **PROVEN).direct_edit
     assert not cr.assess("change the label", files=["ui/a.js"], conflicts=["no new wording"], **PROVEN).direct_edit
+
+
+@pytest.mark.parametrize("request_text", ["delete all user data", "remove every customer record", "erase all of the old backups",
+                                          "delete the production database", "delete our users' history", "purge the cache"])
+def test_words_between_do_not_hide_a_destructive_request(request_text):
+    # DEV-411 AC-1
+    assert cr.DESTRUCTIVE.search(request_text) and cr.assess(request_text).level == "critical"
+
+
+@pytest.mark.parametrize("request_text", ["remove the user menu", "delete the unused import", "remove all trailing spaces"])
+def test_ordinary_removals_are_not_called_destructive(request_text):
+    # DEV-411 AC-1
+    assert not cr.DESTRUCTIVE.search(request_text)

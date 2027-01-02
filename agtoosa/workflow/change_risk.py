@@ -16,7 +16,11 @@ CHECKS = {"quick": ("related_tests",), "standard": ("related_tests", "acceptance
           "critical": ("related_tests", "acceptance_criteria", "interview", "spec", "impact_analysis", "full_tests", "person_decision")}
 SENSITIVE = re.compile(r"(?:^|[/_.\- ])(auth\w*|permissions?|access[_ -]?control|security|secrets?|tokens?|passwords?|login|"
                        r"credentials?|crypto\w*|payments?|billing)(?=$|[/_.\- ])", re.IGNORECASE)
-DESTRUCTIVE = re.compile(r"\b(?:drop|destroy|wipe|purge|truncate|delete (?:all|the) (?:data|records|users|database))\b", re.IGNORECASE)
+DESTRUCTIVE = re.compile(
+    r"\b(?:drop|destroy|wipe|purge|truncate"
+    r"|(?:delete|remove|erase) (?:all|every)(?: [\w'-]+){0,3}? (?:data|records?|users?|databases?|tables?|rows?|files?|accounts?|backups?|history)"
+    r"|(?:delete|erase) (?:the|my|our)(?: [\w'-]+){0,2}? (?:data|records|database|tables?|users|accounts|backups?|history))\b",
+    re.IGNORECASE)
 MIGRATION = re.compile(r"(?:migrat\w*|schema|database|\.sql\b|\.prisma\b)", re.IGNORECASE)
 CONTRACT = re.compile(r"(?:^|/)(?:cli/commands|mcp|api|contracts?|public)(?:/|\.|$)|\.proto$|openapi", re.IGNORECASE)
 WORDING = re.compile(r"\b(?:label|text|copy|wording|typo|colou?r|spacing|title|caption|tooltip|button)\b", re.IGNORECASE)
