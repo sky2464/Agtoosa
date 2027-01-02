@@ -1,7 +1,7 @@
 # DEV-426: Studio never shows a wrong status
 
 > **Cycle:** DEV-426  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.10  
 > **Change:** fix  
 > **Type:** story  

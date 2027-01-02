@@ -60,7 +60,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | 0.1.7 | Released | 2027-01-01 | 10 of 10 stories done | DEV-409, DEV-410, DEV-411, DEV-412, DEV-413, DEV-414, DEV-415, DEV-416, DEV-417, DEV-418 |
 | 0.1.8 | Released | 2027-01-01 | 1 of 1 stories done | DEV-423 |
 | 0.1.9 | Released | 2027-01-02 | 6 of 6 stories done | DEV-419, DEV-420, DEV-421, DEV-422, DEV-424, DEV-425 |
-| 0.1.10 | Planned | — | 0 of 3 stories done | DEV-426, DEV-427, DEV-428 |
+| 0.1.10 | Released | 2027-01-02 | 3 of 3 stories done | DEV-426, DEV-427, DEV-428 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -178,9 +178,6 @@ Build order: 409 + 413, then 410 + 411, then 412, then 414 + 416, then 415 + 417
 
 | # | Story | Title | Issue | Spec | Parallel |
 |---|---|---|---|---|---|
-| 1 | DEV-426 | Studio never shows a wrong status | — | [spec](specs/spec-DEV-426-studio-never-shows-a-wrong-status.md) | n/a |
-| 2 | DEV-427 | Studio's calm new look and layout | — | [spec](specs/spec-DEV-427-studio-s-calm-new-look-and-layout.md) | n/a |
-| 3 | DEV-428 | Studio says what to do in plain words | — | [spec](specs/spec-DEV-428-studio-says-what-to-do-in-plain-words.md) | n/a |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
@@ -503,6 +500,9 @@ All previous milestones and foundation gates have been delivered, verified, and 
 | DEV-421 | Only fast checks block merging | Shipped 2027-01-02 | [spec](archive/specs/spec-DEV-421-only-fast-checks-block-merging.md) |
 | DEV-422 | Build records proof so ship starts ready | Shipped 2027-01-02 | [spec](archive/specs/spec-DEV-422-build-records-proof-so-ship-starts-ready.md) |
 | DEV-424 | Faster releases without the Intel Mac build | Shipped 2027-01-02 | [spec](archive/specs/spec-DEV-424-faster-releases-without-intel-mac.md) |
+| DEV-426 | Studio never shows a wrong status | Shipped 2027-01-02 | [spec](archive/specs/spec-DEV-426-studio-never-shows-a-wrong-status.md) |
+| DEV-427 | Studio's calm new look and layout | Shipped 2027-01-02 | [spec](archive/specs/spec-DEV-427-studio-s-calm-new-look-and-layout.md) |
+| DEV-428 | Studio says what to do in plain words | Shipped 2027-01-02 | [spec](archive/specs/spec-DEV-428-studio-says-what-to-do-in-plain-words.md) |
 
 ## Tasks
 

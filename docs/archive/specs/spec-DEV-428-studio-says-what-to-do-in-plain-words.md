@@ -1,7 +1,7 @@
 # DEV-428: Studio says what to do in plain words
 
 > **Cycle:** DEV-428  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.10  
 > **Change:** feature  
 > **Type:** story  
