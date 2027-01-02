@@ -147,11 +147,24 @@ jobs:
           python -m pip install ruff
           ruff check agtoosa --select E9,F63,F7,F82
 
+  # A pull request must not add or upgrade to a version with a known vulnerability. See docs/dependency-security.md.
+  dependencies:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec  # v5.0.1
+        with:
+          fail-on-severity: low
+          fail-on-scopes: runtime, development, unknown
+          license-check: false
+          show-patched-versions: true
+
   # The one check main requires, so the jobs above can change without touching the repository settings.
   passed:
     name: Tests passed
     if: always()
-    needs: [scope, pytest, windows, grammars, lint]
+    needs: [scope, pytest, windows, grammars, lint, dependencies]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
