@@ -36,7 +36,7 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Record proof in build loop
+- [x] **Task 1.1**: Record proof in build loop
 - [ ] **Task 1.2**: Limit ship local tests to scope
 
 ## 4. Dependencies
@@ -46,3 +46,7 @@
 ## Approval
 
 - 2027-01-01: approved by Navid (spec 3db0c5024fa2), recorded by an agent
+
+## Evidence
+
+- 2027-01-02 Task 1.1: `python -m pytest -q tests/test_build_loop.py -k proof` passed (exit 0)

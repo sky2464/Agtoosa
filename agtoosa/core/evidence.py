@@ -149,6 +149,15 @@ def run(root: Path, story: str, criterion: str, command: str, timeout: int = 900
     return entry
 
 
+def record_passed(root: Path, story: str, criterion: str, command: str, tail: str = "") -> Dict[str, Any]:
+    """Record a test run that already passed against a criterion, without running it again (DEV-422)."""
+    text = _check_criterion(root, story, criterion)
+    entry = {"criterion": criterion, "kind": "run", "files": {}, "command": redact_secrets(command), "exit_code": 0,
+             "tail": redact_secrets(tail)[:400], "spec": spec_fingerprint(text), "at": _now(), "source": "build"}
+    _append(root, story, entry)
+    return entry
+
+
 def status(root: Path, story: str) -> Dict[str, Any]:
     """State of every obligation, with the reason it is in that state."""
     text = _spec_path(root, story).read_text(encoding="utf-8")
