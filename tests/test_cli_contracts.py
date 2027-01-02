@@ -96,3 +96,17 @@ def test_self_index_tip_hidden_when_graph_exists(tmp_path, capsys):
     capsys.readouterr()
     assert main(["-C", str(tmp_path), "graph", "build"]) == 0
     assert "Self-indexing" not in capsys.readouterr().out
+
+
+def test_ship_follow_up_is_an_action_with_text_and_json(tmp_path, capsys, monkeypatch):
+    # DEV-431 AC-1 AC-4 AC-5
+    import json
+    from agtoosa.workflow import ship_followup
+    monkeypatch.setattr(ship_followup, "github_runner", lambda root: lambda argv, text: (ship_followup.NO_GH, ""))
+    assert main(["-C", str(tmp_path), "ship", "follow-up"]) == 0
+    text = capsys.readouterr().out
+    assert "Pull request: unknown" in text and "not installed" in text
+    assert main(["-C", str(tmp_path), "ship", "follow-up", "--json"]) == 0
+    facts = json.loads(capsys.readouterr().out)
+    assert facts["release"]["state"] == "unknown" and facts["findings"] == [] and facts["unread"][0] in text
+    assert list(tmp_path.iterdir()) == []

@@ -109,7 +109,7 @@ def register_stories(add) -> None:
 
     # agtoosa ship [story]
     ship_parser = add("ship", help="Verify proof graph and ship story or full repository release gate")
-    ship_parser.add_argument("story", nargs="?", default="all", help="Story ID to verify and ship, a planned version such as 0.2.0 to release, or 'all' (default: all)")
+    ship_parser.add_argument("story", nargs="?", default="all", help="Story ID to verify and ship, a planned version such as 0.2.0 to release, 'follow-up' for failed checks and unfinished releases, or 'all' (default: all)")
     ship_parser.add_argument("extra", nargs="?", default=None, help="With `ship retro`: the story id")
     ship_parser.add_argument("--release", action="store_true", help="Ship phase: readiness, changelog entry, spec archive and plan update in one run")
     ship_parser.add_argument("--readiness", action="store_true", help="Show what blocks the story without shipping; with 'all', run the project launch checklist")
@@ -166,6 +166,9 @@ def dispatch(args, workspace_root, *, run):
     elif args.command == "qa":
         from agtoosa.cli.phase_cmds import cmd_qa
         return cmd_qa(args, workspace_root)
+    elif args.command == "ship" and args.story == "follow-up":
+        from agtoosa.cli.phase_cmds import cmd_ship_follow_up
+        return cmd_ship_follow_up(args, workspace_root)
     elif args.command == "ship" and "." in args.story and looks_like_version(args.story):
         from agtoosa.cli.release_cmd import cmd_ship_version
         return cmd_ship_version(args, workspace_root)
