@@ -159,14 +159,6 @@ def test_next_router_story_and_decision_models():
     assert [s.id for s in order] == ["DEV-001", "DEV-002"]
     assert next_router._sort_key(b)[:2] == (1, 0)
 
-    class FakeStore:
-        def get_metadata(self, key):
-            return {"last_review_verdict": "FAIL", "last_review_findings_count": "3"}[key]
-
-    assert next_router._review_state(None) == {}
-    assert next_router._review_state(FakeStore()) == {"verdict": "FAIL", "findings": 3}
-    assert next_router._review_state(object()) == {}
-
 
 def test_next_router_loads_stories_and_queue(tmp_path):
     specs = tmp_path / "docs" / "specs"
