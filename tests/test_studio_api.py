@@ -2,6 +2,7 @@
 
 import http.client
 import json
+import subprocess
 import threading
 from pathlib import Path
 
@@ -12,8 +13,10 @@ from agtoosa.graph.server import run_studio_server
 from agtoosa.graph.store import GraphStore
 from agtoosa.graph.visualizer import VisualizerEngine
 from agtoosa.mcp.server import MCPServer
+from agtoosa.review.intelligence import DriftFinding, DriftReport
 from agtoosa.security import approvals
 from agtoosa.workflow import spec_authoring as sa
+from agtoosa.workflow.project_state import record_review, review_state
 from agtoosa.workflow.studio_data import StudioData
 
 from interview_record import record_answers
@@ -204,3 +207,73 @@ def test_the_page_has_five_sections_with_advanced_views_under_graph(project):
     assert all(f'data-view="{view}"' in advanced for view in ("radar", "pipeline", "blast"))
     page = VisualizerEngine(GraphStore(project / ".agtoosa" / "graph.db"), workspace_root=project).generate_html()
     assert "function renderHome" in page and 'switchView((window.location?.protocol || "").startsWith("http") ? "home"' in page
+
+
+def reviewed_repo(tmp_path):
+    root = tmp_path / "reviewed"
+    root.mkdir()
+    (root / "a.py").write_text("x = 1\n", encoding="utf-8")
+    git(root, "init", "-q")
+    save(root, "first")
+    main(["-C", str(root), "graph", "build"])
+    return root, GraphStore(root / ".agtoosa" / "graph.db")
+
+
+def git(root, *args):
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args], cwd=root, check=True,
+                   capture_output=True)
+
+
+def save(root, message):
+    (root / ".gitignore").write_text(".agtoosa/\n", encoding="utf-8")
+    git(root, "add", "-A")
+    git(root, "commit", "-q", "-m", message)
+
+
+def test_a_review_keeps_its_reasons_without_secrets(tmp_path):
+    # DEV-426 AC-1
+    root, store = reviewed_repo(tmp_path)
+    secret = "ghp_" + "a1B2" * 9
+    notes = [DriftFinding("INFO", "BLAST_RADIUS", "note", "a.py")] * 25
+    record_review(store, root, DriftReport("BLOCKED", notes + [DriftFinding("ERROR", "CYCLE", f"loop {secret}", "a.py")]))
+    review = StudioData(root, store).home()["graph"]["review"]
+    assert (review["state"], review["verdict"], review["findings"]) == ("blocked", "BLOCKED", 26)
+    assert len(review["reasons"]) == 20 and review["reasons"][0]["category"] == "CYCLE"
+    assert secret not in json.dumps(review) and "loop" in review["reasons"][0]["message"]
+
+
+def test_text_and_json_reviews_are_both_saved(tmp_path, capsys):
+    # DEV-426 AC-1
+    root, store = reviewed_repo(tmp_path)
+    for flags in ([], ["--json"]):
+        store.set_metadata("last_review_verdict", "")
+        assert review_state(store, root)["state"] == "missing"
+        main(["-C", str(root), "review", *flags])
+        assert review_state(store, root)["state"] == "passed" and review_state(store, root)["at"]
+    capsys.readouterr()
+
+
+def test_an_older_graph_or_damaged_reasons_still_open(tmp_path):
+    # DEV-426 AC-1
+    root, store = reviewed_repo(tmp_path)
+    assert review_state(None, root)["state"] == review_state(store, root)["state"] == "missing"
+    store.set_metadata("last_review_verdict", "APPROVED")
+    assert StudioData(root, store).home()["graph"]["review"]["state"] == "unknown"
+    record_review(store, root, DriftReport("BLOCKED", []))
+    store.set_metadata("last_review_reasons", "{broken")
+    assert review_state(store, root)["state"] == "blocked" and review_state(store, root)["reasons"] == []
+
+
+def test_a_review_goes_out_of_date_with_the_commit_or_the_indexed_code(tmp_path):
+    # DEV-426 AC-3
+    root, store = reviewed_repo(tmp_path)
+    record_review(store, root, DriftReport("APPROVED", []))
+    main(["-C", str(root), "graph", "build", "--clean"])
+    assert review_state(store, root)["state"] == "passed"  # rebuilding the same code changes nothing
+    (root / "a.py").write_text("x = 2\n", encoding="utf-8")
+    main(["-C", str(root), "graph", "build"])
+    assert review_state(store, root)["state"] == "outdated"
+    record_review(store, root, DriftReport("APPROVED", []))
+    save(root, "second")
+    assert review_state(store, root)["state"] == "outdated"
+    assert StudioData(root, store).home()["graph"]["review"]["state"] == "outdated"

@@ -106,6 +106,14 @@ def _note_unchecked_commits(workspace_root: Path) -> None:
               f"were not checked. Run: agtoosa ci review --base-ref {base}", file=sys.stderr)
 
 
+def _save_review(store: GraphStore, workspace_root: Path, report: Any) -> None:
+    from agtoosa.workflow.project_state import record_review
+    try:
+        record_review(store, workspace_root, report)
+    except Exception:
+        pass  # a read-only graph must not fail the review
+
+
 def cmd_lifecycle_review(args: Any, workspace_root: Path) -> int:
     """Review repository working tree and PR diff against graph invariants with intelligence alarms."""
     import json
@@ -123,6 +131,7 @@ def cmd_lifecycle_review(args: Any, workspace_root: Path) -> int:
         machine_engine = ReviewIntelligenceEngine(store, workspace_root)
         machine_engine.junit_path = getattr(args, "junit", None)
         report = machine_engine.review(diff_base=getattr(args, "diff", None))
+        _save_review(store, workspace_root, report)
         result = fd.from_review(report, strict=getattr(args, "strict", False))
         return out.run_with_receipt(args, workspace_root, store, result, scope=report.modified_files or None)
     if not db_path.exists():
@@ -140,13 +149,7 @@ def cmd_lifecycle_review(args: Any, workspace_root: Path) -> int:
     diff_base = getattr(args, "diff", None)
     report = engine.review(diff_base=diff_base)
 
-    try:
-        import datetime
-        store.set_metadata("last_review_at", datetime.datetime.now().isoformat())
-        store.set_metadata("last_review_verdict", report.verdict)
-        store.set_metadata("last_review_findings_count", str(len(report.findings)))
-    except Exception:
-        pass
+    _save_review(store, workspace_root, report)
 
     if getattr(args, "json", False):
         print(json.dumps(report.to_dict(), indent=2))

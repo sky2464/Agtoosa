@@ -71,10 +71,15 @@ class StudioData:
                 "message": str(result.get("message") or ""), "samples": result.get("sample_size"),
                 "finish_50": _day_text(result.get("finish_50")), "finish_80": _day_text(result.get("finish_80"))}
 
+    def review(self) -> Dict[str, Any]:
+        """The last review, its reasons and whether it still describes the current code (DEV-426)."""
+        return self._cached("review", lambda: project_state.review_state(
+            self.store or project_state.open_store(self.root), self.root))
+
     def home(self, private: bool = False) -> Dict[str, Any]:
         """The next step, forecast, graph health, running agents and waiting decisions."""
         snap = self._cached("snapshot", lambda: project_state.snapshot(self.root, self.store))
-        data = {"next": snap["next"], "forecast": self._cached("forecast", self._forecast), "graph": snap["graph"],
+        data = {"next": snap["next"], "forecast": self._cached("forecast", self._forecast), "graph": dict(snap["graph"], review=self.review()),
                 "running": len(snap["runs"]["active"]), "waiting": len(snap["waiting"]), "decisions": []}
         if private:
             data["decisions"] = [str(card.get("question", "")) for card in snap["waiting"]]
