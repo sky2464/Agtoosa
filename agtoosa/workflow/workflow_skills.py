@@ -98,6 +98,8 @@ First read the words typed after `/ag` in the same message. No words, or only th
 
 No `.agtoosa/` folder yet: run `agtoosa onboard` before either one.
 
+Otherwise run `agtoosa ship follow-up` once. If it reports a failed or unfinished item, mention it in one line with its next step, then go on with the request. If all is finished or unknown, say nothing and never wait for it.
+
 ## The next step: `/ag` or `/ag next`
 
 1. `agtoosa next dry` names the one next step, why, the code and tests the project graph links to it, and the slash command that takes it.
@@ -189,7 +191,7 @@ Say what shipped, in which version, and what the follow-ups are in a few lines.
         "Show the Master-Plan: what is open and delivered, linked code and tests, plan health with fixes, and the one next step; read-only.",
         """# Show the Master-Plan and how healthy it is
 
-0. `agtoosa track --request "<request>"` first: follow the status rules it prints.
+0. `agtoosa track --request "<request>"` first: follow the status rules it prints. Then `agtoosa ship follow-up`, once: open your answer with a failed or unfinished item and its next step; if all is finished or unknown, leave it out.
 1. Read-only: never edit `docs/Master-Plan.md`, specs, git state or any file. Tick nothing; every finding names the command that fixes it.
 2. `agtoosa status plan` prints the plan from `docs/Master-Plan.md`: each wave and open epic with its state, then every open story with its tasks and, from the project graph, its code, tests and criteria no test cites. Below that is the health score. Unknown factors stay unknown; never count them as healthy. If it says there is no graph, run `agtoosa graph build` and repeat.
 3. `agtoosa release` shows each planned version with its stories, any story without a fitting version, and the next version by the project's rule. `agtoosa status git` summarises story activity from commit subjects, and `agtoosa next dry` names the one next step.

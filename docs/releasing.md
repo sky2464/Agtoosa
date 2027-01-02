@@ -8,6 +8,13 @@ Agtoosa is published. It is not published to PyPI, the VS Code Marketplace or Op
 beyond the workflow's built-in token are needed. Pushing a release tag is owner-gated: the owner runs
 `/ag-ship`, and has approved it to push the tag of a finished version and to update the public Homebrew tap.
 
+## See what is left after shipping
+
+`agtoosa ship follow-up` reads GitHub once and shows failed checks on the current branch's pull request, a version on
+`main` that is not published, and a `Formula/` version older than the latest release, each with its next step. `/ag`
+and `/ag-status` run it when they start (DEV-431). It changes nothing, never waits for CI, and says unknown without
+`gh`, a sign-in or a network. Add `--json` for the same facts as data.
+
 ## Check delivery history before tagging
 
 Fetch the release tags (`git fetch --tags`) in a clone with history and run `agtoosa release --json`.

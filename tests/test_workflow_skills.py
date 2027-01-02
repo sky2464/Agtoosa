@@ -381,3 +381,11 @@ def test_build_finishes_a_task_with_one_command():
     assert "agtoosa review --strict" not in body and "Stage the change" not in body
     start, loop = body.split("\n1. ", 1)
     assert "`agtoosa graph build`, once" in start and "agtoosa graph build" not in loop
+
+
+def test_start_and_status_check_once_what_shipping_left():
+    # DEV-431 AC-6
+    for name in ("ag", "ag-status"):
+        body = next(w for w in ws.WORKFLOWS if w.name == name).body
+        assert body.count("agtoosa ship follow-up") == 1, name
+        assert "failed or unfinished item" in body and "finished or unknown" in body, name

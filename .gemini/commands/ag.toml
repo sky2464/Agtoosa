@@ -14,6 +14,8 @@ First read the words typed after `/ag` in the same message. No words, or only th
 
 No `.agtoosa/` folder yet: run `agtoosa onboard` before either one.
 
+Otherwise run `agtoosa ship follow-up` once. If it reports a failed or unfinished item, mention it in one line with its next step, then go on with the request. If all is finished or unknown, say nothing and never wait for it.
+
 ## The next step: `/ag` or `/ag next`
 
 1. `agtoosa next dry` names the one next step, why, the code and tests the project graph links to it, and the slash command that takes it.
