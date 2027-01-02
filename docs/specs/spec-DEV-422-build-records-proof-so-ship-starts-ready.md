@@ -37,7 +37,7 @@
 ## 3. Tasks
 
 - [x] **Task 1.1**: Record proof in build loop
-- [ ] **Task 1.2**: Limit ship local tests to scope
+- [x] **Task 1.2**: Limit ship local tests to scope
 
 ## 4. Dependencies
 
@@ -50,3 +50,4 @@
 ## Evidence
 
 - 2027-01-02 Task 1.1: `python -m pytest -q tests/test_build_loop.py -k proof` passed (exit 0)
+- 2027-01-02 Task 1.2: `python -m pytest -q tests/test_build_loop.py tests/test_workflow_skills.py` passed (exit 0)
