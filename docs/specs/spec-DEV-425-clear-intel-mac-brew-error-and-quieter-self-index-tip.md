@@ -49,7 +49,7 @@
 ## 3. Tasks
 
 - [x] **Task 1.1**: Do: Add an Intel `odie` branch to `on_macos` in the formula template, then generate the committed formula again. Change only: `scripts/generate_homebrew_formula.py`, `Formula/agtoosa.rb`, `tests/test_distribution.py`. Leave alone: release workflows, the Linux branch. Test: assert that both the template and the committed formula contain the `odie` message. Done when: `python -m pytest -q tests/test_distribution.py tests/test_update_homebrew_tap.py` passes. Criteria: AC-1, AC-2.
-- [ ] **Task 1.2**: Do: Print the self-index tip only when the graph database is missing or `--clean` is set. Change only: `agtoosa/cli/graph_cmd.py`, `tests/test_cli_contracts.py`. Leave alone: the indexing logic and the other messages. Test: one temporary workspace with a graph and one without. Done when: `python -m pytest -q tests/test_cli_contracts.py` passes. Criteria: AC-3, AC-4.
+- [x] **Task 1.2**: Do: Print the self-index tip only when the graph database is missing or `--clean` is set. Change only: `agtoosa/cli/graph_cmd.py`, `tests/test_cli_contracts.py`. Leave alone: the indexing logic and the other messages. Test: one temporary workspace with a graph and one without. Done when: `python -m pytest -q tests/test_cli_contracts.py` passes. Criteria: AC-3, AC-4.
 
 ## Threat model (STRIDE)
 
@@ -92,3 +92,4 @@ Suggested by the project graph from this spec's own words. Treat it as a startin
 ## Evidence
 
 - 2027-01-02 Task 1.1: `python -m pytest -q tests/test_distribution.py tests/test_update_homebrew_tap.py` passed (exit 0)
+- 2027-01-02 Task 1.2: `python -m pytest -q tests/test_cli_contracts.py` passed (exit 0)

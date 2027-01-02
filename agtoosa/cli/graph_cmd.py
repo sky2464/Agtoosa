@@ -30,14 +30,15 @@ def cmd_graph_build(args: Any, workspace_root: Path) -> int:
     if agents_md_path.exists() and agtoosa_dir.exists() and (agtoosa_dir / "core").exists():
         is_agtoosa_project = True
     
-    if is_agtoosa_project:
-        print("ℹ️  Self-indexing AgToosa workspace (to index another project: cd /path/to/project && agtoosa graph build)\n")
-    
     db_path = get_default_db_path(workspace_root)
+    clean = getattr(args, "clean", False)
+    # DEV-425: show the tip only on a first build or a clean rebuild.
+    if is_agtoosa_project and (clean or not db_path.exists()):
+        print("ℹ️  Self-indexing AgToosa workspace (to index another project: cd /path/to/project && agtoosa graph build)\n")
+
     store = GraphStore(db_path)
     engine = ParserEngine()
 
-    clean = getattr(args, "clean", False)
     action_str = "Rebuilding" if clean else "Building"
     print(f"🧠 {action_str} AgToosa Knowledge Graph at {db_path}...", flush=True)
 
