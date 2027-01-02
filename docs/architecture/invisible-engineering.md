@@ -117,7 +117,7 @@ Use matched fixtures and the same editor behavior. Measure first useful result, 
 | Routine task | One request, zero unnecessary questions or formal specs, no duplicate identical local verification |
 | Quick / Standard / Advanced orchestration | Under 5 / 15 / 30 seconds respectively, measured separately from implementation, required checks and external waits |
 | Terminal return | Under 10 seconds after confirmed handoff; no AI session needed for the delegated build |
-| Later parallel publishing | Investigate a 30–50% reduction over comparable runs; report queue variability separately |
+| Later parallel publishing | Investigate whether it shortens comparable release runs; report queue variability separately |
 | Safety | Zero bypassed mandatory gates, unsupported success claims, lost supported platforms, duplicate remote effects or unauthorized writes |
 
 Benchmark timing is advisory until stable baselines exist. Correctness, evidence, authorization and no duplicate side effects are hard requirements. Keep changes reversible by switching to Manual mode and retaining explicit commands.
