@@ -9,7 +9,7 @@ Everything beyond the [getting started steps](../README.md): all commands, setup
 - **Token-budgeted context.** Compile the smallest relevant subgraph for an AI assistant under a hard token limit. Measured on the pinned offline task set (simulated reading policy, 43 files): 2.3% fewer tokens [claim:context-token-savings-pct] and 9.3% fewer tool calls [claim:context-tool-call-savings-pct] than raw file reading, with the same task success. Reproduce with `agtoosa benchmark context --check-claims`; details in [docs/context-benchmark.md](context-benchmark.md).
 - **Architecture gate.** Detect dependency cycles and layer violations from the CLI, a git hook or CI.
 - **MCP server.** Claude Code, Cursor, Windsurf, Copilot and OpenCode query the graph directly.
-- **Studio.** An interactive web UI for dependencies, clusters, hubs and drift.
+- **Studio.** A web page with the next step, specs, plan and agent runs, and a code graph with dependencies, risk and blast radius.
 - **Delivery gate.** Trace each story from spec to code to passing tests before you ship.
 
 ## Setup options
