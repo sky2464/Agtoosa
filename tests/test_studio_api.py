@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from agtoosa.cli.main import main
+from agtoosa.core.model import Edge, EdgeType, Node, NodeType
 from agtoosa.graph.server import run_studio_server
 from agtoosa.graph.store import GraphStore
 from agtoosa.graph.visualizer import VisualizerEngine
@@ -305,6 +306,13 @@ def test_home_and_plan_show_the_same_open_work(tmp_path):
     assert [s["story"] for s in studio.specs()["needs_spec"]] == ["DEV-002"]
 
 
+def test_open_work_lists_a_story_after_the_ones_it_depends_on(tmp_path):
+    # DEV-426 AC-4
+    write_plan(tmp_path, {"DEV-001": {"title": "Second", "status": "ready", "depends_on": ["DEV-002"]},
+                          "DEV-002": {"title": "First", "status": "ready"}})
+    assert [r["story"] for r in StudioData(tmp_path).plan()["rows"]] == ["DEV-002", "DEV-001"]
+
+
 def test_this_project_has_closed_the_measured_parity_rows():
     # DEV-426 AC-4
     plan = json.loads((Path(__file__).parent.parent / "docs" / "plan" / "plan.json").read_text(encoding="utf-8"))
@@ -343,3 +351,24 @@ def test_specs_list_open_work_then_every_finished_story_newest_first(tmp_path):
     assert [s["story"] for s in stories] == ["DEV-004", "DEV-009", "DEV-003", "DEV-002", "DEV-001"]
     assert [s["archived"] for s in stories] == [False, True, True, False, True]
     assert stories[1]["criteria"][0]["text"] == "It works." and stories[1]["approval"] is None
+
+
+def test_home_lists_what_shipped_most_recently_first(tmp_path):
+    # DEV-428 AC-1
+    (tmp_path / "docs").mkdir()
+    rows = [f"| DEV-00{n} | **S{n}** | Shipped 2026-12-0{day} |" for n, day in ((1, 3), (2, 9), (3, 1))]
+    (tmp_path / "docs" / "Master-Plan.md").write_text("\n".join(rows), encoding="utf-8")
+    home = StudioData(tmp_path).home()
+    assert home["open"] == [] and home["next"]["skill"] == "/ag-plan"
+    assert [r["story"] for r in home["recent"]] == ["DEV-002", "DEV-001", "DEV-003"]
+
+
+def test_references_without_a_match_are_split_by_whether_the_project_defines_the_name(tmp_path):
+    # DEV-428 AC-5
+    store = GraphStore(tmp_path / "g.db")
+    store.insert_batch(
+        [Node(id="func:a.py:run", name="run", node_type=NodeType.FUNCTION, path="a.py")],
+        [Edge(source_id="func:a.py:run", target_id=target, edge_type=EdgeType.CALLS, provenance="unresolved")
+         for target in ("func:json.dumps", "func:print", "func:other.run")])
+    engine = VisualizerEngine(store, workspace_root=tmp_path)
+    assert engine.extract_graph_data()["workspaceMetadata"]["unmatched"] == {"outside": 2, "unclear": 1}

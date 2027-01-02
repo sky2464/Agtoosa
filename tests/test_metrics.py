@@ -201,6 +201,16 @@ class TestMetrics(unittest.TestCase):
         self.assertEqual(health["grade"], "A+")
         self.assertFalse(any("verification" in w.lower() for w in health["warnings"]))
 
+    def test_the_reasons_for_the_grade_add_up_to_what_is_missing(self):
+        # DEV-428 AC-4
+        loop = [Node(id=f"func:loop.py:g{i}", name=f"g{i}", node_type=NodeType.FUNCTION, path="loop.py") for i in range(2)]
+        self.store.insert_batch(loop, [Edge(source_id=loop[i].id, target_id=loop[1 - i].id, edge_type=EdgeType.IMPORTS) for i in range(2)])
+        self.store.insert_batch([Node(id="func:alone.py:h", name="h", node_type=NodeType.FUNCTION, path="alone.py")], [])
+        health = self._scorecard_with_verified(3)
+        self.assertEqual(len(health["deductions"]), 3, health["deductions"])
+        self.assertEqual(sum(d["points"] for d in health["deductions"]), 100 - health["score"])
+        self.assertTrue(all(d["reason"] and d["fix"] for d in health["deductions"]))
+
     def test_health_scorecard_counts_only_unreferenced_executable_files(self):
         nodes = [
             Node(id="file:README.md", name="README.md", node_type=NodeType.DOC, path="README.md"),

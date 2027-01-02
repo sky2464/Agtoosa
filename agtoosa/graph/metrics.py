@@ -259,7 +259,7 @@ class MetricsEngine:
             return {"score": 100, "grade": "A+", "warnings": []}
 
         warnings = []
-        deductions = 0
+        deductions: List[Dict[str, Any]] = []  # each reason the grade is below 100, in everyday words, with its points
 
         # Check isolated code symbols / executable components
         isolated = [
@@ -278,12 +278,14 @@ class MetricsEngine:
         ]
         if isolated:
             warnings.append(f"{len(isolated)} disconnected/isolated nodes detected.")
-            deductions += min(15, len(isolated) * 2)
+            deductions.append({"reason": "Code that nothing uses and that uses nothing", "points": min(15, len(isolated) * 2),
+                               "fix": f"{len(isolated)} found, for example {', '.join(isolated[:3])}."})
 
         # Check circular dependencies
         if cycles:
             warnings.append(f"{len(cycles)} circular dependency chain(s) detected.")
-            deductions += min(35, len(cycles) * 10)
+            deductions.append({"reason": "Circular imports", "points": min(35, len(cycles) * 10),
+                               "fix": f"{len(cycles)} found. See Risk and health."})
 
         # Check verified code symbols
         code_nodes = [
@@ -303,22 +305,26 @@ class MetricsEngine:
         # Calibrated verification curve (DEV-059)
         if len(code_nodes) > 5:
             if test_ratio >= 0.80:
-                pass  # Full trust: 0 deduction
+                lost = 0  # Full trust
             elif test_ratio >= 0.60:
                 warnings.append(f"Minor test verification gap: {int(test_ratio * 100)}% of code units verified (target: >=80%).")
-                deductions += 5
+                lost = 5
             elif test_ratio >= 0.40:
                 warnings.append(f"Moderate test verification gap: only {int(test_ratio * 100)}% of code units verified.")
-                deductions += 12
+                lost = 12
             elif test_ratio >= 0.20:
                 warnings.append(f"High test verification risk: only {int(test_ratio * 100)}% of code units verified.")
-                deductions += 20
+                lost = 20
             else:
                 warnings.append(f"Severe test verification debt: only {int(test_ratio * 100)}% of code units verified.")
-                deductions += 30
+                lost = 30
+            if lost:
+                deductions.append({"reason": "Code without a test that calls it", "points": lost,
+                                   "fix": f"{tested_count:,} of {len(code_nodes):,} functions and classes are called by a test. "
+                                          "No points are lost from 80%."})
 
         # Score computation
-        score = max(0, 100 - deductions)
+        score = max(0, 100 - sum(d["points"] for d in deductions))
         if score >= 95:
             grade = "A+"
         elif score >= 90:
@@ -336,6 +342,7 @@ class MetricsEngine:
             "score": score,
             "grade": grade,
             "warnings": warnings,
+            "deductions": deductions,
             "isolated_count": len(isolated),
             "cycle_count": len(cycles),
             "code_units_count": len(code_nodes),
