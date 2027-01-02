@@ -1,7 +1,7 @@
 # DEV-425: Clear Intel Mac brew error and quieter self-index tip
 
 > **Cycle:** DEV-425  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.9  
 > **Change:** fix  
 > **Type:** story  
