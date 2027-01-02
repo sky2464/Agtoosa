@@ -50,7 +50,7 @@ See the [release decisions and user journeys](../architecture/invisible-engineer
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Do: Create a reproducible local runner with identical fixtures and scripted edits for direct and managed paths. Report cold and warm samples, median, p95, time to first result, total time and orchestration excluding edit, required tests and external delay. Change only: `agtoosa/benchmark/workflow_friction.py`, `scripts/benchmark_workflow.py`, `tests/test_workflow_friction.py`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Use a controlled clock for aggregation and run paired copy, feature, shared contract, migration and recovery scenarios. Include the AC-5 scenario as a regression fixture. Done when: `python -m pytest -q tests/test_workflow_friction.py` passes with regression cases for AC-1 and AC-2, plus AC-5.
+- [x] **Task 1.1**: Do: Create a reproducible local runner with identical fixtures and scripted edits for direct and managed paths. Report cold and warm samples, median, p95, time to first result, total time and orchestration excluding edit, required tests and external delay. Change only: `agtoosa/benchmark/workflow_friction.py`, `scripts/benchmark_workflow.py`, `tests/test_workflow_friction.py`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Use a controlled clock for aggregation and run paired copy, feature, shared contract, migration and recovery scenarios. Include the AC-5 scenario as a regression fixture. Done when: `python -m pytest -q tests/test_workflow_friction.py` passes with regression cases for AC-1 and AC-2, plus AC-5.
 
 - [ ] **Task 2.1**: Do: Run scripted host journeys in temporary projects and document reproducible comparison commands, mode rollback, timing limitations and unsupported-host fallback. Compare final effects as well as timings. For AC-6 and AC-7 assert the exact next decision or stop after each scripted reply, including a long case that still has one substantive gap, a single-reply completion and a stalled blocker. Compare two branching answers, clear and vague full specs, accepted assumptions, a changed constraint and an isolated edit. Assert no premature writes and count avoidable interruptions separately. Change only: `tests/test_autopilot_journeys.py`, `docs/autopilot-validation.md`. Leave alone: unrelated workflows, existing user content and release permissions. Test: Cover activation, no-slash edit, explanation, save-only, interrupted resume, critical refusal, release handoff, explicit legacy commands and uninstall. Done when: `python -m pytest -q tests/test_autopilot_journeys.py` passes with regression cases for AC-3 and AC-4.
 
@@ -90,3 +90,7 @@ See the [release decisions and user journeys](../architecture/invisible-engineer
 
 - 2027-01-01: Preserve the research-first smart interview for all full plans and specs, including clear requests. Check scope drift and exclude required questions from friction penalties. (after approval; needs re-approval)
 - 2027-01-01: Use one short question per turn and stop on decision coverage, not question counts. Pause without repetition when blocked. (after approval; needs re-approval)
+
+## Evidence
+
+- 2027-01-01 Task 1.1: `../Agtoosa/.venv/bin/python -m pytest -q tests/test_workflow_friction.py` passed (exit 0)
