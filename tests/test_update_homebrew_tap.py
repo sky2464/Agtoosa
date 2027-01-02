@@ -68,7 +68,7 @@ def test_a_doubtful_formula_never_reaches_the_tap(tmp_path, tap, text, version, 
 
 
 def test_the_committed_formula_can_be_checked():  # DEV-406 AC-1
-    assert len(tap_script.archives((ROOT / "Formula/agtoosa.rb").read_text(encoding="utf-8"))) == 3
+    assert len(tap_script.archives((ROOT / "Formula/agtoosa.rb").read_text(encoding="utf-8"))) == 2
 
 
 def test_the_release_guide_updates_the_tap_last():  # DEV-406 AC-3
