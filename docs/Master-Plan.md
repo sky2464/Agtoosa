@@ -61,6 +61,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | 0.1.8 | Released | 2027-01-01 | 1 of 1 stories done | DEV-423 |
 | 0.1.9 | Released | 2027-01-02 | 6 of 6 stories done | DEV-419, DEV-420, DEV-421, DEV-422, DEV-424, DEV-425 |
 | 0.1.10 | Released | 2027-01-02 | 3 of 3 stories done | DEV-426, DEV-427, DEV-428 |
+| 0.1.11 | Planned | — | 0 of 3 stories done | DEV-429, DEV-430, DEV-431 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -178,6 +179,9 @@ Build order: 409 + 413, then 410 + 411, then 412, then 414 + 416, then 415 + 417
 
 | # | Story | Title | Issue | Spec | Parallel |
 |---|---|---|---|---|---|
+| 1 | DEV-429 | Finish a task with one command | — | [spec](specs/spec-DEV-429-finish-a-task-with-one-command.md) | n/a |
+| 2 | DEV-430 | Suggest shipping only when the review is current | — | [spec](specs/spec-DEV-430-suggest-shipping-only-when-the-review-is-current.md) | n/a |
+| 3 | DEV-431 | Show failed checks and unfinished releases after shipping | — | [spec](specs/spec-DEV-431-show-failed-checks-and-unfinished-releases-after-shipping.md) | n/a |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
