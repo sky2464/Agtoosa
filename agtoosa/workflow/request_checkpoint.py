@@ -10,7 +10,7 @@ import json
 import os
 import re
 import subprocess
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from agtoosa.core.security import redact_secrets
@@ -66,7 +66,7 @@ def save(root: Path, next_action: str, task: str = "", evidence: Iterable[str] =
         raise CheckpointError("task must look like 'DEV-1 Task 1.1'")
     refs = []
     for ref in evidence:
-        if Path(ref).is_absolute() or ".." in Path(ref).parts or redact_secrets(ref) != ref or not KEY.match(ref):
+        if PureWindowsPath(ref).anchor or ".." in PureWindowsPath(ref).parts or redact_secrets(ref) != ref or not KEY.match(ref):
             raise CheckpointError(f"evidence must be a plain path inside the project: {redact_secrets(ref)[:60]}")
         refs.append(ref)
     ops: List[Dict[str, str]] = []
