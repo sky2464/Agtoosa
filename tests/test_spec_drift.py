@@ -463,3 +463,24 @@ def test_lost_proof_is_seen_when_the_base_had_to_be_downloaded(tmp_path):
     clone = latest_commit_only(tmp_path)
     seen = [_blocked(clone, "origin/main")["findings"], _blocked(up, "main")["findings"]]
     assert [f.message for f in seen[0]] == [f.message for f in seen[1]] and seen[0]
+
+
+def test_moving_an_unbuilt_story_to_another_release_is_not_drift(tmp_path):
+    # DEV-423 AC-1
+    import subprocess
+
+    from agtoosa.workflow import spec_drift
+
+    def git(*args):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=tmp_path, check=True, capture_output=True)
+
+    spec = tmp_path / "docs" / "specs" / "spec-DEV-001-x.md"
+    spec.parent.mkdir(parents=True)
+    spec.write_text("# DEV-001: X\n\n> **Target version:** 0.1.8  \n\nbody\n", encoding="utf-8")
+    git("init", "-q")
+    git("add", ".")
+    git("commit", "-qm", "spec")
+    spec.write_text("# DEV-001: X\n\n> **Target version:** 0.1.9  \n\nbody\n", encoding="utf-8")
+    assert spec_drift.retargeted_specs(tmp_path, "HEAD") == {"docs/specs/spec-DEV-001-x.md"}
+    spec.write_text("# DEV-001: X\n\n> **Target version:** 0.1.9  \n\nother body\n", encoding="utf-8")
+    assert spec_drift.retargeted_specs(tmp_path, "HEAD") == set()
