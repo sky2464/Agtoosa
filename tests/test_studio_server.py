@@ -60,7 +60,7 @@ class TestStudioServer(unittest.TestCase):
         status, html = self._request("/")
         self.assertEqual(status, 200)
         self.assertIn("<!DOCTYPE html>", html)
-        self.assertIn("Agtoosa Studio — Architecture Command Center", html)
+        self.assertIn("<title>Agtoosa Studio</title>", html)
 
         status, graph_json = self._request("/api/graph")
         self.assertEqual(status, 200)

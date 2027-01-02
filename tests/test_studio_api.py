@@ -197,14 +197,14 @@ def test_studio_next_and_the_mcp_tool_agree(project, capsys):
         assert (other["story"], other["phase"], other["reason"]) == (studio["story"], studio["phase"], studio["reason"])
 
 
-def test_the_page_has_five_sections_with_advanced_views_under_graph(project):
+def test_the_page_has_five_sections_with_the_code_views_under_graph(project):
     # DEV-291 AC-1 AC-2 AC-7
     html = (WEB / "index.html").read_text(encoding="utf-8")
     nav = html.split('<nav class="perspective-switcher"')[1].split("</nav>")[0]
     assert [part.split("</span>")[1].split("<")[0].strip() for part in nav.split("<button")[1:]] == \
         ["Home", "Graph", "Specs", "Plan", "Agents"]
-    advanced = html.split('<details class="graph-advanced">')[1].split("</details>")[0]
-    assert all(f'data-view="{view}"' in advanced for view in ("radar", "pipeline", "blast"))
+    tabs = html.split('<nav id="graph-subnav"')[1].split("</nav>")[0]
+    assert all(f'data-view="{view}"' in tabs for view in ("overview", "c4", "network", "radar", "pipeline", "blast"))
     page = VisualizerEngine(GraphStore(project / ".agtoosa" / "graph.db"), workspace_root=project).generate_html()
     assert "function renderHome" in page and 'switchView((window.location?.protocol || "").startsWith("http") ? "home"' in page
 

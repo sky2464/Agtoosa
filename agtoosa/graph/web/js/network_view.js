@@ -326,7 +326,7 @@
       scenarios.forEach((sc, idx) => {
         const opt = document.createElement("option");
         opt.value = idx;
-        opt.textContent = `${sc.icon} ${sc.name} (${sc.badge})`;
+        opt.textContent = sc.name;
         scenarioSelect.appendChild(opt);
       });
 
@@ -464,7 +464,6 @@
         stepPillsContainer.appendChild(pill);
       });
 
-      document.getElementById("pb-card-icon").textContent = curSc.icon || "⚡";
       document.getElementById("pb-card-badge").textContent = `Step ${step.stepNum}: ${step.subsystem}`;
       document.getElementById("pb-card-title").textContent = step.title;
       document.getElementById("pb-card-desc").textContent = step.description;

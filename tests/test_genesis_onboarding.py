@@ -58,10 +58,8 @@ class TestGenesisOnboarding(unittest.TestCase):
 
             # Verify presence of Genesis Launchpad elements
             self.assertIn("view-genesis", html)
-            self.assertIn("btn-mode-toggle", html)
             self.assertIn("btn-enforce-agents", html)
             self.assertIn("btn-preview-cockpit", html)
-            self.assertIn("advanced-tab", html)
 
             self.assertIn("genesis-findings-list", html)
             self.assertIn("btn-copy-cmd", html)
@@ -77,7 +75,7 @@ class TestGenesisOnboarding(unittest.TestCase):
             # Verify no hardcoded "+2.4% vs last commit" or static "~74% Saved" (DEV-059)
             self.assertNotIn("+2.4% vs last commit", html)
             self.assertNotIn("~74% Saved", html)
-            self.assertIn("kpi-grade-delta", html)
+            self.assertIn("function gradeChangeText", html)
 
     def test_proof_counts_criteria_that_a_test_cites(self):
         # DEV-426 AC-7

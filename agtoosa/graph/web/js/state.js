@@ -53,61 +53,19 @@
     };
     const plainEnglishFindings = DATA.plainEnglishFindings || [];
 
-    // Mode management (Simple vs Advanced)
-    let currentMode = localStorage.getItem("agtoosa_mode") || "simple";
-
     // A missing grade is shown as missing, never as a good one.
     function gradeText() {
       return healthData.grade ? `Grade ${healthData.grade}, ${healthData.score} of 100` : "Not graded yet";
     }
 
-    // Update Executive KPIs
-    const kpiGrade = document.getElementById("kpi-grade");
-    if (kpiGrade) kpiGrade.textContent = gradeText();
-    const scoreGrade = document.getElementById("score-grade");
-    if (scoreGrade) scoreGrade.textContent = healthData.grade || "–";
-
-    // Dynamic Commit / Snapshot Delta (DEV-059)
-    const kpiGradeDelta = document.getElementById("kpi-grade-delta");
-    const delta = healthData.score_delta;
-    let deltaText = "";
-    let deltaColor = "var(--text-dim, #94a3b8)";
-
-    if (delta !== null && delta !== undefined) {
-      if (delta > 0) {
-        deltaText = `${delta} points above the first grade`;
-        deltaColor = "#34d399";
-      } else if (delta < 0) {
-        deltaText = `${-delta} points below the first grade`;
-        deltaColor = "var(--danger, #f43f5e)";
-      } else {
-        deltaText = "Same as the first grade";
-        deltaColor = "var(--text-dim, #94a3b8)";
-      }
+    function gradeChangeText() {
+      const delta = healthData.score_delta;
+      if (delta === null || delta === undefined) return "";
+      if (!delta) return "Same as the first grade";
+      return `${Math.abs(delta)} points ${delta > 0 ? "above" : "below"} the first grade`;
     }
 
-    if (kpiGradeDelta) {
-      kpiGradeDelta.textContent = deltaText;
-      kpiGradeDelta.style.color = deltaColor;
-    }
-
-    const kpiCycles = document.getElementById("kpi-cycles");
-    if (kpiCycles) {
-      kpiCycles.textContent = `${cycleData.length} Cycles (${cycleData.length === 0 ? 'Clean' : 'Warning'})`;
-      if (cycleData.length > 0) kpiCycles.style.color = "var(--danger)";
-    }
-    const scoreCycles = document.getElementById("score-cycles");
-    if (scoreCycles) {
-      scoreCycles.textContent = `${cycleData.length}`;
-      if (cycleData.length > 0) scoreCycles.style.color = "var(--danger)";
-    }
-
-    const kpiHubs = document.getElementById("kpi-hubs");
-    if (kpiHubs) kpiHubs.textContent = `${topHubsData.length} Monitored`;
-    const scoreHubs = document.getElementById("score-hubs");
-    if (scoreHubs) scoreHubs.textContent = `${topHubsData.length}`;
-
-    // Ground Overview Metrics Dynamically
+    // How far the graph itself can be trusted
     const trustLine = document.getElementById("ov-graph-trust");
     if (trustLine && DATA.graphTrust?.version === 1) {
       const { status, freshness, coverage, reasons } = DATA.graphTrust;

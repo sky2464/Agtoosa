@@ -9,9 +9,11 @@
         btn.setAttribute("aria-current", current ? "page" : "false");
       });
       document.querySelectorAll(".sub-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.view === viewName);
+        const current = btn.dataset.view === viewName;
+        btn.classList.toggle("active", current);
+        btn.setAttribute("aria-current", current ? "page" : "false");
       });
-      // The graph's own menus and figures stay with the graph.
+      // The Graph title and its tabs stay with the graph.
       document.body.classList.toggle("studio-screen", !inGraph);
 
       document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
@@ -50,7 +52,6 @@
     document.querySelectorAll(".section-btn, .sub-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         switchView(btn.dataset.view);
-        btn.closest?.("details")?.removeAttribute("open");
       });
     });
 
@@ -69,19 +70,19 @@
         .slice(0, 8);
 
       if (matches.length === 0) {
-        searchDropdown.innerHTML = '<div style="padding: 12px; color: var(--text-muted); font-size: 0.78rem; text-align: center;">No matching symbols or files found.</div>';
+        searchDropdown.innerHTML = '<div class="search-empty">Nothing matches.</div>';
         searchDropdown.classList.add("show");
         return;
       }
 
       searchDropdown.innerHTML = matches.map(m => `
-        <div class="search-item" onclick="selectSearchItem(${jsArg(m.data.id)})">
-          <div class="search-item-left">
-            <span class="search-item-name">${escapeHtml(m.data.name)}</span>
+        <button type="button" class="search-item" onclick="selectSearchItem(${jsArg(m.data.id)})">
+          <span class="search-item-left">
+            <span>${escapeHtml(m.data.name)}</span>
             <span class="search-item-path">${escapeHtml(m.data.path || '')}${m.data.start_line ? ':L' + m.data.start_line : ''}</span>
-          </div>
-          <span class="badge" style="background: ${m.data.color || '#38bdf8'}25; color: ${m.data.color || '#38bdf8'}; font-size: 0.65rem;">${escapeHtml(m.data.type)}</span>
-        </div>
+          </span>
+          <span class="badge">${escapeHtml(m.data.type)}</span>
+        </button>
       `).join('');
       searchDropdown.classList.add("show");
     }
@@ -111,7 +112,12 @@
       if (e.key === "Escape") {
         searchDropdown.classList.remove("show");
         sidebar.classList.remove("active");
-        welcomeModal.classList.remove("show");
+        closeHelp();
+      }
+      // Rows and cards that open something work with Enter and Space, like buttons.
+      if ((e.key === "Enter" || e.key === " ") && e.target?.matches?.('[role="button"], tr[tabindex]')) {
+        e.preventDefault();
+        e.target.click();
       }
     });
 
@@ -122,47 +128,34 @@
         if (currentSelectedEntity) {
           copyAiContext(currentSelectedEntity.id);
         } else {
-          showToast("💡 Click any subsystem or symbol to inspect and export its AI Context Pack!");
+          showToast("Choose some code first, then Export copies a summary of it for your coding agent.");
         }
       });
     }
 
-    // Guide Modal
+    // Help
     const welcomeModal = document.getElementById("welcome-modal");
-    document.getElementById("btn-guide").addEventListener("click", () => welcomeModal.classList.add("show"));
-    document.getElementById("modal-close").addEventListener("click", () => welcomeModal.classList.remove("show"));
-    document.getElementById("btn-explore-studio").addEventListener("click", () => welcomeModal.classList.remove("show"));
-    welcomeModal.addEventListener("click", e => {
-      if (e.target === welcomeModal) welcomeModal.classList.remove("show");
+    const helpButton = document.getElementById("btn-guide");
+    const helpClose = document.getElementById("modal-close");
+
+    function closeHelp() {
+      if (!welcomeModal.classList.contains("show")) return;
+      welcomeModal.classList.remove("show");
+      helpButton.focus();
+    }
+
+    helpButton.addEventListener("click", () => {
+      welcomeModal.classList.add("show");
+      helpClose.focus();
     });
-
-    // Mode Switcher (DEV-058)
-    const btnModeToggle = document.getElementById("btn-mode-toggle");
-    const modeIcon = document.getElementById("mode-icon");
-    const modeText = document.getElementById("mode-text");
-
-    function applyMode(mode) {
-      currentMode = mode;
-      localStorage.setItem("agtoosa_mode", mode);
-      if (mode === "advanced") {
-        document.body.classList.add("advanced-mode");
-        if (modeIcon) modeIcon.textContent = "⚡";
-        if (modeText) modeText.textContent = "Advanced Mode";
-      } else {
-        document.body.classList.remove("advanced-mode");
-        if (modeIcon) modeIcon.textContent = "🌿";
-        if (modeText) modeText.textContent = "Simple Mode";
-      }
-    }
-
-    if (btnModeToggle) {
-      applyMode(currentMode);
-      btnModeToggle.addEventListener("click", () => {
-        const nextMode = (currentMode === "simple") ? "advanced" : "simple";
-        applyMode(nextMode);
-        showToast(nextMode === "advanced" ? "⚡ Advanced Architect Mode enabled" : "🌿 Simple Developer Mode enabled");
-      });
-    }
+    helpClose.addEventListener("click", closeHelp);
+    welcomeModal.addEventListener("click", e => {
+      if (e.target === welcomeModal) closeHelp();
+    });
+    // Close is the only control in the dialog, so Tab stays on it.
+    welcomeModal.addEventListener("keydown", e => {
+      if (e.key === "Tab") e.preventDefault();
+    });
 
     // Only findings that need something are listed; the rest is already on the page as a fact.
     function renderFindings(containerId, findings) {
@@ -195,8 +188,8 @@
             body: JSON.stringify({ with_git_hooks: true })
           });
           const data = await res.json();
-          if (!res.ok) return showToast("⚠️ " + data.error);
-          showToast("🤖 AI Agent instructions successfully generated in AGENTS.md & CLAUDE.md!");
+          if (!res.ok) return showToast(data.error);
+          showToast("Wrote AGENTS.md and CLAUDE.md.");
           const card = document.getElementById(`finding-card-${findingId}`);
           if (card) {
             const btn = card.querySelector(".finding-action-btn");
@@ -207,11 +200,11 @@
           }
           workspaceMetadata.agentRulesInstalled = true;
         } catch (err) {
-          showToast("⚠️ Could not contact server: " + err.message);
+          showToast("Studio did not answer: " + err.message);
         }
       } else if (finding.action_command) {
         navigator.clipboard?.writeText(finding.action_command);
-        showToast(`📋 Copied command: ${finding.action_command}`);
+        showToast(`Copied: ${finding.action_command}`);
       }
     };
 
@@ -226,12 +219,12 @@
             body: JSON.stringify({ with_git_hooks: true })
           });
           const data = await res.json();
-          if (!res.ok) return showToast("⚠️ " + data.error);
-          showToast("🤖 AI Agent rules installed into AGENTS.md & CLAUDE.md!");
+          if (!res.ok) return showToast(data.error);
+          showToast("Wrote AGENTS.md and CLAUDE.md.");
           btnEnforceAgents.textContent = "Agents are set up";
           workspaceMetadata.agentRulesInstalled = true;
         } catch (e) {
-          showToast("⚠️ Failed to enforce rules: " + e.message);
+          showToast("Could not set up agents: " + e.message);
         }
       });
     }
@@ -243,7 +236,6 @@
         window.cockpitUnlocked = true;
         document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
         document.getElementById("view-overview")?.classList.add("active");
-        showToast("👁️ Viewing Full Architecture Cockpit");
       });
     }
 
@@ -255,10 +247,13 @@
         if (cmd) {
           navigator.clipboard?.writeText(cmd);
           const toastFn = window.showToast || showToast;
-          if (toastFn) toastFn(`📋 Copied: ${cmd}`);
+          if (toastFn) toastFn(`Copied: ${cmd}`);
         }
       }
     });
+
+    const brandWorkspace = document.getElementById("brand-workspace");
+    if (brandWorkspace) brandWorkspace.textContent = workspaceMetadata.workspaceName || "";
 
     const genesisWsName = document.getElementById("genesis-workspace-name");
     if (genesisWsName) genesisWsName.textContent = workspaceMetadata.workspaceName || "your project";
@@ -299,6 +294,7 @@
 
       const health = studioCard(box, "Code health");
       runsNode(health, "p", gradeText(), "studio-headline");
+      if (gradeChangeText()) runsNode(health, "p", gradeChangeText(), "runs-meta");
 
       const facts = runsNode(box, "div", null, "fact-list");
       factRow(facts, "Circular imports", String(cycleData.length), "radar");

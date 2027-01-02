@@ -4,573 +4,385 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Agtoosa Studio — Architecture Command Center</title>
+  <title>Agtoosa Studio</title>
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/views.css">
 </head>
 <body>
 
-  <div id="studio-session-notice" role="status" hidden
-    style="padding:8px 16px;background:#78350f;color:#fef3c7;font-size:0.85rem;text-align:center;"></div>
+  <div id="studio-session-notice" role="status" hidden></div>
 
-  <!-- Top Command Header -->
-  <header>
-    <div class="brand-section">
-      <div class="brand-icon">🏛️</div>
-      <div class="brand-logo">
-        <span>Agtoosa</span>
+  <div class="app">
+    <aside class="side-nav">
+      <div class="brand">
+        <div class="brand-name">Agtoosa Studio</div>
+        <div class="brand-workspace" id="brand-workspace"></div>
       </div>
-      <span class="brand-badge">v{{AGTOOSA_VERSION}}</span>
-    </div>
+      <nav class="perspective-switcher" aria-label="Sections">
+        <button class="tab-btn nav-item section-btn" type="button" data-view="home" id="tab-home" data-section="home"><span class="nav-icon icon-home" aria-hidden="true"></span> Home</button>
+        <button class="tab-btn nav-item section-btn active" type="button" data-view="overview" data-section="graph"><span class="nav-icon icon-graph" aria-hidden="true"></span> Graph</button>
+        <button class="tab-btn nav-item section-btn" type="button" data-view="specs" id="tab-specs" data-section="specs"><span class="nav-icon icon-specs" aria-hidden="true"></span> Specs</button>
+        <button class="tab-btn nav-item section-btn" type="button" data-view="plan" id="tab-plan" data-section="plan"><span class="nav-icon icon-plan" aria-hidden="true"></span> Plan</button>
+        <button class="tab-btn nav-item section-btn" type="button" data-view="runs" id="tab-runs" hidden data-section="agents"><span class="nav-icon icon-agents" aria-hidden="true"></span> Agents</button>
+      </nav>
+    </aside>
 
-    <!-- Perspective Switcher Tabs -->
-    <nav class="perspective-switcher" aria-label="Sections">
-      <button class="tab-btn section-btn" type="button" data-view="home" id="tab-home" data-section="home"><span aria-hidden="true">🏠</span> Home</button>
-      <button class="tab-btn section-btn active" type="button" data-view="overview" data-section="graph"><span aria-hidden="true">🌐</span> Graph</button>
-      <button class="tab-btn section-btn" type="button" data-view="specs" id="tab-specs" data-section="specs"><span aria-hidden="true">📄</span> Specs</button>
-      <button class="tab-btn section-btn" type="button" data-view="plan" id="tab-plan" data-section="plan"><span aria-hidden="true">🗓️</span> Plan</button>
-      <button class="tab-btn section-btn" type="button" data-view="runs" id="tab-runs" hidden data-section="agents"><span aria-hidden="true">🤖</span> Agents</button>
-    </nav>
+    <div class="main-column">
+      <header class="topbar">
+        <div class="search-wrapper">
+          <span class="icon icon-search" aria-hidden="true"></span>
+          <input type="text" id="search-input" class="search-input-box" placeholder="Search code and stories" aria-label="Search code and stories" autocomplete="off">
+          <span class="search-kbd" aria-hidden="true">Ctrl K</span>
+          <div id="search-dropdown"></div>
+        </div>
+        <div class="topbar-end">
+          <span>v{{AGTOOSA_VERSION}}</span>
+          <button id="btn-guide" type="button">Help</button>
+        </div>
+      </header>
 
-    <!-- Quick Controls & Omni-Search -->
-    <div class="controls-bar">
-      <button id="btn-mode-toggle" class="mode-toggle-btn" title="Toggle Simple Mode vs Advanced Mode">
-        <span id="mode-icon">🌿</span> <span id="mode-text">Simple Mode</span>
-      </button>
-      <div class="search-wrapper">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="search-input" class="search-input-box" placeholder="Search symbol, file..." autocomplete="off">
-        <span class="search-kbd">⌘K</span>
-        <div id="search-dropdown"></div>
+      <div class="graph-head">
+        <div class="graph-title">
+          <h1>Graph</h1>
+          <button id="btn-export-hdr" type="button" title="Copy a summary of the code you have open, for your coding agent">Export</button>
+        </div>
+        <nav id="graph-subnav" class="graph-subnav" aria-label="Graph views">
+          <button class="tab-btn sub-btn active" type="button" data-view="overview">Overview</button>
+          <button class="tab-btn sub-btn" type="button" data-view="c4">Architecture map</button>
+          <button class="tab-btn sub-btn" type="button" data-view="network">Dependencies</button>
+          <button class="tab-btn sub-btn" type="button" data-view="radar">Risk and health</button>
+          <button class="tab-btn sub-btn" type="button" data-view="pipeline">Delivery</button>
+          <button class="tab-btn sub-btn" type="button" data-view="blast">Blast radius</button>
+        </nav>
       </div>
-      <button id="btn-guide" style="padding: 6px 10px;" title="Architecture Guide & System Capabilities">ℹ️ Guide</button>
-      <button id="btn-export-hdr" class="primary" style="padding: 6px 11px;" title="Export Context Pack or Graph">📥 Export</button>
-    </div>
-  </header>
 
-  <nav id="graph-subnav" class="graph-subnav" aria-label="Graph views">
-    <button class="tab-btn sub-btn active" type="button" data-view="overview">Overview</button>
-    <button class="tab-btn sub-btn" type="button" data-view="c4">Architecture Map</button>
-    <button class="tab-btn sub-btn" type="button" data-view="network">Dependency Graph</button>
-    <details class="graph-advanced">
-      <summary class="tab-btn">Advanced</summary>
-      <div class="graph-advanced-menu">
-        <button class="tab-btn sub-btn" type="button" data-view="radar">Risk &amp; Health</button>
-        <button class="tab-btn sub-btn" type="button" data-view="pipeline">Delivery Assurance</button>
-        <button class="tab-btn sub-btn" type="button" data-view="blast">Blast Radius</button>
-      </div>
-    </details>
-  </nav>
+      <main id="main-viewport">
 
+        <div class="view-panel" id="view-home">
+          <div class="studio-page"><h1 class="studio-title">Home</h1><div id="home-content" class="studio-content"></div></div>
+        </div>
 
-  <!-- Executive Governance KPI Strip (Dedicated Full-Width Ribbon) -->
-  <div class="kpi-strip">
-    <div class="kpi-item">
-      <span class="kpi-lbl">Architecture Grade</span>
-      <div class="kpi-val">
-        <span class="kpi-pill grade" id="kpi-grade">Grade A+ (94/100)</span>
-        <span id="kpi-grade-delta" style="font-size: 0.68rem; color: var(--text-dim, #94a3b8); font-weight: 600;">Baseline Active</span>
-      </div>
-    </div>
-    <div class="kpi-item">
-      <span class="kpi-lbl">Dependency Cycles</span>
-      <div class="kpi-val">
-        <strong id="kpi-cycles" class="kpi-pill clean">0 Cycles (Clean)</strong>
-        <span style="font-size: 0.68rem; color: var(--text-dim);">Circular imports</span>
-      </div>
-    </div>
-    <div class="kpi-item">
-      <span class="kpi-lbl">Critical Centrality Hubs</span>
-      <div class="kpi-val">
-        <strong id="kpi-hubs" class="kpi-pill hubs">5 Monitored</strong>
-        
-      </div>
+        <div class="view-panel" id="view-specs">
+          <div class="studio-page"><h1 class="studio-title">Specs</h1><div id="specs-content" class="studio-content"></div></div>
+        </div>
+
+        <div class="view-panel" id="view-plan">
+          <div class="studio-page"><h1 class="studio-title">Plan</h1><div id="plan-content" class="studio-content"></div></div>
+        </div>
+
+        <!-- Shown in place of the Graph overview while the project has no code (DEV-058, DEV-426) -->
+        <div class="view-panel" id="view-genesis">
+          <div class="studio-page">
+            <h2>Welcome to <span id="genesis-workspace-name">your project</span></h2>
+            <p class="studio-lead">There is no code in the graph yet. These steps get you started, in any order.</p>
+            <ol class="fact-list start-steps">
+              <li class="fact-row"><span class="fact-label">Add some code, then build the graph</span>
+                <button class="btn-copy-cmd" data-copy="agtoosa graph build" type="button"><code>agtoosa graph build</code> <span>Copy</span></button></li>
+              <li class="fact-row"><span class="fact-label">Tell your coding agents how to use Agtoosa. This writes AGENTS.md and CLAUDE.md.</span>
+                <button id="btn-enforce-agents" type="button">Set up agents</button></li>
+              <li class="fact-row"><span class="fact-label">Plan your first story from your coding agent</span>
+                <button class="btn-copy-cmd" data-copy="/ag-plan" type="button"><code>/ag-plan</code> <span>Copy</span></button></li>
+            </ol>
+            <div id="genesis-findings-list"></div>
+            <button id="btn-preview-cockpit" class="studio-button" type="button">Look at the graph pages anyway</button>
+          </div>
+        </div>
+
+        <!-- Graph overview: filled by renderOverview with text nodes only (DEV-426) -->
+        <div class="view-panel active" id="view-overview">
+          <div class="studio-page">
+            <div id="overview-content"></div>
+            <p id="ov-graph-trust" class="runs-meta" role="status">Graph trust unavailable. Run agtoosa graph trust to check this workspace.</p>
+          </div>
+        </div>
+
+        <!-- Architecture map -->
+        <div class="view-panel" id="view-c4">
+          <div class="view-intro"><p>The parts of your project and what each one holds. Choose a part to see its code and connections.</p></div>
+          <div class="c4-tiers-container" id="c4-tiers"></div>
+        </div>
+
+        <!-- Dependencies -->
+        <div class="view-panel" id="view-network">
+          <div class="playbook-top-ribbon" id="playbook-ribbon">
+            <div class="playbook-mode-toggle-group">
+              <button id="btn-mode-playbook" class="pb-mode-btn active" type="button">Walkthrough</button>
+              <button id="btn-mode-swimlane" class="pb-mode-btn" type="button">Left to right</button>
+              <button id="btn-mode-free" class="pb-mode-btn" type="button">Free view</button>
+            </div>
+
+            <div id="swimlane-info-bar" style="display: none;">
+              <span id="swimlane-inversion-badge" class="badge">No wrong-way links</span>
+            </div>
+
+            <!-- Feature & User Story Slice Lens Controls (DEV-071) -->
+            <div class="feature-lens-selector" id="feature-lens-wrapper">
+              <label for="feature-lens-select">Show one story</label>
+              <select id="feature-lens-select" class="graph-select"></select>
+              <button id="btn-export-slice-pack" class="graph-btn" type="button" style="display: none;">Copy for your agent</button>
+            </div>
+
+            <!-- Project Lens (DEV-278): one story's chain of spec, criteria, tasks, code, tests, runs, PRs, decisions -->
+            <div class="feature-lens-selector" id="project-lens-wrapper">
+              <label for="project-lens-select">Story history</label>
+              <select id="project-lens-select" class="graph-select"></select>
+            </div>
+
+            <div id="slice-info-bar" style="display: none;">
+              <span id="slice-title-text"></span>
+              <div id="slice-stats-badges"></div>
+              <button id="btn-clear-slice" class="graph-btn" type="button">Show everything</button>
+            </div>
+
+            <div class="playbook-scenario-selector" id="pb-scenario-wrapper">
+              <label for="playbook-scenario-select">Walkthrough</label>
+              <select id="playbook-scenario-select" class="graph-select"></select>
+            </div>
+
+            <div class="playbook-stepper-controls" id="pb-stepper-controls">
+              <button id="pb-btn-prev" class="pb-step-btn" type="button">Back</button>
+              <button id="pb-btn-play" class="pb-step-btn" type="button">Play</button>
+              <button id="pb-btn-next" class="pb-step-btn" type="button">Next</button>
+              <span class="pb-step-counter" id="pb-step-counter">Step 1 of 5</span>
+            </div>
+
+            <div class="playbook-step-pills" id="pb-step-pills"></div>
+          </div>
+
+          <div class="graph-toolbar" id="free-canvas-toolbar" style="display: none;">
+            <div class="graph-filter-group">
+              <label for="graph-domain-select">Part</label>
+              <select id="graph-domain-select" class="graph-select">
+                <option value="all">All parts</option>
+              </select>
+            </div>
+            <div class="graph-filter-group">
+              <label for="graph-type-select">Type</label>
+              <select id="graph-type-select" class="graph-select">
+                <option value="all">All types</option>
+                <option value="class">Class</option>
+                <option value="function">Function</option>
+                <option value="file">File</option>
+                <option value="story">Story</option>
+                <option value="test">Test</option>
+              </select>
+            </div>
+            <div class="graph-filter-group">
+              <input type="text" id="graph-search-input" placeholder="Highlight by name" aria-label="Highlight by name">
+            </div>
+            <div class="graph-btn-group">
+              <button id="graph-btn-bottlenecks" class="graph-btn" type="button" title="Show the links that hold separate parts together">Weak links</button>
+              <button id="graph-btn-reset" class="graph-btn" type="button">Fit</button>
+              <button id="graph-btn-zoom-in" class="graph-btn" type="button" aria-label="Zoom in">+</button>
+              <button id="graph-btn-zoom-out" class="graph-btn" type="button" aria-label="Zoom out">&minus;</button>
+            </div>
+          </div>
+
+          <!-- Where you are, and how close (DEV-070) -->
+          <div id="lod-breadcrumb-bar" class="lod-breadcrumb-bar">
+            <div class="breadcrumb-trail">
+              <span class="breadcrumb-item" id="crumb-root" role="button" tabindex="0">All parts</span>
+              <span class="breadcrumb-sep" id="crumb-sep-sub" style="display: none;">&rsaquo;</span>
+              <span class="breadcrumb-item" id="crumb-subsystem" role="button" tabindex="0" style="display: none;"></span>
+              <span class="breadcrumb-sep" id="crumb-sep-node" style="display: none;">&rsaquo;</span>
+              <span class="breadcrumb-item active" id="crumb-node" style="display: none;"></span>
+            </div>
+            <div class="lod-status-group">
+              <span class="lod-level-badge" id="lod-level-badge"></span>
+              <span class="lod-zoom-indicator" id="lod-zoom-val"></span>
+            </div>
+          </div>
+
+          <div class="network-canvas-container" id="network-container">
+            <canvas id="network-canvas" aria-label="Drawing of how the code is connected"></canvas>
+            <div id="network-tooltip" class="graph-tooltip"></div>
+
+            <!-- What happens in this step (DEV-062) -->
+            <div id="playbook-story-card" class="playbook-story-card">
+              <div class="story-card-header">
+                <div>
+                  <div class="story-card-badge" id="pb-card-badge"></div>
+                  <h2 id="pb-card-title"></h2>
+                </div>
+                <button class="story-card-toggle-btn" id="pb-card-toggle" type="button">Hide</button>
+              </div>
+              <div class="story-card-body" id="pb-card-body">
+                <p id="pb-card-desc"></p>
+                <div class="story-card-details">
+                  <div class="story-detail-row"><span class="story-detail-lbl">Part</span><span class="story-detail-val" id="pb-card-subsystem"></span></div>
+                  <div class="story-detail-row"><span class="story-detail-lbl">Code</span><span class="story-detail-val code" id="pb-card-code"></span></div>
+                  <div class="story-detail-row"><span class="story-detail-lbl">Passes on</span><span class="story-detail-val" id="pb-card-data"></span></div>
+                </div>
+                <div class="story-card-footer"><button class="btn-inspect-step" id="pb-btn-inspect-step" type="button">Show this code</button></div>
+              </div>
+            </div>
+
+            <div class="canvas-help-hint" id="canvas-help-hint">Drag to move, scroll to zoom</div>
+          </div>
+        </div>
+
+        <!-- Risk and health -->
+        <div class="view-panel" id="view-radar">
+          <div class="radar-subnav">
+            <button class="radar-tab-btn active" type="button" data-target="radar-pane-hubs">Most connected code</button>
+            <button class="radar-tab-btn" type="button" data-target="radar-pane-deadcode">Unused code</button>
+            <button class="radar-tab-btn" type="button" data-target="radar-pane-decoupler">Circular imports</button>
+            <button class="radar-tab-btn" type="button" data-target="radar-pane-spectral">Weak links</button>
+          </div>
+
+          <div class="radar-pane active" id="radar-pane-hubs">
+            <div class="table-card">
+              <h2>Most connected code</h2>
+              <p class="runs-meta">A change here reaches the most other code, so test it well. Score is PageRank: higher means more code leads to it.</p>
+              <div class="table-scroll"><table>
+                <thead><tr><th>Rank</th><th>Name</th><th>Part</th><th>Type</th><th>Score</th></tr></thead>
+                <tbody id="table-hubs-body"></tbody>
+              </table></div>
+            </div>
+          </div>
+
+          <div class="radar-pane" id="radar-pane-deadcode">
+            <div class="table-card" id="dead-code-section">
+              <h2>Unused code</h2>
+              <p class="runs-meta">Code that nothing else calls. Entry points, framework hooks and test helpers are left out.</p>
+              <div id="dead-code-summary-pills" class="pill-row"></div>
+              <div class="table-scroll"><table>
+                <thead><tr><th>Confidence</th><th>Name</th><th>File</th><th>Why</th><th>Lines</th><th>Safe to delete</th></tr></thead>
+                <tbody id="table-dead-code-body"></tbody>
+              </table></div>
+            </div>
+          </div>
+
+          <div class="radar-pane" id="radar-pane-decoupler">
+            <div class="table-card">
+              <h2>Circular imports</h2>
+              <div id="cycles-audit-content"></div>
+            </div>
+            <div class="table-card" id="decoupler-section">
+              <h2>How to break them</h2>
+              <div id="decoupler-content"></div>
+            </div>
+          </div>
+
+          <div class="radar-pane" id="radar-pane-spectral">
+            <div class="table-card" id="spectral-curvature-section">
+              <h2>Weak links</h2>
+              <p class="runs-meta">Single connections that hold large parts of the code together. Losing or changing one affects both sides. The more negative the curve score, the more depends on that one link.</p>
+              <div id="spectral-summary-pills" class="pill-row"></div>
+              <div class="table-scroll"><table>
+                <thead><tr><th>Rank</th><th>From</th><th>To</th><th>Curve score</th><th>Kind</th><th></th></tr></thead>
+                <tbody id="table-bottlenecks-body"></tbody>
+              </table></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Delivery -->
+        <div class="view-panel" id="view-pipeline">
+          <div class="view-intro"><p>Every story in the graph, and how many of its criteria a test names.</p></div>
+          <div id="delivery-container"></div>
+        </div>
+
+        <!-- Agent runs (DEV-297): filled by runs_view.js with text nodes only -->
+        <div class="view-panel" id="view-runs">
+          <div class="studio-page">
+            <h1 class="studio-title">Agents</h1>
+            <div id="agents-content" class="agents-summary"></div>
+            <div class="runs-layout">
+              <div id="runs-list"></div>
+              <div id="runs-detail"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Blast radius -->
+        <div class="view-panel" id="view-blast">
+          <div class="view-intro"><p>What a change to one piece of code can affect: what uses it, and what it uses.</p></div>
+          <div class="blast-toolbar">
+            <label>Code <select id="blast-select"></select></label>
+            <label title="Needs traffic data from a running system"><input type="checkbox" id="blast-prod-toggle"> Show production traffic</label>
+            <span id="blast-prod-badge" class="badge" style="display: none;"></span>
+          </div>
+
+          <div class="blast-flow-canvas" id="canvas-container">
+            <div class="blast-col" id="blast-ingress-col">
+              <div class="blast-col-header">Used by (<span id="blast-in-count">0</span>)</div>
+              <div id="blast-ingress-list"></div>
+            </div>
+            <div class="blast-col" id="blast-target-col">
+              <div class="blast-col-header">This code</div>
+              <div id="blast-target-box"></div>
+            </div>
+            <div class="blast-col" id="blast-egress-col">
+              <div class="blast-col-header">Uses (<span id="blast-out-count">0</span>)</div>
+              <div id="blast-egress-list"></div>
+            </div>
+          </div>
+        </div>
+      </main>
     </div>
   </div>
 
-  <!-- Main Viewport -->
-  <div id="main-viewport">
-
-    <div class="view-panel" id="view-home">
-      <div class="studio-page"><h1 class="studio-title">Home</h1><div id="home-content" class="studio-grid"></div></div>
+  <!-- Details of one piece of code -->
+  <div id="sidebar" role="region" aria-label="Code details">
+    <div class="sidebar-header">
+      <div>
+        <span id="side-badge" class="badge"></span>
+        <div id="side-domain" class="domain-tag"></div>
+        <h2 id="side-name"></h2>
+      </div>
+      <button class="close-btn" id="side-close" type="button">Close</button>
     </div>
 
-    <div class="view-panel" id="view-specs">
-      <div class="studio-page"><h1 class="studio-title">Specs</h1><div id="specs-content" class="studio-grid"></div></div>
+    <div class="drawer-actions">
+      <button class="primary" id="btn-copy-ai" type="button">Copy for your agent</button>
+      <button id="btn-open-blast" type="button">Blast radius</button>
+      <button id="btn-copy-path" type="button">Copy path</button>
     </div>
 
-    <div class="view-panel" id="view-plan">
-      <div class="studio-page"><h1 class="studio-title">Plan</h1><div id="plan-content" class="studio-grid"></div></div>
+    <div class="detail-group">
+      <div class="detail-label">File</div>
+      <p id="side-path" class="symbol"></p>
     </div>
 
-    <!-- Shown in place of the Graph overview while the project has no code (DEV-058, DEV-426) -->
-    <div class="view-panel" id="view-genesis">
-      <div class="studio-page">
-        <h1 class="studio-title">Welcome to <span id="genesis-workspace-name">your project</span></h1>
-        <p class="studio-lead">There is no code in the graph yet. These steps get you started, in any order.</p>
-        <ol class="fact-list start-steps">
-          <li class="fact-row"><span class="fact-label">Add some code, then build the graph</span>
-            <button class="btn-copy-cmd" data-copy="agtoosa graph build" type="button"><code>agtoosa graph build</code> Copy</button></li>
-          <li class="fact-row"><span class="fact-label">Tell your coding agents how to use Agtoosa. This writes AGENTS.md and CLAUDE.md.</span>
-            <button id="btn-enforce-agents" type="button">Set up agents</button></li>
-          <li class="fact-row"><span class="fact-label">Plan your first story from your coding agent</span>
-            <button class="btn-copy-cmd" data-copy="/ag-plan" type="button"><code>/ag-plan</code> Copy</button></li>
-        </ol>
-        <div id="genesis-findings-list"></div>
-        <button id="btn-preview-cockpit" type="button">Look at the graph pages anyway</button>
-      </div>
+    <div class="detail-group" id="group-doc" style="display: none;">
+      <div class="detail-label">What it does</div>
+      <p id="side-doc"></p>
     </div>
 
-    <!-- Graph overview: filled by renderOverview with text nodes only (DEV-426) -->
-    <div class="view-panel active" id="view-overview">
-      <div class="studio-page">
-        <h1 class="studio-title">Graph</h1>
-        <div id="overview-content"></div>
-        <p id="ov-graph-trust" class="runs-meta" role="status">Graph trust unavailable. Run agtoosa graph trust to check this workspace.</p>
-      </div>
+    <div class="detail-group" id="group-subsystem-items" style="display: none;">
+      <div class="detail-label">Files and code inside (<span id="subsystem-items-count">0</span>)</div>
+      <div class="subsystem-members-list" id="subsystem-members-container"></div>
     </div>
 
-    <!-- 1. PRIMARY VIEW: C4 Architecture Blueprint (Domain Blueprint) -->
-    <div class="view-panel" id="view-c4">
-      <div class="c4-header-banner">
-        <div class="c4-header-text">
-          <h2>🏛️ C4 Container Architecture Blueprint (Domain Blueprint)</h2>
-          <p>Deterministic, zero-hairball architectural container flow. Click any container to inspect internal files, blast radius, or export bounded AI context.</p>
-        </div>
-        <div class="c4-legend">
-          <div class="legend-item"><span class="legend-dot" style="background: #38bdf8;"></span> Tier 1 (Entrypoints)</div>
-          <div class="legend-item"><span class="legend-dot" style="background: #818cf8;"></span> Tier 2 (Core & Analysis)</div>
-          <div class="legend-item"><span class="legend-dot" style="background: #10b981;"></span> Tier 3 (Storage & Verification)</div>
-        </div>
-      </div>
-
-      <div class="c4-tiers-container" id="c4-tiers">
-        <!-- Injected via JavaScript -->
-      </div>
+    <div class="detail-group">
+      <div class="detail-label">Used by (<span id="side-in-count">0</span>)</div>
+      <div class="connection-list" id="side-in-list"></div>
     </div>
 
-    <!-- 1B. Interactive Network Graph View (Sunflower 2D Canvas + Playbook Stepper DEV-062) -->
-    <div class="view-panel" id="view-network">
-      <!-- Playbook Top Ribbon (DEV-062 Architecture in Action) -->
-      <div class="playbook-top-ribbon" id="playbook-ribbon">
-        <div class="playbook-mode-toggle-group">
-          <button id="btn-mode-playbook" class="pb-mode-btn active" type="button" title="Step-by-step Execution Flows">
-            <span>📖</span> Playbook Mode
-          </button>
-          <button id="btn-mode-swimlane" class="pb-mode-btn" type="button" title="Strict 4-Tier Directional DAG">
-            <span>🌊</span> Pipeline Swimlane
-          </button>
-          <button id="btn-mode-free" class="pb-mode-btn" type="button" title="Free Multi-Domain Canvas">
-            <span>🪐</span> Free Canvas
-          </button>
-        </div>
-
-        <div id="swimlane-info-bar" style="display: none; align-items: center; gap: 12px; font-size: 0.78rem;">
-          <span style="color: #38bdf8; font-weight: 700;">🌊 4-Tier Directional Flow</span>
-          <span style="color: var(--text-muted);">Strict Left-to-Right Pipeline</span>
-          <span id="swimlane-inversion-badge" class="badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399; font-size: 0.72rem;">0 Inversions (Clean)</span>
-        </div>
-
-        <!-- Feature & User Story Slice Lens Controls (DEV-071) -->
-        <div class="feature-lens-selector" id="feature-lens-wrapper" style="display: flex; align-items: center; gap: 8px;">
-          <label for="feature-lens-select"><strong>Story Lens:</strong></label>
-          <select id="feature-lens-select" class="graph-select" style="min-width: 220px; max-width: 320px;"></select>
-          <button id="btn-export-slice-pack" class="graph-btn primary" type="button" style="display: none;" title="Export Bounded Context Pack for AI Prompt">
-            📦 Export Slice Pack
-          </button>
-        </div>
-
-        <!-- Project Lens (DEV-278): one story's chain of spec, criteria, tasks, code, tests, runs, PRs, decisions -->
-        <div class="feature-lens-selector" id="project-lens-wrapper" style="display: flex; align-items: center; gap: 8px;">
-          <label for="project-lens-select"><strong>Project Lens:</strong></label>
-          <select id="project-lens-select" class="graph-select" style="min-width: 200px; max-width: 300px;"></select>
-        </div>
-
-        <div id="slice-info-bar" style="display: none; align-items: center; gap: 10px; font-size: 0.78rem;">
-          <span id="slice-title-text" style="color: #38bdf8; font-weight: 700;"></span>
-          <div id="slice-stats-badges" style="display: flex; gap: 6px;"></div>
-          <button id="btn-clear-slice" class="graph-btn" type="button" title="Clear Slice Filter" style="padding: 2px 7px; font-size: 0.72rem;">
-            ✕ Clear Lens
-          </button>
-        </div>
-
-        <div class="playbook-scenario-selector" id="pb-scenario-wrapper">
-          <label for="playbook-scenario-select"><strong>Workflow:</strong></label>
-          <select id="playbook-scenario-select" class="graph-select" style="min-width: 250px;"></select>
-        </div>
-
-        <div class="playbook-stepper-controls" id="pb-stepper-controls">
-          <button id="pb-btn-prev" class="pb-step-btn" type="button" title="Previous Execution Step">◀ Prev</button>
-          <button id="pb-btn-play" class="pb-step-btn primary" type="button" title="Auto-Play Scenario">▶ Play</button>
-          <button id="pb-btn-next" class="pb-step-btn" type="button" title="Next Execution Step">Next ▶</button>
-          <span class="pb-step-counter" id="pb-step-counter">Step 1 of 5</span>
-        </div>
-
-        <div class="playbook-step-pills" id="pb-step-pills">
-          <!-- Populated dynamically via JS -->
-        </div>
-      </div>
-
-      <!-- Free Canvas Toolbar (Active when Free Canvas Mode is selected) -->
-      <div class="graph-toolbar" id="free-canvas-toolbar" style="display: none;">
-        <div class="graph-filter-group">
-          <label for="graph-domain-select">Domain:</label>
-          <select id="graph-domain-select" class="graph-select">
-            <option value="all">All Domains (8 Subsystems)</option>
-          </select>
-        </div>
-        <div class="graph-filter-group">
-          <label for="graph-type-select">Type:</label>
-          <select id="graph-type-select" class="graph-select">
-            <option value="all">All Entity Types</option>
-            <option value="class">Class</option>
-            <option value="function">Function</option>
-            <option value="file">File</option>
-            <option value="story">Story</option>
-            <option value="test">Test</option>
-          </select>
-        </div>
-        <div class="graph-filter-group" style="flex: 1; max-width: 260px;">
-          <input type="text" id="graph-search-input" class="search-input-box" placeholder="Filter/highlight nodes..." style="width: 100%;">
-        </div>
-        <div class="graph-btn-group">
-          <button id="graph-btn-bottlenecks" class="graph-btn" title="Toggle Forman-Ricci Bottleneck Edges">📐 Bottlenecks</button>
-          <button id="graph-btn-reset" class="graph-btn" title="Fit to View">🎯 Fit View</button>
-          <button id="graph-btn-zoom-in" class="graph-btn" title="Zoom In">➕</button>
-          <button id="graph-btn-zoom-out" class="graph-btn" title="Zoom Out">➖</button>
-        </div>
-      </div>
-
-      <!-- Hierarchical Breadcrumb Bar & Semantic LOD Badge (DEV-070) -->
-      <div id="lod-breadcrumb-bar" class="lod-breadcrumb-bar">
-        <div class="breadcrumb-trail">
-          <span class="breadcrumb-item" id="crumb-root" title="Zoom out to complete system architecture">🏛️ Architecture Overview</span>
-          <span class="breadcrumb-sep" id="crumb-sep-sub" style="display: none;">&rsaquo;</span>
-          <span class="breadcrumb-item" id="crumb-subsystem" style="display: none;"></span>
-          <span class="breadcrumb-sep" id="crumb-sep-node" style="display: none;">&rsaquo;</span>
-          <span class="breadcrumb-item active" id="crumb-node" style="display: none;"></span>
-        </div>
-        <div class="lod-status-group">
-          <span class="lod-level-badge" id="lod-level-badge">LOD 1: Macro Architecture</span>
-          <span class="lod-zoom-indicator" id="lod-zoom-val">82%</span>
-        </div>
-      </div>
-
-      <div class="network-canvas-container" id="network-container">
-        <canvas id="network-canvas"></canvas>
-        <div id="network-tooltip" class="graph-tooltip"></div>
-
-        <!-- Step Narrative Story Card (DEV-062) -->
-        <div id="playbook-story-card" class="playbook-story-card">
-          <div class="story-card-header">
-            <div class="story-card-title-group">
-              <span class="story-card-icon" id="pb-card-icon">⚡</span>
-              <div>
-                <div class="story-card-badge" id="pb-card-badge">Step 1: CLI Dispatch</div>
-                <h4 id="pb-card-title">CLI Command Ingress</h4>
-              </div>
-            </div>
-            <button class="story-card-toggle-btn" id="pb-card-toggle" title="Minimize / Expand Story Card" type="button">&minus;</button>
-          </div>
-          <div class="story-card-body" id="pb-card-body">
-            <p id="pb-card-desc">CLI receives 'graph build', parses flags, sets up the workspace directory, and invokes the indexing orchestrator.</p>
-            <div class="story-card-details">
-              <div class="story-detail-row">
-                <span class="story-detail-lbl">Subsystem:</span>
-                <span class="story-detail-val" id="pb-card-subsystem">CLI Layer</span>
-              </div>
-              <div class="story-detail-row">
-                <span class="story-detail-lbl">Executing Code:</span>
-                <span class="story-detail-val code" id="pb-card-code">agtoosa/cli/main.py:main</span>
-              </div>
-              <div class="story-detail-row">
-                <span class="story-detail-lbl">Data Passed:</span>
-                <span class="story-detail-val" id="pb-card-data">Workspace path &amp; configuration flags</span>
-              </div>
-            </div>
-            <div class="story-card-footer">
-              <button class="btn-inspect-step" id="pb-btn-inspect-step" type="button">
-                🔍 Inspect Executing Component ➔
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="canvas-help-hint" id="canvas-help-hint">💡 Step through Playbook to see Architecture in Action • Drag to Pan • Scroll to Zoom</div>
-      </div>
+    <div class="detail-group">
+      <div class="detail-label">Uses (<span id="side-out-count">0</span>)</div>
+      <div class="connection-list" id="side-out-list"></div>
     </div>
-
-    <!-- 2. Governance & Risk Radar View -->
-    <div class="view-panel" id="view-radar">
-      <!-- Progressive Disclosure Sub-navigation -->
-      <div class="radar-subnav">
-        <button class="radar-tab-btn active" data-target="radar-pane-hubs">
-          <span>⚡</span> Bottlenecks &amp; Cycles
-        </button>
-        <button class="radar-tab-btn" data-target="radar-pane-deadcode">
-          <span>🧟</span> Dead Code Pruning
-        </button>
-        <button class="radar-tab-btn" data-target="radar-pane-decoupler">
-          <span>🪓</span> Cycle Decoupler
-        </button>
-        <button class="radar-tab-btn" data-target="radar-pane-spectral">
-          <span>📐</span> Spectral Invariants
-        </button>
-      </div>
-
-      <!-- Pane 1: Top Bottlenecks & Cycles -->
-      <div class="radar-pane active" id="radar-pane-hubs">
-        <div class="table-card">
-          <div style="font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
-            <span>⚡</span> Top Architectural Bottleneck Hubs (PageRank Centrality)
-          </div>
-          <p style="font-size: 0.8rem; color: var(--text-muted);">These core components have the highest blast radius in AgToosa. Refactoring here propagates across subsystems.</p>
-          <table>
-            <thead>
-              <tr>
-                <th>Rank</th>
-                <th>Symbol</th>
-                <th>Subsystem</th>
-                <th>Type</th>
-                <th>Centrality Score</th>
-                <th>Architectural Risk Role</th>
-              </tr>
-            </thead>
-            <tbody id="table-hubs-body">
-              <!-- Injected via JS -->
-            </tbody>
-          </table>
-        </div>
-
-        <div class="table-card">
-          <div style="font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
-            <span>🔄</span> Circular Dependency Audit (Tarjan Algorithm)
-          </div>
-          <div id="cycles-audit-content">
-            <!-- Injected via JS -->
-          </div>
-        </div>
-      </div>
-
-      <!-- Pane 2: Dead Code & Zombie Symbol Pruning -->
-      <div class="radar-pane" id="radar-pane-deadcode">
-        <div class="table-card" id="dead-code-section">
-          <div style="font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
-            <span>🧟</span> Stage 20: Dead Code &amp; Zombie Symbol Pruning
-          </div>
-          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">
-            Detects unreachable symbols (0 incoming call edges) excluding entrypoints, framework hooks, and test fixtures.
-          </p>
-          <div id="dead-code-summary-pills" style="display: flex; gap: 10px; margin: 12px 0;"></div>
-          <table>
-            <thead>
-              <tr>
-                <th>Confidence</th>
-                <th>Symbol</th>
-                <th>Location</th>
-                <th>Reason</th>
-                <th>Est. Lines</th>
-                <th>Safe to Delete</th>
-              </tr>
-            </thead>
-            <tbody id="table-dead-code-body">
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Pane 3: Cycle Decoupler Blueprints -->
-      <div class="radar-pane" id="radar-pane-decoupler">
-        <div class="table-card" id="decoupler-section">
-          <div style="font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
-            <span>🪓</span> Stage 19: Automated Cycle Decoupler &amp; Refactoring Blueprints
-          </div>
-          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">
-            Identifies cyclic feedback loops and automatically synthesizes dependency inversion interfaces, shared kernels, or event-driven patterns.
-          </p>
-          <div id="decoupler-content" style="margin-top: 12px;"></div>
-        </div>
-      </div>
-
-      <!-- Pane 4: Spectral & Differential Geometry Invariants -->
-      <div class="radar-pane" id="radar-pane-spectral">
-        <div class="table-card" id="spectral-curvature-section">
-          <div style="font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
-            <span>📐</span> Stage 52 &amp; 54: Spectral &amp; Differential Geometry Invariants
-          </div>
-          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">
-            Graph Laplacian (&Lambda;) spectral radius, Fiedler algebraic connectivity, Cheeger conductance bounds, and Forman-Ricci discrete curvature identifying hyperbolic bridge bottlenecks.
-          </p>
-          <div id="spectral-summary-pills" style="display: flex; gap: 10px; margin: 12px 0; flex-wrap: wrap;"></div>
-          <div style="margin-top: 14px; font-weight: 700; font-size: 0.85rem; color: #f1f5f9; display: flex; align-items: center; gap: 6px;">
-            <span>⚡</span> Top Forman-Ricci Hyperbolic Bottleneck Edges (Structural Choke Points)
-          </div>
-          <p style="font-size: 0.76rem; color: var(--text-muted); margin-top: 2px;">
-            Edges with high negative Forman-Ricci curvature carry massive tree-like information flow across clusters, representing single-point-of-failure bridge paths.
-          </p>
-          <table style="margin-top: 8px;">
-            <thead>
-              <tr>
-                <th>Rank</th>
-                <th>Source Component</th>
-                <th>Target Component</th>
-                <th>Forman-Ricci Curvature</th>
-                <th>Classification</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="table-bottlenecks-body">
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3. Delivery Assurance View -->
-    <div class="view-panel" id="view-pipeline">
-      <div id="delivery-container">
-        <!-- Injected via JS -->
-      </div>
-    </div>
-
-    <!-- Agent runs (DEV-297): filled by runs_view.js with text nodes only -->
-    <div class="view-panel" id="view-runs">
-      <div id="agents-content" class="studio-grid agents-summary"></div>
-      <div class="runs-layout">
-        <div id="runs-list"></div>
-        <div id="runs-detail"></div>
-      </div>
-    </div>
-
-    <!-- 4. Focused Blast Radius Explorer -->
-    <div class="view-panel" id="view-blast">
-      <div class="blast-toolbar">
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <span style="font-weight: 700; font-size: 0.9rem;">Target Entity:</span>
-          <select id="blast-select" style="min-width: 280px;"></select>
-        </div>
-        <div class="prod-toggle-group">
-          <label class="prod-toggle-label" title="Enable production telemetry weighting (Stage 18: Production Blast Radius)">
-            <input type="checkbox" id="blast-prod-toggle">
-            <span class="prod-toggle-slider"></span>
-            <span class="prod-toggle-text">🔥 Production Traffic Weighting</span>
-          </label>
-        </div>
-        <div id="blast-prod-badge" class="prod-risk-badge" style="display: none;">
-          ⚡ Telemetry Active: Critical Traffic
-        </div>
-        <div style="font-size: 0.8rem; color: var(--text-muted); margin-left: auto;">
-          Isolates direct 1-hop callers (ingress) and callees (egress) with zero canvas clutter.
-        </div>
-      </div>
-
-      <div class="blast-flow-canvas" id="canvas-container">
-        <div class="blast-col" id="blast-ingress-col">
-          <div class="blast-col-header">📥 Upstream Callers (<span id="blast-in-count">0</span>)</div>
-          <div id="blast-ingress-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
-        </div>
-        <div class="blast-col" id="blast-target-col">
-          <div class="blast-col-header">🎯 Target Component</div>
-          <div id="blast-target-box"></div>
-        </div>
-        <div class="blast-col" id="blast-egress-col">
-          <div class="blast-col-header">📤 Downstream Dependencies (<span id="blast-out-count">0</span>)</div>
-          <div id="blast-egress-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Slide-Over Inspection Drawer -->
-    <div id="sidebar">
-      <div class="sidebar-header">
-        <div>
-          <span id="side-badge" class="badge">Component</span>
-          <div id="side-domain" class="domain-tag">Domain</div>
-          <h2 id="side-name" style="margin-top: 6px; font-size: 1.18rem; font-weight: 800;">Entity Name</h2>
-        </div>
-        <button class="close-btn" id="side-close">&times;</button>
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="drawer-actions">
-        <button class="action-btn ai-context" id="btn-copy-ai">
-          🤖 Copy AI Agent Context Pack
-        </button>
-        <button class="action-btn" id="btn-open-blast">
-          💥 Open in Blast Radius DAG
-        </button>
-        <button class="action-btn" id="btn-copy-path">
-          📋 Copy File Path
-        </button>
-      </div>
-
-      <div class="detail-group">
-        <label>File Location</label>
-        <p id="side-path" style="font-family: monospace; font-size: 0.8rem; color: #38bdf8;">-</p>
-      </div>
-
-      <div class="detail-group" id="group-doc" style="display: none;">
-        <label>Description & Docstring</label>
-        <p id="side-doc" style="line-height: 1.45; color: #cbd5e1; font-size: 0.82rem;"></p>
-      </div>
-
-      <div class="detail-group" id="group-subsystem-items" style="display: none;">
-        <label>Contained Files & Symbols (<span id="subsystem-items-count">0</span>)</label>
-        <div class="subsystem-members-list" id="subsystem-members-container"></div>
-      </div>
-
-      <div class="detail-group">
-        <label>Incoming Ingress Callers (<span id="side-in-count">0</span>)</label>
-        <div class="connection-list" id="side-in-list"></div>
-      </div>
-
-      <div class="detail-group">
-        <label>Outgoing Egress Dependencies (<span id="side-out-count">0</span>)</label>
-        <div class="connection-list" id="side-out-list"></div>
-      </div>
-    </div>
-
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast">📋 Copied to clipboard!</div>
+  <div id="toast" role="status"></div>
 
-  <!-- Guided Architecture Onboarding Modal -->
-  <div id="welcome-modal">
+  <div id="welcome-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
     <div class="modal-card">
       <div class="modal-header">
-        <div class="modal-title">Agtoosa Studio Architecture Command Center 🚀</div>
-        <button class="close-btn" id="modal-close">&times;</button>
+        <h2 id="help-title">Help</h2>
+        <button class="close-btn" id="modal-close" type="button">Close</button>
       </div>
-      <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.5;">
-        Agtoosa Studio provides <strong>deterministic, senior-grade architecture assurance</strong> and precision context generation for AI coding workflows.
-      </p>
-
-      <div class="feature-grid">
-        <div class="feature-item">
-          <h4>🏛️ C4 Container Blueprint</h4>
-          <p>Deterministic architectural tier layout showing subsystems, responsibilities, public exports, and data conduits with zero physics clutter.</p>
-        </div>
-        <div class="feature-item">
-          <h4>⚡ Governance & Health</h4>
-          <p>Real-time architectural scorecard auditing circular dependencies (0 cycles), modular cohesion, and PageRank bottleneck hubs.</p>
-        </div>
-        <div class="feature-item">
-          <h4>🎯 Focused Blast Radius</h4>
-          <p>Select any entity to isolate its direct callers and callees in a clean 3-column flow. See exact blast radius before editing code.</p>
-        </div>
-        <div class="feature-item">
-          <h4>🤖 AI Context Pack Exporter</h4>
-          <p>Copy a short summary of one part of the code, with its callers and dependencies, for your coding agent.</p>
-        </div>
-      </div>
-
-      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px;">
-        <button class="primary" id="btn-explore-studio" style="padding: 10px 22px; font-size: 0.9rem;">
-          Enter Architecture Command Center ➔
-        </button>
-      </div>
+      <dl class="help-list">
+        <dt>Home</dt><dd>What to do next, and whether the last review passed.</dd>
+        <dt>Graph</dt><dd>How your code is connected, how healthy it is, and what a change affects.</dd>
+        <dt>Specs</dt><dd>Every story, its acceptance criteria, and which tests cover them.</dd>
+        <dt>Plan</dt><dd>Open stories in order, with dates once they have estimates.</dd>
+        <dt>Agents</dt><dd>Coding agents at work, and what they stopped on.</dd>
+      </dl>
+      <p class="runs-meta">Press Ctrl K or Cmd K to search. Press Escape to close this or the details panel. Studio shows and copies commands; you run them in a terminal or your coding agent.</p>
     </div>
   </div>
 
