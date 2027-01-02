@@ -36,7 +36,7 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Add post-merge release workflow
+- [x] **Task 1.1**: Add post-merge release workflow
 
 ## 4. Dependencies
 
@@ -45,3 +45,7 @@
 ## Approval
 
 - 2027-01-01: approved by Navid (spec abe930cde01c), recorded by an agent
+
+## Evidence
+
+- 2027-01-02 Task 1.1: `python -m pytest -q tests/test_release_on_merge.py tests/test_release_workflow.py` passed (exit 0)

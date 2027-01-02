@@ -1,0 +1,54 @@
+name: Release on merge
+
+# DEV-420: when a merged commit on main changes the version and every required workflow passed on it,
+# tag that commit and publish the release. A commit without a version change, or whose tag exists, does nothing.
+on:
+  workflow_run:
+    workflows: [Tests, Agtoosa Architecture Gate, AgToosa Verify, Container Image]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Each finished workflow asks again; one at a time, so a tag is created once.
+concurrency:
+  group: release-on-merge-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    if: github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      tag: ${{ steps.decide.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 2
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: python3 scripts/release_on_merge.py
+      - if: steps.decide.outputs.tag != ''
+        env:
+          TAG: ${{ steps.decide.outputs.tag }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          git tag "$TAG" "$HEAD_SHA"
+          git push origin "refs/tags/$TAG"
+
+  release:
+    needs: tag
+    if: needs.tag.outputs.tag != ''
+    uses: ./.github/workflows/release-binaries.yml
+    with:
+      tag: ${{ needs.tag.outputs.tag }}
+    permissions:
+      contents: write
+      actions: read
