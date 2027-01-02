@@ -8,7 +8,7 @@ import hashlib
 import json
 import subprocess
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Collection, Dict, Optional
 
 from agtoosa.core.security import redact_secrets
 from agtoosa.graph.store import GraphStore
@@ -27,11 +27,13 @@ def _head(root: Path) -> str:
     return done.stdout.strip() if done.returncode == 0 else ""
 
 
-def _index_digest(store: GraphStore) -> str:
-    """One value for the indexed code. Rebuilding an unchanged workspace keeps it the same."""
+def index_digest(store: GraphStore, skip: Collection[str] = ()) -> str:
+    """One value for the indexed code, without the ``skip`` paths. Rebuilding an unchanged workspace keeps it the same."""
     digest = hashlib.sha256()
     with store.read_snapshot() as conn:
         for path, content in conn.execute("SELECT path, content_hash FROM file_fingerprints ORDER BY path"):
+            if path in skip:
+                continue
             digest.update(f"{path}\0{content}\n".encode("utf-8", "replace"))
     return digest.hexdigest()
 
@@ -43,8 +45,19 @@ def record_review(store: GraphStore, root: Path, report: Any) -> None:
                for f in sorted(report.findings, key=lambda f: {"ERROR": 0, "WARNING": 1}.get(f.severity, 2))]
     for key, value in (("at", datetime.datetime.now().isoformat()), ("verdict", report.verdict),
                        ("findings_count", str(len(report.findings))), ("commit", _head(Path(root))),
-                       ("index", _index_digest(store)), ("reasons", json.dumps(reasons[:REVIEW_REASONS]))):
+                       ("index", index_digest(store)), ("reasons", json.dumps(reasons[:REVIEW_REASONS]))):
         store.set_metadata(f"last_review_{key}", value)
+
+
+def carry_over(store: GraphStore, root: Path, reviewed: str, bookkeeping: Collection[str]) -> bool:
+    """Keep the last review current for a commit of exactly the code it saw (DEV-429).
+
+    ``reviewed`` is ``index_digest`` without the ``bookkeeping`` files, taken when the review ran."""
+    if index_digest(store, bookkeeping) != reviewed:
+        return False
+    store.set_metadata("last_review_commit", _head(Path(root)))
+    store.set_metadata("last_review_index", index_digest(store))
+    return True
 
 
 def review_state(store: Optional[GraphStore], root: Path) -> Dict[str, Any]:
@@ -67,7 +80,7 @@ def review_state(store: Optional[GraphStore], root: Path) -> Dict[str, Any]:
         except ValueError:
             pass  # damaged reasons never hide the verdict
         if saved["commit"] is not None and saved["index"] is not None:
-            current = saved["commit"] == _head(Path(root)) and saved["index"] == _index_digest(store)
+            current = saved["commit"] == _head(Path(root)) and saved["index"] == index_digest(store)
             review["state"] = REVIEW_STATES.get(saved["verdict"], "unknown") if current else "outdated"
     except Exception:  # an unreadable graph must not stop the snapshot
         review["state"] = "unknown"
