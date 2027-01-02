@@ -221,7 +221,8 @@ def follow_up(root: Path, runner: Optional[Runner] = None) -> Dict[str, Any]:
         facts["unread"].append(str(exc))
         return {**facts, "findings": []}
     facts["repository"] = repo
-    here = subprocess.run(["git", "-C", str(root), "branch", "--show-current"], capture_output=True, text=True)
+    here = subprocess.run(["git", "-C", str(root), "branch", "--show-current"], capture_output=True, text=True,
+                          encoding="utf-8", errors="replace")
     read("pull_request", lambda: _pull_request(runner, here.stdout.strip(), default))
     read("release", lambda: _release(root, runner, repo, default))
     if facts["release"]["state"] != "unknown" or not (root / "Formula").is_dir():
