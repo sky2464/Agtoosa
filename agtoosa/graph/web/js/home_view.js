@@ -104,14 +104,24 @@
 
     // The reason is shared with the command line, where it also tells an agent which box to tick.
     function homeReason(reason) {
-      return String(reason).replace(/ Tick it in \S+ when it lands\./, "").replace("1 task(s)", "1 task").replace("task(s)", "tasks");
+      return String(reason)
+        .replace(/^Ready with the longest remaining dependent chain \([^)]*\): [^.]*\. /, "")
+        .replace(/ Tick it in \S+ when it lands\./, "")
+        .replace("the last review was APPROVED", "the review passed")
+        .replace(/\b1 (task|finding)\(s\)/, "1 $1").replace(/(task|finding)\(s\)/g, "$1s");
+    }
+
+    // Shipping is only the next step while the review still holds, so Home never argues with its own status.
+    function homeStep(next, review) {
+      if (next.command?.[1] !== "ship" || reviewStatus(review).state === "passed") return next;
+      return { ...next, command: ["agtoosa", "review"], reason: "All tasks are done. It needs a review that passes before you ship it." };
     }
 
     function renderHome(box, data) {
       workspaceMetadata.review = data.graph?.review;
       renderReviewStatus(box, data.graph?.review);
 
-      const next = data.next || {};
+      const next = homeStep(data.next || {}, data.graph?.review);
       const step = studioCard(studioSection(box, "Next step"));
       const row = runsNode(step, "div", null, "card-row");
       const what = runsNode(row, "div");

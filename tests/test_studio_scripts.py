@@ -311,3 +311,16 @@ def test_agents_says_each_fact_once(tmp_path, monkeypatch):
     assert text.count("DEV-002 S") == 1 and text.count("DEV-001 S") == 1
     assert "1.1 Build it" in text and "long instruction" not in text
     assert "Second task" not in text and "1 more task not started." in text
+
+
+@pytest.mark.parametrize("state,command", [("passed", "agtoosa ship DEV-001"), ("outdated", "agtoosa review"), ("blocked", "agtoosa review"),
+                                           ("unknown", "agtoosa review")])
+def test_home_only_says_to_ship_while_the_review_still_holds(tmp_path, monkeypatch, state, command):
+    # DEV-426 AC-2
+    data = {"graph": {"built": True, "review": {"state": state}}, "decisions": [], "open": [], "next": {
+        "story": "DEV-001", "title": "T", "command": ["agtoosa", "ship", "DEV-001"],
+        "reason": "Ready with the longest remaining dependent chain (2 stories): DEV-001 -> DEV-002. "
+                  "All tasks are done and the last review was APPROVED."}}
+    text = page_says(render(tmp_path, monkeypatch), tmp_path, call("renderHome", data))
+    assert command in text and "APPROVED" not in text and "chain" not in text
+    assert ("agtoosa ship" in text) == ("the review passed" in text) == (state == "passed")
