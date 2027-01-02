@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.1.8 - 2027-01-01
+
+- First published release of the 0.1.7 work below (DEV-409 to DEV-418): the `v0.1.7` tag exists, but its release was never published because a test on `main` failed on Windows.
+- Fix: the platform install test no longer writes its uninstall backup into the real home folder.
+
 ## 0.1.7 - 2027-01-01
 
 - DEV-409: Route ordinary project requests without slash commands (`docs/archive/specs/spec-DEV-409-route-ordinary-project-requests-without-slash-commands.md`)
