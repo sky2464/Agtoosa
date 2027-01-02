@@ -107,6 +107,33 @@ def readiness_problem(root: Path, story_id: str) -> str:
     return approvals.spec_signature(root, story_id, path).problem or ""
 
 
+_CRITERION = re.compile(r"\bAC-\d+\b")
+
+
+def proven_criteria(root: Path, story_id: str, task_text: str, argv: List[str]) -> List[str]:
+    """Criteria a passing test proves: those the task names, plus those its test files cite (DEV-422)."""
+    found = set(_CRITERION.findall(task_text or ""))
+    cite = re.compile(rf"#.*\b{re.escape(story_id)}\b(.*)")
+    for arg in argv:
+        path = (root / arg.split("::")[0]).resolve()
+        if not arg.startswith("-") and path.is_file() and path.suffix == ".py" and path.is_relative_to(root.resolve()):
+            for match in cite.finditer(path.read_text(encoding="utf-8", errors="replace")):
+                found.update(_CRITERION.findall(match.group(1)))
+    return sorted(found, key=lambda c: int(c.split("-")[1]))
+
+
+def _record_proof(root: Path, story_id: str, task_text: str, argv: List[str], command: str, tail: str) -> List[str]:
+    from agtoosa.core import evidence
+    recorded = []
+    for criterion in proven_criteria(root, story_id, task_text, argv):
+        try:
+            evidence.record_passed(root, story_id, criterion, command, tail)
+            recorded.append(criterion)
+        except evidence.EvidenceError:
+            continue  # a criterion the spec does not have is never recorded
+    return recorded
+
+
 def complete_task(root: Path, story_id: str, test_command: str, expedite: bool = False,
                   timeout: int = 900) -> Dict[str, Any]:
     """Run the test; only on success tick the next task and commit it with the staged slice."""
@@ -179,7 +206,10 @@ def complete_task(root: Path, story_id: str, test_command: str, expedite: bool =
         root, story_id, info["task"], duration_seconds=duration, model_tokens=None,
         changed_files=staged, pack_files=None, commit=sha, source="build",
     )
-    return {"story": story_id, "task": info["task"], "commit": sha, "done": done, "total": info["total"]}
+    tail = "\n".join((run.stdout + run.stderr).strip().splitlines()[-5:])
+    proven = _record_proof(root, story_id, info.get("description") or "", argv, command, tail)
+    return {"story": story_id, "task": info["task"], "commit": sha, "done": done, "total": info["total"],
+            "proven": proven}
 
 
 def add_task(root: Path, title: str, kind: str = "chore", now: bool = False) -> Dict[str, Any]:

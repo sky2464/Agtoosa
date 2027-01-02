@@ -1,6 +1,6 @@
 # Releasing Agtoosa
 
-`/ag-ship` and `/ag ship` return after pushing the tag when a story completes its version. GitHub builds and publishes in the background. Use `/ag ship --finish vX.Y.Z` to verify publication and finish Homebrew without tagging again, or `/ag-ship --wait` from the start for the full sequence. These are agent commands, not flags for `agtoosa ship`.
+`/ag-ship` and `/ag ship` return once auto-merge is on, even when a story completes its version: `.github/workflows/release-on-merge.yml` tags the merged commit after CI passes (DEV-420). GitHub builds and publishes in the background. Use `/ag ship --finish vX.Y.Z` to verify publication and finish Homebrew without tagging again, or `/ag-ship --wait` from the start for the full sequence. These are agent commands, not flags for `agtoosa ship`.
 
 A release is cut by pushing a version tag `vX.Y.Z`. One workflow runs, and it treats manual
 `workflow_dispatch` runs as build/verify only: they publish nothing. GitHub Releases is the only place
@@ -49,7 +49,7 @@ Once the relevant release is published, users can run:
 1. Bump the version in `pyproject.toml`, `agtoosa/__init__.py` and `extension/package.json`; the MCP
    server reads `agtoosa.__version__`. `tests/test_release_workflow.py` checks they match. Then run `agtoosa ship X.Y.Z`: it refuses while a story planned for that version is open, dates
    `CHANGELOG.md` and updates the Master-Plan. See [release planning](release-planning.md).
-2. Merge to `main`, wait for green CI on the merged commit, then `git tag vX.Y.Z <commit> && git push origin vX.Y.Z`.
+2. Merge to `main`. When every required workflow passes on the merged commit and its version is new, `release-on-merge.yml` tags it `vX.Y.Z` and calls `release-binaries.yml` to publish. A commit without a version change, or whose tag exists, is never tagged. To tag by hand instead: `git tag vX.Y.Z <commit> && git push origin vX.Y.Z`.
    Publish versions in order, so the newest one ends up marked as latest.
 3. With `--wait`, watch the workflow. Otherwise return the Actions URL and resume at step 4 with `--finish` once published. If `verify-version` fails, nothing is published.
 4. Verify the GitHub Release assets/checksums, `Formula/agtoosa.rb` and the VSIX for `vX.Y.Z`.

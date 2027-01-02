@@ -49,7 +49,7 @@ def done(sha, conclusion="success"):
 
 @pytest.mark.parametrize("path,text,windows,grammars", [
     ("docs/specs/a b é.md", "x\n", False, False), ("Formula/agtoosa.rb", "x\n", False, False), ("pkg/b.py", "x = 1\n", False, False),
-    ("pkg/b.py", "import os\nx = os.name\n", True, False), ("install.ps1", "x\n", True, False),
+    ("pkg/b.py", "import os\nx = os.name\n", False, False), ("install.ps1", "x\n", False, False),
     ("agtoosa/parser/b.py", "x = 1\n", False, True)])
 def test_a_pull_request_runs_only_linked_tests(pull, path, text, windows, grammars):
     root, plan, _finished, _asked = pull
@@ -186,3 +186,35 @@ def test_open_pull_requests_keep_their_checks():
     assert text.index("merges cleanly") < text.index("took in main")
     guide = (ROOT / "docs/merge-driver.md").read_text(encoding="utf-8")
     assert all(f"`{check}`" in guide for check in ("Tests passed", "Verify Architectural Invariants", "verify"))
+
+
+def test_windows_never_blocks_a_pull_request(pull):
+    # DEV-421 AC-1
+    root, plan, _finished, _asked = pull
+    write(root, "install.ps1", "x\n")
+    commit(root, "change")
+    assert plan()["windows"] is False
+    needs = {job: {"result": "success"} for job in ("pytest", "grammars", "lint")}
+    needs["windows"] = {"result": "skipped"}
+    needs["scope"] = {"result": "success", "outputs": {"mode": "full", "any": "true", "windows": "false", "grammars": "true"}}
+    assert ci.verdict(needs) == {}
+    bench = (ROOT / ".github/workflows/agtoosa-benchmark.yml").read_text(encoding="utf-8")
+    assert "continue-on-error: true" in bench
+
+
+def test_windows_and_benchmark_run_on_main_after_merge(pull):
+    # DEV-421 AC-2
+    _root, plan, _finished, _asked = pull
+    assert plan("push")["windows"] is True and plan("push")["shards"] == [1, 2, 3, 4]
+    bench = (ROOT / ".github/workflows/agtoosa-benchmark.yml").read_text(encoding="utf-8")
+    assert "push:\n    branches: [main]" in bench and "github.event.before" in bench
+
+
+def test_linux_lint_and_architecture_gate_stay_required():
+    # DEV-421 AC-3
+    tests = (ROOT / ".github/workflows/pytest.yml").read_text(encoding="utf-8")
+    assert "needs: [scope, pytest, windows, grammars, lint]" in tests and "name: Tests passed" in tests
+    assert {"scope", "pytest", "lint"} <= ci.ALWAYS | {"pytest"}
+    gate = (ROOT / ".github/workflows/agtoosa-ci-gate.yml").read_text(encoding="utf-8")
+    review = gate[gate.index("  architecture-review:"):gate.index("  action-in-another-repo:")]
+    assert "pull_request:" in gate and "continue-on-error" not in review

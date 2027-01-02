@@ -17,6 +17,8 @@ def cmd_build_story(args: Any, workspace_root: Path) -> int:
             plan_sync.sync_safely(workspace_root, "build")
             message = (f"✅ {result['task']} done and committed as {result['commit']} "
                        f"({result['done']}/{result['total']})")
+            if result.get("proven"):
+                message += f"\n   Proof recorded for {', '.join(result['proven'])}"
         else:
             result = bl.next_task(workspace_root, args.story)
             if result["task"] is None:

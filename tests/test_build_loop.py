@@ -117,3 +117,53 @@ def test_cli_story_loop_and_graph_build_alias(repo, capsys):
     assert json.loads(capsys.readouterr().out)["done"] == 1
     assert main(["-C", str(repo), "build"]) == 0
     assert (repo / ".agtoosa/graph.db").exists()
+
+
+def _spec_with_criteria(root):
+    path = root / "docs/specs/spec-DEV-001-x.md"
+    path.write_text("# DEV-001: X\n\n> **Status:** Build-ready\n\n## 2. Acceptance Criteria\n\n"
+                    "- **AC-1**: first\n- **AC-2**: second\n\n## Tasks\n\n"
+                    "- [ ] **Task 1.1**: first slice. Criteria: AC-1\n", encoding="utf-8")
+    approvals.create(root, "DEV-001", "spec", path, "tester")
+    (root / "tests").mkdir()
+    (root / "tests/test_x.py").write_text("def test_x():  # DEV-001 AC-2\n    pass\n", encoding="utf-8")
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "criteria")
+
+
+def test_build_records_proof_for_each_criterion(repo):
+    # DEV-422 AC-1
+    from agtoosa.core import evidence
+    _spec_with_criteria(repo)
+    stage(repo)
+    res = bl.complete_task(repo, "DEV-001", f"{GREEN} tests/test_x.py")
+    assert res["proven"] == ["AC-1", "AC-2"]
+    rows = [json.loads(line) for line in evidence.ledger_path(repo, "DEV-001").read_text(encoding="utf-8").splitlines()]
+    assert {r["criterion"] for r in rows} == {"AC-1", "AC-2"} and all(r["exit_code"] == 0 for r in rows)
+
+
+def test_a_red_build_records_no_proof(repo):
+    # DEV-422 AC-1
+    from agtoosa.core import evidence
+    _spec_with_criteria(repo)
+    stage(repo)
+    with pytest.raises(bl.BuildError):
+        bl.complete_task(repo, "DEV-001", RED)
+    assert not evidence.ledger_path(repo, "DEV-001").exists()
+
+
+def test_readiness_needs_no_extra_proof_after_build(repo):
+    # DEV-422 AC-2
+    from agtoosa.core import evidence
+    _spec_with_criteria(repo)
+    stage(repo)
+    bl.complete_task(repo, "DEV-001", f"{GREEN} tests/test_x.py")
+    assert evidence.status(repo, "DEV-001")["complete"] is True
+
+
+def test_ship_runs_only_the_scoped_tests_locally():
+    # DEV-422 AC-3
+    from agtoosa.workflow import workflow_skills as ws
+    ship = next(w for w in ws.WORKFLOWS if w.name == "ag-ship").body
+    assert "`agtoosa test scope --base-ref origin/main --run` runs only the related tests" in ship
+    assert "Run no other test command here, and do not record proof again" in ship

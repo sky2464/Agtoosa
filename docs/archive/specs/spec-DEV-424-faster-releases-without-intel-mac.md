@@ -1,7 +1,7 @@
 # DEV-424: Faster releases without the Intel Mac build
 
 > **Cycle:** DEV-424  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.9  
 > **Change:** fix  
 > **Type:** story  

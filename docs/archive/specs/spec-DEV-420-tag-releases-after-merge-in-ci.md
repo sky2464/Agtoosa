@@ -1,7 +1,7 @@
 # DEV-420: Tag releases after merge in CI
 
 > **Cycle:** DEV-420  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.9  
 > **Change:** feature  
 > **Type:** story  
@@ -36,7 +36,7 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Add post-merge release workflow
+- [x] **Task 1.1**: Add post-merge release workflow Change only: `.github/workflows/release-on-merge.yml`, `.github/workflows/release-binaries.yml`, `scripts/release_on_merge.py`, `docs/releasing.md`, `tests/test_release_on_merge.py`. Criteria: AC-1, AC-2, AC-3.
 
 ## 4. Dependencies
 
@@ -45,3 +45,12 @@
 ## Approval
 
 - 2027-01-01: approved by Navid (spec abe930cde01c), recorded by an agent
+- 2027-01-02: approved by Navid (spec a174a908539d), recorded by an agent
+
+## Evidence
+
+- 2027-01-02 Task 1.1: `python -m pytest -q tests/test_release_on_merge.py tests/test_release_workflow.py` passed (exit 0)
+
+## Amendments
+
+- 2027-01-02: Name the files each task changed and the criteria it proves (after approval; needs re-approval)

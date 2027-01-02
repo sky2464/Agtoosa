@@ -1,7 +1,7 @@
 # DEV-421: Only fast checks block merging
 
 > **Cycle:** DEV-421  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.9  
 > **Change:** feature  
 > **Type:** story  
@@ -36,7 +36,7 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Split blocking and post-merge CI jobs
+- [x] **Task 1.1**: Split blocking and post-merge CI jobs Change only: `scripts/ci_scope.py`, `.github/workflows/agtoosa-benchmark.yml`, `tests/test_ci_scope.py`. Criteria: AC-1, AC-2, AC-3.
 
 ## 4. Dependencies
 
@@ -45,3 +45,12 @@
 ## Approval
 
 - 2027-01-01: approved by Navid (spec 78facd6009d4), recorded by an agent
+- 2027-01-02: approved by Navid (spec 785eb684dd9c), recorded by an agent
+
+## Evidence
+
+- 2027-01-02 Task 1.1: `python -m pytest -q tests/test_ci_scope.py` passed (exit 0)
+
+## Amendments
+
+- 2027-01-02: Name the files each task changed and the criteria it proves (after approval; needs re-approval)

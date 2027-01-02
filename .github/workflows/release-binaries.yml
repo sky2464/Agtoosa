@@ -1,15 +1,26 @@
 name: Release (wheel, binaries, Homebrew formula)
 
 # Push a tag like v0.0.3 to publish a GitHub Release; nothing is published to a package registry.
+# release-on-merge.yml calls this workflow with the tag it just created (DEV-420).
 # A manual run builds everything but publishes nothing.
 on:
   push:
     tags:
       - 'v*'
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag created by release-on-merge.yml
+        required: true
+        type: string
   workflow_dispatch:
 
 permissions:
   contents: read
+
+env:
+  RELEASE_REF: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   verify-version:
@@ -17,6 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_REF }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -28,7 +41,7 @@ jobs:
           from agtoosa import __version__
           from agtoosa.mcp.server import MCPServer
           toml = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
-          ref = os.environ["GITHUB_REF"]
+          ref = (os.environ.get("RELEASE_REF") or os.environ["GITHUB_REF"])
           tag = ref.removeprefix("refs/tags/v") if ref.startswith("refs/tags/") else toml
           reply = MCPServer(Path.cwd()).handle_message({"id": 1, "method": "initialize", "params": {}})
           versions = {"tag": tag, "package": __version__, "MCP": reply["result"]["serverInfo"]["version"]}
@@ -47,6 +60,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_REF }}
       - uses: astral-sh/setup-uv@v4
       - name: Build
         run: uv build --out-dir python_dist
@@ -81,6 +96,8 @@ jobs:
             target: windows-x86_64
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_REF }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -124,6 +141,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_REF }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -137,7 +156,7 @@ jobs:
 
   publish-release:
     name: GitHub Release assets and Homebrew formula
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || inputs.tag != ''
     needs: [verify-version, build-dist, build-binaries, build-vsix]
     runs-on: ubuntu-latest
     permissions:
@@ -145,6 +164,8 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_REF }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -162,7 +183,7 @@ jobs:
           python - <<'PY'
           import hashlib, os, re
           from pathlib import Path
-          version = os.environ["GITHUB_REF_NAME"].lstrip("v")
+          version = (os.environ.get("RELEASE_TAG") or os.environ["GITHUB_REF_NAME"]).lstrip("v")
           # Python normalizes prereleases to PEP 440. Other assets retain the tag spelling.
           stages = {"alpha": "a", "beta": "b", "rc": "rc"}
           python_version = re.sub(r"-(alpha|beta|rc)(?:\.(\d+))?$",
@@ -201,7 +222,7 @@ jobs:
           PY
       - name: Generate Homebrew formula with checksums
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION="${RELEASE_TAG:-$GITHUB_REF_NAME}"; VERSION="${VERSION#v}"
           python scripts/generate_homebrew_formula.py --version "$VERSION" --dist-dir final_assets --output Formula/agtoosa.rb
           if grep -q "PLACEHOLDER_" Formula/agtoosa.rb; then
             echo "Homebrew formula is missing a release checksum" >&2
@@ -213,7 +234,7 @@ jobs:
           python - <<'PY'
           import hashlib, os, re
           from pathlib import Path
-          tag = os.environ["GITHUB_REF_NAME"]
+          tag = (os.environ.get("RELEASE_TAG") or os.environ["GITHUB_REF_NAME"])
           version = tag.removeprefix("v")
           formula = Path("Formula/agtoosa.rb").read_text(encoding="utf-8")
           if re.findall(r'^\s*version "([^"]+)"$', formula, re.M) != [version]:
@@ -250,6 +271,7 @@ jobs:
           PY
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.RELEASE_TAG }}
           files: |
             final_assets/*
             Formula/agtoosa.rb
