@@ -2,7 +2,7 @@
 
 > **Cycle:** DEV-419  
 > **Status:** Build-ready  
-> **Target version:** 0.1.8  
+> **Target version:** 0.1.9  
 > **Change:** feature  
 > **Type:** story  
 > **Interview:** required
