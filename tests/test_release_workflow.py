@@ -207,7 +207,8 @@ def test_version_mismatch_fails_and_publishes_nothing(tmp_path):
     assert "needs: [verify-version, build-dist, build-binaries, build-vsix]" in job("publish-release")
 
 
-def test_github_release_attaches_all_four_binaries_and_vsix():
+def test_github_release_attaches_all_four_binaries_and_vsix():  # DEV-424 AC-1
+    assert "darwin-x86_64" not in job("build-binaries") and "macos-15-intel" not in WF
     release = job("publish-release")
     for target in ("darwin-arm64", "linux-x86_64", "windows-x86_64"):
         assert target in job("build-binaries")
@@ -235,7 +236,7 @@ def test_changed_windows_archive_fails_its_original_checksum(tmp_path):
 
 
 def test_release_asset_list_and_checksums(tmp_path):
-    # DEV-170 AC-2: all four binaries plus wheel, sdist and checksums are verified and attached.
+    # DEV-170 AC-2: all three binaries plus wheel, sdist and checksums are verified and attached.
     result, assets = run_release_asset_check(tmp_path, release_assets())
     assert result.returncode == 0, result.stderr
     for name in release_assets():
@@ -319,3 +320,10 @@ def test_no_workflow_publishes_the_extension_to_a_marketplace():
         text = path.read_text(encoding="utf-8")
         for needle in ("vsce publish", "ovsx publish", "VSCE_PAT", "OVSX_PAT"):
             assert needle not in text, f"{path.name}: {needle}"
+
+
+def test_release_docs_and_ship_gate_name_three_binaries():  # DEV-424 AC-2, AC-5
+    from agtoosa.workflow.ship_phase import REQUIRED_ASSETS
+    assert "darwin-x86_64" not in REQUIRED_ASSETS and "darwin-arm64" in REQUIRED_ASSETS
+    docs = (ROOT / "docs/releasing.md").read_text(encoding="utf-8")
+    assert "three binary" in docs and "x86_64," not in docs.split("Binaries")[1].split("\n")[0]

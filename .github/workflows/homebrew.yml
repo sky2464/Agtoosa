@@ -18,13 +18,14 @@ permissions:
 
 jobs:
   install:
-    name: brew install on macOS (DEV-339)
-    runs-on: macos-latest
+    name: brew install on Linux (DEV-339, DEV-424)
+    runs-on: ubuntu-latest
     env:
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_ANALYTICS: "1"
     steps:
       - uses: actions/checkout@v4
+      - uses: Homebrew/actions/setup-homebrew@main
       - name: Install the committed formula
         run: |
           brew tap-new --no-git local/ci

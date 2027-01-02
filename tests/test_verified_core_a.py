@@ -127,6 +127,20 @@ def test_safe_write_find_root(tmp_path):
     assert safe_write.find_root(nested / "f.txt") == tmp_path
 
 
+
+def test_find_root_ignores_agtoosa_state_in_home(tmp_path, monkeypatch):  # DEV-424 AC-4
+    home = tmp_path / "home"
+    nested = home / "notes" / "sub"
+    nested.mkdir(parents=True)
+    (home / ".agtoosa").mkdir()
+    monkeypatch.setattr(safe_write.Path, "home", classmethod(lambda cls: home))
+    assert safe_write.find_root(nested / "f.txt") == nested
+    (home / "notes" / ".agtoosa").mkdir()
+    assert safe_write.find_root(nested / "f.txt") == home / "notes"
+    (home / ".git").mkdir()
+    assert safe_write.find_root(nested / "f.txt") == home / "notes"
+
+
 def test_agent_rules_enforcer(tmp_path):
     enforcer = AgentWorkflowEnforcer(tmp_path)
     assert enforcer.workspace_root == tmp_path.resolve()

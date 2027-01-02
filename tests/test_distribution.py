@@ -83,7 +83,7 @@ class TestHomebrewFormula(unittest.TestCase):
         self.assertIn("bin.install \"agtoosa\"", content)
         self.assertIn("assert_match \"AgToosa\", shell_output(\"#{bin}/agtoosa version\")", content)
         self.assertIn("darwin-arm64", content)
-        self.assertNotIn("darwin-x86_64", content)
+        self.assertNotIn("darwin-x86_64", content)  # DEV-424 AC-2
         self.assertIn("linux-x86_64", content)
 
     def test_generate_formula_output(self):
@@ -373,7 +373,9 @@ class TestReleaseAndHomebrew(unittest.TestCase):
     def test_ac5_homebrew_job_installs_the_committed_formula(self):
         """DEV-339 AC-5"""
         text = (REPO_ROOT / ".github/workflows/homebrew.yml").read_text(encoding="utf-8")
-        self.assertIn("runs-on: macos-latest", text)
+        self.assertIn("runs-on: ubuntu-latest", text)  # DEV-424 AC-3
+        self.assertNotIn("macos", text)
+        self.assertIn("Homebrew/actions/setup-homebrew", text)
         self.assertEqual(text.count("- 'Formula/**'"), 2)
         steps = [text.index(step) for step in ("cp Formula/agtoosa.rb", "brew install local/ci/agtoosa",
                                                'bin/agtoosa" version', "brew test local/ci/agtoosa")]
