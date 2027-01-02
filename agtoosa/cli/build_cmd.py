@@ -12,21 +12,26 @@ from agtoosa.workflow import dispatch as dp
 def cmd_build_story(args: Any, workspace_root: Path) -> int:
     try:
         if args.done:
-            result = bl.complete_task(workspace_root, args.story, args.test or "", expedite=args.expedite)
-            from agtoosa.workflow import plan_sync
-            plan_sync.sync_safely(workspace_root, "build")
+            from agtoosa.cli.graph_cmd import get_default_db_path
+            from agtoosa.graph.store import GraphStore
+            result = bl.finish_task(workspace_root, args.story, args.test or "", GraphStore(get_default_db_path(workspace_root)),
+                                    expedite=args.expedite)
             message = (f"✅ {result['task']} done and committed as {result['commit']} "
                        f"({result['done']}/{result['total']})")
             if result.get("proven"):
                 message += f"\n   Proof recorded for {', '.join(result['proven'])}"
+            if result["left_out"]:
+                names = result["left_out"]
+                message += (f"\n   Not in this commit: {', '.join(names[:10])}"
+                            + (f" and {len(names) - 10} more" if len(names) > 10 else ""))
         else:
             result = bl.next_task(workspace_root, args.story)
             if result["task"] is None:
                 message = f"✅ {args.story}: all {result['total']} tasks are ticked. Next: agtoosa review"
             else:
                 message = (f"\n▶ {args.story} {result['task']}: {result['description']}\n"
-                           f"  {result['open']} of {result['total']} open. Write the test first, make it pass, "
-                           f"stage the slice, then:\n"
+                           f"  {result['open']} of {result['total']} open. Write the test first, make it pass, then "
+                           f"review, test and commit it with:\n"
                            f"  agtoosa build {args.story} --done --test \"<test command>\"\n")
     except bl.BuildError as exc:
         print(json.dumps({"error": str(exc)}) if args.json else f"❌ {exc}")

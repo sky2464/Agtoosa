@@ -237,8 +237,8 @@ def test_cli_build_done_triggers_plan_sync(tmp_path, capsys):
     _build_fixture(tmp_path)
     subprocess.run(["git", "-C", str(tmp_path), "add", "-A"], check=True, capture_output=True)
     subprocess.run(["git", "-C", str(tmp_path), "commit", "-qm", "init"], check=True, capture_output=True)
-    (tmp_path / "a.py").write_text("x = 1\n", encoding="utf-8")
-    subprocess.run(["git", "-C", str(tmp_path), "add", "a.py"], check=True, capture_output=True)
+    (tmp_path / "notes.txt").write_text("one\n", encoding="utf-8")  # code would need a task that names it
+    subprocess.run(["git", "-C", str(tmp_path), "add", "notes.txt"], check=True, capture_output=True)
     code = f'{sys.executable} -c "raise SystemExit(0)"'
     assert main(["-C", str(tmp_path), "build", "DEV-001", "--done", "--test", code]) == 0
     capsys.readouterr()

@@ -10,7 +10,7 @@ def register(add) -> None:
     top_build_p = add("build", help="Build and index the knowledge graph, or 'build DEV-n' to work through a story's tasks")
     top_build_p.add_argument("--clean", action="store_true", help="Clean rebuild of all graph tables")
     top_build_p.add_argument("target", nargs="?", default="all", help="Story ID (DEV-n) for the task loop, otherwise the build target (default: all)")
-    top_build_p.add_argument("--done", action="store_true", help="Story loop: run --test and, if green, tick the next task and commit the staged slice")
+    top_build_p.add_argument("--done", action="store_true", help="Story loop: refresh the graph, run the strict review and --test, then tick the next task and commit its files")
     top_build_p.add_argument("--test", type=str, help="Story loop: test command that proves the slice")
     top_build_p.add_argument("--expedite", action="store_true", help="Story loop: skip the build-ready requirement for a small fix")
     top_build_p.add_argument("--json", action="store_true", help="Output as JSON")
