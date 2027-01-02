@@ -188,3 +188,14 @@ def test_pick_lists_wave_and_has_spec_fields(tmp_path, capsys):
     assert main(["-C", str(tmp_path), "next", "pick"]) == 0
     output = capsys.readouterr().out
     assert "wave 1" in output and "no spec yet" in output
+
+
+def test_a_planned_story_without_a_spec_is_the_next_step_when_nothing_else_is_open(tmp_path):
+    # DEV-426 AC-4
+    (tmp_path / "docs" / "plan").mkdir(parents=True)
+    (tmp_path / "docs" / "plan" / "plan.json").write_text(
+        json.dumps({"version": 1, "stories": {"DEV-007": {"title": "Later", "status": "backlog"}}}), encoding="utf-8")
+    spec(tmp_path, "DEV-001", "Done", status="Done", tasks=[True])
+    step = next_router.decide(tmp_path)
+    assert (step.phase, step.story.id) == ("spec", "DEV-007")
+    assert "no spec yet" in step.reason

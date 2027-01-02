@@ -43,85 +43,85 @@ class VisualizerEngine:
 
     DOMAIN_CONFIG = {
         "Distributed Services & Runtimes": {
-            "tier": "Tier 1: Entrypoints & Dispatch",
+            "tier": "Tier 1: Entry points",
             "tier_num": 1,
             "color": "#3b82f6",
             "icon": "🌐",
             "cx": -300,
             "cy": -380,
-            "desc": "Distributed microservices, external RPC/HTTP runtimes, and client ingress."
+            "desc": "Services that run on their own, and the calls between them."
         },
         "CLI Layer": {
-            "tier": "Tier 1: Entrypoints & Dispatch",
+            "tier": "Tier 1: Entry points",
             "tier_num": 1,
             "color": "#38bdf8",
             "icon": "⚡",
             "cx": -460,
             "cy": -240,
-            "desc": "Unified command dispatcher, CLI flags, terminal UX, and process launchers."
+            "desc": "Terminal commands, their options and what they print."
         },
         "Native MCP Protocol": {
-            "tier": "Tier 1: Entrypoints & Dispatch",
+            "tier": "Tier 1: Entry points",
             "tier_num": 1,
             "color": "#818cf8",
             "icon": "🔌",
             "cx": 460,
             "cy": -240,
-            "desc": "Model Context Protocol JSON-RPC 2.0 stdio server for AI coding agents."
+            "desc": "The server that answers questions from AI coding agents (MCP)."
         },
         "Core Engine": {
-            "tier": "Tier 2: Processing & Analysis",
+            "tier": "Tier 2: Reading and checking",
             "tier_num": 2,
             "color": "#6366f1",
             "icon": "⚙️",
             "cx": 0,
             "cy": -240,
-            "desc": "Lifecycle state machine, domain models, and bounded context compiler."
+            "desc": "The shared building blocks the other parts use."
         },
         "AST Parser Subsystem": {
-            "tier": "Tier 2: Processing & Analysis",
+            "tier": "Tier 2: Reading and checking",
             "tier_num": 2,
             "color": "#06b6d4",
             "icon": "🌳",
             "cx": -460,
             "cy": 60,
-            "desc": "Polyglot AST extractors (Python, JS/TS, Shell) and workspace scanner."
+            "desc": "Finds the project's files and reads the code in them."
         },
         "Specifications & Delivery": {
-            "tier": "Tier 2: Processing & Analysis",
+            "tier": "Tier 2: Reading and checking",
             "tier_num": 2,
             "color": "#c084fc",
             "icon": "📋",
             "cx": 460,
             "cy": 60,
-            "desc": "User stories (DEV-001..005), acceptance criteria, and traceable tasks."
+            "desc": "User stories, their acceptance criteria and their tasks."
         },
         "Knowledge Graph & Storage": {
-            "tier": "Tier 3: Persistence & Verification",
+            "tier": "Tier 3: Storage and proof",
             "tier_num": 3,
             "color": "#0ea5e9",
             "icon": "🧠",
             "cx": 0,
             "cy": 60,
-            "desc": "Transactional SQLite store, FTS5 full-text indexing, and graph metrics engine."
+            "desc": "Saves the code graph, searches it and measures it."
         },
         "Verification & Quality": {
-            "tier": "Tier 3: Persistence & Verification",
+            "tier": "Tier 3: Storage and proof",
             "tier_num": 3,
             "color": "#10b981",
             "icon": "🛡️",
             "cx": -260,
             "cy": 340,
-            "desc": "Unit and integration test suites, proof verification gates, and evidence."
+            "desc": "Tests, and the proof that criteria are met."
         },
         "Decisions & Architecture": {
-            "tier": "Tier 3: Persistence & Verification",
+            "tier": "Tier 3: Storage and proof",
             "tier_num": 3,
             "color": "#f59e0b",
             "icon": "📐",
             "cx": 260,
             "cy": 340,
-            "desc": "Master Plan, Master Architecture, ADRs, and capability matrices."
+            "desc": "Plans, design notes and decisions."
         }
     }
 
@@ -274,6 +274,7 @@ class VisualizerEngine:
         targets_of: Dict[str, List[str]] = defaultdict(list)
         for e in edges:
             targets_of[e["source_id"]].append(e["target_id"])
+        tested = {e["target_id"] for e in all_edges if e["edge_type"] == "verifies"}  # a test cites the criterion
         for s in stories:
             s_id = s["id"]
             linked_crits = [target for target in targets_of[s_id] if "criterion" in target]
@@ -282,6 +283,7 @@ class VisualizerEngine:
                 "id": s["id"],
                 "name": s["name"],
                 "criteria_count": len(linked_crits),
+                "criteria_tested": sum(1 for c in linked_crits if c in tested),
                 "tasks_count": len(linked_tasks),
                 "path": s["path"]
             })
@@ -386,9 +388,9 @@ class VisualizerEngine:
                 "id": "genesis_stage",
                 "severity": "info",
                 "icon": "🌱",
-                "title": "Project Inception Stage",
-                "description": f"Found {doc_count} design document(s) and 0 code files in '{workspace_name}'. Agtoosa is ready to monitor symbols as you start building.",
-                "action_label": "Create Code File",
+                "title": "No code yet",
+                "description": f"Found {doc_count} documents and no code files in '{workspace_name}'.",
+                "action_label": "Copy command",
                 "action_hint": "Create your first .py, .ts, or .js file and run 'agtoosa graph build'.",
                 "action_command": "touch main.py && agtoosa graph build"
             })
@@ -397,9 +399,9 @@ class VisualizerEngine:
                 "id": "codebase_active",
                 "severity": "success",
                 "icon": "🏛️",
-                "title": "Architecture Monitored",
-                "description": f"Agtoosa is tracking {len(nodes)} symbols across {len(code_files)} code file(s) with continuous drift alarms.",
-                "action_label": "Verify Architecture",
+                "title": "Code is indexed",
+                "description": f"{len(nodes)} items in {len(code_files)} code files.",
+                "action_label": "Copy command",
                 "action_hint": "Run 'agtoosa review' to verify layer boundaries and zero cycles.",
                 "action_command": "agtoosa review"
             })
@@ -409,9 +411,9 @@ class VisualizerEngine:
                 "id": "agent_governance",
                 "severity": "warning",
                 "icon": "🤖",
-                "title": "AI Agent Rules Not Enforced",
-                "description": "AI coding agents (Cursor, Claude, Copilot, Antigravity) are not instructed yet on Agtoosa guardrails.",
-                "action_label": "Enforce on AI Agents",
+                "title": "Your coding agents do not know about Agtoosa yet",
+                "description": "This writes AGENTS.md and CLAUDE.md, which tell them how to plan, build and review here.",
+                "action_label": "Set up agents",
                 "action_hint": "Click to generate AGENTS.md & CLAUDE.md with zero-drift instructions.",
                 "action_command": "agtoosa agent-init",
                 "action_endpoint": "/api/agent/enforce"
@@ -421,9 +423,9 @@ class VisualizerEngine:
                 "id": "agent_governance_active",
                 "severity": "success",
                 "icon": "🛡️",
-                "title": "AI Agent Governance Active",
-                "description": "AGENTS.md and CLAUDE.md are actively guarding against unreviewed architectural drift.",
-                "action_label": "View Guidelines",
+                "title": "Coding agents are set up",
+                "description": "AGENTS.md and CLAUDE.md are in place.",
+                "action_label": "Copy command",
                 "action_hint": "Inspect AGENTS.md in your repository root.",
                 "action_command": "cat AGENTS.md"
             })
@@ -433,9 +435,9 @@ class VisualizerEngine:
                 "id": "cycles_detected",
                 "severity": "danger",
                 "icon": "🔄",
-                "title": f"{len(cycles)} Circular Dependency Loop(s)",
-                "description": "Modules mutually depend on each other, preventing clean decoupling and bloating AI context.",
-                "action_label": "Decouple Cycles",
+                "title": f"{len(cycles)} circular imports",
+                "description": "These files import each other, so a change to one affects all of them.",
+                "action_label": "Copy command",
                 "action_hint": "Run 'agtoosa refactor decouple' to resolve cycles automatically.",
                 "action_command": "agtoosa refactor decouple"
             })
@@ -444,9 +446,9 @@ class VisualizerEngine:
                 "id": "cycles_clean",
                 "severity": "success",
                 "icon": "✅",
-                "title": "Strict DAG (0 Cycles)",
-                "description": "Clean dependency architecture with zero circular import loops detected.",
-                "action_label": "Verify Layers",
+                "title": "No circular imports",
+                "description": "No files import each other in a loop.",
+                "action_label": "Copy command",
                 "action_hint": "Run 'agtoosa review' to verify layer compliance.",
                 "action_command": "agtoosa review"
             })
@@ -457,9 +459,9 @@ class VisualizerEngine:
                 "id": "dead_code_tokens",
                 "severity": "warning",
                 "icon": "🧟",
-                "title": f"{cnt} Unused Symbol(s) Detected",
-                "description": f"Found {cnt} unreferenced symbols wasting AI agent context window tokens.",
-                "action_label": "Prune Dead Code",
+                "title": f"{cnt} pieces of code may be unused",
+                "description": "Nothing else in the project calls them. Check each one before you delete it.",
+                "action_label": "Copy command",
                 "action_hint": "Run 'agtoosa refactor dead-code' to review candidates safely.",
                 "action_command": "agtoosa refactor dead-code"
             })
@@ -499,6 +501,7 @@ class VisualizerEngine:
         trust_root = self.workspace_root or getattr(self.store, "workspace_root", None)
         graph_trust = report(trust_root, self.store) if trust_root else None
 
+        from agtoosa.workflow.project_state import review_state  # here: it imports this package
         last_review_at = self.store.get_metadata("last_review_at")
         last_review_verdict = self.store.get_metadata("last_review_verdict")
         last_indexed_at = self.store.get_metadata("last_indexed_at")
@@ -536,11 +539,25 @@ class VisualizerEngine:
                 "cyclesCount": len(cycles),
                 "storyCount": len(story_cards),
                 "subsystemCount": len(subsystems_data),
-                "traceabilityStatus": "AST Verified" if (len(story_cards) > 0 and all(s.get("criteria_count", 0) > 0 for s in story_cards)) else ("Awaiting Specs" if len(story_cards) == 0 else "Partial Proof"),
-                "traceabilityDesc": ("0 Mapped • Awaiting Specs" if len(story_cards) == 0 else (f"100% Mapped • AST Verified" if all(s.get("criteria_count", 0) > 0 for s in story_cards) else f"{len(story_cards)} Mapped • Partial Proof"))
+                "criteriaTotal": sum(s["criteria_count"] for s in story_cards),
+                "criteriaTested": sum(s["criteria_tested"] for s in story_cards),
+                "unmatched": self._unmatched_references(nodes),
+                "review": review_state(self.store, workspace_root)
             },
             "plainEnglishFindings": plain_english_findings
         }
+
+    def _unmatched_references(self, nodes: List[Dict[str, Any]]) -> Optional[Dict[str, int]]:
+        """Split references with no match in the project: names it never defines (library calls and built-ins)
+        and names it does define, where the link could not be decided. None when the graph cannot be read."""
+        defined = {n["name"] for n in nodes if n["node_type"] in ("function", "class")}
+        try:
+            with self.store.read_snapshot() as conn:
+                targets = conn.execute("SELECT target_id, COUNT(*) FROM edges WHERE provenance = 'unresolved' GROUP BY target_id").fetchall()
+        except Exception:
+            return None
+        unclear = sum(count for target, count in targets if str(target).split(":")[-1].split(".")[-1] in defined)
+        return {"outside": sum(count for _, count in targets) - unclear, "unclear": unclear}
 
     def generate_html(self, filter_type: Optional[str] = None) -> str:
         """Generate self-contained, offline interactive HTML document bundling modular assets."""

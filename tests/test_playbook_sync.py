@@ -1,4 +1,4 @@
-"""Automated test suite for reactive 3-Step Playbook and Autopilot status synchronization."""
+"""The review saved by the command line reaches the Studio page."""
 
 from pathlib import Path
 import tempfile
@@ -66,27 +66,13 @@ class TestPlaybookSync(unittest.TestCase):
             self.assertIn("cyclesCount", ws_meta)
             self.assertIn("agentRulesInstalled", ws_meta)
 
-    def test_html_contains_playbook_infrastructure(self):
-        """Test that generated HTML includes the IDs and elements for dynamic playbook and collapse banner."""
+    def test_the_page_has_no_playbook_that_grades_itself(self):
+        """DEV-426 AC-2: the overview takes the review from the shared status, not from cycles and a score."""
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
-            db_path = root / ".agtoosa" / "graph.db"
-            db_path.parent.mkdir(parents=True, exist_ok=True)
-            store = GraphStore(db_path)
-
-            n1 = Node(id="file:index.py", node_type=NodeType.FILE, name="index.py", path="index.py")
-            store.insert_batch([n1], [])
-
-            vis = VisualizerEngine(store, workspace_root=root)
-            html = vis.generate_html()
-
-            # Verify playbook IDs
-            self.assertIn('id="overview-playbook-section"', html)
-            self.assertIn('id="overview-playbook-toggle-btn"', html)
-            self.assertIn('id="overview-playbook-collapsed-banner"', html)
-            self.assertIn('id="overview-playbook-grid"', html)
-            self.assertIn('id="playbook-card-1"', html)
-            self.assertIn('id="playbook-card-2"', html)
-            self.assertIn('id="playbook-card-3"', html)
-            self.assertIn('updatePlaybookStatus', html)
-            self.assertIn('step-completed', html)
+            store = GraphStore(root / ".agtoosa" / "graph.db")
+            store.insert_batch([Node(id="file:index.py", node_type=NodeType.FILE, name="index.py", path="index.py")], [])
+            html = VisualizerEngine(store, workspace_root=root).generate_html()
+            self.assertIn("renderReviewStatus(box, workspaceMetadata.review)", html)
+            for gone in ("overview-playbook", "isReviewClean", "Guardrails Operational", "verified clean"):
+                self.assertNotIn(gone, html)

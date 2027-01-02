@@ -10,41 +10,153 @@
       return card;
     }
 
-    function renderHome(box, data) {
-      const step = studioCard(box, "Next step");
-      const next = data.next || {};
-      const who = next.story ? `${next.story} ${next.title || ""}` : "No active story";
-      runsNode(step, "p", `${String(next.phase || "idle").toUpperCase()} · ${who}`, "studio-headline");
-      runsNode(step, "p", next.reason || "Nothing to do yet.");
-      if (next.command) runsCommand(step, "Run:", next.command.join(" "));
+    // What a review says, in one place (DEV-426). Only "passed" may look good: a review that is blocked,
+    // has warnings, is missing, or no longer matches the code never reads as a pass.
+    const REVIEW_STATES = {
+      passed: { tone: "ok", title: "Review passed", text: "The last review found no problems." },
+      warning: { tone: "warn", title: "Review has warnings", text: "Look at these before you merge." },
+      blocked: { tone: "bad", title: "Review blocked", text: "Fix this before you merge." },
+      outdated: { tone: "warn", title: "Review is out of date", text: "The code changed after the last review." },
+      unknown: { tone: "warn", title: "Review needs to run again", text: "Studio cannot tell whether the last review still fits the code." },
+      missing: { tone: "none", title: "Not reviewed yet", text: "No review has been saved for this project." }
+    };
 
-      const forecast = data.forecast || {};
-      const when = studioCard(box, "Forecast");
-      if (forecast.status === "ready") {
-        runsNode(when, "p", `50% by ${forecast.finish_50} · 80% by ${forecast.finish_80}`, "studio-headline");
-        runsNode(when, "div", `From ${forecast.samples} finished stories.`, "runs-meta");
-      } else {
-        runsNode(when, "p", forecast.message || "Not enough history for a forecast yet.", "runs-meta");
+    function reviewStatus(review) {
+      const state = review && Object.hasOwn(REVIEW_STATES, review.state) ? review.state : (review ? "unknown" : "missing");
+      return { state, ...REVIEW_STATES[state] };
+    }
+
+    function copyButton(parent, label, command) {
+      const button = runsNode(parent, "button", null, "btn-copy-cmd");
+      button.type = "button";
+      button.setAttribute("data-copy", command);
+      runsNode(button, "code", command);
+      runsNode(button, "span", label || "Copy");
+      return button;
+    }
+
+    // The command that helps with each kind of finding; anything else is checked by reviewing again.
+    const REVIEW_HELP = { STALE_GRAPH: "agtoosa graph build", CYCLE: "agtoosa refactor decouple" };
+    const REASONS_SHOWN = 5;
+
+    function reviewReasons(review) {
+      const worst = (review?.reasons || []).filter(r => r.severity !== "INFO");
+      return worst.sort((a, b) => (b.severity === "ERROR") - (a.severity === "ERROR"));
+    }
+
+    function renderReviewStatus(parent, review) {
+      const status = reviewStatus(review);
+      const card = runsNode(parent, "section", null, `status-card tone-${status.tone}`);
+      card.setAttribute("role", "status");
+      runsNode(card, "span", null, `icon icon-${status.tone}`).setAttribute("aria-hidden", "true");
+      const body = runsNode(card, "div", null, "status-body");
+      runsNode(body, "h2", status.title, "status-title");
+      runsNode(body, "p", status.text);
+
+      const commands = new Set();
+      if (status.state === "blocked" || status.state === "warning") {
+        const reasons = reviewReasons(review);
+        const list = reasons.length ? runsNode(body, "ul", null, "studio-list") : null;
+        reasons.slice(0, REASONS_SHOWN).forEach(reason => {
+          const item = runsNode(list, "li", reason.message);
+          if (reason.path && !String(reason.message).includes(reason.path)) runsNode(item, "div", reason.path, "runs-meta");
+          if (Object.hasOwn(REVIEW_HELP, reason.category)) commands.add(REVIEW_HELP[reason.category]);
+        });
+        if (reasons.length > REASONS_SHOWN) runsNode(body, "p", `${reasons.length - REASONS_SHOWN} more. Run the review to see them all.`, "runs-meta");
+        if (!reasons.length) runsNode(body, "p", "This review did not save its reasons. Run it again to see them.");
       }
+      if (review?.at && status.state !== "missing") {
+        runsNode(body, "p", `Last run ${String(review.at).slice(0, 16).replace("T", " at ")}`, "runs-meta");
+      }
+      if (status.state !== "passed") {
+        commands.add("agtoosa review");
+        const actions = runsNode(card, "div", null, "status-actions");
+        commands.forEach(command => copyButton(actions, "Copy", command));
+      }
+      return card;
+    }
+
+    function studioSection(parent, title) {
+      const section = runsNode(parent, "section", null, "studio-section");
+      runsNode(section, "h2", title);
+      return section;
+    }
+
+    function studioRow(list, label, note, value) {
+      const row = runsNode(list, "li", null, "fact-row");
+      const name = runsNode(row, "span", label, "fact-label");
+      if (note) runsNode(name, "small", note, "runs-meta");
+      if (value) runsNode(row, "span", value, "fact-value");
+      return row;
+    }
+
+    // One next action: a terminal command when there is one, otherwise the command for the coding agent.
+    function nextAction(next) {
+      if (next.command?.length) return { where: "Run this in a terminal.", command: next.command.join(" ") };
+      return { where: "Give this to your coding agent.", command: next.skill || "/ag-plan" };
+    }
+
+    function taskText(item) {
+      if (item.needs_spec) return "Needs a spec";
+      if (item.total && item.done === item.total) return "All tasks done, not shipped yet";
+      return item.total ? `${item.done} of ${item.total} tasks done` : "No tasks yet";
+    }
+
+    // The reason is shared with the command line, where it also tells an agent which box to tick.
+    function homeReason(reason) {
+      return String(reason)
+        .replace(/^Ready with the longest remaining dependent chain \([^)]*\): [^.]*\. /, "")
+        .replace(/ Tick it in \S+ when it lands\./, "")
+        .replace("the last review was APPROVED", "the review passed")
+        .replace(/\b1 (task|finding)\(s\)/, "1 $1").replace(/(task|finding)\(s\)/g, "$1s");
+    }
+
+    // Shipping is only the next step while the review still holds, so Home never argues with its own status.
+    function homeStep(next, review) {
+      if (next.command?.[1] !== "ship" || reviewStatus(review).state === "passed") return next;
+      return { ...next, command: ["agtoosa", "review"], reason: "All tasks are done. It needs a review that passes before you ship it." };
+    }
+
+    function renderHome(box, data) {
+      workspaceMetadata.review = data.graph?.review;
+      renderReviewStatus(box, data.graph?.review);
+
+      const next = homeStep(data.next || {}, data.graph?.review);
+      const step = studioCard(studioSection(box, "Next step"));
+      const row = runsNode(step, "div", null, "card-row");
+      const what = runsNode(row, "div");
+      runsNode(what, "p", next.story ? `${next.story} ${next.title || ""}` : "Nothing is being built. Plan your next story.", "studio-headline");
+      const action = nextAction(next);
+      if (next.story && next.reason) runsNode(what, "p", homeReason(next.reason));
+      runsNode(what, "p", action.where, "runs-meta");
+      copyButton(row, "Copy", action.command);
 
       const graph = data.graph || {};
-      const health = studioCard(box, "Graph health");
       if (!graph.built) {
-        runsNode(health, "p", "The code graph is not built yet. Run: agtoosa graph build", "runs-meta");
-      } else {
-        const verdict = (graph.review || {}).verdict;
-        runsNode(health, "p", verdict ? `Last review: ${verdict}` : "No architecture review recorded yet.", "studio-headline");
-        runsNode(health, "div", `${(graph.stats || {}).total_nodes || 0} nodes indexed.`, "runs-meta");
+        const build = runsNode(studioCard(box), "div", null, "card-row");
+        runsNode(build, "p", "The code graph is not built yet.");
+        copyButton(build, "Copy", "agtoosa graph build");
       }
 
-      const agents = studioCard(box, "Running agents");
-      runsNode(agents, "p", data.running ? `${data.running} running.` : "No agents are running.",
-        data.running ? "studio-headline" : "runs-meta");
+      const work = data.open || [];
+      if (work.length) {
+        const list = runsNode(studioSection(box, "Open stories"), "ol", null, "fact-list");
+        work.forEach(item => studioRow(list, `${item.story} ${item.title}`, "", taskText(item)));
+      }
 
-      const waiting = studioCard(box, "Waiting for you");
-      if (!data.waiting) runsNode(waiting, "p", "Nothing is waiting for a decision.", "runs-meta");
-      else if (!data.decisions.length) runsNode(waiting, "p", `${data.waiting} waiting. Open Studio's printed link to read them.`);
-      data.decisions.forEach(question => runsNode(waiting, "p", question));
+      if (data.decisions?.length) {
+        const waiting = runsNode(studioSection(box, "Waiting for you"), "ul", null, "fact-list");
+        data.decisions.forEach(question => studioRow(waiting, question));
+      }
+
+      if (data.recent?.length) {
+        const list = runsNode(studioSection(box, "Recently shipped"), "ul", null, "fact-list");
+        data.recent.forEach(item => studioRow(list, `${item.story} ${item.title}`, "", item.day));
+      }
+
+      const agents = data.running ? `${data.running} agents running.` : "No agents running.";
+      const held = data.waiting ? `${data.waiting} decisions are waiting for you. Open Studio's printed link to read them.` : "Nothing is waiting for you.";
+      runsNode(box, "p", data.decisions?.length ? agents : `${agents} ${held}`, "studio-lead");
     }
 
     function studioNotice(box, text) {

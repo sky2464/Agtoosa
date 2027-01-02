@@ -5,6 +5,7 @@ const fs = require("fs");
 const vm = require("vm");
 
 const written = [];
+const said = [];
 const elements = new Map();
 
 function makeEl() {
@@ -28,6 +29,7 @@ function makeEl() {
     },
     set(target, key, value) {
       if (key === "innerHTML") written.push(String(value));
+      if (key === "textContent" || key === "className") said.push(String(value));
       props[key] = value;
       return true;
     },
@@ -65,6 +67,7 @@ const sandbox = {
   fetch: () => new Promise(() => {}),
 };
 sandbox.window = sandbox;
+sandbox.said = said;  // every text and class name the page set
 vm.createContext(sandbox);
 vm.runInContext(script, sandbox, { filename: "studio.js" });
 

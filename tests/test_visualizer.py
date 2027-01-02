@@ -38,10 +38,10 @@ class TestVisualizer(unittest.TestCase):
     def test_generate_html_content(self):
         html = self.visualizer.generate_html()
         self.assertIn("<!DOCTYPE html>", html)
-        self.assertIn("Agtoosa Studio — Architecture Command Center", html)
-        self.assertIn("kpi-strip", html)
+        self.assertIn("<title>Agtoosa Studio</title>", html)
+        self.assertNotIn("kpi-", html)  # DEV-427 AC-4: its facts are on the Graph overview
         self.assertIn("perspective-switcher", html)
-        self.assertIn("Domain Blueprint", html)
+        self.assertIn("Architecture map", html)
         self.assertIn("btn-copy-ai", html)
         self.assertIn("canvas-container", html)
         self.assertIn("sidebar", html)
@@ -53,8 +53,7 @@ class TestVisualizer(unittest.TestCase):
         self.assertIn("radar-subnav", html)
         self.assertIn(f"v{__version__}", html)
         self.assertIn('class="view-panel active"', html)
-        self.assertIn("overview-copilot-card", html)
-        self.assertIn("How Agtoosa Operates on Autopilot in the Background", html)
+        self.assertIn("overview-content", html)
         self.assertNotIn("&bull;", html)
 
     def test_filter_type(self):

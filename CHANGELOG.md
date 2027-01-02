@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.1.10 - 2027-01-02
+
+- Studio has a new look: a left sidebar, one set of Graph tabs, plain words, and layouts that fit desktop, tablet and phone widths. The Simple and Advanced switch and the top metrics strip are gone. The design is in `docs/design/studio/DESIGN.md`.
+- Studio no longer shows a blocked or out-of-date review as passed. Home and Graph show the same result, its reasons, and the command that helps. `agtoosa review` now saves its reasons, commit and time.
+- Studio no longer shows figures it did not measure. Plan gives dates only when a story and everything before it has an estimate, and Graph lists what lowered the grade with its points.
+- Home, Plan and Specs list the same open stories. Specs also holds every finished story, with a filter.
+- DEV-426: Studio never shows a wrong status (`docs/archive/specs/spec-DEV-426-studio-never-shows-a-wrong-status.md`)
+- DEV-427: Studio's calm new look and layout (`docs/archive/specs/spec-DEV-427-studio-s-calm-new-look-and-layout.md`)
+- DEV-428: Studio says what to do in plain words (`docs/archive/specs/spec-DEV-428-studio-says-what-to-do-in-plain-words.md`)
+
 ## 0.1.9 - 2027-01-02
 
 - DEV-425: Clear Intel Mac brew error and quieter self-index tip (`docs/archive/specs/spec-DEV-425-clear-intel-mac-brew-error-and-quieter-self-index-tip.md`)

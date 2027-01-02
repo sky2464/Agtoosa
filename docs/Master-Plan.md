@@ -22,14 +22,14 @@
 
 The 2026-09-30 review that opened this epic found that the evaluator assigned a precision constant over three fixture families, most non-Python parsers remain limited regex implementations, failed extraction can replace valid indexed symbols, and multimodal ingestion does not yet provide all advertised content formats. Preserve DEV-033–063 and the ongoing Studio work; close these acceptance gaps before broader intelligence claims.
 
-| Order | Story | Future development | Acceptance dependency | Spec |
-|---|---|---|---|---|
-| 1 | **DEV-064** | Real node/typed-edge precision and recall, all-current-language gold corpus, honest gate accounting | First; replaces full-scope claims based on the smoke evaluator [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
-| 2 | **DEV-065** | Optional grammar-backed adapters, scoped resolution and actual capability reporting | DEV-064 evaluation contract [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
-| 2 | **DEV-066** | Atomic index-run publication, invalidation, incremental equivalence and manual-record preservation | DEV-064; DEV-065 parser envelopes [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
-| 3 | **DEV-067** | General document content, then optional PDF/Office/image/audio/video adapters with citations | DEV-064–066 acceptance [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
-| 4 | **DEV-068** | Cited investigation, contradictions, current wiki/context and shared interface semantics | DEV-067 [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
-| 5 | **DEV-069** | Pinned paired ag-graph evaluation, verified-action regression checks and release evidence ledger | DEV-064–068 [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
+| Order | Story | Future development | Acceptance dependency | Spec | Status |
+|---|---|---|---|---|---|
+| 1 | **DEV-064** | Real node/typed-edge precision and recall, all-current-language gold corpus, honest gate accounting | First; replaces full-scope claims based on the smoke evaluator | [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) | Closed 2026-12-20 |
+| 2 | **DEV-065** | Optional grammar-backed adapters, scoped resolution and actual capability reporting | DEV-064 evaluation contract | [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) | Closed 2026-12-20 |
+| 2 | **DEV-066** | Atomic index-run publication, invalidation, incremental equivalence and manual-record preservation | DEV-064; DEV-065 parser envelopes | [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) | Closed 2026-12-20 |
+| 3 | **DEV-067** | General document content, then optional PDF/Office/image/audio/video adapters with citations | DEV-064–066 acceptance | [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) | Closed 2026-12-20 |
+| 4 | **DEV-068** | Cited investigation, contradictions, current wiki/context and shared interface semantics | DEV-067 | [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) | Closed 2026-12-20 |
+| 5 | **DEV-069** | Pinned paired ag-graph evaluation, verified-action regression checks and release evidence ledger | DEV-064–068 | [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) | Closed 2026-12-20 |
 
 Release numbering follows acceptance. Accuracy before breadth, all current languages, offline code indexing, optional configured cloud enrichment and first-party ownership remain the governing decisions.
 
@@ -60,6 +60,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | 0.1.7 | Released | 2027-01-01 | 10 of 10 stories done | DEV-409, DEV-410, DEV-411, DEV-412, DEV-413, DEV-414, DEV-415, DEV-416, DEV-417, DEV-418 |
 | 0.1.8 | Released | 2027-01-01 | 1 of 1 stories done | DEV-423 |
 | 0.1.9 | Released | 2027-01-02 | 6 of 6 stories done | DEV-419, DEV-420, DEV-421, DEV-422, DEV-424, DEV-425 |
+| 0.1.10 | Released | 2027-01-02 | 3 of 3 stories done | DEV-426, DEV-427, DEV-428 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -499,6 +500,9 @@ All previous milestones and foundation gates have been delivered, verified, and 
 | DEV-421 | Only fast checks block merging | Shipped 2027-01-02 | [spec](archive/specs/spec-DEV-421-only-fast-checks-block-merging.md) |
 | DEV-422 | Build records proof so ship starts ready | Shipped 2027-01-02 | [spec](archive/specs/spec-DEV-422-build-records-proof-so-ship-starts-ready.md) |
 | DEV-424 | Faster releases without the Intel Mac build | Shipped 2027-01-02 | [spec](archive/specs/spec-DEV-424-faster-releases-without-intel-mac.md) |
+| DEV-426 | Studio never shows a wrong status | Shipped 2027-01-02 | [spec](archive/specs/spec-DEV-426-studio-never-shows-a-wrong-status.md) |
+| DEV-427 | Studio's calm new look and layout | Shipped 2027-01-02 | [spec](archive/specs/spec-DEV-427-studio-s-calm-new-look-and-layout.md) |
+| DEV-428 | Studio says what to do in plain words | Shipped 2027-01-02 | [spec](archive/specs/spec-DEV-428-studio-says-what-to-do-in-plain-words.md) |
 
 ## Tasks
 

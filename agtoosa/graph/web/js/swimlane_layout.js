@@ -1,12 +1,12 @@
 // ==========================================
 // Agtoosa Studio: 4-Tier Directional Pipeline Swimlane Layout (DEV-063)
-// Strict Left-to-Right Architecture DAG & Inversion Detector
+// Left to right, with links that go the wrong way marked
 // ==========================================
 
 const SWIMLANE_TIERS = [
   {
     id: 1,
-    title: "Tier 1: Ingress & Client Entrypoints",
+    title: "1. Where work comes in",
     badge: "Ingress",
     subtitle: "CLI, MCP Stdio Server, Distributed Runtimes",
     color: "#38bdf8",
@@ -14,7 +14,7 @@ const SWIMLANE_TIERS = [
   },
   {
     id: 2,
-    title: "Tier 2: Processing & AST Analysis",
+    title: "2. What does the work",
     badge: "Core & AST",
     subtitle: "Polyglot Parsers, Domain Models, Specs & Delivery",
     color: "#818cf8",
@@ -22,7 +22,7 @@ const SWIMLANE_TIERS = [
   },
   {
     id: 3,
-    title: "Tier 3: Knowledge State & Storage",
+    title: "3. What stores it",
     badge: "Persistence",
     subtitle: "SQLite Relational Store, FTS5 Indexes, Metrics",
     color: "#0ea5e9",
@@ -30,7 +30,7 @@ const SWIMLANE_TIERS = [
   },
   {
     id: 4,
-    title: "Tier 4: Verification & Governance",
+    title: "4. What checks it",
     badge: "Quality Gates",
     subtitle: "Automated Test Suites, Audit Proofs, ADRs",
     color: "#10b981",

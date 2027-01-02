@@ -37,4 +37,4 @@ Decisions, plan items, runs, PRs and evidence survive `agtoosa graph build --cle
 
 ## Studio
 
-The **Project Lens** selector in the Studio toolbar shows one story's chain with the same citations and freshness flags.
+The **Story history** menu on Studio's Graph > Dependencies screen shows one story's chain with the same citations and freshness flags.

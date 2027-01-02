@@ -48,9 +48,9 @@ def report(root: Path, store: GraphStore | None) -> dict:
 
     result["unresolved"] = provenance.get("unresolved", 0)
     if result["unresolved"]:
-        reasons.append(f"{result['unresolved']} unresolved references. Check imports and path aliases.")
+        reasons.append(f"{result['unresolved']} references not matched to project code, including library calls. If a link you expect is missing, check imports and path aliases.")
     if provenance.get("ambiguous"):
-        reasons.append(f"{provenance['ambiguous']} ambiguous references. Qualify duplicate names.")
+        reasons.append(f"{provenance['ambiguous']} references could mean more than one thing. Use full names where it matters.")
     if any(not key or key == "unknown" for key in provenance):
         reasons.append("Unknown edge provenance. Verify the graph producer.")
 

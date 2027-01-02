@@ -6,24 +6,24 @@
 const PLAYBOOK_SCENARIOS = [
   {
     id: "ingest_build",
-    name: "Code Ingestion & Graph Indexing",
+    name: "How code gets into the graph",
     icon: "🧠",
     badge: "agtoosa graph build",
     description: "Traces raw source code discovery, polyglot AST extraction, transactional SQLite storage, and health metrics calculation.",
     steps: [
       {
         stepNum: 1,
-        title: "CLI Command Ingress",
+        title: "Start the command",
         subsystem: "CLI Layer",
         targetNodeIds: ["file:agtoosa/cli/main.py", "func:agtoosa/cli/main.py:main", "file:agtoosa/cli/graph_cmd.py"],
-        intent: "Command Dispatch & Configuration",
+        intent: "Read the command and its settings",
         description: "CLI receives 'graph build', parses flags, sets up the workspace boundary, and invokes the indexing orchestrator.",
         codeLocation: "agtoosa/cli/main.py:main",
         dataPassed: "Workspace path & target database configuration"
       },
       {
         stepNum: 2,
-        title: "Workspace File Discovery",
+        title: "Find the files",
         subsystem: "AST Parser Subsystem",
         targetNodeIds: ["file:agtoosa/parser/scanner.py", "func:agtoosa/parser/scanner.py:scan_workspace"],
         intent: "Directory & File Enumeration",
@@ -33,7 +33,7 @@ const PLAYBOOK_SCENARIOS = [
       },
       {
         stepNum: 3,
-        title: "Polyglot AST Extraction",
+        title: "Read the code",
         subsystem: "AST Parser Subsystem",
         targetNodeIds: ["file:agtoosa/parser/capabilities.py", "file:agtoosa/parser/doc_parser.py"],
         intent: "Syntax Analysis & Symbol Resolution",
@@ -43,7 +43,7 @@ const PLAYBOOK_SCENARIOS = [
       },
       {
         stepNum: 4,
-        title: "Transactional SQLite Graph Store",
+        title: "Save the graph",
         subsystem: "Knowledge Graph & Storage",
         targetNodeIds: ["file:agtoosa/graph/store.py", "class:agtoosa/graph/store.py:GraphStore"],
         intent: "Atomic Persistence & Indexing",
@@ -53,11 +53,11 @@ const PLAYBOOK_SCENARIOS = [
       },
       {
         stepNum: 5,
-        title: "Health, Centrality & Bottlenecks",
+        title: "Grade the code",
         subsystem: "Core Engine",
         targetNodeIds: ["file:agtoosa/graph/metrics.py", "class:agtoosa/graph/metrics.py:MetricsEngine", "func:agtoosa/graph/metrics.py:MetricsEngine.compute_all"],
         intent: "Architecture Verification & Scoring",
-        description: "Computes PageRank centrality, detects circular dependency loops (Tarjan algorithm), and produces the architecture grade.",
+        description: "Finds the most connected code, detects circular dependency loops (Tarjan algorithm), and produces the architecture grade.",
         codeLocation: "agtoosa/graph/metrics.py:MetricsEngine.compute_all",
         dataPassed: "Health scorecard, Grade A-F, and top architectural hubs"
       }
@@ -65,14 +65,14 @@ const PLAYBOOK_SCENARIOS = [
   },
   {
     id: "ai_rag_query",
-    name: "AI Agent Context RAG Query",
+    name: "How an agent asks for context",
     icon: "🤖",
     badge: "agtoosa query",
     description: "How AI coding agents (Cursor, Claude, Antigravity) retrieve bounded subgraphs with zero token bloat.",
     steps: [
       {
         stepNum: 1,
-        title: "MCP Protocol Ingress",
+        title: "Receive the question",
         subsystem: "Native MCP Protocol",
         targetNodeIds: ["file:agtoosa/mcp/server.py", "class:agtoosa/mcp/server.py:MCPServer", "func:agtoosa/mcp/server.py:MCPServer.handle_tool_call"],
         intent: "JSON-RPC Stdio Request",
@@ -82,7 +82,7 @@ const PLAYBOOK_SCENARIOS = [
       },
       {
         stepNum: 2,
-        title: "Knowledge Subgraph Retrieval",
+        title: "Find related code",
         subsystem: "Knowledge Graph & Storage",
         targetNodeIds: ["file:agtoosa/graph/store.py", "class:agtoosa/graph/store.py:GraphStore"],
         intent: "K-Hop Neighborhood Expansion",
@@ -92,46 +92,46 @@ const PLAYBOOK_SCENARIOS = [
       },
       {
         stepNum: 3,
-        title: "Submodular Context Optimization",
+        title: "Keep what fits",
         subsystem: "Core Engine",
         targetNodeIds: ["file:agtoosa/core/submodular.py", "class:agtoosa/core/submodular.py:SubmodularContextOptimizer"],
         intent: "Budgeted Maximum Coverage",
         description: "Selects the most informative nodes under a strict token budget and shows how close each selection is to the best possible coverage score.",
         codeLocation: "agtoosa/core/submodular.py:SubmodularContextOptimizer",
-        dataPassed: "Optimal bounded context subgraph (cuts token waste by >70%)"
+        dataPassed: "Only the code related to this change"
       },
       {
         stepNum: 4,
-        title: "Context Pack Synthesis",
+        title: "Write the answer",
         subsystem: "Core Engine",
         targetNodeIds: ["file:agtoosa/core/agent_rules.py"],
         intent: "High-Fidelity Prompt Formatting",
         description: "Synthesizes code skeletons, types, and architectural guardrails into ready-to-consume markdown for the LLM.",
         codeLocation: "agtoosa/core/agent_rules.py",
-        dataPassed: "Formatted AI prompt pack with zero hallucination risk"
+        dataPassed: "Context formatted for your AI assistant"
       }
     ]
   },
   {
     id: "quality_review",
-    name: "Architectural Quality & Cycle Gate",
+    name: "How a review works",
     icon: "🛡️",
     badge: "agtoosa review",
     description: "Automated verification gate checking circular imports and 3-tier layering before git commit or PR merge.",
     steps: [
       {
         stepNum: 1,
-        title: "Git Pre-Commit / CLI Gate",
+        title: "Start the review",
         subsystem: "CLI Layer",
         targetNodeIds: ["file:agtoosa/core/agent_rules.py", "file:agtoosa/cli/main.py"],
         intent: "Fast Local Review Ingress",
-        description: "Executes on commit or PR creation. Extracts git diff or current workspace state in milliseconds.",
+        description: "Executes on commit or PR creation. Extracts git diff or current workspace state.",
         codeLocation: "agtoosa/core/agent_rules.py",
         dataPassed: "Modified symbols and working tree diff"
       },
       {
         stepNum: 2,
-        title: "Tarjan Cycle Detection",
+        title: "Look for circular imports",
         subsystem: "Core Engine",
         targetNodeIds: ["file:agtoosa/refactor/decoupler.py", "class:agtoosa/graph/metrics.py:MetricsEngine"],
         intent: "Circular Loop Elimination",
@@ -141,7 +141,7 @@ const PLAYBOOK_SCENARIOS = [
       },
       {
         stepNum: 3,
-        title: "3-Tier Layer Compliance",
+        title: "Check the layers",
         subsystem: "Core Engine",
         targetNodeIds: ["file:agtoosa/graph/metrics.py"],
         intent: "Boundary Guardrail Enforcement",
@@ -151,7 +151,7 @@ const PLAYBOOK_SCENARIOS = [
       },
       {
         stepNum: 4,
-        title: "Quality Gate Verdict & Report",
+        title: "Give the result",
         subsystem: "Decisions & Architecture",
         targetNodeIds: ["file:agtoosa/graph/metrics.py"],
         intent: "Blocking Status or Clean Green Signal",
@@ -163,14 +163,14 @@ const PLAYBOOK_SCENARIOS = [
   },
   {
     id: "refactor_decouple",
-    name: "Autonomous Refactoring & Decoupling",
+    name: "How code is cleaned up",
     icon: "🪓",
     badge: "agtoosa refactor",
     description: "Automated cycle decoupling, dead code pruning, and atomic patch generation.",
     steps: [
       {
         stepNum: 1,
-        title: "Dead Code & Zombie Detection",
+        title: "Find unused code",
         subsystem: "Core Engine",
         targetNodeIds: ["file:agtoosa/refactor/dead_code.py"],
         intent: "Unreachable Symbol Analysis",
@@ -180,7 +180,7 @@ const PLAYBOOK_SCENARIOS = [
       },
       {
         stepNum: 2,
-        title: "Interface Inversion Synthesis",
+        title: "Break a circular import",
         subsystem: "Core Engine",
         targetNodeIds: ["file:agtoosa/refactor/decoupler.py"],
         intent: "Dependency Inversion Principle (DIP)",
@@ -190,7 +190,7 @@ const PLAYBOOK_SCENARIOS = [
       },
       {
         stepNum: 3,
-        title: "Atomic Snapshot & Rollback Safety",
+        title: "Save a way back",
         subsystem: "Knowledge Graph & Storage",
         targetNodeIds: ["file:agtoosa/graph/store.py"],
         intent: "Zero-Risk Modification",

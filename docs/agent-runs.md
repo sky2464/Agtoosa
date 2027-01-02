@@ -63,7 +63,7 @@ A real run with OpenCode on a small fixture story passed (675 tokens, 3.3 s, pac
 
 ## Studio runs view (DEV-297)
 
-`agtoosa graph view --serve` has an **Agent Runs** tab. It lists each story's units with state, agent, attempts, time, tokens and fallback switches, and refreshes every few seconds. Opening a run shows its test and gate results, changed files, diff, log and handoff note; diffs and logs over 200,000 bytes are cut. Waiting decision cards and spec approval state come with the command to run in a terminal. The tab cannot approve, merge or dispatch.
+`agtoosa graph view --serve` has an **Agents** section. It lists the units that have run, for each story, with state, agent, attempts, time, tokens and fallback switches, and refreshes every few seconds. Opening a run shows its test and gate results, changed files, diff, log and handoff note; diffs and logs over 200,000 bytes are cut. Waiting decision cards and spec approval state come with the command to run in a terminal. The list cannot approve, merge or start a run; **Ready to run** above it can start one when a person opened Studio from its one-time link (DEV-291).
 
 It needs the link Studio printed when it started, and a read-only scan Studio does not have it. Tokens for a unit in progress are counted after each attempt, and its diff and log appear when the run ends.
 

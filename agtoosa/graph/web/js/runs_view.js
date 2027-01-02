@@ -1,6 +1,6 @@
     // Agent runs (DEV-297). Much of this data was written by agents, so everything goes in through
     // textContent: nothing here assigns markup. The screen only shows; approving, merging and
-    // dispatching stay with a person at a terminal.
+    // starting runs stay with a person at a terminal.
     const RUNS_POLL_MS = 3000;
     const runsScreen = { timer: null, openRun: "", listSeen: "", detailSeen: "" };
 
@@ -13,13 +13,18 @@
     }
 
     function runsUsage(row) {
-      const parts = [row.state, row.agent || "no agent yet", `${row.attempts} attempt(s)`,
+      const parts = [row.state, row.agent || "no agent yet", `${row.attempts} ${row.attempts === 1 ? "attempt" : "attempts"}`,
         `${Math.round(row.seconds)}s`, `${row.tokens} tokens`];
       return parts.join(" · ");
     }
 
+    // A task line also holds instructions for the agent; its first part is its name.
+    function runsTitle(title) {
+      return String(title || "").split(/\.? Do: /)[0];
+    }
+
     function runsSwitches(parent, row) {
-      row.switches.forEach(s => runsNode(parent, "div", `Fallback: ${s.from} → ${s.to} (${s.reason})`, "runs-meta"));
+      row.switches.forEach(s => runsNode(parent, "div", `Fallback: ${s.from} to ${s.to} (${s.reason})`, "runs-meta"));
     }
 
     function runsCommand(parent, label, command) {
@@ -32,20 +37,19 @@
     function renderRunList(data) {
       const list = document.getElementById("runs-list");
       list.textContent = "";
-      runsNode(list, "p", data.running ? "A dispatch is running." : "No dispatch is running.", "runs-meta");
-
       if (data.decisions.length) {
         const card = runsNode(list, "div", null, "runs-card");
-        runsNode(card, "h3", "Waiting for you");
+        runsNode(card, "h2", "Waiting for you");
         data.decisions.forEach(d => {
           runsNode(card, "p", d.question);
           runsCommand(card, "Run:", d.command);
         });
       }
 
-      data.stories.forEach(story => {
+      // A story nobody has run yet is offered under Ready to run, so it is not repeated here.
+      data.stories.filter(s => s.recover_command || s.units.some(u => u.run_id)).forEach(story => {
         const card = runsNode(list, "div", null, "runs-card");
-        runsNode(card, "h3", `${story.story}: ${story.title}`);
+        runsNode(card, "h2", `${story.story} ${story.title}`);
         runsNode(card, "div", `Status: ${story.status}`, "runs-meta");
         const approval = story.approval;
         if (approval) {
@@ -53,23 +57,24 @@
           runsNode(card, "div", approval.approved ? "Spec approved" : unsigned, "runs-meta");
           runsCommand(card, "Next, in a terminal:", approval.command);
         }
-        runsCommand(card, "A dispatch died. Recover with:", story.recover_command);
-        story.units.forEach(unit => {
+        runsCommand(card, "A run stopped early. Recover with:", story.recover_command);
+        story.units.filter(u => u.run_id).forEach(unit => {
           const button = runsNode(card, "button", null, "runs-unit");
           button.type = "button";
-          runsNode(button, "strong", `${unit.unit} ${unit.title}`);
+          runsNode(button, "strong", `${unit.unit} ${runsTitle(unit.title)}`);
           runsNode(button, "div", runsUsage(unit), "runs-meta");
+          if (unit.summary) runsNode(button, "div", unit.summary, "runs-meta");
           runsSwitches(button, unit);
-          if (unit.run_id) button.addEventListener("click", () => openRun(unit.run_id));
-          else button.disabled = true;
+          button.addEventListener("click", () => openRun(unit.run_id));
           unit.earlier.forEach(old => {
             const link = runsNode(card, "button", `Earlier run of ${unit.unit}: ${old.state}`, "runs-unit runs-meta");
             link.type = "button";
             link.addEventListener("click", () => openRun(old.run_id));
           });
         });
+        const left = story.units.filter(u => !u.run_id).length;
+        if (left) runsNode(card, "div", `${left} more ${left === 1 ? "task" : "tasks"} not started.`, "runs-meta");
       });
-      if (!data.stories.length) runsNode(list, "p", "No agent runs yet.", "runs-meta");
     }
 
     function runsBlock(parent, title, file, empty) {
@@ -81,7 +86,7 @@
       const box = document.getElementById("runs-detail");
       box.textContent = "";
       const card = runsNode(box, "div", null, "runs-card");
-      runsNode(card, "h3", `${run.story} ${run.unit}`);
+      runsNode(card, "h2", `${run.story} ${run.unit}`);
       runsNode(card, "div", run.run_id, "runs-meta");
       runsNode(card, "div", runsUsage(run), "runs-meta");
       runsNode(card, "div", run.branch, "runs-meta");
@@ -93,7 +98,7 @@
       if (!run.checks.length) runsNode(card, "div", run.unfinished ? pending : "Not recorded. See the log.", "runs-meta");
       run.checks.forEach(c => {
         const where = c.stage === "merged" ? "after merging" : "in the run";
-        runsNode(card, "div", `${c.ok ? "✅" : "❌"} ${c.name}, attempt ${c.attempt}, ${where}: ${c.ok ? "passed" : "failed"}`);
+        runsNode(card, "div", `${c.name}: ${c.ok ? "passed" : "failed"}, attempt ${c.attempt}, ${where}`);
       });
       runsNode(card, "h3", "Changed files");
       if (!run.files.length) runsNode(card, "div", pending, "runs-meta");

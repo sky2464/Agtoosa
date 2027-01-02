@@ -35,7 +35,7 @@
         const session = await res.json();
         const notice = document.getElementById("studio-session-notice");
         if (!notice) return;
-        notice.textContent = "🔒 You can browse the graph. " + STUDIO_TOKEN_NOTICE;
+        notice.textContent = "You can browse the graph. " + STUDIO_TOKEN_NOTICE;
         notice.hidden = session.read_only || session.authorized;
       } catch (err) {
         console.debug("Studio session check failed", err);

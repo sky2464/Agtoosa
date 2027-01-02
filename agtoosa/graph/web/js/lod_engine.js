@@ -7,7 +7,7 @@ class LODEngine {
   constructor() {
     this.LOD1_MAX_ZOOM = 0.65; // Macro Subsystems (< 0.65)
     this.LOD2_MAX_ZOOM = 1.80; // File & Container Level (0.65 <= z < 1.80)
-    // LOD 3: Micro Symbol DAG (>= 1.80)
+    // LOD 3: every symbol (>= 1.80)
   }
 
   getLOD(zoom) {
@@ -16,20 +16,20 @@ class LODEngine {
     } else if (zoom < this.LOD2_MAX_ZOOM) {
       return 2; // Module & File Containers
     } else {
-      return 3; // Micro Symbol DAG
+      return 3; // every symbol
     }
   }
 
   getLODLabel(lod) {
     switch (lod) {
       case 1:
-        return "LOD 1: Macro Architecture";
+        return "Parts";
       case 2:
-        return "LOD 2: Module & File Hierarchy";
+        return "Files and classes";
       case 3:
-        return "LOD 3: Micro Symbol DAG";
+        return "All code";
       default:
-        return "LOD 2: Module Level";
+        return "Files and classes";
     }
   }
 
@@ -61,7 +61,7 @@ class LODEngine {
         targetY: tDom.cy,
         count: c.count,
         strokeWidth: strokeWidth,
-        color: sDom.color || "#38bdf8"
+        color: sDom.color || "#adc6ff"
       };
     }).filter(Boolean);
   }

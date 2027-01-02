@@ -134,3 +134,193 @@ def test_a_hidden_tab_is_not_drawn():
     assert ".tab-btn[hidden]" in (web / "css" / "layout.css").read_text(encoding="utf-8")
     html = (web / "index.html").read_text(encoding="utf-8")
     assert all(f'id="tab-{view}"' in html for view in ("home", "specs", "plan", "runs"))
+
+
+def page_says(page, tmp_path, code):
+    """Run ``code`` in the page and return every text and class name it set, as one string."""
+    scenario = tmp_path / "scenario.js"
+    scenario.write_text(f"said.length = 0; {code}; said", encoding="utf-8")
+    run = subprocess.run([NODE, str(STUB), str(page), str(scenario)], capture_output=True, text=True, timeout=60, check=False)
+    assert run.returncode == 0, run.stderr[-2000:]
+    return "\n".join(json.loads(run.stdout))
+
+
+@pytest.mark.parametrize("review,title,tone", [
+    ({"state": "passed"}, "Review passed", "ok"),
+    ({"state": "warning"}, "Review has warnings", "warn"),
+    ({"state": "blocked"}, "Review blocked", "bad"),
+    ({"state": "outdated", "verdict": "APPROVED"}, "Review is out of date", "warn"),
+    ({"state": "unknown", "verdict": "APPROVED"}, "Review needs to run again", "warn"),
+    ({"state": "a new state"}, "Review needs to run again", "warn"),
+    ({"state": "constructor"}, "Review needs to run again", "warn"),
+    (None, "Not reviewed yet", "none"),
+])
+def test_home_and_graph_show_the_same_review(tmp_path, monkeypatch, review, title, tone):
+    # DEV-426 AC-2 AC-3
+    page = render(tmp_path, monkeypatch)
+    home = {"graph": {"built": True, "review": review}, "decisions": []}
+    shown = {
+        "home": page_says(page, tmp_path, f"renderHome(document.createElement('div'), {json.dumps(home)})"),
+        "graph": page_says(page, tmp_path, f"workspaceMetadata.review = {json.dumps(review)}; cycleData.length = 0; "
+                                           "healthData.grade = 'A+'; healthData.score = 100; renderOverview()")}
+    for text in shown.values():
+        assert title in text and f"tone-{tone}" in text and f"icon-{tone}" in text
+        if tone != "ok":
+            assert not re.search(r"passed|clean|active|tone-ok|icon-ok|no action|APPROVED", text, re.IGNORECASE), text
+
+
+@pytest.mark.parametrize("trust,said", [
+    ('{freshness: {status: "current"}}', "Up to date when this page opened"),
+    ('{freshness: {status: "stale"}}', "Out of date"), ('{freshness: {status: "unknown"}}', "Not known"), ("null", "Not known")])
+def test_the_code_index_is_only_called_current_when_it_was_checked(tmp_path, monkeypatch, trust, said):
+    # DEV-426 AC-9
+    text = page_says(render(tmp_path, monkeypatch), tmp_path, f"DATA.graphTrust = {trust}; renderOverview()")
+    assert said in text and ("Up to date" in text) == (said.startswith("Up to date"))
+
+
+def test_a_missing_grade_is_not_shown_as_a_good_one(tmp_path, monkeypatch):
+    # DEV-426 AC-2
+    text = page_says(render(tmp_path, monkeypatch), tmp_path, "delete healthData.grade; renderOverview()")
+    assert "Not graded yet" in text and "A+" not in text
+
+
+def call(function, data, setup=""):
+    return f"{setup}; {function}(document.createElement('div'), {json.dumps(data)})"
+
+
+@pytest.mark.parametrize("step,command,where", [
+    ({"story": None, "skill": "/ag-plan", "command": []}, "/ag-plan", "coding agent"),
+    ({"story": "DEV-001", "title": "T", "skill": "/ag-build", "reason": "1 task(s) open."}, "/ag-build", "coding agent"),
+    ({"story": "DEV-001", "title": "T", "command": ["agtoosa", "spec", "approve", "DEV-001"]}, "agtoosa spec approve DEV-001", "terminal")])
+def test_home_gives_one_next_action_to_copy(tmp_path, monkeypatch, step, command, where):
+    # DEV-428 AC-1
+    data = {"graph": {"built": True, "review": {"state": "passed"}}, "next": step, "decisions": [], "open": []}
+    said = page_says(render(tmp_path, monkeypatch), tmp_path, call("renderHome", data)).split("\n")
+    assert said.count(command) == 1 and said.count("btn-copy-cmd") == 1
+    assert any(where in text for text in said) and not any("task(s)" in text for text in said)
+
+
+def test_a_blocked_review_says_why_and_what_helps(tmp_path, monkeypatch):
+    # DEV-428 AC-2
+    page = render(tmp_path, monkeypatch)
+    review = {"state": "blocked", "reasons": [
+        {"severity": "INFO", "category": "NOTE", "message": "Just so you know", "path": ""},
+        {"severity": "WARNING", "category": "SPEC_DRIFT", "message": "No test", "path": "docs/a.md"},
+        {"severity": "ERROR", "category": "STALE_GRAPH", "message": "The graph is old", "path": "src/b.py"}]}
+    home = page_says(page, tmp_path, call("renderHome", {"graph": {"built": True, "review": review}, "decisions": []}))
+    graph = page_says(page, tmp_path, f"workspaceMetadata.review = {json.dumps(review)}; renderOverview()")
+    for text in (home, graph):
+        assert text.index("The graph is old") < text.index("No test")
+        assert all(part in text for part in ("src/b.py", "docs/a.md", "agtoosa graph build", "agtoosa review"))
+        assert "Just so you know" not in text
+    review["reasons"] = []
+    text = page_says(page, tmp_path, call("renderHome", {"graph": {"built": True, "review": review}, "decisions": []}))
+    assert "did not save its reasons. Run it again" in text and "agtoosa review" in text
+
+
+@pytest.mark.parametrize("samples,missing", [(0, True), (2, False), (9, True)])
+def test_plan_says_what_a_forecast_needs(tmp_path, monkeypatch, samples, missing):
+    # DEV-428 AC-3
+    page = render(tmp_path, monkeypatch)
+    rows = [{"story": "DEV-001", "title": "A", "after": [], "total": 0, "done": 0, "unestimated": False},
+            {"story": "DEV-002", "title": "B", "after": ["DEV-001"], "total": 0, "done": 0, "unestimated": missing}]
+    text = page_says(page, tmp_path, call("renderPlan", {"rows": rows, "forecast": {"status": "short", "samples": samples}}))
+    assert "No forecast yet" in text and (f"You have {samples}." in text) == (samples < 5)
+    assert ("1 of 2 open stories have no estimate" in text) == missing
+    assert ("agtoosa plan set DEV-002 estimate=2" in text) == missing
+    home = page_says(page, tmp_path, call("renderHome", {"graph": {"built": True}, "decisions": [], "open": rows, "forecast": {"samples": samples}}))
+    assert "forecast" not in home.lower() and "estimate" not in home
+
+
+def test_the_overview_explains_the_grade_and_the_unmatched_references(tmp_path, monkeypatch):
+    # DEV-428 AC-4 AC-5
+    page = render(tmp_path, monkeypatch)
+    setup = ("healthData.grade = 'B'; healthData.score = 88; healthData.deductions = [{reason: 'Few tests', points: 11, fix: 'Add tests'},"
+             " {reason: 'One loop', points: 1, fix: 'Cut it'}]; DATA.graphTrust = {unresolved: 1200};")
+    text = page_says(page, tmp_path, setup + "workspaceMetadata.unmatched = {outside: 1000, unclear: 200}; renderOverview()")
+    assert all(part in text for part in ("Few tests: 11 points", "Add tests", "One loop: 1 point\n", "1,200", "1,000 are names", "200 share a name"))
+    text = page_says(page, tmp_path, setup + "workspaceMetadata.unmatched = null; renderOverview()")
+    assert "is not known" in text and "are names" not in text
+
+
+SPECS = {"stories": [
+    {"story": "DEV-002", "title": "Use `code` here", "open": True, "done": 1, "total": 2, "drift": [], "approval": None, "status": "Build-ready",
+     "criteria": [{"id": "AC-1", "text": "Run `agtoosa review` **now**", "proof": ["tests/test_a.py"]}, {"id": "AC-2", "text": "Other", "proof": []}]},
+    *({"story": f"DEV-{n}", "title": f"Old {n}", "open": False, "done": 1, "total": 1, "drift": [], "approval": None, "status": "Shipped",
+       "criteria": []} for n in range(140, 100, -1))]}
+
+
+def test_specs_show_a_list_with_one_story_open_beside_it(tmp_path, monkeypatch):
+    # DEV-428 AC-6
+    page = render(tmp_path, monkeypatch)
+    text = page_says(page, tmp_path, call("renderSpecs", SPECS))
+    assert "`" not in text and "**" not in text
+    lines = text.split("\n")
+    assert "agtoosa review" in lines and "code" in lines and "now" in lines
+    assert "Tested in tests/test_a.py" in lines and "No test names it" in lines
+    assert all(label in lines for label in ("Open 1", "Done 40", "All 41"))
+    assert "Old 140" not in lines, "finished stories wait behind their own filter"
+
+
+@pytest.mark.parametrize("show,query,found,missing", [
+    ("done", "", ["Old 140", "10 more. Show 10"], ["Old 101", "Use code here"]),
+    ("done", "old 101", ["Old 101"], ["Old 140"]), ("all", "dev-002", ["Use code here"], ["Old 140"]),
+    ("all", "CODE", ["Use code here"], ["Old 140"]), ("open", "old", ["No story matches."], ["Use code here"])])
+def test_specs_filter_by_id_title_and_state(tmp_path, monkeypatch, show, query, found, missing):
+    # DEV-428 AC-6
+    setup = f"specsScreen.show = {json.dumps(show)}; specsScreen.query = {json.dumps(query)}"
+    lines = page_says(render(tmp_path, monkeypatch), tmp_path, call("renderSpecs", SPECS, setup)).split("\n")
+    assert all(text in lines for text in found) and not any(text in lines for text in missing)
+
+
+def test_studio_uses_plain_words_and_one_set_of_tabs():
+    # DEV-428 AC-7
+    web = Path(__file__).parents[1] / "agtoosa" / "graph" / "web"
+    page = (web / "index.html").read_text(encoding="utf-8")
+    config = json.dumps(VisualizerEngine.DOMAIN_CONFIG)
+    shown = {path.name: path.read_text(encoding="utf-8") for path in (web / "js").glob("*.js")}
+    for name, text in {**shown, "index.html": page, "parts": config}.items():
+        found = re.findall(r"\bDAG\b|spaghetti|autopilot|dispatch(?!Event)|centrality", text, re.IGNORECASE)
+        assert not found, (name, found)
+    assert page.count('id="graph-subnav"') == 1
+    assert not re.search(r">\s*(Simple|Advanced)\b", page) and "setMode" not in "".join(shown.values())
+
+
+AGENTS = {"running": False, "used": {"tokens": 0, "seconds": 0}, "runnable": [], "can_act": False}
+
+
+def test_agents_has_one_empty_message_with_the_next_action(tmp_path, monkeypatch):
+    # DEV-428 AC-8
+    page = render(tmp_path, monkeypatch)
+    nothing = json.dumps({"running": False, "stories": [], "decisions": []})
+    lines = page_says(page, tmp_path, call("renderAgents", AGENTS) + f"; renderRunList({nothing})").split("\n")
+    assert lines.count("No agents are running.") == 1 and lines.count("/ag-plan") == 1
+    assert len([line for line in lines if re.search(r"^(no|nothing)\b", line, re.IGNORECASE)]) == 2, lines
+
+
+def test_agents_says_each_fact_once(tmp_path, monkeypatch):
+    # DEV-428 AC-8
+    page = render(tmp_path, monkeypatch)
+    unit = {"unit": "1.1", "title": "Build it. Do: a long instruction", "run_id": "r1", "state": "passed", "agent": "codex", "attempts": 1,
+            "seconds": 5, "tokens": 10, "switches": [], "summary": "", "earlier": []}
+    idle = {**unit, "unit": "1.2", "title": "Second task", "run_id": ""}
+    story = {"title": "S", "status": "Build-ready", "recover_command": "", "approval": None}
+    runs = {"decisions": [], "stories": [{**story, "story": "DEV-001", "units": [unit, idle]}, {**story, "story": "DEV-002", "units": [idle]}]}
+    ready = {**AGENTS, "runnable": [{"story": "DEV-002", "title": "S"}]}
+    text = page_says(page, tmp_path, call("renderAgents", ready) + f"; renderRunList({json.dumps(runs)})")
+    assert text.count("DEV-002 S") == 1 and text.count("DEV-001 S") == 1
+    assert "1.1 Build it" in text and "long instruction" not in text
+    assert "Second task" not in text and "1 more task not started." in text
+
+
+@pytest.mark.parametrize("state,command", [("passed", "agtoosa ship DEV-001"), ("outdated", "agtoosa review"), ("blocked", "agtoosa review"),
+                                           ("unknown", "agtoosa review")])
+def test_home_only_says_to_ship_while_the_review_still_holds(tmp_path, monkeypatch, state, command):
+    # DEV-426 AC-2
+    data = {"graph": {"built": True, "review": {"state": state}}, "decisions": [], "open": [], "next": {
+        "story": "DEV-001", "title": "T", "command": ["agtoosa", "ship", "DEV-001"],
+        "reason": "Ready with the longest remaining dependent chain (2 stories): DEV-001 -> DEV-002. "
+                  "All tasks are done and the last review was APPROVED."}}
+    text = page_says(render(tmp_path, monkeypatch), tmp_path, call("renderHome", data))
+    assert command in text and "APPROVED" not in text and "chain" not in text
+    assert ("agtoosa ship" in text) == ("the review passed" in text) == (state == "passed")

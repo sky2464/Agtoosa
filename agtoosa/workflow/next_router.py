@@ -263,6 +263,41 @@ def backlog(stories: Dict[str, Story]) -> List[Story]:
     return sorted(open_stories, key=_sort_key)
 
 
+def _planned_only(workspace_root: Path, stories: Dict[str, Story]) -> List[Story]:
+    """Open stories that only ``docs/plan/plan.json`` lists: planned, with no spec and no queue row."""
+    try:
+        data = json.loads((workspace_root / "docs" / "plan" / "plan.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    entries = data.get("stories") if isinstance(data, dict) else None
+    found = []
+    for sid, entry in (entries.items() if isinstance(entries, dict) else ()):
+        if sid in stories or not sid.startswith("DEV-") or not isinstance(entry, dict):
+            continue
+        story = Story(id=sid, title=str(entry.get("title") or ""), has_spec=False, plan_status=str(entry.get("status") or ""))
+        story.depends_on = [d for d in entry.get("depends_on") or [] if isinstance(d, str) and d != sid]
+        if not story.is_done:
+            found.append(story)
+    return sorted(found, key=lambda s: story_order(s.id))
+
+
+def open_work(workspace_root: Path, stories: Optional[Dict[str, Story]] = None) -> List[Story]:
+    """Every open story in the order to take them, including planned ones without a spec (DEV-426).
+
+    Studio's Home and Plan both show this list, so they cannot disagree about what is left.
+    """
+    stories = load_stories(workspace_root) if stories is None else stories
+    left = backlog(stories) + _planned_only(workspace_root, stories)
+    ordered: List[Story] = []
+    while left:
+        waiting = {s.id for s in left}
+        # A story comes after the open ones it depends on. In a dependency cycle the queue order decides.
+        ready = next((s for s in left if not waiting.intersection(s.depends_on)), left[0])
+        ordered.append(ready)
+        left.remove(ready)
+    return ordered
+
+
 def finished_in_queue(stories: Dict[str, Story]) -> List[Story]:
     """Stories the plan still queues although their spec is done: they need shipping or a new place in the plan."""
     left = [s for s in stories.values() if s.queue_rank is not None and s.has_spec and s.done_status and not s.open_tasks]
@@ -388,8 +423,10 @@ def decide(workspace_root: Path, store: Any = None, story_id: Optional[str] = No
             also = f" Also waiting: {', '.join(others)}." if others else ""
             return Decision("ship", f"Its spec says done, but docs/Master-Plan.md still queues it. See what blocks shipping it.{also}",
                             first, ["ship", first.id, "--readiness"])
+        candidates = candidates or _planned_only(workspace_root, stories)[:1]
         if not candidates:
             return Decision("idle", "No open stories. Everything in docs/specs is recorded as done.")
+        stories.update({s.id: s for s in candidates})
         story, note = _select_story(stories, candidates)
 
     def decision(phase: str, reason: str, command: Optional[List[str]] = None) -> Decision:
@@ -405,6 +442,8 @@ def decide(workspace_root: Path, store: Any = None, story_id: Optional[str] = No
                 if has_old_layout(workspace_root) else " Finish it there.")
         return decision("build", f"Listed under {row['section']} in the older Master-Plan layout: {row['status']}{progress}.{move}")
     if not story.has_spec:
+        if story.queue_rank is None:
+            return Decision("spec", "Planned, but it has no spec yet. Write its spec first, or close it in the plan.", story)
         return decision("spec", "Queued but tracker-only: write its spec "
                         f"(docs/specs/spec-{story.id}-<slug>.md) with acceptance criteria and tasks.")
     if story.path and (workspace_root / story.path).is_file():
