@@ -1,7 +1,7 @@
 # DEV-419: Ship returns once auto-merge is on
 
 > **Cycle:** DEV-419  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.9  
 > **Change:** feature  
 > **Type:** story  

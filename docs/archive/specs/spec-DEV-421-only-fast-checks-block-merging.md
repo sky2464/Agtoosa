@@ -1,7 +1,7 @@
 # DEV-421: Only fast checks block merging
 
 > **Cycle:** DEV-421  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.9  
 > **Change:** feature  
 > **Type:** story  

@@ -1,7 +1,7 @@
 # DEV-420: Tag releases after merge in CI
 
 > **Cycle:** DEV-420  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.9  
 > **Change:** feature  
 > **Type:** story  

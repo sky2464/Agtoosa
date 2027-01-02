@@ -1,10 +1,15 @@
 # Changelog
 
-## 0.1.9 (unreleased)
+## Unreleased
+
+## 0.1.9 - 2027-01-02
 
 - DEV-425: Clear Intel Mac brew error and quieter self-index tip (`docs/archive/specs/spec-DEV-425-clear-intel-mac-brew-error-and-quieter-self-index-tip.md`)
-
-## Unreleased
+- DEV-419: Ship returns once auto-merge is on (`docs/archive/specs/spec-DEV-419-ship-returns-once-auto-merge-is-on.md`)
+- DEV-420: Tag releases after merge in CI (`docs/archive/specs/spec-DEV-420-tag-releases-after-merge-in-ci.md`)
+- DEV-421: Only fast checks block merging (`docs/archive/specs/spec-DEV-421-only-fast-checks-block-merging.md`)
+- DEV-422: Build records proof so ship starts ready (`docs/archive/specs/spec-DEV-422-build-records-proof-so-ship-starts-ready.md`)
+- DEV-424: Faster releases without the Intel Mac build (`docs/archive/specs/spec-DEV-424-faster-releases-without-intel-mac.md`)
 
 ## 0.1.8 - 2027-01-01
 

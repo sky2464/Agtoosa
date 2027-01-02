@@ -1,7 +1,7 @@
 # DEV-422: Build records proof so ship starts ready
 
 > **Cycle:** DEV-422  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.9  
 > **Change:** feature  
 > **Type:** story  

@@ -59,7 +59,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | 0.1.6 | Released | 2027-01-01 | 2 of 2 stories done | DEV-407, DEV-408 |
 | 0.1.7 | Released | 2027-01-01 | 10 of 10 stories done | DEV-409, DEV-410, DEV-411, DEV-412, DEV-413, DEV-414, DEV-415, DEV-416, DEV-417, DEV-418 |
 | 0.1.8 | Released | 2027-01-01 | 1 of 1 stories done | DEV-423 |
-| 0.1.9 | Planned | — | 1 of 6 stories done | DEV-419, DEV-420, DEV-421, DEV-422, DEV-424, DEV-425 |
+| 0.1.9 | Released | 2027-01-02 | 6 of 6 stories done | DEV-419, DEV-420, DEV-421, DEV-422, DEV-424, DEV-425 |
 <!-- AGTOOSA_RELEASES_END -->
 
 ## Next Development Queue (reconciled 2026-12-15)
@@ -494,6 +494,11 @@ All previous milestones and foundation gates have been delivered, verified, and 
 | DEV-418 | Benchmark workflow friction and guard against regressions | Shipped 2027-01-01 | [spec](archive/specs/spec-DEV-418-benchmark-workflow-friction-and-guard-against-regressions.md) |
 | DEV-423 | Moving a story to another release is not spec drift | Shipped 2027-01-01 | [spec](archive/specs/spec-DEV-423-moving-a-story-to-another-release-is-not-spec-drift.md) |
 | DEV-425 | Clear Intel Mac brew error and quieter self-index tip | Shipped 2027-01-02 | [spec](archive/specs/spec-DEV-425-clear-intel-mac-brew-error-and-quieter-self-index-tip.md) |
+| DEV-419 | Ship returns once auto-merge is on | Shipped 2027-01-02 | [spec](archive/specs/spec-DEV-419-ship-returns-once-auto-merge-is-on.md) |
+| DEV-420 | Tag releases after merge in CI | Shipped 2027-01-02 | [spec](archive/specs/spec-DEV-420-tag-releases-after-merge-in-ci.md) |
+| DEV-421 | Only fast checks block merging | Shipped 2027-01-02 | [spec](archive/specs/spec-DEV-421-only-fast-checks-block-merging.md) |
+| DEV-422 | Build records proof so ship starts ready | Shipped 2027-01-02 | [spec](archive/specs/spec-DEV-422-build-records-proof-so-ship-starts-ready.md) |
+| DEV-424 | Faster releases without the Intel Mac build | Shipped 2027-01-02 | [spec](archive/specs/spec-DEV-424-faster-releases-without-intel-mac.md) |
 
 ## Tasks
 
