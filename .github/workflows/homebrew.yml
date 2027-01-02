@@ -24,7 +24,7 @@ jobs:
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_ANALYTICS: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: Homebrew/actions/setup-homebrew@main
       - name: Install the committed formula
         run: |
