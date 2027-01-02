@@ -1,8 +1,11 @@
 name: Agtoosa Performance Benchmark CI
 
+# DEV-421: never a required check. It reports on pull requests and runs again on main after the merge.
 on:
   pull_request:
     branches: [main, master, develop]
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -13,6 +16,7 @@ jobs:
   performance-benchmark:
     name: Continuous Performance Regression Gate
     runs-on: ubuntu-latest
+    continue-on-error: true
     steps:
       - name: Checkout Code with History
         uses: actions/checkout@v4
@@ -35,7 +39,7 @@ jobs:
 
       - name: Run Continuous Performance Benchmark CI
         env:
-          BASE_REVISION: ${{ github.event.pull_request.base.sha || 'origin/main' }}
+          BASE_REVISION: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
         run: |
           agtoosa ci benchmark \
             --base "$BASE_REVISION" \

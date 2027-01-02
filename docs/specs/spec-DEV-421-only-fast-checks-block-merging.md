@@ -36,7 +36,7 @@
 
 ## 3. Tasks
 
-- [ ] **Task 1.1**: Split blocking and post-merge CI jobs
+- [x] **Task 1.1**: Split blocking and post-merge CI jobs
 
 ## 4. Dependencies
 
@@ -45,3 +45,7 @@
 ## Approval
 
 - 2027-01-01: approved by Navid (spec 78facd6009d4), recorded by an agent
+
+## Evidence
+
+- 2027-01-02 Task 1.1: `python -m pytest -q tests/test_ci_scope.py` passed (exit 0)

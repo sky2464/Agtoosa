@@ -76,6 +76,14 @@ def select(start: str) -> Optional[List[str]]:
 
 
 def decide(env: Mapping[str, str]) -> Dict[str, Any]:
+    """The plan for this event. Windows never blocks a pull request; main runs it after the merge (DEV-421)."""
+    chosen = _decide(env)
+    if env.get("EVENT") == "pull_request":
+        chosen["windows"] = False
+    return chosen
+
+
+def _decide(env: Mapping[str, str]) -> Dict[str, Any]:
     head, repo = env["HEAD_SHA"], env["GITHUB_REPOSITORY"]
     on_main = runs(repo, event="push", branch="main")
     if env["EVENT"] == "pull_request":
