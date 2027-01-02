@@ -274,7 +274,7 @@ def deploy(root: Path, story: str, confirm: Optional[str] = None) -> Dict[str, A
 # --- handing a release to automated publication (DEV-415) ---------------------------------------
 # The decisions only. The host reads the remote state and performs the one push.
 
-REQUIRED_ASSETS = ("darwin-arm64", "darwin-x86_64", "linux-x86_64", "windows-x86_64", "wheel", "sdist", "vsix", "checksums")
+REQUIRED_ASSETS = ("darwin-arm64", "linux-x86_64", "windows-x86_64", "wheel", "sdist", "vsix", "checksums")
 PUBLISH_MODES = ("automated", "synchronous", "manual")
 
 

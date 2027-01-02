@@ -23,12 +23,12 @@ records rather than shipping the work twice or rewriting an existing tag.
    `agtoosa.__version__`. A mismatch exits non-zero before any artifact is built or published.
 2. **Wheel and sdist (`build-dist`):** built with `uv build`, checked with `twine check`,
    installed into a clean environment and smoke-run (`agtoosa version`).
-3. **Binaries (`build-binaries`):** built with PyInstaller for macOS arm64, macOS x86_64,
+3. **Binaries (`build-binaries`):** built with PyInstaller for macOS arm64,
    Linux x86_64 and Windows x86_64, then each binary is smoke-run and its `.sha256` verified.
 4. **Extension VSIX (`build-vsix`):** built with `python scripts/build_extension.py` from
    `extension/package.json`.
 5. **GitHub Release (`publish-release`):** runs only on a `refs/tags/v` push after the build jobs
-   pass. It verifies and attaches the wheel, sdist, four binary
+   pass. It verifies and attaches the wheel, sdist, three binary
    archives, the VSIX, their `.sha256` files, the demo GIF (`agtoosa-explainer.gif`) and `Formula/agtoosa.rb` generated from the actual
    checksums.
 

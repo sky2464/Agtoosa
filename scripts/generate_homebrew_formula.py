@@ -22,9 +22,6 @@ class Agtoosa < Formula
     if Hardware::CPU.arm?
       url "https://github.com/sky2464/Agtoosa/releases/download/v#{{version}}/agtoosa-v#{{version}}-darwin-arm64.tar.gz"
       sha256 "{darwin_arm64_sha}"
-    else
-      url "https://github.com/sky2464/Agtoosa/releases/download/v#{{version}}/agtoosa-v#{{version}}-darwin-x86_64.tar.gz"
-      sha256 "{darwin_x86_64_sha}"
     end
   end
 
@@ -58,8 +55,6 @@ def parse_checksums_from_dir(dist_dir: Path) -> Dict[str, str]:
         fname = sha_file.stem  # e.g. agtoosa-v0.2.1-darwin-arm64.tar
         if "darwin-arm64" in fname:
             checksums["darwin_arm64"] = h
-        elif "darwin-x86_64" in fname:
-            checksums["darwin_x86_64"] = h
         elif "linux-x86_64" in fname:
             checksums["linux_x86_64"] = h
     return checksums
@@ -68,7 +63,6 @@ def parse_checksums_from_dir(dist_dir: Path) -> Dict[str, str]:
 def generate_formula(
     version: str,
     darwin_arm64_sha: str = "PLACEHOLDER_DARWIN_ARM64_SHA256",
-    darwin_x86_64_sha: str = "PLACEHOLDER_DARWIN_X86_64_SHA256",
     linux_x86_64_sha: str = "PLACEHOLDER_LINUX_X86_64_SHA256"
 ) -> str:
     """Render Ruby Homebrew formula content."""
@@ -76,7 +70,6 @@ def generate_formula(
     return FORMULA_TEMPLATE.format(
         version=clean_version,
         darwin_arm64_sha=darwin_arm64_sha,
-        darwin_x86_64_sha=darwin_x86_64_sha,
         linux_x86_64_sha=linux_x86_64_sha,
     )
 
@@ -92,13 +85,11 @@ def main() -> int:
     parser.add_argument("--output", type=str, default="Formula/agtoosa.rb", help="Output formula file")
     parser.add_argument("--dist-dir", type=str, help="Directory containing .sha256 files to parse")
     parser.add_argument("--darwin-arm64-sha", type=str, default="PLACEHOLDER_DARWIN_ARM64_SHA256")
-    parser.add_argument("--darwin-x86-sha", type=str, default="PLACEHOLDER_DARWIN_X86_64_SHA256")
     parser.add_argument("--linux-x86-sha", type=str, default="PLACEHOLDER_LINUX_X86_64_SHA256")
 
     args = parser.parse_args()
 
     arm64_sha = args.darwin_arm64_sha
-    x86_sha = args.darwin_x86_sha
     linux_sha = args.linux_x86_sha
 
     if args.dist_dir:
@@ -106,10 +97,9 @@ def main() -> int:
         if dpath.is_dir():
             extracted = parse_checksums_from_dir(dpath)
             arm64_sha = extracted.get("darwin_arm64", arm64_sha)
-            x86_sha = extracted.get("darwin_x86_64", x86_sha)
             linux_sha = extracted.get("linux_x86_64", linux_sha)
 
-    missing = missing_checksums({"darwin-arm64": arm64_sha, "darwin-x86_64": x86_sha, "linux-x86_64": linux_sha})
+    missing = missing_checksums({"darwin-arm64": arm64_sha, "linux-x86_64": linux_sha})
     if missing:
         print(f"❌ No formula written: missing or invalid SHA-256 for {', '.join(missing)}", file=sys.stderr)
         return 1
@@ -117,7 +107,6 @@ def main() -> int:
     formula_str = generate_formula(
         version=args.version,
         darwin_arm64_sha=arm64_sha,
-        darwin_x86_64_sha=x86_sha,
         linux_x86_64_sha=linux_sha
     )
 
