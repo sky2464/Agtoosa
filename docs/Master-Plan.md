@@ -58,7 +58,7 @@ Written by `agtoosa release` from the specs' target versions. The numbering rule
 | 0.1.5 | Released | 2027-01-01 | 1 of 1 stories done | DEV-406 |
 | 0.1.6 | Released | 2027-01-01 | 2 of 2 stories done | DEV-407, DEV-408 |
 | 0.1.7 | Released | 2027-01-01 | 10 of 10 stories done | DEV-409, DEV-410, DEV-411, DEV-412, DEV-413, DEV-414, DEV-415, DEV-416, DEV-417, DEV-418 |
-| 0.1.8 | Planned | — | 0 of 1 stories done | DEV-423 |
+| 0.1.8 | Released | 2027-01-01 | 1 of 1 stories done | DEV-423 |
 | 0.1.9 | Planned | — | 0 of 4 stories done | DEV-419, DEV-420, DEV-421, DEV-422 |
 <!-- AGTOOSA_RELEASES_END -->
 
@@ -177,7 +177,6 @@ Build order: 409 + 413, then 410 + 411, then 412, then 414 + 416, then 415 + 417
 
 | # | Story | Title | Issue | Spec | Parallel |
 |---|---|---|---|---|---|
-| 1 | DEV-423 | Moving a story to another release is not spec drift | — | [spec](specs/spec-DEV-423-moving-a-story-to-another-release-is-not-spec-drift.md) | n/a |
 
 Already delivered and closed on 2026-12-15 as part of the Agtoosa2 to AgToosa swap: tracker issues #16, #17, #18, #19, #21, #22, #24, #25, #26, #28, #29, #30, #31, #33, #34, #35, #36 (DEV-001 to DEV-063 in this repo).
 
@@ -493,6 +492,7 @@ All previous milestones and foundation gates have been delivered, verified, and 
 | DEV-416 | Resume interrupted work across assistant sessions | Shipped 2027-01-01 | [spec](archive/specs/spec-DEV-416-resume-interrupted-work-across-assistant-sessions.md) |
 | DEV-417 | Capture requested ideas and explain real prerequisites | Shipped 2027-01-01 | [spec](archive/specs/spec-DEV-417-capture-requested-ideas-and-explain-real-prerequisites.md) |
 | DEV-418 | Benchmark workflow friction and guard against regressions | Shipped 2027-01-01 | [spec](archive/specs/spec-DEV-418-benchmark-workflow-friction-and-guard-against-regressions.md) |
+| DEV-423 | Moving a story to another release is not spec drift | Shipped 2027-01-01 | [spec](archive/specs/spec-DEV-423-moving-a-story-to-another-release-is-not-spec-drift.md) |
 
 ## Tasks
 

@@ -1,7 +1,7 @@
 # DEV-423: Moving a story to another release is not spec drift
 
 > **Cycle:** DEV-423  
-> **Status:** Build-ready  
+> **Status:** ✅ Shipped  
 > **Target version:** 0.1.8  
 > **Change:** fix  
 > **Type:** story  

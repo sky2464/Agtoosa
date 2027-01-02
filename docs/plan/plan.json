@@ -5342,16 +5342,19 @@
       "title": "Build records proof so ship starts ready"
     },
     "DEV-423": {
+      "actual": 1.0,
       "depends_on": [],
       "origins": {
+        "actual": "derived",
         "depends_on": "sync",
         "status": "sync",
         "title": "sync"
       },
-      "status": "ready",
+      "status": "done",
       "synced": {
+        "actual": 1.0,
         "depends_on": [],
-        "status": "ready",
+        "status": "done",
         "title": "Moving a story to another release is not spec drift"
       },
       "title": "Moving a story to another release is not spec drift"
