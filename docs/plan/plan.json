@@ -807,10 +807,10 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
         "depends_on": [],
-        "status": "backlog",
+        "status": "done",
         "title": "Real node/typed-edge precision and recall, all-current-language gold corpus, honest gate accounting"
       },
       "title": "Real node/typed-edge precision and recall, all-current-language gold corpus, honest gate accounting"
@@ -824,12 +824,12 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
         "depends_on": [
           "DEV-064"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "Optional grammar-backed adapters, scoped resolution and actual capability reporting"
       },
       "title": "Optional grammar-backed adapters, scoped resolution and actual capability reporting"
@@ -844,13 +844,13 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
         "depends_on": [
           "DEV-064",
           "DEV-065"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "Atomic index-run publication, invalidation, incremental equivalence and manual-record preservation"
       },
       "title": "Atomic index-run publication, invalidation, incremental equivalence and manual-record preservation"
@@ -866,14 +866,14 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
         "depends_on": [
           "DEV-064",
           "DEV-065",
           "DEV-066"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "General document content, then optional PDF/Office/image/audio/video adapters with citations"
       },
       "title": "General document content, then optional PDF/Office/image/audio/video adapters with citations"
@@ -887,12 +887,12 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
         "depends_on": [
           "DEV-067"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "Cited investigation, contradictions, current wiki/context and shared interface semantics"
       },
       "title": "Cited investigation, contradictions, current wiki/context and shared interface semantics"
@@ -910,7 +910,7 @@
         "status": "sync",
         "title": "sync"
       },
-      "status": "backlog",
+      "status": "done",
       "synced": {
         "depends_on": [
           "DEV-064",
@@ -919,7 +919,7 @@
           "DEV-067",
           "DEV-068"
         ],
-        "status": "backlog",
+        "status": "done",
         "title": "Pinned paired ag-graph evaluation, verified-action regression checks and release evidence ledger"
       },
       "title": "Pinned paired ag-graph evaluation, verified-action regression checks and release evidence ledger"

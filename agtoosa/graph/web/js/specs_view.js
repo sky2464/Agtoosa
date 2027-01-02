@@ -1,12 +1,14 @@
     // Specs (DEV-291): criteria, proof and drift for each story, and Approve.
+    const SPECS_SHOWN = 30;
+
     function renderSpecs(box, data) {
       if (!data.stories.length) {
         runsNode(box, "p", data.empty, "runs-meta");
         return;
       }
-      data.stories.forEach(spec => {
+      data.stories.slice(0, SPECS_SHOWN).forEach(spec => {
         const card = studioCard(box, `${spec.story}: ${spec.title}`);
-        runsNode(card, "div", `Status: ${spec.status || "unmarked"} · ${spec.done}/${spec.total} tasks done`, "runs-meta");
+        runsNode(card, "div", [`Status: ${spec.status || "unmarked"}`, spec.total ? `${spec.done} of ${spec.total} tasks done` : ""].filter(Boolean).join(" · "), "runs-meta");
         if (spec.approval) {
           const unsigned = spec.approval.required || spec.approval.problem ?
             `Not approved (${spec.approval.reason})` : "No signature needed";
@@ -25,4 +27,6 @@
           else runsNode(card, "div", `View only. Approve with: agtoosa spec approve ${spec.story}`, "runs-meta");
         }
       });
+      const more = data.stories.length - SPECS_SHOWN;
+      if (more > 0) runsNode(box, "p", `${more} older specs are not shown.`, "runs-meta");
     }

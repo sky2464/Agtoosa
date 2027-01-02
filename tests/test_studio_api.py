@@ -277,3 +277,69 @@ def test_a_review_goes_out_of_date_with_the_commit_or_the_indexed_code(tmp_path)
     save(root, "second")
     assert review_state(store, root)["state"] == "outdated"
     assert StudioData(root, store).home()["graph"]["review"]["state"] == "outdated"
+
+
+def write_spec(folder, number, title, status="Build-ready", done=False):
+    folder.mkdir(parents=True, exist_ok=True)
+    story = f"DEV-{number:03d}"
+    (folder / f"spec-{story}-x.md").write_text(
+        f"# {story}: {title}\n\n> **Status:** {status}\n\n## 2. Acceptance Criteria\n\n- **AC-1**: It works.\n\n"
+        f"## 3. Tasks\n\n- [{'x' if done else ' '}] **Task 1.1**: Do it.\n", encoding="utf-8")
+
+
+def write_plan(root, stories):
+    (root / "docs" / "plan").mkdir(parents=True, exist_ok=True)
+    (root / "docs" / "plan" / "plan.json").write_text(json.dumps({"version": 1, "stories": stories}), encoding="utf-8")
+
+
+def test_home_and_plan_show_the_same_open_work(tmp_path):
+    # DEV-426 AC-4
+    write_spec(tmp_path / "docs" / "specs", 1, "Has a spec")
+    write_plan(tmp_path, {"DEV-001": {"title": "Has a spec", "status": "ready"},
+                          "DEV-002": {"title": "Only planned", "status": "backlog"},
+                          "DEV-003": {"title": "Finished", "status": "done"}})
+    studio = StudioData(tmp_path)
+    home, plan = studio.home()["open"], studio.plan()["rows"]
+    assert [s["story"] for s in home] == [r["story"] for r in plan] == ["DEV-001", "DEV-002"]
+    assert [s["needs_spec"] for s in home] == [r["needs_spec"] for r in plan] == [False, True]
+    assert [s["story"] for s in studio.specs()["needs_spec"]] == ["DEV-002"]
+
+
+def test_this_project_has_closed_the_measured_parity_rows():
+    # DEV-426 AC-4
+    plan = json.loads((Path(__file__).parent.parent / "docs" / "plan" / "plan.json").read_text(encoding="utf-8"))
+    assert {plan["stories"][f"DEV-0{n}"]["status"] for n in range(64, 70)} == {"done"}
+
+
+def test_plan_dates_need_an_estimate_for_the_story_and_everything_before_it(tmp_path):
+    # DEV-426 AC-5
+    write_plan(tmp_path, {"DEV-001": {"title": "Sized", "status": "ready", "estimate": 2},
+                          "DEV-002": {"title": "After sized", "status": "ready", "estimate": 1, "depends_on": ["DEV-001"]},
+                          "DEV-003": {"title": "Not sized", "status": "ready"},
+                          "DEV-004": {"title": "After a guess", "status": "ready", "estimate": 1, "depends_on": ["DEV-003"]},
+                          "DEV-005": {"title": "Two steps after", "status": "ready", "estimate": 1, "depends_on": ["DEV-004"]}})
+    plan = StudioData(tmp_path).plan()
+    dated = {r["story"]: bool(r["start"] and r["finish"]) for r in plan["rows"]}
+    assert dated == {"DEV-001": True, "DEV-002": True, "DEV-003": False, "DEV-004": False, "DEV-005": False}
+    assert plan["critical_path"] == [] and plan["finish"] is None
+    assert next(r for r in plan["rows"] if r["story"] == "DEV-004")["after"] == ["DEV-003"]
+
+
+def test_plan_shows_the_critical_path_once_everything_is_estimated(tmp_path):
+    # DEV-426 AC-5
+    write_plan(tmp_path, {"DEV-001": {"title": "A", "status": "ready", "estimate": 2},
+                          "DEV-002": {"title": "B", "status": "ready", "estimate": 1, "depends_on": ["DEV-001"]}})
+    plan = StudioData(tmp_path).plan()
+    assert plan["critical_path"] == ["DEV-001", "DEV-002"] and plan["finish"] == plan["rows"][1]["finish"]
+
+
+def test_specs_list_open_work_then_every_finished_story_newest_first(tmp_path):
+    # DEV-426 AC-8
+    write_spec(tmp_path / "docs" / "specs", 4, "Open")
+    write_spec(tmp_path / "docs" / "specs", 2, "Finished", "Shipped", done=True)
+    for number in (1, 3, 9):
+        write_spec(tmp_path / "docs" / "archive" / "specs", number, f"Old {number}", "Shipped", done=True)
+    stories = StudioData(tmp_path).specs(private=True)["stories"]
+    assert [s["story"] for s in stories] == ["DEV-004", "DEV-009", "DEV-003", "DEV-002", "DEV-001"]
+    assert [s["archived"] for s in stories] == [False, True, True, False, True]
+    assert stories[1]["criteria"][0]["text"] == "It works." and stories[1]["approval"] is None

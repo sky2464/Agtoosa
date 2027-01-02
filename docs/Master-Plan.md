@@ -22,14 +22,14 @@
 
 The 2026-09-30 review that opened this epic found that the evaluator assigned a precision constant over three fixture families, most non-Python parsers remain limited regex implementations, failed extraction can replace valid indexed symbols, and multimodal ingestion does not yet provide all advertised content formats. Preserve DEV-033–063 and the ongoing Studio work; close these acceptance gaps before broader intelligence claims.
 
-| Order | Story | Future development | Acceptance dependency | Spec |
-|---|---|---|---|---|
-| 1 | **DEV-064** | Real node/typed-edge precision and recall, all-current-language gold corpus, honest gate accounting | First; replaces full-scope claims based on the smoke evaluator [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
-| 2 | **DEV-065** | Optional grammar-backed adapters, scoped resolution and actual capability reporting | DEV-064 evaluation contract [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
-| 2 | **DEV-066** | Atomic index-run publication, invalidation, incremental equivalence and manual-record preservation | DEV-064; DEV-065 parser envelopes [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
-| 3 | **DEV-067** | General document content, then optional PDF/Office/image/audio/video adapters with citations | DEV-064–066 acceptance [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
-| 4 | **DEV-068** | Cited investigation, contradictions, current wiki/context and shared interface semantics | DEV-067 [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
-| 5 | **DEV-069** | Pinned paired ag-graph evaluation, verified-action regression checks and release evidence ledger | DEV-064–068 [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) |
+| Order | Story | Future development | Acceptance dependency | Spec | Status |
+|---|---|---|---|---|---|
+| 1 | **DEV-064** | Real node/typed-edge precision and recall, all-current-language gold corpus, honest gate accounting | First; replaces full-scope claims based on the smoke evaluator | [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) | Closed 2026-12-20 |
+| 2 | **DEV-065** | Optional grammar-backed adapters, scoped resolution and actual capability reporting | DEV-064 evaluation contract | [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) | Closed 2026-12-20 |
+| 2 | **DEV-066** | Atomic index-run publication, invalidation, incremental equivalence and manual-record preservation | DEV-064; DEV-065 parser envelopes | [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) | Closed 2026-12-20 |
+| 3 | **DEV-067** | General document content, then optional PDF/Office/image/audio/video adapters with citations | DEV-064–066 acceptance | [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) | Closed 2026-12-20 |
+| 4 | **DEV-068** | Cited investigation, contradictions, current wiki/context and shared interface semantics | DEV-067 | [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) | Closed 2026-12-20 |
+| 5 | **DEV-069** | Pinned paired ag-graph evaluation, verified-action regression checks and release evidence ledger | DEV-064–068 | [EPIC-002](specs/epic-002-measured-parity-and-knowledge-coverage.md) | Closed 2026-12-20 |
 
 Release numbering follows acceptance. Accuracy before breadth, all current languages, offline code indexing, optional configured cloud enrichment and first-party ownership remain the governing decisions.
 

@@ -60,6 +60,15 @@
       runsNode(step, "p", next.reason || "Nothing to do yet.");
       if (next.command) runsCommand(step, "Run:", next.command.join(" "));
 
+      const open = studioCard(box, "Open work");
+      const work = data.open || [];
+      if (!work.length) runsNode(open, "p", "No open stories.", "runs-meta");
+      const list = runsNode(open, "ol", null, "studio-list");
+      work.forEach(item => {
+        const row = runsNode(list, "li", `${item.story} ${item.title}`);
+        runsNode(row, "div", item.needs_spec ? "Needs a spec" : `${item.done} of ${item.total} tasks done`, "runs-meta");
+      });
+
       const forecast = data.forecast || {};
       const when = studioCard(box, "Forecast");
       if (forecast.status === "ready") {
