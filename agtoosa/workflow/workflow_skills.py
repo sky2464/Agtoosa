@@ -65,23 +65,20 @@ SMART_INTERVIEW = """
 Run it before anything is written: no spec, plan row or task until it ends. A detailed request is input; it does not replace the interview of a full spec.
 
 1. **Research first.** Read the code, the plan and the specs. State what you are at least 80% sure of as a finding, and do not ask about it.
-2. **Ask one question at a time**, then end your turn and wait for the answer. Offer 2 or 3 options taken from what you found, mark one as recommended, and always accept the person's own words.
-3. **Build each question on the last answer.** Say what in that answer led to this question. Never work through a fixed list of questions. An answer in the person's own words can open new questions; follow them.
-4. **Stop** when these are known or found: goal and proof, smallest useful scope, what is out of scope, who is affected, what could fail, security, how it is tested, how it is rolled out.
-
-| Request | Questions |
-|---|---|
-| Full spec | at least 2, normally up to 8; then offer to continue or to go ahead with written assumptions |
-| Small task | 0 to 3; ask only what is unclear |
-| Setup, existing project | up to 12 |
-| Setup, empty project | 2 |
+2. **Ask one question at a time**, one short decision, then end your turn and wait for the answer. Offer 2 or 3 options taken from what you found when they help, mark one as recommended, and always accept the person's own words.
+3. **Build each question on the last answer** and on everything already known. Say what in that answer led to this question. Never work through a fixed list of questions. An answer in the person's own words can open new questions; follow them.
+4. **Pick the decision that would change the work most.** Drop questions an answer has settled on the way. There is no minimum or maximum number of questions.
+5. **Stop** when scope, what is out of scope, constraints, success proof and material risks are settled, and another answer would change neither the work nor its proof. One answer can be enough. A clear request still gets one focused scope check unless that is already confirmed.
+6. **No progress:** if a needed decision stays open after a reply, say what is blocked once and pause. Do not repeat the question, guess, or write the plan. Silence is never a yes.
 
 If the person says to go ahead with your assumptions, stop asking and write down each assumption.
 
+Before drafting, state the outcome, proof, smallest scope, exclusions, constraints and open trade-offs. A later conflicting answer reopens only that decision; changed approved scope needs `agtoosa spec amend` and approval again.
+
 **Then rewrite the request as a work order, even when it was clear.** Whoever builds it sees only the task's line and the criteria it names, so each task says: **Do**, **Change only** (files in backticks), **Leave alone**, **Test**, **Done when** (a command), and its criteria (AC-n).
 
-- Small task: show the work order and add it in the same turn.
-- Full spec: record the interview in the spec's `## Interview` section: what you found without asking, each question as `- **Q1**: question — **Answer:** answer`, and the assumptions. If the person accepted assumptions instead of answering, put their words after `- **Assumptions accepted by the person:**`. Show the spec, mark it ready, and do not wait for a reply.
+- Small task: ask only if something is unclear, show the work order and add it in the same turn.
+- Full spec: record the interview in the spec's `## Interview` section: what you found without asking, each question as `- **Q1**: question — **Answer:** answer`, the `- **Scope**:`, `- **Excluded**:`, `- **Constraints**:`, `- **Proof**:` and `- **Risks**:` decisions, and `- **Open**:` for anything still undecided. If the person accepted assumptions instead of answering, put their words after `- **Assumptions accepted by the person:**`. Show the spec, mark it ready, and do not wait for a reply.
 """
 
 
@@ -94,6 +91,8 @@ WORKFLOWS: Tuple[WorkflowSkill, ...] = (
 Handle tool maintenance first, before onboarding or planning. For `/ag update`, `/ag upgrade`, `/ag update agtoosa` or “update agtoosa”, run the `agtoosa` executable with the matching `update` or `upgrade` subcommand. For `/ag update --check` or “check for Agtoosa updates”, use `update --check` (read-only). Forward explicit supported flags unchanged as separate arguments; never add --yes, --accept-breaking or --allow-unverified. Report the result and stop. Requests like “update the cart” remain product work.
 
 For product work use only these six commands: `agtoosa onboard`, `agtoosa spec`, `agtoosa next`, `agtoosa query`, `agtoosa status`, `agtoosa ship`.
+
+Before planning, route `/ag ship` directly to `/ag-ship` and stop here. Accept only the exact command, optionally followed by a DEV-id or `all` and an optional `--wait`, or by `--finish vX.Y.Z`. Preserve those arguments. Other phrases like `/ag ship a new button` remain product requests.
 
 First read the words typed after `/ag` in the same message. No words, or only the word `next`: do the next step. Anything else is a request, even when it starts with "next" (`/ag next to the cart, add a button`).
 
@@ -108,11 +107,16 @@ No `.agtoosa/` folder yet: run `agtoosa onboard` before either one.
 
 ## A request: `/ag <what you want>`
 
+0. `agtoosa next step "/ag <what you want>" --json` says what may happen now. For `edit`: make the change yourself, run the checks, report the real result with `--edited --verification passed|failed`, and finish at `done`; no spec is written. For `answer`, `ask` or `authorize`: reply and stop. For `interview`, `plan` or anything that needs a spec: continue below.
 1. Look at the code with `agtoosa query "<request>"`, run the interview below, then draft it with `agtoosa spec new "<title>" --goal "<goal>"`. It lists the linked code, callers and tests: read them, then name the files that will really change in the tasks. Fill in checkable acceptance criteria and write each task as a work order.
 2. Tell the person the goal, criteria and tasks in a few lines, then run `agtoosa spec approve <DEV-id>`: it checks the spec and marks it ready to build. Do not wait for a signature. If the person objects, change the spec. Only if a command says the policy requires a signed approval, ask the person to run it.
 3. Offer `agtoosa next auto`, which builds the story on a branch ready for review. Run it only if they accept.
 
 Do one step per turn.
+
+## How to talk
+
+Keep Agtoosa's own steps quiet: no command names, story administration or internal terms unless asked. For a routine edit say what changed and what was checked, in at most three short lines. Say skipped, reused, failed or pending as such; never call them passed. Show a blocker and the one decision you need right away. A queued release is not delivered. Give reasons and commands when the person asks, or before acting in `guided` mode.
 """ + SMART_INTERVIEW,
     ),
     WorkflowSkill(
@@ -156,6 +160,10 @@ If a test fails twice, stop and say what you tried. Do not edit the spec to pass
         "Check a finished story is ready and merge it; when it completes a version, publish the release too.",
         """# Ship a story
 
+`/ag-ship` and `/ag ship` are equivalent. Default to the current finished story; if ambiguous, ask which story. Only explicit `all` selects all ready stories for the current version. Never pass these skill options to the CLI.
+
+For `--finish vX.Y.Z`, skip steps 0 through 7. Run `gh release view vX.Y.Z --json tagName,isDraft,publishedAt,url`. Unless the tag matches exactly, is not a draft and has a publication date, report status and stop. Otherwise verify the assets and complete only outstanding post-release guide steps, checking for existing PRs and tap updates first. Never create or change tags in this mode.
+
 0. `agtoosa track --request "<request>"` first, with the person's words or the story title: follow the ship rules it prints.
 1. `agtoosa ship <DEV-id> --readiness` lists blockers (open tasks, unproven criteria, a forged approval). Report them and stop if any. `agtoosa next dry --story <DEV-id>` shows the story's linked code, tests and criteria no test cites.
 2. With no blockers, do the rest without asking for approval or showing a preview: running `ag-ship` is the go-ahead.
@@ -167,8 +175,10 @@ If a test fails twice, stop and say what you tried. Do not edit the spec to pass
 6. Deploying (`--deploy`) is only for a person at a terminal. Never run it yourself.
 7. Publishing the version is part of shipping, not a question to ask. The changelog line goes under the story's target version. In step 4, when `agtoosa release` shows every story of that version done, close the version in the same pull request: `agtoosa ship <version> --readiness`, set the version in the files it names, then `agtoosa ship <version>` dates the changelog and updates the plan. After step 5:
    - Wait once, with one blocking command, for the merge, and once for CI on the merged commit (`gh run watch <run-id>`). This is the one wait a release needs.
+   - Before tagging, write what you saw to a JSON file (`tag`, `sha`, `merged`, `authorized`, `checks`, `required_checks`, `remote_tag_sha`, `publish`, `unrelated_staged`, `versions`, `open_stories`, `missing_evidence`) and run `agtoosa next step "release it" --release-facts <file>`. Push a tag only when it says `ready to tag`.
    - When that run is green, tag the merged commit as `agtoosa ship <version>` printed and push the tag. Follow the project's release guide if it has one. If pushing a tag does not publish by itself, run `gh release create <tag> --verify-tag --generate-notes`.
-   - Check that `gh release view <tag>` shows the release, then do the steps the guide lists after it.
+   - If the tag triggers automated publication and `--wait` was not requested, return immediately after the push. Give the Actions URL (workflow page if the run is not listed yet), tag and `/ag ship --finish <tag>` for pending verification or Homebrew work. Report publication as pending, not shipped. Do not watch or poll.
+   - With `--wait`, wait once for automated publication and stop on failure. For this path or synchronous publication, check that `gh release view <tag>` shows the release, then do the steps the guide lists after it.
    Stop and report without tagging if that run is not green or the tag exists already. Never move, reuse or delete a tag. If the project's own rules keep publishing for a person, stop before the tag and give the command.
 
 Say what shipped, in which version, and what the follow-ups are in a few lines.

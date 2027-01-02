@@ -85,3 +85,21 @@ def test_nothing_to_run_starts_nothing(branch):
     git(branch, "switch", "-q", "main")
     write(branch, "docs/a.md", "only words\n")
     assert scope("--run") == 0 and runs(branch) == 0
+
+
+def test_no_linked_test_is_reported_as_missing_and_fallbacks_say_why(branch):
+    # DEV-411 AC-3
+    found = ts.decide(branch, base_ref="main")
+    assert found["tests"] == ["tests/test_alpha.py"] and found["coverage"] == "linked"
+    (branch / "tests/test_alpha.py").unlink()
+    bare = ts.decide(branch, base_ref="main")
+    assert bare["coverage"] == "missing" and "not a pass" in bare["reason"] and bare["risk"]["level"] != "quick"
+    assert "chosen by file name because" in ts.decide(branch)["reason"] or ts.decide(branch)["chosen_by"] == "graph"
+
+
+def test_a_broader_edit_is_classified_again_and_keeps_the_gates(branch):
+    # DEV-411 AC-4
+    assert ts.decide(branch, ["pkg/alpha.py"])["risk"]["level"] == "standard"
+    grown = ts.decide(branch, ["pkg/alpha.py", "pkg/auth.py"])["risk"]
+    assert grown["level"] == "critical"
+    assert {"architecture_review", "independent_ci", "authorization_for_external_effects"} <= set(grown["checks"])

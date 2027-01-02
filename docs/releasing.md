@@ -1,6 +1,6 @@
 # Releasing Agtoosa
 
-`/ag-ship` does all of the steps under "Cutting a release" when a story completes its version.
+`/ag-ship` and `/ag ship` return after pushing the tag when a story completes its version. GitHub builds and publishes in the background. Use `/ag ship --finish vX.Y.Z` to verify publication and finish Homebrew without tagging again, or `/ag-ship --wait` from the start for the full sequence. These are agent commands, not flags for `agtoosa ship`.
 
 A release is cut by pushing a version tag `vX.Y.Z`. One workflow runs, and it treats manual
 `workflow_dispatch` runs as build/verify only: they publish nothing. GitHub Releases is the only place
@@ -51,7 +51,7 @@ Once the relevant release is published, users can run:
    `CHANGELOG.md` and updates the Master-Plan. See [release planning](release-planning.md).
 2. Merge to `main`, wait for green CI on the merged commit, then `git tag vX.Y.Z <commit> && git push origin vX.Y.Z`.
    Publish versions in order, so the newest one ends up marked as latest.
-3. Watch the workflow. If `verify-version` fails, nothing is published.
+3. With `--wait`, watch the workflow. Otherwise return the Actions URL and resume at step 4 with `--finish` once published. If `verify-version` fails, nothing is published.
 4. Verify the GitHub Release assets/checksums, `Formula/agtoosa.rb` and the VSIX for `vX.Y.Z`.
 5. Copy the attached `agtoosa.rb` over `Formula/agtoosa.rb` in this repository and merge that. This pull
    request also installs the formula on macOS.
@@ -68,3 +68,10 @@ Once the relevant release is published, users can run:
 - The Windows binary has no package-manager entry.
 - Binaries are unsigned, so macOS and Windows may show a warning on first run.
 - Extension marketplaces: the VSIX is only a GitHub Release asset, so editors do not update it on their own.
+
+## Before the tag is pushed
+
+`agtoosa next step "release it" --release-facts facts.json` reads the facts you collected (merged commit, required
+checks, existing remote tag, staged work, version numbers, open stories, evidence) and answers `ready to tag`,
+`already tagged`, `manual follow-up` or `blocked` with reasons. It pushes nothing. After an automated tag push the
+release is pending until `gh release view` shows a published release with every asset; it is not called shipped before.

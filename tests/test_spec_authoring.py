@@ -10,11 +10,11 @@ from agtoosa.workflow import spec_authoring as sa
 from agtoosa.core.model import NodeType
 from agtoosa.parser.doc_parser import MarkdownDocParser
 
-from interview_record import ANSWERS, record_answers
+from interview_record import INTERVIEW, record_answers
 
 
 def make(root, title="Add export", **kw):
-    args = dict(goal="Users can export", proof="file appears", criteria=["a CSV is written"], tasks=["write CSV"], interview=ANSWERS)
+    args = dict(goal="Users can export", proof="file appears", criteria=["a CSV is written"], tasks=["write CSV"], **INTERVIEW)
     args.update(kw)
     return sa.create(root, title, **args)
 
@@ -254,7 +254,7 @@ def test_a_full_spec_records_the_interview_and_still_parses(tmp_path):
     # DEV-316 AC-7
     res = sa.create(tmp_path, "Export", goal="g", proof="p", criteria=["a"], tasks=["t"])
     text = (tmp_path / res["path"]).read_text(encoding="utf-8")
-    assert "\n> **Interview:** required\n" in text
+    assert "\n> **Interview:** decisions\n" in text
     assert text.index("## Interview") < text.index("### Found without asking") < text.index("### Asked and answered") \
         < text.index("### Assumptions") < text.index("## 1. Goal Contract")
     nodes = parsed(tmp_path, res)
@@ -270,7 +270,7 @@ def test_a_quick_spec_has_no_interview(tmp_path):
 
 def test_what_a_person_types_in_the_terminal_is_their_interview(tmp_path, monkeypatch, capsys):
     # DEV-316 AC-10
-    typed = iter(["People can export", "A file appears", "a CSV file is written", "", "write it", ""])
+    typed = iter(["People can export", "A file appears", "PDF files", "admins only", "large tables", "a CSV file is written", "", "write it", ""])
     monkeypatch.setattr("builtins.input", lambda _prompt="": next(typed))
     monkeypatch.setattr("sys.stdin.isatty", lambda: True)
     assert main(["-C", str(tmp_path), "spec", "new", "Export", "--no-links"]) == 0

@@ -61,6 +61,7 @@ def _author(args: Any, workspace_root: Path, subject: str, interactive: bool) ->
     goal, proof, criteria, tasks = args.goal, args.proof, args.criterion, args.task
     sections, extra_text, notes = [], "", []
     typed: List[Tuple[str, str]] = []
+    decided: Dict[str, str] = {}
     if args.from_scan or args.item:
         if quick:
             raise sa.SpecError("--from-scan works with 'spec new', not 'spec quick'")
@@ -79,6 +80,11 @@ def _author(args: Any, workspace_root: Path, subject: str, interactive: bool) ->
         if not proof:
             proof = input("How will that be shown?\n> ").strip()
             typed.append(("How will that be shown?", proof))
+        decided.update(Scope=goal, Proof=proof)
+        for name, question in (("Excluded", "What is out of scope?"), ("Constraints", "What must it respect?"),
+                               ("Risks", "What could go wrong?")):
+            decided[name] = input(f"{question} (or 'nothing')\n> ").strip()
+            typed.append((question, decided[name]))
         criteria = criteria or _ask_many("Acceptance criteria")
         tasks = tasks or _ask_many("Tasks, as thin slices")
     linked: List[Dict[str, Any]] = []
@@ -88,7 +94,8 @@ def _author(args: Any, workspace_root: Path, subject: str, interactive: bool) ->
         linked, note = _linked_for(workspace_root, words)
         sections.append(sx.render_section(linked, note))
     result = sa.create(workspace_root, title, goal or "", proof or "", criteria, tasks, quick=quick, extra_sections=sections,
-                       interview=typed, change=args.change or "", target_version=args.target_version or "")
+                       interview=typed, change=args.change or "", target_version=args.target_version or "",
+                       decisions=decided)
     lines = [f"✅ {result['story']} written to {result['path']}"]
     lines += [t for t in ("" if args.no_links else sx.render_text(linked, note), *(f"   ⚠️  {n}" for n in notes)) if t]
     lines.append(f"   {result['version_note']}")

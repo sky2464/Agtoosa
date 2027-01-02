@@ -239,3 +239,62 @@ def test_doctor_reports_detected_dispatch_tools_and_unsafe_config(tmp_path, monk
                     encoding="utf-8")
     unsafe = doctor.check_dispatch(tmp_path)
     assert unsafe["status"] == "fail" and "--yolo" in unsafe["message"]
+
+
+def test_setup_enables_auto_once_and_reading_a_folder_writes_nothing(tmp_path):
+    # DEV-410 AC-1
+    from agtoosa.workflow import autopilot as ap
+
+    (tmp_path / "app.py").write_text("x = 1\n", encoding="utf-8")
+    assert ap.mode(tmp_path) is None and ap.project_kind(tmp_path) == "existing"
+    ap.missing_foundations(tmp_path)
+    assert [p.name for p in tmp_path.iterdir()] == ["app.py"]
+    first = ob.onboard(tmp_path, build_graph=False, with_git_hooks=False, prompt=False)
+    assert first["autopilot"]["mode"] == "auto" and first["autopilot"]["changed"]
+    again = ob.onboard(tmp_path, build_graph=False, with_git_hooks=False, prompt=False)
+    assert not again["autopilot"]["changed"] and not again["changes"]["new"]
+
+
+def test_modes_switch_without_touching_user_files(tmp_path):
+    # DEV-410 AC-2
+    from agtoosa.workflow import autopilot as ap
+
+    (tmp_path / "AGENTS.md").write_text("# Mine\n\nKeep tabs.\n", encoding="utf-8")
+    ap.set_mode(tmp_path)
+    for wanted in ("guided", "manual", "off", "auto"):
+        assert ap.set_mode(tmp_path, wanted)["mode"] == wanted
+        assert ap.acts_unasked(tmp_path) is (wanted in ("auto", "guided"))
+    assert (tmp_path / "AGENTS.md").read_text(encoding="utf-8") == "# Mine\n\nKeep tabs.\n"
+    (tmp_path / ap.CONFIG).write_text("{broken", encoding="utf-8")
+    assert ap.mode(tmp_path) == "manual"
+    with pytest.raises(ap.AutopilotError):
+        ap.set_mode(tmp_path, "yolo")
+
+
+def test_a_failed_install_restores_files_and_enables_nothing(tmp_path, monkeypatch):
+    # DEV-410 AC-4
+    from agtoosa.workflow import autopilot as ap
+
+    (tmp_path / "AGENTS.md").write_text("# Mine\n", encoding="utf-8")
+
+    def broken(*args, **kwargs):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(ob.ws, "install_workflows", broken)
+    with pytest.raises(OSError):
+        ob.onboard(tmp_path, build_graph=False, with_git_hooks=False, prompt=False)
+    assert (tmp_path / "AGENTS.md").read_text(encoding="utf-8") == "# Mine\n"
+    assert ap.mode(tmp_path) is None
+
+
+def test_existing_principles_outrank_guesses_and_only_gaps_are_listed(tmp_path):
+    # DEV-410 AC-5
+    from agtoosa.workflow import autopilot as ap
+
+    assert ap.project_kind(tmp_path) == "empty"
+    (tmp_path / "pyproject.toml").write_text("[project]\n", encoding="utf-8")
+    (tmp_path / "CONTRIBUTING.md").write_text("rules\n", encoding="utf-8")
+    found = ap.principles(tmp_path)
+    assert found[0] == {"source": "CONTRIBUTING.md", "authority": "explicit"} and found[-1]["authority"] == "suggestion"
+    assert ap.missing_foundations(tmp_path, "claude") == ["graph", "rules:CLAUDE.md"]
+    assert not (tmp_path / "docs").exists()

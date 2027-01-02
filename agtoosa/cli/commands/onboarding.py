@@ -72,6 +72,8 @@ def register(add) -> None:
     onboard_p.add_argument("--workflow", type=str, help="How work is tested, reviewed and shipped")
     onboard_p.add_argument("--stack", type=str, help="Languages and runtime (greenfield; brownfield is detected)")
     onboard_p.add_argument("--epic", action="append", help="Epic title; repeat for more than one")
+    onboard_p.add_argument("--autopilot", choices=["auto", "guided", "manual", "off"],
+                           help="How freely ordinary requests are acted on (first setup: auto). In a set-up project this only switches the mode")
     onboard_p.add_argument("--no-git-hooks", action="store_true", help="Do not add any git hooks")
     onboard_p.add_argument("--git-hooks", action="store_true", help="Add the git hooks that can block a commit or push without asking")
     onboard_p.add_argument("--no-mcp", action="store_true", help="Do not create or update .mcp.json")

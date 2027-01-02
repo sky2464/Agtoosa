@@ -121,8 +121,17 @@ def register_stories(add) -> None:
 
     # agtoosa next ... (DEV-225)
     next_p = add("next", help="Pick the active story and run exactly one lifecycle phase (spec, build, review, fix, ship)")
-    next_p.add_argument("mode", nargs="?", choices=["dry", "pick", "fix", "test", "docs", "auto"],
-                        help="dry: show the decision without running it; pick: list backlog candidates; fix, test, docs: tributary routing; auto: dispatch the approved story to a review-ready branch")
+    next_p.add_argument("mode", nargs="?", choices=["dry", "pick", "fix", "test", "docs", "auto", "step"],
+                        help="dry: show the decision without running it; pick: list backlog candidates; fix, test, docs: tributary routing; auto: dispatch the approved story to a review-ready branch; step: say what one plain request allows next")
+    next_p.add_argument("words", nargs="*", help="step: the person's request")
+    next_p.add_argument("--release-facts", help="step: a JSON file of what you read from the remote; says whether the tag may be pushed")
+    next_p.add_argument("--file", action="append", default=[], help="step: a file the change touches; repeat")
+    next_p.add_argument("--need", action="append", default=[], help="step: an external effect the work needs (commit, push, spend, deploy, publish); repeat")
+    next_p.add_argument("--authorized", action="append", default=[], help="step: an effect the person has said yes to; repeat")
+    next_p.add_argument("--edited", action="store_true", help="step: the change has been made")
+    next_p.add_argument("--verification", choices=["passed", "failed"], help="step: the real result of the checks")
+    next_p.add_argument("--attempts", type=int, default=0, help="step: failed check runs so far")
+    next_p.add_argument("--reconciled", action="store_true", help="step: the graph and records are up to date")
     next_p.add_argument("--story", type=str, help="Route a specific story instead of the highest-priority one")
     next_p.add_argument("--hint", action="store_true", help="Print one line with the next command and why; runs nothing")
     next_p.add_argument("--limit", type=int, default=10, help="Candidates to list with 'pick' (default: 10)")
@@ -166,7 +175,13 @@ def dispatch(args, workspace_root, *, run):
     elif args.command == "ship":
         from agtoosa.cli.lifecycle_cmd import cmd_lifecycle_ship
         return cmd_lifecycle_ship(args, workspace_root)
+    elif args.command == "next" and args.mode == "step":
+        from agtoosa.cli.phase_cmds import cmd_request_step
+        return cmd_request_step(args, workspace_root)
     elif args.command == "next":
+        if args.words:
+            print(f"❌ Unexpected argument(s): {' '.join(args.words)}")
+            return 2
         from agtoosa.cli.next_cmd import cmd_next
         return cmd_next(args, workspace_root, run=run)
     elif args.command == "verify":

@@ -47,7 +47,7 @@ Setup deletes the copies an earlier version installed.
 
 ## How the steps behave
 
-`/ag` and `/ag-plan` interview you before they write anything. They read the project first, tell you what they already know, and ask one question at a time, each built on your last answer. A full spec takes at least two questions; a small task is asked about only when something is unclear. Then the request is rewritten as a work order: what to do, what to change, what to leave alone, how to test it and when it is done. A new full spec cannot be marked ready until your answers, or your OK to its assumptions, are recorded in it.
+`/ag` and `/ag-plan` interview you before they write anything. They read the project first, tell you what they already know, and ask one question at a time, each built on your last answer. There is no question quota: it asks only what would change the work, stops once scope, exclusions, constraints, proof and risks are settled, and pauses instead of repeating a question that goes nowhere. A small task is asked about only when something is unclear. Then the request is rewritten as a work order: what to do, what to change, what to leave alone, how to test it and when it is done. A new full spec cannot be marked ready until your answers, or your OK to its assumptions, are recorded in it.
 
 Review is a step inside build and the guard hooks, not a separate command. `/ag-status` reviews the plan itself (ported from legacy `/agtoosa-status`), not code changes. `agtoosa spec approve <DEV-id>` checks a spec, marks it Build-ready and records who ran it; your AI may run it, and no signature from you is needed unless the policy requires one ([policy.md](policy.md)); this replaces the legacy `/agtoosa-next` sequential approval contract. `ag-ship` asks for no go-ahead: once readiness passes it releases, commits, pushes and merges to `main` on green CI. When the story completes a version, it also tags the merged commit and publishes the release, unless the project's rules keep that for a person. Confirming a checkpoint, deploying and maintenance stay with a person. The router (`agtoosa skill route "<phrase>"`) maps plain phrases such as "plan this", "build the next task", "ship it" or "what next" to these skills.
 
@@ -66,3 +66,29 @@ Inside the Agtoosa repository the same `/ag` skills serve two kinds of work, and
 - `/ag-plan`, `/ag-build`, `/ag-ship` and `/ag-status` run `agtoosa track --request` with your words first and follow the rules it prints. `/ag` hands the next step to one of them.
 
 Verification: `tests/test_command_surface.py`, `tests/test_docs_truth.py`, `tests/test_next_router.py` and `tests/test_workflow_skills.py`.
+
+## Without slash commands (Autopilot)
+
+Running `agtoosa onboard` in a project turns Autopilot on. Opening a folder never does. The instructions Agtoosa adds
+ask your assistant to check what a plain request allows (`agtoosa skill route "<your words>" --json`) before editing.
+
+| Mode | What happens |
+|---|---|
+| `auto` (default) | Clear requests are built and checked; you are asked only about real decisions |
+| `guided` | Same, and the assistant says why before it acts |
+| `manual` or `off` | Nothing happens unless you type an Agtoosa command |
+
+Switch with `agtoosa onboard --autopilot <mode>`. In a set-up project this changes only the mode.
+
+| Assistant | Plain requests |
+|---|---|
+| Codex and others reading `AGENTS.md`, OpenCode, Claude Code, Cursor, Windsurf, Copilot | Yes, as instructions the assistant follows |
+| Gemini CLI | No project instructions are written; use `/ag` |
+
+Agtoosa does not intercept prompts. A host that ignores its instructions still has every `/ag` command.
+`agtoosa offboard` removes the managed blocks and the setting, and keeps your own text.
+
+### What you see
+
+A routine change ends with what changed and what was checked. A blocker and the decision it needs are shown at once,
+a queued release is never called published, and commands and reasons are there when you ask (or up front in `guided` mode).

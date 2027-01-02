@@ -44,6 +44,15 @@ All AI agents working in this workspace must adhere to the following workflow:
    agtoosa refactor backups
    agtoosa refactor rollback <backup_id>
    ```
+5. **Ordinary requests, no slash command needed**:
+   When `.agtoosa/autopilot.json` says `auto` or `guided`, check what a request allows before you edit:
+   ```bash
+   agtoosa skill route "<the person's words>" --json
+   ```
+   Stay within `intent.effects`: questions, ideas and quoted commands are read-only, and releasing needs a direct
+   instruction. Before a full plan or spec, run the interview in the `ag-plan` instructions. In `guided`, say why
+   before you act. In `manual` or `off`, or without that file, act only on an Agtoosa command the person types.
+
 {RULES_END_TAG}"""
 
 CURSOR_MDC_HEADER = """---
@@ -70,6 +79,16 @@ def retire_old_rules(path: Path, root: Path, header: str = "") -> bool:
         return False
     safe_write.write(path, safe_write.same_newlines(path, after if after.strip() else f"{header}\n"), label="agent rules", root=root)
     return True
+
+
+def host_support(target: str) -> Dict[str, Any]:
+    """Whether a host reads project instructions. Agtoosa never intercepts prompts; it only instructs the host."""
+    rules = {**RULE_FILES, "opencode": RULE_FILES["agents"], "cursor": ".cursor/rules/agtoosa.mdc"}.get(target)
+    if rules:
+        return {"host": target, "instructions": rules, "plain_requests": True,
+                "note": "follows the project instructions; it is guidance to the assistant, not enforcement"}
+    return {"host": target, "instructions": None, "plain_requests": False,
+            "note": "no project instructions are read; type the Agtoosa command (for example /ag)"}
 
 
 AGENTS_IMPORT = "@AGENTS.md"

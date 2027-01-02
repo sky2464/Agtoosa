@@ -173,3 +173,36 @@ def cmd_qa(args: Any, workspace_root: Path) -> int:
                         + "\n".join(f"   {t}" for t in res["tests"]))
         return 0
     return _guard(args, go, (dq.DebugQAError,))
+
+
+def cmd_request_step(args: Any, workspace_root: Path) -> int:
+    """``next step "<request>"``: the next bounded action for the host (DEV-412).
+
+    The only thing written is the local checkpoint, so that "continue" works in another session (DEV-416)."""
+    from agtoosa.workflow import autopilot, intent, request_checkpoint, request_flow
+    request = " ".join(args.words)
+    if getattr(args, "release_facts", None):  # read-only: whether the tag may be pushed, from what the host saw (DEV-415)
+        from agtoosa.workflow import ship_phase
+        try:
+            facts = json.loads(Path(args.release_facts).read_text(encoding="utf-8"))
+            decision = ship_phase.release_decision(facts if isinstance(facts, dict) else {})
+        except (OSError, ValueError, TypeError, AttributeError) as exc:
+            decision = {"outcome": "blocked", "push": False, "reasons": [f"the release facts cannot be read: {type(exc).__name__}"]}
+        _out(args, decision, f"➡️  {decision['outcome']}" + "".join(f"\n   {r}" for r in decision["reasons"]))
+        return 1 if decision["outcome"] == "blocked" else 0
+    if intent.classify(request).kind == "resume":
+        step = request_flow.resume(workspace_root, request, authorized=args.authorized)
+    else:
+        step = request_flow.next_step(
+            workspace_root, request, story=args.story or "", files=args.file, needs=args.need,
+            authorized=args.authorized, edited=args.edited, verification=args.verification or "", attempts=args.attempts,
+            reconciled=args.reconciled)
+        if autopilot.mode(workspace_root) is not None:
+            if step.action == "save":
+                step = request_flow.save_idea(workspace_root, request)
+            elif step.action in request_checkpoint.NEXT:
+                request_checkpoint.save(workspace_root, step.action, task=args.story or "")
+            elif step.action == "done":
+                (workspace_root / request_checkpoint.PATH).unlink(missing_ok=True)
+    _out(args, step.to_dict(), f"➡️  {step.action}: {step.reason}" + (f"\n   {step.question}" if step.question else ""))
+    return 0

@@ -41,3 +41,14 @@ Sessions live in `.agtoosa/debug/<name>.json` with a rendered `.md`.
 - `agtoosa qa run DEV-n [--smoke]` runs the mapped tests, reports `passing/total` and uncovered criteria, records each run in
   the evidence ledger (so `evidence check` and `verify` see it) and captures a `bug` task per failing criterion.
 - `agtoosa qa select [files...]` lists tests in the blast radius of the changed files' symbols (default: git working tree).
+
+## What one request allows next
+
+`agtoosa next step "<request>" [--json]` answers with one action: `answer`, `save`, `ask`, `interview`, `plan`,
+`authorize`, `edit`, `verify`, `reconcile`, `done`, `paused`, `blocked` or `wait`. The assistant does the editing and
+testing and reports back with `--edited`, `--verification passed|failed` and `--reconciled`. The command changes no project file;
+in a project with Autopilot it keeps a local checkpoint, so `next step continue` works in a later session.
+A commit, push, spend, deployment or publication is only allowed after `--authorized <effect>` records the person's yes.
+
+A "save it for later" request is recorded as a proposed idea (`IDEA-…`) under `## Ideas` in the Master-Plan, or in
+`.agtoosa/ideas.md` until there is a plan. An idea has no story number, version or task until you decide to plan it.

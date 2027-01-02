@@ -45,6 +45,11 @@ class RefreshResult:
     lock_reclaimed: bool = False
 
     @property
+    def fresh(self) -> bool:
+        """True only when the graph may be quoted as current: nothing stale and nothing that failed to parse."""
+        return not self.stale and not self.failed
+
+    @property
     def stale_label(self) -> Optional[str]:
         if not self.stale:
             return None

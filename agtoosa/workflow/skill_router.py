@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from agtoosa.security import policy as pol
+from agtoosa.workflow import intent as it
 from agtoosa.workflow import workflow_skills as ws
 
 CONFIG = Path(".agtoosa") / "skills.yml"
@@ -80,12 +81,41 @@ def _matches(skill: Dict[str, Any], text: str) -> List[str]:
     return sorted(t for t in skill.get("triggers", []) if re.search(rf"(?<![a-z0-9]){re.escape(str(t).lower())}(?![a-z0-9])", text))
 
 
+COMMAND = re.compile(r"^[/$]?(ag[- ]ship|(?:/|\$)ag(?:-[a-z]+)?|ag-[a-z]+|agtoosa-[a-z-]+)(?![a-z0-9-])")
+COMMAND_EFFECTS = {"ag-ship": (it.READ, it.RELEASE), "ag-build": (it.READ, it.EDIT), "ag-plan": (it.READ, it.PLAN)}
+
+
+def _command(cat: Dict[str, Dict[str, Any]], low: str) -> Optional[str]:
+    """The skill a typed command names. ``/ag ship`` is the spelling of ``/ag-ship`` with a space."""
+    if low.startswith(("/ag ship", "$ag ship", "ag ship")) and (low + " ")[low.index("ship") + 4] == " ":
+        return "ag-ship"
+    found = COMMAND.search(low)
+    name = found.group(1).lstrip("/$").replace("ag ship", "ag-ship") if found else ""
+    typed = low[:1] in "/$" or name.startswith(("ag-", "agtoosa-"))
+    return name if typed and name in cat else None
+
+
+def _decision(low: str, skill: str, command: Optional[str]) -> Dict[str, Any]:
+    """What the request allows. A trigger match never adds to it; a typed command that is switched on does."""
+    found = it.classify(low).to_dict()
+    if command:
+        effects = COMMAND_EFFECTS.get(skill, (it.READ,)) if skill == command or command in ws.REMOVED else (it.READ,)
+        if re.search(r"--(?:status|dry-run|verify|explain)\b", low):
+            effects = (it.READ,)
+        found.update(kind="command", effects=list(effects), reason="typed command", uncertain=False, question="")
+    return found
+
+
 def route(root: Optional[Path], text: str) -> Dict[str, Any]:
     cat = load_catalog(root)
     low = " ".join(text.lower().split())
     candidates = []
+    command = _command(cat, low)
+    if command and cat[command]["status"] != "off":
+        candidates.append({"skill": command, "priority": cat[command]["priority"], "matched": [command],
+                           "status": cat[command]["status"], "key": (float("-inf"), 0, 0, command)})
     for name, spec in sorted(cat.items()):
-        if name.startswith("__") or spec["status"] == "off":
+        if name.startswith("__") or spec["status"] == "off" or name == command:
             continue
         hit = _matches(spec, low)
         if hit:
@@ -116,7 +146,8 @@ def route(root: Optional[Path], text: str) -> Dict[str, Any]:
            if candidates else "no trigger matched")
     optional = {w.name for w in ws.OPTIONAL_WORKFLOWS}
     install = ws.ADVANCED_INSTALL if root and skill in optional and not ws.is_installed(root, skill) else ""
-    return {"skill": skill, "via": via, "note": note, "candidates": out_c, "why": why, "install": install}
+    return {"skill": skill, "via": via, "note": note, "candidates": out_c, "why": why, "install": install,
+            "intent": _decision(low, skill, command)}
 
 
 def check(root: Optional[Path]) -> List[Dict[str, str]]:

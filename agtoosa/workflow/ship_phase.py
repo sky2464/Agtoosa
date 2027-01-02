@@ -269,3 +269,68 @@ def deploy(root: Path, story: str, confirm: Optional[str] = None) -> Dict[str, A
         raise ShipError(".agtoosa/ship.yml has no `deploy:` command")
     res = subprocess.run(command_argv(command), cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace")
     return {"story": story, "command": command, "exit_code": res.returncode}
+
+
+# --- handing a release to automated publication (DEV-415) ---------------------------------------
+# The decisions only. The host reads the remote state and performs the one push.
+
+REQUIRED_ASSETS = ("darwin-arm64", "darwin-x86_64", "linux-x86_64", "windows-x86_64", "wheel", "sdist", "vsix", "checksums")
+PUBLISH_MODES = ("automated", "synchronous", "manual")
+
+
+def release_decision(facts: Dict[str, Any]) -> Dict[str, Any]:
+    """Whether the tag may be pushed now. Anything not reported counts as not true.
+
+    ``facts``: tag, sha, merged, authorized, checks ({name: conclusion}), required_checks, remote_tag_sha,
+    publish, unrelated_staged, versions ([str]), open_stories, missing_evidence."""
+    tag, sha = str(facts.get("tag") or ""), str(facts.get("sha") or "")
+    publish = facts.get("publish", "automated")
+    blockers = []
+    if not re.match(r"^v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$", tag) or not re.match(r"^[0-9a-f]{7,64}$", sha):
+        blockers.append("a version tag and the exact commit are needed")
+    if publish not in PUBLISH_MODES:
+        blockers.append(f"publish must be one of: {', '.join(PUBLISH_MODES)}")
+    if facts.get("authorized") is not True:
+        blockers.append("publishing was not authorized")
+    if facts.get("merged") is not True:
+        blockers.append("the commit is not verified as merged")
+    checks, required = facts.get("checks") or {}, facts.get("required_checks") or []
+    bad = sorted({n for n in required if checks.get(n) != "success"} | {n for n, c in checks.items() if c != "success"})
+    if not checks or not required:
+        blockers.append("no checks on this commit were reported")
+    elif bad:
+        blockers.append(f"checks not green: {', '.join(bad)}")
+    if facts.get("unrelated_staged") is not False:
+        blockers.append("unrelated staged work, or the index was not checked")
+    versions = facts.get("versions") or []
+    if not versions or any(f"v{v}" != tag for v in versions):
+        blockers.append("version numbers do not all match the tag")
+    if facts.get("open_stories") != []:
+        blockers.append("the version is not complete")
+    if facts.get("missing_evidence") != []:
+        blockers.append("evidence is missing")
+    existing = facts.get("remote_tag_sha")
+    if existing and existing != sha:
+        blockers.append(f"{tag} already points at another commit; it is never moved")
+    if blockers:
+        return {"outcome": "blocked", "push": False, "reasons": blockers}
+    if publish == "manual":
+        return {"outcome": "manual follow-up", "push": False, "reasons": [f"this project publishes by hand: tag {tag} at {sha}"]}
+    return {"outcome": "already tagged" if existing else "ready to tag", "push": not existing, "reasons": []}
+
+
+def hand_off(host: Any, facts: Dict[str, Any]) -> Dict[str, Any]:
+    """Push the tag once if allowed, confirm it, and report what is pending. No polling after the push.
+
+    ``host`` has ``remote_tag(tag) -> sha or ""``, ``push_tag(tag, sha) -> bool`` and ``workflow_url(tag) -> str``."""
+    tag, sha = facts.get("tag"), facts.get("sha")
+    decision = release_decision({**facts, "remote_tag_sha": host.remote_tag(tag)})
+    if decision["outcome"] not in ("ready to tag", "already tagged"):
+        return decision
+    if decision["push"] and not host.push_tag(tag, sha) and host.remote_tag(tag) != sha:
+        return {"outcome": "blocked", "push": False, "reasons": ["the tag push failed"]}
+    if facts.get("publish", "automated") == "synchronous":
+        return {"outcome": "follow the release guide", "push": False, "reasons": [], "tag": tag}
+    return {"outcome": "pending", "push": False, "tag": tag, "actions": host.workflow_url(tag),
+            "reasons": ["publication is running; it is not shipped yet"], "finish": f"/ag ship --finish {tag}",
+            "required_assets": list(REQUIRED_ASSETS)}

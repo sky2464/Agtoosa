@@ -170,3 +170,34 @@ def test_a_spec_without_the_header_line_is_approved_as_before(tmp_path):
     # DEV-316 AC-9
     spec(tmp_path, interviewed(header=""))
     assert sa.approve(tmp_path, "DEV-001", "me")["story"] == "DEV-001"
+
+
+DECIDED = ["- **Scope**: a CSV export", "- **Excluded**: PDF", "- **Constraints**: admins only",
+           "- **Proof**: a file is written", "- **Risks**: large tables"]
+NEW = "> **Interview:** decisions\n"
+
+
+@pytest.mark.parametrize("lines", [[question(1, "the filtered rows"), *DECIDED], [ACCEPTED, *DECIDED]])
+def test_one_answer_can_finish_an_interview_when_the_decisions_are_covered(tmp_path, lines):
+    # DEV-412 AC-6
+    spec(tmp_path, interviewed(*lines, header=NEW))
+    assert sa.approve(tmp_path, "DEV-001", "me")["story"] == "DEV-001"
+
+
+@pytest.mark.parametrize("lines, gap", [
+    ([question(1, "a"), question(2, "b"), question(3, "c")], "Scope"),
+    (DECIDED, "person's answer"),
+    ([question(1, "a"), *DECIDED, "- **Open**: which rows are exported"], "still open"),
+])
+def test_answer_totals_never_make_a_spec_ready(tmp_path, lines, gap):
+    # DEV-412 AC-6 AC-8
+    spec(tmp_path, interviewed(*lines, header=NEW))
+    with pytest.raises(sa.SpecError, match=gap):
+        sa.approve(tmp_path, "DEV-001", "me")
+
+
+def test_an_open_blocker_stops_an_older_record_too(tmp_path):
+    # DEV-412 AC-8
+    spec(tmp_path, interviewed(question(1, "a"), question(2, "b"), "- **Open**: the data source"))
+    with pytest.raises(sa.SpecError, match="still open"):
+        sa.approve(tmp_path, "DEV-001", "me")

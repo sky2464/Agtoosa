@@ -17,6 +17,7 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/benchmark/models.py` — Domain models for Continuous Performance Benchmarking (DEV-032 / Stage 32).
 - `agtoosa/benchmark/retrieval_bench.py` — Reproducible retrieval-quality benchmark on public memory datasets (DEV-324).
 - `agtoosa/benchmark/scale_gate.py` — Offline scale gate for the production parser and SQLite graph (DEV-382).
+- `agtoosa/benchmark/workflow_friction.py` — What Agtoosa's workflow adds to a change, measured on paired scripted runs (DEV-418).
 
 ## agtoosa/c4
 
@@ -242,12 +243,14 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/answer_surface.py` — One investigation pipeline and one render contract for every surface (DEV-273 AC-4).
 - `agtoosa/workflow/auto_refresh.py` — Bring the knowledge graph up to date before a read command answers (DEV-287).
 - `agtoosa/workflow/autonomy.py` — Local operator policy and transactional run state. Never read checkout settings.
+- `agtoosa/workflow/autopilot.py` — Whether Agtoosa may act on ordinary requests in a project, and what the project still lacks (DEV-410).
 - `agtoosa/workflow/baseline.py` — Frozen baseline, drift impact and adaptive rigor suggestion (DEV-239). Offline and deterministic.
 - `agtoosa/workflow/build_loop.py` — Build one thin slice at a time, and capture small tasks without a spec (DEV-228).
 - `agtoosa/workflow/capability_ledger.py` — Capability and evidence ledger (DEV-069).
 - `agtoosa/workflow/capsule_export.py` — Render a handoff capsule for the agent that will do the work (DEV-336). The JSON capsule stays the only format.
 - `agtoosa/workflow/case_repair.py` — Plan tracked path casing fixes without relying on the filesystem's case rules.
 - `agtoosa/workflow/change_base.py` — Find the commit a branch started from, and download it when this clone does not have it (DEV-317).
+- `agtoosa/workflow/change_risk.py` — How much care one change needs: Quick, Standard, Advanced or Critical (DEV-411).
 - `agtoosa/workflow/checkpoints.py` — Human verification checkpoints at the end of a build phase (DEV-261).
 - `agtoosa/workflow/command_log.py` — One structured line per command run, so a failed run stays visible in ``agtoosa doctor`` (DEV-334).
 - `agtoosa/workflow/compliance.py` — Security validation at every stage with a compliance report (DEV-208).
@@ -275,8 +278,10 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/hook_guard.py` — Agent-host hook guard (DEV-200): enforce rules before a tool runs instead of asking in prose.
 - `agtoosa/workflow/hook_repair.py` — Classify legacy settings by identity, never by executing workspace scripts.
 - `agtoosa/workflow/hybrid_agents.py` — Policy-gated, patch-only agent adapters. Provider configuration is operator-owned.
+- `agtoosa/workflow/ideas.py` — Ideas kept for later, apart from committed work (DEV-417).
 - `agtoosa/workflow/instruction_audit.py` — Read-only audit of the instruction files agents load (DEV-304).
 - `agtoosa/workflow/intake.py` — Project intake: context files, goal contracts and readiness gates (DEV-226).
+- `agtoosa/workflow/intent.py` — What an ordinary request asks for, and what it allows (DEV-409).
 - `agtoosa/workflow/interchange.py` — Cross-framework interchange with Spec Kit, OpenSpec, BMAD and Kiro, with an explicit loss report (DEV-240).
 - `agtoosa/workflow/investigation.py` — Cited investigation answers with visible uncertainty (DEV-068).
 - `agtoosa/workflow/issue_sync.py` — Keep GitHub issues matching the Master-Plan (DEV-303, /ag-sync).
@@ -316,6 +321,8 @@ Every module of the framework with its purpose. `agtoosa arch-map check` fails w
 - `agtoosa/workflow/release_plan.py` — Tie the Master-Plan to release versions (DEV-343).
 - `agtoosa/workflow/release_transaction.py` — Recoverable multi-file publication for story and version shipping.
 - `agtoosa/workflow/repo_upkeep.py` — GitHub upkeep for one repository: labels, settings and merged branches (DEV-338).
+- `agtoosa/workflow/request_checkpoint.py` — Where the last verified step of a request ended, kept locally so another session can go on (DEV-416).
+- `agtoosa/workflow/request_flow.py` — The next bounded action for one request, from intent to a reconciled result (DEV-412).
 - `agtoosa/workflow/revert.py` — Logical-unit revert (DEV-231): undo a story, a phase or a task, not a commit hash.
 - `agtoosa/workflow/roles.py` — Role agents and per-job model routing (DEV-182). Tiers are fixed; model names come from the project's config.
 - `agtoosa/workflow/routed_dispatch.py` — Bind local dispatch configuration to one shared router and isolated attempts (DEV-387).

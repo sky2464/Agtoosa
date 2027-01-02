@@ -197,6 +197,23 @@ def test_simple_flow_skills_exist_and_install(tmp_path):
     assert "Never include secrets" in handoff.body
 
 
+def test_ship_alias_and_background_release(tmp_path):
+    from agtoosa.workflow import skill_router
+
+    ws.install_workflows(tmp_path)
+    for spelling in ("ag-ship", "ag ship", "/ag-ship", "/ag ship"):
+        assert skill_router.route(tmp_path, spelling)["skill"] == "ag-ship"
+    entry = (tmp_path / ".agents/skills/ag/SKILL.md").read_text()
+    assert entry.index("route `/ag ship` directly") < entry.index("Anything else is a request")
+    assert "/ag ship a new button" in entry
+    for folder, suffix, _ in ws.COMMAND_HOSTS.values():
+        body = (tmp_path / folder / ("ag-ship" + suffix)).read_text()
+        assert "Never create or change tags in this mode" in body
+        assert body.index("push the tag") < body.index("return immediately after the push")
+        assert "pending, not shipped" in body and "/ag ship --finish <tag>" in body
+        assert "With `--wait`" in body and "stop on failure" in body
+
+
 def test_plan_skills_check_quality_before_approval_and_verify_after():
     plan = next(w for w in ws.WORKFLOWS if w.name == "ag-plan")
     assert "spec clarify" in plan.body and "spec checklist" in plan.body and "spec analyze" in plan.body
@@ -236,12 +253,14 @@ def test_each_question_builds_on_the_last_answer():
     assert "An answer in the person's own words can open new questions" in text
 
 
-def test_the_interview_limits():
-    # DEV-316 AC-4
-    rows = dict(re.findall(r"^\| ([^|]+?) \| ([^|]+?) \|$", ws.SMART_INTERVIEW, re.MULTILINE))
-    assert rows["Full spec"].startswith("at least 2, normally up to 8;") and "written assumptions" in rows["Full spec"]
-    assert rows["Small task"].startswith("0 to 3")
-    assert rows["Setup, existing project"] == "up to 12" and rows["Setup, empty project"] == "2"
+def test_the_interview_stops_on_decisions_not_counts():
+    # DEV-316 AC-4; DEV-412 AC-5 AC-6 AC-8
+    text = ws.SMART_INTERVIEW
+    assert "There is no minimum or maximum number of questions" in text and "| Questions |" not in text
+    assert not re.search(r"\b(at least \d+(?![0-9%])|up to \d+|0 to 3)\b", text)
+    assert "One answer can be enough" in text and "say what is blocked once and pause" in text
+    assert all(f"**{name}**:" in text for name in ("Scope", "Excluded", "Constraints", "Proof", "Risks", "Open"))
+    assert "written assumptions" in text or "go ahead with your assumptions" in text
 
 
 def test_nothing_is_written_before_the_interview_ends():
@@ -302,3 +321,45 @@ def test_single_target_installs_only_that_tools_commands(tmp_path):
     res = ws.install_workflows(tmp_path, target="cursor")
     assert res["installed_commands"] and all("/.cursor/commands/" in Path(p).as_posix() for p in res["installed_commands"])
     assert not (tmp_path / ".gemini").exists() and not (tmp_path / ".windsurf").exists()
+
+
+def test_a_small_request_is_built_and_a_plan_is_only_planned(tmp_path, capsys):
+    # DEV-412 AC-3 AC-4
+    import json as _json
+    from agtoosa.cli.main import main
+
+    body = next(w for w in ws.WORKFLOWS if w.name == "ag").body
+    assert "agtoosa next step" in body and "no spec is written" in body
+
+    def step(*words):
+        assert main(["-C", str(tmp_path), "next", "step", *words, "--json"]) == 0
+        return _json.loads(capsys.readouterr().out)
+
+    assert step("/ag add a search field")["action"] == "edit"
+    assert step("/ag plan a search feature")["action"] == "interview"
+    assert step("/ag migrate the database")["action"] == "interview"
+    assert step("/ag add a footer", "--need", "push")["action"] == "authorize"
+    assert main(["-C", str(tmp_path), "next", "dry", "stray"]) == 2
+    installed = ws.install_workflows(tmp_path)
+    assert installed and "There is no minimum or maximum" in (tmp_path / ".gemini/commands/ag-plan.toml").read_text(encoding="utf-8")
+
+
+def test_both_ship_spellings_check_the_facts_before_a_tag(tmp_path, capsys):
+    # DEV-415 AC-3 AC-4
+    import json as _json
+    from agtoosa.cli.main import main
+    from agtoosa.workflow import intent, skill_router
+
+    ship = next(w for w in ws.WORKFLOWS if w.name == "ag-ship").body
+    assert "`/ag-ship` and `/ag ship` are equivalent" in ship and "Only explicit `all`" in ship
+    assert ship.index("--release-facts") < ship.index("push the tag") and "ready to tag" in ship
+    assert "is not a draft" in ship and "checking for existing PRs and tap updates first" in ship
+    assert "Never create or change tags in this mode" in ship and "stop on failure" in ship
+    assert {skill_router.route(tmp_path, c)["skill"] for c in ("/ag-ship", "/ag ship")} == {"ag-ship"}
+    assert intent.RELEASE not in intent.classify("ship a new button").effects
+
+    facts = tmp_path / "facts.json"
+    facts.write_text(_json.dumps({"tag": "v1.0.0"}), encoding="utf-8")
+    assert main(["-C", str(tmp_path), "next", "step", "release it", "--release-facts", str(facts), "--json"]) == 1
+    assert _json.loads(capsys.readouterr().out)["outcome"] == "blocked"
+    assert main(["-C", str(tmp_path), "next", "step", "x", "--release-facts", str(tmp_path / "none"), "--json"]) == 1

@@ -7,7 +7,9 @@ from typing import Any, Dict, List
 
 from agtoosa.cli import release_cmd
 from agtoosa.cli.progress import IndexProgress
+from agtoosa.core.agent_rules import host_support
 from agtoosa.watcher.hooks import BLOCKING_HOOKS, new_blocking_hooks
+from agtoosa.workflow import autopilot
 from agtoosa.workflow import offboard
 from agtoosa.workflow import onboard as ob
 from agtoosa.workflow.workflow_skills import REMOVED
@@ -50,6 +52,12 @@ def _dispatch_note(dispatch: Dict[str, Any]) -> str:
 
 
 def cmd_onboard(args: Any, workspace_root: Path) -> int:
+    wanted = getattr(args, "autopilot", None)
+    if wanted and autopilot.mode(workspace_root) is not None:  # switching never reinstalls anything
+        switched = autopilot.set_mode(workspace_root, wanted)
+        print(json.dumps({"autopilot": switched}) if getattr(args, "json", False)
+              else f"Autopilot: {switched['previous']} -> {switched['mode']}")
+        return 0
     answers = {
         "name": getattr(args, "name", None),
         "goal": getattr(args, "goal", None),
@@ -76,6 +84,7 @@ def cmd_onboard(args: Any, workspace_root: Path) -> int:
                 blocking_hooks=blocking,
                 with_mcp=not getattr(args, "no_mcp", False),
                 progress=shown.report,
+                mode=wanted,
             )
     except OSError as exc:
         print(f"❌ Onboarding failed: {exc}", file=sys.stderr)
@@ -138,6 +147,12 @@ def cmd_onboard(args: Any, workspace_root: Path) -> int:
         print(f"   MCP config:              {report['mcp']['file']} ({report['mcp']['status']})")
     else:
         print(f"   MCP config:              skipped ({report['mcp']['file']} was not modified)")
+
+    enabled = report["autopilot"]["mode"]
+    target = getattr(args, "target", "all") or "all"
+    support = host_support("agents" if target == "all" else target)
+    how = "plain requests work" if support["plain_requests"] and enabled in ("auto", "guided") else "use /ag commands"
+    print(f"   Autopilot:               {enabled}, {how} (change: agtoosa onboard --autopilot manual)")
 
     graph = report["graph"]
     if graph.get("built"):
