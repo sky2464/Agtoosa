@@ -27,10 +27,10 @@ jobs:
     name: Tag matches package version
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.RELEASE_REF }}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
       - name: Compare tag, pyproject.toml and agtoosa.__version__
@@ -59,10 +59,12 @@ jobs:
     needs: verify-version
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.RELEASE_REF }}
-      - uses: astral-sh/setup-uv@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false  # a release never builds from a shared cache
       - name: Build
         run: uv build --out-dir python_dist
       - name: Check metadata
@@ -72,7 +74,7 @@ jobs:
           uv venv /tmp/smoke
           uv pip install --python /tmp/smoke/bin/python python_dist/*.whl
           cd /tmp && /tmp/smoke/bin/agtoosa version && /tmp/smoke/bin/agtoosa contracts check
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: python-dist
           path: python_dist/*
@@ -95,10 +97,10 @@ jobs:
           - os: windows-latest
             target: windows-x86_64
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.RELEASE_REF }}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
       - name: Install packaging dependencies
@@ -126,7 +128,7 @@ jobs:
               if not target.is_file() or hashlib.sha256(target.read_bytes()).hexdigest() != digest:
                   raise SystemExit(f"checksum mismatch for {name.strip()}")
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: binary-${{ matrix.target }}
           path: |
@@ -140,15 +142,15 @@ jobs:
     needs: verify-version
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.RELEASE_REF }}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
       - name: Package extension
         run: python scripts/build_extension.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: vscode-vsix
           path: dist/*.vsix
@@ -163,13 +165,13 @@ jobs:
       contents: write
       actions: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.RELEASE_REF }}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: all_artifacts
       - name: Collect assets
@@ -269,7 +271,7 @@ jobs:
               if not latest or latest["status"] != "completed" or latest["conclusion"] != "success":
                   raise SystemExit(f"missing successful {workflow} main push for {sha}")
           PY
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ env.RELEASE_TAG }}
           files: |
