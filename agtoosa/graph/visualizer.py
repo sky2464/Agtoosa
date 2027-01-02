@@ -274,6 +274,7 @@ class VisualizerEngine:
         targets_of: Dict[str, List[str]] = defaultdict(list)
         for e in edges:
             targets_of[e["source_id"]].append(e["target_id"])
+        tested = {e["target_id"] for e in all_edges if e["edge_type"] == "verifies"}  # a test cites the criterion
         for s in stories:
             s_id = s["id"]
             linked_crits = [target for target in targets_of[s_id] if "criterion" in target]
@@ -282,6 +283,7 @@ class VisualizerEngine:
                 "id": s["id"],
                 "name": s["name"],
                 "criteria_count": len(linked_crits),
+                "criteria_tested": sum(1 for c in linked_crits if c in tested),
                 "tasks_count": len(linked_tasks),
                 "path": s["path"]
             })
@@ -499,6 +501,7 @@ class VisualizerEngine:
         trust_root = self.workspace_root or getattr(self.store, "workspace_root", None)
         graph_trust = report(trust_root, self.store) if trust_root else None
 
+        from agtoosa.workflow.project_state import review_state  # here: it imports this package
         last_review_at = self.store.get_metadata("last_review_at")
         last_review_verdict = self.store.get_metadata("last_review_verdict")
         last_indexed_at = self.store.get_metadata("last_indexed_at")
@@ -536,8 +539,9 @@ class VisualizerEngine:
                 "cyclesCount": len(cycles),
                 "storyCount": len(story_cards),
                 "subsystemCount": len(subsystems_data),
-                "traceabilityStatus": "AST Verified" if (len(story_cards) > 0 and all(s.get("criteria_count", 0) > 0 for s in story_cards)) else ("Awaiting Specs" if len(story_cards) == 0 else "Partial Proof"),
-                "traceabilityDesc": ("0 Mapped • Awaiting Specs" if len(story_cards) == 0 else (f"100% Mapped • AST Verified" if all(s.get("criteria_count", 0) > 0 for s in story_cards) else f"{len(story_cards)} Mapped • Partial Proof"))
+                "criteriaTotal": sum(s["criteria_count"] for s in story_cards),
+                "criteriaTested": sum(s["criteria_tested"] for s in story_cards),
+                "review": review_state(self.store, workspace_root)
             },
             "plainEnglishFindings": plain_english_findings
         }

@@ -134,3 +134,51 @@ def test_a_hidden_tab_is_not_drawn():
     assert ".tab-btn[hidden]" in (web / "css" / "layout.css").read_text(encoding="utf-8")
     html = (web / "index.html").read_text(encoding="utf-8")
     assert all(f'id="tab-{view}"' in html for view in ("home", "specs", "plan", "runs"))
+
+
+def page_says(page, tmp_path, code):
+    """Run ``code`` in the page and return every text and class name it set, as one string."""
+    scenario = tmp_path / "scenario.js"
+    scenario.write_text(f"said.length = 0; {code}; said", encoding="utf-8")
+    run = subprocess.run([NODE, str(STUB), str(page), str(scenario)], capture_output=True, text=True, timeout=60, check=False)
+    assert run.returncode == 0, run.stderr[-2000:]
+    return "\n".join(json.loads(run.stdout))
+
+
+@pytest.mark.parametrize("review,title,tone", [
+    ({"state": "passed"}, "Review passed", "ok"),
+    ({"state": "warning"}, "Review has warnings", "warn"),
+    ({"state": "blocked"}, "Review blocked", "bad"),
+    ({"state": "outdated", "verdict": "APPROVED"}, "Review is out of date", "warn"),
+    ({"state": "unknown", "verdict": "APPROVED"}, "Review needs to run again", "warn"),
+    ({"state": "a new state"}, "Review needs to run again", "warn"),
+    ({"state": "constructor"}, "Review needs to run again", "warn"),
+    (None, "Not reviewed yet", "none"),
+])
+def test_home_and_graph_show_the_same_review(tmp_path, monkeypatch, review, title, tone):
+    # DEV-426 AC-2 AC-3
+    page = render(tmp_path, monkeypatch)
+    home = {"graph": {"built": True, "review": review}, "decisions": []}
+    shown = {
+        "home": page_says(page, tmp_path, f"renderHome(document.createElement('div'), {json.dumps(home)})"),
+        "graph": page_says(page, tmp_path, f"workspaceMetadata.review = {json.dumps(review)}; cycleData.length = 0; "
+                                           "healthData.grade = 'A+'; healthData.score = 100; renderOverview()")}
+    for text in shown.values():
+        assert title in text and f"tone-{tone}" in text and f"icon-{tone}" in text
+        if tone != "ok":
+            assert not re.search(r"passed|clean|active|tone-ok|icon-ok|no action|APPROVED", text, re.IGNORECASE), text
+
+
+@pytest.mark.parametrize("trust,said", [
+    ('{freshness: {status: "current"}}', "Up to date when this page opened"),
+    ('{freshness: {status: "stale"}}', "Out of date"), ('{freshness: {status: "unknown"}}', "Not known"), ("null", "Not known")])
+def test_the_code_index_is_only_called_current_when_it_was_checked(tmp_path, monkeypatch, trust, said):
+    # DEV-426 AC-9
+    text = page_says(render(tmp_path, monkeypatch), tmp_path, f"DATA.graphTrust = {trust}; renderOverview()")
+    assert said in text and ("Up to date" in text) == (said.startswith("Up to date"))
+
+
+def test_a_missing_grade_is_not_shown_as_a_good_one(tmp_path, monkeypatch):
+    # DEV-426 AC-2
+    text = page_says(render(tmp_path, monkeypatch), tmp_path, "delete healthData.grade; renderOverview()")
+    assert "Not graded yet" in text and "A+" not in text

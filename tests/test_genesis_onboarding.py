@@ -59,22 +59,16 @@ class TestGenesisOnboarding(unittest.TestCase):
             # Verify presence of Genesis Launchpad elements
             self.assertIn("view-genesis", html)
             self.assertIn("btn-mode-toggle", html)
-            self.assertIn("genesis-superpowers-grid", html)
-            self.assertIn("10x Smarter AI Agent Context", html)
-            self.assertIn("Spaghetti-Proof Guardrails", html)
-            self.assertIn("Living Architecture as Code", html)
             self.assertIn("btn-enforce-agents", html)
             self.assertIn("btn-preview-cockpit", html)
             self.assertIn("advanced-tab", html)
 
-            # Verify presence of Engineering Loop and Copilot guidance elements
-            self.assertIn("genesis-workflow-section", html)
-            self.assertIn("How Agtoosa Operates on Autopilot in the Background", html)
-            self.assertIn("Phase 1: Auto-Context", html)
-            self.assertIn("Phase 2: Auto-Sync", html)
-            self.assertIn("Phase 3: Auto-Verify", html)
-            self.assertIn("genesis-copilot-card", html)
+            self.assertIn("genesis-findings-list", html)
             self.assertIn("btn-copy-cmd", html)
+
+            # DEV-426 AC-6: no saving or duration that nobody measured
+            for claim in ("10x Smarter", "by 70%", "over 70%", "~90%", "Token Savings", "token waste", "1-Second", "in milliseconds", "kpi-ai-cut"):
+                self.assertNotIn(claim, html)
 
             # Verify no hardcoded "39 Stories" or "8 core Agtoosa subsystems"
             self.assertNotIn("39 Stories", html)
@@ -85,21 +79,25 @@ class TestGenesisOnboarding(unittest.TestCase):
             self.assertNotIn("~74% Saved", html)
             self.assertIn("kpi-grade-delta", html)
 
-    def test_traceability_moves_from_partial_proof_to_ast_verified(self):
+    def test_proof_counts_criteria_that_a_test_cites(self):
+        # DEV-426 AC-7
         from agtoosa.core.model import Edge, EdgeType
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             store = GraphStore(root / ".agtoosa" / "graph.db")
+            crits = [Node(id=f"criterion:S1:AC-{n}", node_type=NodeType.CRITERION, name=f"AC-{n}", path="docs/specs/s1.md") for n in (1, 2)]
             store.insert_batch([Node(id="story:S1", node_type=NodeType.STORY, name="S1", path="docs/specs/s1.md"),
-                                Node(id="story:S2", node_type=NodeType.STORY, name="S2", path="docs/specs/s2.md"),
-                                Node(id="criterion:S1-AC1", node_type=NodeType.CRITERION, name="AC-1", path="docs/specs/s1.md")],
-                               [Edge(source_id="story:S1", target_id="criterion:S1-AC1", edge_type=EdgeType.CONTAINS)])
-            meta = VisualizerEngine(store, workspace_root=root).extract_graph_data()["workspaceMetadata"]
-            self.assertEqual(meta["traceabilityStatus"], "Partial Proof")
-            store.insert_batch([Node(id="criterion:S2-AC1", node_type=NodeType.CRITERION, name="AC-1", path="docs/specs/s2.md")],
-                               [Edge(source_id="story:S2", target_id="criterion:S2-AC1", edge_type=EdgeType.CONTAINS)])
-            meta = VisualizerEngine(store, workspace_root=root).extract_graph_data()["workspaceMetadata"]
-            self.assertEqual(meta["traceabilityStatus"], "AST Verified")
+                                Node(id="file:tests/test_a.py", node_type=NodeType.FILE, name="test_a.py", path="tests/test_a.py"), *crits],
+                               [Edge(source_id="story:S1", target_id=c.id, edge_type=EdgeType.DEFINES) for c in crits])
+            data = VisualizerEngine(store, workspace_root=root).extract_graph_data()
+            self.assertEqual((data["workspaceMetadata"]["criteriaTested"], data["workspaceMetadata"]["criteriaTotal"]), (0, 2))
+            store.insert_batch([], [Edge(source_id="file:tests/test_a.py", target_id=crits[0].id, edge_type=EdgeType.VERIFIES)])
+            engine = VisualizerEngine(store, workspace_root=root)
+            data = engine.extract_graph_data()
+            self.assertEqual((data["workspaceMetadata"]["criteriaTested"], data["storyData"][0]["criteria_tested"]), (1, 1))
+            html = engine.generate_html()
+            for claim in ("100% Verified", "100% Mapped", "AST Verified"):
+                self.assertNotIn(claim, html)
 
     def test_server_agent_enforce_endpoint(self):
         with tempfile.TemporaryDirectory() as td:

@@ -10,11 +10,53 @@
       return card;
     }
 
+    // What a review says, in one place (DEV-426). Only "passed" may look good: a review that is blocked,
+    // has warnings, is missing, or no longer matches the code never reads as a pass.
+    const REVIEW_STATES = {
+      passed: { tone: "ok", title: "Review passed", text: "The last review found no problems." },
+      warning: { tone: "warn", title: "Review has warnings", text: "Look at these before you merge." },
+      blocked: { tone: "bad", title: "Review blocked", text: "Fix this before you merge." },
+      outdated: { tone: "warn", title: "Review is out of date", text: "The code changed after the last review." },
+      unknown: { tone: "warn", title: "Review needs to run again", text: "Studio cannot tell whether the last review still fits the code." },
+      missing: { tone: "none", title: "Not reviewed yet", text: "No review has been saved for this project." }
+    };
+
+    function reviewStatus(review) {
+      const state = review && Object.hasOwn(REVIEW_STATES, review.state) ? review.state : (review ? "unknown" : "missing");
+      return { state, ...REVIEW_STATES[state] };
+    }
+
+    function copyButton(parent, label, command) {
+      const button = runsNode(parent, "button", null, "btn-copy-cmd");
+      button.type = "button";
+      button.setAttribute("data-copy", command);
+      runsNode(button, "code", command);
+      runsNode(button, "span", label || "Copy");
+      return button;
+    }
+
+    function renderReviewStatus(parent, review) {
+      const status = reviewStatus(review);
+      const card = runsNode(parent, "section", null, `status-card tone-${status.tone}`);
+      card.setAttribute("role", "status");
+      runsNode(card, "span", null, `icon icon-${status.tone}`).setAttribute("aria-hidden", "true");
+      const body = runsNode(card, "div", null, "status-body");
+      runsNode(body, "h2", status.title, "status-title");
+      runsNode(body, "p", status.text);
+      if (review?.at && status.state !== "missing") {
+        runsNode(body, "p", `Last run ${String(review.at).slice(0, 16).replace("T", " at ")}`, "runs-meta");
+      }
+      if (status.state !== "passed") copyButton(card, "Copy", "agtoosa review");
+      return card;
+    }
+
     function renderHome(box, data) {
+      workspaceMetadata.review = data.graph?.review;
+      renderReviewStatus(box, data.graph?.review);
+
       const step = studioCard(box, "Next step");
       const next = data.next || {};
-      const who = next.story ? `${next.story} ${next.title || ""}` : "No active story";
-      runsNode(step, "p", `${String(next.phase || "idle").toUpperCase()} · ${who}`, "studio-headline");
+      runsNode(step, "p", next.story ? `${next.story} ${next.title || ""}` : "Nothing is being built", "studio-headline");
       runsNode(step, "p", next.reason || "Nothing to do yet.");
       if (next.command) runsCommand(step, "Run:", next.command.join(" "));
 
@@ -28,14 +70,7 @@
       }
 
       const graph = data.graph || {};
-      const health = studioCard(box, "Graph health");
-      if (!graph.built) {
-        runsNode(health, "p", "The code graph is not built yet. Run: agtoosa graph build", "runs-meta");
-      } else {
-        const verdict = (graph.review || {}).verdict;
-        runsNode(health, "p", verdict ? `Last review: ${verdict}` : "No architecture review recorded yet.", "studio-headline");
-        runsNode(health, "div", `${(graph.stats || {}).total_nodes || 0} nodes indexed.`, "runs-meta");
-      }
+      if (!graph.built) runsNode(studioCard(box, "Code graph"), "p", "The code graph is not built yet. Run: agtoosa graph build", "runs-meta");
 
       const agents = studioCard(box, "Running agents");
       runsNode(agents, "p", data.running ? `${data.running} running.` : "No agents are running.",

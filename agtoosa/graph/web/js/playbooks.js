@@ -98,7 +98,7 @@ const PLAYBOOK_SCENARIOS = [
         intent: "Budgeted Maximum Coverage",
         description: "Selects the most informative nodes under a strict token budget and shows how close each selection is to the best possible coverage score.",
         codeLocation: "agtoosa/core/submodular.py:SubmodularContextOptimizer",
-        dataPassed: "Optimal bounded context subgraph (cuts token waste by >70%)"
+        dataPassed: "Only the code related to this change"
       },
       {
         stepNum: 4,
@@ -108,7 +108,7 @@ const PLAYBOOK_SCENARIOS = [
         intent: "High-Fidelity Prompt Formatting",
         description: "Synthesizes code skeletons, types, and architectural guardrails into ready-to-consume markdown for the LLM.",
         codeLocation: "agtoosa/core/agent_rules.py",
-        dataPassed: "Formatted AI prompt pack with zero hallucination risk"
+        dataPassed: "Context formatted for your AI assistant"
       }
     ]
   },
@@ -125,7 +125,7 @@ const PLAYBOOK_SCENARIOS = [
         subsystem: "CLI Layer",
         targetNodeIds: ["file:agtoosa/core/agent_rules.py", "file:agtoosa/cli/main.py"],
         intent: "Fast Local Review Ingress",
-        description: "Executes on commit or PR creation. Extracts git diff or current workspace state in milliseconds.",
+        description: "Executes on commit or PR creation. Extracts git diff or current workspace state.",
         codeLocation: "agtoosa/core/agent_rules.py",
         dataPassed: "Modified symbols and working tree diff"
       },

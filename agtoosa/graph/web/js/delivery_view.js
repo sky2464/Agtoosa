@@ -20,7 +20,7 @@
             <span style="font-weight: 800; color: #10b981;">${s.tasks_count}</span>
             <span style="font-size: 0.68rem; color: var(--text-muted);">Tasks</span>
           </div>
-          <span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399; font-size: 0.8rem; padding: 6px 12px;">✅ 100% Verified</span>
+          <span class="badge">${s.criteria_count ? `${s.criteria_tested} of ${s.criteria_count} criteria have a test` : "No criteria yet"}</span>
         </div>
       `;
       deliveryContainer.appendChild(card);

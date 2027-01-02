@@ -53,8 +53,7 @@ class TestVisualizer(unittest.TestCase):
         self.assertIn("radar-subnav", html)
         self.assertIn(f"v{__version__}", html)
         self.assertIn('class="view-panel active"', html)
-        self.assertIn("overview-copilot-card", html)
-        self.assertIn("How Agtoosa Operates on Autopilot in the Background", html)
+        self.assertIn("overview-content", html)
         self.assertNotIn("&bull;", html)
 
     def test_filter_type(self):
