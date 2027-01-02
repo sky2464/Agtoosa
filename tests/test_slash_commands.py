@@ -68,7 +68,7 @@ def test_each_ag_command_uses_the_graph_and_build_reviews_before_it_commits():
             "ag-build": "agtoosa graph impact", "ag-ship": "linked code, tests", "ag-handoff": "from the graph"}
     for name, text in uses.items():
         assert text in bodies[name], name
-    assert bodies["ag-build"].index("agtoosa review --strict") < bodies["ag-build"].index("--done --test")
+    assert "runs the strict architecture review and the test, then ticks the task and commits" in bodies["ag-build"]
 
 
 # ---- a small project ----------------------------------------------------------------------------

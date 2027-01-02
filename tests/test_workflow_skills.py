@@ -372,3 +372,12 @@ def test_both_ship_spellings_check_the_facts_before_a_tag(tmp_path, capsys):
     assert main(["-C", str(tmp_path), "next", "step", "release it", "--release-facts", str(facts), "--json"]) == 1
     assert _json.loads(capsys.readouterr().out)["outcome"] == "blocked"
     assert main(["-C", str(tmp_path), "next", "step", "x", "--release-facts", str(tmp_path / "none"), "--json"]) == 1
+
+
+def test_build_finishes_a_task_with_one_command():
+    # DEV-429 AC-6
+    body = next(w for w in ws.WORKFLOWS if w.name == "ag-build").body
+    assert body.count("--done --test") == 1 and "Build one task only" in body
+    assert "agtoosa review --strict" not in body and "Stage the change" not in body
+    start, loop = body.split("\n1. ", 1)
+    assert "`agtoosa graph build`, once" in start and "agtoosa graph build" not in loop
